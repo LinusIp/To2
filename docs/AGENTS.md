@@ -238,10 +238,10 @@ Reference: `docs/mockups/v2/` (15 PNGs + README with tokens, art map and UX rule
 | Order | Session | Work | Branch | Status |
 |---|---|---|---|---|
 | 1 | #5 To2-UI | phase A: tokens, Outfit + Nunito, button style, 5-tab bar (Dunyo · Darslar · O'yinlar · Ustoz · Profil) | `feat/v2-tokens` | ✅ merged to main `8955a5a` (not deployed; Kalam kept on Google Fonts until self-hosted) |
-| 2 | #5 To2-UI | phase B: Welcome, Home map, Matematika topics, Tutor picker, Profile, Qulaylik | `feat/v2-ui` | started 28 Nov |
-| 2 | #7 To2-Roadmap | topic tower (stops on the road, colour + icon + word, current stop pulses) | `feat/v2-tower` | started 28 Nov (route to agree) |
-| 2 | #10 To2-Games | navy hub, Blok minorasi, NEW Qizil avtobus, Kasb sinovi, Tezkor hisob, Juftini top | `feat/v2-games` | started 28 Nov |
-| 2 | #4 To2-Tutor | lesson bottom panel restyle, Practice screen | `feat/v2-lesson` | started 28 Nov |
+| 2 | #5 To2-UI | phase B: Welcome, Home map, Matematika topics, Tutor picker, Profile, Qulaylik | `feat/v2-ui` | ⏸ WIP `bed8681` (Home map, Welcome, topics, picker, ScreenTop done; Profile + Qulaylik + checks left); session hit its usage limit |
+| 2 | #7 To2-Roadmap | topic tower (stops on the road, colour + icon + word, current stop pulses) | `feat/v2-tower` | running, nothing pushed yet (#5's topics cards link to `/town/math?mavzu=<section>`) |
+| 2 | #10 To2-Games | navy hub, Blok minorasi, NEW Qizil avtobus, Kasb sinovi, Tezkor hisob, Juftini top | `feat/v2-games` | ⏸ WIP `757faca` (hub `2a2258d` + Qizil avtobus logic; BusGame page + 4 game restyles left; "Tingla" = device speech only); usage limit |
+| 2 | #4 To2-Tutor | lesson bottom panel restyle, Practice screen | `feat/v2-lesson` | ⏸ WIP `5370c21` (shot script + before shots only; restyle not started); usage limit |
 | 3 | #11 To2-Access | contrast, big text, voice-first, reduced motion on every new screen | `fix/v2-a11y` | as screens land |
 | 4 | #10 To2-Games | **3D Blok minorasi** (three.js scene: public/art/crane.glb + RoundedBox blocks + 3×3 tiles + Lola via #4's setup; camera rises; swing/land/tip-off; reduced motion = no motion; UX: topic name on the board, one "7 / 10" progress, 4 buttons ≥ 64 px) | `feat/blok-3d` | queued: starts after #5 phase B is merged (user's order) |
 Fonts: Outfit, Nunito and Kalam are all self-hosted (Kalam since `72a2587`); no Google Fonts requests.
