@@ -1380,3 +1380,27 @@ and `after-home-guest-360.png`.
 - **Release note:** the first release.mjs run failed in its clean-checkout tests on `src/lib/anim/anim.test.ts`, a randomized blink
   statistics test that is old and unchanged. It passed 5/5 locally and the second run deployed. Flaky test: make it seeded (#4).
 - **Open:** Juftini top desk cards + G5 in the games (#10).
+
+
+## 🚀 Release 68d70f2 (orchestrator, 28 Nov) — games P3 complete; 25 Nov problem report fix plan done
+**LIVE: `68d70f2`.** Merged the rest of `feat/games-p3` (#10, up to `c7453ea`): Juftini top as chalk slates on the classroom desk, and
+G5 (the Uzbek decimal comma in all games; choices are display-only, and the checker still accepts them). Also `fix/anim-test-seed`
+(#4): the blink statistics test is seeded, so it can no longer fail a release by chance (it was ~1 in 100).
+- **Checks:** tsc · vitest 360/360 · build · e2e 38/39 + a11y spec 28/28 on rerun ×2 (the quiz contrast hit was the known blue fade-in
+  flake) · Juftini top at 375: 12 slates, comma faces, no overflow · production routes 200 · demo-check --no-gen 72/72 · spend unchanged.
+
+### ✅ 25 Nov problem report: status
+| Ids | Fix | Release |
+|---|---|---|
+| M1–M5, M8, M7 | 3 tutors re-exported (~30k tris, 0 non-manifold), 54 AgX portraits | `2cfde8f` |
+| M6 | lesson lighting: Neutral tone mapping, soft near-white rig | `4d3f272` |
+| Smoothness | memo stage, stroke cache, isolated chalk filter, adaptive pixel ratio | `2cfde8f` |
+| C1–C3 | greet on tap, bubble, static greetings for all 8 (242 credits, approved) | `2cfde8f`, `5334c0e` |
+| C4, C5, C7 | live 3D TutorHero in a flat classroom picker, no duplicate card | `8c87d18`, `56a9ee0` |
+| C6, C8, U1–U6 | Tez orada row, 5 tabs, shared bottom padding, no gradient washes (+ AA fixes), nickname, one settings entry | `2cfde8f`, `56a9ee0` |
+| Kasb sinovi | chalk scene per step, finished building, 3 jobs per subject | `2cfde8f` |
+| G1–G7, G5/U7 | building site, race track, desk slates, full-body tutor, sfx + XP, decimal comma everywhere | `9fbd1e1`, `68d70f2`, `56a9ee0` |
+| Inclusive | real text scaling, voice in games, motor → untimed, typed board, self-hosted Lexend, profile cards | `2cfde8f`, `4d3f272` |
+| Back button over head | (found in screenshots) | `8c87d18` |
+**Not done / not in the report's plan:** English 🔊 (needs `GEMINI_API_KEY`), the report's final step "run the demo script on a real
+mid-range Android and an iPhone" (needs a human with phones), and real-phone fps.
