@@ -1,6 +1,7 @@
 // All Uzbek UI copy. Keep strings out of components so `ru` can be added later.
-// The product name appears here and in src/config/brand.ts only.
-export const productName = "Ilmobod";
+// The product name lives in src/config/brand.ts; strings that name the app use brand.name.
+import { brand } from "@/config/brand";
+export const productName = brand.name;
 
 export const t = {
   meta: {
@@ -427,9 +428,9 @@ export const t = {
   a11y: {
     title: "Qulaylik",
     ask: "Sizga qanday qulay?",
-    askSub: "To2 hamma uchun. Kerakli rejimni tanlang — keyin Sozlamalar → Qulaylik bo'limida o'zgartirasiz.",
+    askSub: `${brand.name} hamma uchun. Kerakli rejimni tanlang — keyin Sozlamalar → Qulaylik bo'limida o'zgartirasiz.`,
     badge: "Qulaylik",
-    splash: "To2 — hamma uchun: ko'zi ojiz, eshitishda qiyinchiligi bor va boshqa o'quvchilar uchun",
+    splash: `${brand.name} — hamma uchun: ko'zi ojiz, eshitishda qiyinchiligi bor va boshqa o'quvchilar uchun`,
     allGood: "Hammasi qulay, davom etish",
     done: "Tayyor, davom etish",
     presets: {

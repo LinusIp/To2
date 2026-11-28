@@ -1469,3 +1469,9 @@ Built on phase A tokens, with main merged (self-hosted Kalam; 0 Google requests)
 - ⚠️ #11's strings still say **"To2"** ("To2 — hamma uchun…", the Qulaylik intro); they're in `uz.ts` (a11y block), not mine.
 - **Checks:** vitest 360/360 · tsc clean · build ok · e2e 38/39 on my own :5211 (no `.dev.vars`). The one failure was a flow-spec
   harness race (`Network.getResponseBody`), and `flow` passed 2/2 on rerun. a11y axe passes.
+- **Follow-up (29 Nov):** main merged again (self-hosted Kalam, crane.glb). #11's two a11y strings now use `brand.name`
+  instead of a hard-coded "To2" (`uz.ts` imports `brand`; `productName = brand.name`).
+  - A11y fix found by the axe run: the quiz tutor's floating "x?" marks (`.quiz-thinker .q`) were `#3b82f6` at 3.3:1 on the new
+    paper background and faded in/out. They are now `#1d4ed8` (6.7:1) and only float, with no fade.
+  - The page transition (`.page-in`) is now a slide without an opacity fade, so axe never samples half-faded text.
+  - Quiz a11y passed 3/3 after the fix.
