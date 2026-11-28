@@ -23,8 +23,9 @@ The 15 PNGs here are rendered 1:1 from the user's `Buddy — app mockup v2.html`
 | all of the above | contrast, big text, voice-first, reduced motion | #11 To2-Access · inclusive mode (review pass) |
 
 ## Painted art — `public/art/*.webp` (transparent dioramas, opaque maps)
-Extracted from the mockup bundle at the mockup's own resolution (maps 780 × 1170, dioramas ~600 px). If higher-resolution
-originals arrive, replace the files under the SAME names.
+Converted from the user's ChatGPT originals (28 Nov). Maps: 1024 × 1536 originals, kept at their full 1024 px width (no
+1170 px versions exist; upscaling would only blur them). Dioramas and tutor base: 1254 × 1254 originals → 600 × 600 WebP, alpha kept.
+WebP quality 82 (alpha 90). Originals aren't in the repo.
 
 | File | Used on |
 |---|---|

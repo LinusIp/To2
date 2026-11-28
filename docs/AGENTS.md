@@ -231,6 +231,20 @@ Every agent works on a **new branch from `main` (`8061293`)** in its own worktre
 - C2: the 3 selectable tutors' greetings ARE cached in production (`lison-v2`, 0 credits).
 - The 5 locked tutors' greetings: the user approved 242 credits; #5 spent exactly 242 (checked on `/dev/credits`) and they're live in `5334c0e`. **Nothing else in this round may spend VoiceLab credits.**
 
+
+## 🎨 Dispatch — Buddy UI v2 (mockup v2, 28 Nov)
+Reference: `docs/mockups/v2/` (15 PNGs + README with tokens, art map and UX rules). Art: `public/art/*.webp`. Fonts: `public/fonts/{outfit,nunito}`.
+
+| Order | Session | Work | Branch | Status |
+|---|---|---|---|---|
+| 1 | #5 To2-UI | phase A: tokens, Outfit + Nunito, button style, 5-tab bar (Dunyo · Darslar · O'yinlar · Ustoz · Profil) | `feat/v2-tokens` | started 28 Nov |
+| 2 | #5 To2-UI | phase B: Welcome, Home map, Matematika topics, Tutor picker, Profile, Qulaylik | `feat/v2-ui` | after phase A merges |
+| 2 | #7 To2-Roadmap | topic tower (stops on the road, colour + icon + word, current stop pulses) | `feat/v2-tower` | after phase A merges |
+| 2 | #10 To2-Games | navy hub, Blok minorasi, NEW Qizil avtobus, Kasb sinovi, Tezkor hisob, Juftini top | `feat/v2-games` | after phase A merges |
+| 2 | #4 To2-Tutor | lesson bottom panel restyle, Practice screen | `feat/v2-lesson` | after phase A merges |
+| 3 | #11 To2-Access | contrast, big text, voice-first, reduced motion on every new screen | `fix/v2-a11y` | as screens land |
+Rules: AppShell / tokens belong to #5. Painted art only on the map, tower, game scenes and tutor base. 0 VoiceLab credits. Only the orchestrator merges and releases.
+
 ## Overlaps and conflicts
 
 | Shared file / area | Agents that edit it | Risk / rule |
