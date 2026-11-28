@@ -5,6 +5,7 @@ import { checkAnswer } from "@/lib/learning/checker";
 import { pickQuestions, toChoiceQuestion } from "./questions";
 import { comboMultiplier, raceGoal, racePos, memoryScore, speedAnswer, speedStart, towerAnswer, towerStart, betterScore } from "./scoring";
 import { deal, flip, memoryDone, memoryStart, PAIRS } from "./memory";
+import { LAP, threeChoices } from "./race";
 import { gameAnswer, GAME_MAX_P, type GameAnswerDeps } from "./answer";
 import { MASTERED } from "@/lib/learning/mastery";
 
@@ -106,6 +107,22 @@ describe("G5: Uzbek decimal comma in the games", () => {
       for (const c of deal({ rng: seeded(seed) })) if (c.face.kind === "text") expect(DOT.test(c.face.text), c.face.text).toBe(false);
     const bank = [{ id: "d", skillId: "frac-to-dec", label: "1/2 — 0.5", a: { kind: "text" as const, text: "1/2" }, b: { kind: "text" as const, text: "0.5" } }];
     expect(deal({ bank, cards: 2, rng: seeded(1) }).map((c) => (c.face.kind === "text" ? c.face.text : "")).sort()).toEqual(["0,5", "1/2"]);
+  });
+});
+
+describe("race (Tezkor hisob v2)", () => {
+  it("three answer blocks: the right one stays, one wrong one is dropped, order kept", () => {
+    const qs = pickQuestions({ skillIds: ["nat-mul", "frac-add-like"], n: 20, rng: seeded(4) });
+    for (const q of qs) {
+      const t3 = threeChoices(q);
+      expect(t3.choices.length).toBe(Math.min(3, q.choices.length));
+      expect(t3.choices[t3.correct]).toBe(q.choices[q.correct]);
+      expect(checkAnswer(t3.expect, t3.choices[t3.correct]).correct).toBe(true);
+      // relative order is the bank's
+      const idx = t3.choices.map((c) => q.choices.indexOf(c));
+      expect([...idx].sort((a, b) => a - b)).toEqual(idx);
+    }
+    expect(LAP).toBe(5);
   });
 });
 
