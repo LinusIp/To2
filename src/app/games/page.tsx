@@ -1,113 +1,105 @@
 "use client";
-// "O'yinlar" tab: three short learning games on the learner's own skills (current roadmap path),
-// each with its best score. ?skill=<id> (from a roadmap node) is passed through to the game.
+// "O'yinlar" hub (mockup v2 #7): a navy page, "O'yinlar / Har bir o'yin — kichik dunyo" with the XP chip,
+// two big painted cards (Blok minorasi, Qizil avtobus) in a swipe row, then "Yana o'yinlar" rows (Kasb sinovi,
+// Tezkor hisob, Juftini top, and Vulqon sirri locked). Painted art only on the cards; everything else is flat.
+// ?skill=<id> (a roadmap node) is passed through to the skill-based games.
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { t } from "@/i18n/uz";
-import AppShell, { ScreenTop } from "@/components/ui/AppShell";
-import TutorPortrait from "@/components/characters/TutorPortrait";
-import { ArrowIcon } from "@/components/ui/icons";
+import AppShell from "@/components/ui/AppShell";
 import { useRound } from "@/components/games/useRound";
+import { useMe } from "@/lib/client/me";
 import { loadBest } from "@/lib/games/client";
 import type { GameId } from "@/lib/games/answer";
 import { getSkill } from "@/data/skills";
+import { courseOf, JOBS } from "@/lib/games/mission";
+import { BoltIcon, LockLineIcon } from "@/components/games/icons";
 
-const GAMES: { id: GameId; href: string; from: string; to: string; art: React.ReactNode }[] = [
-  {
-    id: "tower",
-    href: "/games/tower",
-    from: "#4d86ff",
-    to: "#2f6bff",
-    art: (
-      <span className="flex flex-col-reverse items-center gap-[3px]" aria-hidden>
-        {["#22b45a", "#ff8a1f", "#ffc42e", "#8a5cf6"].map((c, i) => (
-          <span key={c} className="vx-block block w-[46px]" style={{ background: c, height: 16, marginLeft: (i % 2) * 8 - 4 }} />
-        ))}
+const ART = (name: string) => `/art/game-${name}.webp`;
+
+function BigCard({ href, art, bg, title, sub, xp, testId }: { href: string; art: string; bg: string; title: string; sub: string; xp: number; testId: string }) {
+  return (
+    <Link href={href} className="hub-big w-[60%] max-w-[250px] flex-none snap-start no-underline" data-testid={testId}>
+      <span className="relative block aspect-[1.36] overflow-hidden rounded-[26px]" style={{ background: bg }}>
+        <span className="absolute top-3 left-3 z-[1] rounded-full bg-[#ffffff33] px-3 py-1 text-[13px] font-black text-white">{t.games.hub.xp(xp)}</span>
+        <img src={art} alt="" width={600} height={600} className="art-float absolute inset-x-0 -bottom-[6%] mx-auto h-[112%] w-auto object-contain" />
       </span>
-    ),
-  },
-  {
-    id: "speed",
-    href: "/games/speed",
-    from: "#ffb02e",
-    to: "#ff8a1f",
-    art: <span className="text-[40px] leading-none font-black text-white" aria-hidden>60″</span>,
-  },
-  {
-    id: "memory",
-    href: "/games/memory",
-    from: "#2fc98a",
-    to: "#22b45a",
-    art: (
-      <span className="grid grid-cols-2 gap-1" aria-hidden>
-        {["½", "", "", "π"].map((x, i) => (
-          <span key={i} className={`grid h-[26px] w-[22px] place-items-center rounded-md text-[13px] font-black ${x ? "bg-white text-ink" : "bg-white/35"}`}>{x}</span>
-        ))}
+      <span className="mt-2.5 block font-head text-[19px] leading-tight font-black text-white">{title}</span>
+      <span className="mt-0.5 block truncate text-[13px] font-bold text-[#aab3e6]">{sub}</span>
+    </Link>
+  );
+}
+
+function Row({ href, art, title, sub, locked, lockText, testId }: { href?: string; art: string; title: string; sub: string; locked?: boolean; lockText?: string; testId: string }) {
+  const inner = (
+    <>
+      <img src={art} alt="" width={600} height={600} loading="lazy" className={`h-[58px] w-[58px] flex-none object-contain ${locked ? "opacity-45 grayscale" : ""}`} />
+      <span className="min-w-0 flex-1">
+        <span className={`block font-head text-[17px] leading-tight font-black ${locked ? "text-white/70" : "text-white"}`}>{title}</span>
+        <span className="mt-0.5 block text-[13.5px] font-bold text-[#aab3e6]">{locked ? lockText : sub}</span>
       </span>
-    ),
-  },
-  {
-    id: "mission",
-    href: "/games/mission",
-    from: "#a07bff",
-    to: "#8a5cf6",
-    art: (
-      <span className="flex flex-col items-center" aria-hidden>
-        <span className="block h-[14px] w-[44px] rounded-t-[10px] bg-[#ffc42e] shadow-[inset_0_-3px_0_rgba(0,0,0,.15)]" />
-        <span className="block h-[5px] w-[54px] rounded-sm bg-[#f0a400]" />
-        <span className="mt-1.5 grid grid-cols-3 gap-[2px]">
-          {[0, 1, 2, 3, 4, 5].map((k) => (
-            <span key={k} className="block h-[8px] w-[14px] rounded-[2px] bg-white/80" />
-          ))}
+      {locked && (
+        <span className="grid h-9 w-9 flex-none place-items-center self-start rounded-full bg-white/10 text-white/80" aria-hidden>
+          <LockLineIcon size={16} />
         </span>
-      </span>
-    ),
-  },
-];
+      )}
+    </>
+  );
+  const cls = "flex min-h-[72px] items-center gap-3.5 rounded-[22px] bg-navy-2 px-3.5 py-2 no-underline";
+  return locked ? (
+    <div className={cls} aria-disabled="true" aria-label={`${title}: ${lockText}`} data-testid={testId}>
+      {inner}
+    </div>
+  ) : (
+    <Link href={href!} className={`${cls} hub-row`} data-testid={testId}>
+      {inner}
+    </Link>
+  );
+}
 
 export default function GamesPage() {
-  const { skills, characterId } = useRound();
-  const [best, setBest] = useState<Partial<Record<GameId, number>>>({});
+  const { skills } = useRound();
+  const { user } = useMe();
+  const [, setBest] = useState<Partial<Record<GameId, number>>>({});
   const [skillParam, setSkillParam] = useState<string | null>(null);
   useEffect(() => {
     setSkillParam(new URLSearchParams(window.location.search).get("skill"));
     void loadBest().then(setBest);
   }, []);
-  const names = { tower: t.games.tower, speed: t.games.speed, memory: t.games.memory, mission: t.games.mission };
-  const topic = skills?.length === 1 ? getSkill(skills[0])?.title_uz : null;
   const q = skillParam ? `?skill=${encodeURIComponent(skillParam)}` : "";
+  const skill = getSkill(skillParam ?? skills?.[0] ?? "");
+  const section = skill?.section ?? t.games.hub.defaultSection;
+  // Kasb sinovi row names the job of the learner's course (the game itself rotates jobs on replay)
+  const job = JOBS[courseOf(skillParam ?? skills?.[0])][0];
 
   return (
     <AppShell>
-      <ScreenTop title={t.games.title} back={null} />
-      <div className="px-[18px] pb-4 md:px-2">
-        <div className="relative flex items-end gap-2 overflow-hidden rounded-[24px] bg-white p-4 shadow-[0_10px_24px_rgba(47,107,255,.10)]">
-          <div className="min-w-0 flex-1 pb-1">
-            <div className="text-[15px] font-extrabold text-[#3a4266]">{t.games.subtitle}</div>
-            <div className="mt-2 inline-block rounded-full bg-soft px-3 py-1 text-[12px] font-black text-blue">{topic ? t.games.topic(topic) : t.games.mixed}</div>
+      {/* the navy page behind everything (the tab bar turns navy itself on /games) */}
+      <div className="fixed inset-0 z-0 bg-navy md:left-[232px]" aria-hidden />
+      <div className="relative z-[1] min-h-dvh px-[18px] pt-5 pb-6 md:px-6" data-testid="games-hub">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <h1 className="m-0 font-head text-[32px] leading-[1.05] font-black text-white">{t.games.title}</h1>
+            <div className="mt-1.5 text-[15px] font-bold text-[#aab3e6]">{t.games.hub.tagline}</div>
           </div>
-          <TutorPortrait id={characterId} pose="wave" frame="half" alt="" className="h-[110px] w-[100px] flex-none object-contain" style={{ objectPosition: "50% 100%" }} />
+          <span className="mt-1 flex flex-none items-center gap-1.5 rounded-full bg-white px-3.5 py-2 text-[15px] font-black text-[#8a5a00]" aria-label={t.games.xpEarned(user?.xp ?? 0)} data-testid="hub-xp">
+            <BoltIcon size={17} /> {user?.xp ?? 0}
+          </span>
         </div>
 
-        <ul className="m-0 mt-4 flex list-none flex-col gap-3 p-0">
-          {GAMES.map((g) => (
-            <li key={g.id}>
-              <Link href={`${g.href}${q}`} className="card flex items-center gap-3.5 p-3.5 no-underline" data-testid={`game-card-${g.id}`}>
-                <span className="grid h-[76px] w-[76px] flex-none place-items-center rounded-[20px] shadow-[inset_0_-5px_0_rgba(0,0,0,.14)]" style={{ background: `linear-gradient(160deg,${g.from},${g.to})` }}>
-                  {g.art}
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-[18px] font-black">{names[g.id].name}</span>
-                  <span className="mt-0.5 block text-[13px] leading-snug font-bold text-mut">{names[g.id].desc}</span>
-                  <span className="mt-1.5 block text-[12px] font-black text-gold-dark">{t.games.best(best[g.id] ?? 0)}</span>
-                </span>
-                <span className="grid h-11 w-11 flex-none place-items-center rounded-full bg-blue text-white" aria-hidden>
-                  <ArrowIcon size={18} />
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        {/* two big painted cards, swipe for the second */}
+        <div className="-mx-[18px] mt-4 flex snap-x snap-mandatory scroll-px-[18px] gap-3.5 overflow-x-auto px-[18px] pb-1 [scrollbar-width:none]" role="list" aria-label={t.games.hub.featured}>
+          <BigCard href={`/games/tower${q}`} art={ART("blok-minorasi")} bg="#2a3280" title={t.games.tower.name} sub={t.games.hub.towerSub(section)} xp={30} testId="game-card-tower" />
+          <BigCard href="/games/bus" art={ART("qizil-avtobus")} bg="#7a2a3a" title={t.games.bus.name} sub={t.games.bus.sub} xp={30} testId="game-card-bus" />
+        </div>
+
+        <h2 className="m-0 mt-5 mb-3 font-head text-[20px] font-black text-white">{t.games.hub.more}</h2>
+        <div className="flex flex-col gap-3">
+          <Row href={`/games/mission${q}`} art={ART("kasb-sinovi")} title={t.games.hub.missionTitle(job.title)} sub={t.games.hub.missionSub(job.finale.sign)} testId="game-card-mission" />
+          <Row href={`/games/speed${q}`} art={ART("tezkor-hisob")} title={t.games.speed.name} sub={t.games.hub.speedSub} testId="game-card-speed" />
+          <Row href={`/games/memory${q}`} art={ART("juftini-top")} title={t.games.memory.name} sub={t.games.hub.memorySub} testId="game-card-memory" />
+          <Row art={ART("vulqon-sirri")} title={t.games.hub.volcano} sub="" locked lockText={t.games.hub.volcanoLock} testId="game-card-volcano" />
+        </div>
       </div>
     </AppShell>
   );

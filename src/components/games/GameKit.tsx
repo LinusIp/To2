@@ -12,7 +12,7 @@ import { GameVoice } from "@/components/a11y/GameVoice"; // a11y-hook: voice-fir
 import type { Pose } from "@/components/characters/voxel";
 import { play, setSoundOn, soundOn } from "@/lib/games/sfx";
 
-export function GameFrame({ title, chip, calm, announce, children, testId, bleed = false, xp, xpFly }: {
+export function GameFrame({ title, chip, calm, announce, children, testId, bleed = false, xp, xpFly, v2 = false }: {
   title: string;
   chip?: React.ReactNode;
   calm: boolean;
@@ -25,8 +25,21 @@ export function GameFrame({ title, chip, calm, announce, children, testId, bleed
   xp?: number;
   /** bump `key` to fly "+amount XP" from the scene centre (or `from`, viewport px) to the counter */
   xpFly?: { key: number; amount: number; from?: { x: number; y: number } } | null;
+  /** Buddy v2 layout: no top bar — the game's scene panel has its own ✕ exit and pills (mockups 8–10) */
+  v2?: boolean;
 }) {
   const counter = useRef<HTMLSpanElement>(null);
+  if (v2)
+    return (
+      <main className={`v2-game mx-auto flex min-h-dvh max-w-[560px] flex-col ${calm ? "game-calm" : ""}`} data-testid={testId} aria-label={title}>
+        <h1 className="sr-only">{title}</h1>
+        <div aria-live="polite" aria-atomic="true" className="sr-only" data-testid="game-live">
+          {announce}
+        </div>
+        {children}
+        {xpFly && xpFly.amount > 0 && <XpFly key={xpFly.key} amount={xpFly.amount} from={xpFly.from} to={counter} calm={calm} />}
+      </main>
+    );
   return (
     <main className={`mx-auto flex min-h-dvh max-w-[560px] flex-col bg-ph ${bleed ? "" : "px-[18px] pb-6"} pt-3 ${calm ? "game-calm" : ""}`} data-testid={testId}>
       <div className={`flex h-[52px] flex-none items-center gap-2.5 ${bleed ? "px-[14px]" : ""}`}>
@@ -49,6 +62,15 @@ export function GameFrame({ title, chip, calm, announce, children, testId, bleed
       {children}
       {xpFly && xpFly.amount > 0 && <XpFly key={xpFly.key} amount={xpFly.amount} from={xpFly.from} to={counter} calm={calm} />}
     </main>
+  );
+}
+
+/** The round white ✕ in a v2 scene panel (games hide the tab bar). */
+export function ExitButton() {
+  return (
+    <Link href="/games" aria-label={t.games.close} title={t.games.close} className="v2-exit no-underline" data-testid="game-exit">
+      <CloseIcon />
+    </Link>
   );
 }
 
@@ -185,7 +207,22 @@ export function EndCard({ title, line, best, record, xp, characterId, calm, onAg
  * Same markup for all: data-testid="game-choice", data-state right/wrong, aria-label "n: answer", and
  * <GameVoice/> mounted here (a11y-hook: questions read aloud, "javob n" via the to2:voice event).
  */
-export function Choices({ choices, onPick, disabled, picked, correct, question, variant = "grid" }: { choices: string[]; onPick: (i: number) => void; disabled: boolean; picked: number | null; correct: number | null; /** read aloud in voice-first mode */ question?: string; variant?: "grid" | "blocks" | "lanes" }) {
+export function Choices({ choices, onPick, disabled, picked, correct, question, variant = "grid", onSelect, selected = null, cols }: {
+  choices: string[];
+  /** answer now (keys 1–4, voice "javob n", taps unless `onSelect`) */
+  onPick: (i: number) => void;
+  disabled: boolean;
+  picked: number | null;
+  correct: number | null;
+  /** read aloud in voice-first mode */
+  question?: string;
+  variant?: "grid" | "blocks" | "lanes" | "v2blocks" | "v2cards";
+  /** select-then-check screens (mockups 9, 10): a tap or a key only selects; the screen's main button answers.
+   *  Voice answers (GameVoice) still answer at once — hands-free players can't press the button. */
+  onSelect?: (i: number) => void;
+  selected?: number | null;
+  cols?: 2 | 3;
+}) {
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       if (disabled || e.altKey || e.ctrlKey || e.metaKey) return;
@@ -194,21 +231,33 @@ export function Choices({ choices, onPick, disabled, picked, correct, question, 
       const i = Number(e.key) - 1;
       if (i >= 0 && i < choices.length) {
         e.preventDefault();
-        onPick(i);
+        (onSelect ?? onPick)(i);
       }
     };
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
-  }, [choices.length, disabled, onPick]);
-  const cls = variant === "blocks" ? "game-choice vx-choice" : variant === "lanes" ? "game-choice lane-choice" : "game-choice";
+  }, [choices.length, disabled, onPick, onSelect]);
+  const cls = { grid: "game-choice", blocks: "game-choice vx-choice", lanes: "game-choice lane-choice", v2blocks: "game-choice v2-block", v2cards: "game-choice v2-card" }[variant];
+  const showKey = variant === "blocks" || variant === "lanes";
   return (
     <>
-      <div className={`grid grid-cols-2 ${variant === "grid" ? "gap-2.5" : "gap-2"}`} role="group" aria-label="Javoblar">
+      <div className={`grid ${(cols ?? (choices.length === 3 ? 3 : 2)) === 3 ? "grid-cols-3" : "grid-cols-2"} ${variant === "blocks" || variant === "lanes" ? "gap-2" : "gap-3"}`} role="group" aria-label="Javoblar">
         {choices.map((c, i) => {
           const state = picked == null ? undefined : i === correct ? "right" : i === picked ? "wrong" : undefined;
           return (
-            <button key={`${i}-${c}`} type="button" className={`${cls} px-2`} data-state={state} data-i={i % 4} disabled={disabled} onClick={() => onPick(i)} aria-label={`${i + 1}: ${c}`} data-testid="game-choice">
-              {variant !== "grid" && (
+            <button
+              key={`${i}-${c}`}
+              type="button"
+              className={`${cls} px-2`}
+              data-state={state}
+              data-i={i % 4}
+              disabled={disabled}
+              onClick={() => (onSelect ?? onPick)(i)}
+              aria-label={`${i + 1}: ${c}`}
+              aria-pressed={onSelect ? selected === i : undefined}
+              data-testid="game-choice"
+            >
+              {showKey && (
                 <span className="choice-key" aria-hidden>
                   {i + 1}
                 </span>
