@@ -948,6 +948,7 @@ html[data-calm] .pulse-current { animation: none !important; }
 .v2-block[data-i="1"] { background: #c2560c; --edge: #8a3d08; }
 .v2-block[data-i="2"] { background: #2c6b35; --edge: #1d4d25; }
 .v2-block[data-i="3"] { background: #b8392a; --edge: #7d2519; }
+.v2-block[data-state] { color: #fff; border: none; }
 .v2-block[data-state="right"] { outline: 4px solid #ffc42e; outline-offset: 3px; }
 .v2-block[data-state="wrong"] { opacity: 0.45; }
 .v2-block:disabled:not([data-state]) { opacity: 0.6; }
@@ -968,6 +969,13 @@ html[data-calm] .pulse-current { animation: none !important; }
 .v2-main.red { background: #d63a2f; box-shadow: 0 5px 0 #9c2a21; }
 .v2-main:disabled { opacity: 0.55; }
 .v2-ghost { min-height: 56px; border-radius: 20px; border: 2px solid var(--color-line); background: #fff; font-family: var(--font-head); font-weight: 900; font-size: 17px; color: var(--color-ink); box-shadow: 0 4px 0 var(--color-line); }
+/* Blok minorasi v2: the crane drops the tapped block onto the painted tower (or it falls off) */
+.tw-drop { animation: tw-drop 0.6s cubic-bezier(0.35, 0, 0.6, 1) both; }
+@keyframes tw-drop { 0% { transform: translateY(-160px); opacity: 1; } 65% { transform: translateY(0) scaleY(0.85); } 80% { transform: translateY(-4px); } 92% { transform: none; opacity: 1; } 100% { transform: none; opacity: 0; } }
+.tw-fall { animation: tw-fall 1.1s ease-in both; transform-origin: 50% 100%; }
+@keyframes tw-fall { 0% { transform: translateY(-160px); } 30% { transform: none; } 42% { transform: rotate(-10deg); } 54% { transform: rotate(9deg); } 66% { transform: rotate(-5deg); } 100% { transform: translate(120px, 220px) rotate(80deg); opacity: 0; } }
+.game-calm .tw-drop, .game-calm .tw-fall { animation: none !important; opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .tw-drop, .tw-fall { animation: none !important; opacity: 0; } }
 /* bus passengers + lanes */
 .bus-seat { height: 26px; flex: 1; border-radius: 8px; background: #efe5d6; transition: background 0.3s; }
 .bus-seat.on { background: #d63a2f; }
