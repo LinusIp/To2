@@ -1404,3 +1404,32 @@ G5 (the Uzbek decimal comma in all games; choices are display-only, and the chec
 | Back button over head | (found in screenshots) | `8c87d18` |
 **Not done / not in the report's plan:** English 🔊 (needs `GEMINI_API_KEY`), the report's final step "run the demo script on a real
 mid-range Android and an iPhone" (needs a human with phones), and real-phone fps.
+
+## 🧱 Buddy UI v2 — phase A: tokens, fonts, tab bar, motion (#5 To2-UI, branch `feat/v2-tokens`, 28 Nov) — not deployed
+Source of truth: `docs/mockups/v2/*.png`. Base for #7, #10 and #4's v2 screens.
+- **Tokens** (`globals.css` `@theme`): `paper #FBF5EC` · `ink #1C1A17` · card `#FFF` · `line #EFE5D6` · `cta #2C6B35` (pressed
+  `cta-pressed #1D4D25`) · `gold #FFC42E` · `tan #E7B472` (+ `tan-soft #F3E9D8` for the active pill) · `navy #101548` (+ `navy-2`,
+  `navy-3` for the games bar). Radius 20/24/30, warm shadows. **Old names are aliases**: `ph`/`bg` → paper, `ink` → warm ink,
+  `mut` → `#6B6357`, `line`/`soft`/`soft2` → paper lines, so un-restyled screens keep working. The blue scale is kept as an accent.
+- **Contrast** (#11's rules kept, the data-contrast/calm/dyslexia blocks untouched): white on cta 6.4:1, on cta-pressed 9.8:1;
+  ink on tan 9.2, on gold 10.9, on paper 16; mut on paper 5.5, on white 5.9; inactive tab label `#6F675B` on white 4.8;
+  navy bar labels `#B9BEE6` 7.7:1, white on the navy pill 11:1. e2e a11y axe passes.
+- **Buttons:** `.btn-primary` (and `.btn-green`) = the green CTA with a 5 px `#1D4D25` bottom edge that presses in. Secondary,
+  ghost and white are warm (ink text). One green primary per screen is up to each screen's owner.
+- **Fonts:** Outfit (headings `h1–h3`, `t-display…t-h3`, `--font-head`) + Nunito (body), **self-hosted** `@font-face`
+  (variable woff2, latin + latin-ext for Nunito; Outfit is latin-only, so `ʻ` (U+02BB) falls back to Nunito), `font-display: swap`,
+  preloaded. **No Google Fonts requests** (checked: 0). Lexend (dyslexia) unchanged.
+  - ⚠️ **Kalam** (the chalk UI font, `--font-chalk`) also came from Google Fonts. It isn't in `public/fonts/`, and I didn't download
+    it. `@font-face` points at `/fonts/kalam/kalam-700.woff2`. Until the team adds that file (OFL, Google Fonts "Kalam" 700), chalk
+    UI text falls back to Chalkboard SE / Segoe Print / Comic Sans. The handwriting board draws its own strokes and isn't affected.
+- **Tab bar** (`AppShell`): a floating rounded card, **Dunyo `/home` · Darslar `/towns` · O'yinlar `/games` · Ustoz `/tutors` ·
+  Profil `/settings`**, line icons in `icons.tsx` (`GlobeIcon`, `LessonsIcon`, `GamepadIcon`, `TutorIcon`, `StarLineIcon`), with the
+  active tab a tan pill. **Navy on `/games*`** (the page itself stays paper until #10 restyles the hub). Profil matches `/settings`
+  `/profile` `/progress` `/rewards` `/qulaylik`; Progress is a row under Profil (and its back button goes there). `--tabbar-h`
+  is now the bar's distance from the bottom edge (it floats), so the shared `pb-tabbar` padding still clears it. Games keep
+  `hideTabs` + ✕.
+- **Motion:** `.float-img` / `.float-img-slow` (gentle 5 px float), `.pulse-current` (current stop), `.press-in` (4 px press for
+  non-`.btn` tappables). All off under `prefers-reduced-motion` and `html[data-calm]`.
+- **Checks:** vitest 360/360 · tsc clean · build ok · **e2e 39/39 incl. a11y axe** (own :5211, no `.dev.vars`).
+  `node scripts/v2-ui-shots.mjs <tag> [base] [paths…]` (390×844): 5 tabs on one line on every page, the right tab active.
+  Screenshots `docs/screenshots/v2/ui/a-*.png`.

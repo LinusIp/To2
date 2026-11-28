@@ -1,6 +1,6 @@
 "use client";
-// App chrome: bottom tabs on phones (Bosh sahifa · Darslar · O'yinlar · Progress · Profil — Mukofotlar lives
-// under Profil), a white sidebar on tablet/desktop with the content in a centred column.
+// App chrome (Buddy UI v2, docs/mockups/v2): a floating 5-tab bar on phones — Dunyo · Darslar · O'yinlar · Ustoz ·
+// Profil (Progress and Mukofotlar live under Profil) — white on paper, navy on the games hub; a sidebar on tablet/desktop.
 // Bottom padding: ONE rule for every page — the tab bar's real height (measured, so safe-area insets and
 // Android text zoom are included) + 16 px, exposed as --tabbar-h. Pages add no padding of their own for it.
 import Link from "next/link";
@@ -8,17 +8,17 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { t } from "@/i18n/uz";
 import { useMe } from "@/lib/client/me";
-import { BlocksIcon, BookIcon, ChartIcon, FlameIcon, HomeIcon, Logo, UserIcon } from "./icons";
+import { FlameIcon, GamepadIcon, GlobeIcon, LessonsIcon, Logo, StarLineIcon, TutorIcon } from "./icons";
 import TutorPortrait from "@/components/characters/TutorPortrait";
 import { Toaster } from "./Toast";
 import { brand } from "@/config/brand";
 
 const TABS = [
-  { href: "/home", label: t.tabs.home, Icon: HomeIcon, match: ["/home"] },
-  { href: "/towns", label: t.tabs.lessons, Icon: BookIcon, match: ["/towns", "/town", "/map", "/roadmap", "/lesson", "/practice"] },
-  { href: "/games", label: t.games.tab, Icon: BlocksIcon, match: ["/games"] },
-  { href: "/progress", label: t.tabs.progress, Icon: ChartIcon, match: ["/progress"] },
-  { href: "/settings", label: t.tabs.profile, Icon: UserIcon, match: ["/settings", "/tutors", "/profile", "/rewards"] },
+  { href: "/home", label: t.tabs.world, Icon: GlobeIcon, match: ["/home", "/fan"] },
+  { href: "/towns", label: t.tabs.lessons, Icon: LessonsIcon, match: ["/towns", "/town", "/map", "/roadmap", "/lesson", "/practice"] },
+  { href: "/games", label: t.games.tab, Icon: GamepadIcon, match: ["/games"] },
+  { href: "/tutors", label: t.tabs.tutor, Icon: TutorIcon, match: ["/tutors"] },
+  { href: "/settings", label: t.tabs.profile, Icon: StarLineIcon, match: ["/settings", "/profile", "/progress", "/rewards", "/qulaylik"] },
 ];
 
 export default function AppShell({ children, wide = false, hideTabs = false }: { children: React.ReactNode; wide?: boolean; hideTabs?: boolean }) {
@@ -28,13 +28,15 @@ export default function AppShell({ children, wide = false, hideTabs = false }: {
     void load();
   }, [load]);
   const on = (m: string[]) => m.some((p) => path.startsWith(p));
+  const navy = path.startsWith("/games"); // the games hub is navy (mockup 7)
   const bar = useRef<HTMLElement>(null);
   // publish the tab bar's real height (incl. safe area / text zoom) as --tabbar-h for the shared padding
   useEffect(() => {
     const el = bar.current;
     if (!el || typeof ResizeObserver === "undefined") return;
     const root = document.documentElement;
-    const set = () => root.style.setProperty("--tabbar-h", `${Math.ceil(el.getBoundingClientRect().height)}px`);
+    // the bar floats above the bottom edge: reserve its height + the gap under it
+    const set = () => root.style.setProperty("--tabbar-h", `${Math.ceil(window.innerHeight - el.getBoundingClientRect().top)}px`);
     set();
     const ro = new ResizeObserver(set);
     ro.observe(el, { box: "border-box" });
@@ -56,7 +58,7 @@ export default function AppShell({ children, wide = false, hideTabs = false }: {
               key={href}
               href={href}
               aria-current={on(match) ? "page" : undefined}
-              className={`relative flex h-12 items-center gap-3 rounded-2xl px-3 text-[15px] font-extrabold no-underline transition-colors duration-150 ${on(match) ? "bg-blue-50 text-blue-700 shadow-[inset_0_0_0_2px_var(--color-blue-100)]" : "text-[#3a4266] hover:bg-soft"}`}
+              className={`relative flex h-12 items-center gap-3 rounded-2xl px-3 text-[15px] font-extrabold no-underline transition-colors duration-150 ${on(match) ? "bg-tan-soft text-ink" : "text-[#5d5549] hover:bg-soft"}`}
             >
               <Icon size={22} />
               {label}
@@ -91,20 +93,21 @@ export default function AppShell({ children, wide = false, hideTabs = false }: {
         <nav
           ref={bar}
           aria-label={t.nav.main}
-          className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 rounded-t-[24px] bg-white px-1 pt-2 shadow-[0_-2px_0_rgba(31,54,120,.04),0_-8px_24px_rgba(31,54,120,.08)] md:hidden"
-          style={{ paddingBottom: "max(12px, env(safe-area-inset-bottom))" }}
+          className={`tabbar ${navy ? "navy" : ""} fixed inset-x-3 z-30 grid grid-cols-5 gap-1 rounded-[26px] p-1.5 md:hidden`}
+          style={{ bottom: "max(10px, env(safe-area-inset-bottom))" }}
+          data-testid="tabbar"
         >
           {TABS.map(({ href, label, Icon, match }) => (
             <Link
               key={href}
               href={href}
               aria-current={on(match) ? "page" : undefined}
-              className={`group flex h-[62px] min-w-0 flex-col items-center justify-center gap-1 text-[12px] leading-tight font-extrabold whitespace-nowrap no-underline ${on(match) ? "text-blue-700" : "text-[#5f6788]"}`}
+              className="group flex min-w-0 no-underline"
             >
-              <span className={`grid h-8 w-12 max-w-full flex-none place-items-center rounded-full transition-[background,transform] duration-200 group-active:scale-90 ${on(match) ? "bg-blue-50" : ""}`}>
+              <span className="tab-pill flex h-[58px] w-full min-w-0 flex-col items-center justify-center gap-1 rounded-[20px] text-[12px] leading-tight font-extrabold whitespace-nowrap transition-[background,transform] duration-200 group-active:scale-95">
                 <Icon size={24} />
+                {label}
               </span>
-              {label}
             </Link>
           ))}
         </nav>

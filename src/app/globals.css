@@ -1,15 +1,63 @@
 @import "tailwindcss";
 
-/* Design tokens — docs/prototypes/mobile-app.html (CLAUDE.md ★ Design update) */
+/* ── v2 fonts, self-hosted (public/fonts, SIL OFL 1.1 — public/fonts/OFL-nunito-outfit.txt); no Google Fonts at runtime ── */
+@font-face {
+  font-family: Nunito;
+  font-style: normal;
+  font-weight: 200 1000;
+  font-display: swap;
+  src: url("/fonts/nunito/nunito-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: Nunito;
+  font-style: normal;
+  font-weight: 200 1000;
+  font-display: swap;
+  src: url("/fonts/nunito/nunito-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* Outfit ships latin only; Uzbek's oʻ/gʻ (U+02BB) and ' fall back to Nunito per glyph */
+@font-face {
+  font-family: Outfit;
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/outfit/outfit-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212, U+FEFF, U+FFFD;
+}
+/* chalk UI text (not the handwriting board, which draws its own strokes). The file isn't in the repo yet:
+   until public/fonts/kalam/kalam-700.woff2 is added, --font-chalk falls back to local chalk-like fonts. */
+@font-face {
+  font-family: Kalam;
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: local("Kalam Bold"), local("Kalam-Bold"), url("/fonts/kalam/kalam-700.woff2") format("woff2");
+}
+
+/* Design tokens — Buddy UI v2 (docs/mockups/v2, 28 Nov). Old names stay as aliases of the new warm palette, so screens
+   that aren't restyled yet keep working: bg/ph → paper, ink → warm ink, line/soft → paper lines. */
 @theme {
-  --color-bg: #e8edfb;
-  --color-ph: #f3f6fe;
+  /* v2 palette */
+  --color-paper: #fbf5ec; /* page background */
+  --color-paper-2: #f6eee1; /* desktop page / sunk areas */
+  --color-cta: #2c6b35; /* the ONE green primary per screen — white on it 6.4:1 */
+  --color-cta-pressed: #1d4d25; /* pressed + its 3D bottom edge — white 9.8:1 */
+  --color-tan: #e7b472; /* ink on tan 9.2:1 */
+  --color-tan-soft: #f3e9d8; /* active tab pill */
+  --color-navy: #101548; /* games hub */
+  --color-navy-2: #1e2563; /* games cards / navy tab bar */
+  --color-navy-3: #2a3280; /* navy active pill — white 11:1 */
+
+  --color-bg: #f6eee1;
+  --color-ph: #fbf5ec;
   --color-card: #ffffff;
-  --color-ink: #141a3a;
-    --color-mut: #5f6787; /* inclusive: 5.1:1 on the page bg (e2e/a11y.spec.ts) */
-  --color-line: #e3e8f6;
-  --color-soft: #eef2fd;
-  --color-soft2: #dfe6fa;
+  --color-ink: #1c1a17; /* 16:1 on paper */
+  --color-mut: #6b6357; /* inclusive: 5.5:1 on paper, 5.9:1 on white (e2e/a11y.spec.ts) */
+  --color-line: #efe5d6;
+  --color-soft: #f5ede0;
+  --color-soft2: #efe5d6;
 
   /* one blue scale (primary = 600: white text 5.2:1) */
   --color-blue-50: #eef4ff;
@@ -54,17 +102,19 @@
   --color-chalk-yellow: #f2c94c;
   --color-note: #ff9f43;
 
+  /* self-hosted (public/fonts, SIL OFL): Outfit headings, Nunito body; Kalam = chalk UI text (file added by the team) */
   --font-body: Nunito, system-ui, sans-serif;
-  --font-chalk: Kalam, "Comic Sans MS", cursive;
+  --font-head: Outfit, Nunito, system-ui, sans-serif;
+  --font-chalk: Kalam, "Chalkboard SE", "Segoe Print", "Comic Sans MS", cursive;
 
-  /* radius 16 / 24 / 32 */
-  --radius-sm: 16px;
+  /* radius 20 / 24 / 30 (v2: 20–30) */
+  --radius-sm: 20px;
   --radius-md: 24px;
-  --radius-lg: 32px;
+  --radius-lg: 30px;
 
-  /* two shadow levels: 1 = resting card, 2 = raised / hovered / hero */
-  --shadow-1: 0 2px 0 rgba(31, 54, 120, 0.06), 0 6px 18px rgba(31, 54, 120, 0.08);
-  --shadow-2: 0 4px 0 rgba(31, 54, 120, 0.07), 0 16px 36px rgba(31, 54, 120, 0.16);
+  /* two shadow levels (warm): 1 = resting card, 2 = raised / hovered / hero */
+  --shadow-1: 0 2px 0 rgba(70, 52, 25, 0.06), 0 6px 18px rgba(70, 52, 25, 0.08);
+  --shadow-2: 0 4px 0 rgba(70, 52, 25, 0.07), 0 16px 36px rgba(70, 52, 25, 0.14);
   --shadow-card: var(--shadow-1);
   --shadow-float: var(--shadow-2);
   --shadow-blue: 0 5px 0 var(--color-blue-800), 0 10px 22px rgba(37, 99, 235, 0.3);
@@ -77,10 +127,10 @@
 }
 
 /* type scale (Nunito 700/800/900) — 8-pt rhythm: line-heights are multiples of 4/8 */
-@utility t-display { font-size: 40px; line-height: 48px; font-weight: 900; letter-spacing: -0.5px; }
-@utility t-h1 { font-size: 28px; line-height: 36px; font-weight: 900; letter-spacing: -0.2px; }
-@utility t-h2 { font-size: 22px; line-height: 28px; font-weight: 900; }
-@utility t-h3 { font-size: 18px; line-height: 24px; font-weight: 900; }
+@utility t-display { font-family: var(--font-head); font-size: 40px; line-height: 48px; font-weight: 900; letter-spacing: -0.5px; }
+@utility t-h1 { font-family: var(--font-head); font-size: 28px; line-height: 36px; font-weight: 900; letter-spacing: -0.2px; }
+@utility t-h2 { font-family: var(--font-head); font-size: 22px; line-height: 28px; font-weight: 900; }
+@utility t-h3 { font-family: var(--font-head); font-size: 18px; line-height: 24px; font-weight: 900; }
 @utility t-body { font-size: 16px; line-height: 24px; font-weight: 700; }
 @utility t-small { font-size: 14px; line-height: 20px; font-weight: 700; }
 @utility t-caption { font-size: 12px; line-height: 16px; font-weight: 800; letter-spacing: 0.3px; }
@@ -100,6 +150,11 @@
   }
   a {
     color: inherit;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-head);
   }
   :focus-visible {
     outline: 3px solid var(--color-gold);
@@ -151,7 +206,7 @@
 
   /* ── buttons: chunky 3D (solid bottom edge), press = sink into the edge; ≥ 48 px ── */
   .btn {
-    --edge: #cfd7ee;
+    --edge: #e3d7c3;
     position: relative;
     display: inline-flex;
     align-items: center;
@@ -188,31 +243,33 @@
     cursor: not-allowed;
     filter: saturate(0.6);
   }
+  /* v2: the ONE green primary per screen (white 6.4:1); 5 px bottom edge that presses in */
   .btn-primary {
-    --edge: var(--color-blue-800);
+    --edge: var(--color-cta-pressed);
     border-color: transparent;
-    background: var(--color-blue-600);
+    background: var(--color-cta);
     color: #fff;
     min-height: 58px;
     font-size: 18px;
-    box-shadow: 0 5px 0 var(--edge), 0 12px 22px rgba(37, 99, 235, 0.28);
+    box-shadow: 0 5px 0 var(--edge), 0 12px 22px rgba(44, 107, 53, 0.24);
   }
   .btn-primary:active:not(:disabled) {
     transform: translateY(5px);
-    box-shadow: 0 0 0 var(--edge), 0 4px 10px rgba(37, 99, 235, 0.25);
+    background: var(--color-cta-pressed);
+    box-shadow: 0 0 0 var(--edge), 0 4px 10px rgba(44, 107, 53, 0.2);
   }
   .btn-secondary {
-    --edge: var(--color-blue-200);
-    border-color: var(--color-blue-200);
+    --edge: #e3d7c3;
+    border-color: var(--color-line);
     background: #fff;
-    color: var(--color-blue-700);
+    color: var(--color-ink);
   }
   .btn-ghost {
     --edge: transparent;
     border-color: transparent;
     background: transparent;
     box-shadow: none;
-    color: var(--color-blue-700);
+    color: var(--color-ink);
   }
   @media (hover: hover) {
     .btn-ghost:hover:not(:disabled) {
@@ -228,17 +285,17 @@
     color: #b4380a;
   }
   .btn-green {
-    --edge: var(--color-green-dark);
+    --edge: var(--color-cta-pressed);
     border-color: transparent;
-    background: var(--color-green-btn);
+    background: var(--color-cta);
     color: #fff;
-    box-shadow: 0 5px 0 var(--edge), 0 12px 22px rgba(22, 137, 63, 0.25);
+    box-shadow: 0 5px 0 var(--edge), 0 12px 22px rgba(44, 107, 53, 0.24);
   }
   .btn-white {
-    --edge: #b9c6ea;
+    --edge: #e3d7c3;
     border-color: transparent;
     background: #fff;
-    color: var(--color-blue-800);
+    color: var(--color-ink);
     min-height: 58px;
     box-shadow: 0 5px 0 var(--edge), 0 12px 24px rgba(0, 0, 0, 0.16);
   }
@@ -844,3 +901,36 @@ html[data-dyslexia] .typed-board { font-family: Lexend, Verdana, system-ui, sans
   .vx-g-fall, .race-boost { animation: none !important; opacity: 0; }
   .tower-world, .race-runner { transition: none; }
 }
+
+/* ── v2 motion utilities (28 Nov): images float gently, the current stop pulses, buttons press in (.btn / .press-in).
+   All off under prefers-reduced-motion and calm mode (html[data-calm]). ── */
+@keyframes v2-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+@keyframes v2-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(44, 107, 53, 0.45); transform: scale(1); }
+  50% { box-shadow: 0 0 0 10px rgba(44, 107, 53, 0); transform: scale(1.04); }
+}
+.float-img { animation: v2-float 4.2s ease-in-out infinite; will-change: transform; }
+.float-img-slow { animation: v2-float 6s ease-in-out infinite; animation-delay: -2s; will-change: transform; }
+.pulse-current { animation: v2-pulse 1.8s ease-in-out infinite; }
+.press-in { transition: transform 120ms var(--ease-out), box-shadow 120ms var(--ease-out); box-shadow: 0 4px 0 var(--press-edge, #e3d7c3); }
+.press-in:active { transform: translateY(4px); box-shadow: 0 0 0 var(--press-edge, #e3d7c3); }
+@media (prefers-reduced-motion: reduce) {
+  .float-img, .float-img-slow, .pulse-current { animation: none !important; }
+  .press-in, .press-in:active { transition: none !important; }
+}
+html[data-calm] .float-img,
+html[data-calm] .float-img-slow,
+html[data-calm] .pulse-current { animation: none !important; }
+
+/* ── v2 tab bar: a floating card on paper; navy on the games hub ── */
+.tabbar { background: #fff; box-shadow: 0 2px 0 rgba(70, 52, 25, 0.05), 0 10px 28px rgba(70, 52, 25, 0.14); }
+.tabbar a { color: #6f675b; } /* 4.8:1 on white */
+.tabbar a[aria-current="page"] { color: var(--color-ink); }
+.tabbar a[aria-current="page"] .tab-pill { background: var(--color-tan-soft); }
+.tabbar.navy { background: var(--color-navy-2); box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35); }
+.tabbar.navy a { color: #b9bee6; } /* 7.7:1 on navy */
+.tabbar.navy a[aria-current="page"] { color: #fff; }
+.tabbar.navy a[aria-current="page"] .tab-pill { background: var(--color-navy-3); }

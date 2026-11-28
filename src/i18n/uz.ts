@@ -256,7 +256,7 @@ export const t = {
     title: "Maxfiylik siyosati",
   },
   streakToday: (n: number) => `${n} kunlik seriya — bugun ham davom eting`,
-  tabs: { home: "Bosh sahifa", lessons: "Darslar", progress: "Progress", rewards: "Mukofotlar", profile: "Profil", settings: "Sozlamalar" },
+  tabs: { world: "Dunyo", tutor: "Ustoz", home: "Bosh sahifa", lessons: "Darslar", progress: "Progress", rewards: "Mukofotlar", profile: "Profil", settings: "Sozlamalar" },
   splash: { tagline1: "Har bir fan — bir shahar.", tagline2: "Har bir topshiriq — bir bino.", start: "Boshlash", login: "Kirish", cont: "Davom etish" },
   home: {
     today: "Bugungi dars",

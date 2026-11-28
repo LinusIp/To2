@@ -159,6 +159,11 @@ export default function SettingsPage() {
         </section>
 
         <div className="card overflow-hidden">
+          <Row href="/progress">
+            <Ico d="M5 20V11M12 20V5M19 20v-6" c="#2c6b35" />
+            {t.tabs.progress}
+            <ChevronIcon className="ml-auto text-mut" />
+          </Row>
           <Row href="/rewards">
             <Ico d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8M10 17h4" c="#b45309" />
             {t.tabs.rewards}
