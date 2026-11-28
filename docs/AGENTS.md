@@ -238,7 +238,7 @@ Reference: `docs/mockups/v2/` (15 PNGs + README with tokens, art map and UX rule
 | Order | Session | Work | Branch | Status |
 |---|---|---|---|---|
 | 1 | #5 To2-UI | phase A: tokens, Outfit + Nunito, button style, 5-tab bar (Dunyo · Darslar · O'yinlar · Ustoz · Profil) | `feat/v2-tokens` | ✅ merged to main `8955a5a` (not deployed; Kalam kept on Google Fonts until self-hosted) |
-| 2 | #5 To2-UI | phase B: Welcome, Home map, Matematika topics, Tutor picker, Profile, Qulaylik | `feat/v2-ui` | ⏸ WIP `bed8681` (Home map, Welcome, topics, picker, ScreenTop done; Profile + Qulaylik + checks left); session hit its usage limit |
+| 2 | #5 To2-UI | phase B: Welcome, Home map, Matematika topics, Tutor picker, Profile, Qulaylik | `feat/v2-ui` | ✅ phase B merged to main (not deployed): Welcome, Home map, topics, picker, /profile, Qulaylik. No "Iliq" colour setting yet |
 | 2 | #7 To2-Roadmap | topic tower (stops on the road, colour + icon + word, current stop pulses) | `feat/v2-tower` | running, nothing pushed yet (#5's topics cards link to `/town/math?mavzu=<section>`) |
 | 2 | #10 To2-Games | navy hub, Blok minorasi, NEW Qizil avtobus, Kasb sinovi, Tezkor hisob, Juftini top | `feat/v2-games` | hub + Qizil avtobus ✅ merged to main `e6cb6f5` (not deployed); 4 game restyles in progress. Qizil avtobus's main button is red, as in mockup 9 (PNG wins) |
 | 2 | #4 To2-Tutor | lesson bottom panel restyle, Practice screen | `feat/v2-lesson` | ⏸ WIP `5370c21` (shot script + before shots only; restyle not started); usage limit |
