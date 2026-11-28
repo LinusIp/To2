@@ -237,12 +237,14 @@ Reference: `docs/mockups/v2/` (15 PNGs + README with tokens, art map and UX rule
 
 | Order | Session | Work | Branch | Status |
 |---|---|---|---|---|
-| 1 | #5 To2-UI | phase A: tokens, Outfit + Nunito, button style, 5-tab bar (Dunyo · Darslar · O'yinlar · Ustoz · Profil) | `feat/v2-tokens` | started 28 Nov |
-| 2 | #5 To2-UI | phase B: Welcome, Home map, Matematika topics, Tutor picker, Profile, Qulaylik | `feat/v2-ui` | after phase A merges |
-| 2 | #7 To2-Roadmap | topic tower (stops on the road, colour + icon + word, current stop pulses) | `feat/v2-tower` | after phase A merges |
-| 2 | #10 To2-Games | navy hub, Blok minorasi, NEW Qizil avtobus, Kasb sinovi, Tezkor hisob, Juftini top | `feat/v2-games` | after phase A merges |
-| 2 | #4 To2-Tutor | lesson bottom panel restyle, Practice screen | `feat/v2-lesson` | after phase A merges |
+| 1 | #5 To2-UI | phase A: tokens, Outfit + Nunito, button style, 5-tab bar (Dunyo · Darslar · O'yinlar · Ustoz · Profil) | `feat/v2-tokens` | ✅ merged to main `8955a5a` (not deployed; Kalam kept on Google Fonts until self-hosted) |
+| 2 | #5 To2-UI | phase B: Welcome, Home map, Matematika topics, Tutor picker, Profile, Qulaylik | `feat/v2-ui` | ✅ phase B merged to main (not deployed): Welcome, Home map, topics, picker, /profile, Qulaylik. No "Iliq" colour setting yet |
+| 2 | #7 To2-Roadmap | topic tower (stops on the road, colour + icon + word, current stop pulses) | `feat/v2-tower` | running, nothing pushed yet (#5's topics cards link to `/town/math?mavzu=<section>`) |
+| 2 | #10 To2-Games | navy hub, Blok minorasi, NEW Qizil avtobus, Kasb sinovi, Tezkor hisob, Juftini top | `feat/v2-games` | hub + Qizil avtobus ✅ merged to main `e6cb6f5` (not deployed); 4 game restyles in progress. Qizil avtobus's main button is red, as in mockup 9 (PNG wins) |
+| 2 | #4 To2-Tutor | lesson bottom panel restyle, Practice screen | `feat/v2-lesson` | ⏸ WIP `5370c21` (shot script + before shots only; restyle not started); usage limit |
 | 3 | #11 To2-Access | contrast, big text, voice-first, reduced motion on every new screen | `fix/v2-a11y` | as screens land |
+| 4 | #10 To2-Games | **3D Blok minorasi** (three.js scene: public/art/crane.glb + RoundedBox blocks + 3×3 tiles + Lola via #4's setup; camera rises; swing/land/tip-off; reduced motion = no motion; UX: topic name on the board, one "7 / 10" progress, 4 buttons ≥ 64 px) | `feat/blok-3d` | queued: starts after #5 phase B is merged (user's order) |
+Fonts: Outfit, Nunito and Kalam are all self-hosted (Kalam since `72a2587`); no Google Fonts requests.
 Rules: AppShell / tokens belong to #5. Painted art only on the map, tower, game scenes and tutor base. 0 VoiceLab credits. Only the orchestrator merges and releases.
 
 ## Overlaps and conflicts

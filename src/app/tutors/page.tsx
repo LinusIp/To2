@@ -36,7 +36,7 @@ export default function TutorsPage() {
 
   return (
     <AppShell>
-      <ScreenTop title={t.tutors.title} back="/settings" />
+      <ScreenTop title={ui.v2.chooseTutor} back="/home" />
       <div className="px-[18px] pb-6 md:px-2">
         {err && (
           <div role="alert" className="mb-3 rounded-[14px] bg-[#fff4e8] px-3.5 py-2.5 text-[14px] font-extrabold text-[#c2410c]">

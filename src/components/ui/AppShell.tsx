@@ -18,7 +18,7 @@ const TABS = [
   { href: "/towns", label: t.tabs.lessons, Icon: LessonsIcon, match: ["/towns", "/town", "/map", "/roadmap", "/lesson", "/practice"] },
   { href: "/games", label: t.games.tab, Icon: GamepadIcon, match: ["/games"] },
   { href: "/tutors", label: t.tabs.tutor, Icon: TutorIcon, match: ["/tutors"] },
-  { href: "/settings", label: t.tabs.profile, Icon: StarLineIcon, match: ["/settings", "/profile", "/progress", "/rewards", "/qulaylik"] },
+  { href: "/profile", label: t.tabs.profile, Icon: StarLineIcon, match: ["/profile", "/settings", "/progress", "/rewards", "/qulaylik"] },
 ];
 
 export default function AppShell({ children, wide = false, hideTabs = false }: { children: React.ReactNode; wide?: boolean; hideTabs?: boolean }) {
@@ -70,7 +70,7 @@ export default function AppShell({ children, wide = false, hideTabs = false }: {
             <div className="flex items-center gap-2 rounded-2xl bg-[#fff4dc] px-3 py-2.5 text-[14px] font-extrabold text-[#8a5300] shadow-[0_3px_0_#f7dfa8]">
               <FlameIcon size={20} /> {t.profile.streakDays(user.streak)}
             </div>
-            <Link href="/settings" className="flex items-center gap-3 rounded-2xl px-2 py-2 no-underline hover:bg-soft">
+            <Link href="/profile" className="flex items-center gap-3 rounded-2xl px-2 py-2 no-underline hover:bg-soft">
               <span className="h-11 w-11 flex-none overflow-hidden rounded-full bg-soft2">
                 <TutorPortrait id={user.characterId} pose="idle" frame="face" className="h-11 w-11" alt="" />
               </span>
@@ -117,21 +117,19 @@ export default function AppShell({ children, wide = false, hideTabs = false }: {
   );
 }
 
-/** Screen header used on inner pages: back button · title · right slot. */
+/** Screen header used on inner pages (v2): a round white back button · the title, left-aligned · right slot. */
 export function ScreenTop({ title, back = "/home", right }: { title: string; back?: string | null; right?: React.ReactNode }) {
   return (
-    <div className="flex min-h-[52px] items-center justify-between gap-2 px-4 pt-3 md:px-2 md:pt-6">
-      {back ? (
-        <Link href={back} aria-label={t.nav.back} title={t.nav.back} className="icon-btn">
+    <div className="flex min-h-[64px] items-center gap-3 px-4 pt-4 md:px-2 md:pt-6">
+      {back && (
+        <Link href={back} aria-label={t.nav.back} title={t.nav.back} className="icon-btn flex-none rounded-full bg-white shadow-[var(--shadow-1)]">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
             <path d="M15 5l-7 7 7 7" />
           </svg>
         </Link>
-      ) : (
-        <div className="w-11" />
       )}
-      <h1 className="t-h2 m-0 min-w-0 text-center leading-tight">{title}</h1>
-      <div className="flex min-w-11 justify-end">{right}</div>
+      <h1 className="m-0 min-w-0 flex-1 text-[28px] leading-tight font-extrabold">{title}</h1>
+      {right && <div className="flex flex-none justify-end">{right}</div>}
     </div>
   );
 }

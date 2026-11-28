@@ -1433,3 +1433,39 @@ Source of truth: `docs/mockups/v2/*.png`. Base for #7, #10 and #4's v2 screens.
 - **Checks:** vitest 360/360 · tsc clean · build ok · **e2e 39/39 incl. a11y axe** (own :5211, no `.dev.vars`).
   `node scripts/v2-ui-shots.mjs <tag> [base] [paths…]` (390×844): 5 tabs on one line on every page, the right tab active.
   Screenshots `docs/screenshots/v2/ui/a-*.png`.
+
+## 🗺️ Buddy UI v2 — phase B: #5's screens (branch `feat/v2-ui`, 28 Nov) — not deployed
+Built on phase A tokens, with main merged (self-hosted Kalam; 0 Google requests). Shots next to the mockups:
+`docs/screenshots/v2/ui/README.md`.
+- **1 Welcome `/`:** flat SVG illustration (`WelcomeArt`: tan circles, open book, sprout, pencil) with the tutor on the book;
+  pager dots, Outfit title, one green "Boshlash" (returning learners: "Davom etish"), "Hisobim bor — kirish". #11's a11y
+  badge link is kept. The landing sections below the fold are unchanged.
+- **2 Home `/home`:** `public/art/world-map.webp` full width. Island labels are real links ≥ 48 px at the mockup's positions:
+  Matematika / Fizika / Ingliz tili → `/fan/<id>`, with the next topic and % mastered; Kimyo is locked ("Tez orada", not a
+  link). Header: avatar → /tutors, "Salom, <name>!" (guests: "Salom!" + the tutor's line), level · grade, streak + XP chips.
+  "Bugungi dars" card with flat topic art, a progress bar and ONE green "Davom ettirish" → the current lesson (no path yet →
+  diagnostic). TopicAsk ("Qaysi mavzuni…", any-topic lessons) stays below the fold, so that feature is still reachable. The old
+  game card, subject tiles and progress card are gone (O'yinlar and Profil tabs cover them).
+- **3 Topics `/fan/[subjectId]`:** now a client page (it needs mastery + roadmap). Back + search (filters the cards), a flat
+  hero in the subject colour (`aaFill`, AA) with the tutor, "Mavzular N / M ochiq", 2-column topic cards with flat SVG art
+  (`src/components/v2/TopicArt.tsx`), "N dars · X%" + green bar, locked = all of the section's skills locked on the roadmap.
+  - Maths cards → `/town/math?mavzu=<section>` (**#7: the tower can read `mavzu`**).
+  - Fizika / Ingliz cards → the section's first unfinished lesson: their towns are practice-only, and the old list linked
+    lessons directly, so this keeps them (and the pinned demo lessons) reachable.
+- **11 Tutor picker** (`/tutors`, `/onboarding`): a flat sky card; #4's `TutorHero` stands on `public/art/tutor-base.webp`;
+  "Eshit" is a dark pill; the greeting bubble sits left of the head with its tail pointing at it (checked with live 3D at 390 and
+  360: bubble ends left of the tutor's box). Playable tutors in a row of 3 (selected = ink outline + tick); "TEZ ORADA" lock
+  tiles keep tap-to-greet (static files, never `/api/tts`).
+- **12 Profile `/profile`** (was a redirect to /progress): tan learner card (face · level · XP bar), the week's streak, badges
+  as flat SVG medals (earned = colour, else grey + lock; from streak / XP / lessons / mastered), "Mening dunyolarim" (the four
+  games with their diorama art → the game), rows to **Progress, Mukofotlar, Sozlamalar**; gear → /settings. The Profil tab
+  now opens /profile (it still matches /settings, /progress, /rewards, /qulaylik); those pages go back to /profile.
+- **13 Qulaylik:** restyle only, all of #11's settings, presets, test ids and behaviour kept. New `QuickSettings` card: text-size
+  stepper (same 100/125/150 % values), "Ranglar" Oddiy/Kontrast (= high contrast), "Doska yozuvi" Qo'lyozma/Bosma (= typed
+  board). Warm preset cards with tan icon tiles and green switches (off track 3.7:1).
+  - ⚠️ The mockup's third colour, **"Iliq"**, has no setting behind it, so I left it out rather than invent behaviour (#11's call).
+- **Shared:** `ScreenTop` is now the v2 header (round white back button + left-aligned Outfit title) on every inner page.
+  New icons: Bolt, Play, Search.
+- ⚠️ #11's strings still say **"To2"** ("To2 — hamma uchun…", the Qulaylik intro); they're in `uz.ts` (a11y block), not mine.
+- **Checks:** vitest 360/360 · tsc clean · build ok · e2e 38/39 on my own :5211 (no `.dev.vars`). The one failure was a flow-spec
+  harness race (`Network.getResponseBody`), and `flow` passed 2/2 on rerun. a11y axe passes.
