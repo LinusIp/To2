@@ -1523,3 +1523,9 @@ mock AI): `docs/screenshots/v2/lesson/`.
   - A first full run had 2 failures ("bug 1", "quit mid-quiz"): I had restored build-regenerated files that the app
     imports while it was running, which hot-reloads the page. Both passed when re-run alone, and the full clean re-run
     was 25/25.
+- **Follow-up (29 Nov):** main merged again (self-hosted Kalam, crane.glb). #11's two a11y strings now use `brand.name`
+  instead of a hard-coded "To2" (`uz.ts` imports `brand`; `productName = brand.name`).
+  - A11y fix found by the axe run: the quiz tutor's floating "x?" marks (`.quiz-thinker .q`) were `#3b82f6` at 3.3:1 on the new
+    paper background and faded in/out. They are now `#1d4ed8` (6.7:1) and only float, with no fade.
+  - The page transition (`.page-in`) is now a slide without an opacity fade, so axe never samples half-faded text.
+  - Quiz a11y passed 3/3 after the fix.

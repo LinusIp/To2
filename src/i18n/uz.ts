@@ -1,6 +1,7 @@
 // All Uzbek UI copy. Keep strings out of components so `ru` can be added later.
-// The product name appears here and in src/config/brand.ts only.
-export const productName = "Ilmobod";
+// The product name lives in src/config/brand.ts; strings that name the app use brand.name.
+import { brand } from "@/config/brand";
+export const productName = brand.name;
 
 export const t = {
   meta: {
