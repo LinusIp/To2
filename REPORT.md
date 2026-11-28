@@ -1433,3 +1433,49 @@ Source of truth: `docs/mockups/v2/*.png`. Base for #7, #10 and #4's v2 screens.
 - **Checks:** vitest 360/360 · tsc clean · build ok · **e2e 39/39 incl. a11y axe** (own :5211, no `.dev.vars`).
   `node scripts/v2-ui-shots.mjs <tag> [base] [paths…]` (390×844): 5 tabs on one line on every page, the right tab active.
   Screenshots `docs/screenshots/v2/ui/a-*.png`.
+
+## 🗼 Buddy UI v2 — topic tower (#7, branch `feat/v2-tower`, 28–29 Nov, not released)
+Mockup `docs/mockups/v2/4-mavzu-minorasi.png` · art `public/art/tower-kasrlar.webp` (1024 × 1536).
+**Route:** `/tower/<section-slug>[?course=matematika|fizika|ingliz]`, e.g. `/tower/kasrlar`, `/tower/bo-linish-va-ekuk-ekub`,
+`/tower/harakat?course=fizika`. Slug = `sectionSlug(section)` (`src/lib/learning/tower.ts`; lowercase ASCII, Uzbek ' → `-`).
+Without `?course` the slug is looked up in maths first, then Fizika, then English. Unknown slug → "Bu mavzu topilmadi".
+No existing route changed; Home / the topics page are #5's — #5 links section cards to `/tower/<slug>`.
+
+- **Road**: traced from the road's colour in the art (row scan from the dock to the castle gate, checked by an overlay),
+  93 points in % of the image, bottom → top (`src/config/towers.ts`, `TOWER_KASRLAR.road`). The art is shown at **1.25× the
+  column's width, centred** (its sides are only sky — the mockup's framing) so stops have room.
+- **Stops** (`placeStops`): one per skill of the section, in learning order (prerequisites first inside the section; then
+  mastered → the personal path's order → grade), **evenly by height** from the dock (y 0.905) to below the castle (y 0.25),
+  x = the road at that height; the castle = the road's end. Labels **alternate sides** (phase picked for the most room) and
+  are sized to the free width on their side (`min(176px, reach·cqw − 36px)`, 2 lines max — the full title is in the bottom card
+  and the aria-label). Tested: always climbing, on the road, ≥ 48 px apart at 360 px, ≥ 25 % of the width for every label.
+- **States** = colour + icon + word: O'zlashtirildi (green ✓) · Hozir (gold ▶, `.pulse-current`, the learner's tutor portrait
+  chip beside it) · Keyingi (number) · Yopiq (grey lock). From `path.ts` (`buildPath` + `buildMindMap`): exactly one Hozir — the
+  path's current skill if it is in this section, else the section's first open stop. Castle "Qal'a — sinov": Yopiq until every
+  lesson is mastered, then Hozir → `/practice/<last skill>?final=1`.
+- **Header**: "<Section> minorasi", "<done> / <stops incl. castle> bosqich · <Course>", trophy chip = mean mastery of the section.
+  Back = history back (same origin) else `/fan/<course>`.
+- **Bottom card** (sticky): the selected stop (default: Hozir) — "4. <title>", "Hozir · Lola bilan · 6 daqiqa · +40 XP", ONE
+  green "Darsni boshlash" → `/lesson/<id>`. Tapping/focusing a stop selects it (no navigation); a locked stop shows
+  "Avval «X» darsini tugating" and no green button. If the card would hide the current stop on first load, it scrolls into view.
+- **Inclusive**: stops are real `<button>`s (48 px), `aria-label` "4. <title> — Hozir", DOM/Tab order = bottom → top; the card is
+  `aria-live`. Voice bus `a11y:command` (docs/INCLUSIVE.md): next / prev move along the road (focus + card), open / continue start
+  the selected stop, back = back; `preventDefault()` so the app's fallback doesn't also navigate.
+- **Motion**: the art + stops float together (`.float-img`), the current stop pulses; both `animation: none` with calm mode
+  (`html[data-calm]`) and `prefers-reduced-motion` (e2e checks the computed animation). Tokens/fonts/AppShell untouched (#5);
+  the page hides the tab bar like the mockup.
+- **Screenshots** (`docs/screenshots/v2/tower/`): `side-by-side.png` (mockup | ours 390×844 | calm), `tower-390.png`,
+  `tower-390-calm.png`, `tower-360.png`, `tower-desktop.png` (centred 480 px column).
+- **Checks**: vitest 372/372 (tower 12) · tsc 0 errors · `pnpm build` ok · e2e on my own dev server :5223 (no `.dev.vars`,
+  TTS stubbed, 0 credits) — `e2e/tower.spec.ts` 5/5 (states, labels, ≥ 44 px, one green button, voice bus, axe WCAG 2.1 AA 0
+  serious/critical, calm, 360/430 fit, desktop, Fizika, unknown slug). **Full suite (all 6 specs, axe included — this worktree
+  has its own node_modules): 42/44**, the 2 failures are not the tower and also happen on main 8955a5a:
+  `a11y quiz/off` (the known intermittent `#3b82f6` contrast on the practice page — passed on re-run) and `flow › quit mid-quiz`
+  (its `page.on("response")` reads a body after the page navigated: "No resource with given identifier"; main 2/3 failed,
+  this branch 1/3 failed with `--repeat-each 3`). TODO(#4 / owner of flow.spec): guard that handler with try/catch.
+- **Decisions**: the castle is an extra stop (Kasrlar = 9 lessons + castle → "/ 10 bosqich"; the mockup shows 8 + castle); the
+  "6 daqiqa · +40 XP" on the card are constants (`LESSON_MINUTES`, `LESSON_XP` in tower.ts) — no per-lesson length exists yet;
+  every section uses the one painted tower until more art lands (`TOWER_ART_BY_SECTION`); the topic chip % = mean mastery.
+- ⚠️ Found, not mine (#5): `document.documentElement.scrollWidth` is a few px wider than the screen on pages with long content
+  because of AppShell's fixed toast layer (`Toast.tsx`, `fixed inset-x-0`); the page does NOT scroll sideways (checked).
+- ⚠️ Playwright can't "click" a floating stop without `force` (it waits for the element to stop moving) — tests use force.
