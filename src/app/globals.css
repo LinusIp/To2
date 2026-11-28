@@ -26,15 +26,10 @@
   src: url("/fonts/outfit/outfit-latin.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212, U+FEFF, U+FFFD;
 }
-/* chalk UI text (not the handwriting board, which draws its own strokes). The file isn't in the repo yet:
-   until public/fonts/kalam/kalam-700.woff2 is added, --font-chalk falls back to local chalk-like fonts. */
-@font-face {
-  font-family: Kalam;
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: local("Kalam Bold"), local("Kalam-Bold"), url("/fonts/kalam/kalam-700.woff2") format("woff2");
-}
+/* chalk UI text (not the handwriting board, which draws its own strokes): Kalam 700 is loaded from Google Fonts in
+   layout.tsx for now (as before v2). To self-host: add public/fonts/kalam/kalam-700.woff2 (OFL), then restore
+   @font-face { font-family: Kalam; font-weight: 700; font-display: swap; src: url("/fonts/kalam/kalam-700.woff2") format("woff2"); }
+   here and remove the Google link from layout.tsx. */
 
 /* Design tokens — Buddy UI v2 (docs/mockups/v2, 28 Nov). Old names stay as aliases of the new warm palette, so screens
    that aren't restyled yet keep working: bg/ph → paper, ink → warm ink, line/soft → paper lines. */
