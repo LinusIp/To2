@@ -5,8 +5,9 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { t } from "@/i18n/uz";
 import { useA11y } from "@/lib/a11y/settings";
-import { OptionList, PresetCards } from "@/components/a11y/QulaylikPanel";
-import { ArrowIcon } from "@/components/ui/icons";
+import { OptionList, PresetCards, QuickSettings } from "@/components/a11y/QulaylikPanel";
+import { ui } from "@/i18n/uz-ui";
+import { ArrowIcon, BackIcon } from "@/components/ui/icons";
 
 const SAFE_NEXT = new Set(["/diagnostic", "/home", "/settings"]);
 
@@ -26,11 +27,17 @@ export default function QulaylikPage() {
   };
   return (
     <main className="mx-auto flex min-h-dvh max-w-[720px] flex-col gap-4 bg-ph px-[18px] pt-6 pb-safe">
-      <div>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-blue px-3 py-1 text-[13px] font-black text-white">{t.a11y.badge}</span>
-        <h1 className="mt-3 mb-1 text-[28px] leading-tight font-black">{t.a11y.ask}</h1>
-        <p className="m-0 text-[15px] leading-snug font-bold text-[#4a5275]">{t.a11y.askSub}</p>
+      {/* v2 (docs/mockups/v2/13-qulaylik.png): back · title, quick settings card, the preset profiles */}
+      <div className="flex items-center gap-3">
+        <button type="button" onClick={() => router.push(next === "/settings" ? "/settings" : "/home")} aria-label={t.nav.back} title={t.nav.back} className="icon-btn flex-none rounded-full bg-white shadow-[var(--shadow-1)]">
+          <BackIcon />
+        </button>
+        <h1 className="m-0 text-[28px] leading-tight font-extrabold">{ui.v2.qulaylik}</h1>
       </div>
+      <p className="m-0 text-[15px] leading-snug font-bold text-mut">
+        <b className="text-ink">{t.a11y.ask}</b> {t.a11y.askSub}
+      </p>
+      <QuickSettings />
       <PresetCards />
       {more ? (
         <OptionList />

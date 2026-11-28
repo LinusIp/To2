@@ -18,7 +18,7 @@ const TABS = [
   { href: "/towns", label: t.tabs.lessons, Icon: LessonsIcon, match: ["/towns", "/town", "/map", "/roadmap", "/lesson", "/practice"] },
   { href: "/games", label: t.games.tab, Icon: GamepadIcon, match: ["/games"] },
   { href: "/tutors", label: t.tabs.tutor, Icon: TutorIcon, match: ["/tutors"] },
-  { href: "/settings", label: t.tabs.profile, Icon: StarLineIcon, match: ["/settings", "/profile", "/progress", "/rewards", "/qulaylik"] },
+  { href: "/profile", label: t.tabs.profile, Icon: StarLineIcon, match: ["/profile", "/settings", "/progress", "/rewards", "/qulaylik"] },
 ];
 
 export default function AppShell({ children, wide = false, hideTabs = false }: { children: React.ReactNode; wide?: boolean; hideTabs?: boolean }) {
@@ -70,7 +70,7 @@ export default function AppShell({ children, wide = false, hideTabs = false }: {
             <div className="flex items-center gap-2 rounded-2xl bg-[#fff4dc] px-3 py-2.5 text-[14px] font-extrabold text-[#8a5300] shadow-[0_3px_0_#f7dfa8]">
               <FlameIcon size={20} /> {t.profile.streakDays(user.streak)}
             </div>
-            <Link href="/settings" className="flex items-center gap-3 rounded-2xl px-2 py-2 no-underline hover:bg-soft">
+            <Link href="/profile" className="flex items-center gap-3 rounded-2xl px-2 py-2 no-underline hover:bg-soft">
               <span className="h-11 w-11 flex-none overflow-hidden rounded-full bg-soft2">
                 <TutorPortrait id={user.characterId} pose="idle" frame="face" className="h-11 w-11" alt="" />
               </span>
