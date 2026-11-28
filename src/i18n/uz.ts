@@ -427,9 +427,9 @@ export const t = {
   a11y: {
     title: "Qulaylik",
     ask: "Sizga qanday qulay?",
-    askSub: "To2 hamma uchun. Kerakli rejimni tanlang — keyin Sozlamalar → Qulaylik bo'limida o'zgartirasiz.",
+    askSub: `${productName} hamma uchun. Kerakli rejimni tanlang — keyin Sozlamalar → Qulaylik bo'limida o'zgartirasiz.`,
     badge: "Qulaylik",
-    splash: "To2 — hamma uchun: ko'zi ojiz, eshitishda qiyinchiligi bor va boshqa o'quvchilar uchun",
+    splash: `${productName} — hamma uchun: ko'zi ojiz, eshitishda qiyinchiligi bor va boshqa o'quvchilar uchun`,
     allGood: "Hammasi qulay, davom etish",
     done: "Tayyor, davom etish",
     presets: {
