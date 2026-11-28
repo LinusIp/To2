@@ -54,7 +54,8 @@ for (const big of [false, true]) {
       await p.getByRole("radio").last().click();
       await p.getByRole("button", { name: "Tekshir" }).click();
     }
-    await p.waitForTimeout(1200);
+    await p.getByRole("status").filter({ hasText: /urinib/ }).first().waitFor({ timeout: 15_000 }).catch(() => {});
+    await p.waitForTimeout(400);
     await shot(p, `lesson-wrong${tag}`);
     await ctx.close();
   }
