@@ -5,6 +5,8 @@ import { CHARACTERS } from "@/config/characters";
 import TutorPortrait from "@/components/characters/TutorPortrait";
 import SplashCta from "@/components/landing/SplashCta";
 import LandingBoard from "@/components/landing/LandingBoard";
+import WelcomeArt from "@/components/landing/WelcomeArt";
+import { ui } from "@/i18n/uz-ui";
 
 // subject accent tokens (globals.css): math blue · biology green · physics orange · chemistry purple
 const PILLAR_COLORS = ["var(--color-subj-math)", "var(--color-subj-biology)", "var(--color-subj-physics)", "var(--color-subj-chemistry)"];
@@ -12,40 +14,30 @@ const PILLAR_COLORS = ["var(--color-subj-math)", "var(--color-subj-biology)", "v
 export default function Landing() {
   return (
     <main className="bg-ph">
-      {/* 1 · splash */}
-      <section className="relative flex min-h-dvh flex-col items-center overflow-hidden text-white" style={{ background: "#1d4ed8" }}>
-        <div aria-hidden className="pointer-events-none absolute inset-0 font-black text-white/90">
-          <span className="absolute left-[7%] top-[36%] text-[52px]">+</span>
-          <span className="absolute right-[10%] top-[30%] text-[44px]">÷</span>
-          <span className="absolute right-[8%] top-[49%] font-serif text-[56px]">π</span>
-          <span className="absolute right-[18%] top-[56%] text-[40px]">÷</span>
-          <span className="absolute left-[15%] top-[13%] h-[26px] w-[26px] rotate-45 bg-white/20" />
-          <span className="absolute left-[12%] top-[62%] text-[36px]">x²</span>
+      {/* 1 · welcome (Buddy UI v2, docs/mockups/v2/1-xush-kelibsiz.png): flat SVG illustration + one green CTA */}
+      <section className="flex min-h-dvh flex-col bg-paper md:flex-row md:items-stretch">
+        <div className="h-[56dvh] min-h-[340px] md:h-auto md:min-h-dvh md:flex-1">
+          <WelcomeArt />
         </div>
-        <div className="relative z-10 flex w-full max-w-[1100px] flex-1 flex-col items-center px-6 md:flex-row md:items-center md:justify-between md:gap-10">
-          <div className="stagger mt-[11vh] text-center md:mt-0 md:text-left">
-            <div className="text-[64px] leading-none font-black tracking-[-1.5px] [text-shadow:0_6px_0_rgba(0,0,0,.12)] min-[400px]:text-[72px] md:text-[112px]">{brand.name}</div>
-            <div className="mt-2.5 text-[20px] leading-[1.3] font-extrabold opacity-95 md:text-[26px]">
-              {t.splash.tagline1}
-              <br />
-              {t.splash.tagline2}
-            </div>
-            <Link href="/qulaylik?next=/home" className="mx-auto mt-4 inline-flex max-w-[460px] items-start gap-2 rounded-2xl bg-white/15 px-3.5 py-2 text-left text-[14px] leading-snug font-extrabold text-white no-underline ring-2 ring-white/40 md:mx-0" data-testid="a11y-badge">
-              <span className="flex-none rounded-full bg-white px-2 py-0.5 text-[12px] font-black text-[#1f4fd0]">{t.a11y.badge}</span>
-              <span>{t.a11y.splash}</span>
-            </Link>
-            <p className="mx-auto mt-4 hidden max-w-[460px] text-[17px] leading-normal font-bold opacity-90 md:block">{t.landing.subtitle}</p>
-            <div className="mt-8 hidden w-[340px] md:block">
-              <SplashCta />
-            </div>
+        <div className="mx-auto flex w-full max-w-[460px] flex-1 flex-col px-6 pt-6 pb-8 md:justify-center md:px-10">
+          <div className="flex gap-1.5" aria-hidden>
+            <span className="h-2 w-6 rounded-full bg-ink" />
+            <span className="h-2 w-2 rounded-full bg-[#ddd3c4]" />
+            <span className="h-2 w-2 rounded-full bg-[#ddd3c4]" />
           </div>
-          <div className="relative mt-2">
-            <div aria-hidden className="absolute inset-x-[12%] bottom-[2%] h-[14%] rounded-[50%] bg-[#0b2a7a]/35 blur-md" />
-            <TutorPortrait id="blokbek" pose="point" frame="full" alt="Blokbek" className="bounce-in relative h-[min(44dvh,420px)] w-auto md:h-[560px]" />
+          <h1 className="m-0 mt-4 text-[32px] leading-[1.1] font-extrabold md:text-[44px]">
+            {ui.v2.welcomeTitle1}
+            <br />
+            {ui.v2.welcomeTitle2}
+          </h1>
+          <p className="m-0 mt-3 text-[16px] leading-relaxed font-bold text-mut">{ui.v2.welcomeText}</p>
+          <Link href="/qulaylik?next=/home" className="mt-4 inline-flex items-start gap-2 self-start rounded-2xl bg-white px-3.5 py-2 text-left text-[13px] leading-snug font-extrabold text-ink no-underline shadow-[var(--shadow-1)]" data-testid="a11y-badge">
+            <span className="flex-none rounded-full bg-ink px-2 py-0.5 text-[11px] font-black text-white">{t.a11y.badge}</span>
+            <span>{t.a11y.splash}</span>
+          </Link>
+          <div className="mt-auto pt-6">
+            <SplashCta />
           </div>
-        </div>
-        <div className="relative z-10 w-full max-w-[420px] px-6 pb-10 md:hidden">
-          <SplashCta />
         </div>
       </section>
 
