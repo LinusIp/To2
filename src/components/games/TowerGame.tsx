@@ -1,13 +1,13 @@
 "use client";
-// Blok minorasi (Block Tower) — a building site. The question hangs on a chalk sign; the crane holds the
-// next block; the answers are voxel blocks in the bottom tray. Tap a block → right: the crane lowers it
-// onto the tower (thud, +XP flies to the counter, combo ×2/×3 = a taller gold block); wrong: it lands,
-// wobbles and falls off, and the tutor (full-body, standing on the ground) points at the hint.
-// The tower grows toward the goal line (10 blocks); the camera zooms out as it gets taller.
+// Blok minorasi (mockup v2 #8): a navy panel with the painted crane site; the tutor stands full-body on
+// the ground with a speech bubble; the pills show the tower height ("6-qavat") and the streak (flame).
+// Below on paper: "QAYSI BLOK TO'G'RI?", the question, and four chunky coloured blocks. Tap a block →
+// right: the crane drops it onto the tower (thud, +XP, combo ×2/×3 counts extra floors); not right: the
+// block lands, wobbles and falls off — "qayta urinib ko'r" (the same question again, that block greyed).
 // 10 questions; height = score. Keys 1–4 / voice "javob n" answer (Choices → GameVoice); calm = no motion.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { t } from "@/i18n/uz";
-import { GameFrame, Choices, EndCard, FullTutor, Bubble } from "@/components/games/GameKit";
+import { GameFrame, Choices, EndCard, FullTutor, Bubble, ExitButton } from "@/components/games/GameKit";
 import { useRound } from "@/components/games/useRound";
 import { fetchQuestions, reportQuestion, saveBest, useGameSettings, type GameSettings } from "@/lib/games/client";
 import { TOWER_QUESTIONS, comboMultiplier, towerAnswer, towerStart, type TowerState } from "@/lib/games/scoring";
@@ -15,104 +15,10 @@ import { play } from "@/lib/games/sfx";
 import type { GameQuestion } from "@/lib/games/questions";
 import { getSkill } from "@/data/skills";
 import type { Pose } from "@/components/characters/voxel";
+import { BulbIcon, FlameLineIcon, TrophyLineIcon } from "@/components/games/icons";
 
-const COLORS = ["#2f66e0", "#178a45", "#c65f08", "#6f45d8", "#0f8ea0", "#d1366e"];
-const GOLD = "#f5b000";
-const GOLD3 = "#e8780c";
-
-/** world units (SVG viewBox 360 × 440) */
-const W = 360, H = 440, GROUND = 392, BLOCK = 22, BW = 96, TX = 222, GOAL = 10;
-
-const shade = (hex: string, k: number) => {
-  const n = parseInt(hex.slice(1), 16);
-  const f = (c: number) => Math.max(0, Math.min(255, Math.round(k > 0 ? c + (255 - c) * k : c * (1 + k))));
-  return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`;
-};
-
-/** a voxel block: front face, lit top, shaded side, a little pixel texture */
-function Voxel({ x, y, w, h, color, label, className, style }: { x: number; y: number; w: number; h: number; color: string; label?: string; className?: string; style?: React.CSSProperties }) {
-  const d = 9;
-  return (
-    <g className={className} style={style}>
-      <path d={`M${x} ${y}l${d} ${-d * 0.7}h${w}l${-d} ${d * 0.7}z`} fill={shade(color, 0.35)} />
-      <path d={`M${x + w} ${y}l${d} ${-d * 0.7}v${h}l${-d} ${d * 0.7}z`} fill={shade(color, -0.3)} />
-      <rect x={x} y={y} width={w} height={h} fill={color} />
-      <rect x={x + 6} y={y + 4} width={8} height={4} fill={shade(color, 0.18)} />
-      <rect x={x + w - 22} y={y + h - 8} width={10} height={4} fill={shade(color, -0.15)} />
-      {label && (
-        <text x={x + w / 2} y={y + h / 2 + 5} textAnchor="middle" fontSize={14} fontWeight={900} fill="#fff" style={{ paintOrder: "stroke" }} stroke="rgba(0,0,0,.25)" strokeWidth={2}>
-          {label}
-        </text>
-      )}
-    </g>
-  );
-}
-
-function Site({ blocks, height, pending, falling, calm, tutor, act }: { blocks: (1 | 2 | 3)[]; height: number; pending: string | null; falling: string | null; calm: boolean; tutor: { id: string; pose: Pose }; act: "place" | "wobble" | "cheer" | null }) {
-  const top = GROUND - height * BLOCK;
-  // zoom out (around the tower's foot) so the tower + the crane's hanging block stay below the sign
-  const zoom = Math.max(0.42, Math.min(1, (GROUND - 120) / (height * BLOCK + 80)));
-  const goalY = GROUND - GOAL * BLOCK;
-  const hookY = Math.min(top - 70, 150);
-  let y = GROUND;
-  return (
-    <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax meet" aria-hidden data-testid="tower-site">
-      {/* flat sky with two voxel clouds */}
-      <rect x={-400} y={-400} width={W + 800} height={H + 800} fill="#d6e4ff" />
-      <g fill="#fff" opacity={0.9}>
-        <rect x={24} y={128} width={54} height={12} />
-        <rect x={36} y={118} width={30} height={12} />
-        <rect x={286} y={110} width={46} height={10} />
-      </g>
-      <g className="tower-world" style={{ transform: `translate(${TX}px, ${GROUND}px) scale(${zoom}) translate(${-TX}px, ${-GROUND}px)` }}>
-        {/* ground: grass voxels on dirt */}
-        <rect x={-600} y={GROUND} width={W + 1200} height={220} fill="#8a5a2c" />
-        <rect x={-600} y={GROUND} width={W + 1200} height={10} fill="#4caf50" />
-        {Array.from({ length: 40 }, (_, i) => (
-          <rect key={i} x={-600 + i * 40 + (i % 3) * 7} y={GROUND + 18 + (i % 4) * 12} width={10} height={8} fill="#6e4520" />
-        ))}
-        {/* goal line */}
-        <path d={`M${TX - BW / 2 - 100} ${goalY}H${TX + 120}`} stroke="#c2410c" strokeWidth={3} strokeDasharray="8 6" />
-        <rect x={TX - BW / 2 - 100} y={goalY - 22} width={92} height={18} rx={4} fill="#c2410c" />
-        <text x={TX - BW / 2 - 54} y={goalY - 9} textAnchor="middle" fontSize={11} fontWeight={900} fill="#fff">
-          {t.games.tower.goal(GOAL)}
-        </text>
-        {/* scaffold behind the tower */}
-        <g stroke="#7a8094" strokeWidth={3} opacity={0.55}>
-          <path d={`M${TX - BW / 2 - 14} ${GROUND}V${Math.min(goalY, top) - 10}M${TX + BW / 2 + 22} ${GROUND}V${Math.min(goalY, top) - 10}`} />
-          {Array.from({ length: Math.ceil((GROUND - Math.min(goalY, top)) / 44) }, (_, i) => (
-            <path key={i} d={`M${TX - BW / 2 - 14} ${GROUND - i * 44}H${TX + BW / 2 + 22}`} />
-          ))}
-        </g>
-        {/* crane: lattice mast, jib, cable, hook with the next block */}
-        <g>
-          <path d={`M${TX + 112} ${GROUND}V${Math.min(60, top - 120)}`} stroke="#e0a100" strokeWidth={10} />
-          <path d={`M${TX + 112} ${GROUND}V${Math.min(60, top - 120)}`} stroke="#8a6400" strokeWidth={10} strokeDasharray="2 12" />
-          <path d={`M${TX - 70} ${Math.min(60, top - 120)}H${TX + 140}`} stroke="#e0a100" strokeWidth={8} />
-          <rect x={TX + 120} y={Math.min(60, top - 120) - 4} width={22} height={18} fill="#5b6070" />
-          <path d={`M${TX} ${Math.min(60, top - 120)}V${hookY}`} stroke="#3a3f52" strokeWidth={2} />
-          {pending != null && <Voxel x={TX - BW / 2} y={hookY} w={BW} h={BLOCK} color="#9aa3bd" label={pending} />}
-        </g>
-        {/* the tower */}
-        <rect x={TX - BW / 2 - 6} y={GROUND - 6} width={BW + 12} height={8} fill="#5b6070" />
-        {blocks.map((m, i) => {
-          y -= m * BLOCK;
-          const isNew = i === blocks.length - 1;
-          return <Voxel key={i} x={TX - BW / 2} y={y} w={BW} h={m * BLOCK - 2} color={m === 3 ? GOLD3 : m === 2 ? GOLD : COLORS[i % COLORS.length]} label={m > 1 ? `×${m}` : undefined} className={isNew && !calm ? "vx-g-drop" : undefined} />;
-        })}
-        {falling != null && <Voxel key={`f-${falling}`} x={TX - BW / 2} y={top - BLOCK} w={BW} h={BLOCK - 2} color="#8a90a8" label={falling} className="vx-g-fall" />}
-        <rect x={TX + BW / 2 + 14} y={GROUND + 14} width={62} height={20} rx={5} fill="#5b3a1a" />
-        <text x={TX + BW / 2 + 45} y={GROUND + 28} textAnchor="middle" fontSize={12} fontWeight={900} fill="#ffe7a3" data-testid="tower-height">
-          {t.games.tower.blocks(height)}
-        </text>
-        {/* the tutor stands on the ground (full-body render) */}
-        <foreignObject x={6} y={GROUND - 168} width={120} height={170}>
-          <FullTutor id={tutor.id} pose={tutor.pose} act={calm ? null : act} className="h-[170px] w-[120px]" />
-        </foreignObject>
-      </g>
-    </svg>
-  );
-}
+/** the colours of the four answer blocks (same order as .v2-block[data-i]) */
+const BLOCK = ["#2563eb", "#c2560c", "#2c6b35", "#b8392a"];
 
 export default function TowerGame({ settings }: { settings?: GameSettings }) {
   const { calm } = useGameSettings(settings); // a11y-hook
@@ -121,12 +27,12 @@ export default function TowerGame({ settings }: { settings?: GameSettings }) {
   const [err, setErr] = useState(false);
   const [s, setS] = useState<TowerState>(towerStart);
   const [picked, setPicked] = useState<number | null>(null);
-  const [shown, setShown] = useState(0); // the question on screen (s.index moves on at the answer)
-  const [falling, setFalling] = useState<string | null>(null);
-  const [hint, setHint] = useState<string | null>(null);
-  const [pose, setPose] = useState<Pose>("idle");
+  const [wrongs, setWrongs] = useState<number[]>([]); // blocks that fell on this question
+  const [shown, setShown] = useState(0);
+  const [drop, setDrop] = useState<{ key: number; color: string; label: string; fall: boolean } | null>(null);
+  const [pose, setPose] = useState<Pose>("thumbs");
   const [act, setAct] = useState<"place" | "wobble" | "cheer" | null>(null);
-  const [bubble, setBubble] = useState<string | null>(null);
+  const [bubble, setBubble] = useState<string>(t.games.tower.go);
   const [announce, setAnnounce] = useState("");
   const [xp, setXp] = useState(0);
   const [fly, setFly] = useState<{ key: number; amount: number; from?: { x: number; y: number } } | null>(null);
@@ -141,10 +47,11 @@ export default function TowerGame({ settings }: { settings?: GameSettings }) {
     setS(towerStart());
     setShown(0);
     setPicked(null);
-    setHint(null);
-    setPose("idle");
+    setWrongs([]);
+    setDrop(null);
+    setPose("thumbs");
     setAct(null);
-    setBubble(null);
+    setBubble(t.games.tower.go);
     setXp(0);
     setEnd(null);
     try {
@@ -168,9 +75,8 @@ export default function TowerGame({ settings }: { settings?: GameSettings }) {
     (ns: TowerState) => {
       if (ns.done) return;
       setPicked(null);
-      setHint(null);
-      setBubble(null);
-      setPose("idle");
+      setWrongs([]);
+      setPose("thumbs");
       setAct(null);
       setShown(ns.index);
       started.current = Date.now();
@@ -182,96 +88,119 @@ export default function TowerGame({ settings }: { settings?: GameSettings }) {
 
   const pick = useCallback(
     (i: number) => {
-      if (!q || picked != null || s.done) return;
+      if (!q || s.done || i < 0 || i >= q.choices.length) return;
+      if (picked === q.correct || wrongs.includes(i)) return; // already placed / that block already fell
       const right = i === q.correct;
-      const ns = towerAnswer(s, right, total);
       setPicked(i);
-      setS(ns);
       play("tap", { soft: calm });
+      setDrop({ key: Date.now(), color: BLOCK[i % 4], label: q.choices[i], fall: !right });
       if (right) {
+        const ns = towerAnswer(s, true, total);
+        setS(ns);
         const m = comboMultiplier(ns.streak);
-        setPose(m > 1 ? "cheer" : "point");
+        setPose(m > 1 ? "cheer" : "thumbs");
         setAct(m > 1 ? "cheer" : "place");
-        setBubble(m > 1 ? t.games.combo(m) : t.games.right);
+        setBubble(m > 1 ? t.games.combo(m) : t.games.tower.oneMore);
         setTimeout(() => play(m > 1 ? "combo" : "place", { soft: calm }), calm ? 0 : 420);
-        setAnnounce(`${t.games.right} ${t.games.tower.placed(m)} ${t.games.tower.height(ns.height)}`);
+        setAnnounce(`${t.games.right} ${t.games.tower.placed(m)} ${t.games.tower.floors(ns.height)}`);
         void reportQuestion("tower", q, q.choices[i], Date.now() - started.current).then((r) => {
           if (!r) return;
           setXp((x) => x + r.xp);
           const b = scene.current?.getBoundingClientRect();
-          setFly({ key: Date.now(), amount: r.xp, from: b ? { x: b.left + b.width * 0.62, y: b.top + b.height * 0.55 } : undefined });
+          setFly({ key: Date.now(), amount: r.xp, from: b ? { x: b.left + b.width * 0.6, y: b.top + b.height * 0.35 } : undefined });
         });
-        setTimeout(() => next(ns), calm ? 800 : 1100);
+        if (ns.done) {
+          setTimeout(() => play("win", { soft: calm }), 900);
+          void saveBest("tower", ns.height).then(setEnd);
+        } else setTimeout(() => next(ns), calm ? 800 : 1100);
       } else {
-        setFalling(q.choices[i]);
+        // a fallen block breaks the streak; the same question stays — try another block
+        setS((x) => ({ ...x, streak: 0 }));
+        setWrongs((w) => [...w, i]);
         setPose("point");
         setAct("wobble");
-        setHint(q.hint);
         setBubble(q.hint);
-        play("wrong", { soft: calm });
+        play("wrong", { soft: true });
         setTimeout(() => play("fall", { soft: calm }), calm ? 0 : 450);
-        setAnnounce(`${t.games.wrong(q.choices[q.correct])}. ${t.games.tower.fell} ${q.hint}`);
-        setTimeout(() => setFalling(null), 1150);
-      }
-      if (ns.done) {
-        setTimeout(() => play("win", { soft: calm }), 900);
-        void saveBest("tower", ns.height).then(setEnd);
+        setAnnounce(`${t.games.tower.fell} ${q.hint}`);
       }
     },
-    [q, picked, s, total, calm, next],
+    [q, picked, wrongs, s, total, calm, next],
   );
 
-  const skillTitle = skills?.length === 1 ? getSkill(skills[0])?.title_uz : null;
-  const pending = !s.done && q ? (picked == null ? "?" : null) : null;
+  const skill = getSkill(skills?.[0] ?? "");
+  const placed = picked != null && q && picked === q.correct;
 
   return (
-    <GameFrame bleed title={t.games.tower.name} calm={calm} announce={announce} testId="game-tower" xp={xp} xpFly={fly}>
-      <div ref={scene} className="tower-scene">
-        <Site blocks={s.blocks} height={s.height} pending={pending} falling={falling} calm={calm} tutor={{ id: characterId, pose }} act={act} />
-        {/* the question on the site's chalk sign */}
-        <div className="chalk-sign tower-sign">
-          <div className="flex items-center justify-between gap-2 text-[12px] font-extrabold text-[#cfd8cf]">
-            <span className="truncate">{skillTitle ? t.games.topic(skillTitle) : t.games.mixed}</span>
-            {!s.done && <span className="flex-none">{t.games.question(Math.min(shown + 1, total), total)}</span>}
-          </div>
-          <div className="mt-0.5 font-chalk text-[22px] leading-snug" data-testid="game-question">
-            {s.done ? t.games.tower.done(s.height) : q ? q.q : qs && !qs.length ? t.games.noQuestions : t.games.loading}
+    <GameFrame v2 title={t.games.tower.name} calm={calm} announce={announce} testId="game-tower" xpFly={fly}>
+      {/* the navy crane site */}
+      <div ref={scene} className="v2-panel relative flex-none bg-navy px-4 pt-3 pb-4" data-testid="tower-site">
+        <div className="relative z-[3] flex items-center justify-between gap-2">
+          <ExitButton />
+          <div className="flex gap-2">
+            <span className="v2-pill" data-testid="tower-height">
+              <TrophyLineIcon size={18} /> {t.games.tower.floor(s.height)}
+            </span>
+            <span className="v2-pill text-[#c2410c]" aria-label={t.games.tower.streak(s.streak)}>
+              <FlameLineIcon size={18} /> ×{s.streak}
+            </span>
           </div>
         </div>
+        <div className="relative mx-auto -mt-1 aspect-square w-[86%] max-w-[360px]">
+          <img src="/art/game-blok-minorasi.webp" alt="" width={600} height={600} className="art-float h-full w-full object-contain" />
+          {/* the block the crane drops: lands on the tower, or wobbles and falls off */}
+          {drop && (
+            <span
+              key={drop.key}
+              className={`${drop.fall ? "tw-fall" : "tw-drop"} absolute top-[28%] left-[52%] z-[2] grid h-[11%] w-[16%] place-items-center rounded-[6px] text-[12px] font-black text-white`}
+              style={{ background: drop.color, boxShadow: "inset 0 -5px 0 rgba(0,0,0,.22), inset 0 4px 0 rgba(255,255,255,.3)" }}
+              aria-hidden
+            >
+              {drop.label}
+            </span>
+          )}
+        </div>
+        <FullTutor id={characterId} pose={pose} act={calm ? null : act} className="absolute bottom-3 left-2 z-[2] h-[150px] w-[100px]" />
         {bubble && !s.done && (
-          <Bubble className="bottom-[188px] left-[12px]" tail="left">
+          <Bubble className="bottom-[86px] left-[92px] max-w-[60%]!" tail="left">
             {bubble}
           </Bubble>
         )}
       </div>
 
-      {/* the tray: block pile to pick from (or the end card) */}
-      <div className="game-tray">
+      <div className="flex flex-1 flex-col px-5 pt-5 pb-6">
         {err && (
-          <div className="p-2 text-center font-extrabold" role="alert">
+          <div className="v2-hint soft" role="alert">
             {t.common.error}
-            <button type="button" className="btn btn-primary mt-3 w-full" onClick={() => void start()}>
+            <button type="button" className="v2-main mt-3" onClick={() => void start()}>
               {t.common.retry}
             </button>
           </div>
         )}
-        {!s.done && !err && q && (
+        {!s.done && !err && (
           <>
-            {hint && (
-              <div className="mb-2 flex items-center gap-2 rounded-[14px] bg-[#fff4e8] px-3 py-2 text-[14px] font-extrabold text-[#9a3412]">
-                <span className="min-w-0 flex-1">{t.games.wrong(q.choices[q.correct])}</span>
-                <button type="button" className="btn btn-primary min-h-11 flex-none px-5" onClick={() => next(s)} autoFocus>
-                  {t.common.next}
-                </button>
+            <div className="v2-label">
+              {t.games.tower.which} · {t.games.question(Math.min(shown + 1, total), total)}
+            </div>
+            <div className="mt-1.5 font-head text-[38px] leading-[1.1] font-black text-ink" data-testid="game-question">
+              {q ? q.q : qs && !qs.length ? t.games.noQuestions : t.games.loading}
+            </div>
+            <div className="mt-2 text-[15px] font-bold text-[#6b6357]">{skill ? `${skill.title_uz} · ` : ""}{t.games.tower.tapHint}</div>
+            {q && (
+              <div className="mt-5">
+                <Choices variant="v2blocks" cols={2} question={q.q} choices={q.choices} onPick={pick} disabled={!!placed} picked={picked} correct={placed ? q.correct : null} />
               </div>
             )}
-            <Choices variant="blocks" question={q.q} choices={q.choices} onPick={pick} disabled={picked != null} picked={picked} correct={picked != null ? q.correct : null} />
+            <div className={`v2-hint mt-5 ${wrongs.length ? "soft" : "bg-transparent px-0 text-[#6b6357]"}`} role={wrongs.length ? "status" : undefined}>
+              <BulbIcon size={20} className="mt-0.5 flex-none" />
+              <span>{wrongs.length && q ? `${t.games.tower.fell} ${q.hint}` : t.games.tower.retryTip}</span>
+            </div>
           </>
         )}
         {s.done && (
           <EndCard
             hideTutor
-            title={s.height >= GOAL ? t.games.tower.goalReached : t.success.title}
+            title={s.height >= 10 ? t.games.tower.goalReached : t.success.title}
             line={t.games.tower.done(s.height)}
             best={end?.best ?? s.height}
             record={!!end?.record}

@@ -4,7 +4,8 @@ import { SKILLS } from "@/data/skills";
 import { checkAnswer } from "@/lib/learning/checker";
 import { pickQuestions, toChoiceQuestion } from "./questions";
 import { comboMultiplier, raceGoal, racePos, memoryScore, speedAnswer, speedStart, towerAnswer, towerStart, betterScore } from "./scoring";
-import { deal, flip, memoryDone, memoryStart, PAIRS } from "./memory";
+import { deal, fbBar, flip, memoryDone, memoryStart, PAIRS } from "./memory";
+import { LAP, threeChoices } from "./race";
 import { gameAnswer, GAME_MAX_P, type GameAnswerDeps } from "./answer";
 import { MASTERED } from "@/lib/learning/mastery";
 
@@ -109,6 +110,22 @@ describe("G5: Uzbek decimal comma in the games", () => {
   });
 });
 
+describe("race (Tezkor hisob v2)", () => {
+  it("three answer blocks: the right one stays, one wrong one is dropped, order kept", () => {
+    const qs = pickQuestions({ skillIds: ["nat-mul", "frac-add-like"], n: 20, rng: seeded(4) });
+    for (const q of qs) {
+      const t3 = threeChoices(q);
+      expect(t3.choices.length).toBe(Math.min(3, q.choices.length));
+      expect(t3.choices[t3.correct]).toBe(q.choices[q.correct]);
+      expect(checkAnswer(t3.expect, t3.choices[t3.correct]).correct).toBe(true);
+      // relative order is the bank's
+      const idx = t3.choices.map((c) => q.choices.indexOf(c));
+      expect([...idx].sort((a, b) => a - b)).toEqual(idx);
+    }
+    expect(LAP).toBe(5);
+  });
+});
+
 describe("memory match", () => {
   it("deals 12 cards = 6 pairs, prefers the requested skill", () => {
     const cards = deal({ skillIds: ["frac-intro"], rng: seeded(5) });
@@ -116,6 +133,16 @@ describe("memory match", () => {
     const pairs = new Set(cards.map((c) => c.pairId));
     expect(pairs.size).toBe(6);
     for (const id of pairs) expect(PAIRS.find((p) => p.id === id)!.skillId).toBe("frac-intro");
+  });
+  it("fraction pairs are fraction ↔ circle picture (the bar face still exists)", () => {
+    const fr = PAIRS.filter((p) => p.id.startsWith("fb-"));
+    expect(fr.length).toBeGreaterThanOrEqual(6);
+    for (const p of fr) {
+      expect(p.a.kind).toBe("text");
+      expect(p.b.kind).toBe("circle");
+      if (p.b.kind === "circle" && p.a.kind === "text") expect(p.a.text).toBe(`${p.b.filled}/${p.b.parts}`);
+    }
+    expect(fbBar(1, 2).b.kind).toBe("fracbar");
   });
   it("flip: match, miss, and done", () => {
     const cards = deal({ rng: seeded(1) });
