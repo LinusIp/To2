@@ -929,3 +929,64 @@ html[data-calm] .pulse-current { animation: none !important; }
 .tabbar.navy a { color: #b9bee6; } /* 7.7:1 on navy */
 .tabbar.navy a[aria-current="page"] { color: #fff; }
 .tabbar.navy a[aria-current="page"] .tab-pill { background: var(--color-navy-3); }
+
+/* ───────── O'yinlar v2 (Buddy mockups 7–10, 9a, 9b) ───────── */
+.art-float { animation: art-float 4.5s ease-in-out infinite; }
+@keyframes art-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+.hub-row, .hub-big { transition: transform 0.1s; }
+.hub-row:active, .hub-big:active { transform: scale(0.98); }
+/* game screens: a painted scene panel on top, the paper play area below */
+.v2-game { background: var(--color-paper); }
+.v2-panel { position: relative; border-radius: 0 0 34px 34px; overflow: hidden; }
+.v2-exit { width: 48px; height: 48px; border-radius: 999px; background: #fff; display: grid; place-items: center; color: var(--color-ink); box-shadow: 0 3px 0 rgba(0, 0, 0, 0.08); }
+.v2-pill { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px; border-radius: 999px; background: #fff; font-weight: 900; font-size: 15px; color: var(--color-ink); box-shadow: 0 3px 0 rgba(0, 0, 0, 0.06); white-space: nowrap; }
+.v2-label { font-weight: 900; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; color: #6b6357; }
+/* chunky coloured answer blocks (Blok minorasi, Tezkor hisob) */
+.v2-block { position: relative; min-height: 62px; border-radius: 18px; border: none; color: #fff; font-family: var(--font-head); font-weight: 900; font-size: 26px; box-shadow: 0 5px 0 var(--edge); transition: transform 0.08s, box-shadow 0.08s; }
+.v2-block:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--edge); }
+.v2-block[data-i="0"] { background: #2563eb; --edge: #1a46b8; }
+.v2-block[data-i="1"] { background: #c2560c; --edge: #8a3d08; }
+.v2-block[data-i="2"] { background: #2c6b35; --edge: #1d4d25; }
+.v2-block[data-i="3"] { background: #b8392a; --edge: #7d2519; }
+.v2-block[data-state="right"] { outline: 4px solid #ffc42e; outline-offset: 3px; }
+.v2-block[data-state="wrong"] { opacity: 0.45; }
+.v2-block:disabled:not([data-state]) { opacity: 0.6; }
+.v2-block .choice-key { color: rgba(255, 255, 255, 0.85); }
+/* white selectable answer cards (Kasb sinovi, Qizil avtobus): select, then the main button checks */
+.v2-card { position: relative; min-height: 60px; border-radius: 20px; border: 2px solid var(--color-line); background: #fff; color: var(--color-ink); font-family: var(--font-head); font-weight: 900; font-size: 24px; box-shadow: 0 5px 0 var(--color-line); transition: transform 0.08s; }
+.v2-card:active { transform: translateY(3px); }
+.v2-card[aria-pressed="true"] { border-color: var(--sel, #2c6b35); background: var(--sel-bg, #eaf4eb); box-shadow: 0 5px 0 var(--sel, #2c6b35); }
+.v2-card[data-state="right"] { border-color: #2c6b35; background: #eaf4eb; box-shadow: 0 5px 0 #2c6b35; }
+.v2-card[data-state="wrong"] { border-color: #e7b472; background: #fbf1e2; box-shadow: 0 5px 0 #e7b472; color: #6b6357; }
+.v2-card .choice-key { color: #8a8174; }
+.v2-hint { display: flex; align-items: flex-start; gap: 10px; border-radius: 18px; padding: 12px 14px; font-weight: 800; font-size: 14.5px; line-height: 1.35; }
+.v2-hint.tip { background: #e7f0e3; color: #24502b; }
+.v2-hint.soft { background: #fbf1e2; color: #6b4a12; }
+/* the one main button of a game screen (green; Qizil avtobus uses its red, mockup 9) */
+.v2-main { width: 100%; min-height: 60px; border-radius: 22px; border: none; color: #fff; font-family: var(--font-head); font-weight: 900; font-size: 19px; background: var(--color-cta); box-shadow: 0 5px 0 var(--color-cta-pressed); display: flex; align-items: center; justify-content: center; gap: 10px; }
+.v2-main:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--color-cta-pressed); }
+.v2-main.red { background: #d63a2f; box-shadow: 0 5px 0 #9c2a21; }
+.v2-main:disabled { opacity: 0.55; }
+.v2-ghost { min-height: 56px; border-radius: 20px; border: 2px solid var(--color-line); background: #fff; font-family: var(--font-head); font-weight: 900; font-size: 17px; color: var(--color-ink); box-shadow: 0 4px 0 var(--color-line); }
+/* bus passengers + lanes */
+.bus-seat { height: 26px; flex: 1; border-radius: 8px; background: #efe5d6; transition: background 0.3s; }
+.bus-seat.on { background: #d63a2f; }
+.bus-seat.new { animation: seat-pop 0.45s ease-out; }
+@keyframes seat-pop { 0% { transform: scale(0.4); } 70% { transform: scale(1.15); } 100% { transform: none; } }
+.bus-hop { animation: bus-hop 0.7s ease-in both; }
+@keyframes bus-hop { 0% { transform: translate(0, 0); opacity: 1; } 50% { transform: translate(60px, -40px); } 100% { transform: translate(120px, -10px) scale(0.6); opacity: 0; } }
+.lane-car { transition: left 0.45s cubic-bezier(0.2, 0.9, 0.3, 1); }
+/* fraction ↔ circle cards (Juftini top v2) */
+.v2-mem .mem-back { background: #2c6b35; border-radius: 20px; box-shadow: 0 5px 0 #1d4d25; }
+.v2-mem .mem-front { background: #fff; border: 2px solid var(--color-line); border-radius: 20px; box-shadow: 0 5px 0 var(--color-line); color: var(--color-ink); font-family: var(--font-head); }
+.v2-mem[data-done="1"] .mem-front { border-color: #2c6b35; background: #eaf4eb; box-shadow: 0 5px 0 #2c6b35; }
+/* calm mode / reduced motion: nothing floats, pops, hops or drives */
+.game-calm .art-float, .game-calm .bus-seat.new, .game-calm .bus-hop { animation: none !important; }
+.game-calm .bus-hop { opacity: 0; }
+.game-calm .lane-car { transition: none; }
+html[data-calm] .art-float { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .art-float, .bus-seat.new, .bus-hop { animation: none !important; }
+  .bus-hop { opacity: 0; }
+  .lane-car { transition: none; }
+}
