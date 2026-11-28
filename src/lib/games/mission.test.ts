@@ -5,7 +5,7 @@ import mathSkills from "@/data/skills.uz.json";
 import fizSkills from "@/data/skills.fizika.uz.json";
 import enSkills from "@/config/courses/english/skills.json";
 import { JOBS, courseOf, jobBank, pickJob, pickMission, MISSION_STEPS, type Course } from "./mission";
-import { sceneValue, uzNum, uzText } from "./scenes";
+import { sceneTags, sceneValue, uzNum, uzText } from "./scenes";
 import { openQuest, questHref, ARENA_GAMES } from "./quest";
 import { gameAnswer, GAME_MAX_P } from "./answer";
 
@@ -47,6 +47,18 @@ describe("Kasb sinovi bank", () => {
         expect(it.scene.kind === "sign" && it.scene.text.includes("___"), it.id).toBe(true);
       } else {
         expect(checkAnswer({ kind: "number", answer: v }, it.answer).correct, `${it.id}: scene ${v} vs answer ${it.answer}`).toBe(true);
+      }
+    }
+  });
+  it("diorama tags show the givens, never the answer (\"devor 4,5 m\", \"g'isht 0,25 m\")", () => {
+    expect(sceneTags(JOBS.math[0].items[0].scene)).toEqual(["devor 4,5 m", "g'isht 0,25 m"]);
+    for (const { it } of allItems()) {
+      const tags = sceneTags(it.scene);
+      expect(tags.length, it.id).toBeLessThanOrEqual(2);
+      for (const tag of tags) {
+        expect(/\d\.\d/.test(tag), tag).toBe(false);
+        // the answer never appears as a whole number token in a tag
+        expect(tag.split(/[\s:×=/]+/).includes(it.answer.replace(".", ",")), `${it.id}: ${tag} shows ${it.answer}`).toBe(false);
       }
     }
   });

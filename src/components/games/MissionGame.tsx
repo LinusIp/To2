@@ -1,18 +1,24 @@
 "use client";
-// Kasb sinovi (career mission): the learner plays a job for 5 steps; each step is a real-world problem on
-// the chosen skill (hand-written bank, no LLM) with a chalk scene that fills in as they answer (bricks fill
-// the row, tiles cover the floor…). At the end the 5 solved scenes become the job's finished building.
-// A replay picks a different job of the same course. Right answers go through /api/games/answer
-// (mathjs re-check, mastery capped). Captions only — no new voice lines.
+// Kasb sinovi (mockup v2 #10): a warm panel with the step card ("QURUVCHI · 2 / 5 QADAM" + five bars) and the
+// job's picture — the painted builder site with number tags for Quruvchi, the chalk scene for the other jobs.
+// Below: the tutor's speech card with the question, four answer cards (select), a green tip, and the one green
+// main button "Javobni tekshirish". After the check the panel shows the step's chalk scene filled in (bricks
+// fill the row, tiles cover the floor…); a miss gets a friendly hint with the right answer. At the end the 5
+// solved scenes join into the job's building (MissionFinale). A replay picks a different job of the course.
+// Hand-written bank (careers.uz.json), no LLM; answers via /api/games/answer (mathjs re-check, mastery capped).
 import { useCallback, useEffect, useState } from "react";
 import { t } from "@/i18n/uz";
-import { GameFrame, Chip, Choices, EndCard } from "@/components/games/GameKit";
+import { GameFrame, Choices, EndCard, ExitButton } from "@/components/games/GameKit";
 import { useRound } from "@/components/games/useRound";
 import TutorPortrait from "@/components/characters/TutorPortrait";
 import MissionScene from "@/components/games/MissionScene";
 import MissionFinale from "@/components/games/MissionFinale";
 import { reportQuestion, saveBest, useGameSettings, type GameSettings } from "@/lib/games/client";
 import { courseOf, pickMission, type Job, type MissionStep } from "@/lib/games/mission";
+import { sceneTags } from "@/lib/games/scenes";
+import { getCharacter } from "@/config/characters";
+import { play } from "@/lib/games/sfx";
+import { CheckLineIcon, TrophyLineIcon } from "@/components/games/icons";
 
 const LAST_JOB = (course: string) => `to2:games:mission:lastJob:${course}`;
 const readLast = (course: string) => {
@@ -30,25 +36,19 @@ const writeLast = (course: string, id: string) => {
   }
 };
 
-/** the tutor in a frame (not a floating waist-cut figure), with its reaction pose */
-function TutorFrame({ id, pose }: { id: string; pose: "idle" | "cheer" | "point" | "wave" }) {
-  return (
-    <span className="h-14 w-14 flex-none overflow-hidden rounded-2xl border-2 border-line bg-soft2" aria-hidden>
-      <TutorPortrait id={id} pose={pose} frame="face" alt="" className="h-14 w-14" />
-    </span>
-  );
-}
-
 export default function MissionGame({ settings }: { settings?: GameSettings }) {
   const { calm } = useGameSettings(settings); // a11y-hook
   const { skills, characterId } = useRound();
+  const tutorName = getCharacter(characterId).name;
   const [job, setJob] = useState<Job | null>(null);
   const [steps, setSteps] = useState<MissionStep[]>([]);
-  const [phase, setPhase] = useState<"intro" | "play" | "end">("intro");
+  const [done, setDone] = useState(false);
   const [i, setI] = useState(0);
+  const [selected, setSelected] = useState<number | null>(null);
   const [picked, setPicked] = useState<number | null>(null);
   const [results, setResults] = useState<boolean[]>([]);
   const [xp, setXp] = useState(0);
+  const [fly, setFly] = useState<{ key: number; amount: number } | null>(null);
   const [announce, setAnnounce] = useState("");
   const [end, setEnd] = useState<{ best: number; record: boolean } | null>(null);
 
@@ -61,13 +61,14 @@ export default function MissionGame({ settings }: { settings?: GameSettings }) {
     writeLast(course, m.job.id);
     setJob(m.job);
     setSteps(m.steps);
-    setPhase("intro");
+    setDone(false);
     setI(0);
+    setSelected(null);
     setPicked(null);
     setResults([]);
     setXp(0);
     setEnd(null);
-    setAnnounce(m.job.intro);
+    if (m.steps[0]) setAnnounce(`${m.job.intro} ${t.games.mission.step(1, m.steps.length)}. ${m.steps[0].story} ${m.steps[0].q}`);
   }, [skills]);
   useEffect(() => {
     setup();
@@ -75,113 +76,132 @@ export default function MissionGame({ settings }: { settings?: GameSettings }) {
 
   const step = steps[i];
   const correct = results.filter(Boolean).length;
-  const begin = () => {
-    setPhase("play");
-    if (steps[0]) setAnnounce(`${t.games.mission.step(1, steps.length)}. ${steps[0].story} ${steps[0].q}`);
-  };
+  const right = picked != null && step && picked === step.correct;
+  const answerOf = (s: MissionStep) => s.choices[s.correct];
 
-  const finish = () => {
-    setPhase("end");
-    if (job) setAnnounce(`${job.done} ${t.games.mission.result(correct, steps.length)} ${t.games.mission.built(job.finale.sign)}`);
-    void saveBest("mission", correct).then(setEnd);
-  };
+  const check = useCallback(
+    (k: number) => {
+      if (!step || picked != null || done || k < 0 || k >= step.choices.length) return;
+      setSelected(k);
+      setPicked(k);
+      const ok = k === step.correct;
+      setResults((r) => [...r, ok]);
+      if (ok) {
+        play("right", { soft: calm });
+        setTimeout(() => play("place", { soft: calm }), calm ? 0 : 350);
+        setAnnounce(`${t.games.right} ${t.games.mission.sceneDone}`);
+        void reportQuestion("mission", step, step.choices[k]).then((r) => {
+          if (!r) return;
+          setXp((x) => x + r.xp);
+          setFly({ key: Date.now(), amount: r.xp });
+        });
+      } else {
+        play("wrong", { soft: true });
+        setAnnounce(`${t.games.mission.almost(step.choices[step.correct])} ${step.hint}`);
+      }
+    },
+    [step, picked, done, calm],
+  );
 
   const next = () => {
-    if (i + 1 >= steps.length) return finish();
+    if (!job) return;
+    if (i + 1 >= steps.length) {
+      setDone(true);
+      play("win", { soft: calm });
+      setAnnounce(`${job.done} ${t.games.mission.result(correct, steps.length)} ${t.games.mission.built(job.finale.sign)}`);
+      void saveBest("mission", correct).then(setEnd);
+      return;
+    }
     const n = steps[i + 1];
     setI(i + 1);
+    setSelected(null);
     setPicked(null);
     setAnnounce(`${t.games.mission.step(i + 2, steps.length)}. ${n.story} ${n.q}`);
   };
 
-  const pick = useCallback(
-    (k: number) => {
-      if (!step || picked != null) return;
-      setPicked(k);
-      const right = k === step.correct;
-      setResults((r) => [...r, right]);
-      if (right) {
-        setAnnounce(`${t.games.right} ${t.games.mission.sceneDone}`);
-        void reportQuestion("mission", step, step.choices[k]).then((r) => r && setXp((x) => x + r.xp));
-      } else {
-        setAnnounce(`${t.games.wrong(step.choices[step.correct])}. ${step.hint}`);
-      }
-    },
-    [step, picked],
-  );
-
-  const right = picked != null && step && picked === step.correct;
-  const answerOf = (s: MissionStep) => s.choices[s.correct];
+  const painted = job?.id === "quruvchi";
+  const tags = step ? sceneTags(step.scene) : [];
 
   return (
-    <GameFrame title={t.games.mission.name} calm={calm} announce={announce} testId="game-mission" chip={job ? <Chip tone="gold">{job.title}</Chip> : undefined}>
-      {/* the 5 steps of the job, as blocks: green = done, orange = built with help, yellow = now */}
-      {job && phase !== "intro" && (
-        <div className="mb-2.5 flex gap-1.5" aria-hidden>
-          {steps.map((_, k) => (
-            <span key={k} className="vx-block block flex-1" style={{ height: 14, background: k < results.length ? (results[k] ? "#22b45a" : "#ff8a1f") : k === i ? "#ffc42e" : "#dfe6fa" }} />
-          ))}
-        </div>
-      )}
-
-      {phase === "intro" && job && (
-        <div className="card mt-2 flex flex-col items-center gap-3 p-5 text-center" data-testid="mission-intro" data-job={job.id}>
-          <TutorPortrait id={characterId} pose="wave" frame="half" alt="" className="h-[150px] w-[150px] object-contain" />
-          <span className="rounded-full bg-[#fff3d1] px-3 py-1 text-[13px] font-black text-[#8a5a00]">{t.games.mission.job(job.title)}</span>
-          <div className="text-[19px] leading-snug font-black">{job.intro}</div>
-          <div className="text-[14px] font-bold text-mut">{t.games.mission.goal(job.finale.sign)}</div>
-          <button type="button" className="btn btn-primary mt-1 w-full" onClick={begin} autoFocus disabled={!steps.length}>
-            {t.games.mission.start}
-          </button>
-        </div>
-      )}
-
-      {phase === "play" && step && (
-        <>
-          <div className="flex items-center gap-2.5">
-            <TutorFrame id={characterId} pose={picked == null ? "idle" : right ? "cheer" : "point"} />
-            <div className="min-w-0 flex-1 rounded-[16px] rounded-tl-[4px] bg-white px-3 py-2 shadow-[0_4px_12px_rgba(20,40,100,.08)]">
-              <div className="text-[12px] font-extrabold text-mut">{t.games.mission.step(i + 1, steps.length)}</div>
-              <div className="text-[15px] leading-tight font-black text-blue">{step.story}</div>
-            </div>
-          </div>
-          <div className="mt-2.5">
-            <MissionScene scene={step.scene} solved={picked != null} answer={answerOf(step)} label={`${step.story} ${picked != null ? `${t.games.mission.sceneAnswer} ${answerOf(step)}` : ""}`} className="block w-full" />
-          </div>
-          <div className="mt-2.5 text-[17px] leading-snug font-extrabold" data-testid="game-question">
-            {step.q}
-          </div>
-          <div className="mt-2.5">
-            <Choices question={`${step.story} ${step.q}`} choices={step.choices} onPick={pick} disabled={picked != null} picked={picked} correct={picked != null ? step.correct : null} />
-          </div>
-          {picked != null && (
-            <div className={`mt-2.5 rounded-[14px] px-3.5 py-3 text-[14px] font-extrabold ${right ? "bg-[#e6f8ee] text-[#157a3c]" : "bg-[#fff4e8] text-[#c2410c]"}`}>
-              {right ? `${t.games.right} ${t.games.mission.sceneDone}` : `${t.games.wrong(step.choices[step.correct])} · ${t.lesson.hint}: ${step.hint}`}
-              <button type="button" className="btn btn-primary mt-2.5 w-full" onClick={next} autoFocus data-testid="mission-next">
-                {i + 1 >= steps.length ? t.games.mission.finish : t.common.next}
-              </button>
+    <GameFrame v2 title={t.games.mission.name} calm={calm} announce={announce} testId="game-mission" xpFly={fly}>
+      <div className="v2-panel flex-none bg-[#fbe2b4] px-4 pt-3 pb-7" data-job={job?.id} data-testid="mission-intro">
+        <div className="relative z-[2] flex items-center gap-3">
+          <ExitButton />
+          {job && (
+            <div className="min-w-0 flex-1 rounded-[22px] bg-white px-4 py-2.5 shadow-[0_3px_0_rgba(0,0,0,.05)]" data-testid="mission-progress">
+              <div className="truncate text-[13px] font-black tracking-[0.05em] text-[#a0522d] uppercase">
+                {job.title} · {t.games.mission.stepOf(Math.min(i + 1, steps.length), steps.length)}
+              </div>
+              <div className="mt-1.5 flex gap-1.5" aria-hidden>
+                {steps.map((_, k) => (
+                  <span key={k} className="h-2 flex-1 rounded-full" style={{ background: k < results.length ? (results[k] ? "#2c6b35" : "#e7b472") : k === i && !done ? "#ffc42e" : "#efe5d6" }} />
+                ))}
+              </div>
             </div>
           )}
-        </>
+        </div>
+
+        {/* the job's picture: painted site with tags before the answer; the chalk scene fills in after it */}
+        {step && !done && (
+          <div className="relative mx-auto mt-3 w-full max-w-[380px]">
+            {painted && picked == null ? (
+              <div className="relative mx-auto aspect-[1.25] w-[88%]">
+                <img src="/art/game-kasb-sinovi.webp" alt="" width={600} height={600} className="art-float h-full w-full object-contain" />
+                {tags[0] && <span className="v2-pill absolute top-[12%] left-0 text-[15px]">{tags[0]}</span>}
+                {tags[1] && <span className="v2-pill absolute right-0 bottom-[22%] text-[15px] text-[#c2410c]">{tags[1]}</span>}
+              </div>
+            ) : (
+              <MissionScene scene={step.scene} solved={picked != null} answer={answerOf(step)} label={`${step.story} ${picked != null ? `${t.games.mission.sceneAnswer} ${answerOf(step)}` : ""}`} className="block w-full drop-shadow-[0_6px_0_rgba(120,70,20,.15)]" />
+            )}
+          </div>
+        )}
+        {done && job && (
+          <div className="mx-auto mt-3 w-full max-w-[380px]">
+            <MissionFinale kind={job.finale.kind} sign={job.finale.sign} steps={steps.map((s) => ({ scene: s.scene, answer: answerOf(s) }))} results={results} label={t.games.mission.built(job.finale.sign)} />
+          </div>
+        )}
+      </div>
+
+      {!done && step && job && (
+        <div className="flex flex-1 flex-col px-4 pt-5 pb-5">
+          {/* the tutor asks */}
+          <div className="flex items-start gap-3">
+            <span className="h-14 w-14 flex-none overflow-hidden rounded-full border-2 border-white bg-[#f3ead9] shadow-[0_2px_0_rgba(0,0,0,.06)]">
+              <TutorPortrait id={characterId} pose={picked == null ? "idle" : right ? "cheer" : "point"} frame="face" alt="" className="h-14 w-14" />
+            </span>
+            <div className="min-w-0 flex-1 rounded-[22px] rounded-tl-[6px] bg-white px-4 py-3 shadow-[0_3px_0_var(--color-line)]">
+              <div className="text-[14px] font-black text-[#2c6b35]">{tutorName}</div>
+              <div className="mt-0.5 text-[17px] leading-snug font-bold text-ink" data-testid="game-question">
+                <span className="text-[#6b6357]">{step.story} </span>
+                {step.q}
+              </div>
+            </div>
+          </div>
+          <div className="mt-4">
+            <Choices variant="v2cards" cols={2} question={step.q} choices={step.choices} onPick={check} onSelect={(k) => picked == null && setSelected(k)} selected={selected} disabled={picked != null} picked={picked} correct={picked != null ? step.correct : null} />
+          </div>
+          <div className={`v2-hint mt-4 ${picked != null && !right ? "soft" : "tip"}`} role={picked != null ? "status" : undefined}>
+            <TrophyLineIcon size={20} className="mt-0.5 flex-none" />
+            <span>{picked == null ? t.games.mission.goalTip(job.finale.sign) : right ? `${t.games.right} ${t.games.mission.sceneDone}` : `${t.games.mission.almost(answerOf(step))} ${step.hint}`}</span>
+          </div>
+          <div className="mt-auto pt-5">
+            {picked == null ? (
+              <button type="button" className="v2-main" disabled={selected == null} onClick={() => selected != null && check(selected)} data-testid="mission-check">
+                <CheckLineIcon size={20} /> {selected == null ? t.games.mission.choose : t.games.mission.check}
+              </button>
+            ) : (
+              <button type="button" className="v2-main" onClick={next} autoFocus data-testid="mission-next">
+                {i + 1 >= steps.length ? t.games.mission.finish : t.games.mission.nextStep}
+              </button>
+            )}
+          </div>
+        </div>
       )}
 
-      {phase === "end" && job && (
-        <EndCard
-          title={job.done}
-          line={t.games.mission.result(correct, steps.length)}
-          best={end?.best ?? correct}
-          record={!!end?.record}
-          xp={xp}
-          characterId={characterId}
-          calm={calm}
-          onAgain={setup}
-          extra={
-            <div className="mt-1 w-full">
-              <MissionFinale kind={job.finale.kind} sign={job.finale.sign} steps={steps.map((s) => ({ scene: s.scene, answer: answerOf(s) }))} results={results} label={t.games.mission.built(job.finale.sign)} />
-              <div className="mt-1.5 text-[13px] font-extrabold text-mut">{t.games.mission.built(job.finale.sign)}</div>
-            </div>
-          }
-        />
+      {done && job && (
+        <div className="px-4 pt-4 pb-6">
+          <EndCard hideTutor title={job.done} line={`${t.games.mission.result(correct, steps.length)} · ${t.games.mission.built(job.finale.sign)}`} best={end?.best ?? correct} record={!!end?.record} xp={xp} characterId={characterId} calm={calm} onAgain={setup} />
+        </div>
       )}
     </GameFrame>
   );
