@@ -243,6 +243,8 @@ Reference: `docs/mockups/v2/` (15 PNGs + README with tokens, art map and UX rule
 | 2 | #10 To2-Games | navy hub, Blok minorasi, NEW Qizil avtobus, Kasb sinovi, Tezkor hisob, Juftini top | `feat/v2-games` | started 28 Nov |
 | 2 | #4 To2-Tutor | lesson bottom panel restyle, Practice screen | `feat/v2-lesson` | started 28 Nov |
 | 3 | #11 To2-Access | contrast, big text, voice-first, reduced motion on every new screen | `fix/v2-a11y` | as screens land |
+| 4 | #10 To2-Games | **3D Blok minorasi** (three.js scene: public/art/crane.glb + RoundedBox blocks + 3×3 tiles + Lola via #4's setup; camera rises; swing/land/tip-off; reduced motion = no motion; UX: topic name on the board, one "7 / 10" progress, 4 buttons ≥ 64 px) | `feat/blok-3d` | queued: starts after #5 phase B is merged (user's order) |
+Fonts: Outfit, Nunito and Kalam are all self-hosted (Kalam since `72a2587`); no Google Fonts requests.
 Rules: AppShell / tokens belong to #5. Painted art only on the map, tower, game scenes and tutor base. 0 VoiceLab credits. Only the orchestrator merges and releases.
 
 ## Overlaps and conflicts
