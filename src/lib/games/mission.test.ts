@@ -101,7 +101,10 @@ describe("openQuest launcher", () => {
     expect(questHref("workshop", "geo-area-rect")).toBe("/games/mission?skill=geo-area-rect");
     expect(questHref("arena", "lcm", { game: "speed" })).toBe("/games/speed?skill=lcm");
     const seen = new Set(Array.from({ length: 40 }, (_, i) => questHref("arena", null, { rng: seeded(i) }).split("?")[0]));
-    expect([...seen].sort()).toEqual(ARENA_GAMES.map((g) => `/games/${g}`).sort());
+    // a math / no skill: the 3 number games; Qizil avtobus joins for English skills
+    expect([...seen].sort()).toEqual(ARENA_GAMES.filter((g) => g !== "bus").map((g) => `/games/${g}`).sort());
+    const en = new Set(Array.from({ length: 60 }, (_, i) => questHref("arena", "en-to-be", { rng: seeded(i) }).split("?")[0]));
+    expect([...en].sort()).toEqual(ARENA_GAMES.map((g) => `/games/${g}`).sort());
     const nav = vi.fn();
     expect(openQuest("workshop", "lcm", { navigate: nav })).toBe("/games/mission?skill=lcm");
     expect(nav).toHaveBeenCalledWith("/games/mission?skill=lcm");
