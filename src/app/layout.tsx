@@ -25,11 +25,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         {/* fonts are self-hosted (globals.css @font-face, public/fonts): no Google Fonts at runtime */}
         <link rel="preload" href="/fonts/nunito/nunito-latin.woff2" as="font" type="font/woff2" crossOrigin="" />
         <link rel="preload" href="/fonts/outfit/outfit-latin.woff2" as="font" type="font/woff2" crossOrigin="" />
-        {/* interim: Kalam (chalk UI captions) still comes from Google Fonts, as before v2, until its OFL woff2 is
-            self-hosted at /fonts/kalam/kalam-700.woff2 (globals.css already prefers local + that file) */}
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kalam:wght@700&display=swap" />
       </head>
       <body>
         {children}
