@@ -29,7 +29,7 @@ export default function ProgressPage() {
   if (!user)
     return (
       <AppShell>
-        <ScreenTop title={t.tabs.progress} back="/home" />
+        <ScreenTop title={t.tabs.progress} back="/settings" />
         <SkeletonPage rows={5} />
       </AppShell>
     );
@@ -50,7 +50,7 @@ export default function ProgressPage() {
 
   return (
     <AppShell>
-      <ScreenTop title={t.tabs.progress} back="/home" />
+      <ScreenTop title={t.tabs.progress} back="/settings" />
       <div className="flex flex-col gap-4 px-[18px] pb-8 md:px-2">
         <div className="card overflow-hidden">
           <div className="card-head relative px-4 pt-4 pb-5" style={{ ["--hd" as string]: "var(--color-blue)" }}>
