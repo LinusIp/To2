@@ -32,6 +32,24 @@ function sayEnglish(text: string) {
   }
 }
 
+/** does this device have an English voice? (voices load late on some phones → re-check on voiceschanged) */
+function useEnglishVoice(): boolean | null {
+  const [has, setHas] = useState<boolean | null>(null);
+  useEffect(() => {
+    const ss = typeof window !== "undefined" ? window.speechSynthesis : undefined;
+    if (!ss || typeof SpeechSynthesisUtterance === "undefined") return setHas(false);
+    const check = () => setHas(ss.getVoices().some((v) => v.lang.toLowerCase().startsWith("en")));
+    check();
+    ss.addEventListener?.("voiceschanged", check);
+    const tm = setTimeout(check, 1500);
+    return () => {
+      ss.removeEventListener?.("voiceschanged", check);
+      clearTimeout(tm);
+    };
+  }, []);
+  return has;
+}
+
 function Passenger({ hue }: { hue: number }) {
   const shirt = ["#f97316", "#2563eb", "#2c6b35", "#a855f7", "#d63a2f"][hue % 5];
   return (
@@ -63,6 +81,7 @@ export default function BusGame({ settings }: { settings?: GameSettings }) {
   const [done, setDone] = useState(false);
   const [end, setEnd] = useState<{ best: number; record: boolean } | null>(null);
   const seats = useRef<HTMLDivElement>(null);
+  const english = useEnglishVoice();
   const started = useRef(0);
 
   const start = useCallback(() => {
@@ -163,10 +182,22 @@ export default function BusGame({ settings }: { settings?: GameSettings }) {
               <Passenger hue={i} />
             </span>
             <span className="flex-1 text-[15px] font-extrabold text-[#6b6357]">{t.games.bus.says}</span>
-            <button type="button" className="flex h-11 items-center gap-2 rounded-full bg-[#1c1a17] px-4 text-[15px] font-black text-white" onClick={() => sayEnglish(`${q.before} … ${q.after}`)} data-testid="bus-listen">
+            <button
+              type="button"
+              className="flex h-11 items-center gap-2 rounded-full bg-[#1c1a17] px-4 text-[15px] font-black text-white disabled:opacity-40"
+              onClick={() => sayEnglish(`${q.before} … ${q.after}`)}
+              disabled={english === false}
+              aria-describedby={english === false ? "bus-no-voice" : undefined}
+              data-testid="bus-listen"
+            >
               <SoundIcon size={18} /> {t.games.bus.listen}
             </button>
           </div>
+          {english === false && (
+            <p id="bus-no-voice" className="m-0 mt-2 text-right text-[12.5px] font-bold text-[#6b6357]" data-testid="bus-no-voice">
+              {t.games.bus.noVoice}
+            </p>
+          )}
           {/* the sentence; the gap shows the chosen word */}
           <p className="m-0 mt-4 font-head text-[38px] leading-[1.15] font-black text-ink" lang="en" data-testid="game-question">
             {q.before}{" "}

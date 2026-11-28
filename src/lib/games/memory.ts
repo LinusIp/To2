@@ -9,7 +9,9 @@ import { EN_PAIRS } from "@/config/courses/english/practice";
 export type Face =
   | { kind: "text"; text: string }
   /** a fraction drawn as a bar: `parts` cells, `filled` shaded */
-  | { kind: "fracbar"; parts: number; filled: number };
+  | { kind: "fracbar"; parts: number; filled: number }
+  /** a fraction drawn as a circle cut into `parts` sectors, `filled` shaded (mockup v2 9a "doira") */
+  | { kind: "circle"; parts: number; filled: number };
 
 export interface Pair {
   id: string;
@@ -25,8 +27,10 @@ const fb = (n: number, d: number, skillId = "frac-intro"): Pair => ({
   skillId,
   label: `${n}/${d}`,
   a: { kind: "text", text: `${n}/${d}` },
-  b: { kind: "fracbar", parts: d, filled: n },
+  b: { kind: "circle", parts: d, filled: n },
 });
+/** a fraction ↔ bar picture pair (kept for decks that want bars) */
+export const fbBar = (n: number, d: number, skillId = "frac-intro"): Pair => ({ ...fb(n, d, skillId), id: `fbar-${n}-${d}`, b: { kind: "fracbar", parts: d, filled: n } });
 const tx = (id: string, skillId: string, a: string, b: string): Pair => ({ id, skillId, label: `${a} — ${b}`, a: { kind: "text", text: a }, b: { kind: "text", text: b } });
 
 export const PAIRS: Pair[] = [
@@ -94,7 +98,7 @@ export function deal(opts: { skillIds?: string[]; rng?: Rng; bank?: Pair[]; card
   // two faces must never be identical text on different pairs (would be ambiguous): skip clashes
   const chosen: Pair[] = [];
   const faces = new Set<string>();
-  const key = (f: Face) => (f.kind === "text" ? `t:${f.text}` : `b:${f.parts}/${f.filled}`);
+  const key = (f: Face) => (f.kind === "text" ? `t:${f.text}` : `${f.kind === "circle" ? "c" : "b"}:${f.parts}/${f.filled}`);
   for (const p of [...pref, ...rest]) {
     if (chosen.length >= want) break;
     if (faces.has(key(p.a)) || faces.has(key(p.b))) continue;

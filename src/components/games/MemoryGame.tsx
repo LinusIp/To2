@@ -1,54 +1,52 @@
 "use client";
-// Juftini top (memory match) on the classroom desk: 12 chalk slates (6 pairs — fraction ↔ chalk picture,
-// formula ↔ name, word ↔ translation, the same number two ways). The chalkboard on the wall keeps score and
-// writes each found pair; the tutor stands at the desk (full-body) and reacts. Each found pair updates its
-// skill's mastery (+XP flies to the counter). Cards are real buttons (Tab + Enter/Space); the live region
-// reads every turned card; voice-first reads them aloud and "karta besh" flips card 5 (useCardVoice).
+// Juftini top (mockup v2 #9a): a tan panel ("JUFTINI TOP · Kasr va uning rasmi", the painted classroom desk,
+// the "0 / 6 juft" pill), 12 green cards with a circle on the back, the tutor's tip card, then "Qaytadan" and
+// the moves counter. Pairs: a fraction ↔ its circle picture (sectors), plus formula ↔ name and English
+// word ↔ translation decks for other skills. A found pair updates its skill's mastery (+XP flies).
+// Cards are real buttons (Tab + Enter/Space); the live region reads every turned card; voice-first reads
+// them aloud and "karta besh" flips card 5 (useCardVoice). Calm = no flip animation.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { t } from "@/i18n/uz";
-import { GameFrame, EndCard, FullTutor, Bubble } from "@/components/games/GameKit";
+import { GameFrame, EndCard, ExitButton } from "@/components/games/GameKit";
 import { CardVoiceHint, useCardVoice } from "@/components/a11y/GameVoice"; // a11y-hook
 import { useRound } from "@/components/games/useRound";
+import TutorPortrait from "@/components/characters/TutorPortrait";
 import { reportAnswer, saveBest, useGameSettings, type GameSettings } from "@/lib/games/client";
 import { deal, flip, memoryDone, memoryStart, PAIR_BY_ID, type Card, type Face, type MemoryState } from "@/lib/games/memory";
 import { memoryScore } from "@/lib/games/scoring";
 import { play } from "@/lib/games/sfx";
-import type { Pose } from "@/components/characters/voxel";
+import { StarOutlineIcon } from "@/components/games/icons";
 
-/** the card face, drawn in chalk on the slate */
+/** a circle cut into `parts` sectors, `filled` of them green */
+function CircleFace({ parts, filled }: { parts: number; filled: number }) {
+  const r = 30, c = 34;
+  const pt = (k: number) => [c + r * Math.sin((2 * Math.PI * k) / parts), c - r * Math.cos((2 * Math.PI * k) / parts)];
+  return (
+    <svg viewBox="0 0 68 68" className="h-[74%] w-[74%]" aria-hidden>
+      {Array.from({ length: parts }, (_, k) => {
+        const [x1, y1] = pt(k);
+        const [x2, y2] = pt(k + 1);
+        return <path key={k} d={`M${c} ${c}L${x1} ${y1}A${r} ${r} 0 0 1 ${x2} ${y2}z`} fill={k < filled ? "#2c6b35" : "#f3ead9"} stroke="#fff" strokeWidth={2} />;
+      })}
+      <circle cx={c} cy={c} r={r} fill="none" stroke="#2c6b35" strokeWidth={2.5} />
+    </svg>
+  );
+}
+
 function FaceView({ f }: { f: Face }) {
-  if (f.kind === "text") return <span className={`leading-tight ${f.text.length > 12 ? "text-[14px]" : f.text.length > 6 ? "text-[18px]" : "text-[26px]"}`}>{f.text}</span>;
-  // a fraction as a chalk bar: outlined cells, the filled ones hatched in orange chalk
-  const w = 64 / f.parts;
-  return (
-    <svg viewBox="0 0 72 30" className="w-[92%]" aria-hidden>
-      {Array.from({ length: f.parts }, (_, i) => (
-        <g key={i}>
-          {i < f.filled && <rect x={4 + i * w} y={5} width={w} height={20} fill="rgba(255,159,67,.45)" />}
-          {i < f.filled && <path d={`M${4 + i * w + 2} 23l${w - 4} -16`} stroke="#ff9f43" strokeWidth={2} strokeLinecap="round" />}
-          <rect x={4 + i * w} y={5} width={w} height={20} fill="none" stroke="#f3f0e6" strokeWidth={2} />
-        </g>
-      ))}
-    </svg>
-  );
+  if (f.kind === "circle") return <CircleFace parts={f.parts} filled={f.filled} />;
+  if (f.kind === "fracbar")
+    return (
+      <span className="flex h-7 w-[86%] overflow-hidden rounded-md border-2 border-[#2c6b35]" aria-hidden>
+        {Array.from({ length: f.parts }, (_, i) => (
+          <span key={i} className="h-full flex-1" style={{ background: i < f.filled ? "#2c6b35" : "#fff", borderLeft: i ? "2px solid #2c6b35" : undefined }} />
+        ))}
+      </span>
+    );
+  return <span className={`leading-tight font-black ${f.text.length > 12 ? "text-[14px]" : f.text.length > 6 ? "text-[18px]" : "text-[28px]"}`}>{f.text}</span>;
 }
 
-const faceText = (f: Face) => (f.kind === "text" ? f.text : t.games.memory.fracbar(f.filled, f.parts));
-
-/** the back of a slate: a chalk "?" in a hand-drawn frame */
-function SlateBack({ n }: { n: number }) {
-  return (
-    <svg viewBox="0 0 60 80" className="h-full w-full" aria-hidden>
-      <rect x={7} y={7} width={46} height={66} rx={4} fill="none" stroke="rgba(243,240,230,.35)" strokeWidth={2} strokeDasharray="5 4" />
-      <text x={30} y={50} textAnchor="middle" fontSize={30} fill="rgba(243,240,230,.8)" fontFamily="var(--font-chalk), Kalam, cursive" fontWeight={700}>
-        ?
-      </text>
-      <text x={49} y={69} textAnchor="end" fontSize={10} fill="rgba(243,240,230,.55)" fontFamily="var(--font-chalk), Kalam, cursive" fontWeight={700}>
-        {n}
-      </text>
-    </svg>
-  );
-}
+const faceText = (f: Face) => (f.kind === "text" ? f.text : f.kind === "circle" ? t.games.memory.circle(f.filled, f.parts) : t.games.memory.fracbar(f.filled, f.parts));
 
 export default function MemoryGame({ settings }: { settings?: GameSettings }) {
   const { calm } = useGameSettings(settings); // a11y-hook
@@ -56,10 +54,7 @@ export default function MemoryGame({ settings }: { settings?: GameSettings }) {
   const [cards, setCards] = useState<Card[]>([]);
   const [s, setS] = useState<MemoryState>(memoryStart);
   const [announce, setAnnounce] = useState("");
-  const [pose, setPose] = useState<Pose>("wave");
-  const [act, setAct] = useState<"cheer" | "wobble" | null>(null);
-  const [bubble, setBubble] = useState<string | null>(null);
-  const [lastPair, setLastPair] = useState<string | null>(null);
+  const [tip, setTip] = useState<string>(t.games.memory.tapTip);
   const [xp, setXp] = useState(0);
   const [fly, setFly] = useState<{ key: number; amount: number; from?: { x: number; y: number } } | null>(null);
   const [end, setEnd] = useState<{ best: number; record: boolean } | null>(null);
@@ -70,10 +65,7 @@ export default function MemoryGame({ settings }: { settings?: GameSettings }) {
     setS(memoryStart());
     setXp(0);
     setEnd(null);
-    setPose("wave");
-    setAct(null);
-    setBubble(null);
-    setLastPair(null);
+    setTip(t.games.memory.tapTip);
     setAnnounce(t.games.memory.desc);
   }, [skills]);
   useEffect(() => {
@@ -81,6 +73,9 @@ export default function MemoryGame({ settings }: { settings?: GameSettings }) {
   }, [skills, start]);
 
   const done = memoryDone(s, cards);
+  const pairs = cards.length / 2;
+  // the deck's theme: all fraction ↔ circle → "Kasr va uning rasmi"
+  const fractions = cards.length > 0 && cards.every((c) => c.pairId.startsWith("fb"));
 
   const onFlip = (uid: string) => {
     const card = cards.find((c) => c.uid === uid);
@@ -89,17 +84,12 @@ export default function MemoryGame({ settings }: { settings?: GameSettings }) {
     setS(r.state);
     if (r.event === "open") {
       play("flip", { soft: calm });
-      setPose("idle");
-      setAct(null);
-      setBubble(null);
+      setTip(t.games.memory.findMate);
       setAnnounce(faceText(card.face));
     } else if (r.event === "match" && r.pairId) {
       play("match", { soft: calm });
-      setPose("cheer");
-      setAct("cheer");
-      setBubble(t.games.right);
       const label = PAIR_BY_ID[r.pairId]?.label ?? "";
-      setLastPair(label);
+      setTip(t.games.memory.foundShort(label));
       setAnnounce(`${faceText(card.face)}. ${t.games.memory.found(label)}`);
       void reportAnswer({ game: "memory", kind: "pair", pairId: r.pairId }).then((x) => {
         if (!x) return;
@@ -113,10 +103,7 @@ export default function MemoryGame({ settings }: { settings?: GameSettings }) {
       }
     } else {
       play("flip", { soft: calm });
-      setTimeout(() => play("wrong", { soft: true }), 120);
-      setPose("point");
-      setAct("wobble");
-      setBubble(t.games.memory.miss);
+      setTip(t.games.memory.miss);
       setAnnounce(`${faceText(card.face)}. ${t.games.memory.miss}`);
     }
   };
@@ -131,29 +118,29 @@ export default function MemoryGame({ settings }: { settings?: GameSettings }) {
     return () => clearTimeout(tm);
   }, [s.open, calm]);
 
-  const pairs = cards.length / 2;
-
   return (
-    <GameFrame bleed title={t.games.memory.name} calm={calm} announce={announce} testId="game-memory" xp={xp} xpFly={fly}>
-      {/* the classroom wall: the chalkboard keeps score and writes the last found pair */}
-      <div className="flex-none bg-[#e9dcc4] px-3 pt-1 pb-3">
-        <div className="chalk-sign flex items-center gap-3">
+    <GameFrame v2 title={t.games.memory.name} calm={calm} announce={announce} testId="game-memory" xpFly={fly}>
+      <div className="v2-panel flex-none bg-[#f6e3c4] px-4 pt-3 pb-5">
+        <div className="relative z-[2] flex items-center justify-between">
+          <ExitButton />
+          <span className="v2-pill text-[#2c6b35]" aria-label={t.games.memory.pairs(s.matched.length, pairs)} data-testid="memory-pairs">
+            <StarOutlineIcon size={18} /> {s.matched.length} / {pairs} {t.games.memory.pairsShort}
+          </span>
+        </div>
+        <div className="mt-1 flex items-center gap-2">
           <div className="min-w-0 flex-1">
-            <div className="text-[12px] font-extrabold text-[#cfd8cf]">{t.games.memory.moves(s.moves)}</div>
-            <div className="truncate font-chalk text-[20px] leading-snug" data-testid="memory-board">
-              {done ? t.games.memory.done(s.moves) : lastPair ? t.games.memory.foundShort(lastPair) : t.games.memory.startShort}
+            <div className="v2-label text-[#a0522d]!">{t.games.memory.name}</div>
+            <div className="mt-1 font-head text-[30px] leading-[1.05] font-black text-ink" data-testid="memory-board">
+              {fractions ? t.games.memory.fracTitle : t.games.memory.pairsTitle}
             </div>
+            <div className="mt-2 text-[14.5px] leading-snug font-bold text-[#6b6357]">{fractions ? t.games.memory.fracSub : t.games.memory.desc}</div>
           </div>
-          <div className="flex-none text-center font-chalk text-[26px] leading-none text-[#f2c94c]" aria-label={t.games.memory.pairs(s.matched.length, pairs)}>
-            {s.matched.length}/{pairs}
-            <div className="font-sans text-[11px] font-extrabold text-[#cfd8cf]">{t.games.memory.pairsShort}</div>
-          </div>
+          <img src="/art/game-juftini-top.webp" alt="" width={600} height={600} className="art-float h-[150px] w-[150px] flex-none object-contain" />
         </div>
       </div>
 
-      {/* the desk: 12 slates */}
-      <div className="desk-scene flex flex-col">
-        <div className={`grid flex-1 grid-cols-4 grid-rows-3 gap-2 px-3 pt-3 ${done ? "pb-3" : ""}`} role="group" aria-label={t.games.memory.name}>
+      <div className="flex flex-1 flex-col px-4 pt-4 pb-5">
+        <div className="grid grid-cols-4 gap-2.5" role="group" aria-label={t.games.memory.name}>
           {cards.map((c, i) => {
             const isDone = s.matched.includes(c.pairId);
             const open = isDone || s.open.includes(c.uid);
@@ -164,7 +151,8 @@ export default function MemoryGame({ settings }: { settings?: GameSettings }) {
                   cardEls.current[c.uid] = el;
                 }}
                 type="button"
-                className="mem-card mem-slate block h-full min-h-[96px] w-full p-0"
+                className="mem-card v2-mem block w-full p-0"
+                style={{ aspectRatio: "0.86" }}
                 data-open={open ? "1" : "0"}
                 data-done={isDone ? "1" : "0"}
                 aria-label={open ? faceText(c.face) : t.games.memory.card(i + 1)}
@@ -174,10 +162,10 @@ export default function MemoryGame({ settings }: { settings?: GameSettings }) {
                 data-testid="mem-card"
               >
                 <span className="mem-inner block">
-                  <span className="mem-face mem-back slate-back" aria-hidden>
-                    <SlateBack n={i + 1} />
+                  <span className="mem-face mem-back" aria-hidden>
+                    <span className="block aspect-square w-[52%] rounded-full border-[3px] border-white/45" />
                   </span>
-                  <span className="mem-face mem-front slate-front" aria-hidden>
+                  <span className="mem-face mem-front" aria-hidden>
                     <FaceView f={c.face} />
                   </span>
                 </span>
@@ -185,27 +173,36 @@ export default function MemoryGame({ settings }: { settings?: GameSettings }) {
             );
           })}
         </div>
+
         {!done && (
-          <div className="relative flex min-h-[150px] flex-none items-end gap-2 px-3 pt-2">
-            {/* the tutor standing at the desk */}
-            <FullTutor id={characterId} pose={pose} act={calm ? null : act} className="h-[146px] w-[104px] flex-none" />
-            <div className="mb-3 min-w-0 flex-1">
-              {bubble && (
-                <Bubble className="relative! max-w-full!" tail="left">
-                  {bubble}
-                </Bubble>
-              )}
-              {voiceOn && <CardVoiceHint />}
+          <>
+            <div className="mt-5 flex items-center gap-3 rounded-[22px] bg-white px-3.5 py-3 shadow-[0_3px_0_var(--color-line)]" role="status">
+              <span className="h-11 w-11 flex-none overflow-hidden rounded-full bg-[#f3ead9]">
+                <TutorPortrait id={characterId} pose="idle" frame="face" alt="" className="h-11 w-11" />
+              </span>
+              <span className="text-[16px] font-extrabold text-ink">{tip}</span>
             </div>
+            {voiceOn && <CardVoiceHint />}
+            <div className="mt-auto flex gap-3 pt-5">
+              <button type="button" className="v2-ghost flex-1" onClick={start} data-testid="memory-restart">
+                {t.games.memory.restart}
+              </button>
+              <div className="flex w-[44%] flex-none flex-col items-center justify-center rounded-[20px] bg-[#f3ead9]">
+                <span className="v2-label text-[11.5px]!">{t.games.memory.movesLabel}</span>
+                <span className="font-head text-[24px] leading-none font-black text-ink" data-testid="memory-moves">
+                  {s.moves}
+                </span>
+              </div>
+            </div>
+          </>
+        )}
+
+        {done && (
+          <div className="mt-4">
+            <EndCard title={t.success.title} line={t.games.memory.done(s.moves)} best={end?.best ?? memoryScore(pairs, s.moves)} record={!!end?.record} xp={xp} characterId={characterId} calm={calm} onAgain={start} />
           </div>
         )}
       </div>
-
-      {done && (
-        <div className="game-tray">
-          <EndCard hideTutor title={t.success.title} line={t.games.memory.done(s.moves)} best={end?.best ?? memoryScore(pairs, s.moves)} record={!!end?.record} xp={xp} characterId={characterId} calm={calm} onAgain={start} />
-        </div>
-      )}
     </GameFrame>
   );
 }
