@@ -1469,3 +1469,57 @@ Built on phase A tokens, with main merged (self-hosted Kalam; 0 Google requests)
 - ⚠️ #11's strings still say **"To2"** ("To2 — hamma uchun…", the Qulaylik intro); they're in `uz.ts` (a11y block), not mine.
 - **Checks:** vitest 360/360 · tsc clean · build ok · e2e 38/39 on my own :5211 (no `.dev.vars`). The one failure was a flow-spec
   harness race (`Network.getResponseBody`), and `flow` passed 2/2 on rerun. a11y axe passes.
+## 🎨 v2 lesson & practice (#4 To2-Tutor · 2026-11-28, branch `feat/v2-lesson`)
+Restyled to `docs/mockups/v2/5-dars.png` and `6-mashq.png`. The classroom stage, board and 3D tutor are unchanged; all
+behaviour is kept (barge-in, voice, captions, LessonA11y / typed board / big text, resume, answer sources, every e2e
+testid and accessible name).
+
+**Lesson (5)** — `LessonPlayer.tsx`, `AnswerInput.tsx`, `MicButton.tsx` (commit `f544a27`):
+- **Stage buttons:** round white ✕ (back to the map, same label) and tool buttons on the stage. Replay, speed and sound
+  all stay.
+- **Panel:** a cream sheet with rounded top corners holds:
+  - the chip "Kasrlar · Dars n" and "Qadam i/n";
+  - the title (Outfit);
+  - a segmented step bar (green done, gold current, line ahead) that keeps `role="img"` "Qadam i/n" for the tests;
+  - the tutor's face + a white speech card (maths in the caption in bold; orange name while answering a question);
+  - the transcript in warm colours, without repeating the line already in the speech card.
+- **One green button:** the action area sticks to the bottom: "Bosib gapir" + the keyboard square + the line "Savol bo'lsa
+  — istalgan payt bosib so'ra". While an answer, or a typed question, is the main action, the mic turns **white**, so
+  Tekshir / Yuborish is the one green button. On the "Davom et" check, "Yana tushuntir" is white.
+- **Wrong answers:** a tan hint card right above Tekshir ("Yana bir urinib ko'r!", "Ko'rsatib ber" after 2 misses) and
+  a tan edge with a gentle shake (motion-safe; calm mode stops all animation). Never red. Correct = a green "Barakalla!"
+  banner with a check.
+- **AnswerInput** (shared, so the diagnostic gets it too): 2×2 choice cards when the answers are short (one column
+  otherwise) or a big answer field. The A/B/C letter stays in each choice's accessible name for voice answers.
+- **`uz.ts`:** new keys only (`lessonUi.askShort/askAnytime/hintTitle`, `quiz.eyebrowCalc/eyebrowPick/continueNow`).
+
+**Practice (6)** — `practice/[skillId]/page.tsx`, new `components/practice/PracticePicture.tsx` (commit `0cdc6bc`):
+- **Header:** round ✕, a green progress bar, the count (`quiz-progress` kept).
+- **Picture:** a **flat 2D SVG**, no painted art, chosen by topic. Numbers from the question make it concrete:
+  - pizza: n slices with k topped, from the question's fraction or "6 ta teng … 5 tasi";
+  - 100-grid filled to the % or decimal;
+  - blocks;
+  - a number line with the value;
+  - a balance with x;
+  - a rectangle / triangle / circle by skill;
+  - a small graph.
+  It's `aria-hidden`: the question text says everything.
+- **Question:** a "HISOBLA" / "TANLA" label, then the sum big (Outfit 34) or a word problem as a sentence
+  (`quiz-question` + `data-key` kept).
+- **Answer area:** answers and Tekshir at the bottom; the tan hint card above it. "Darsni qayta ko'rish" / "Yana urinish" /
+  "Keyingi savol" are white buttons, so Tekshir stays the one green.
+- **Correct:** the green "Barakalla! To'g'ri!" banner + "Davom etish". It moves on at once, and still auto-advances after
+  700 ms as before.
+- The small thinking-tutor sticker is gone (it isn't in the mockup).
+
+**Screenshots** (`node scripts/v2-lesson-shots.mjs <base> docs/screenshots/v2/lesson [prefix]`, 390×844, TTS stubbed,
+mock AI): `docs/screenshots/v2/lesson/`.
+- **States:** `lesson-{start,talking,answer,wrong}` and `practice-{question,wrong,correct}`.
+- **`-big` versions:** text 150 % + calm.
+- **`before-*`:** the same states before the restyle.
+- **Checks:** `pnpm vitest run` 360/360 · `tsc --noEmit` clean · `pnpm build` ok · e2e on my own mock server (:5199, no
+  `.dev.vars`, 0 credits): **25/25** for answers + flow + inclusive2 + stream. The a11y spec is left to the orchestrator
+  (axe isn't installed in worktrees).
+  - A first full run had 2 failures ("bug 1", "quit mid-quiz"): I had restored build-regenerated files that the app
+    imports while it was running, which hot-reloads the page. Both passed when re-run alone, and the full clean re-run
+    was 25/25.

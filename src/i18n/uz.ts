@@ -196,6 +196,10 @@ export const t = {
   quiz: {
     title: "Test",
     progress: (i: number, n: number) => `${i}/${n}-savol`,
+    /** v2 practice: the small label over the question (6-mashq.png) */
+    eyebrowCalc: "Hisobla",
+    eyebrowPick: "Tanla",
+    continueNow: "Davom etish",
     review: "Tezkor takrorlash",
     reviewLesson: "Darsni qayta ko'rish",
     retry: "Yana urinish",
@@ -304,6 +308,11 @@ export const t = {
   },
   lessonUi: {
     ask: "Savol berish",
+    /** v2 (docs/mockups/v2/5-dars.png): the big green mic button and the line under it */
+    askShort: "Bosib gapir",
+    askAnytime: "Savol bo'lsa — istalgan payt bosib so'ra",
+    /** a friendly hint card title after a wrong answer (never a red error) */
+    hintTitle: "Hechqisi yo'q, yana bir bor!",
     askHint: "Bosib turing va savol bering",
     stop: "Yuborish uchun qo'yib yuboring",
     listening: "Tinglayapman…",

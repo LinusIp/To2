@@ -14,10 +14,10 @@ import { t } from "@/i18n/uz";
 import AnswerInput from "@/components/lesson/AnswerInput";
 import SuccessScreen from "@/components/ui/SuccessScreen";
 import TutorPortrait from "@/components/characters/TutorPortrait";
-import QuizThinker from "@/components/lesson/QuizThinker";
+import PracticePicture from "@/components/practice/PracticePicture";
 import QuizA11y from "@/components/a11y/QuizA11y";
 import { Bar } from "@/components/ui/hud";
-import { CloseIcon } from "@/components/ui/icons";
+import { ArrowIcon, CheckIcon, CloseIcon } from "@/components/ui/icons";
 import { getSkill } from "@/data/skills";
 import { getCharacter } from "@/config/characters";
 import { useMe } from "@/lib/client/me";
@@ -44,6 +44,8 @@ export default function QuizPage({ params }: { params: Promise<{ skillId: string
   const [leaving, setLeaving] = useState(false);
   const [next, setNext] = useState<string | null | undefined>(undefined);
   const startedAt = useRef(0);
+  const advance = useRef<(() => void) | null>(null);
+  const advanceT = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const done = results.length >= total;
 
   // read ?mode / ?from once (client only)
@@ -97,11 +99,16 @@ export default function QuizPage({ params }: { params: Promise<{ skillId: string
       if (j.unreadable) return;
       setXp((x) => x + (j.xp ?? 0));
       if (j.correct) {
+        // "Barakalla!" for a moment, then the next question (or sooner with "Davom etish")
         setFlash(true);
-        setTimeout(() => {
+        const r = tries === 0 ? "first" : "retry";
+        advance.current = () => {
+          advance.current = null;
+          clearTimeout(advanceT.current);
           setFlash(false);
-          record(tries === 0 ? "first" : "retry");
-        }, 700);
+          record(r);
+        };
+        advanceT.current = setTimeout(() => advance.current?.(), 700);
       } else {
         setWrong(true);
         setTries((x) => x + 1);
@@ -137,59 +144,75 @@ export default function QuizPage({ params }: { params: Promise<{ skillId: string
   const pct = Math.round(score * 100);
   const qNo = Math.min(results.length + 1, total);
 
+  // a short sum ("2/7 + 3/7 = ?", "7x = 77. x = ?") is shown big; a word problem as a sentence
+  const isSum = !!p && p.q.length <= 30 && !/[A-Za-zʻ'’]{4,}/.test(p.q);
+  // friendly hint card (never red): shown right above the green button
+  const hint =
+    tries > 0 && p ? (
+      <div className="rounded-[18px] border-2 border-tan bg-[#fff6e8] px-4 py-3 text-[15px] font-bold text-ink" role="status">
+        <b className="font-extrabold">{t.lesson.hint}:</b> {p.hint}
+        {tries >= OFFER_LESSON_AFTER && (
+          <div className="mt-3 flex flex-col gap-2">
+            <button type="button" className="btn btn-white w-full" onClick={() => toLesson(true)}>
+              {t.quiz.reviewLesson}
+            </button>
+            <div className="flex gap-2">
+              <button type="button" className="btn btn-white flex-1" onClick={() => setTries(0)}>
+                {t.quiz.retry}
+              </button>
+              <button type="button" className="btn btn-white flex-1" onClick={() => record("skipped")}>
+                {t.quiz.skip}
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+    ) : undefined;
+
   return (
-    <main className="mx-auto flex min-h-dvh max-w-[640px] flex-col bg-ph px-[18px] pt-4 pb-6">
+    <main className="mx-auto flex min-h-dvh max-w-[640px] flex-col bg-paper px-5 pt-4 pb-[max(16px,env(safe-area-inset-bottom))]">
       <div className="flex h-[52px] items-center gap-3.5">
-        <button type="button" aria-label={t.quiz.close} title={t.quiz.close} className="icon-btn" onClick={() => (done ? toMap() : setLeaving(true))}>
+        <button
+          type="button"
+          aria-label={t.quiz.close}
+          title={t.quiz.close}
+          className="grid h-12 w-12 flex-none place-items-center rounded-full bg-white text-ink shadow-[0_4px_14px_rgba(40,25,5,.12)] transition-transform active:scale-[.93]"
+          onClick={() => (done ? toMap() : setLeaving(true))}
+        >
           <CloseIcon />
         </button>
-        <Bar value={Math.round((results.length / total) * 100)} className="flex-1" label={t.quiz.progress(qNo, total)} />
-        <div className="font-extrabold text-mut" data-testid="quiz-progress">
+        <Bar value={Math.round((results.length / total) * 100)} color="var(--color-cta)" className="flex-1 bg-[#ece2d2]" label={t.quiz.progress(qNo, total)} />
+        <div className="font-extrabold whitespace-nowrap text-ink" data-testid="quiz-progress">
           {t.quiz.progress(qNo, total)}
         </div>
       </div>
-      <div className="mt-1 mb-3 text-[13px] font-extrabold text-mut">
+      <div className="sr-only">
         {mode === "review" ? t.quiz.review : t.quiz.title} · {skill.title_uz}
       </div>
 
       {!done && (
-        <div className="flex flex-col gap-3">
-          <div className="card p-5">
-            <div className="text-[19px] font-black">{p?.expect.kind === "choice" ? "To'g'ri javobni tanlang:" : "Misolni yeching:"}</div>
-            <div className="mt-2.5 text-center font-chalk text-[26px] leading-snug" data-testid="quiz-question" data-key={p?.key ?? ""}>
-              {p ? uzDecimal(p.q) : t.common.loading}
-            </div>
-            {flash && <div className="mt-2 text-center text-[16px] font-black text-green">{t.lesson.correct}</div>}
+        <div className="mt-3 flex flex-1 flex-col gap-3">
+          <PracticePicture skillId={p?.skillId ?? skillId} section={getSkill(p?.skillId ?? skillId)?.section ?? skill.section} q={p?.q ?? ""} />
+          <div className="mt-1 text-[13px] font-black tracking-[1.5px] text-mut uppercase">{p?.expect.kind === "choice" ? t.quiz.eyebrowPick : t.quiz.eyebrowCalc}</div>
+          <div
+            className={isSum ? "font-head text-[34px] leading-tight font-black text-ink" : "text-[19px] leading-[1.45] font-bold text-ink"}
+            data-testid="quiz-question"
+            data-key={p?.key ?? ""}
+          >
+            {p ? uzDecimal(p.q) : t.common.loading}
           </div>
-          {p && !flash && <AnswerInput key={p.key} expect={p.expect} disabled={busy} wrong={wrong} onSubmit={(v) => void submit(v)} />}
+          {p && !flash && <AnswerInput key={p.key} expect={p.expect} disabled={busy} wrong={wrong} fill aboveAction={hint} onSubmit={(v) => void submit(v)} />}
           {p && !flash && <QuizA11y questionKey={p.key} question={p.q} choices={p.expect.kind === "choice" ? p.expect.choices : undefined} voice={ch.id} busy={busy} onAnswer={(v) => void submit(v)} />}
-          {tries > 0 && p && !flash && (
-            <div className="rounded-[14px] bg-[#fff4e8] px-3.5 py-3 text-[14px] font-extrabold text-[#c2410c]" role="status">
-              {t.lesson.hint}: {p.hint}
-              {tries >= OFFER_LESSON_AFTER && (
-                <div className="mt-3 flex flex-col gap-2">
-                  <button type="button" className="btn btn-primary w-full" onClick={() => toLesson(true)}>
-                    {t.quiz.reviewLesson}
-                  </button>
-                  <div className="flex gap-2">
-                    <button type="button" className="btn flex-1" onClick={() => setTries(0)}>
-                      {t.quiz.retry}
-                    </button>
-                    <button type="button" className="btn flex-1" onClick={() => record("skipped")}>
-                      {t.quiz.skip}
-                    </button>
-                  </div>
-                </div>
-              )}
+          {flash && (
+            <div className="mt-auto flex flex-col gap-3 pt-2">
+              <div className="flex items-center gap-2.5 rounded-[18px] bg-[#e4efe1] px-4 py-3 text-[16px] font-black text-cta-pressed" role="status">
+                <CheckIcon size={20} /> {t.lesson.correct}
+              </div>
+              <button type="button" className="btn btn-primary w-full" onClick={() => advance.current?.()}>
+                <ArrowIcon /> {t.quiz.continueNow}
+              </button>
             </div>
           )}
-        </div>
-      )}
-
-      {/* the tutor thinks along (cheers on a correct answer) — bottom-right, never over the answers */}
-      {!done && (
-        <div className="mt-auto pt-3">
-          <QuizThinker characterId={ch.id} happy={flash} />
         </div>
       )}
 
@@ -219,7 +242,7 @@ export default function QuizPage({ params }: { params: Promise<{ skillId: string
           <button type="button" className="btn btn-primary w-full" onClick={() => toLesson(true)}>
             {t.quiz.backToLesson}
           </button>
-          <button type="button" className="btn w-full" onClick={() => restart("review")}>
+          <button type="button" className="btn btn-white w-full" onClick={() => restart("review")}>
             {t.quiz.review}
           </button>
         </div>
@@ -235,10 +258,10 @@ export default function QuizPage({ params }: { params: Promise<{ skillId: string
               <button type="button" className="btn btn-primary w-full" onClick={() => setLeaving(false)} autoFocus>
                 {t.quiz.stay}
               </button>
-              <button type="button" className="btn w-full" onClick={() => toLesson(false)}>
+              <button type="button" className="btn btn-white w-full" onClick={() => toLesson(false)}>
                 {t.quiz.backToLesson}
               </button>
-              <button type="button" className="btn w-full" onClick={toMap}>
+              <button type="button" className="btn btn-white w-full" onClick={toMap}>
                 {t.quiz.toMap}
               </button>
             </div>

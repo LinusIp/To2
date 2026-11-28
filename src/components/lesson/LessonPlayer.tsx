@@ -32,8 +32,9 @@ import {
   submitAnswer,
   useLesson,
 } from "@/lib/lesson/engine";
-import { StepPips, StreakChip, Wave } from "@/components/ui/hud";
-import { ArrowIcon, BackIcon, KeyboardIcon, ReplayIcon, SpeakerIcon } from "@/components/ui/icons";
+import { StreakChip, Wave } from "@/components/ui/hud";
+import TutorPortrait from "@/components/characters/TutorPortrait";
+import { ArrowIcon, BackIcon, CheckIcon, CloseIcon, KeyboardIcon, ReplayIcon, SpeakerIcon } from "@/components/ui/icons";
 import SuccessScreen from "@/components/ui/SuccessScreen";
 import type { StartAt } from "@/lib/lesson/resume";
 import AnswerInput from "./AnswerInput";
@@ -76,56 +77,102 @@ function subjectGreeting(skillId: string, ch: { name: string; hi: string }): str
   return line ? `Salom! Men ${ch.name}. ${line}` : ch.hi;
 }
 
-function Bubble({ name }: { name: string }) {
+/** Maths in a caption ("1/5 + 2/5 = 3/5") is set in bold, like the mockup's speech card. */
+const MATH = /(\d+(?:[.,]\d+)?(?:\s*[/+\-−·×:=]\s*\d+(?:[.,]\d+)?)+(?:\s*=\s*\?)?)/g;
+function withMath(text: string) {
+  const parts = text.split(MATH);
+  return parts.map((p, k) => (k % 2 ? <b key={k} className="font-black">{p}</b> : p));
+}
+
+/** The tutor's avatar + speech card (docs/mockups/v2/5-dars.png). Captions are always shown (sound-off works). */
+function Bubble({ name, characterId }: { name: string; characterId: string }) {
   const caption = useLesson((s) => s.caption);
   const status = useLesson((s) => s.player.status);
   const track = useLesson((s) => s.track);
   const writing = useLesson((s) => !!s.active && s.active.p < 1);
   const voiceWait = useLesson((s) => s.voiceWait);
   const speaking = (status === "speaking" || status === "answering") && !voiceWait;
+  const note = track === "note"; // answering a learner's question
   return (
-    <div className="card flex items-center gap-3 px-3.5 py-3" aria-live="polite">
-      <div className={`grid h-[42px] w-[42px] flex-none place-items-center rounded-full text-white shadow-[0_6px_14px_rgba(47,107,255,.35)] ${track === "note" ? "bg-note" : "bg-blue"}`} aria-hidden>
-        <SpeakerIcon size={22} />
+    <div className="flex items-start gap-3" aria-live="polite">
+      <div className="h-[48px] w-[48px] flex-none overflow-hidden rounded-full bg-white shadow-[0_4px_12px_rgba(60,40,10,.12)] ring-2 ring-white" aria-hidden>
+        <TutorPortrait id={characterId} pose="idle" frame="face" className="h-full w-full" />
       </div>
-      <div className="min-w-0 flex-1">
-        <div className="mb-0.5 flex items-center gap-2 text-[12px] font-extrabold text-mut">
-          <span className="text-ink">{name}</span>· {stateLabel(status, writing, speaking, voiceWait)}
-          {speaking && <Wave color={track === "note" ? "#ff9f43" : "#2f6bff"} h={12} />}
+      <div className="min-w-0 flex-1 rounded-[22px] rounded-tl-[8px] bg-white px-4 py-3 shadow-[0_6px_18px_rgba(60,40,10,.07)]">
+        <div className="flex items-center gap-2 text-[13px] font-extrabold">
+          <span className={note ? "text-[#b4470a]" : "text-cta"}>{name}</span>
+          <span className="font-bold text-mut">· {stateLabel(status, writing, speaking, voiceWait)}</span>
+          {speaking && <Wave color={note ? "#ff9f43" : "#2c6b35"} h={11} />}
         </div>
-        <p className="m-0 text-[15px] leading-[1.35] font-extrabold md:text-[16px]">{caption}</p>
+        <p className="m-0 mt-0.5 text-[17px] leading-[1.45] font-bold text-ink">{withMath(caption)}</p>
       </div>
     </div>
   );
 }
 
-function Steps() {
-  const items = useLesson((s) => s.transcript);
-  const i = useLesson((s) => Math.min(s.mainIndex + 1, Math.max(1, s.main.length)));
-  const n = useLesson((s) => Math.max(1, s.main.length));
+/** Segmented step bar: done = green, current = gold, ahead = line. Keeps role img "Qadam i/n" (e2e). */
+function StepBar({ i, n }: { i: number; n: number }) {
+  const shown = Math.min(n, 12);
+  const cur = Math.min(i, shown);
+  return (
+    <div role="img" aria-label={t.common.step(i, n)} className="flex items-center gap-1.5">
+      {Array.from({ length: shown }, (_, k) => (
+        <div key={k} className="h-2 flex-1 rounded-full" style={{ background: k < cur - 1 ? "var(--color-cta)" : k === cur - 1 ? "var(--color-gold)" : "#ebe1d1" }} />
+      ))}
+    </div>
+  );
+}
+
+/** Earlier lines of the lesson (the current one is in the speech card). */
+function Transcript() {
+  const all = useLesson((s) => s.transcript);
+  const caption = useLesson((s) => s.caption);
   const ch = getCharacter(useLesson((s) => s.characterId));
   const ref = useRef<HTMLDivElement>(null);
+  // the line being said right now is already in the speech card: don't show it twice
+  const last = all[all.length - 1];
+  const items = last && last.who === "tutor" && last.text === caption ? all.slice(0, -1) : all;
   useEffect(() => {
     ref.current?.scrollTo({ top: ref.current.scrollHeight, behavior: "smooth" });
   }, [items.length]);
+  if (!items.length) return null;
   return (
-    <div className="card px-4 py-3.5">
-      <StepPips i={i} n={n} />
-      {items.length > 0 && (
-        <div ref={ref} className="no-scrollbar mt-3 flex max-h-[220px] flex-col gap-2 overflow-y-auto md:max-h-[300px]" aria-label="Suhbat">
-          {items.slice(-12).map((it, k) =>
-            it.who === "me" ? (
-              <div key={k} className="max-w-[85%] self-end rounded-[16px_16px_4px_16px] bg-blue px-3 py-2 text-[14px] leading-[1.35] font-extrabold text-white">
-                <div className="text-[11px] font-bold opacity-80">{it.voice ? t.lesson.youVoice : t.lesson.you}</div>
-                {it.text}
-              </div>
-            ) : (
-              <div key={k} className={`max-w-[92%] self-start rounded-[16px_16px_16px_4px] px-3 py-2 text-[14px] leading-[1.35] font-bold ${it.highlight ? "bg-[#fff6d6] font-extrabold" : "bg-soft"}`}>
-                <div className="text-[11px] font-extrabold text-blue">{ch.name}</div>
-                {it.text}
-              </div>
-            ),
-          )}
+    <div ref={ref} className="no-scrollbar flex max-h-[200px] flex-col gap-2 overflow-y-auto md:max-h-[300px]" aria-label="Suhbat">
+      {items.slice(-12).map((it, k) =>
+        it.who === "me" ? (
+          <div key={k} className="max-w-[85%] self-end rounded-[18px_18px_6px_18px] bg-cta px-3.5 py-2 text-[14px] leading-[1.4] font-bold text-white">
+            <div className="text-[11px] font-extrabold opacity-85">{it.voice ? t.lesson.youVoice : t.lesson.you}</div>
+            {it.text}
+          </div>
+        ) : (
+          <div key={k} className={`max-w-[92%] self-start rounded-[18px_18px_18px_6px] px-3.5 py-2 text-[14px] leading-[1.4] font-bold text-ink ${it.highlight ? "bg-[#fff3d1]" : "bg-[#f3eadb]"}`}>
+            <div className="text-[11px] font-extrabold text-cta">{ch.name}</div>
+            {it.text}
+          </div>
+        ),
+      )}
+    </div>
+  );
+}
+
+function StepHeader({ sectionLabel, lessonLabel, title, started }: { sectionLabel: string; lessonLabel: string; title: string; started: boolean }) {
+  const i = useLesson((s) => Math.min(s.mainIndex + 1, Math.max(1, s.main.length)));
+  const n = useLesson((s) => Math.max(1, s.main.length));
+  return (
+    <div className="flex flex-col gap-2.5">
+      <div className="flex items-center justify-between gap-3 md:hidden">
+        <span className="inline-flex min-h-8 items-center rounded-full bg-[#e4efe1] px-3.5 py-1 text-[13px] font-extrabold text-cta">
+          {sectionLabel} · {lessonLabel}
+        </span>
+        {started && <span className="text-[13px] font-extrabold whitespace-nowrap text-mut">{t.common.step(i, n)}</span>}
+      </div>
+      <h1 className="m-0 font-head text-[26px] leading-tight font-black md:hidden">{title}</h1>
+      {started && (
+        <div className="flex items-center gap-3">
+          <div className="min-w-0 flex-1">
+            <StepBar i={i} n={n} />
+          </div>
+          <span className="hidden text-[13px] font-extrabold whitespace-nowrap text-mut md:inline">{t.common.step(i, n)}</span>
         </div>
       )}
     </div>
@@ -136,7 +183,7 @@ function QuestionBox({ onClose }: { onClose: () => void }) {
   const [q, setQ] = useState("");
   return (
     <form
-      className="card flex items-center gap-2 p-2"
+      className="flex items-center gap-2 rounded-[22px] bg-white p-2 shadow-[0_6px_18px_rgba(60,40,10,.07)]"
       onSubmit={(e) => {
         e.preventDefault();
         if (!q.trim()) return;
@@ -152,7 +199,7 @@ function QuestionBox({ onClose }: { onClose: () => void }) {
         onFocus={() => bargeIn()}
         placeholder={t.lesson.typeQuestion}
         aria-label={t.lesson.typeQuestion}
-        className="field h-12 min-w-0 flex-1 text-[16px]"
+        className="h-12 min-w-0 flex-1 rounded-[16px] border-2 border-line bg-paper px-3.5 text-[16px] font-bold outline-none focus:border-cta"
       />
       <button type="submit" className="btn btn-primary h-12 min-h-12 px-5 text-[16px]">
         {t.lesson.send}
@@ -187,17 +234,18 @@ function Actions() {
         <button type="button" className="btn btn-primary w-full" onClick={continueLesson} autoFocus>
           {t.lesson.continue} <ArrowIcon />
         </button>
-        <button type="button" className="btn w-full" onClick={explainAgain}>
+        <button type="button" className="btn btn-white w-full" onClick={explainAgain}>
           {t.lesson.explainAgain}
         </button>
       </div>
     );
   }
   const micDisabled = status === "idle" || status === "done" || status === "thinking";
+  const answering = !!expect && status === "awaiting";
   return (
     <div className="flex flex-col gap-3">
-      {expect && status === "awaiting" && (
-        <div className="card p-3.5">
+      {answering && (
+        <div className="rounded-[24px] bg-white p-3.5 shadow-[0_6px_18px_rgba(60,40,10,.07)]">
           <AnswerInput
             expect={expect}
             disabled={busy}
@@ -207,51 +255,61 @@ function Actions() {
               await submitAnswer(v);
               setBusy(false);
             }}
+            aboveAction={
+              // a wrong answer = a friendly hint card from the tutor, right above "Tekshir" — never a red error
+              feedback?.kind === "wrong" ? (
+                <div className="flex items-center justify-between gap-2 rounded-[16px] border-2 border-tan bg-[#fff6e8] px-3.5 py-2.5 text-[15px] font-extrabold text-ink" role="status">
+                  <span>{t.lesson.tryAgain}</span>
+                  {misses >= 2 && (
+                    <button type="button" className="btn btn-white min-h-11 px-4 text-[14px]" onClick={showMe}>
+                      {t.lesson.showMe}
+                    </button>
+                  )}
+                </div>
+              ) : undefined
+            }
           />
-          {feedback?.kind === "wrong" && (
-            <div className="mt-3 flex items-center justify-between gap-2 rounded-[14px] bg-[#fff4e8] px-3.5 py-2.5 text-[14px] font-extrabold text-[#c2410c]">
-              <span>{t.lesson.tryAgain}</span>
-              {misses >= 2 && (
-                <button type="button" className="btn min-h-10 px-4 text-[14px]" onClick={showMe}>
-                  {t.lesson.showMe}
-                </button>
-              )}
-            </div>
-          )}
         </div>
       )}
       {feedback?.kind === "correct" && status === "speaking" && (
-        <div className="rounded-2xl bg-[#e7f8ee] px-4 py-2.5 text-center text-[16px] font-black text-green" role="status">
-          {feedback.text} {feedback.xp ? t.lesson.xpGained(feedback.xp) : ""}
+        <div className="flex items-center gap-2.5 rounded-[18px] bg-[#e4efe1] px-4 py-3 text-[16px] font-black text-cta-pressed" role="status">
+          <CheckIcon size={20} />
+          <span>
+            {feedback.text} {feedback.xp ? t.lesson.xpGained(feedback.xp) : ""}
+          </span>
         </div>
       )}
       {typing && <QuestionBox onClose={() => setTyping(false)} />}
-      <div className="flex gap-2.5">
-        <MicButton listening={status === "listening"} disabled={micDisabled} onStart={startListening} onStop={() => void stopListening()} />
-        <button type="button" aria-label={t.lesson.keyboard} title={t.lesson.keyboard} className="btn h-[58px] w-[58px] flex-none p-0" disabled={micDisabled} onClick={() => setTyping((x) => !x)}>
+      <div className="flex gap-3">
+        {/* one green button per screen: while an answer (or a typed question) is the main action, the mic is white */}
+        <MicButton listening={status === "listening"} disabled={micDisabled} secondary={answering || typing} onStart={startListening} onStop={() => void stopListening()} />
+        <button type="button" aria-label={t.lesson.keyboard} title={t.lesson.keyboard} aria-pressed={typing} className="btn btn-white h-[58px] w-[58px] flex-none p-0" disabled={micDisabled} onClick={() => setTyping((x) => !x)}>
           <KeyboardIcon />
         </button>
       </div>
-      <div className="-mt-1 text-center text-[12px] font-bold text-mut">
-        <span className="md:hidden">{t.lessonUi.askHint}</span>
+      <div className="-mt-0.5 text-center text-[13px] font-bold text-mut">
+        <span className="md:hidden">{t.lessonUi.askAnytime}</span>
         <span className="hidden md:inline">{t.lesson.micHintDesktop}</span>
       </div>
     </div>
   );
 }
 
+/** round white buttons over the stage (docs/mockups/v2/5-dars.png) */
+const ROUND = "grid h-12 w-12 place-items-center rounded-full bg-white text-ink shadow-[0_4px_14px_rgba(40,25,5,.16)] transition-transform active:scale-[.93]";
+
 function Toolbar() {
   const rate = useLesson((s) => s.rate);
   const muted = useLesson((s) => s.muted);
   return (
-    <div className="flex items-center gap-1.5">
-      <button type="button" className="icon-btn bg-white/85" onClick={replayStep} aria-label={t.lesson.replayStep} title={t.lesson.replayStep}>
+    <div className="flex items-center gap-2">
+      <button type="button" className={ROUND} onClick={replayStep} aria-label={t.lesson.replayStep} title={t.lesson.replayStep}>
         <ReplayIcon />
       </button>
-      <button type="button" className="icon-btn bg-white/85 text-[13px] font-black" onClick={() => setRate(rate === 1 ? 0.75 : 1)} aria-label={t.lesson.speedLong(rate)} title={t.lesson.speedLong(rate)}>
+      <button type="button" className={`${ROUND} text-[14px] font-black`} onClick={() => setRate(rate === 1 ? 0.75 : 1)} aria-label={t.lesson.speedLong(rate)} title={t.lesson.speedLong(rate)}>
         {rate}×
       </button>
-      <button type="button" className="icon-btn bg-white/85" onClick={() => setMuted(!muted)} aria-label={muted ? "Ovozni yoqish" : "Ovozni o'chirish"} title={muted ? "Ovozni yoqish" : "Ovozni o'chirish"}>
+      <button type="button" className={ROUND} onClick={() => setMuted(!muted)} aria-label={muted ? "Ovozni yoqish" : "Ovozni o'chirish"} title={muted ? "Ovozni yoqish" : "Ovozni o'chirish"}>
         <span style={{ opacity: muted ? 0.35 : 1 }}>
           <SpeakerIcon size={18} />
         </span>
@@ -353,59 +411,56 @@ export default function LessonPlayer({ skillId }: { skillId: string }) {
       <div className="flex flex-col lg:flex-row lg:items-start lg:gap-5">
         <div className="relative min-w-0 lg:flex-[7_1_0%]">
           <Stage characterId={characterId} />
-          {/* mobile overlay: back + tools */}
+          {/* mobile overlay: close + tools (round white buttons, mockup v2) */}
           <div className="absolute inset-x-3 top-3 flex items-start justify-between md:hidden" style={{ paddingTop: "env(safe-area-inset-top)" }}>
-            <Link href={backHref} aria-label={t.nav.backToMap} className="icon-btn bg-white/85">
-              <BackIcon />
+            <Link href={backHref} aria-label={t.nav.backToMap} className={ROUND}>
+              <CloseIcon />
             </Link>
             <Toolbar />
           </div>
         </div>
 
-        <div className="flex min-w-0 flex-col gap-3 px-4 pb-6 lg:flex-[3_1_0%] lg:px-0 lg:pb-0 lg:min-w-[320px]">
-          <div className="relative z-10 mt-3 md:mt-0">
-            <Bubble name={ch.name} />
-          </div>
+        {/* the panel under the stage: a cream sheet on phones, the side column on wide screens */}
+        <div className="relative z-10 -mt-2 flex min-h-[calc(100dvh-56vw)] min-w-0 flex-col gap-4 rounded-t-[28px] bg-paper px-5 pt-5 md:mt-0 md:min-h-0 md:rounded-none md:bg-transparent md:px-0 md:pt-0 lg:min-w-[320px] lg:flex-[3_1_0%]">
+          <StepHeader sectionLabel={sectionLabel} lessonLabel={t.lesson.lessonN(lessonNo)} title={skill.title_uz} started={started} />
+          <Bubble name={ch.name} characterId={characterId} />
           <LessonA11y voice={characterId} /> {/* a11y-hook: inclusive mode (renders nothing when off) */}
-          <div className="md:hidden">
-            <div className="text-[12px] font-extrabold text-mut">
-              {sectionLabel} · {t.lesson.lessonN(lessonNo)}
-            </div>
-            <h1 className="m-0 text-[20px] leading-tight font-black">{skill.title_uz}</h1>
-          </div>
           {error && (
-            <div role="alert" className="rounded-[14px] bg-[#fff4e8] px-3.5 py-2.5 text-[14px] font-extrabold text-[#c2410c]">
+            <div role="alert" className="rounded-[16px] border-2 border-tan bg-[#fff6e8] px-3.5 py-2.5 text-[14px] font-extrabold text-ink">
               {error}
             </div>
           )}
           <EnglishSay skillId={skillId} />
-          {started && <Steps />}
-          {!loaded ? (
-            <div className="btn w-full opacity-60" aria-busy="true">
-              {t.common.loading}
-            </div>
-          ) : !started ? (
-            <div className="flex flex-col gap-2">
-              <button type="button" className="btn btn-primary w-full" onClick={() => void startLesson(startAt)} autoFocus>
-                {startAt === "explain" ? t.lesson.reviewExplain : typeof startAt === "number" && startAt > 0 ? t.lesson.resumeAt(startAt + 1) : t.lesson.start} <ArrowIcon />
-              </button>
-              {startAt !== 0 && (
-                <button
-                  type="button"
-                  className="btn w-full"
-                  onClick={() => {
-                    forgetProgress(skillId, characterId);
-                    void startLesson(0);
-                  }}
-                >
-                  {t.lesson.fromStart}
+          {started && <Transcript />}
+          {/* the actions sit at the bottom of the screen on phones (one green button) */}
+          <div className="sticky bottom-0 z-20 -mx-5 mt-auto bg-paper px-5 pt-2 pb-[max(16px,env(safe-area-inset-bottom))] md:static md:mx-0 md:bg-transparent md:px-0 md:pb-0">
+            {!loaded ? (
+              <div className="btn w-full opacity-60" aria-busy="true">
+                {t.common.loading}
+              </div>
+            ) : !started ? (
+              <div className="flex flex-col gap-2.5">
+                <button type="button" className="btn btn-primary w-full" onClick={() => void startLesson(startAt)} autoFocus>
+                  {startAt === "explain" ? t.lesson.reviewExplain : typeof startAt === "number" && startAt > 0 ? t.lesson.resumeAt(startAt + 1) : t.lesson.start} <ArrowIcon />
                 </button>
-              )}
-            </div>
-          ) : status !== "done" ? (
-            <Actions />
-          ) : null}
-          {!started && <div className="text-center text-[13px] font-bold text-mut">{t.lesson.startHint}</div>}
+                {startAt !== 0 && (
+                  <button
+                    type="button"
+                    className="btn btn-white w-full"
+                    onClick={() => {
+                      forgetProgress(skillId, characterId);
+                      void startLesson(0);
+                    }}
+                  >
+                    {t.lesson.fromStart}
+                  </button>
+                )}
+                <div className="text-center text-[13px] font-bold text-mut">{t.lesson.startHint}</div>
+              </div>
+            ) : status !== "done" ? (
+              <Actions />
+            ) : null}
+          </div>
         </div>
       </div>
 

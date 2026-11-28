@@ -9,11 +9,14 @@ export default function MicButton({
   onStop,
   listening,
   disabled,
+  secondary = false,
 }: {
   onStart: () => Promise<boolean> | void;
   onStop: () => void;
   listening: boolean;
   disabled?: boolean;
+  /** white instead of green: another green button (Tekshir / Yuborish) is the main action right now */
+  secondary?: boolean;
 }) {
   const downAt = useRef(0);
   const [toggled, setToggled] = useState(false);
@@ -63,7 +66,7 @@ export default function MicButton({
       title={t.lessonUi.askHint}
       aria-pressed={listening}
       disabled={disabled}
-      className="btn btn-primary min-w-0 flex-1 touch-none select-none"
+      className={`btn ${secondary && !listening ? "btn-white" : "btn-primary"} min-w-0 flex-1 touch-none select-none`}
       style={listening ? { background: "#ff8a1f", boxShadow: "0 0 0 6px rgba(255,138,31,.25), 0 10px 22px rgba(255,138,31,.35)" } : undefined}
       onPointerDown={(e) => {
         e.preventDefault();
@@ -80,7 +83,7 @@ export default function MicButton({
       onContextMenu={(e) => e.preventDefault()}
     >
       <MicIcon size={22} />
-      {listening ? t.lessonUi.listening : t.lessonUi.ask}
+      {listening ? t.lessonUi.listening : t.lessonUi.askShort}
     </button>
   );
 }
