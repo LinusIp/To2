@@ -79,14 +79,14 @@ export default function SettingsPage() {
   if (!user)
     return (
       <AppShell>
-        <ScreenTop title={t.settings.title} back="/home" />
+        <ScreenTop title={t.settings.title} back="/profile" />
         <SkeletonPage rows={3} />
       </AppShell>
     );
 
   return (
     <AppShell>
-      <ScreenTop title={t.settings.title} back="/home" />
+      <ScreenTop title={t.settings.title} back="/profile" />
       <div className="stagger flex flex-col gap-4 px-[18px] pb-8 md:px-2">
         <Link href="/tutors" className="card card-press card-head flex h-[96px] items-center gap-4 px-4 text-white no-underline" style={{ ["--hd" as string]: "var(--color-blue)" }}>
           <span className="h-[64px] w-[64px] flex-none overflow-hidden rounded-2xl bg-white/90 shadow-[0_3px_0_rgba(0,0,0,.15)]">

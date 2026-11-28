@@ -178,3 +178,19 @@ export const StarLineIcon = ({ size = 24, className }: P) => (
     <path d="M12 3.2l2.6 5.5 6 .8-4.4 4.1 1.1 5.9L12 16.6l-5.3 2.9 1.1-5.9-4.4-4.1 6-.8z" />
   </svg>
 );
+export const BoltIcon = ({ size = 20, className }: P) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" className={className} aria-hidden {...line}>
+    <path d="M13 2.5L4.5 13.5H12l-1 8 8.5-11H12z" />
+  </svg>
+);
+export const PlayIcon = ({ size = 20, className }: P) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" className={className} aria-hidden {...line}>
+    <path d="M7 4.5v15l12-7.5z" />
+  </svg>
+);
+export const SearchIcon = ({ size = 22, className }: P) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" className={className} aria-hidden {...line} strokeWidth={2.4}>
+    <circle cx="11" cy="11" r="7" />
+    <path d="M16.5 16.5L21 21" />
+  </svg>
+);
