@@ -88,3 +88,33 @@ export function uzNum(n: number): string {
 
 /** Any "1.5"-style decimal in a text → "1,5" (questions, choices and labels are written for Uzbek readers). */
 export const uzText = (s: string) => s.replace(/(\d)\.(\d)/g, "$1,$2");
+
+const ICON_WORD: Partial<Record<Icon, string>> = { brick: "g'isht", tile: "kafel", window: "deraza", bag: "qop", sand: "qum", somsa: "somsa", bread: "non", egg: "tuxum", box: "yashik", rice: "guruch", water: "suv", person: "kishi", onion: "piyoz", shirt: "ko'ylak" };
+
+/**
+ * Two short number tags for the painted diorama (mockup v2 #10: "devor 4,5 m", "g'isht 0,25 m"): the givens
+ * of the step, never its answer. [] for word scenes.
+ */
+export function sceneTags(s: Scene): string[] {
+  const w = (i: Icon) => ICON_WORD[i] ?? "";
+  switch (s.kind) {
+    case "row": return [`${s.icon === "brick" ? "devor" : "uzunlik"} ${uzNum(s.total)} ${s.u}`, `${w(s.icon)} ${uzNum(s.unit)} ${s.u}`.trim()];
+    case "grid": return [s.colsLabel, s.rowsLabel];
+    case "fence": return [`${uzNum(s.w)} ${s.u}`, `${uzNum(s.h)} ${s.u}`];
+    case "percent": return s.find === "part" ? [`${uzNum(s.total)} ${s.unit}`, `${uzNum(s.pct)}%`] : [`${uzNum((s.total * s.pct) / 100)} ${s.unit}`, `${uzNum(s.pct)}%`];
+    case "ratio": return [`${uzNum(s.a)} : ${uzNum(s.b)}`, `${uzNum(s.target)} ${s.nameA}`];
+    case "triangle": return [`a = ${uzNum(s.base)} ${s.u}`, `h = ${uzNum(s.h)} ${s.u}`];
+    case "hyp": return [`${uzNum(s.a)} ${s.u}`, `${uzNum(s.b)} ${s.u}`];
+    case "fraction": return [`${s.have}/${s.parts}`];
+    case "groups": return s.find === "total" ? [`${s.groups} ${s.groupLabel}`, `${uzNum(s.each)} tadan`] : [`${uzNum(s.groups * s.each)} ta`, `${s.groups} ${s.groupLabel}`];
+    case "money": return [`${s.items} × ${uzNum(s.price)} ${s.u}`, `${uzNum(s.paid)} ${s.u}`];
+    case "scale": return [`${uzNum(s.values[0])}`, `${uzNum(s.values[1])}`];
+    case "motion": return [s.find === "v" ? `${uzNum(s.v * s.t)} ${s.su}` : `${uzNum(s.v)} ${s.vu}`, s.find === "t" ? `${uzNum(s.v * s.t)} ${s.su}` : `${uzNum(s.t)} ${s.tu}`];
+    case "density": return [`${uzNum(s.m)} kg`, `${uzNum(s.V)} m³`];
+    case "weight": return [`${uzNum(s.m)} kg`];
+    case "pressure": return [`${uzNum(s.F)} N`, `${uzNum(s.S)} m²`];
+    case "work": return [`${uzNum(s.F)} N`, `${uzNum(s.s)} m`];
+    case "power": return [`${uzNum(s.A)} J`, `${uzNum(s.t)} s`];
+    case "sign": return [];
+  }
+}

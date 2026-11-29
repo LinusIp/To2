@@ -434,6 +434,12 @@ export const t = {
       sceneDone: "Rasm to'ldi.",
       sceneAnswer: "Javob:",
       finish: "Natijani ko'rish",
+      stepOf: (i: number, n: number) => `${i} / ${n} qadam`,
+      goalTip: (sign: string) => `5 qadamdan keyin ${sign.toLowerCase()} quriladi!`,
+      choose: "Avval javobni tanla",
+      check: "Javobni tekshirish",
+      nextStep: "Keyingi qadam",
+      almost: (ans: string) => `Deyarli! To'g'ri javob: ${ans}.`,
     },
     memory: {
       name: "Juftini top",

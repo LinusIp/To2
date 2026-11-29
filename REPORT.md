@@ -27,6 +27,46 @@
 6. Same URL on tablet/laptop.
 - Before the demo: run `node scripts/warm-tts.mjs` once (idempotent) and do a dry run on the demo phone (mic permission prompt!).
 
+## 🎮 Games — Buddy UI v2 (mockups 7–10, 9a, 9b) — branch `feat/v2-games` (2026-11-29, not deployed, 0 credits)
+Agent #10. Commits: `2a2258d` hub · `757faca` bus logic + GameKit v2 · `8827967` Qizil avtobus (these three are merged as `e6cb6f5`) · `d7b79c8` Blok minorasi · `cff336b` Tezkor hisob · `09f1456` Juftini top + Tingla note · `ce5d967` merge main · Kasb sinovi (this commit).
+- **Hub (7):**
+  - Navy page with the XP chip and two painted cards in a swipe row (Blok minorasi, Qizil avtobus, +30 XP pills).
+  - "Yana o'yinlar" rows: Kasb sinovi with the course's job, Tezkor hisob, Juftini top, and Vulqon sirri locked ("10 ta g'alabadan keyin ochiladi"; no unlock logic yet).
+  - #5's tab bar turns navy on /games.
+- **Shared:**
+  - Game screens hide the tab bar (no AppShell) and draw their own ✕ (`ExitButton`).
+  - `GameFrame v2` has no top bar but keeps the live region and +XP flight.
+  - `Choices` gets `v2blocks` (chunky coloured blocks, 2 or 3 columns) and `v2cards` (white cards).
+  - `onSelect`/`selected` is the select-then-check flow for mockups 9 and 10: taps and keys select; the green main button (red in mockup 9) checks; voice "javob n" answers at once, since hands-free players can't press the button.
+  - The testids, `data-state`, keys 1–4 and `<GameVoice question>` are unchanged.
+  - Wrong answers are tan/grey with a friendly hint, never red. One main button per screen.
+- **Qizil avtobus (9) — new:**
+  - English am / is / are on skill `en-to-be`. 10 passengers per round from a 20-sentence bus bank with Uzbek meanings, plus the course's own `EN_GENERATORS["en-to-be"]` sentences.
+  - A right answer: the passenger hops on, a seat fills, sound, +XP. Not right: a friendly hint with the right word.
+  - Game id `bus` (best-score API). `openQuest("arena", "en-…")` can pick it (`arenaPool`).
+  - "Tingla" uses device speech only (en-GB, no /api calls). The sentence is always shown as text, and the button is disabled with a note when the device has no English voice.
+- **Blok minorasi (8), 2D:**
+  - Navy crane site (painted), the full-body tutor with a bubble, "n-qavat" and streak pills, four coloured blocks.
+  - Right: the block drops onto the tower. Not right: it wobbles and falls, and the same question stays ("qayta urinib ko'r"). Only right answers count.
+- **Tezkor hisob (9b):**
+  - A race to 5 against your tutor (two lanes, "Sen" vs the tutor's name). Your car moves on each right answer; the tutor's moves every 5 s (untimed: only when you miss). The winner of a lap is shown and the cars start again.
+  - Three blocks (`threeChoices`). The m:ss clock pill shows n/20 when untimed. The untimed checkbox / motor profile is unchanged.
+- **Juftini top (9a):**
+  - Tan panel ("Kasr va uning rasmi", painted desk, "n / 6 juft"), green cards with a circle on the back.
+  - Fractions pair with a **circle cut into sectors** (new `circle` face; the bar face stays as `fbBar`).
+  - The tutor's tip card, "Qaytadan" and the moves counter. The "karta N" voice hook is unchanged (checked: karta 5).
+- **Kasb sinovi (10):**
+  - Warm panel with the step card ("QURUVCHI · 2 / 5 QADAM" + 5 bars). Quruvchi shows the painted site with number tags from the step's givens (`sceneTags`: "devor 4,5 m", "g'isht 0,25 m"; a test checks a tag never shows the answer). Other jobs show their chalk scene.
+  - The tutor's speech card holds the question; four cards, a green tip, and the green "Javobni tekshirish" button.
+  - After the check, the chalk scene fills in. At the end the 5 scenes join into the job's building (finale).
+- **Calm / reduced motion:** nothing floats, drops, falls, hops, drives or flips.
+- **Checks:**
+  - vitest 367/368. The one failure is the CPU-timing test `bytes.test.ts` under load; it passes when run alone.
+  - tsc clean (app code), build green.
+  - e2e on my own :5197 server: 24/25 in the full run (answers, flow, inclusive2, stream). The miss was flow "quit mid-quiz" with a Playwright network-capture error under load; rerun alone it passes 2/2. a11y.spec runs on the orchestrator's side.
+  - Playwright runs of every game at 390×844 + calm: no page errors, no horizontal overflow.
+- **Screenshots:** `docs/screenshots/v2/games/` (`7-*`, `8-*`, `9-*`, `9a-*`, `9b-*`, `10-*`, each with calm).
+
 ## 🎨 Games redesign P3 (G1–G7) — branch `feat/games-p3` (2026-11-28, not deployed, 0 credits)
 From the 25 Nov report (agent #10). Commits, oldest first: `4a0b681` shared kit + tower WIP · `896209d` merge origin/main · `3e5f37b` Blok minorasi · `05ed9e4` Tezkor hisob · `1fde080` Juftini top · `e5748fb` G5 comma.
 - **Shared (G3/G4/G6):** `GameFrame bleed` puts the scene edge to edge. The answers sit in a bottom tray (`.game-tray`) with no empty gap. The top bar has an XP counter that the **+XP flies into** (`xpFly`) and a **sound toggle**. The sound cues are a Web Audio synth (`src/lib/games/sfx.ts`: place, fall, right, wrong, combo, boost, stumble, flip, match, win, tick). There are no files and no VoiceLab calls, and the setting is remembered per device. `FullTutor` is the full-body render (`*_full`, poses idle/cheer/point/thumbs/wave only), standing on the scene's ground and reacting (`place`, `wobble`, `cheer`, `run`). `Bubble` is an in-scene caption. `EndCard` shows the full-body tutor (or none with `hideTutor` when the scene already shows it).
