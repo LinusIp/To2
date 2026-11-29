@@ -1,8 +1,7 @@
 "use client";
 // A subject's topics (Buddy UI v2, docs/mockups/v2/3-fan-mavzular.png): back · search, a flat hero with the tutor,
 // "Mavzular N / M ochiq" and a 2-column grid of flat topic cards (simple SVG art). A topic = a curriculum section;
-// tapping it opens the subject's tower (#7, /town/<id>?mavzu=<section>) — or, for towns that are practice-only so far
-// (Fizika, Ingliz tili), the section's first unfinished lesson, so their lessons (and pinned demos) stay reachable. Locked = every skill of the section is
+// tapping it opens the topic tower (#7, /tower/<section-slug>?course=<subject>), whose stops start the lessons. Locked = every skill of the section is
 // still locked on the learner's roadmap (maths); other subjects have no roadmap yet, so all their topics are open.
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
@@ -18,6 +17,7 @@ import { topoOrder } from "@/data/skills";
 import { MASTERED } from "@/lib/learning/mastery";
 import { aaFill } from "@/lib/format/color";
 import { useMe } from "@/lib/client/me";
+import { sectionSlug } from "@/lib/learning/tower";
 import { t } from "@/i18n/uz";
 import { ui } from "@/i18n/uz-ui";
 
@@ -117,7 +117,8 @@ export default function SubjectTopics({ subjectId }: { subjectId: string }) {
                   )}
                 </>
               );
-              const href = town && !TOWN_BY_ID[town]?.practiceOnly ? `/town/${town}?mavzu=${encodeURIComponent(tp.sec)}` : `/lesson/${tp.first}`;
+              // every topic opens its tower (#7: /tower/<section-slug>?course=<subject>); its stops start the lessons
+              const href = `/tower/${sectionSlug(tp.sec)}?course=${subject.id}`;
               return tp.locked ? (
                 <div key={tp.sec} aria-label={`${tp.sec}, ${meta}`} role="group" className="opacity-95">
                   {body}
