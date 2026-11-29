@@ -407,6 +407,7 @@ export const t = {
       go: "Kel, minorani quramiz!",
       oneMore: "Zo'r! Yana bitta blok!",
       floor: (n: number) => `${n}-qavat`,
+      progress: (n: number, goal: number) => `Minora: ${goal} qavatdan ${n} tasi qurildi.`,
       floors: (n: number) => `Minora ${n} qavat.`,
       streak: (n: number) => `Ketma-ket ${n} ta to'g'ri`,
       which: "Qaysi blok to'g'ri?",

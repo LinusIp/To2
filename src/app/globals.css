@@ -958,7 +958,7 @@ html[data-calm] .pulse-current { animation: none !important; }
 .v2-pill { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px; border-radius: 999px; background: #fff; font-weight: 900; font-size: 15px; color: var(--color-ink); box-shadow: 0 3px 0 rgba(0, 0, 0, 0.06); white-space: nowrap; }
 .v2-label { font-weight: 900; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; color: #6b6357; }
 /* chunky coloured answer blocks (Blok minorasi, Tezkor hisob) */
-.v2-block { position: relative; min-height: 62px; border-radius: 18px; border: none; color: #fff; font-family: var(--font-head); font-weight: 900; font-size: 26px; box-shadow: 0 5px 0 var(--edge); transition: transform 0.08s, box-shadow 0.08s; }
+.v2-block { position: relative; min-height: 64px; border-radius: 18px; border: none; color: #fff; font-family: var(--font-head); font-weight: 900; font-size: 26px; box-shadow: 0 5px 0 var(--edge); transition: transform 0.08s, box-shadow 0.08s; }
 .v2-block:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--edge); }
 .v2-block[data-i="0"] { background: #2563eb; --edge: #1a46b8; }
 .v2-block[data-i="1"] { background: #c2560c; --edge: #8a3d08; }
@@ -968,7 +968,7 @@ html[data-calm] .pulse-current { animation: none !important; }
 .v2-block[data-state="right"] { outline: 4px solid #ffc42e; outline-offset: 3px; }
 .v2-block[data-state="wrong"] { opacity: 0.45; }
 .v2-block:disabled:not([data-state]) { opacity: 0.6; }
-.v2-block .choice-key { color: rgba(255, 255, 255, 0.85); }
+.v2-block .choice-key { color: rgba(255, 255, 255, 0.9); font-size: 13px; left: 10px; top: 7px; }
 /* white selectable answer cards (Kasb sinovi, Qizil avtobus): select, then the main button checks */
 .v2-card { position: relative; min-height: 60px; border-radius: 20px; border: 2px solid var(--color-line); background: #fff; color: var(--color-ink); font-family: var(--font-head); font-weight: 900; font-size: 24px; box-shadow: 0 5px 0 var(--color-line); transition: transform 0.08s; }
 .v2-card:active { transform: translateY(3px); }

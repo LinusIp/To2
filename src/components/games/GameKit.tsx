@@ -207,7 +207,7 @@ export function EndCard({ title, line, best, record, xp, characterId, calm, onAg
  * Same markup for all: data-testid="game-choice", data-state right/wrong, aria-label "n: answer", and
  * <GameVoice/> mounted here (a11y-hook: questions read aloud, "javob n" via the to2:voice event).
  */
-export function Choices({ choices, onPick, disabled, picked, correct, question, variant = "grid", onSelect, selected = null, cols }: {
+export function Choices({ choices, onPick, disabled, picked, correct, question, variant = "grid", onSelect, selected = null, cols, numbered = false }: {
   choices: string[];
   /** answer now (keys 1–4, voice "javob n", taps unless `onSelect`) */
   onPick: (i: number) => void;
@@ -222,6 +222,8 @@ export function Choices({ choices, onPick, disabled, picked, correct, question, 
   onSelect?: (i: number) => void;
   selected?: number | null;
   cols?: 2 | 3;
+  /** show the 1–4 number on each button (keys / voice "javob n") */
+  numbered?: boolean;
 }) {
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
@@ -238,7 +240,7 @@ export function Choices({ choices, onPick, disabled, picked, correct, question, 
     return () => window.removeEventListener("keydown", k);
   }, [choices.length, disabled, onPick, onSelect]);
   const cls = { grid: "game-choice", blocks: "game-choice vx-choice", lanes: "game-choice lane-choice", v2blocks: "game-choice v2-block", v2cards: "game-choice v2-card" }[variant];
-  const showKey = variant === "blocks" || variant === "lanes";
+  const showKey = numbered || variant === "blocks" || variant === "lanes";
   return (
     <>
       <div className={`grid ${(cols ?? (choices.length === 3 ? 3 : 2)) === 3 ? "grid-cols-3" : "grid-cols-2"} ${variant === "blocks" || variant === "lanes" ? "gap-2" : "gap-3"}`} role="group" aria-label="Javoblar">
