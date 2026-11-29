@@ -1614,3 +1614,25 @@ No existing route changed; Home / the topics page are #5's — #5 links section 
 - ⚠️ Found, not mine (#5): `document.documentElement.scrollWidth` is a few px wider than the screen on pages with long content
   because of AppShell's fixed toast layer (`Toast.tsx`, `fixed inset-x-0`); the page does NOT scroll sideways (checked).
 - ⚠️ Playwright can't "click" a floating stop without `force` (it waits for the element to stop moving) — tests use force.
+
+
+## 🚀 Release 916f359 (orchestrator, 29 Nov) — Buddy UI v2
+**LIVE: `916f359`.** The whole mockup v2 round (docs/mockups/v2, 15 screens), merged in pieces and released together:
+- **#5 To2-UI:** phase A (tokens, Outfit + Nunito, green chunky buttons, 5-tab bar Dunyo · Darslar · O'yinlar · Ustoz · Profil, motion
+  utilities) and phase B (Welcome, Home world map + island buttons + "Bugungi dars", subject topics, tutor picker on the grass base,
+  /profile, Qulaylik), plus an a11y follow-up (quiz "x?" marks 6.7:1, page-in without fade). That follow-up removed the quiz contrast flake.
+- **#7 To2-Roadmap:** the topic tower `/tower/<section-slug>?course=…`, with stops on the painted road, colour + icon + word, and a pulsing
+  current stop. The orchestrator wired every subject's topic cards to it.
+- **#10 To2-Games:** the navy hub; NEW Qizil avtobus (English am/is/are; its main button is red, as in mockup 9; "Tingla" uses device
+  speech only); Blok minorasi, Tezkor hisob (race vs the tutor), Juftini top (fraction ↔ circle cards) and Kasb sinovi restyled.
+- **#4 To2-Tutor:** the lesson's bottom panel and the Practice screen with a flat SVG picture; wrong answers get a tan hint, never red.
+- **Orchestrator:** the mockup PNGs, art and fonts extracted from the bundle, then the art re-converted from the user's originals (maps
+  1024w, dioramas 600w); Kalam self-hosted (user's OK), so no Google Fonts requests remain; "To2" strings → brand.name; bytes perf test
+  made robust (#4).
+- **Checks:** tsc · vitest 380/380 · build · e2e 44/44 incl. a11y axe and the new tower spec · release.mjs tests 380/380 · production
+  routes/art/fonts 200 · demo-check --no-gen 72/72 cached-v2.
+- **Side by side:** `docs/screenshots/v2/compare/*-compare.png` (mockup | production at 390×844, a new learner), made with `scripts/v2-compare.mjs`.
+- **Spend (Tashkent 29 Nov):** 501 = a learner's Ziyo lesson via prefetch (lison-v2). No agent generated audio.
+- **Known gaps:** no "Iliq" colour setting (Qulaylik); the tab bar highlights Dunyo instead of Darslar on /fan/*; lesson stops show
+  "6 daqiqa · +40 XP" as constants; every section uses the Kasrlar tower art until more towers are painted.
+- **Next:** 3D Blok minorasi (#10, queued per the user: after the v2 UI round).

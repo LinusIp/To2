@@ -1,7 +1,7 @@
 # Agents working on Buddy (formerly Ilmobod / To2)
 
 Snapshot: **2026-11-25**. Written by the current orchestrator from each session's last turns, its branch and its diff.
-Production: **https://to2.locallabs-io.workers.dev**, live commit **`68d70f2`** (28 Nov: the whole 25 Nov problem-report fix plan is released; see REPORT.md "25 Nov problem report: status").
+Production: **https://to2.locallabs-io.workers.dev**, live commit **`916f359`** (29 Nov: Buddy UI v2 — see REPORT.md "Release 916f359").
 `main` is at `d287dfe` and later; the commits after `8bf833a` are docs, the pitch deck PDF and README only, so nothing is waiting to deploy.
 
 > **Name check:** the pitch deck (`buddy-pitch-deck.pdf`) and the README link say **Buddy**. The app itself still says **Ilmobod**
