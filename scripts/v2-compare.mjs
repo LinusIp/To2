@@ -16,7 +16,7 @@ const SCREENS = [
   { id: "1", mock: "1-xush-kelibsiz.png", route: "/", fresh: true },
   { id: "2", mock: "2-dunyo-xaritasi.png", route: "/home" },
   { id: "3", mock: "3-fan-mavzular.png", route: "/fan/matematika" },
-  { id: "4", mock: "4-mavzu-minorasi.png", route: "/town/math?mavzu=Kasrlar" },
+  { id: "4", mock: "4-mavzu-minorasi.png", route: "/tower/kasrlar?course=matematika", keepScroll: true },
   { id: "5", mock: "5-dars.png", route: "/lesson/frac-add-unlike" },
   { id: "6", mock: "6-mashq.png", route: "/practice/frac-add-unlike" },
   { id: "7", mock: "7-o-yinlar.png", route: "/games" },
@@ -31,7 +31,7 @@ const SCREENS = [
 ].filter((s) => !only || only.includes(s.id));
 
 const browser = await chromium.launch();
-const START = /^(boshlash|o'ynash|ishni boshlash)$/i;
+const START = /^(boshlash|o'ynash|ishni boshlash)(\s*·.*)?$/i;
 for (const s of SCREENS) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, baseURL: BASE });
   const page = await ctx.newPage();
@@ -49,7 +49,8 @@ for (const s of SCREENS) {
     await page.waitForTimeout(2000);
   }
   // let images fade in / lazy images load
-  await page.evaluate(async () => { for (const y of [400, 800, 0]) { window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 400)); } });
+  // (the tower scrolls itself to the current stop: leave it where it put itself)
+  if (!s.keepScroll) await page.evaluate(async () => { for (const y of [400, 800, 0]) { window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 400)); } });
   await page.waitForTimeout(1200);
   const built = path.join(OUT, `${s.id}-built.png`);
   await page.screenshot({ path: built });
