@@ -14,8 +14,9 @@ import { Toaster } from "./Toast";
 import { brand } from "@/config/brand";
 
 const TABS = [
-  { href: "/home", label: t.tabs.world, Icon: GlobeIcon, match: ["/home", "/fan"] },
-  { href: "/towns", label: t.tabs.lessons, Icon: LessonsIcon, match: ["/towns", "/town", "/map", "/roadmap", "/lesson", "/practice"] },
+  { href: "/home", label: t.tabs.world, Icon: GlobeIcon, match: ["/home"] },
+  // a subject's topics (/fan/*) and its topic towers (/tower/*) are lessons, per mockup 3
+  { href: "/towns", label: t.tabs.lessons, Icon: LessonsIcon, match: ["/towns", "/town", "/tower", "/fan", "/map", "/roadmap", "/lesson", "/practice"] },
   { href: "/games", label: t.games.tab, Icon: GamepadIcon, match: ["/games"] },
   { href: "/tutors", label: t.tabs.tutor, Icon: TutorIcon, match: ["/tutors"] },
   { href: "/profile", label: t.tabs.profile, Icon: StarLineIcon, match: ["/profile", "/settings", "/progress", "/rewards", "/qulaylik"] },
