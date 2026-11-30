@@ -30,13 +30,13 @@ export default function Landing() {
             <span className="h-2 w-2 rounded-pill bg-edge" />
             <span className="h-2 w-2 rounded-pill bg-edge" />
           </div>
-          <h1 className="m-0 mt-5 font-head text-display leading-none font-black tracking-tight">
+          <h1 className="m-0 mt-4 font-head text-display leading-none font-black tracking-tight">
             {ui.home.welcomeTitle1}
             <br />
             {ui.home.welcomeTitle2}
           </h1>
           <p className="t-body m-0 mt-4 text-mut">{ui.home.welcomeText}</p>
-          <div className="mt-auto pt-section">
+          <div className="mt-auto pt-section md:mt-0">
             <SplashCta />
           </div>
         </div>

@@ -26,20 +26,20 @@ export default function IslandMap({ roadmap }: { roadmap: Roadmap }) {
   const done = s.all.filter((n) => n.status === "mastered").length;
   const cur = s.nodes.find((n) => n.id === roadmap.currentId) ?? s.nodes.find((n) => isOpen(n) && n.status !== "mastered");
   return (
-    <section aria-label={s.section} className="relative -mx-[18px] overflow-hidden rounded-b-[28px] pb-24 md:mx-0 md:rounded-[28px]" style={{ background: "linear-gradient(180deg,#4f8ff7 0%,#77b0ff 45%,#a9d0ff 100%)" }}>
+    <section aria-label={s.section} className="relative -mx-4.5 overflow-hidden rounded-b-lg bg-linear-to-b from-blue-400 via-blue-300 to-blue-200 pb-24 md:mx-0 md:rounded-lg">
       <span className="absolute top-[18%] -right-6 h-6 w-28 rounded-full bg-white/75" aria-hidden />
       <span className="absolute bottom-[26%] -left-5 h-5 w-24 rounded-full bg-white/75" aria-hidden />
-      <div className="relative mx-[-14px] mt-1">
-        <img src="/ui/island.webp" alt={`${s.section} oroli`} className="block w-full" style={{ filter: "drop-shadow(0 22px 22px rgba(0,30,90,.28))" }} />
-        <svg className="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
-          <polyline points={ROUTE} fill="none" stroke="#fff" strokeWidth="0.9" strokeDasharray="0.1 2.2" strokeLinecap="round" opacity=".95" />
+      <div className="relative -mx-3.5 mt-1">
+        <img src="/ui/island.webp" alt={`${s.section} oroli`} className="block w-full drop-shadow-xl" />
+        <svg className="pointer-events-none absolute inset-0 h-full w-full text-white" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
+          <polyline points={ROUTE} fill="none" stroke="currentColor" strokeWidth="0.9" strokeDasharray="0.1 2.2" strokeLinecap="round" opacity=".95" />
         </svg>
         {NODES.map(([x, y], i) => {
           const style = { left: `${x * 100}%`, top: `${y * 100}%` };
           if (i === 5)
             return (
               <span key="goal" className="island-node goal" style={style} aria-label="Bo'lim yakuni">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="#fff" aria-hidden>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
                   <path d="M7 4h10v5a5 5 0 01-10 0zM4 5h3v3a3 3 0 01-3-3zM20 5h-3v3a3 3 0 003-3zM10 15h4v3h3v3H7v-3h3z" />
                 </svg>
               </span>
@@ -49,7 +49,7 @@ export default function IslandMap({ roadmap }: { roadmap: Roadmap }) {
           const k = n.status === "mastered" ? "done" : n.id === cur?.id ? "cur" : isOpen(n) ? "open" : "lock";
           const label = `${i + 1}. ${n.title}${k === "lock" ? ` — ${lockReason(roadmap, n)}` : ""}`;
           const inner =
-            k === "done" ? <CheckIcon size={18} color="#fff" /> : k === "cur" ? <span className="text-[24px] leading-none">★</span> : k === "open" ? i + 1 : (
+            k === "done" ? <CheckIcon size={18} /> : k === "cur" ? <span className="text-h2 leading-none">★</span> : k === "open" ? i + 1 : (
               <span className="flex flex-col items-center leading-none">
                 {i + 1}
                 <LockIcon size={11} />
@@ -67,17 +67,17 @@ export default function IslandMap({ roadmap }: { roadmap: Roadmap }) {
         })}
       </div>
       {cur && (
-        <Link href={`/lesson/${cur.id}`} className="absolute inset-x-4 bottom-5 flex items-center gap-3 rounded-[22px] bg-white px-4 py-3.5 no-underline shadow-[0_12px_24px_rgba(0,30,90,.2)]">
-          <span className="grid h-11 w-11 flex-none place-items-center rounded-xl font-black text-white" style={{ background: "linear-gradient(135deg,#4f8dff,#2753d6)", boxShadow: "inset -4px -4px 0 rgba(0,0,0,.15)" }}>
+        <Link href={`/lesson/${cur.id}`} className="absolute inset-x-4 bottom-5 flex items-center gap-3 ui-ring rounded-main bg-card px-4 py-3.5 no-underline shadow-float">
+          <span className="grid h-11 w-11 flex-none place-items-center rounded-xl bg-block-blue font-black text-white" style={{ boxShadow: "inset 0 calc(-1 * var(--press-md)) 0 var(--color-block-blue-edge)" }}>
             {s.nodes.indexOf(cur) + 1}
           </span>
           <span className="min-w-0 flex-1 text-left">
-            <span className="block truncate text-[16px] font-black text-ink">{cur.title}</span>
-            <span className="block text-[12.5px] font-bold text-mut">
+            <span className="block truncate text-body font-black text-ink">{cur.title}</span>
+            <span className="block text-caption font-bold text-mut">
               {s.section} · {done}/{s.all.length} dars
             </span>
           </span>
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#101735" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" className="flex-none text-ink" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
             <path d="M9 5l7 7-7 7" />
           </svg>
         </Link>
