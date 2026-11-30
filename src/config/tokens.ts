@@ -165,7 +165,7 @@ export const space = {
   section: "24px", // gap between sections
   tap: "44px", // minimum tap target
   "tap-lg": "56px", // big tap targets (inclusive "big targets" mode)
-  cta: "60px", // main button height
+  cta: "56px", // main button height
   tile: "64px", // answer block height
   header: "64px", // inner-page header row (ScreenTop)
 } as const;

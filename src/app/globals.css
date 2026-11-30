@@ -179,7 +179,7 @@
   --spacing-section: 24px;
   --spacing-tap: 44px; /* minimum tap target */
   --spacing-tap-lg: 56px; /* inclusive "big targets" */
-  --spacing-cta: 60px; /* main button height */
+  --spacing-cta: 56px; /* main button height */
   --spacing-tile: 64px; /* answer block height */
   --spacing-header: 64px; /* inner-page header row (ScreenTop) */
 
