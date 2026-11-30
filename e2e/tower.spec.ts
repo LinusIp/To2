@@ -51,9 +51,17 @@ test.describe("topic tower", () => {
     expect(anim).not.toBe("none");
     await expect(page.locator('[data-state="mastered"]').first()).toHaveAttribute("aria-label", /O'zlashtirildi/);
 
-    // bottom card: the current lesson + ONE green button
-    await expect(page.getByText(/Hozir · Lola bilan · 6 daqiqa · \+40 XP/)).toBeVisible();
-    await expect(page.locator(".btn-green")).toHaveCount(1);
+    // bottom card: the current lesson (mockup copy: no "Hozir · " prefix) + ONE green button
+    await expect(page.getByText(/^Lola bilan · 6 daqiqa · \+40 XP$/)).toBeVisible();
+    await expect(page.locator(".v2-main")).toHaveCount(1);
+
+    // mockup labelling: the next two stops after "Hozir" carry a label; stops further up are quiet circles (no label)
+    const looks = await stops(page).evaluateAll((els) => els.map((e) => e.getAttribute("data-look")));
+    const ci = looks.indexOf("current");
+    expect(looks.slice(ci + 1, ci + 3).every((l) => l === "next" || l === "lock")).toBe(true);
+    expect(looks.slice(ci + 3, -1).every((l) => l === "quiet" || l === "lock" || l === "mastered")).toBe(true);
+    expect(looks.at(-1)).toBe("lock"); // the castle (locked) is labelled "Qal'a — sinov · Yopiq"
+    await expect(page.locator('[data-look="quiet"] [aria-hidden].pointer-events-none')).toHaveCount(0);
 
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/tower-390.png` });
 
@@ -65,7 +73,7 @@ test.describe("topic tower", () => {
     // a locked stop: no green button, the card names what to finish first
     // (force: the art floats, so Playwright never sees the stop as "stable")
     await page.locator('[data-state="locked"]').first().click({ force: true });
-    await expect(page.locator(".btn-green")).toHaveCount(0);
+    await expect(page.locator(".v2-main")).toHaveCount(0);
     await expect(page.getByText(/^Avval «.+» darsini tugating$|Hamma darslarni tugatsangiz/)).toBeVisible();
 
     // inclusive voice bus: next / prev move along the road, open starts the lesson
@@ -115,6 +123,11 @@ test.describe("topic tower", () => {
       const card = await page.locator("[data-tower-card]").boundingBox();
       expect(cur!.y).toBeGreaterThanOrEqual(0);
       expect(cur!.y + cur!.height).toBeLessThanOrEqual(card!.y + 8);
+      // baseline 4: after the auto-scroll the header (back · title · trophy) is still on screen, at the very top
+      const head = await page.locator("[data-tower-header]").boundingBox();
+      expect(Math.abs(head!.y)).toBeLessThanOrEqual(1);
+      await expect(page.getByRole("button", { name: "Mavzularga qaytish" })).toBeInViewport();
+      await expect(page.getByRole("heading", { name: "Kasrlar minorasi" })).toBeInViewport();
       expect(r.bw).toBeLessThanOrEqual(r.cw);
       for (const [l, rt] of r.pins) {
         expect(l).toBeGreaterThanOrEqual(0);

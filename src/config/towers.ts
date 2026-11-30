@@ -17,6 +17,8 @@ export const TOWER_KASRLAR: TowerArt = {
   image: "/art/tower-kasrlar.webp",
   width: 1024,
   height: 1536,
+  // Mockup v2 shows the full art width with sky margins (baseline 4), but it has 8 lessons and Kasrlar has 10: below
+  // 1.25 two neighbouring 48 px stops (≥ 44 px tap targets) touch on a 360 px phone (tower.test.ts "never overlap").
   zoom: 1.25,
   road: [
     [0.465, 0.911], [0.492, 0.899], [0.53, 0.891], [0.558, 0.883], [0.578, 0.876], [0.587, 0.86], [0.568, 0.848], [0.543, 0.84],

@@ -1948,3 +1948,31 @@ Branch `worktree-agent-a9fc27a766d5f6aff` (integration branch merged up to `3c4e
   `res.json()` on a /api/practice response after the page has already navigated away ("No resource with given identifier"), and it
   touches no file of this run. Shots: `docs/screenshots/v2/phaseB-profile/{11,12,13}-compare.png` and `extra/` (Qulaylik at 100/125/150 %, with a
   profile on, with the options open; Sozlamalar, Progress, Mukofotlar; the picker and Profil at 150 %; onboarding).
+
+## To2-ui-ux/learn — screens 3, 4, 5 on Mockup v2 (30 Nov)
+Branch `worktree-agent-aac15f0da3e73f7a3` (base `claude/start-3e8a21`, merged up to `a1e1aa9`). Shots: `docs/screenshots/v2/phaseB-learn/`
+(`3/4/5-compare.png`, plus `5-after-start-390.png` = the lesson after pressing Boshlash; mock mode, TTS stubbed, 0 credits).
+- ✅ **3 /fan/matematika:** RoundButton back/search, light white-on-blue hero chips, "Mavzular" 18 px, ProgressBar on cards,
+  tokens only. The locked style (faded art + lock badge + "yopiq") is in place; it shows only when a whole section is locked on the
+  learner's roadmap, and a fresh grade-7 guest has none, so "10 / 10 ochiq" is the correct data.
+- ✅ **4 tower:** **sticky header** (back · title · x / n · trophy), still on screen after the auto-scroll, which now scrolls only as far as
+  it must (e2e checks it at 360 / 430 px). Mockup labelling: done stops, Hozir and the **next two** carry label cards; stops further up are
+  small grey circles with **no label** (a lock if locked, the number if open: a lock on an open lesson would mislead); the castle keeps
+  "Qal'a — sinov · Yopiq". The art fades into `sky`; the card subtitle has no "Hozir · " prefix; the play tile is gold-brown on cream;
+  the title is 18 px; MainButton.
+- ✅ **5 lesson:** **start inside the mic bar** (user decision): "Boshlash" (accessible name "Darsni boshlash") + the keyboard toggle;
+  that tap unlocks audio and is the first `/api/tutor` call (checked: 0 calls before, 1 after); then the same place holds "Bosib gapir".
+  The separate gate is removed. **"Qadam x / n" + step pips** (ProgressBar segments; role img "Qadam i/n" kept). The phone scene shows
+  the whole room (window + bookshelf left, board top right, tutor full-body on the floor, `COMPACT_VIEW` 40/0/1520×900, s 0.85), with a
+  paper strip above it and the round buttons overlapping its edge. Speed "1×" is desktop-only; the bubble shows only the name (state is
+  sr-only); "Kasrlar · 1-dars"; title 22 px; no gold ring (and no autofocus ring); icons left. ReportButton, barge-in, captions,
+  voice-first and the a11y hooks are unchanged. The classroom SVG palette is one `ART` const.
+- ✅ **/towns:** "0/7 bino" is muted ink (was the town colour, 4.49:1 / 2.35:1); axe 0 violations.
+- ⚠️ Not fixed: tower art zoom stays 1.25 (with 10 Kasrlar lessons, any less makes neighbouring 48 px stops touch at 360 px:
+  `tower.test.ts`); topic thumbnails repeat (`TopicArt.tsx`, To2-ui-ux/home); the board is empty before start (Board.tsx, not mine);
+  before start the tutor stands at the left frame edge (the rest spot comes from `tutorSpot`/TutorCanvas, not mine; after start she
+  stands by the board). `src/lib/board/tutorSpot.test.ts` still copies the OLD phone view; with the new one (x0 40, w 1520, s 0.85) it
+  passes 20/20. Its owner should update the copy.
+- Checks: tsc clean · vitest 441/441 · build green · e2e flow/stream/answers/inclusive2/report/tower/tabbar 34/35. Failed twice:
+  `flow.spec.ts` "quit mid-quiz" (practice → roadmap, no learn file involved): its `page.on("response")` reads a `/api/practice` body
+  after `goBack()` and gets "No resource with given identifier".

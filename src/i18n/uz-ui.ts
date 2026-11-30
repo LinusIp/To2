@@ -87,6 +87,22 @@ export const ui = {
     badgeLocked: "Yopiq",
     bySubject: "Mavzular bo‘yicha",
   },
+  // To2-ui-ux/learn: screens 3 (topics), 4 (topic tower), 5 (lesson panel)
+  learn: {
+    /** the big button of the lesson's mic bar before the first tap (that tap also unlocks sound on phones) */
+    startShort: "Boshlash",
+    /** the caption under the mic bar before the lesson starts */
+    startCaptionFor: (tutor: string) => `Bosing — ${tutor} gapira boshlaydi. Ovoz yoqilgan bo‘lsin.`,
+    /** pill: "Kasrlar · 2-dars" */
+    lessonNo: (n: number) => `${n}-dars`,
+    soundOn: "Ovozni yoqish",
+    soundOff: "Ovozni o‘chirish",
+    topicProgress: (topic: string, pct: number) => `${topic}: ${pct}%`,
+    stepsLabel: "Dars qadamlari",
+    /** visible counter at the top right of the lesson panel (the role="img" label keeps t.common.step) */
+    stepOf: (i: number, n: number) => `Qadam ${i} / ${n}`,
+    notFound: "Mavzu topilmadi.",
+  },
   // UI primitives (src/components/ui: ChoiceTile, ExitButton, BottomSheet, ProgressBar) — To2-tokens Phase A
   kit: {
     exit: "Chiqish",
