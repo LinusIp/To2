@@ -17,7 +17,9 @@ import { readPref, writePref } from "@/lib/client/prefs";
 import { toast } from "@/components/ui/Toast";
 import { SkeletonPage } from "@/components/ui/Skeleton";
 import { ui } from "@/i18n/uz-ui";
-import { DeviceOnlyNote, OptionList, SampleTest, SegmentedControl, Switch } from "@/components/a11y/QulaylikPanel";
+import { DeviceOnlyNote, OptionList, SampleTest } from "@/components/a11y/QulaylikPanel";
+import { Switch } from "@/components/ui/Switch";
+import { SegmentedControl } from "@/components/ui/Segmented";
 
 // one icon style (as the Qulaylik profile cards): a soft rounded tile with an ink line icon
 const Ico = ({ d }: { d: string }) => (
@@ -96,8 +98,8 @@ export default function SettingsPage() {
           <ChevronIcon size={20} className="text-ink" />
         </LinkCard>
 
-        <Card tone="line" className="overflow-hidden shadow-none!">
-          <div className={`${ROW} border-b-2 border-line`}>
+        <Card tone="line" className="divide-y-2 divide-line px-3 shadow-none!">
+          <div className="flex min-h-tap-lg items-center gap-stack px-1 py-2 text-body font-extrabold text-ink">
             <span className="flex-1">{t.settings.language}</span>
             <span className="font-bold text-mut">{t.settings.languageVal}</span>
           </div>

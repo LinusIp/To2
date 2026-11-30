@@ -10,6 +10,7 @@ import TutorPortrait from "@/components/characters/TutorPortrait";
 import { FlameLineIcon, GearIcon } from "@/components/ui/icons";
 import { ScreenTop } from "@/components/ui/AppShell";
 import { Card, LinkCard } from "@/components/ui/Card";
+import { ProgressBar } from "@/components/ui/Progress";
 import { SkeletonPage } from "@/components/ui/Skeleton";
 import { getCharacter } from "@/config/characters";
 import { tokenVar } from "@/config/tokens";
@@ -99,7 +100,6 @@ export default function ProfilePage() {
   // the week's streak: the last `streak` days up to today, Monday-first
   const today = (new Date().getDay() + 6) % 7;
   const lit = (d: number) => d <= today && today - d < user.streak;
-  const pct = Math.round((user.xpInLevel / Math.max(1, user.xpPerLevel)) * 100);
   const badges: { name: string; sub: string; on: boolean; color: string; glyph: Glyph }[] = [
     { name: "Seriya", sub: t.profile.badgeNames.streak3, on: user.streak >= 3, color: tokenVar.color["block-orange"], glyph: "check" },
     { name: "Yulduz", sub: t.profile.badgeNames.xp100, on: user.xp >= 100, color: tokenVar.color["block-blue"], glyph: "star" },
@@ -121,10 +121,7 @@ export default function ProfilePage() {
             <div className="text-small font-extrabold text-ink">
               {user.level}-daraja · {user.xpInLevel} / {user.xpPerLevel} XP
             </div>
-            {/* TODO(progress-ink): <ProgressBar tone="ink"> once To2-tokens adds it — ink on a light track, as in the mockup */}
-            <div className="mt-2 h-2.5 overflow-hidden rounded-pill bg-card/60" role="progressbar" aria-valuemin={0} aria-valuemax={user.xpPerLevel} aria-valuenow={user.xpInLevel} aria-label="XP">
-              <div className="h-full rounded-pill bg-ink" style={{ width: `${pct}%` }} />
-            </div>
+            <ProgressBar value={user.xpInLevel} max={user.xpPerLevel} tone="ink" height={10} label="XP" className="mt-2" />
           </div>
         </section>
 

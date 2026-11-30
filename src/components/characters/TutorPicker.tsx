@@ -96,11 +96,10 @@ export default function TutorPicker({ value, onChange, xp, streak }: { value: Ch
   return (
     <div>
       {/* hero: flat sky, the tutor on the painted grass block */}
-      {/* TODO(sky-token): bg-blue-100 / bg-blue-50 → bg-sky / bg-sky-hill once To2-tokens lands them */}
       {/* The bubble is in the flow and the stage (h-62) sits under it, so bigger text (125 / 150 %) makes the card taller
           instead of covering the tutor's face. */}
-      <section aria-label={`${t.tutors.title}: ${sel.name}`} className="relative mt-1 flex min-h-82 flex-col overflow-hidden rounded-lg bg-blue-100" data-testid="tutor-hero">
-        <span aria-hidden className="absolute -bottom-24 -left-16 h-64 w-104 rounded-[50%] bg-blue-50" />
+      <section aria-label={`${t.tutors.title}: ${sel.name}`} className="relative mt-1 flex min-h-82 flex-col overflow-hidden rounded-lg bg-sky" data-testid="tutor-hero">
+        <span aria-hidden className="absolute -bottom-24 -left-16 h-64 w-104 rounded-[50%] bg-sky-hill" />
         <Burst fire={bump} count={14} />
         <img src="/art/tutor-base.webp" alt="" width={600} height={600} className="absolute -bottom-2 left-[58%] size-66 -translate-x-1/2 select-none" draggable={false} />
         <div className="absolute bottom-27 left-[58%] h-40 w-30 -translate-x-1/2" data-testid="hero-tutor">

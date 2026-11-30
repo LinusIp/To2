@@ -76,8 +76,7 @@ export default function RewardsPage() {
             const open = isUnlocked(c.id, user.xp, user.streak);
             return (
               <div key={c.id} className="flex flex-col items-center gap-1 text-center" role="img" aria-label={open ? c.name : `${c.name}: ${lockText(c, user.xp)}`}>
-                {/* TODO(sky-token): bg-blue-100 → bg-sky once To2-tokens lands it */}
-                <div className={`size-18 overflow-hidden rounded-tile ${open ? "bg-blue-100" : "bg-soft"}`}>
+                <div className={`size-18 overflow-hidden rounded-tile ${open ? "bg-sky" : "bg-soft"}`}>
                   <TutorPortrait id={c.id} pose="idle" frame="face" alt="" className={`h-full w-full ${open ? "" : "opacity-45 saturate-50"}`} />
                 </div>
                 <div className="text-caption font-black">{c.name}</div>

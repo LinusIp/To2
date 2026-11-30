@@ -13,6 +13,8 @@ import { Card } from "@/components/ui/Card";
 import { GhostButton } from "@/components/ui/Button";
 import { Hint } from "@/components/ui/Hint";
 import { ChevronIcon } from "@/components/ui/icons";
+import { Switch } from "@/components/ui/Switch";
+import { SegmentedControl } from "@/components/ui/Segmented";
 import { ui } from "@/i18n/uz-ui";
 
 const PRESET_ICONS: Record<PresetId, string> = {
@@ -23,64 +25,6 @@ const PRESET_ICONS: Record<PresetId, string> = {
   focus: "M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM12 3.5c-1.6 2.2 1.6 4.4 0 6.6s1.6 4.4 0 6.6 0 3.8 0 3.8M8 9.5c1 .6 1 2 0 2.6M16 12c-1 .6-1 2 0 2.6",
 };
 const ORDER: PresetId[] = ["vision", "hearing", "motor", "focus"];
-
-/* ───────────── temporary primitives (one copy each; the orchestrator swaps them for src/components/ui) ───────────── */
-
-/** The switch track alone (decorative, aria-hidden): on = CTA green, off = light tan with a white knob.
- *  The knob carries a faint outline so the "off" state stays ≥ 3:1 against white (non-text AA). */
-function Track({ on }: { on: boolean }) {
-  return (
-    <span className={`relative inline-block h-7 w-12 flex-none rounded-pill transition-colors ${on ? "bg-cta" : "bg-edge"}`} aria-hidden>
-      <span className={`absolute top-1 left-1 size-5 rounded-pill border-2 bg-card shadow-pill transition-transform ${on ? "translate-x-5 border-card" : "border-faint"}`} />
-    </span>
-  );
-}
-
-// TODO(primitive): replace with ui/Switch
-/** A full-width labelled switch row (role="switch"). */
-export function Switch({ checked, onChange, label, description, disabled, id }: { checked: boolean; onChange: (checked: boolean) => void; label: string; description?: string; disabled?: boolean; id?: string }) {
-  return (
-    <button
-      id={id}
-      type="button"
-      role="switch"
-      aria-checked={checked}
-      disabled={disabled}
-      onClick={() => onChange(!checked)}
-      className="ui-ring flex min-h-14 w-full cursor-pointer items-center gap-3 border-0 bg-transparent px-4 py-2 text-left font-[inherit] text-body font-extrabold text-ink disabled:cursor-not-allowed disabled:opacity-55 [&+&]:border-t-2 [&+&]:border-line"
-    >
-      <span className="min-w-0 flex-1">
-        <span className="block">{label}</span>
-        {description && <span className="block text-small font-bold text-mut">{description}</span>}
-      </span>
-      <Track on={checked} />
-    </button>
-  );
-}
-
-// TODO(primitive): replace with ui/Segmented
-/** A compact segmented pill (radios): the chosen option is ink on a soft track. */
-export function SegmentedControl({ options, value, onChange, label }: { options: { value: string; label: string }[]; value: string; onChange: (v: string) => void; label: string }) {
-  return (
-    <div role="radiogroup" aria-label={label} className="inline-flex flex-wrap rounded-pill bg-soft p-0.5">
-      {options.map((o) => {
-        const on = o.value === value;
-        return (
-          <button
-            key={o.value}
-            type="button"
-            role="radio"
-            aria-checked={on}
-            onClick={() => onChange(o.value)}
-            className={`ui-ring min-h-tap rounded-pill px-4 font-head text-small font-black transition-colors ${on ? "bg-ink text-white" : "bg-transparent text-ink"}`}
-          >
-            {o.label}
-          </button>
-        );
-      })}
-    </div>
-  );
-}
 
 /* ───────────── profile cards ───────────── */
 
@@ -144,7 +88,7 @@ export function PresetCards({ sample = "always" }: { sample?: "always" | "when-o
                 )}
               </span>
               {/* a switch, not a radio: several profiles can be on together */}
-              <Track on={on} />
+              <span className="switch" data-on={on} aria-hidden />
             </button>
           );
         })}
@@ -227,7 +171,7 @@ export function OptionList({ heading = true }: { heading?: boolean }) {
   return (
     <>
       {heading && <h2 className="m-0 mt-2 font-head text-h3 font-black">{t.a11y.options}</h2>}
-      <Card tone="line" className="overflow-hidden">
+      <Card tone="line" className="divide-y-2 divide-line px-3">
         <OptionSwitch k="voiceFirst" label={t.a11y.voiceFirst} />
         <OptionSwitch k="highContrast" label={t.a11y.highContrast} />
         <OptionSwitch k="bigCaptions" label={t.a11y.bigCaptions} />
