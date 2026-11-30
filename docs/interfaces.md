@@ -26,6 +26,13 @@ differs is listed in `docs/screenshots/v2/MISMATCHES-baseline.md`, with the user
 - **In screens:** Tailwind classes generated from the tokens (`bg-paper`, `text-ink`, `rounded-lg`, `p-gutter`…),
   `var(--…)`, or `tokenVar.*` from TS.
 - **Not allowed in screens:** raw hex/rgb colours, px font sizes, or new shadows.
+- **One exception, flat SVG illustration art:** art-only colours may sit in ONE named const palette at the top of the art
+  file (e.g. `const ART = {...} as const` in `PracticePicture.tsx`). Colours that have a token use the token.
+- **Games scene colours:** they live in the `game-*` block at the end of `@theme` / `gameColor` in `tokens.ts`
+  (owner: To2-ui-ux/games).
+- **Approved additions to the primitives** (To2-tokens, after the gate): Pill `tone="red"|"green"`, `Switch`,
+  `SegmentedControl`, `BackspaceIcon`, and lighter answer-block colours (blue `#3b82f6`, orange `#e0721a`,
+  green `#2e9a4c`, red `#e5533f`).
 - **Wrong answers are never red:** use `soft-wrong` (tan). Red exists only as an answer-block colour and for the Qizil
   avtobus button.
 
