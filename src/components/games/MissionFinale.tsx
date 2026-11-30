@@ -2,18 +2,19 @@
 // Kasb sinovi finale: the 5 solved step scenes become the panels of the job's finished building, in chalk:
 // a sports hall (quruvchi), a domed building (oshxona / Registon), a shop front, a bridge, a train, a tower.
 // Steps answered wrong are still built ("birga qurdik") but drawn dashed and faded.
+import { gameColor, legacyColor } from "@/config/tokens";
 import { ScenePanel } from "./MissionScene";
 import type { FinaleKind } from "@/lib/games/mission";
 import type { Scene } from "@/lib/games/scenes";
 
-const ST = { fill: "none", stroke: "#f3f0e6", strokeWidth: 2.5, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
+const ST = { fill: "none", stroke: legacyColor.chalk, strokeWidth: 2.5, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
 const FONT = "var(--font-chalk), Kalam, 'Comic Sans MS', cursive";
 
 type Panel = { x: number; y: number; w: number };
 interface Layout { w: number; h: number; panels: Panel[]; draw: (sign: string) => React.ReactNode }
 
 const Sign = ({ x, y, text, size = 15 }: { x: number; y: number; text: string; size?: number }) => (
-  <text x={x} y={y} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={size} fill="#f2c94c">
+  <text x={x} y={y} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={size} fill={legacyColor["chalk-yellow"]}>
     {text}
   </text>
 );
@@ -68,7 +69,7 @@ const LAYOUTS: Record<FinaleKind, Layout> = {
         <path d="M20 190V84M320 190V84" {...ST} />
         <path d="M40 190Q100 100 160 190M180 190Q240 100 300 190" {...ST} />
         <path d="M0 190H340" {...ST} opacity={0.6} />
-        <path d="M10 196q20 -6 40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0" {...ST} stroke="#9cc9ff" opacity={0.7} />
+        <path d="M10 196q20 -6 40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0" {...ST} stroke={gameColor["game-chalk-blue"]} opacity={0.7} />
         <Sign x={170} y={22} text={sign} />
       </g>
     ),
@@ -113,7 +114,7 @@ export default function MissionFinale({ kind, sign, steps, results, label }: { k
   const L = LAYOUTS[kind] ?? LAYOUTS.hall;
   return (
     <svg viewBox={`0 0 ${L.w} ${L.h}`} className="w-full" role="img" aria-label={label} data-testid="mission-finale">
-      <rect x={1} y={1} width={L.w - 2} height={L.h - 2} rx={16} fill="#253a30" stroke="#8a5a2c" strokeWidth={4} />
+      <rect x={1} y={1} width={L.w - 2} height={L.h - 2} rx={16} fill={legacyColor.chalkboard} stroke={gameColor["game-wood"]} strokeWidth={4} />
       {L.draw(sign)}
       {steps.slice(0, L.panels.length).map((s, i) => (
         <g key={i} className="sc-pop" style={{ animationDelay: `${300 + i * 220}ms` }}>

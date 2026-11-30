@@ -16,8 +16,11 @@ import { deal, flip, memoryDone, memoryStart, PAIR_BY_ID, type Card, type Face, 
 import { memoryScore } from "@/lib/games/scoring";
 import { play } from "@/lib/games/sfx";
 import { StarOutlineIcon } from "@/components/games/icons";
+import { GhostButton } from "@/components/ui/Button";
+import { Pill } from "@/components/ui/Chip";
+import { color } from "@/config/tokens";
 
-/** a circle cut into `parts` sectors, `filled` of them green */
+/** a circle cut into `parts` sectors, `filled` of them green (SVG fills take the raw token values) */
 function CircleFace({ parts, filled }: { parts: number; filled: number }) {
   const r = 30, c = 34;
   const pt = (k: number) => [c + r * Math.sin((2 * Math.PI * k) / parts), c - r * Math.cos((2 * Math.PI * k) / parts)];
@@ -26,9 +29,9 @@ function CircleFace({ parts, filled }: { parts: number; filled: number }) {
       {Array.from({ length: parts }, (_, k) => {
         const [x1, y1] = pt(k);
         const [x2, y2] = pt(k + 1);
-        return <path key={k} d={`M${c} ${c}L${x1} ${y1}A${r} ${r} 0 0 1 ${x2} ${y2}z`} fill={k < filled ? "#2c6b35" : "#f3ead9"} stroke="#fff" strokeWidth={2} />;
+        return <path key={k} d={`M${c} ${c}L${x1} ${y1}A${r} ${r} 0 0 1 ${x2} ${y2}z`} fill={k < filled ? color.cta : color["tan-soft"]} stroke={color.card} strokeWidth={2} />;
       })}
-      <circle cx={c} cy={c} r={r} fill="none" stroke="#2c6b35" strokeWidth={2.5} />
+      <circle cx={c} cy={c} r={r} fill="none" stroke={color.cta} strokeWidth={2.5} />
     </svg>
   );
 }
@@ -37,13 +40,13 @@ function FaceView({ f }: { f: Face }) {
   if (f.kind === "circle") return <CircleFace parts={f.parts} filled={f.filled} />;
   if (f.kind === "fracbar")
     return (
-      <span className="flex h-7 w-[86%] overflow-hidden rounded-md border-2 border-[#2c6b35]" aria-hidden>
+      <span className="flex h-7 w-[86%] divide-x-2 divide-cta overflow-hidden rounded-md border-2 border-cta" aria-hidden>
         {Array.from({ length: f.parts }, (_, i) => (
-          <span key={i} className="h-full flex-1" style={{ background: i < f.filled ? "#2c6b35" : "#fff", borderLeft: i ? "2px solid #2c6b35" : undefined }} />
+          <span key={i} className={`h-full flex-1 ${i < f.filled ? "bg-cta" : "bg-card"}`} />
         ))}
       </span>
     );
-  return <span className={`leading-tight font-black ${f.text.length > 12 ? "text-[14px]" : f.text.length > 6 ? "text-[18px]" : "text-[28px]"}`}>{f.text}</span>;
+  return <span className={`leading-tight font-black ${f.text.length > 12 ? "text-small" : f.text.length > 6 ? "text-h3" : "text-h1"}`}>{f.text}</span>;
 }
 
 const faceText = (f: Face) => (f.kind === "text" ? f.text : f.kind === "circle" ? t.games.memory.circle(f.filled, f.parts) : t.games.memory.fracbar(f.filled, f.parts));
@@ -120,26 +123,26 @@ export default function MemoryGame({ settings }: { settings?: GameSettings }) {
 
   return (
     <GameFrame v2 title={t.games.memory.name} calm={calm} announce={announce} testId="game-memory" xpFly={fly}>
-      <div className="v2-panel flex-none bg-[#f6e3c4] px-4 pt-3 pb-5">
+      <div className="v2-panel flex-none bg-game-scene-memory px-gutter pt-3 pb-6">
         <div className="relative z-[2] flex items-center justify-between">
           <ExitButton />
-          <span className="v2-pill text-[#2c6b35]" aria-label={t.games.memory.pairs(s.matched.length, pairs)} data-testid="memory-pairs">
-            <StarOutlineIcon size={18} /> {s.matched.length} / {pairs} {t.games.memory.pairsShort}
-          </span>
+          <Pill tone="green" icon={<StarOutlineIcon size={18} />} srLabel={t.games.memory.pairs(s.matched.length, pairs)} data-testid="memory-pairs">
+            {s.matched.length} / {pairs} {t.games.memory.pairsShort}
+          </Pill>
         </div>
         <div className="mt-1 flex items-center gap-2">
           <div className="min-w-0 flex-1">
-            <div className="v2-label text-[#a0522d]!">{t.games.memory.name}</div>
-            <div className="mt-1 font-head text-[30px] leading-[1.05] font-black text-ink" data-testid="memory-board">
+            <div className="v2-label text-game-eyebrow!">{t.games.memory.name}</div>
+            <div className="mt-1 t-h1 text-ink" data-testid="memory-board">
               {fractions ? t.games.memory.fracTitle : t.games.memory.pairsTitle}
             </div>
-            <div className="mt-2 text-[14.5px] leading-snug font-bold text-[#6b6357]">{fractions ? t.games.memory.fracSub : t.games.memory.desc}</div>
+            <div className="mt-2 t-small text-mut">{fractions ? t.games.memory.fracSub : t.games.memory.pairsSub}</div>
           </div>
-          <img src="/art/game-juftini-top.webp" alt="" width={600} height={600} className="art-float h-[150px] w-[150px] flex-none object-contain" />
+          <img src="/art/game-juftini-top.webp" alt="" width={600} height={600} className="art-float h-40 w-40 flex-none object-contain" />
         </div>
       </div>
 
-      <div className="flex flex-1 flex-col px-4 pt-4 pb-5">
+      <div className="flex flex-1 flex-col px-gutter pt-4 pb-5">
         <div className="grid grid-cols-4 gap-2.5" role="group" aria-label={t.games.memory.name}>
           {cards.map((c, i) => {
             const isDone = s.matched.includes(c.pairId);
@@ -151,7 +154,7 @@ export default function MemoryGame({ settings }: { settings?: GameSettings }) {
                   cardEls.current[c.uid] = el;
                 }}
                 type="button"
-                className="mem-card v2-mem block w-full p-0"
+                className="mem-card v2-mem ui-ring block w-full p-0"
                 style={{ aspectRatio: "0.86" }}
                 data-open={open ? "1" : "0"}
                 data-done={isDone ? "1" : "0"}
@@ -163,7 +166,7 @@ export default function MemoryGame({ settings }: { settings?: GameSettings }) {
               >
                 <span className="mem-inner block">
                   <span className="mem-face mem-back" aria-hidden>
-                    <span className="block aspect-square w-[52%] rounded-full border-[3px] border-white/45" />
+                    <span className="block aspect-square w-[52%] rounded-pill border-3 border-white/45" />
                   </span>
                   <span className="mem-face mem-front" aria-hidden>
                     <FaceView f={c.face} />
@@ -176,20 +179,20 @@ export default function MemoryGame({ settings }: { settings?: GameSettings }) {
 
         {!done && (
           <>
-            <div className="mt-5 flex items-center gap-3 rounded-[22px] bg-white px-3.5 py-3 shadow-[0_3px_0_var(--color-line)]" role="status">
-              <span className="h-11 w-11 flex-none overflow-hidden rounded-full bg-[#f3ead9]">
-                <TutorPortrait id={characterId} pose="idle" frame="face" alt="" className="h-11 w-11" />
+            <div className="mt-5 flex items-center gap-3 rounded-md bg-card px-3.5 py-3" role="status">
+              <span className="h-9 w-9 flex-none overflow-hidden rounded-pill bg-tan-soft">
+                <TutorPortrait id={characterId} pose="idle" frame="face" alt="" className="h-9 w-9" />
               </span>
-              <span className="text-[16px] font-extrabold text-ink">{tip}</span>
+              <span className="text-small font-extrabold text-ink">{tip}</span>
             </div>
             {voiceOn && <CardVoiceHint />}
             <div className="mt-auto flex gap-3 pt-5">
-              <button type="button" className="v2-ghost flex-1" onClick={start} data-testid="memory-restart">
+              <GhostButton className="flex-1" onClick={start} data-testid="memory-restart">
                 {t.games.memory.restart}
-              </button>
-              <div className="flex w-[44%] flex-none flex-col items-center justify-center rounded-[20px] bg-[#f3ead9]">
-                <span className="v2-label text-[11.5px]!">{t.games.memory.movesLabel}</span>
-                <span className="font-head text-[24px] leading-none font-black text-ink" data-testid="memory-moves">
+              </GhostButton>
+              <div className="flex w-[44%] flex-none flex-col items-center justify-center rounded-sm bg-tan-soft">
+                <span className="v2-label text-caption!">{t.games.memory.movesLabel}</span>
+                <span className="font-head text-h2 leading-none font-black text-ink" data-testid="memory-moves">
                   {s.moves}
                 </span>
               </div>

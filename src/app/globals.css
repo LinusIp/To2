@@ -222,6 +222,22 @@
   --dur-fast: 120ms;
   --dur-page: 200ms;
   --dur-press: 80ms;
+
+  /* ── games scenes — To2-ui-ux/games (mirror: gameColor at the end of src/config/tokens.ts) ── */
+  --color-game-scene-bus: #fde4e1; /* Qizil avtobus panel (mockup 9) */
+  --color-game-scene-bus-sel: #fdecea; /* the selected bus answer card */
+  --color-game-scene-memory: #f6e3c4; /* Juftini top panel (9a) */
+  --color-game-scene-speed: #dcefd5; /* Tezkor hisob panel (9b) */
+  --color-game-scene-mission: #fbe2b4; /* Kasb sinovi panel (10) */
+  --color-game-hub-bus: #7a2a3a; /* hub: the Qizil avtobus big card (7) */
+  --color-game-eyebrow: #96491f; /* scene labels "JUFTINI TOP", "QURUVCHI" — 5.1:1 on the memory panel */
+  --color-game-road: #5b5f78; /* race lanes */
+  --color-game-skin: #f2c9a0; /* passenger drawing */
+  --color-game-hair: #6e4520;
+  --color-game-chalk-blue: #9cc9ff; /* Kasb sinovi chalk scenes */
+  --color-game-chalk-pink: #ffb3c7;
+  --color-game-chalk-green: #7ee0a0;
+  --color-game-wood: #8a5a2c; /* chalkboard frame */
 }
 
 /* type scale (Outfit headings, Nunito 700/800 body) — 8-pt rhythm: line-heights are multiples of 4/8.
