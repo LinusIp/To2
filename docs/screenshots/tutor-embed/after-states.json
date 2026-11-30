@@ -1,0 +1,62 @@
+[
+  {
+    "id": "blokbek",
+    "done": [
+      "talk",
+      "turn",
+      "write"
+    ],
+    "states": [
+      "idle",
+      "talk",
+      "turnToBoard",
+      "write",
+      "walkAlongBoard"
+    ],
+    "mouths": [
+      1,
+      2,
+      3
+    ]
+  },
+  {
+    "id": "lola",
+    "done": [
+      "talk",
+      "turn",
+      "write"
+    ],
+    "states": [
+      "idle",
+      "talk",
+      "turnToBoard",
+      "write",
+      "walkAlongBoard"
+    ],
+    "mouths": [
+      1,
+      2,
+      3
+    ]
+  },
+  {
+    "id": "ziyo",
+    "done": [
+      "talk",
+      "turn",
+      "write"
+    ],
+    "states": [
+      "idle",
+      "talk",
+      "turnToBoard",
+      "walkAlongBoard",
+      "write"
+    ],
+    "mouths": [
+      1,
+      2,
+      3
+    ]
+  }
+]

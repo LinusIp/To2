@@ -1660,3 +1660,122 @@ all of them on **`/dev/ui`** (dev only, 404 in production) and in `docs/screensh
   motion), the red bus button's edge presses in too, primitives + LinkCard use an ink focus ring (GameKit's ✕ keeps gold).
 - 🔑 Screen agents: no raw hex in screens — if a colour is missing, add a token in BOTH files. `GameKit.Choices` still renders its own
   buttons with the same classes; moving it onto `ChoiceTile` is the games agent's call (blocks grow 62 → 64 px).
+
+## 🧩 createTutor — the animated tutor inside any three.js scene (#4 tutor role · 30 Nov, branch `feat/tutor-embed`)
+For #10's 3D Blok minorasi: ONE canvas, the host's lights and shadow, the tutor standing on the game's ground. The lesson
+(`TutorCanvas`) and the picker hero (`TutorHero` → `TutorCanvas`) build the tutor with the same `createTutor`, so there is
+**one code path**: the same GLB loading (Draco, box-rig fallback), animator, lip-sync and blinks. TutorHero and
+`createTutor().update` also fill the animator from the same helper (`anim/input.ts`: `SpeechGate` + `fillSimpleInput`).
+
+```ts
+const T3 = await import("@/components/characters/tutor3d");         // lazy: pulls three + GLTFLoader
+const tutor = await T3.createTutor(scene, tutorId, { height: 1.6, reducedMotion: calm });
+tutor.root.position.set(2, 0, -1);  // world units, feet at y = 0, faces +Z; move / rotate root like any Object3D
+tutor.update(dt, { praiseCount, waveCount, speaking, lookAt, focusCount, focus }); // every frame, dt in seconds
+tutor.dispose();                    // idempotent
+```
+
+**`createTutor(parent, id, opts?)` → `Promise<Tutor>`** (adds `tutor.root` to `parent`; never rejects on a missing/broken GLB)
+
+| option | default | |
+|---|---|---|
+| `height` | `1` | world height. The rig is scaled so its soles sit at y = 0 and the head at `height`. |
+| `shadows` | `true` | every mesh casts and receives shadows; the host's one key light needs `castShadow`. |
+| `reducedMotion` | `false` | calm mode / prefers-reduced-motion (also live: `tutor.anim.reducedMotion = …`). |
+| `view` | — | stage mode (the lesson only): stage px, identity transform. Not for games. |
+| `load` | the GLB | inject a model loader (tests). |
+
+**`Tutor`:** `root` (THREE.Group) · `height` · `kind` (`"glb"` or `"box"` = the fallback rig) · `update(dt, input?)` ·
+`dispose(opts?)` · advanced: `anim` (state, speed, reducedMotion), `ch` (the rig), `step(dt, animInput, view?)` (the lesson's frame).
+
+**`update` input** (all optional; counters: +1 triggers once):
+- `praiseCount` → the tutor's praise move (Blokbek thumbs-up, Lola wave, Ziyo double jump); `waveCount` → wave hello.
+- `speaking: Speech | null` → lip-sync only while THAT line plays; stops by itself when it ends; other lines don't move this mouth.
+- `lookAt: Vector3` → turn around Y toward a world point (else face +Z of `root`).
+- `focusCount` + `focus: Vector3` → point at a world point for ~1.5 s (e.g. the block on the hook).
+- `emotion`, `listening`, `thinking`.
+
+**dispose:** removes `root`, frees what this instance created (box rig: all its geometries/materials/canvas textures, each once;
+GLB: the chalk). The cached GLB is shared by instances and stays valid for the next mount; `dispose({ releaseModel: true })`
+frees it only when no other live tutor uses that model. After `dispose`, `update`/`step` are no-ops.
+
+**No lights of its own.** For the lesson's look: `applyTutorTone(renderer)` (Neutral, exposure 1.18) and
+`addTutorLights(scene, LESSON_LIGHT.neutral, scale)` (hemisphere + key + fill + rim; `scale` = stage px → your units).
+
+**Also fixed:** the box rig freed its face texture twice; TutorCanvas now frees its renderer when it unmounts while the model
+loads, or when no tutor can be built.
+
+**Checks (mock dev server on :5182, 0 credits):**
+- `tutor3d.test.ts` (13 tests, mocked hinged model): shape; one root and no lights; feet on y = 0 at ±5 % of the height;
+  shadow flags; wave / praise / talk; another line doesn't move this mouth; `lookAt`; `focus` → point; `dispose` frees the chalk,
+  is idempotent, and leaves the shared model's geometry/materials alone for the next mount; **the real box-rig fallback** when
+  the loader rejects (node gets a stub canvas): kind "box", feet on 0, every texture freed once; `SpeechGate`; stage mode = identity.
+- Whole repo: vitest 393/393, `tsc --noEmit` clean, `pnpm build` ok.
+- e2e (`E2E_BASE=http://localhost:5182`): answers, flow, inclusive2, stream, tower = **30/30**. a11y left to the orchestrator.
+- **Lesson unchanged:** `docs/screenshots/tutor-embed/` = 390×844 shots of each playable tutor, production code (`before-*`) vs.
+  this branch (`after-*`), frozen at the same 3 moments: talking to the learner (mouth open), mid-turn to the board, writing.
+  `sheet.jpg` = before | after pairs. Same states seen (`*-states.json`: idle, talk, turnToBoard, write, walkAlongBoard; mouth
+  frames 1–3 both times). The only difference: Ziyo's arm mid-turn, from where the freeze landed in the 380 ms turn.
+  Re-run: `node scripts/tutor-embed-shots.mjs http://localhost:5182 <dir> before|after` (dev server, TTS stubbed, 0 credits).
+
+---
+
+## 🧱 3D Blok minorasi (games role #10, `feat/blok-3d`) — 30 Nov 2026
+
+Spec: `docs/HANDOFF.md` §1 P2. Gameplay unchanged (10 four-choice questions, server-checked answers, mastery, XP); the
+scene, motion and a few UX details are new. Files: `src/components/games/tower3d/{layout.ts,layout.test.ts,scene.ts,Tower3D.tsx,siteTutor.ts}`,
+`src/components/games/TowerGame.tsx`, `src/lib/games/cachedLine.ts`, `e2e/blok3d.spec.ts`.
+
+**Scene (three.js, ONE canvas, lazy).** `Tower3D` is `React.lazy`; three, the scene and `crane.glb` load only when the
+game opens (the painted diorama shows until the first frame, and stays if WebGL is missing).
+- **Crane** (`public/art/crane.glb`, not re-exported). Measured in the browser: one mesh, 28.8k tris, lattice mast at
+  x ≈ −0.265 / z ≈ −0.019 (not at the origin), base 0.27 wide below y 0.15. The **mast** stands on the back-right corner tile,
+  so the base (0.59 wide at scale 2.19) fits that tile and the jib reaches the tower. **Climbing:** the mesh is split on the
+  CPU at y = 0.25 (inside the lattice). The base stays on the ground, the cab + jib + hook climb, and a see-through lattice
+  section fills the gap. One draw per part, no clipping planes. The cable hangs at the spec's hook point
+  (0.38, 0.39, −0.01) of the climbing top. If the GLB fails, a yellow box crane with the same mast, split and hook point stands in.
+- Rounded blocks (RoundedBoxGeometry r ≈ 12 %, roughness 0.35, the 6 colours), ×2/×3 combo blocks are 2/3 floors tall
+  with the label as a CanvasTexture on both visible faces. 3×3 rounded grass/soil tiles, gradient sky + soft cloud
+  sprites (parallax), goal line (red dashed ring + flag at 10 floors).
+- **Camera:** fixed 3/4 view. `fitCamera` (pure, unit-tested) fits the site into the panel's free area, then the
+  projection is shifted so nothing hides under the HUD (exit, "n / 10" pill, chalk heading). As the tower grows the camera
+  rises. Above `SPAN` (6.2 units) the ground leaves the frame. At the end it pulls back to show the whole tower.
+- **Light:** warm key from the top-left = the ONE shadow caster (PCF soft, 1024², follows the view up) + hemisphere +
+  a non-shadow fill. Pixel ratio ≤ 1.5, adaptive (`lib/anim/pixelRatio`). The rAF loop pauses when the tab is hidden.
+  Shared geometries/materials; everything (incl. the tutor) is disposed on exit (e2e: no canvas left after leaving).
+- **Tutor = the learner's own, in the SAME scene** via `createTutor` (merged `origin/feat/tutor-embed` @ `f93815a`):
+  `siteTutor.ts` mounts it on the front-left tile (1.3 units tall, faces the learner, casts a shadow).
+  The scene drives it every frame: right → praise move, wrong → points at the tower top, goal → waves. Calm → `reducedMotion`.
+  No TutorCanvas overlay any more. Always-Lola is a one-line switch (the id passed in `Tower3D`).
+
+**Motion.** The next block (in its coming colour) swings on the hook. Right → it lowers, lands with a bounce, the tower
+wobbles, the tutor cheers, +XP flies from the tower top. Wrong → it lands, tips off, falls and fades. The tutor points and
+the hint shows in the bubble. Goal → confetti, the tutor waves, the camera pulls back, the end card with XP.
+**Calm mode / prefers-reduced-motion:** no swing, wobble, fall, confetti or camera easing; blocks just appear.
+
+**UX.** The chalk heading shows the topic (the question's skill title). Progress is in ONE place: the "n / 10" pill
+(floors toward the goal line on the tower). It stops at "10 / 10" once the goal is reached; the full height (e.g. 22) is on
+the end card. The "+XP" flies from the tower top into that pill, UNDER the chalk heading (`.xp-fly-under`, z 2 < 3), so it
+never covers the heading text. The end card's confetti is behind its title and buttons (all games). The old separate "n blok" is gone. 4 coloured answer buttons, numbered 1–4,
+≥ 64 px. The question and answers are real DOM text. GameVoice / `to2:voice` / keys 1–4 / calm hooks unchanged.
+
+**0 VoiceLab credits.** The hint is voiced only if `/api/tts?…&check=1` says the line is already cached
+(`lib/games/cachedLine.ts`). Otherwise it is text only. It never requests audio that would have to be generated.
+
+**Checks** (own mock dev server `pnpm dev --port 5183 --strictPort`, no `.dev.vars`; `.claude/launch.json` "blok3d-mock"):
+- `pnpm tsc --noEmit`: only the known `src/lib/env.ts` / `src/db/client.ts` worker-type errors.
+- `pnpm vitest run`: 398/398 (layout: stacking, the crane's mast/base/hook, climbing clearance up to 30 floors, the
+  camera keeps every point inside the free area at phone and desktop aspects).
+- `pnpm build`: ok.
+- e2e `E2E_BASE=http://localhost:5183`: `blok3d.spec.ts` covers right / wrong / goal, one progress place, 4 numbered
+  ≥ 64 px buttons, keys 1–4, the topic heading, ONE canvas with the tutor in the scene, check=1 only (0 TTS audio
+  requested), the cached-hint path, the crane fallback (GLB aborted → box crane), calm mode, dispose on exit.
+- Full e2e on :5183: **48/48** (a11y, answers, blok3d, flow, inclusive2, stream, tower; `@axe-core/playwright` is installed
+  in this worktree, so a11y ran here too).
+- **fps** (`FPS=1 pnpm e2e blok3d -g fps`: own Chromium on the real GPU, 390×844 Pixel 7 emulation, the block swinging,
+  the tutor idle, 6 s each): this PC (AMD Radeon integrated, ANGLE D3D11) **60 fps, p95 17 ms, DPR 1.5** with no throttle
+  AND with Chrome's **4× CPU throttle** (60 fps, p95 17 ms, DPR stays 1.5). Headless Playwright's default WebGL is
+  SwiftShader (software, ~16 fps), which is why the probe launches its own GPU browser. Not yet checked: a real
+  mid-range Android phone (the GPU side, not the CPU, is the unknown there; the adaptive DPR steps down to 0.75 if needed).
+- Shots (390×844, `SHOTS=1 pnpm e2e blok3d`): `docs/screenshots/blok-3d/blok3d-{1-start,2-right,3-wrong,4-goal,calm,fallback-crane}.png`.
+  The old WIP shots (2-canvas overlay, crane base off the grid) were removed.

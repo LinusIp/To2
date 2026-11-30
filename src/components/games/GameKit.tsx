@@ -13,7 +13,7 @@ import { GameVoice } from "@/components/a11y/GameVoice"; // a11y-hook: voice-fir
 import type { Pose } from "@/components/characters/voxel";
 import { play, setSoundOn, soundOn } from "@/lib/games/sfx";
 
-export function GameFrame({ title, chip, calm, announce, children, testId, bleed = false, xp, xpFly, v2 = false }: {
+export function GameFrame({ title, chip, calm, announce, children, testId, bleed = false, xp, xpFly, v2 = false, xpTo }: {
   title: string;
   chip?: React.ReactNode;
   calm: boolean;
@@ -28,6 +28,9 @@ export function GameFrame({ title, chip, calm, announce, children, testId, bleed
   xpFly?: { key: number; amount: number; from?: { x: number; y: number } } | null;
   /** Buddy v2 layout: no top bar — the game's scene panel has its own ✕ exit and pills (mockups 8–10) */
   v2?: boolean;
+  /** v2: where the +XP flies to (e.g. the game's progress pill). It flies UNDER the scene's heading and pills
+   *  (z-index below them), so it never covers their text. */
+  xpTo?: React.RefObject<HTMLElement | null>;
 }) {
   const counter = useRef<HTMLSpanElement>(null);
   if (v2)
@@ -38,7 +41,7 @@ export function GameFrame({ title, chip, calm, announce, children, testId, bleed
           {announce}
         </div>
         {children}
-        {xpFly && xpFly.amount > 0 && <XpFly key={xpFly.key} amount={xpFly.amount} from={xpFly.from} to={counter} calm={calm} />}
+        {xpFly && xpFly.amount > 0 && <XpFly key={xpFly.key} amount={xpFly.amount} from={xpFly.from} to={xpTo ?? counter} calm={calm} under={!!xpTo} />}
       </main>
     );
   return (
@@ -100,7 +103,7 @@ export function SoundToggle() {
 }
 
 /** "+5 XP" flying from the scene into the top-bar counter (calm: appears by the counter, no flight). */
-function XpFly({ amount, from, to, calm }: { amount: number; from?: { x: number; y: number }; to: React.RefObject<HTMLSpanElement | null>; calm: boolean }) {
+function XpFly({ amount, from, to, calm, under = false }: { amount: number; from?: { x: number; y: number }; to: React.RefObject<HTMLElement | null>; calm: boolean; under?: boolean }) {
   const [style, setStyle] = useState<React.CSSProperties | null>(null);
   useEffect(() => {
     const r = to.current?.getBoundingClientRect();
@@ -120,7 +123,7 @@ function XpFly({ amount, from, to, calm }: { amount: number; from?: { x: number;
   }, [from, to, calm]);
   if (!style) return null;
   return (
-    <span className={`xp-fly ${calm ? "xp-fly-calm" : ""}`} style={style} aria-hidden data-testid="xp-fly">
+    <span className={`xp-fly ${calm ? "xp-fly-calm" : ""} ${under ? "xp-fly-under" : ""}`} style={style} aria-hidden data-testid="xp-fly">
       +{amount} XP
     </span>
   );
@@ -136,9 +139,9 @@ export function FullTutor({ id, pose, act, className, style }: { id: string; pos
 }
 
 /** A speech bubble inside the scene (captions; no voice lines). */
-export function Bubble({ children, className, tail = "left" }: { children: React.ReactNode; className?: string; tail?: "left" | "right" | "down" }) {
+export function Bubble({ children, className, tail = "left", testId }: { children: React.ReactNode; className?: string; tail?: "left" | "right" | "down"; testId?: string }) {
   return (
-    <div className={`scene-bubble tail-${tail} ${className ?? ""}`} aria-hidden>
+    <div className={`scene-bubble tail-${tail} ${className ?? ""}`} aria-hidden data-testid={testId}>
       {children}
     </div>
   );
@@ -173,25 +176,30 @@ export function EndCard({ title, line, best, record, xp, characterId, calm, onAg
   }, [calm]);
   return (
     <div className={`relative flex flex-col items-center gap-2 overflow-visible text-center ${hideTutor ? "pt-1" : "card mt-3 p-5"}`} role="status" data-testid="game-end">
-      {!calm && <Confetti burst={burst} />}
+      {/* behind the text: its own stacking layer under the title, line and buttons */}
+      {!calm && (
+        <div className="pointer-events-none absolute inset-0 z-0" aria-hidden>
+          <Confetti burst={burst} />
+        </div>
+      )}
       {!hideTutor && (
       <div className="relative flex h-[150px] w-[150px] items-end justify-center">
         <span className="absolute inset-x-3 bottom-0 h-2 rounded-full bg-[#dfe6fa]" aria-hidden />
         <FullTutor id={characterId} pose="cheer" act={calm ? null : "cheer"} className="relative h-[150px] w-[120px]" />
       </div>
       )}
-      <div className="text-[26px] font-black">{title}</div>
-      <div className="text-[16px] font-extrabold">{line}</div>
+      <div className="relative z-[1] text-[26px] font-black">{title}</div>
+      <div className="relative z-[1] text-[16px] font-extrabold">{line}</div>
       {extra}
-      <div className="mt-1 flex flex-wrap justify-center gap-2">
+      <div className="relative z-[1] mt-1 flex flex-wrap justify-center gap-2">
         {record && <Chip tone="gold">{t.games.newRecord}</Chip>}
         <Chip>{t.games.best(best)}</Chip>
         {xp > 0 && <Chip tone="gold">{t.games.xpEarned(xp)}</Chip>}
       </div>
-      <button type="button" className="btn btn-primary mt-3 w-full" onClick={onAgain} autoFocus>
+      <button type="button" className="btn btn-primary relative z-[1] mt-3 w-full" onClick={onAgain} autoFocus>
         {t.games.again}
       </button>
-      <Link href="/games" className="btn w-full no-underline">
+      <Link href="/games" className="btn relative z-[1] w-full no-underline">
         {t.games.toGames}
       </Link>
     </div>
@@ -206,7 +214,7 @@ export function EndCard({ title, line, best, record, xp, characterId, calm, onAg
  * Same markup for all: data-testid="game-choice", data-state right/wrong, aria-label "n: answer", and
  * <GameVoice/> mounted here (a11y-hook: questions read aloud, "javob n" via the to2:voice event).
  */
-export function Choices({ choices, onPick, disabled, picked, correct, question, variant = "grid", onSelect, selected = null, cols }: {
+export function Choices({ choices, onPick, disabled, picked, correct, question, variant = "grid", onSelect, selected = null, cols, numbered = false }: {
   choices: string[];
   /** answer now (keys 1–4, voice "javob n", taps unless `onSelect`) */
   onPick: (i: number) => void;
@@ -221,6 +229,8 @@ export function Choices({ choices, onPick, disabled, picked, correct, question, 
   onSelect?: (i: number) => void;
   selected?: number | null;
   cols?: 2 | 3;
+  /** show the 1–4 number on each button (keys / voice "javob n") */
+  numbered?: boolean;
 }) {
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
@@ -237,7 +247,7 @@ export function Choices({ choices, onPick, disabled, picked, correct, question, 
     return () => window.removeEventListener("keydown", k);
   }, [choices.length, disabled, onPick, onSelect]);
   const cls = { grid: "game-choice", blocks: "game-choice vx-choice", lanes: "game-choice lane-choice", v2blocks: "game-choice v2-block", v2cards: "game-choice v2-card" }[variant];
-  const showKey = variant === "blocks" || variant === "lanes";
+  const showKey = numbered || variant === "blocks" || variant === "lanes";
   return (
     <>
       <div className={`grid ${(cols ?? (choices.length === 3 ? 3 : 2)) === 3 ? "grid-cols-3" : "grid-cols-2"} ${variant === "blocks" || variant === "lanes" ? "gap-2" : "gap-3"}`} role="group" aria-label="Javoblar">
