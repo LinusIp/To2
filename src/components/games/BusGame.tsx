@@ -158,8 +158,7 @@ export default function BusGame({ settings }: { settings?: GameSettings }) {
       <div className="v2-panel flex-none bg-game-scene-bus px-gutter pt-3 pb-12">
         <div className="relative z-[2] flex items-center justify-between">
           <ExitButton />
-          {/* TODO(pill-tone): <Pill tone="red"> once To2-tokens adds it */}
-          <Pill style={{ color: "var(--color-bus-red)" }} data-testid="bus-count">
+          <Pill tone="red" data-testid="bus-count">
             <BusIcon size={19} /> {t.games.bus.passengers(boarded, BUS_PASSENGERS)}
           </Pill>
         </div>

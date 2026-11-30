@@ -126,13 +126,8 @@ export default function MemoryGame({ settings }: { settings?: GameSettings }) {
       <div className="v2-panel flex-none bg-game-scene-memory px-gutter pt-3 pb-6">
         <div className="relative z-[2] flex items-center justify-between">
           <ExitButton />
-          {/* TODO(pill-tone): <Pill tone="green"> once To2-tokens adds it */}
-          <Pill style={{ color: "var(--color-success)" }} data-testid="memory-pairs">
-            <StarOutlineIcon size={18} />
-            <span aria-hidden>
-              {s.matched.length} / {pairs} {t.games.memory.pairsShort}
-            </span>
-            <span className="sr-only">{t.games.memory.pairs(s.matched.length, pairs)}</span>
+          <Pill tone="green" icon={<StarOutlineIcon size={18} />} srLabel={t.games.memory.pairs(s.matched.length, pairs)} data-testid="memory-pairs">
+            {s.matched.length} / {pairs} {t.games.memory.pairsShort}
           </Pill>
         </div>
         <div className="mt-1 flex items-center gap-2">

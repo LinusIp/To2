@@ -85,10 +85,8 @@ export default function GamesPage() {
             <h1 className="m-0 t-h1 text-white">{t.games.title}</h1>
             <div className="mt-1 t-small text-navy-ink">{t.games.hub.tagline}</div>
           </div>
-          <Pill tone="warm" className="mt-1 flex-none" data-testid="hub-xp">
-            <BoltIcon size={17} />
-            <span aria-hidden>{xp}</span>
-            <span className="sr-only">{t.games.xpEarned(xp)}</span>
+          <Pill tone="warm" className="mt-1 flex-none" icon={<BoltIcon size={17} />} srLabel={t.games.xpEarned(xp)} data-testid="hub-xp">
+            {xp}
           </Pill>
         </div>
 

@@ -243,10 +243,8 @@ export default function SpeedGame({ settings }: { settings?: GameSettings }) {
       <div className="v2-panel flex-none bg-game-scene-speed px-gutter pt-3 pb-12">
         <div className="relative z-[2] flex items-center justify-between">
           <ExitButton />
-          <Pill tone="warm" role="timer" data-testid="speed-clock">
-            <BoltIcon size={18} />
-            <span aria-hidden>{clock}</span>
-            <span className="sr-only">{untimed ? t.games.speed.untimed : t.games.speed.timeLeft(left)}</span>
+          <Pill tone="warm" role="timer" icon={<BoltIcon size={18} />} srLabel={untimed ? t.games.speed.untimed : t.games.speed.timeLeft(left)} data-testid="speed-clock">
+            {clock}
           </Pill>
         </div>
         <div className="mx-auto -mt-4 aspect-square w-[66%] max-w-72">
