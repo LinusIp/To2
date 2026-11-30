@@ -62,7 +62,9 @@ export default function PracticeAnswer({
   }, [mode, locked, value, onEnter]);
 
   if (mode === "tiles") {
-    const grid = choices.length <= 4 && choices.every((c) => uzDecimal(c).length <= 9);
+    const len = Math.max(...choices.map((c) => uzDecimal(c).length));
+    const grid = choices.length <= 4 && len <= 12; // "Hech biriga" still fits a half-width tile
+    const big = grid && len <= 6; // numbers and fractions: the mockup's big digits
     const stateOf = (c: string): ChoiceState => (right === c ? "right" : value === c && !locked ? "selected" : wrongs.includes(c) ? "wrong" : "idle");
     return (
       <ChoiceTiles count={choices.length} disabled={locked} label={t.lesson.choose} onPick={(i) => choices[i] !== undefined && onChange(choices[i])} className={grid ? "" : "grid-cols-1!"}>
@@ -73,10 +75,11 @@ export default function PracticeAnswer({
             index={i}
             selectable
             state={stateOf(c)}
-            showKey={choices.length <= 4}
+            // the mockup shows no key numbers; keys 1–4 still pick (ChoiceTiles)
+            showKey={false}
             aria-disabled={locked || undefined}
             onClick={() => !locked && onChange(c)}
-            className={`min-h-18! ${grid ? "text-h1!" : "px-4! text-h3!"}`}
+            className={`min-h-18! ${big ? "text-h1!" : "px-3! text-h3!"}`}
           >
             {uzDecimal(c)}
           </ChoiceTile>

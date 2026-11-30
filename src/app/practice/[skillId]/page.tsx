@@ -180,6 +180,10 @@ export default function QuizPage({ params }: { params: Promise<{ skillId: string
   const locked = busy || answered;
   // a short sum ("2/7 + 3/7 = ?", "7x = 77. x = ?") is shown big; a word problem as a sentence
   const isSum = !!p && p.q.length <= 30 && !/[A-Za-zʻ'’]{4,}/.test(p.q);
+  const typed = am === "keypad" || am === "text";
+  // "1/3 = ?/6": the keypad's prompt row already shows the whole question (with the box for "?"), so it is said once
+  const squash = (s: string) => s.replace(/\s+/g, "");
+  const inPrompt = !!p?.expect.prompt && squash(p.expect.prompt) === squash(p.q);
 
   const feedback = !p ? null : flash !== null ? (
     <Hint tone="tip" live icon={<CheckIcon size={20} />}>
@@ -217,9 +221,10 @@ export default function QuizPage({ params }: { params: Promise<{ skillId: string
             if (filled && !locked) void submit(value.trim());
           }}
         >
-          <PracticePicture skillId={p?.skillId ?? skillId} section={getSkill(p?.skillId ?? skillId)?.section ?? skill.section} q={p?.q ?? ""} compact={am === "keypad" || am === "text"} />
+          {/* decorative: on keypad questions it makes room for the hint once there is one (the CTA stays on screen) */}
+          {!(typed && tries > 0) && <PracticePicture skillId={p?.skillId ?? skillId} section={getSkill(p?.skillId ?? skillId)?.section ?? skill.section} q={p?.q ?? ""} compact={typed} />}
           <div className="mt-1 text-label font-black tracking-widest text-mut uppercase">{am === "tiles" ? t.quiz.eyebrowPick : t.quiz.eyebrowCalc}</div>
-          <div className={isSum ? "t-display text-ink" : "text-h3 leading-snug font-extrabold text-ink"} data-testid="quiz-question" data-key={p?.key ?? ""}>
+          <div className={inPrompt ? "sr-only" : isSum ? "t-display text-ink" : "text-h3 leading-snug font-extrabold text-ink"} data-testid="quiz-question" data-key={p?.key ?? ""}>
             {p ? uzDecimal(p.q) : t.common.loading}
           </div>
 
