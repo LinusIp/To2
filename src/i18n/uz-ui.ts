@@ -70,6 +70,9 @@ export const ui = {
     soundOff: "Ovozni o‘chirish",
     topicProgress: (topic: string, pct: number) => `${topic}: ${pct}%`,
     stepsLabel: "Dars qadamlari",
+    /** visible counter at the top right of the lesson panel (the role="img" label keeps t.common.step) */
+    stepOf: (i: number, n: number) => `Qadam ${i} / ${n}`,
+    notFound: "Mavzu topilmadi.",
   },
   // UI primitives (src/components/ui: ChoiceTile, ExitButton, BottomSheet, ProgressBar) — To2-tokens Phase A
   kit: {
