@@ -555,4 +555,25 @@ export const t = {
     gameHint: "Javobni ayting: «javob bir» … «javob to'rt» yoki «javob A».",
     ordinal: ["Birinchi", "Ikkinchi", "Uchinchi", "To'rtinchi", "Beshinchi", "Oltinchi"],
   },
+  // ── "Xabar berish": flag a bad tutor answer (P6, feat/ai-report; src/components/report/) ──
+  report: {
+    button: "Xabar berish",
+    buttonAria: "Ustozning shu javobi haqida xabar berish",
+    title: "Bu javobda nima noto'g'ri?",
+    reasons: {
+      math: "Matematika xato",
+      unclear: "Tushunarsiz",
+      offtopic: "Mavzudan tashqari",
+      inappropriate: "Noo'rin gap",
+    },
+    comment: "Izoh (ixtiyoriy)",
+    commentHint: "Ismingni, telefoningni yoki manzilingni yozma.",
+    send: "Yuborish",
+    sending: "Yuborilmoqda…",
+    cancel: "Bekor qilish",
+    pickReason: "Avval sababni tanla.",
+    thanks: "Rahmat! Xabaring jamoaga yetib bordi — biz uni tekshiramiz.",
+    failed: "Yuborilmadi. Birozdan keyin yana urinib ko'r.",
+    quoted: "Ustoz aytdi:",
+  },
 } as const;

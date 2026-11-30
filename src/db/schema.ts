@@ -57,3 +57,27 @@ export const roadmaps = sqliteTable("roadmaps", {
 
 export type User = typeof users.$inferSelect;
 export type SkillMasteryRow = typeof skillMastery.$inferSelect;
+
+/**
+ * "Xabar berish": a learner flagged a tutor answer (src/app/api/report, /dev/reports).
+ * NO personal data: no user id, nickname, IP or voice — only what the tutor said and why it was flagged.
+ */
+export const aiReports = sqliteTable(
+  "ai_reports",
+  {
+    id: text("id").primaryKey(),
+    createdAt: integer("created_at").notNull(),
+    kind: text("kind").notNull(), // lesson | note (answer to a learner's question) | practice
+    skillId: text("skill_id").notNull(),
+    segmentId: text("segment_id"),
+    answerLogId: integer("answer_log_id"), // answer_log.id of a live answer (note), when found
+    source: text("source"), // pinned / interrupt-cache / llm / mock / demo / practice …
+    tutor: text("tutor"),
+    question: text("question"),
+    answer: text("answer").notNull(),
+    reason: text("reason").notNull(), // math | unclear | offtopic | inappropriate
+    comment: text("comment"),
+  },
+  (t) => [index("ai_reports_created_idx").on(t.createdAt)],
+);
+export type AiReportRow = typeof aiReports.$inferSelect;
