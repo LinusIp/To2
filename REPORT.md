@@ -1854,3 +1854,32 @@ comment, and the team reads it on `/dev/reports`.
   a toothed gear; `ProgressBar tone="ink"` (Profil XP); `/dev/ui` axe: 0 violations.
   Visible changes: home/practice green CTAs lose their glow, games chips show their intended colours, answer blocks are lighter,
   wrong blocks are tan, /settings toggles are green when on.
+
+- **To2-ui-ux/games — Phase B screens 7, 9, 9a, 9b, 10 (30 Nov):** the hub and the four games now follow mockup v2 and use only
+  tokens and primitives (no raw hex/px left in `src/app/games/page.tsx` or `src/components/games/*`, apart from the tower files
+  owned by blok-3d).
+  - `/games`: both groups are real lists (`ul > li > Link`), which fixes the axe critical (`role="list"` holding `a` elements).
+    Hub sizes now match the mockup (t-h1 title, smaller cards and rows, tighter gaps), and the XP pill uses `Pill tone="warm"` + `srLabel`.
+  - Status pills have their mockup colours: bus = `tone="red"`, memory = `tone="green"`, speed timer = `tone="warm"` (the low-time
+    red is gone: no red states).
+  - `GameKit.Choices` now renders the ui `ChoiceTiles`/`ChoiceTile`: blocks are 64 px, with the soft tan wrong tile and keys 1–4
+    via `ui/keys.ts`. The API is unchanged, and GameVoice / `to2:voice`, select-then-check and the `game-choice` test ids still work.
+    `EndCard` uses `MainButton`, `GhostButton`, `Pill` and `Card`. Dead v1 code is gone (top bar, `SoundToggle`, `TutorReaction`
+    → no more `QuizThinker` import, `Chip`). `/games/tower` still passes `blok3d`.
+  - Bus: the seats are small rounded squares. Without an English voice, a short note now replaces the Tingla button (no grey dead
+    button, no extra row). The sentence is 1.2 × h1, and the hints and main buttons use the primitives.
+    Memory: the cards keep their 0.86 shape and the avatar is smaller. Mixed decks get mockup-style copy ("Karta va uning jufti /
+    Ikki kartani och: bir-biriga mosini top."); fraction decks keep "Kasr va uning rasmi".
+    Speed: shorter lanes, a checkered SVG finish line, the eyebrow fits on one line, and the question is h1.
+    Mission: a slimmer step card (`ProgressBar segments`), regular-weight bubble text with only the numbers + units in bold, and
+    small flat scene tags. The chalk scenes now use the tokens.
+  - New tokens (one block at the end of `@theme` + `gameColor` at the end of `tokens.ts`, parity test green): `game-scene-{bus,
+    bus-sel,memory,speed,mission}`, `game-hub-bus`, `game-eyebrow` (#96491f, 5.1:1 on the memory panel; the mockup's #a0522d was
+    4.47:1), `game-road`, `game-skin`, `game-hair`, `game-chalk-{blue,pink,green}`, `game-wood`, plus a `tint()` helper for
+    see-through SVG fills. I used the existing `navy-ink` instead of adding `game-navy-mut`.
+  - Checks: tsc clean · vitest all green · build green · e2e `inclusive2 blok3d tabbar flow tower` green (fps skipped) · axe
+    (WCAG 2.1 AA) on /games, /games/bus, /games/memory, /games/speed, /games/mission: 0 violations. Screenshots:
+    `docs/screenshots/v2/phaseB-games/`.
+  - Still different from the mockup: the "Yana o‘yinlar" / "O‘yinlar" apostrophes (S2, existing strings), and the navy tab-bar
+    colours (S1, tab-bar owner). The mission panel is ~20 px shorter than the mockup, because the painted site is scaled to keep
+    the CTA on screen.
