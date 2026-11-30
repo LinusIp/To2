@@ -12,6 +12,7 @@ import { t } from "@/i18n/uz";
 import { ui } from "@/i18n/uz-ui";
 import { uzDecimal } from "@/lib/format/uzNum";
 import { GhostButton } from "@/components/ui/Button";
+import { BackspaceIcon } from "@/components/ui/icons";
 import { KEYPAD_ROWS, applyKey, keyLabel, sanitizeTyped, type KeypadKey } from "./keypad";
 
 export type KeypadState = "idle" | "wrong" | "right";
@@ -100,8 +101,7 @@ export default function NumberKeypad({
               onMouseDown={(e) => e.preventDefault()}
               className={`min-h-tap-lg! rounded-tile! px-0! text-choice-card! select-none ${k === "0" || k === "back" ? "col-span-2" : ""}`}
             >
-              {/* TODO(icon): BackspaceIcon from src/components/ui/icons.tsx once To2-tokens adds it */}
-              <span aria-hidden>{k === "back" ? "⌫" : k}</span>
+              {k === "back" ? <BackspaceIcon size={28} className="mx-auto block" /> : <span aria-hidden>{k}</span>}
             </GhostButton>
           ))}
         </div>
