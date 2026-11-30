@@ -11,6 +11,7 @@
 - Learning data (answers, mastery per skill) is linked only to that anonymous id.
 - **Voice is never stored.** Recordings are sent to speech-to-text and discarded; only the text of the question is used for the answer.
 - "Hisobni yangidan boshlash" in the profile deletes all of a learner's data.
+- **"Xabar berish" reports are pseudonymous, not fully anonymous.** A report stores no user id, nickname, IP or voice, and phone numbers / e-mails are scrubbed from its comment. But a report on a live answer stores the id of that answer's `answer_log` row, and that row holds the learner's anonymous id, so the team could link the report back to the anonymous id. The list (`/dev/reports`) is team-only in production (secret key, otherwise 404).
 
 ## Children
 - Target users are 10–15 years old. Onboarding states that under-16s use the service with a parent's consent; the privacy page (`/maxfiylik`, in Uzbek) explains what is stored.
