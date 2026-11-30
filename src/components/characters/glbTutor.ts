@@ -78,8 +78,28 @@ export function preloadGlb(id: string) {
   if (hasGlb(id)) void loadGlb(id).catch(() => {});
 }
 
+/**
+ * Free a cached model's geometries, materials and textures and forget it (the next use loads it again).
+ * Only when no tutor built from it is still on screen: instances share the cached model's GPU data.
+ */
+export async function releaseGlb(id: string) {
+  const p = cache.get(id);
+  if (!p) return;
+  cache.delete(id);
+  const model = await p.catch(() => null);
+  model?.traverse((o) => {
+    const mesh = o as THREE.Mesh;
+    if (!mesh.isMesh) return;
+    mesh.geometry?.dispose();
+    for (const m of (Array.isArray(mesh.material) ? mesh.material : [mesh.material]) as THREE.MeshStandardMaterial[]) {
+      m.map?.dispose();
+      m.dispose();
+    }
+  });
+}
+
 /** Wrap a loaded model as a VoxelChar (each call gets its own clone, added to `scene`). */
-export function makeGlbChar(model: THREE.Group, cfg: VoxelCfg, scene: THREE.Scene): VoxelChar {
+export function makeGlbChar(model: THREE.Group, cfg: VoxelCfg, scene: THREE.Object3D): VoxelChar {
   const inst = model.clone(true);
   const root = inst.getObjectByName("tutor") as THREE.Group | undefined;
   if (!root) throw new Error("missing node tutor");

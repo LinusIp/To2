@@ -1636,3 +1636,71 @@ No existing route changed; Home / the topics page are #5's — #5 links section 
 - **Known gaps:** no "Iliq" colour setting (Qulaylik); the tab bar highlights Dunyo instead of Darslar on /fan/*; lesson stops show
   "6 daqiqa · +40 XP" as constants; every section uses the Kasrlar tower art until more towers are painted.
 - **Next:** 3D Blok minorasi (#10, queued per the user: after the v2 UI round).
+
+## 🧩 createTutor — the animated tutor inside any three.js scene (#4 To2-Tutor · 2026-11-29, branch `feat/tutor-embed`)
+For #10's 3D Blok minorasi: one canvas, one shadow light, and the tutor's contact shadow on the game's ground. The lesson
+(`TutorCanvas`) and the picker hero (`TutorHero` → `TutorCanvas`) now build the tutor the same way, so there is **one code
+path**: the same GLB loading (Draco, box-rig fallback), animator, lip-sync and blinks.
+
+```ts
+import { createTutor, addTutorLights, applyTutorTone, LESSON_LIGHT } from "@/components/characters/tutor3d";
+
+const tutor = await createTutor(scene, "lola", { height: 1.6 }); // world units, feet at y = 0, facing +Z
+tutor.root.position.set(2, 0, -1);                               // move / rotate it like any Object3D
+tutor.update(dt, { praiseCount, focusCount, waveCount, speaking, lookAt }); // every frame (dt in seconds)
+tutor.dispose();                                                 // or dispose({ releaseModel: true })
+```
+
+**`createTutor(parent, id, opts?)` → `Promise<Tutor>`** (it adds `tutor.root` to `parent`)
+
+| option | default | |
+|---|---|---|
+| `height` | `1` | world height in units. The rig is scaled so the feet sit at y = 0 and the head is at `height`. |
+| `shadows` | `true` | every mesh casts and receives shadows. The host's light needs `castShadow`. |
+| `view` | — | stage mode (the lesson): stage px with an identity transform. Not for games. |
+| `load` | GLB | inject a model loader (tests). |
+
+**`Tutor`:**
+
+| member | |
+|---|---|
+| `root` | the `THREE.Group` to place in your scene |
+| `height` | its height (world units) |
+| `update(dt, input?)` | one frame; every field of `input` is optional (below) |
+| `dispose(opts?)` | removes `root` and frees the instance's geometries, materials and textures. The cached GLB stays for the next tutor (instances share it); `{ releaseModel: true }` frees it too. |
+| `anim` | advanced: `anim.state`, `anim.speed`, `anim.reducedMotion` (set it from calm mode / `prefers-reduced-motion`) |
+| `ch` | advanced: the rig |
+| `step(dt, animInput, view?)` | the low-level frame the lesson uses |
+
+**`update` input** (every field optional; counters: bump by 1 to trigger once):
+- `waveCount` → wave hello (any tutor);
+- `praiseCount` → the tutor's praise move: Blokbek thumbs-up, Lola wave, Ziyo double jump;
+- `speaking: Speech | null` → lip-sync while that line plays. Another tutor's line doesn't move this mouth.
+- `lookAt: Vector3` → turn around Y toward a world point;
+- `emotion`, `listening`, `thinking`.
+
+**No lights of its own.** To match the lesson's look (M6):
+- `applyTutorTone(renderer)`: Neutral tone mapping, exposure 1.18.
+- `addTutorLights(scene, LESSON_LIGHT.neutral, scale)`: hemisphere 1.45π (sky `#f7f6f3`, ground `#8a8580`), key 0.6π
+  `#fff3e4` from the upper left front, fill 0.32π `#9fc3ff`, rim 0.4π. `scale` shrinks the light positions from stage px to
+  your units. For shadows: `lights.key.castShadow = true` plus its shadow camera.
+- `LESSON_LIGHT` has the raw values.
+
+**Changed underneath (nothing else):**
+- `makeGlbChar` / `makeChar` accept any `Object3D` parent.
+- New `releaseGlb(id)`.
+- `TutorCanvas` uses `createTutor(scene, id, { view })`, `addTutorLights` and `applyTutorTone`.
+
+**Checks:**
+- **Unit tests:** `tutor3d.test.ts`, 9 tests with a mocked hinged model:
+  - one root, no lights added;
+  - feet on y = 0 at ±5 % of the asked height;
+  - shadow flags on, and off with `shadows: false`;
+  - wave, praise and talk states, and another tutor's speech doesn't move this mouth;
+  - `lookAt` turns it to +X;
+  - `dispose` leaves the scene and frees the chalk;
+  - stage mode keeps the identity transform;
+  - the light helper uses the M6 values.
+- **Whole repo:** vitest 388/388, tsc clean, build ok.
+- **Lesson unchanged:** `docs/screenshots/tutor-embed/sheet.png` shows all 3 tutors in the lesson, before | after | portrait.
+  They are identical apart from a random blink.
