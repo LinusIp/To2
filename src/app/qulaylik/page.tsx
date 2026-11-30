@@ -31,14 +31,14 @@ export default function QulaylikPage() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-2xl flex-col bg-paper pb-safe">
       <ScreenTop title={ui.v2.qulaylik} back={fromSettings ? "/settings" : "/home"} />
-      <div className="flex flex-1 flex-col gap-stack px-gutter pt-2 pb-gutter">
+      <div className="flex flex-1 flex-col gap-stack px-gutter pb-gutter">
         <QuickSettings />
         <PresetCards sample="when-on" />
         <DeviceOnlyNote />
         <OptionsDisclosure />
         {/* the one main button: back into the onboarding flow (from Sozlamalar, the back button is enough) */}
         {!fromSettings && (
-          <div className="mt-auto pt-2">
+          <div className="mt-auto">
             <MainButton onClick={go} data-testid="a11y-continue">
               {any ? t.a11y.done : t.a11y.allGood}
             </MainButton>

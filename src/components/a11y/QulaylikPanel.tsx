@@ -257,7 +257,7 @@ export function QuickSettings() {
   const i = Math.max(0, SCALES.indexOf(scale as (typeof SCALES)[number]));
   const step = "ui-ring grid size-11 flex-none place-items-center rounded-xl border-2 border-line bg-card font-head text-h3 font-black text-ink disabled:opacity-40";
   return (
-    <Card tone="line" className="flex flex-col gap-3 rounded-lg p-4" data-testid="a11y-quick">
+    <Card tone="line" className="flex flex-col gap-3 rounded-lg p-4 shadow-none!" data-testid="a11y-quick">
       <div>
         <div id="q-scale" className="mb-1.5 text-small font-extrabold">
           {t.a11y.textScale}
@@ -298,15 +298,19 @@ export function QuickSettings() {
       </div>
       <div className="flex flex-wrap items-center justify-between gap-x-stack gap-y-2">
         <span className="text-small font-extrabold">{ui.v2.board}</span>
-        <SegmentedControl
-          label={ui.v2.board}
-          options={[
-            { value: "hand", label: ui.v2.boardHand },
-            { value: "print", label: ui.v2.boardPrint },
-          ]}
-          value={typed ? "print" : "hand"}
-          onChange={(v) => set({ typedBoard: v === "print" })}
-        />
+        {/* ≥ 2/3 of the row: beside the label at 100 %, on its own full-width line at 125 / 150 % (segments are equal
+            width, so a narrow pill would break "Qo'lyozma" mid-word) */}
+        <div className="grow basis-[66%]">
+          <SegmentedControl
+            label={ui.v2.board}
+            options={[
+              { value: "hand", label: ui.v2.boardHand },
+              { value: "print", label: ui.v2.boardPrint },
+            ]}
+            value={typed ? "print" : "hand"}
+            onChange={(v) => set({ typedBoard: v === "print" })}
+          />
+        </div>
       </div>
     </Card>
   );
