@@ -44,6 +44,11 @@ test("report a lesson line → it is on /dev/reports, with no personal data", as
   // the picker is inline (no dialog), and "Yuborish" without a reason only nudges
   await btn.click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
+  // the comment asks for no name / phone, and is ≥ 16 px so iOS does not zoom into it
+  const input = page.locator('[data-report="picker"]').getByLabel("Izoh (ixtiyoriy)");
+  await expect(page.getByText(/Ismingni yoki telefon raqamingni yozma/)).toBeVisible();
+  await expect(input).toHaveAccessibleDescription(/telefon raqamingni yozma/);
+  expect(parseFloat(await input.evaluate((el) => getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(16);
   await page.locator('[data-report="picker"]').getByRole("button", { name: "Yuborish" }).click();
   await expect(page.getByText("Avval sababni tanla.")).toBeVisible();
   await page.locator('[data-report="picker"]').getByRole("button", { name: "Bekor qilish" }).click();
@@ -79,7 +84,9 @@ test("report an answer to the learner's question → linked to its answer_log ro
   await expect(page.getByRole("button", { name: "Davom et" })).toHaveCount(0, { timeout: 10_000 });
 });
 
-test("/dev/reports needs an app session (same rule as /dev/answers)", async ({ request }) => {
+// production (404 without DEV_REPORTS_KEY, 200 with it) is covered in src/app/dev/reports/route.test.ts:
+// this server is the dev server, where the page stays open to an app session.
+test("/dev/reports on the dev server needs an app session (same rule as /dev/answers)", async ({ request }) => {
   const r = await request.get("/dev/reports");
   expect(r.status()).toBe(401);
 });

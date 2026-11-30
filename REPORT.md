@@ -1794,12 +1794,15 @@ comment, and the team reads it on `/dev/reports`.
   and the answer's source (pinned / interrupt-cache / llm / mock …). Hidden while the tutor listens or thinks.
 - ✅ **API** `POST /api/report`: zod `.strict()` (`src/lib/report/schema.ts`; extra fields such as `userId` are refused), skill must
   exist, in-memory rate limit 8/min per isolate. Stores {id, createdAt, kind lesson|note|practice, skillId, segmentId, answerLogId,
-  source, tutor, question, answer, reason, comment} in D1 **`ai_reports`**. **No personal data**: no user id, nickname, IP or
-  voice. Phone numbers (≥ 7 digits) and e-mails are scrubbed from the comment and the question.
+  source, tutor, question, answer, reason, comment} in D1 **`ai_reports`**. No user id, nickname, IP or voice is stored.
+  Phone-shaped text (+998 / 998 + 9 digits, local 2-3-2-2 groups with separators, other "+" numbers with ≥ 10 digits) and
+  e-mails are scrubbed from the comment and the question; plain big numbers in a maths comment are kept.
   For a live answer the route reads the session only to find the learner's latest `answer_log` row for that skill (last 15 min)
-  and stores that row id; who sent the report is never stored.
-- ✅ **`GET /dev/reports[?limit=N]`**: newest first, JSON, same access rule as `/dev/answers` (401 without an app session). Reports
-  carry no owner, so every session sees all of them.
+  and stores that row id. **So reports are pseudonymous, not fully anonymous:** `answer_log` holds the learner's anonymous id, so
+  the team could link a report on a live answer back to that anonymous id (stated in `docs/pitch/legal.md` too).
+- ✅ **`GET /dev/reports[?limit=N]`**: newest first, JSON. It lists **every** learner's reports, so (QA fix, below) in production it
+  is **404 unless the request carries the team secret `DEV_REPORTS_KEY`** (`x-dev-key` header or `?key=`). On the dev server it
+  needs an app session, like `/dev/answers`.
 - ✅ **DB**: Drizzle table `aiReports` in `src/db/schema.ts`, migration **`drizzle/0001_ai_reports.sql`** (`IF NOT EXISTS`), plus the
   same statement in the `src/db/client.ts` bootstrap (like `answer_log`), so dev/mock and production work even before the
   migration runs. **Orchestrator at release:** `pnpm wrangler d1 execute to2 --remote --file drizzle/0001_ai_reports.sql --yes`
@@ -1814,7 +1817,24 @@ comment, and the team reads it on `/dev/reports`.
   inclusive2, stream, tower, report = **33/33** (a11y.spec skipped: it cannot load in a worktree; the orchestrator runs it).
   Checked by hand at 390×844: the button sits under the practice hint, low-key; the picker opens inline below it.
 - ❓ **Assumptions:** (1) practice hints come from templates, not the LLM, but the spec asked for the button there too, so it's there
-  (`kind: practice`, `source: practice`); (2) `/dev/reports` is open to any app session, like `/dev/answers`. Reports can hold a
-  learner's typed question (scrubbed). If that's too open, gate it with a team-only token. (3) Earlier lines in the transcript
-  have no button; only the current line does.
+  (`kind: practice`, `source: practice`); (2) earlier lines in the transcript have no button; only the current line does.
 - ⚠️ The in-memory rate limit is per Worker isolate (like the other routes), so it's loose but stops a runaway client.
+- 🔧 **To2-qa fixes (30 Nov, after the review on `claude/start-3e8a21`; branch fast-forwarded onto it first):**
+  1. **Privacy (major):** `/dev/reports` is **404 in production unless the request carries `DEV_REPORTS_KEY`** (`x-dev-key` header
+     or `?key=`; constant-time compare; a key shorter than 16 chars never opens). No secret set → always 404. The check fails
+     closed: anything that isn't clearly the dev server or vitest counts as production (verified in the build: the Worker bundle
+     has `NODE_ENV` baked in as `"production"`). Dev server: unchanged (app session → open). Code: `src/lib/server/devKey.ts`.
+     🔑 **Human, if the team wants the page live:** `pnpm wrangler secret put DEV_REPORTS_KEY` (a long random string; never in git,
+     `.dev.vars.example` or REPORT.md). Then read it with `curl -H "x-dev-key: …" https://<app>/dev/reports`.
+  2. **Comment field:** the line under it now says "Ismingni yoki telefon raqamingni yozma — bu xabarni jamoa o‘qiydi." (key
+     `report.privacy`, replaces `report.commentHint`; linked with `aria-describedby`). Server-side scrubbing stays.
+  3. **Scrubber** narrowed to phone shapes (see API above): `1234567`, `123456789`, `12345678901`, `1 234 567`, dates are kept;
+     `+998 90 123 45 67`, `998901234567`, `(90) 123-45-67`, `90-123-45-67`, `+7 701 123 4567` are removed. 10 new test cases.
+  4. **Tokens:** `ReportButton.tsx` has no raw hex or px font sizes left (`bg-success-soft`, `bg-soft`, `bg-tan-soft`, `bg-card`,
+     `text-hint-soft-ink`, `text-small/body/btn`, `rounded-sm/tile/pill`, `min-h-tap`). The comment input is `text-body` (16 px),
+     so iOS doesn't zoom.
+  5. **Docs:** reports are **pseudonymous, not fully anonymous** (the `answer_log_id` link): said above and in `docs/pitch/legal.md`.
+  - Checks: tsc clean · vitest **433/433** (new `src/app/dev/reports/route.test.ts`: prod no key / wrong key / no secret → 404,
+    right key in header or `?key=` → 200; dev → 401 then 200) · build green · e2e `report.spec.ts` **3/3** on :5184 (now also checks
+    the privacy line + its `aria-describedby`, and that the input font is ≥ 16 px). `LessonPlayer.tsx` and the practice page were
+    not touched.
