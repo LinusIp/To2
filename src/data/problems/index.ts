@@ -3,6 +3,7 @@
 import type { Expect } from "@/lib/ai/schema";
 import { SKILLS } from "../skills";
 import { generateEnglishProblem } from "@/config/courses/english/practice";
+import { fractionChoiceGens } from "./fractionChoices";
 
 export interface Problem {
   skillId: string;
@@ -112,21 +113,26 @@ export const GENERATORS: Record<string, Gen[]> = {
   "frac-add-like": [
     (r) => { const d = int(r, 5, 12), a = int(r, 1, d - 2), b = int(r, 1, d - 1 - a); return { q: `${a}/${d} + ${b}/${d} = ?`, expect: fr(frac(a + b, d)), hint: "Maxraj bir xil — faqat suratlarni qo'shamiz." }; },
     (r) => { const d = int(r, 5, 12), a = int(r, 3, d - 1), b = int(r, 1, a - 1); return { q: `${a}/${d} − ${b}/${d} = ?`, expect: fr(frac(a - b, d)), hint: "Maxraj o'zgarmaydi, suratlarni ayiramiz." }; },
+    ...fractionChoiceGens("frac-add-like"), // 2×2 answer tiles (fractionChoices.ts)
   ],
   "frac-equivalent": [
     (r) => { const d = int(r, 2, 6), n = int(r, 1, d - 1), k = int(r, 2, 4); return { q: `${n}/${d} = ?/${d * k}`, expect: num(n * k, `${n}/${d} = ?/${d * k}`), hint: `Maxraj ${k} marta oshdi — suratni ham ${k} ga ko'paytiring.` }; },
     (r) => { const d = int(r, 2, 7), n = int(r, 1, d - 1), k = int(r, 2, 5); const g = gcdN(n, d); return { q: `${n * k}/${d * k} kasrini qisqartiring.`, expect: fr(`${n / g}/${d / g}`), hint: "Surat va maxrajni EKUBga bo'ling." }; },
+    ...fractionChoiceGens("frac-equivalent"), // 2×2 answer tiles (fractionChoices.ts)
   ],
   "frac-compare": [
     (r) => { const [a, b, c, d] = pick(r, [[1, 2, 2, 3], [3, 4, 2, 3], [2, 5, 1, 3], [3, 8, 1, 2], [5, 6, 7, 9]] as const); const ans = a * d > c * b ? `${a}/${b}` : `${c}/${d}`; return { q: `Qaysi kasr katta: ${a}/${b} yoki ${c}/${d}?`, expect: choice(r, ans, [`${a}/${b}`, `${c}/${d}`]), hint: "Umumiy maxrajga keltirib, suratlarni solishtiring." }; },
+    ...fractionChoiceGens("frac-compare"), // 2×2 answer tiles (fractionChoices.ts)
   ],
   "frac-add-unlike": [
     (r) => { const [b, d] = pick(r, [[2, 3], [2, 5], [3, 4], [4, 6], [3, 5], [2, 7], [6, 4]] as const); const a = int(r, 1, b - 1), c = int(r, 1, d - 1); return { q: `${a}/${b} + ${c}/${d} = ?`, expect: fr(frac(a * d + c * b, b * d)), hint: `Avval umumiy maxraj: EKUK(${b}; ${d}) = ${lcmN(b, d)}.` }; },
     (r) => { const k = pick(r, [2, 3, 4]); return { q: `1/2 + 1/${2 * k} = ?`, expect: fr(frac(k + 1, 2 * k)), hint: `1/2 ni ${k}/${2 * k} ko'rinishida yozing.` }; },
     () => ({ q: `1/3 = ?/6`, expect: num(2, "1/3 = ?/6"), hint: "Maxraj 2 marta oshdi — surat ham 2 marta oshadi." }),
+    ...fractionChoiceGens("frac-add-unlike"), // 2×2 answer tiles (fractionChoices.ts)
   ],
   "frac-sub-unlike": [
     (r) => { const [b, d] = pick(r, [[2, 3], [2, 5], [3, 4], [2, 6], [4, 3]] as const); const a = int(r, 1, b - 1), c = int(r, 1, d - 1); const [x, y, u, v] = a / b >= c / d ? [a, b, c, d] : [c, d, a, b]; return { q: `${x}/${y} − ${u}/${v} = ?`, expect: fr(frac(x * v - u * y, y * v)), hint: "Umumiy maxrajga keltiring, so'ng suratlarni ayiring." }; },
+    ...fractionChoiceGens("frac-sub-unlike"), // 2×2 answer tiles (fractionChoices.ts)
   ],
   "frac-mixed": [
     (r) => { const w = int(r, 1, 4), d = int(r, 2, 6), n = int(r, 1, d - 1); return { q: `${w} butun ${n}/${d} ni noto'g'ri kasr ko'rinishida yozing.`, expect: fr(`${w * d + n}/${d}`), hint: `Butun qismni maxrajga ko'paytirib, suratga qo'shing: ${w}·${d} + ${n}.` }; },
