@@ -83,6 +83,7 @@ export default function TowerScreen({ slug, course }: { slug: string; course?: s
     [found?.curriculum.id, found?.section, mastery, user, loaded, art, started],
   );
   const shown = useMemo(() => (tower ? looks(tower.stops) : []), [tower]);
+  const donePct = tower ? Math.round((tower.done / Math.max(1, tower.total)) * 100) : 0;
   const ch = getCharacter(user?.characterId);
   const selected = tower?.stops.find((s) => s.n === sel) ?? tower?.current ?? tower?.stops.find((s) => s.state !== "mastered") ?? tower?.stops[0] ?? null;
   const backHref = `/fan/${found?.curriculum.id ?? "matematika"}`;
@@ -162,10 +163,11 @@ export default function TowerScreen({ slug, course }: { slug: string; course?: s
             <h1 className="t-h2 m-0 text-white">{found ? t.tower.title(found.section) : t.common.loading}</h1>
             {tower && <p className="m-0 text-small font-extrabold">{t.tower.sub(tower.done, tower.total, tower.curriculumTitle)}</p>}
           </div>
+          {/* the trophy chip = finished stops, the same number as "x / n bosqich" (To2-qa: was mean mastery, 30 % vs 0 / 10) */}
           {tower && (
-            <span className="v2-pill flex-none text-cta" role="img" aria-label={t.tower.percentLabel(tower.percent)}>
+            <span className="v2-pill flex-none text-cta" role="img" aria-label={t.tower.percentLabel(donePct)}>
               <TrophyIcon size={18} />
-              {t.tower.percent(tower.percent)}
+              {t.tower.percent(donePct)}
             </span>
           )}
         </div>
