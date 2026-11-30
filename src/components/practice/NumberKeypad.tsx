@@ -19,8 +19,8 @@ export type KeypadState = "idle" | "wrong" | "right";
 
 const BOX: Record<KeypadState, string> = {
   idle: "border-line bg-card text-ink shadow-press-line focus:border-cta",
-  wrong: "border-soft-wrong bg-soft-wrong-bg text-ink shadow-[0_var(--press-lg)_0_var(--color-soft-wrong)] motion-safe:animate-[shake_.35s]",
-  right: "border-success bg-success-soft text-success shadow-[0_var(--press-lg)_0_var(--color-success)]",
+  wrong: "border-soft-wrong bg-soft-wrong-bg text-ink shadow-press-wrong motion-safe:animate-[shake_.35s]",
+  right: "border-success bg-success-soft text-success shadow-press-success",
 };
 
 const names = { slash: ui.practice.keySlash, minus: ui.practice.keyMinus, comma: ui.practice.keyComma, back: ui.practice.keyBack };

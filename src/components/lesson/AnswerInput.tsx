@@ -69,9 +69,9 @@ export default function AnswerInput({
                 onClick={() => setPick(c)}
                 className={`ui-ring relative flex min-h-tile items-center rounded-sm border-2 px-4 py-3 text-left transition-[transform,box-shadow,background] duration-100 active:translate-y-1 ${grid ? "justify-center" : "gap-3"} ${
                   bad
-                    ? "border-soft-wrong bg-soft-wrong-bg shadow-[0_var(--press-md)_0_var(--color-soft-wrong)] motion-safe:animate-[shake_.35s]"
+                    ? "border-soft-wrong bg-soft-wrong-bg shadow-press-wrong-sm motion-safe:animate-[shake_.35s]"
                     : on
-                      ? "border-success bg-success-soft text-success shadow-[0_var(--press-md)_0_var(--color-success)]"
+                      ? "border-success bg-success-soft text-success shadow-press-success-sm"
                       : "border-line bg-card shadow-press-edge"
                 }`}
               >
@@ -116,7 +116,7 @@ export default function AnswerInput({
           placeholder="?"
           disabled={disabled}
           aria-label={t.lesson.answer}
-          className={`h-16 min-w-0 flex-1 rounded-sm border-2 bg-card px-4 text-center font-head text-h1 font-black text-ink shadow-press-edge outline-none placeholder:text-faint focus:border-cta focus:shadow-[0_var(--press-md)_0_var(--color-cta)] ${wrong ? "border-soft-wrong motion-safe:animate-[shake_.35s]" : "border-line"}`}
+          className={`h-16 min-w-0 flex-1 rounded-sm border-2 bg-card px-4 text-center font-head text-h1 font-black text-ink shadow-press-edge outline-none placeholder:text-faint focus:border-cta focus:shadow-press-focus ${wrong ? "border-soft-wrong motion-safe:animate-[shake_.35s]" : "border-line"}`}
         />
         {after && <span className="font-head text-choice-card font-black whitespace-nowrap">{uzDecimal(after)}</span>}
       </div>

@@ -207,6 +207,13 @@
   --shadow-press-cta: 0 5px 0 var(--color-cta-pressed);
   --shadow-press-line: 0 5px 0 var(--color-line);
   --shadow-press-edge: 0 4px 0 var(--color-edge);
+  --shadow-press-success: 0 5px 0 var(--color-success); /* a right answer field / key */
+  --shadow-press-success-sm: 0 4px 0 var(--color-success);
+  --shadow-press-wrong: 0 5px 0 var(--color-soft-wrong); /* a wrong answer field / key (soft, never red) */
+  --shadow-press-wrong-sm: 0 4px 0 var(--color-soft-wrong);
+  --shadow-press-focus: 0 4px 0 var(--color-cta); /* a focused answer field */
+  --shadow-press-gold: 0 5px 0 var(--color-gold-dark); /* the listening mic */
+  --shadow-inset-block-blue: inset 0 -4px 0 var(--color-block-blue-edge); /* small blue number tile */
   --shadow-pill: 0 3px 0 rgba(0, 0, 0, 0.06);
   --shadow-knob: 0 2px 0 rgba(0, 0, 0, 0.12), 0 2px 6px rgba(0, 0, 0, 0.15);
   --shadow-segment: 0 3px 0 var(--color-edge);
@@ -1156,8 +1163,10 @@ html[data-contrast] .tabbar.navy a[aria-current="page"] { color: var(--color-whi
 /* RoundButton toggle that is on (e.g. sound) */
 .v2-exit[aria-pressed="true"] { background: var(--color-tan-soft); box-shadow: inset 0 0 0 2px var(--color-tan); }
 /* SegmentedControl (ui/Segmented): tan pill track; the selected segment is an ink pill with white text (mockup 13, 16:1) */
-.segmented { display: flex; gap: 4px; padding: 4px; border-radius: var(--radius-pill); background: var(--color-tan-soft); }
-.segment { flex: 1 1 0; min-width: 0; min-height: var(--spacing-tap); padding: 0 14px; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--color-mut); font-family: var(--font-body); font-weight: 900; font-size: var(--text-small); cursor: pointer; transition: background var(--dur-fast), color var(--dur-fast); }
+/* many options (grades 5–9 at 360 px) wrap onto a second row instead of shrinking under 44 px; a wrapped track keeps
+   the panel radius so it never turns into a squashed pill */
+.segmented { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: var(--radius-tabbar); background: var(--color-tan-soft); }
+.segment { flex: 1 0 var(--spacing-tap); min-width: max-content; /* ≥ 44 px (no shrink below the basis), never narrower than its label */ min-height: var(--spacing-tap); padding: 0 12px; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--color-mut); font-family: var(--font-body); font-weight: 900; font-size: var(--text-small); cursor: pointer; transition: background var(--dur-fast), color var(--dur-fast); }
 .segment[aria-checked="true"] { background: var(--color-ink); color: var(--color-white); box-shadow: none; }
 @media (hover: hover) { .segment:hover:not([aria-checked="true"]) { color: var(--color-ink); } }
 .segment[data-force="hover"]:not([aria-checked="true"]) { color: var(--color-ink); }

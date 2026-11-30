@@ -69,7 +69,7 @@ export default function MicButton({
       // v2 look (MainButton / GhostButton classes): green = the main action; white while Tekshir / Yuborish is the main
       // one; gold with ink text while listening (so the state is never colour-only: the label says "Tinglayapman…")
       className={`ui-ring ui-hover min-w-0 flex-1 touch-none select-none ${
-        listening ? "v2-main bg-gold! text-ink! shadow-[0_var(--press-lg)_0_var(--color-gold-dark)]!" : secondary ? "v2-ghost inline-flex items-center justify-center gap-2.5 px-5" : "v2-main"
+        listening ? "v2-main bg-gold! text-ink! shadow-press-gold!" : secondary ? "v2-ghost inline-flex items-center justify-center gap-2.5 px-5" : "v2-main"
       }`}
       data-listening={listening || undefined}
       onPointerDown={(e) => {

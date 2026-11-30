@@ -46,8 +46,8 @@ function Swatch({ name, value, cssVar }: { name: string; value: string; cssVar: 
     <div className="flex items-center gap-2.5">
       <span className="h-10 w-10 flex-none rounded-[12px] border-2 border-line" style={{ background: `var(${cssVar})` }} aria-hidden />
       <span className="min-w-0">
-        <span className="block truncate text-[14px] font-black">{name}</span>
-        <span className="block truncate text-[12px] text-mut">{value}</span>
+        <span className="block truncate text-small font-black">{name}</span>
+        <span className="block truncate text-caption text-mut">{value}</span>
       </span>
     </div>
   );
@@ -84,7 +84,7 @@ export default function DevUi() {
       <p className="t-small m-0 mt-1 text-mut">
         Tokens: <code>src/config/tokens.ts</code> = <code>@theme</code> in globals.css. Primitives: <code>src/components/ui</code>. Screens use only these.
       </p>
-      <nav aria-label="Bo'limlar" className="mt-3 flex flex-wrap gap-2 text-[13px] font-extrabold">
+      <nav aria-label="Bo'limlar" className="mt-3 flex flex-wrap gap-2 text-label font-extrabold">
         {["colors", "type", "space", "radius", "shadow", "buttons", "choices", "cards", "pills", "hints", "exit", "round", "switch", "segmented", "progress", "sheet", "icons", "motion"].map((s) => (
           <a key={s} href={`#${s}`} className="ui-ring inline-flex min-h-tap items-center rounded-pill bg-card px-3 no-underline shadow-pill">
             {s}
@@ -107,13 +107,13 @@ export default function DevUi() {
                 <div className="grid h-14 place-items-center rounded-tile font-head text-choice font-black text-white" style={{ background: b.fill, boxShadow: `0 var(--press-lg) 0 ${b.edge}` }}>
                   {i}
                 </div>
-                <div className="mt-2 text-[12px] text-mut">{b.name}</div>
+                <div className="mt-2 text-caption text-mut">{b.name}</div>
               </div>
             ))}
           </div>
         </Row>
         <details className="rounded-sm bg-card p-3">
-          <summary className="cursor-pointer text-[14px] font-black">v1 names kept as aliases ({Object.keys(legacyColor).length})</summary>
+          <summary className="cursor-pointer text-small font-black">v1 names kept as aliases ({Object.keys(legacyColor).length})</summary>
           <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2">
             {Object.entries(legacyColor).map(([k, v]) => (
               <Swatch key={k} name={k} value={v} cssVar={`--color-${k}`} />
@@ -125,7 +125,7 @@ export default function DevUi() {
       <Section id="type" title="Type" note="Outfit headings, Nunito body. Every size grows with the inclusive text scale.">
         {Object.entries(typeScale).map(([k, t]) => (
           <div key={k} className="flex items-baseline gap-3">
-            <span className="w-16 flex-none text-[12px] text-mut">t-{k}</span>
+            <span className="w-16 flex-none text-caption text-mut">t-{k}</span>
             <span className={`t-${k} min-w-0`}>Kasrlarni qo&apos;shish</span>
           </div>
         ))}
@@ -133,7 +133,7 @@ export default function DevUi() {
           <div className="flex flex-col gap-1.5">
             {Object.entries(text).map(([k, v]) => (
               <div key={k} className="flex items-baseline gap-3">
-                <span className="w-24 flex-none text-[12px] text-mut">
+                <span className="w-24 flex-none text-caption text-mut">
                   {k} · {v}
                 </span>
                 <span className="min-w-0 truncate font-black" style={{ fontSize: `var(--text-${k})` }}>
@@ -162,7 +162,7 @@ export default function DevUi() {
       <Section id="space" title="Spacing" note="Named (p-gutter, gap-stack, min-h-tap…) + the Tailwind 4-px scale.">
         {Object.entries(space).map(([k, v]) => (
           <div key={k} className="flex items-center gap-3">
-            <span className="w-24 flex-none text-[12px] text-mut">
+            <span className="w-24 flex-none text-caption text-mut">
               {k} · {v}
             </span>
             <span className="h-4 rounded-[4px] bg-tan" style={{ width: `var(--spacing-${k})` }} />
@@ -171,7 +171,7 @@ export default function DevUi() {
         <Row label="Press depth (the 3D bottom edge)">
           <div className="flex gap-4">
             {Object.entries(press).map(([k, v]) => (
-              <span key={k} className="grid h-12 w-20 place-items-center rounded-tile bg-card text-[13px]" style={{ boxShadow: `0 var(--press-${k}) 0 var(--color-edge)` }}>
+              <span key={k} className="grid h-12 w-20 place-items-center rounded-tile bg-card text-label" style={{ boxShadow: `0 var(--press-${k}) 0 var(--color-edge)` }}>
                 {k} · {v}
               </span>
             ))}
@@ -184,7 +184,7 @@ export default function DevUi() {
           {Object.entries(radius).map(([k, v]) => (
             <div key={k} className="text-center">
               <div className="h-16 border-2 border-tan bg-card" style={{ borderRadius: `var(--radius-${k})` }} />
-              <div className="mt-1 text-[12px] text-mut">
+              <div className="mt-1 text-caption text-mut">
                 {k} · {v}
               </div>
             </div>
@@ -195,17 +195,17 @@ export default function DevUi() {
       <Section id="shadow" title="Shadows" note="shadow-1/2 = cards; press-* = chunky 4–5 px edges; tabbar = the floating bar.">
         <div className="grid grid-cols-2 gap-x-3 gap-y-5">
           {Object.keys(shadow).map((k) => (
-            <div key={k} className="grid h-16 place-items-center rounded-sm bg-card text-[13px] font-extrabold" style={{ boxShadow: `var(--shadow-${k})` }}>
+            <div key={k} className="grid h-16 place-items-center rounded-sm bg-card text-label font-extrabold" style={{ boxShadow: `var(--shadow-${k})` }}>
               shadow-{k}
             </div>
           ))}
         </div>
         <div className="rounded-sm bg-navy p-3">
-          <div className="grid h-14 place-items-center rounded-sm bg-navy-2 text-[13px] font-extrabold text-white" style={{ boxShadow: "var(--shadow-tabbar-navy)" }}>
+          <div className="grid h-14 place-items-center rounded-sm bg-navy-2 text-label font-extrabold text-white" style={{ boxShadow: "var(--shadow-tabbar-navy)" }}>
             shadow-tabbar-navy (on navy)
           </div>
         </div>
-        <div className="text-[12px] text-mut">
+        <div className="text-caption text-mut">
           motion: {Object.entries(motion).map(([k, v]) => `${k} ${v}`).join(" · ")}
         </div>
       </Section>
@@ -259,7 +259,7 @@ export default function DevUi() {
                 <ChoiceTile index={i % 4} state={s.state} disabled={s.disabled} data-force={s.force} selectable={s.state === "selected"} className="w-full">
                   {choices[i % 4]}
                 </ChoiceTile>
-                <div className="mt-1.5 text-center text-[12px] text-mut">{s.label}</div>
+                <div className="mt-1.5 text-center text-caption text-mut">{s.label}</div>
               </div>
             ))}
           </div>
@@ -271,7 +271,7 @@ export default function DevUi() {
                 <ChoiceTile variant="card" index={i % 4} state={s.state} disabled={s.disabled} data-force={s.force} selectable className="w-full">
                   {[16, 18, 20, 45][i % 4]}
                 </ChoiceTile>
-                <div className="mt-1.5 text-center text-[12px] text-mut">{s.label}</div>
+                <div className="mt-1.5 text-center text-caption text-mut">{s.label}</div>
               </div>
             ))}
           </div>
@@ -344,14 +344,14 @@ export default function DevUi() {
           {STATES.filter((s) => !s.state && !s.disabled).map((s) => (
             <div key={s.label} className="text-center">
               <ExitButton onClick={() => undefined} data-force={s.force} />
-              <div className="mt-1.5 text-[12px] text-mut">{s.label}</div>
+              <div className="mt-1.5 text-caption text-mut">{s.label}</div>
             </div>
           ))}
         </div>
         <div className="flex items-center gap-4 rounded-sm bg-navy p-4">
           <ExitButton onClick={() => undefined} ring="gold" />
           <ExitButton onClick={() => undefined} ring="gold" data-force="focus" />
-          <span className="text-[13px] font-extrabold text-navy-ink">on navy · idle / focus (gold ring)</span>
+          <span className="text-label font-extrabold text-navy-ink">on navy · idle / focus (gold ring)</span>
         </div>
       </Section>
 
@@ -364,10 +364,10 @@ export default function DevUi() {
           <RoundButton icon={<SoundIcon size={22} />} label="Ovoz o'chiq" pressed={false} onClick={() => undefined} data-force="focus" />
           <RoundButton icon={<BackspaceIcon />} label="O'chirish" onClick={() => undefined} />
         </div>
-        <div className="text-[12px] text-mut">link · hover · pressed · toggle on (tap it) · toggle off + focus · backspace</div>
+        <div className="text-caption text-mut">link · hover · pressed · toggle on (tap it) · toggle off + focus · backspace</div>
         <div className="flex items-center gap-4 rounded-sm bg-navy p-4">
           <RoundButton icon={<BackIcon />} label="Orqaga" onClick={() => undefined} ring="gold" data-force="focus" />
-          <span className="text-[13px] font-extrabold text-navy-ink">on navy · focus (gold ring)</span>
+          <span className="text-label font-extrabold text-navy-ink">on navy · focus (gold ring)</span>
         </div>
       </Section>
 
@@ -381,7 +381,7 @@ export default function DevUi() {
             <Switch label="Fokusda (klaviatura)" checked onChange={() => undefined} />
           </div>
         </Card>
-        <div className="text-[12px] text-mut">off + description · on · disabled off · disabled on · focus (tap the first two)</div>
+        <div className="text-caption text-mut">off + description · on · disabled off · disabled on · focus (tap the first two)</div>
       </Section>
 
       <Section id="segmented" title="SegmentedControl" note="radiogroup on a pill track; arrows / Home / End move and select.">
@@ -390,7 +390,7 @@ export default function DevUi() {
         <div className="force-ring">
           <SegmentedControl label="Fokus" options={[{ value: "a", label: "Fokusda" }, { value: "b", label: "Boshqa" }]} value="a" onChange={() => undefined} />
         </div>
-        <div className="text-[12px] text-mut">2 options · 3 options · focus on the selected segment</div>
+        <div className="text-caption text-mut">2 options · 3 options · focus on the selected segment</div>
       </Section>
 
       <Section id="progress" title="ProgressBar" note="continuous (cta / gold / navy / ink) or segments (done green · current gold · to do line).">
@@ -438,7 +438,7 @@ export default function DevUi() {
               <span className="pulse-current grid h-12 w-12 place-items-center rounded-full bg-cta text-white">
                 <PlayIcon />
               </span>
-              <span className="float-img grid h-10 w-16 place-items-center rounded-tile bg-tan text-[12px]">float</span>
+              <span className="float-img grid h-10 w-16 place-items-center rounded-tile bg-tan text-caption">float</span>
               <ChoiceTile index={0} showKey={false} className="w-full" data-force="pressed">
                 press
               </ChoiceTile>

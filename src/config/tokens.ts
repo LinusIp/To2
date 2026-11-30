@@ -200,6 +200,13 @@ export const shadow = {
   "press-cta": "0 5px 0 var(--color-cta-pressed)",
   "press-line": "0 5px 0 var(--color-line)",
   "press-edge": "0 4px 0 var(--color-edge)",
+  "press-success": "0 5px 0 var(--color-success)", // a right answer field / key
+  "press-success-sm": "0 4px 0 var(--color-success)",
+  "press-wrong": "0 5px 0 var(--color-soft-wrong)", // a wrong answer field / key (soft, never red)
+  "press-wrong-sm": "0 4px 0 var(--color-soft-wrong)",
+  "press-focus": "0 4px 0 var(--color-cta)", // a focused answer field
+  "press-gold": "0 5px 0 var(--color-gold-dark)", // the listening mic
+  "inset-block-blue": "inset 0 -4px 0 var(--color-block-blue-edge)", // small blue number tile
   pill: "0 3px 0 rgba(0, 0, 0, 0.06)",
   knob: "0 2px 0 rgba(0, 0, 0, 0.12), 0 2px 6px rgba(0, 0, 0, 0.15)", // the Switch knob
   segment: "0 3px 0 var(--color-edge)", // the selected segment of a SegmentedControl
