@@ -52,9 +52,27 @@ describe("scrub", () => {
     expect(scrub("12 · 34 = 408")).toBe("12 · 34 = 408");
     expect(scrub("2024 yil")).toBe("2024 yil");
   });
-  it("removes ≥ 7-digit runs and e-mails", () => {
-    expect(scrub("901234567")).toBe("…");
+  it("keeps big numbers in maths comments", () => {
+    expect(scrub("1234567 ni 7 ga bo'lsak 176366 chiqadi")).toBe("1234567 ni 7 ga bo'lsak 176366 chiqadi");
+    expect(scrub("123456789 + 1 = 123456790")).toBe("123456789 + 1 = 123456790");
+    expect(scrub("javob 12345678901 bo'lishi kerak")).toBe("javob 12345678901 bo'lishi kerak");
+    expect(scrub("1 234 567 va 123 456 789")).toBe("1 234 567 va 123 456 789");
+    expect(scrub("2026-11-30 kuni")).toBe("2026-11-30 kuni");
+    expect(scrub("3,1415926 ≈ π")).toBe("3,1415926 ≈ π");
+    expect(scrub("-1234567 + 1234567 = 0")).toBe("-1234567 + 1234567 = 0");
+  });
+  it("removes Uzbek phone numbers in their usual shapes", () => {
+    expect(scrub("+998 90 123 45 67")).toBe("…");
+    expect(scrub("998901234567 ga yoz")).toBe("… ga yoz");
+    expect(scrub("+998(90)123-45-67")).toBe("…");
+    expect(scrub("+998 90 1234567")).toBe("…");
+    expect(scrub("90 123 45 67")).toBe("…");
     expect(scrub("(90) 123-45-67 ga qo'ng'iroq")).toBe("… ga qo'ng'iroq");
+    expect(scrub("tel: 90-123-45-67.")).toBe("tel: ….");
+  });
+  it("removes other international numbers and e-mails", () => {
+    expect(scrub("+7 701 123 4567")).toBe("…");
+    expect(scrub("+12025550123")).toBe("…");
     expect(scrub("a.b@c.uz")).toBe("…");
   });
 });
