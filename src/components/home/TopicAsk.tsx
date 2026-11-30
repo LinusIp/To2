@@ -3,7 +3,8 @@
 // tutor and chalkboard (/lesson/t:<topic>). Guardrails: cleanTopic() here + on the server, and the
 // prompt refuses non-school topics.
 // v2 (user decision 30 Nov): kept on Home, but small and quiet under "Bugungi dars": a white card with a 2 px line, a
-// pill input, a mic and an ink go-button — never green (the screen has ONE green button) and no error red.
+// pill input and two RoundButtons (mic toggle, go) — never green (the screen has ONE green button) and no error red.
+// Enter in the field submits the form (implicit submission: one text field), the go button does the same on tap.
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ui } from "@/i18n/uz-ui";
@@ -11,9 +12,9 @@ import { cleanTopic, topicSkillId } from "@/data/skills";
 import { micSupported, startRecording, stopRecording } from "@/lib/audio/recorder";
 import { ArrowIcon, MicIcon } from "@/components/ui/icons";
 import { Card } from "@/components/ui/Card";
+import { RoundButton } from "@/components/ui/RoundButton";
 
 const S = ui.home;
-const ROUND = "ui-ring grid h-tap w-tap flex-none place-items-center rounded-pill border-0 transition-transform active:scale-95 disabled:opacity-55";
 
 export default function TopicAsk() {
   const router = useRouter();
@@ -93,21 +94,18 @@ export default function TopicAsk() {
             className="ui-ring h-tap min-w-0 flex-1 rounded-pill border-2 border-line bg-paper px-4 text-small font-bold text-ink outline-none focus:border-ink"
           />
           {canMic && (
-            <button
-              type="button"
-              onClick={() => void mic()}
-              aria-label={rec === "rec" ? S.askMicStop : S.askMicStart}
-              aria-pressed={rec === "rec"}
-              title={rec === "rec" ? S.askMicStop : S.askMicStart}
-              disabled={rec === "stt"}
-              className={`${ROUND} ${rec === "rec" ? "bg-gold text-ink" : "bg-soft text-ink"}`}
-            >
-              <MicIcon size={20} />
-            </button>
+            <RoundButton
+              icon={<MicIcon size={20} />}
+              label={rec === "rec" ? S.askMicStop : S.askMicStart}
+              pressed={rec === "rec"}
+              onClick={() => {
+                if (rec !== "stt") void mic();
+              }}
+              // recording = gold (the "listening" colour), never red
+              className={`flex-none ${rec === "rec" ? "bg-gold!" : ""} ${rec === "stt" ? "opacity-55" : ""}`}
+            />
           )}
-          <button type="submit" aria-label={S.askGo} title={S.askGo} className={`${ROUND} bg-ink text-white`}>
-            <ArrowIcon size={18} />
-          </button>
+          <RoundButton icon={<ArrowIcon size={18} />} label={S.askGo} onClick={() => go()} className="flex-none" testId="topic-go" />
         </div>
         {rec !== "idle" && (
           <div className="mt-1.5 text-caption font-extrabold text-mut" aria-live="polite">

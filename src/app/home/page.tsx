@@ -60,14 +60,14 @@ export default function HomePage() {
   };
 
   return (
-    // the sky: one gradient from the map's bottom colour down behind the tab bar (TODO(sky-token): blue-100/blue-50 →
-    // sky/sky-soft). On phones it runs under the tab bar: it takes back the shell's bottom padding as its own.
-    <div className="min-h-dvh bg-linear-to-b from-blue-100 to-blue-50 max-md:mb-[calc(-1*(var(--tabbar-h)+var(--spacing-gutter)))] max-md:pb-tabbar md:rounded-b-lg">
+    // the sky: one gradient from the map's bottom colour (sky) down behind the tab bar (sky-soft).
+    // On phones it runs under the tab bar: it takes back the shell's bottom padding as its own.
+    <div className="min-h-dvh bg-linear-to-b from-sky to-sky-soft max-md:mb-[calc(-1*(var(--tabbar-h)+var(--spacing-gutter)))] max-md:pb-tabbar md:rounded-b-lg">
       {/* the painted world map (the only art on this screen) */}
       <div className="relative w-full overflow-hidden" role="group" aria-label={ui.home.mapLabel}>
         <img src="/art/world-map.webp" alt="" width={1024} height={1536} className="float-img-slow block h-auto w-full select-none" draggable={false} fetchPriority="high" />
         {/* soften the map's bottom edge into the sky below it */}
-        <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-linear-to-b from-transparent to-blue-100" />
+        <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-linear-to-b from-transparent to-sky" />
 
         {/* header over the sky */}
         <div className="absolute inset-x-0 top-0 flex items-start justify-between gap-2 px-gutter pt-gutter">
@@ -82,10 +82,10 @@ export default function HomePage() {
           </Link>
           {user && (
             <div className="flex flex-none gap-2">
-              <Pill tone="warm" icon={<FlameLineIcon size={18} />} aria-label={ui.home.streak(user.streak)} title={ui.home.streak(user.streak)}>
+              <Pill tone="warm" icon={<FlameLineIcon size={18} />} srLabel={ui.home.streak(user.streak)} title={ui.home.streak(user.streak)}>
                 {user.streak}
               </Pill>
-              <Pill icon={<BoltLineIcon size={18} />} className="text-hint-soft-ink" aria-label={ui.home.xp(user.xp)}>
+              <Pill icon={<BoltLineIcon size={18} />} className="text-hint-soft-ink" srLabel={ui.home.xp(user.xp)}>
                 {user.xp}
               </Pill>
             </div>
