@@ -34,7 +34,7 @@ const LINKS = [
   { href: "/progress", label: t.tabs.progress, d: "M5 20V11M12 20V5M19 20v-6" },
   { href: "/rewards", label: t.tabs.rewards, d: "M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8M10 17h4" },
   { href: "/tutors", label: t.settings.changeTutor, d: "M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" },
-  { href: "/diagnostic", label: "Qayta tekshiruv (diagnostika)", d: "M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9" },
+  { href: "/diagnostic", label: ui.profile.recheck, d: "M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9" },
   { href: "/maxfiylik", label: t.privacy.title, d: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" },
   { href: "/", label: t.settings.about, d: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v6M12 7h.01" },
 ];

@@ -198,7 +198,7 @@ export function OptionList({ heading = true }: { heading?: boolean }) {
           max={RATE_MAX}
           step={0.05}
           value={rate}
-          aria-valuetext={`${rate.toFixed(2)} marta`}
+          aria-valuetext={ui.profile.rateTimes(rate.toFixed(2))}
           onChange={(e) => set({ speechRate: clampRate(Number(e.target.value)) })}
           className="h-11 w-full accent-cta"
         />

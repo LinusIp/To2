@@ -117,12 +117,13 @@ export default function ProgressPage() {
           {badges.map((b) => (
             <div
               key={b.label}
-              className={`flex min-h-14 items-center gap-2.5 rounded-tile px-3 py-2.5 text-small leading-tight font-extrabold ${b.on ? "bg-hint-soft text-hint-soft-ink" : "border-2 border-dashed border-edge bg-card text-mut"}`}
+              className={`flex min-h-14 min-w-0 items-center gap-2.5 rounded-tile px-3 py-2.5 text-small leading-tight font-extrabold wrap-break-word ${b.on ? "bg-hint-soft text-hint-soft-ink" : "border-2 border-dashed border-edge bg-card text-mut"}`}
             >
               <span className={`grid size-9 flex-none place-items-center rounded-xl ${b.on ? "bg-card text-gold-dark" : "bg-soft"}`} aria-hidden>
                 {b.on ? <StarLineIcon size={20} /> : <LockIcon size={14} />}
               </span>
-              {b.label}
+              {/* min-w-0 + break-word: long words ("o'zlashtirish") wrap at 150 % text instead of widening the page */}
+              <span className="min-w-0">{b.label}</span>
             </div>
           ))}
         </div>
