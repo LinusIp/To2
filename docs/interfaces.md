@@ -1,0 +1,94 @@
+# Interfaces — agreed contracts between To2- agents
+
+Owner: the orchestrator. Agents read this before they start. They never change a contract on their own; they ask the
+orchestrator, who updates this file. **Base for Phase B:** the integration branch `claude/start-3e8a21` (from `5722631`
+on). It contains Phase A (To2-tokens), `feat/blok-3d` (incl. `feat/tutor-embed`) and `feat/ai-report`.
+
+Source of truth for the look: **Mockup v2 only** (`docs/mockups/v2/*.png` + README). Don't use a newer mockup. What still
+differs is listed in `docs/screenshots/v2/MISMATCHES-baseline.md`, with the user's decisions at its bottom.
+
+---
+
+## 1. Design tokens (Phase A, To2-tokens)
+- **One source, two forms:** CSS variables in `@theme static` in `src/app/globals.css`, and the typed export
+  `src/config/tokens.ts`. The vitest `src/config/tokens.test.ts` fails if they differ, or if a `.v2-*` class holds a raw hex.
+- **Groups:**
+  - `color` (paper, ink, card, line, cta / cta-pressed, gold, tan, navy…, block-{blue,orange,green,red}(+edge),
+    hint-tip / hint-soft (+ink), success / success-soft, soft-wrong / soft-wrong-bg, bus-red)
+  - `font` (body, head, chalk)
+  - `text` (display … caption, label, pill, btn, main, choice): `--text-*`, so the inclusive text scale applies
+  - `weight`, `typeScale` (= the `t-*` utilities)
+  - `space` (gutter 16, stack 12, section 24, tap 44, tap-lg 56, cta 60, tile 64)
+  - `radius` (sm 20, md 24, lg 30, tile 18, main 22, panel 34, pill)
+  - `press` (3 / 4 / 5 px)
+  - `shadow`
+  - `motion`
+- **In screens:** Tailwind classes generated from the tokens (`bg-paper`, `text-ink`, `rounded-lg`, `p-gutter`…),
+  `var(--…)`, or `tokenVar.*` from TS.
+- **Not allowed in screens:** raw hex/rgb colours, px font sizes, or new shadows.
+- **Wrong answers are never red:** use `soft-wrong` (tan). Red exists only as an answer-block colour and for the Qizil
+  avtobus button.
+
+## 2. Primitives (`src/components/ui`, Phase A)
+Every interactive primitive has a ≥ 44 px target, an ink focus ring and press-in, and no motion under reduced motion or calm mode.
+
+| Component | Key props |
+|---|---|
+| `MainButton` (the ONE green CTA per screen) | `tone="green"\|"red"`, `block`, `icon`, `href` |
+| `GhostButton` | `block`, `icon`, `href` |
+| `ChoiceTile` | `variant="block"\|"card"`, `index` 0–3, `state="idle"\|"selected"\|"right"\|"wrong"`, `disabled`, `showKey`, `selectable` |
+| `ChoiceTiles` | `count`, `onPick`, `disabled`, `label`, `cols` (keys 1–4 pick) |
+| `Card` / `LinkCard` | `tone="white"\|"line"\|"navy"` (+ `CardHeader`, `IconTile`) |
+| `Pill` (info only) | `icon`, `tone="default"\|"warm"` |
+| `Hint` | `tone="tip"\|"soft"\|"plain"`, `icon`, `live` |
+| `ExitButton` (✕, 48 px) | `href` or `onClick`, `label`, `ring="ink"\|"gold"`, `testId` |
+| `ProgressBar` | `value`, `max`, `segments`, `tone`, `label` (required), `height` |
+| `BottomSheet` (alias `Sheet`) | `open`, `onClose`, `title`, `description`, `footer` (focus trap, Esc, backdrop) |
+| icons | `src/components/ui/icons.tsx` is the one icon set (`games/icons.tsx` re-exports it) |
+
+Living gallery: `/dev/ui` (dev only). **Missing a primitive or a state? Ask the orchestrator.** Don't build a local copy;
+the orchestrator decides who adds it to `src/components/ui`.
+
+## 3. App shell and navigation
+- `TabShell` is mounted ONCE in `src/app/layout.tsx`. `shellFor(path)` in `src/components/ui/shellRoutes.ts` picks the
+  chrome per route (tab bar / sidebar only / none; navy on `/games`).
+- **Pages never wrap themselves in `AppShell`** (it's a no-op kept for old branches). To change a route's chrome, ask the
+  orchestrator: `shellRoutes.ts` has one owner.
+- Navigation is client-side only: `next/link` or `useRouter`, and `navigateInApp()` (`src/lib/client/navigate.ts`) outside
+  React. No plain `<a href>` to app routes and no `window.location` assignment.
+- Bottom padding for the tab bar is `--tabbar-h`, applied by the shell. Pages add no padding of their own for it.
+- `e2e/tabbar.spec.ts` proves the bar is the same DOM node across all 5 tabs, with 0 page loads. It must keep passing.
+
+## 4. Strings
+- `src/i18n/uz.ts` / `uz-ui.ts`: each agent adds keys **only in its own block** (e.g. `ui.home.*`, `ui.practice.*`).
+- Uzbek o‘/g‘ use the typographic `‘` in NEW visible strings (baseline item S2). Don't mass-rewrite existing strings, ids or
+  test selectors.
+
+## 5. 3D: tutor and Blok minorasi (owned by the tutor / blok-3d sessions, not by Phase B)
+- `createTutor(scene, id, opts?) → Promise<{ root, update(dt, input), dispose() }>` in
+  `src/components/characters/tutor3d.ts`: world units, feet at y = 0, no lights of its own.
+- `Tower3D` (`src/components/games/tower3d/Tower3D.tsx`), props `{ characterId, calm, blocks }`. Handle:
+  `hang(show)`, `land(m)`, `fall()`, `celebrate()`, `showAll()`, `setBlocks(blocks)`, `topOnScreen()`, `cheer()`,
+  `point()`, `wave()`. Game rules stay in `TowerGame.tsx`; scene code holds no rules.
+
+## 6. Phase B file ownership (one owner per file)
+| Run | Screens | Owns | Must NOT edit |
+|---|---|---|---|
+| **To2-ui-ux/home** | 1 Welcome, 2 Home + shared S1–S3 (tab-bar label colours, CTA shadow) | `src/app/page.tsx`, `src/components/landing/*`, `src/app/home/*`, `src/components/home/*`, `src/components/v2/TopicArt.tsx`, `src/components/roadmap/IslandMap.tsx`, the tab-bar CSS block in globals.css | everything else |
+| **To2-ui-ux/learn** | 3 topics, 4 topic tower, 5 lesson (bottom panel only) | `src/app/fan/*`, `src/app/towns/*`, `src/app/tower/*`, `src/components/tower/*`, `src/app/lesson/*`, `src/components/lesson/{LessonPlayer,MicButton,ClassroomStage,QuizThinker}.tsx` | `src/components/characters/*`, `src/components/board/*`, `src/lib/audio/*`, `AnswerInput.tsx`, `src/components/report/*` |
+| **To2-ui-ux/practice** | 6 practice | `src/app/practice/*`, `src/components/practice/*`, `src/components/lesson/AnswerInput.tsx` (also used by lesson + diagnostic: keep its API compatible) | lesson files |
+| **To2-ui-ux/games** | 7 hub, 9 bus, 9a memory, 9b speed, 10 mission | `src/app/games/{page.tsx,bus,memory,speed,mission}`, `src/components/games/*` **except** `TowerGame.tsx` and `tower3d/*`; `GameKit.tsx` (shared with the tower: keep it working) | `TowerGame.tsx`, `tower3d/*`, `src/app/games/tower/*`, `QuizThinker.tsx` |
+| **To2-ui-ux/profile** | 11 tutor picker, 12 profile, 13 Qulaylik | `src/app/{tutors,profile,qulaylik,settings,progress,rewards}/*` | `TutorHero.tsx` / characters, `src/lib/a11y/*` (ask) |
+
+- Shared, orchestrator only: `globals.css` outside your own block, `tokens.ts`, `src/components/ui/*`, `shellRoutes.ts`,
+  `layout.tsx`, `REPORT.md` (append only).
+- Each run commits as `To2-ui-ux/<group>: …` on its own worktree branch and reports to the orchestrator. Never push to main,
+  never deploy.
+
+## 7. Test rules for every agent
+- Run your own mock dev server on your own port, in a folder with no `.dev.vars`. Ports: home 5191 · learn 5192 · practice 5193 ·
+  games 5194 · profile 5195 · qa 5196. Never use 5173.
+- 0 VoiceLab credits.
+- Checks: `./node_modules/.bin/tsc --noEmit` (`pnpm tsc` may try a pre-install), `pnpm vitest run`, `pnpm build`,
+  `E2E_BASE=http://localhost:<port> pnpm e2e <specs>` (skip `a11y.spec.ts` in worktrees; the orchestrator runs it).
+- Screenshots: `node scripts/v2-compare.mjs http://localhost:<port> <outDir> --only=<ids>`.
