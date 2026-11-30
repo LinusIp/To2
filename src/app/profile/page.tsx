@@ -21,14 +21,14 @@ import { readPref, writePref } from "@/lib/client/prefs";
 import { t } from "@/i18n/uz";
 import { ui } from "@/i18n/uz-ui";
 
-const DAYS = ["Du", "Se", "Ch", "Pa", "Ju", "Sh", "Ya"];
+const DAYS = ui.profile.days;
 // the games, in the mockup's order (Blok minorasi · Qizil avtobus · the builder mission first)
 const WORLDS = [
-  { href: "/games/tower", art: "/art/game-blok-minorasi.webp", name: "Blok minorasi" },
-  { href: "/games/bus", art: "/art/game-qizil-avtobus.webp", name: "Qizil avtobus" },
-  { href: "/games/mission", art: "/art/game-kasb-sinovi.webp", name: "Kasb sinovi" },
-  { href: "/games/speed", art: "/art/game-tezkor-hisob.webp", name: "Tezkor hisob" },
-  { href: "/games/memory", art: "/art/game-juftini-top.webp", name: "Juftini top" },
+  { href: "/games/tower", art: "/art/game-blok-minorasi.webp", name: ui.profile.worlds.tower },
+  { href: "/games/bus", art: "/art/game-qizil-avtobus.webp", name: ui.profile.worlds.bus },
+  { href: "/games/mission", art: "/art/game-kasb-sinovi.webp", name: ui.profile.worlds.mission },
+  { href: "/games/speed", art: "/art/game-tezkor-hisob.webp", name: ui.profile.worlds.speed },
+  { href: "/games/memory", art: "/art/game-juftini-top.webp", name: ui.profile.worlds.memory },
 ];
 
 type Glyph = "check" | "star" | "bars" | "flame";
@@ -101,10 +101,10 @@ export default function ProfilePage() {
   const today = (new Date().getDay() + 6) % 7;
   const lit = (d: number) => d <= today && today - d < user.streak;
   const badges: { name: string; sub: string; on: boolean; color: string; glyph: Glyph }[] = [
-    { name: "Seriya", sub: t.profile.badgeNames.streak3, on: user.streak >= 3, color: tokenVar.color["block-orange"], glyph: "check" },
-    { name: "Yulduz", sub: t.profile.badgeNames.xp100, on: user.xp >= 100, color: tokenVar.color["block-blue"], glyph: "star" },
-    { name: "Quruvchi", sub: t.profile.badgeNames.first, on: lessonsFinished >= 1, color: tokenVar.color["block-green"], glyph: "bars" },
-    { name: "Poygachi", sub: t.profile.badgeNames.master5, on: mastered >= 5, color: tokenVar.color["block-red"], glyph: "flame" },
+    { name: ui.profile.medals.streak, sub: t.profile.badgeNames.streak3, on: user.streak >= 3, color: tokenVar.color["block-orange"], glyph: "check" },
+    { name: ui.profile.medals.star, sub: t.profile.badgeNames.xp100, on: user.xp >= 100, color: tokenVar.color["block-blue"], glyph: "star" },
+    { name: ui.profile.medals.builder, sub: t.profile.badgeNames.first, on: lessonsFinished >= 1, color: tokenVar.color["block-green"], glyph: "bars" },
+    { name: ui.profile.medals.racer, sub: t.profile.badgeNames.master5, on: mastered >= 5, color: tokenVar.color["block-red"], glyph: "flame" },
   ];
 
   return (

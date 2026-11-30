@@ -86,6 +86,17 @@ export const ui = {
     qulaylikSub: "yozuv o‘lchami, ranglar, tayyor profillar",
     badgeLocked: "Yopiq",
     bySubject: "Mavzular bo‘yicha",
+    recheck: "Qayta tekshiruv (diagnostika)",
+    /** the streak week, Monday first */
+    days: ["Du", "Se", "Ch", "Pa", "Ju", "Sh", "Ya"],
+    /** "Mening dunyolarim" cards (the games) */
+    worlds: { tower: "Blok minorasi", bus: "Qizil avtobus", mission: "Kasb sinovi", speed: "Tezkor hisob", memory: "Juftini top" },
+    /** Profil medal titles */
+    medals: { streak: "Seriya", star: "Yulduz", builder: "Quruvchi", racer: "Poygachi" },
+    /** Mukofotlar: what a locked badge needs */
+    badgeNeed: { first: "1 ta dars", streak3: "3 kun ketma-ket", xp100: "100 XP", master1: "1 mavzu", master5: "5 mavzu" },
+    lockedTutor: (name: string, need: string) => `${name}, yopiq: ${need}. Salomini eshitish`,
+    rateTimes: (r: string) => `${r} marta`,
   },
   // To2-ui-ux/learn: screens 3 (topics), 4 (topic tower), 5 (lesson panel)
   learn: {

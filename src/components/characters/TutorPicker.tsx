@@ -159,7 +159,7 @@ export default function TutorPicker({ value, onChange, xp, streak }: { value: Ch
                 <button
                   key={c.id}
                   type="button"
-                  aria-label={`${name}, yopiq: ${lockText(c, xp)}. Salomini eshitish`}
+                  aria-label={ui.profile.lockedTutor(name, lockText(c, xp))}
                   onClick={() => tapLocked(c.id)}
                   className="ui-ring flex min-w-0 flex-col items-center gap-1.5 rounded-tile bg-transparent"
                   style={shake === c.id ? { animation: "shake .35s" } : undefined}

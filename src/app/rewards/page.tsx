@@ -12,6 +12,7 @@ import { LockIcon, StarLineIcon, TrophyLineIcon } from "@/components/ui/icons";
 import { CHARACTERS, isUnlocked, lockText } from "@/config/characters";
 import { MASTERED } from "@/lib/learning/mastery";
 import { useMe } from "@/lib/client/me";
+import { ui } from "@/i18n/uz-ui";
 
 export default function RewardsPage() {
   const router = useRouter();
@@ -32,11 +33,11 @@ export default function RewardsPage() {
 
   const mastered = Object.values(mastery).filter((p) => p >= MASTERED).length;
   const badges = [
-    { on: lessonsFinished >= 1, label: t.profile.badgeNames.first, need: "1 ta dars" },
-    { on: user.streak >= 3, label: t.profile.badgeNames.streak3, need: "3 kun ketma-ket" },
-    { on: user.xp >= 100, label: t.profile.badgeNames.xp100, need: "100 XP" },
-    { on: mastered >= 1, label: t.profile.badgeNames.master1, need: "1 mavzu" },
-    { on: mastered >= 5, label: t.profile.badgeNames.master5, need: "5 mavzu" },
+    { on: lessonsFinished >= 1, label: t.profile.badgeNames.first, need: ui.profile.badgeNeed.first },
+    { on: user.streak >= 3, label: t.profile.badgeNames.streak3, need: ui.profile.badgeNeed.streak3 },
+    { on: user.xp >= 100, label: t.profile.badgeNames.xp100, need: ui.profile.badgeNeed.xp100 },
+    { on: mastered >= 1, label: t.profile.badgeNames.master1, need: ui.profile.badgeNeed.master1 },
+    { on: mastered >= 5, label: t.profile.badgeNames.master5, need: ui.profile.badgeNeed.master5 },
   ];
   const got = badges.filter((b) => b.on).length;
 
