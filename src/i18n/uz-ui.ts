@@ -67,4 +67,15 @@ export const ui = {
     stateSelected: "tanlangan",
     progress: (done: number, all: number) => `${done} / ${all} qadam`,
   },
+  // Practice screen (docs/mockups/v2/6-mashq.png) — To2-ui-ux/practice
+  practice: {
+    progressLabel: "Test jarayoni",
+    keypad: "Raqamlar klaviaturasi",
+    keySlash: "kasr chizig‘i",
+    keyMinus: "minus",
+    keyComma: "vergul",
+    keyBack: "o‘chirish",
+    showMe: "Ko‘rsatib ber",
+    rightAnswer: (a: string) => `To‘g‘ri javob: ${a}`,
+  },
 } as const;
