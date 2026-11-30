@@ -2025,3 +2025,5 @@ Branch `worktree-agent-aac15f0da3e73f7a3` (base `claude/start-3e8a21`, merged up
   practice + flow + answers 13/13 on a mock server :5197 (0 credits).
 - 📸 `docs/screenshots/v2/content-fractions/` (390×844): two `frac-add-unlike` tile problems and one `frac-add-like`.
 - ⚠️ Not done (later step): the `story` field (word line under the equation). Mixed-number answers on tiles are avoided, not supported.
+
+- 🔧 **To2-ui-ux/learn QA fixes (To2-qa Phase B review):** (1) BLOCKER `/fan/matematika` hero chips are ink on a light chip (`bg-card/90 text-ink`); white on the translucent blue was 3.45:1. axe on /fan: 0 violations. (2) After start the earlier-lines card is wide-screen only; phones show just the speech card, which always holds the current line (captions stay on). (3) The tower trophy chip shows finished stops (done / total, the same as "x / n bosqich"), not mean mastery; e2e checks it. Checks: tsc · vitest 468/468 · build · e2e flow/stream/tower/inclusive2 26/26 on :5192. Shots in `docs/screenshots/v2/phaseB-learn/` refreshed.
