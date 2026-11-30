@@ -1,0 +1,56 @@
+// To2-tokens Phase A: the tab bar is mounted ONCE (TabShell in the root layout). Switching tabs must keep the very same
+// DOM node (no remount, no flash) and be a client navigation (no full page load). TTS is stubbed: 0 VoiceLab credits.
+import { expect, test } from "@playwright/test";
+
+const TABS = [
+  { label: "Darslar", path: /\/towns$/ },
+  { label: "O'yinlar", path: /\/games$/ },
+  { label: "Ustoz", path: /\/tutors$/ },
+  { label: "Profil", path: /\/profile$/ },
+  { label: "Dunyo", path: /\/home$/ },
+];
+
+test("tab bar persists across all 5 tabs (same node, no page load)", async ({ page }) => {
+  await page.route("**/api/tts**", (r) => r.fulfill({ status: 204 }));
+  const r = await page.request.post("/api/user", { data: { nickname: "Tabs", grade: 6, characterId: "blokbek" } });
+  expect(r.ok()).toBeTruthy();
+  await page.goto("/home");
+  const bar = page.getByTestId("tabbar");
+  await expect(bar).toBeVisible();
+  // wait for hydration (React has attached its props to the node): before that a link click is a plain page load
+  await page.waitForFunction(() => {
+    const el = document.querySelector('[data-testid="tabbar"] a');
+    return !!el && Object.keys(el).some((k) => k.startsWith("__reactProps"));
+  });
+  // tag the node + the window: a remount loses the tag, a full page load loses both
+  await bar.evaluate((el) => {
+    (el as HTMLElement).dataset.persist = "1";
+    (window as unknown as { __tabsNoReload: boolean }).__tabsNoReload = true;
+    (window as unknown as { __tabsNode: Element }).__tabsNode = el;
+  });
+  let loads = 0;
+  page.on("load", () => loads++);
+
+  for (const tab of TABS) {
+    await bar.getByRole("link", { name: tab.label, exact: true }).click();
+    await expect(page).toHaveURL(tab.path);
+    await expect(bar.getByRole("link", { name: tab.label, exact: true })).toHaveAttribute("aria-current", "page");
+    const same = await page.evaluate(() => {
+      const el = document.querySelector('[data-testid="tabbar"]') as HTMLElement | null;
+      const w = window as unknown as { __tabsNoReload?: boolean; __tabsNode?: Element };
+      return { tagged: el?.dataset.persist === "1", sameNode: !!el && el === w.__tabsNode, noReload: w.__tabsNoReload === true, navy: el?.classList.contains("navy") };
+    });
+    expect(same, tab.label).toEqual({ tagged: true, sameNode: true, noReload: true, navy: tab.label === "O'yinlar" });
+  }
+  expect(loads).toBe(0);
+});
+
+test("routes without tabs (a game, the tower, qulaylik, legal) hide the bar", async ({ page }) => {
+  await page.route("**/api/tts**", (r) => r.fulfill({ status: 204 }));
+  await page.request.post("/api/user", { data: { nickname: "Tabs", grade: 6, characterId: "blokbek" } });
+  for (const path of ["/games/tower", "/tower/kasrlar?course=matematika", "/qulaylik", "/maxfiylik"]) {
+    await page.goto(path);
+    await expect(page.locator("main").first()).toBeVisible();
+    await expect(page.getByTestId("tabbar"), path).toHaveCount(0);
+  }
+});

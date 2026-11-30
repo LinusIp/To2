@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { t } from "@/i18n/uz";
 import { CloseIcon } from "@/components/ui/icons";
+import { ExitButton as UiExitButton } from "@/components/ui/ExitButton";
 import QuizThinker from "@/components/lesson/QuizThinker";
 import TutorPortrait from "@/components/characters/TutorPortrait";
 import Confetti from "@/components/characters/Confetti";
@@ -68,9 +69,7 @@ export function GameFrame({ title, chip, calm, announce, children, testId, bleed
 /** The round white ✕ in a v2 scene panel (games hide the tab bar). */
 export function ExitButton() {
   return (
-    <Link href="/games" aria-label={t.games.close} title={t.games.close} className="v2-exit no-underline" data-testid="game-exit">
-      <CloseIcon />
-    </Link>
+    <UiExitButton href="/games" label={t.games.close} testId="game-exit" ring="gold" />
   );
 }
 

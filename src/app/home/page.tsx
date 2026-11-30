@@ -8,7 +8,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { t } from "@/i18n/uz";
 import { ui } from "@/i18n/uz-ui";
-import AppShell from "@/components/ui/AppShell";
 import TutorPortrait from "@/components/characters/TutorPortrait";
 import TopicArt, { TOPIC_BG, topicKind } from "@/components/v2/TopicArt";
 import { BoltIcon, FlameIcon, LockIcon, PlayIcon } from "@/components/ui/icons";
@@ -53,7 +52,7 @@ export default function HomePage() {
   };
 
   return (
-    <AppShell>
+    <>
       <div className="relative">
         {/* the painted world map (the only art on this screen) */}
         <div className="relative w-full overflow-hidden md:rounded-b-[30px]" role="group" aria-label={ui.v2.mapLabel}>
@@ -155,6 +154,6 @@ export default function HomePage() {
           <TopicAsk />
         </div>
       </div>
-    </AppShell>
+    </>
   );
 }

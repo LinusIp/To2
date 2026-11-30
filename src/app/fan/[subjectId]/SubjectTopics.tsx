@@ -6,7 +6,6 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import AppShell from "@/components/ui/AppShell";
 import TutorPortrait from "@/components/characters/TutorPortrait";
 import TopicArt, { TOPIC_BG, topicKind } from "@/components/v2/TopicArt";
 import { BackIcon, LockIcon, SearchIcon } from "@/components/ui/icons";
@@ -57,7 +56,7 @@ export default function SubjectTopics({ subjectId }: { subjectId: string }) {
   const town = TOWN_OF[subject.id];
 
   return (
-    <AppShell>
+    <>
       <div className="px-4 pt-4 pb-6 md:px-2 md:pt-6">
         <div className="flex h-12 items-center justify-between gap-3">
           <button type="button" onClick={() => (history.length > 1 ? router.back() : router.push("/home"))} aria-label={t.nav.back} title={t.nav.back} className="icon-btn bg-white shadow-[var(--shadow-1)]">
@@ -132,6 +131,6 @@ export default function SubjectTopics({ subjectId }: { subjectId: string }) {
           </div>
         )}
       </div>
-    </AppShell>
+    </>
   );
 }

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { t } from "@/i18n/uz";
-import AppShell, { ScreenTop } from "@/components/ui/AppShell";
+import { ScreenTop } from "@/components/ui/AppShell";
 import TutorPortrait from "@/components/characters/TutorPortrait";
 import { ChevronIcon } from "@/components/ui/icons";
 import { getCharacter } from "@/config/characters";
@@ -78,14 +78,14 @@ export default function SettingsPage() {
 
   if (!user)
     return (
-      <AppShell>
+      <>
         <ScreenTop title={t.settings.title} back="/profile" />
         <SkeletonPage rows={3} />
-      </AppShell>
+      </>
     );
 
   return (
-    <AppShell>
+    <>
       <ScreenTop title={t.settings.title} back="/profile" />
       <div className="stagger flex flex-col gap-4 px-[18px] pb-8 md:px-2">
         <Link href="/tutors" className="card card-press card-head flex h-[96px] items-center gap-4 px-4 text-white no-underline" style={{ ["--hd" as string]: "var(--color-blue)" }}>
@@ -195,6 +195,6 @@ export default function SettingsPage() {
           {t.profile.reset}
         </button>
       </div>
-    </AppShell>
+    </>
   );
 }
