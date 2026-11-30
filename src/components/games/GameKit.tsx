@@ -137,9 +137,9 @@ export function FullTutor({ id, pose, act, className, style }: { id: string; pos
 }
 
 /** A speech bubble inside the scene (captions; no voice lines). */
-export function Bubble({ children, className, tail = "left" }: { children: React.ReactNode; className?: string; tail?: "left" | "right" | "down" }) {
+export function Bubble({ children, className, tail = "left", testId }: { children: React.ReactNode; className?: string; tail?: "left" | "right" | "down"; testId?: string }) {
   return (
-    <div className={`scene-bubble tail-${tail} ${className ?? ""}`} aria-hidden>
+    <div className={`scene-bubble tail-${tail} ${className ?? ""}`} aria-hidden data-testid={testId}>
       {children}
     </div>
   );

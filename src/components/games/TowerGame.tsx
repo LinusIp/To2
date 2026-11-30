@@ -4,8 +4,8 @@
 // 10 four-choice questions from the course bank, server-checked answers, mastery (capped), XP.
 //   right → the hanging block is lowered onto the tower, lands with a bounce, the tower wobbles, the tutor
 //           cheers, +XP flies to the counter; combos (×2/×3) are taller blocks with the label on the face
-//   wrong → the block tips off the side and falls; the tutor points and the hint shows in a bubble (text:
-//           hint lines are never pre-cached, so no voice is generated); the same question stays
+//   wrong → the block tips off the side and falls; the tutor points and the hint shows in a bubble; the hint is
+//           voiced only if /api/tts?check=1 says the line is already cached (0 credits); the same question stays
 //   goal  → confetti, the tutor waves, the end card
 // One progress place: "7 / 10" (floors toward the goal line). The topic's name is on the chalk heading. The
 // question and the four numbered answer buttons are real DOM (screen readers, keys 1–4, voice "javob n").
@@ -17,6 +17,7 @@ import { useRound } from "@/components/games/useRound";
 import { fetchQuestions, reportQuestion, saveBest, useGameSettings, type GameSettings } from "@/lib/games/client";
 import { TOWER_QUESTIONS, comboMultiplier, towerAnswer, towerStart, type TowerState } from "@/lib/games/scoring";
 import { play } from "@/lib/games/sfx";
+import { playCachedLine, stopCachedLine } from "@/lib/games/cachedLine";
 import type { GameQuestion } from "@/lib/games/questions";
 import { getSkill } from "@/data/skills";
 import { BulbIcon, FlameLineIcon, TrophyLineIcon } from "@/components/games/icons";
@@ -71,6 +72,7 @@ export default function TowerGame({ settings }: { settings?: GameSettings }) {
   useEffect(() => {
     void start();
   }, [start]);
+  useEffect(() => stopCachedLine, []);
 
   const total = qs ? Math.min(TOWER_QUESTIONS, qs.length) : TOWER_QUESTIONS;
   const q = qs?.[shown];
@@ -91,9 +93,10 @@ export default function TowerGame({ settings }: { settings?: GameSettings }) {
   const finish = useCallback(
     (ns: TowerState) => {
       play("win", { soft: calm });
+      site.current?.hang(false);
+      site.current?.showAll();
       site.current?.celebrate();
       site.current?.wave();
-      site.current?.hang(false);
       void saveBest("tower", ns.height).then(setEnd);
     },
     [calm],
@@ -142,11 +145,12 @@ export default function TowerGame({ settings }: { settings?: GameSettings }) {
         play("wrong", { soft: true });
         setTimeout(() => play("fall", { soft: calm }), calm ? 0 : 400);
         site.current?.point();
+        void playCachedLine(q.hint, characterId);
         setAnnounce(`${t.games.tower.fell} ${q.hint}`);
         void (site.current?.fall() ?? Promise.resolve()).then(() => setBusy(false));
       }
     },
-    [q, s, busy, picked, wrongs, total, calm, next, finish, goalHit],
+    [q, s, busy, picked, wrongs, total, calm, next, finish, goalHit, characterId],
   );
 
   // the topic on the chalk heading: the current question's skill (never "your path's topics")
@@ -175,7 +179,7 @@ export default function TowerGame({ settings }: { settings?: GameSettings }) {
           {topic}
         </div>
         {bubble && !s.done && (
-          <Bubble className="right-[14px] bottom-[16px] max-w-[58%]!" tail="down">
+          <Bubble className="right-[14px] bottom-[16px] max-w-[58%]!" tail="down" testId="tower-bubble">
             {bubble}
           </Bubble>
         )}
