@@ -21,8 +21,8 @@ export function Progress({ value, max = 100, color, className = "", label, heigh
   );
 }
 
-export type ProgressTone = "cta" | "gold" | "navy";
-const FILL: Record<ProgressTone, string> = { cta: "var(--color-cta)", gold: "var(--color-gold)", navy: "var(--color-navy-3)" };
+export type ProgressTone = "cta" | "gold" | "navy" | "ink"; // ink = the Profil XP bar (mockup 12)
+const FILL: Record<ProgressTone, string> = { cta: "var(--color-cta)", gold: "var(--color-gold)", navy: "var(--color-navy-3)", ink: "var(--color-ink)" };
 
 /**
  * v2 progress. `segments` (e.g. 5 steps): value = steps done; the next one is "current" (gold).

@@ -188,8 +188,8 @@ export function EndCard({ title, line, best, record, xp, characterId, calm, onAg
         <FullTutor id={characterId} pose="cheer" act={calm ? null : "cheer"} className="relative h-[150px] w-[120px]" />
       </div>
       )}
-      <div className="relative z-[1] text-[26px] font-black">{title}</div>
-      <div className="relative z-[1] text-[16px] font-extrabold">{line}</div>
+      <div className="relative z-[1] t-h1">{title}</div>
+      <div className="relative z-[1] text-body font-extrabold">{line}</div>
       {extra}
       <div className="relative z-[1] mt-1 flex flex-wrap justify-center gap-2">
         {record && <Chip tone="gold">{t.games.newRecord}</Chip>}

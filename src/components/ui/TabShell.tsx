@@ -16,7 +16,7 @@ import { FlameIcon, GamepadIcon, GlobeIcon, LessonsIcon, Logo, StarLineIcon, Tut
 import TutorPortrait from "@/components/characters/TutorPortrait";
 import { Toaster } from "./Toast";
 import { brand } from "@/config/brand";
-import { shellFor, type ShellSpec } from "./shellRoutes";
+import { shellFor, tabActive, type ShellSpec } from "./shellRoutes";
 
 export const TABS = [
   { href: "/home", label: t.tabs.world, Icon: GlobeIcon, match: ["/home"] },
@@ -46,7 +46,7 @@ function Chrome({ spec, path, children }: { spec: ShellSpec; path: string; child
   useEffect(() => {
     void load();
   }, [load]);
-  const on = (m: string[]) => m.some((p) => path.startsWith(p));
+  const on = (m: string[]) => tabActive(path, m); // whole segments: /townhall does not light Darslar
   const bar = useRef<HTMLElement>(null);
   // publish the tab bar's real height (incl. safe area / text zoom) as --tabbar-h for the shared padding
   useEffect(() => {
@@ -66,7 +66,7 @@ function Chrome({ spec, path, children }: { spec: ShellSpec; path: string; child
 
   return (
     <div className="min-h-dvh bg-ph md:flex md:bg-bg">
-      <aside className="sticky top-0 hidden h-dvh w-[232px] flex-none flex-col gap-2 bg-white px-4 py-6 shadow-[6px_0_24px_rgba(31,54,120,.05)] md:flex">
+      <aside className="sticky top-0 hidden h-dvh w-[232px] flex-none flex-col gap-2 bg-white px-4 py-6 shadow-sidebar md:flex">
         <Link href="/home" className="mb-4 px-2 no-underline" aria-label={brand.name}>
           <Logo size={34} />
         </Link>
@@ -76,7 +76,7 @@ function Chrome({ spec, path, children }: { spec: ShellSpec; path: string; child
               key={href}
               href={href}
               aria-current={on(match) ? "page" : undefined}
-              className={`relative flex h-12 items-center gap-3 rounded-2xl px-3 text-[15px] font-extrabold no-underline transition-colors duration-150 ${on(match) ? "bg-tan-soft text-ink" : "text-[#5d5549] hover:bg-soft"}`}
+              className={`relative flex h-12 items-center gap-3 rounded-2xl px-3 text-nav font-extrabold no-underline transition-colors duration-150 ${on(match) ? "bg-tan-soft text-ink" : "text-side-ink hover:bg-soft"}`}
             >
               <Icon size={22} />
               {label}
@@ -85,7 +85,7 @@ function Chrome({ spec, path, children }: { spec: ShellSpec; path: string; child
         </nav>
         {user && (
           <div className="mt-auto flex flex-col gap-3">
-            <div className="flex items-center gap-2 rounded-2xl bg-[#fff4dc] px-3 py-2.5 text-[14px] font-extrabold text-[#8a5300] shadow-[0_3px_0_#f7dfa8]">
+            <div className="flex items-center gap-2 rounded-2xl bg-streak px-3 py-2.5 text-small font-extrabold text-streak-ink shadow-streak">
               <FlameIcon size={20} /> {t.profile.streakDays(user.streak)}
             </div>
             <Link href="/profile" className="flex items-center gap-3 rounded-2xl px-2 py-2 no-underline hover:bg-soft">
@@ -93,8 +93,8 @@ function Chrome({ spec, path, children }: { spec: ShellSpec; path: string; child
                 <TutorPortrait id={user.characterId} pose="idle" frame="face" className="h-11 w-11" alt="" />
               </span>
               <span className="min-w-0">
-                <span className="block truncate text-[15px] font-black">{user.nickname}</span>
-                <span className="block text-[12px] font-bold text-mut">{t.common.grade(user.grade)}</span>
+                <span className="block truncate text-nav font-black">{user.nickname}</span>
+                <span className="block text-caption font-bold text-mut">{t.common.grade(user.grade)}</span>
               </span>
             </Link>
           </div>
@@ -111,13 +111,13 @@ function Chrome({ spec, path, children }: { spec: ShellSpec; path: string; child
         <nav
           ref={bar}
           aria-label={t.nav.main}
-          className={`tabbar ${spec.navy ? "navy" : ""} fixed inset-x-3 z-30 grid grid-cols-5 gap-1 rounded-[26px] p-1.5 md:hidden`}
+          className={`tabbar ${spec.navy ? "navy" : ""} fixed inset-x-3 z-30 grid grid-cols-5 gap-1 rounded-tabbar p-1.5 md:hidden`}
           style={{ bottom: "max(10px, env(safe-area-inset-bottom))" }}
           data-testid="tabbar"
         >
           {TABS.map(({ href, label, Icon, match }) => (
             <Link key={href} href={href} aria-current={on(match) ? "page" : undefined} className="group flex min-w-0 no-underline">
-              <span className="tab-pill flex h-[58px] w-full min-w-0 flex-col items-center justify-center gap-1 rounded-[20px] text-[12px] leading-tight font-extrabold whitespace-nowrap transition-[background,transform] duration-200 group-active:scale-95">
+              <span className="tab-pill flex h-[58px] w-full min-w-0 flex-col items-center justify-center gap-1 rounded-sm text-caption leading-tight font-extrabold whitespace-nowrap transition-[background,transform] duration-200 group-active:scale-95">
                 <Icon size={24} />
                 {label}
               </span>
