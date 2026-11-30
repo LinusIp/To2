@@ -1,108 +1,54 @@
 "use client";
-// Shared game chrome: top bar (× · title · score chip), a polite live region for the screen reader,
-// the tutor's reaction (think → cheer, existing pose renders) and the end card with confetti.
-import Link from "next/link";
+// Shared game chrome (Buddy v2, mockups 8–10): the <main> frame with a polite live region (each game draws its own
+// scene panel with the ✕ exit and pills), the +XP that flies into a pill, the tutor in a scene, speech bubbles, the end
+// card, and the answer tiles (<Choices> on the ui ChoiceTiles primitive: keys 1–4, GameVoice / to2:voice).
 import { useEffect, useRef, useState } from "react";
 import { t } from "@/i18n/uz";
-import { CloseIcon } from "@/components/ui/icons";
+import { ui } from "@/i18n/uz-ui";
 import { ExitButton as UiExitButton } from "@/components/ui/ExitButton";
-import QuizThinker from "@/components/lesson/QuizThinker";
+import { ChoiceTile, ChoiceTiles, type ChoiceState } from "@/components/ui/ChoiceTile";
+import { MainButton, GhostButton } from "@/components/ui/Button";
+import { Pill } from "@/components/ui/Chip";
+import { Card } from "@/components/ui/Card";
 import TutorPortrait from "@/components/characters/TutorPortrait";
 import Confetti from "@/components/characters/Confetti";
 import { GameVoice } from "@/components/a11y/GameVoice"; // a11y-hook: voice-first + hands-free answers
 import type { Pose } from "@/components/characters/voxel";
-import { play, setSoundOn, soundOn } from "@/lib/games/sfx";
 
-export function GameFrame({ title, chip, calm, announce, children, testId, bleed = false, xp, xpFly, v2 = false, xpTo }: {
+export function GameFrame({ title, calm, announce, children, testId, xpFly, xpTo }: {
   title: string;
-  chip?: React.ReactNode;
   calm: boolean;
   announce: string;
   children: React.ReactNode;
   testId?: string;
-  /** full-bleed play area (the game draws its own scene edge to edge); default = padded column */
-  bleed?: boolean;
-  /** XP counter in the top bar (the +XP flies into it) */
-  xp?: number;
-  /** bump `key` to fly "+amount XP" from the scene centre (or `from`, viewport px) to the counter */
+  /** bump `key` to fly "+amount XP" from the scene centre (or `from`, viewport px) to `xpTo` */
   xpFly?: { key: number; amount: number; from?: { x: number; y: number } } | null;
-  /** Buddy v2 layout: no top bar — the game's scene panel has its own ✕ exit and pills (mockups 8–10) */
+  /** kept for old call sites: every game uses the v2 layout (no top bar; the scene panel has its own ✕ and pills) */
   v2?: boolean;
-  /** v2: where the +XP flies to (e.g. the game's progress pill). It flies UNDER the scene's heading and pills
+  /** where the +XP flies to (e.g. the game's progress pill). It flies UNDER the scene's heading and pills
    *  (z-index below them), so it never covers their text. */
   xpTo?: React.RefObject<HTMLElement | null>;
 }) {
-  const counter = useRef<HTMLSpanElement>(null);
-  if (v2)
-    return (
-      <main className={`v2-game mx-auto flex min-h-dvh max-w-[560px] flex-col ${calm ? "game-calm" : ""}`} data-testid={testId} aria-label={title}>
-        <h1 className="sr-only">{title}</h1>
-        <div aria-live="polite" aria-atomic="true" className="sr-only" data-testid="game-live">
-          {announce}
-        </div>
-        {children}
-        {xpFly && xpFly.amount > 0 && <XpFly key={xpFly.key} amount={xpFly.amount} from={xpFly.from} to={xpTo ?? counter} calm={calm} under={!!xpTo} />}
-      </main>
-    );
+  const fallback = useRef<HTMLElement | null>(null);
   return (
-    <main className={`mx-auto flex min-h-dvh max-w-[560px] flex-col bg-ph ${bleed ? "" : "px-[18px] pb-6"} pt-3 ${calm ? "game-calm" : ""}`} data-testid={testId}>
-      <div className={`flex h-[52px] flex-none items-center gap-2.5 ${bleed ? "px-[14px]" : ""}`}>
-        <Link href="/games" aria-label={t.games.close} title={t.games.close} className="icon-btn bg-white">
-          <CloseIcon />
-        </Link>
-        <h1 className="m-0 min-w-0 flex-1 truncate text-[19px] font-black">{title}</h1>
-        {chip}
-        {xp != null && (
-          <span ref={counter} className="xp-counter rounded-full bg-[#fff3d1] px-2.5 py-1.5 text-[14px] font-black whitespace-nowrap text-[#8a5a00]" data-testid="game-xp" aria-label={t.games.xpEarned(xp)}>
-            {xp} XP
-          </span>
-        )}
-        <SoundToggle />
-      </div>
+    <main className={`v2-game mx-auto flex min-h-dvh max-w-140 flex-col ${calm ? "game-calm" : ""}`} data-testid={testId} aria-label={title}>
+      <h1 className="sr-only">{title}</h1>
       {/* every question and result is read out; one region per game screen */}
       <div aria-live="polite" aria-atomic="true" className="sr-only" data-testid="game-live">
         {announce}
       </div>
       {children}
-      {xpFly && xpFly.amount > 0 && <XpFly key={xpFly.key} amount={xpFly.amount} from={xpFly.from} to={counter} calm={calm} />}
+      {xpFly && xpFly.amount > 0 && <XpFly key={xpFly.key} amount={xpFly.amount} from={xpFly.from} to={xpTo ?? fallback} calm={calm} under={!!xpTo} />}
     </main>
   );
 }
 
 /** The round white ✕ in a v2 scene panel (games hide the tab bar). */
 export function ExitButton() {
-  return (
-    <UiExitButton href="/games" label={t.games.close} testId="game-exit" ring="gold" />
-  );
+  return <UiExitButton href="/games" label={t.games.close} testId="game-exit" ring="gold" />;
 }
 
-/** Sound on/off (Web Audio cues), remembered per device. */
-export function SoundToggle() {
-  const [on, setOn] = useState(true);
-  useEffect(() => setOn(soundOn()), []);
-  return (
-    <button
-      type="button"
-      className="icon-btn bg-white"
-      aria-pressed={on}
-      aria-label={on ? t.games.soundOff : t.games.soundOn}
-      title={on ? t.games.soundOff : t.games.soundOn}
-      onClick={() => {
-        setSoundOn(!on);
-        setOn(!on);
-        if (!on) play("tap");
-      }}
-      data-testid="game-sound"
-    >
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-        <path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor" />
-        {on ? <path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" /> : <path d="M17 9l5 6M22 9l-5 6" />}
-      </svg>
-    </button>
-  );
-}
-
-/** "+5 XP" flying from the scene into the top-bar counter (calm: appears by the counter, no flight). */
+/** "+5 XP" flying from the scene into a pill (calm: appears by the pill, no flight). */
 function XpFly({ amount, from, to, calm, under = false }: { amount: number; from?: { x: number; y: number }; to: React.RefObject<HTMLElement | null>; calm: boolean; under?: boolean }) {
   const [style, setStyle] = useState<React.CSSProperties | null>(null);
   useEffect(() => {
@@ -133,7 +79,7 @@ function XpFly({ amount, from, to, calm, under = false }: { amount: number; from
 export function FullTutor({ id, pose, act, className, style }: { id: string; pose: Pose; act?: "place" | "wobble" | "cheer" | "run" | null; className?: string; style?: React.CSSProperties }) {
   return (
     <div className={`full-tutor ${act ? `ft-${act}` : ""} ${className ?? ""}`} style={style} aria-hidden data-testid="game-tutor" data-pose={pose}>
-      <TutorPortrait id={id} pose={pose} frame="full" alt="" className="h-full w-full object-contain" style={{ objectPosition: "50% 100%" }} />
+      <TutorPortrait id={id} pose={pose} frame="full" alt="" className="h-full w-full object-contain object-bottom" />
     </div>
   );
 }
@@ -147,35 +93,13 @@ export function Bubble({ children, className, tail = "left", testId }: { childre
   );
 }
 
-export function Chip({ children, tone = "blue" }: { children: React.ReactNode; tone?: "blue" | "gold" }) {
-  return <span className={`rounded-full px-3 py-1.5 text-[14px] font-black ${tone === "gold" ? "bg-[#fff3d1] text-[#8a5a00]" : "bg-white text-blue shadow-[0_4px_12px_rgba(47,107,255,.12)]"}`}>{children}</span>;
-}
-
-/** The tutor reacting: thinking while you answer, cheering on a right answer, pointing at the hint. */
-export function TutorReaction({ characterId, mood, bubble }: { characterId: string; mood: "think" | "cheer" | "hint"; bubble?: string }) {
-  return (
-    <div className="relative flex items-end justify-end gap-2">
-      {bubble && (
-        <div className="mb-10 max-w-[70%] rounded-[18px] rounded-br-[4px] bg-white px-3.5 py-2.5 text-[14px] font-extrabold text-[#3c4466] shadow-[0_6px_16px_rgba(20,40,100,.12)]" aria-hidden>
-          {bubble}
-        </div>
-      )}
-      {mood === "hint" ? (
-        <TutorPortrait id={characterId} pose="point" frame="half" alt="" className="h-[140px] w-[130px] flex-none object-contain" style={{ objectPosition: "50% 100%" }} />
-      ) : (
-        <QuizThinker characterId={characterId} happy={mood === "cheer"} />
-      )}
-    </div>
-  );
-}
-
 export function EndCard({ title, line, best, record, xp, characterId, calm, onAgain, extra, hideTutor = false }: { title: string; line: string; best: number; record: boolean; xp: number; characterId: string; calm: boolean; onAgain: () => void; extra?: React.ReactNode; /** the scene already shows the tutor cheering */ hideTutor?: boolean }) {
   const [burst, setBurst] = useState(0);
   useEffect(() => {
     if (!calm) setBurst(Date.now() % 100000);
   }, [calm]);
-  return (
-    <div className={`relative flex flex-col items-center gap-2 overflow-visible text-center ${hideTutor ? "pt-1" : "card mt-3 p-5"}`} role="status" data-testid="game-end">
+  const body = (
+    <>
       {/* behind the text: its own stacking layer under the title, line and buttons */}
       {!calm && (
         <div className="pointer-events-none absolute inset-0 z-0" aria-hidden>
@@ -183,38 +107,48 @@ export function EndCard({ title, line, best, record, xp, characterId, calm, onAg
         </div>
       )}
       {!hideTutor && (
-      <div className="relative flex h-[150px] w-[150px] items-end justify-center">
-        <span className="absolute inset-x-3 bottom-0 h-2 rounded-full bg-[#dfe6fa]" aria-hidden />
-        <FullTutor id={characterId} pose="cheer" act={calm ? null : "cheer"} className="relative h-[150px] w-[120px]" />
-      </div>
+        <div className="relative flex h-38 w-38 items-end justify-center">
+          <span className="absolute inset-x-3 bottom-0 h-2 rounded-pill bg-line" aria-hidden />
+          <FullTutor id={characterId} pose="cheer" act={calm ? null : "cheer"} className="relative h-38 w-30" />
+        </div>
       )}
-      <div className="relative z-[1] text-[26px] font-black">{title}</div>
-      <div className="relative z-[1] text-[16px] font-extrabold">{line}</div>
+      <div className="relative z-[1] t-h1 text-ink">{title}</div>
+      <div className="relative z-[1] t-body text-ink">{line}</div>
       {extra}
       <div className="relative z-[1] mt-1 flex flex-wrap justify-center gap-2">
-        {record && <Chip tone="gold">{t.games.newRecord}</Chip>}
-        <Chip>{t.games.best(best)}</Chip>
-        {xp > 0 && <Chip tone="gold">{t.games.xpEarned(xp)}</Chip>}
+        {record && <Pill tone="warm">{t.games.newRecord}</Pill>}
+        <Pill>{t.games.best(best)}</Pill>
+        {xp > 0 && <Pill tone="warm">{t.games.xpEarned(xp)}</Pill>}
       </div>
-      <button type="button" className="btn btn-primary relative z-[1] mt-3 w-full" onClick={onAgain} autoFocus>
+      <MainButton className="relative z-[1] mt-3" onClick={onAgain} autoFocus>
         {t.games.again}
-      </button>
-      <Link href="/games" className="btn relative z-[1] w-full no-underline">
+      </MainButton>
+      <GhostButton block href="/games" className="relative z-[1]">
         {t.games.toGames}
-      </Link>
+      </GhostButton>
+    </>
+  );
+  const cls = "relative flex flex-col items-center gap-2 overflow-visible text-center";
+  return hideTutor ? (
+    <div className={`${cls} pt-1`} role="status" data-testid="game-end">
+      {body}
     </div>
+  ) : (
+    <Card tone="line" className={`${cls} mt-3 p-5`} role="status" data-testid="game-end">
+      {body}
+    </Card>
   );
 }
 
 /**
- * The answer buttons; keys 1–4 also answer (keyboard play). Looks per game (G3):
- *   grid   — 2×2 white cards (Kasb sinovi)
- *   blocks — chunky voxel blocks in the tray, tapped onto the tower (Blok minorasi)
- *   lanes  — race-track pads (Tezkor hisob)
- * Same markup for all: data-testid="game-choice", data-state right/wrong, aria-label "n: answer", and
- * <GameVoice/> mounted here (a11y-hook: questions read aloud, "javob n" via the to2:voice event).
+ * The answer tiles (ui <ChoiceTiles> / <ChoiceTile>): keys 1–4 answer (or select), and <GameVoice/> is mounted here
+ * (a11y-hook: questions read aloud, "javob n" via the to2:voice event answers at once).
+ *   v2blocks — chunky coloured blocks, 64 px (Blok minorasi, Tezkor hisob)
+ *   v2cards  — white cards (Kasb sinovi, Qizil avtobus: select, then the screen's main button checks)
+ * Every tile: data-testid="game-choice", data-state right/wrong after the answer, aria-label "n: answer[, state]".
+ * The old v1 variants map onto these two (grid → cards, blocks / lanes → blocks with the key number).
  */
-export function Choices({ choices, onPick, disabled, picked, correct, question, variant = "grid", onSelect, selected = null, cols, numbered = false }: {
+export function Choices({ choices, onPick, disabled, picked, correct, question, variant = "v2cards", onSelect, selected = null, cols, numbered = false }: {
   choices: string[];
   /** answer now (keys 1–4, voice "javob n", taps unless `onSelect`) */
   onPick: (i: number) => void;
@@ -223,59 +157,42 @@ export function Choices({ choices, onPick, disabled, picked, correct, question, 
   correct: number | null;
   /** read aloud in voice-first mode */
   question?: string;
-  variant?: "grid" | "blocks" | "lanes" | "v2blocks" | "v2cards";
+  variant?: "v2blocks" | "v2cards" | "grid" | "blocks" | "lanes";
   /** select-then-check screens (mockups 9, 10): a tap or a key only selects; the screen's main button answers.
    *  Voice answers (GameVoice) still answer at once — hands-free players can't press the button. */
   onSelect?: (i: number) => void;
   selected?: number | null;
   cols?: 2 | 3;
-  /** show the 1–4 number on each button (keys / voice "javob n") */
+  /** show the 1–4 number on each tile (keys / voice "javob n") */
   numbered?: boolean;
 }) {
-  useEffect(() => {
-    const k = (e: KeyboardEvent) => {
-      if (disabled || e.altKey || e.ctrlKey || e.metaKey) return;
-      const tag = (e.target as HTMLElement | null)?.tagName;
-      if (tag === "INPUT" || tag === "TEXTAREA") return;
-      const i = Number(e.key) - 1;
-      if (i >= 0 && i < choices.length) {
-        e.preventDefault();
-        (onSelect ?? onPick)(i);
-      }
-    };
-    window.addEventListener("keydown", k);
-    return () => window.removeEventListener("keydown", k);
-  }, [choices.length, disabled, onPick, onSelect]);
-  const cls = { grid: "game-choice", blocks: "game-choice vx-choice", lanes: "game-choice lane-choice", v2blocks: "game-choice v2-block", v2cards: "game-choice v2-card" }[variant];
-  const showKey = numbered || variant === "blocks" || variant === "lanes";
+  const block = variant === "v2blocks" || variant === "blocks" || variant === "lanes";
+  const choose = onSelect ?? onPick;
+  const stateOf = (i: number): ChoiceState => (picked == null ? (onSelect && selected === i ? "selected" : "idle") : i === correct ? "right" : i === picked ? "wrong" : "idle");
+  const said: Partial<Record<ChoiceState, string>> = { right: ui.kit.stateRight, wrong: ui.kit.stateWrong };
   return (
     <>
-      <div className={`grid ${(cols ?? (choices.length === 3 ? 3 : 2)) === 3 ? "grid-cols-3" : "grid-cols-2"} ${variant === "blocks" || variant === "lanes" ? "gap-2" : "gap-3"}`} role="group" aria-label="Javoblar">
+      <ChoiceTiles count={choices.length} onPick={choose} disabled={disabled} cols={cols ?? (choices.length === 3 ? 3 : 2)}>
         {choices.map((c, i) => {
-          const state = picked == null ? undefined : i === correct ? "right" : i === picked ? "wrong" : undefined;
+          const state = stateOf(i);
           return (
-            <button
+            <ChoiceTile
               key={`${i}-${c}`}
-              type="button"
-              className={`${cls} px-2`}
-              data-state={state}
-              data-i={i % 4}
+              variant={block ? "block" : "card"}
+              index={i}
+              state={state}
+              showKey={numbered || variant === "blocks" || variant === "lanes"}
+              selectable={!!onSelect}
               disabled={disabled}
-              onClick={() => (onSelect ?? onPick)(i)}
-              aria-label={`${i + 1}: ${c}`}
-              aria-pressed={onSelect ? selected === i : undefined}
+              onClick={() => choose(i)}
+              aria-label={`${i + 1}: ${c}${said[state] ? `, ${said[state]}` : ""}`}
               data-testid="game-choice"
             >
-              {showKey && (
-                <span className="choice-key" aria-hidden>
-                  {i + 1}
-                </span>
-              )}
-              <span className="choice-text">{c}</span>
-            </button>
+              {c}
+            </ChoiceTile>
           );
         })}
-      </div>
+      </ChoiceTiles>
       <GameVoice question={question} choices={choices} disabled={disabled} onPick={onPick} />
     </>
   );

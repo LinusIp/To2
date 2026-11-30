@@ -250,3 +250,25 @@ export const tokenVar = {
   shadow: vars("--shadow-", shadow),
   motion: vars("--", motion),
 };
+
+/* ── games scenes — To2-ui-ux/games (mirror: the "games scenes" block at the end of @theme in globals.css) ──
+   Tailwind: bg-game-scene-bus, text-game-eyebrow…; SVG drawings use the raw values (gameColor["game-wood"]). */
+export const gameColor = {
+  "game-scene-bus": "#fde4e1", // Qizil avtobus panel (mockup 9)
+  "game-scene-bus-sel": "#fdecea", // the selected bus answer card
+  "game-scene-memory": "#f6e3c4", // Juftini top panel (9a)
+  "game-scene-speed": "#dcefd5", // Tezkor hisob panel (9b)
+  "game-scene-mission": "#fbe2b4", // Kasb sinovi panel (10)
+  "game-hub-bus": "#7a2a3a", // hub: the Qizil avtobus big card (7)
+  "game-eyebrow": "#96491f", // scene labels — 5.1:1 on the memory panel
+  "game-road": "#5b5f78", // race lanes
+  "game-skin": "#f2c9a0", // passenger drawing
+  "game-hair": "#6e4520",
+  "game-chalk-blue": "#9cc9ff", // Kasb sinovi chalk scenes
+  "game-chalk-pink": "#ffb3c7",
+  "game-chalk-green": "#7ee0a0",
+  "game-wood": "#8a5a2c", // chalkboard frame
+} as const;
+Object.assign(themeVars, prefixed("--color-", gameColor));
+/** `var(--color-game-…)` for inline styles */
+export const gameVar = vars("--color-", gameColor);

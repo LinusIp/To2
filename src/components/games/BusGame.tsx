@@ -13,6 +13,13 @@ import { BUS_PASSENGERS, pickBus, type BusQuestion } from "@/lib/games/bus";
 import { play } from "@/lib/games/sfx";
 import { useRound } from "@/components/games/useRound";
 import { BusIcon, CheckLineIcon, SoundIcon } from "@/components/games/icons";
+import { MainButton } from "@/components/ui/Button";
+import { Pill } from "@/components/ui/Chip";
+import { Hint } from "@/components/ui/Hint";
+import { color, gameColor, legacyColor } from "@/config/tokens";
+
+// passenger drawing (SVG fills take the raw token values)
+const SHIRTS = [color["block-orange"], color["block-blue"], color.cta, legacyColor["subj-chemistry"], color["bus-red"]];
 
 /** device speech, English voice if the phone has one (never a network call) */
 function sayEnglish(text: string) {
@@ -51,17 +58,17 @@ function useEnglishVoice(): boolean | null {
 }
 
 function Passenger({ hue }: { hue: number }) {
-  const shirt = ["#f97316", "#2563eb", "#2c6b35", "#a855f7", "#d63a2f"][hue % 5];
+  const shirt = SHIRTS[hue % SHIRTS.length];
   return (
     <svg viewBox="0 0 48 48" className="h-full w-full" aria-hidden>
-      <circle cx={24} cy={24} r={24} fill="#1e2563" />
+      <circle cx={24} cy={24} r={24} fill={color["navy-2"]} />
       <rect x={15} y={26} width={18} height={14} rx={4} fill={shirt} />
-      <rect x={17} y={38} width={5} height={8} fill="#2c6b35" />
-      <rect x={26} y={38} width={5} height={8} fill="#2c6b35" />
-      <rect x={17} y={11} width={14} height={14} rx={4} fill="#f2c9a0" />
-      <rect x={16} y={9} width={16} height={5} rx={2} fill="#6e4520" />
-      <rect x={20} y={17} width={2} height={2} fill="#1c1a17" />
-      <rect x={26} y={17} width={2} height={2} fill="#1c1a17" />
+      <rect x={17} y={38} width={5} height={8} fill={color.cta} />
+      <rect x={26} y={38} width={5} height={8} fill={color.cta} />
+      <rect x={17} y={11} width={14} height={14} rx={4} fill={gameColor["game-skin"]} />
+      <rect x={16} y={9} width={16} height={5} rx={2} fill={gameColor["game-hair"]} />
+      <rect x={20} y={17} width={2} height={2} fill={color.ink} />
+      <rect x={26} y={17} width={2} height={2} fill={color.ink} />
     </svg>
   );
 }
@@ -148,14 +155,15 @@ export default function BusGame({ settings }: { settings?: GameSettings }) {
   return (
     <GameFrame v2 title={t.games.bus.name} calm={calm} announce={announce} testId="game-bus" xpFly={fly}>
       {/* the painted London stop */}
-      <div className="v2-panel flex-none bg-[#fde4e1] px-4 pt-3 pb-12">
+      <div className="v2-panel flex-none bg-game-scene-bus px-gutter pt-3 pb-12">
         <div className="relative z-[2] flex items-center justify-between">
           <ExitButton />
-          <span className="v2-pill text-[#b42318]" data-testid="bus-count">
+          {/* TODO(pill-tone): <Pill tone="red"> once To2-tokens adds it */}
+          <Pill style={{ color: "var(--color-bus-red)" }} data-testid="bus-count">
             <BusIcon size={19} /> {t.games.bus.passengers(boarded, BUS_PASSENGERS)}
-          </span>
+          </Pill>
         </div>
-        <div className="relative mx-auto -mt-2 aspect-square w-[78%] max-w-[330px]">
+        <div className="relative mx-auto -mt-2 aspect-square w-[78%] max-w-82">
           <img src="/art/game-qizil-avtobus.webp" alt="" width={600} height={600} className="art-float h-full w-full object-contain" />
           {hop > 0 && right && (
             <span key={hop} className="bus-hop absolute bottom-[34%] left-[18%] h-10 w-10" aria-hidden>
@@ -166,72 +174,68 @@ export default function BusGame({ settings }: { settings?: GameSettings }) {
       </div>
 
       {/* the bus filling up */}
-      <div ref={seats} className="relative z-[2] mx-4 -mt-10 flex items-center gap-3 rounded-[24px] bg-white px-4 py-3.5 shadow-[0_6px_18px_rgba(60,30,20,.08)]">
-        <span className="w-[78px] flex-none text-[14px] leading-tight font-extrabold text-[#6b6357]">{t.games.bus.filling}</span>
+      <div ref={seats} className="relative z-[2] mx-gutter -mt-10 flex items-center gap-3 rounded-md bg-card px-4 py-3 shadow-1">
+        <span className="w-20 flex-none text-caption leading-tight font-extrabold text-mut">{t.games.bus.filling}</span>
         <div className="flex flex-1 gap-1.5" role="img" aria-label={t.games.bus.passengers(boarded, BUS_PASSENGERS)}>
           {Array.from({ length: BUS_PASSENGERS }, (_, k) => (
-            <span key={k} className={`bus-seat ${k < boarded ? "on" : ""} ${k === boarded - 1 && right ? "new" : ""}`} />
+            // small rounded squares that fill red (mockup 9): the square comes from the flex width
+            <span key={k} className={`bus-seat ${k < boarded ? "on" : ""} ${k === boarded - 1 && right ? "new" : ""}`} style={{ height: "auto", aspectRatio: "1" }} />
           ))}
         </div>
       </div>
 
       {!done && q && (
-        <div className="flex flex-1 flex-col px-4 pt-5 pb-5">
+        <div className="flex flex-1 flex-col px-gutter pt-5 pb-5">
           <div className="flex items-center gap-3">
             <span className="h-12 w-12 flex-none">
               <Passenger hue={i} />
             </span>
-            <span className="flex-1 text-[15px] font-extrabold text-[#6b6357]">{t.games.bus.says}</span>
-            <button
-              type="button"
-              className="flex h-11 items-center gap-2 rounded-full bg-[#1c1a17] px-4 text-[15px] font-black text-white disabled:opacity-40"
-              onClick={() => sayEnglish(`${q.before} … ${q.after}`)}
-              disabled={english === false}
-              aria-describedby={english === false ? "bus-no-voice" : undefined}
-              data-testid="bus-listen"
-            >
-              <SoundIcon size={18} /> {t.games.bus.listen}
-            </button>
+            <span className="flex-1 text-small font-extrabold text-mut">{t.games.bus.says}</span>
+            {/* no English voice on this device: a short note in the button's place (no grey dead button, no extra row) */}
+            {english === false ? (
+              <span className="max-w-[45%] text-right text-caption leading-tight font-bold text-mut" data-testid="bus-no-voice">
+                {t.games.bus.noVoice}
+              </span>
+            ) : (
+              <button type="button" className="ui-ring flex min-h-tap items-center gap-2 rounded-pill bg-ink px-4 text-pill font-black text-white" onClick={() => sayEnglish(`${q.before} … ${q.after}`)} data-testid="bus-listen">
+                <SoundIcon size={18} /> {t.games.bus.listen}
+              </button>
+            )}
           </div>
-          {english === false && (
-            <p id="bus-no-voice" className="m-0 mt-2 text-right text-[12.5px] font-bold text-[#6b6357]" data-testid="bus-no-voice">
-              {t.games.bus.noVoice}
-            </p>
-          )}
           {/* the sentence; the gap shows the chosen word */}
-          <p className="m-0 mt-4 font-head text-[38px] leading-[1.15] font-black text-ink" lang="en" data-testid="game-question">
+          <p className="m-0 mt-4 font-head text-[calc(var(--text-h1)*1.2)] leading-tight font-black text-ink" lang="en" data-testid="game-question">
             {q.before}{" "}
-            <span className={`inline-block min-w-[78px] border-b-[5px] px-1 text-center ${picked == null ? "border-[#d63a2f] text-[#d63a2f]" : right ? "border-[#2c6b35] text-[#2c6b35]" : "border-[#e7b472] text-[#8a5a00]"}`}>{word || " "}</span>{" "}
+            <span className={`inline-block min-w-18 border-b-4 px-1 text-center ${picked == null ? "border-bus-red text-bus-red" : right ? "border-success text-success" : "border-soft-wrong text-hint-soft-ink"}`}>{word || " "}</span>{" "}
             {q.after}
           </p>
-          <p className="m-0 mt-3 text-[15px] leading-snug font-bold text-[#6b6357]">
+          <p className="m-0 mt-3 t-small text-mut">
             {q.uz ? `${q.uz} — ` : ""}
             {t.games.bus.pick}
           </p>
-          <div className="mt-4" style={{ "--sel": "#d63a2f", "--sel-bg": "#fdecea" } as React.CSSProperties}>
+          <div className="mt-4" style={{ "--sel": "var(--color-bus-red)", "--sel-bg": "var(--color-game-scene-bus-sel)" } as React.CSSProperties}>
             <Choices variant="v2cards" cols={3} question={q.q} choices={q.choices} onPick={check} onSelect={(k) => picked == null && setSelected(k)} selected={selected} disabled={picked != null} picked={picked} correct={picked != null ? q.correct : null} />
           </div>
           {picked != null && (
-            <div className={`v2-hint mt-4 ${right ? "tip" : "soft"}`} role="status">
+            <Hint tone={right ? "tip" : "soft"} live className="mt-4">
               {right ? t.games.bus.boarded : t.games.bus.notYet(q.choices[q.correct])}
-            </div>
+            </Hint>
           )}
           <div className="mt-auto pt-5">
             {picked == null ? (
-              <button type="button" className="v2-main red" disabled={selected == null} onClick={() => selected != null && check(selected)} data-testid="bus-board">
-                <CheckLineIcon size={20} /> {selected == null ? t.games.bus.choose : t.games.bus.board}
-              </button>
+              <MainButton tone="red" icon={<CheckLineIcon size={20} />} disabled={selected == null} onClick={() => selected != null && check(selected)} data-testid="bus-board">
+                {selected == null ? t.games.bus.choose : t.games.bus.board}
+              </MainButton>
             ) : (
-              <button type="button" className="v2-main red" onClick={next} autoFocus data-testid="bus-next">
+              <MainButton tone="red" onClick={next} autoFocus data-testid="bus-next">
                 {i + 1 >= qs.length ? t.games.bus.doneTitle : t.games.bus.next}
-              </button>
+              </MainButton>
             )}
           </div>
         </div>
       )}
 
       {done && (
-        <div className="px-4 pb-6">
+        <div className="px-gutter pb-6">
           <EndCard title={t.games.bus.doneTitle} line={t.games.bus.done(boarded, BUS_PASSENGERS)} best={end?.best ?? boarded} record={!!end?.record} xp={xp} characterId={characterId} calm={calm} onAgain={start} />
         </div>
       )}
