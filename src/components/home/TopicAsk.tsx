@@ -2,12 +2,19 @@
 // "Istalgan mavzu" (beta): type or say any school topic → a short LLM board lesson with the same
 // tutor and chalkboard (/lesson/t:<topic>). Guardrails: cleanTopic() here + on the server, and the
 // prompt refuses non-school topics.
+// v2 (user decision 30 Nov): kept on Home, but small and quiet under "Bugungi dars": a white card with a 2 px line, a
+// pill input and two RoundButtons (mic toggle, go) — never green (the screen has ONE green button) and no error red.
+// Enter in the field submits the form (implicit submission: one text field), the go button does the same on tap.
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { t } from "@/i18n/uz";
+import { ui } from "@/i18n/uz-ui";
 import { cleanTopic, topicSkillId } from "@/data/skills";
 import { micSupported, startRecording, stopRecording } from "@/lib/audio/recorder";
 import { ArrowIcon, MicIcon } from "@/components/ui/icons";
+import { Card } from "@/components/ui/Card";
+import { RoundButton } from "@/components/ui/RoundButton";
+
+const S = ui.home;
 
 export default function TopicAsk() {
   const router = useRouter();
@@ -20,7 +27,7 @@ export default function TopicAsk() {
   const go = (value = text) => {
     const id = topicSkillId(value);
     if (!id) {
-      setErr(t.topic.invalid);
+      setErr(S.askInvalid);
       return;
     }
     router.push(`/lesson/${encodeURIComponent(id)}`);
@@ -40,9 +47,9 @@ export default function TopicAsk() {
         if (!said) throw new Error("empty");
         setText(said);
         if (cleanTopic(said)) go(said);
-        else setErr(t.topic.invalid);
+        else setErr(S.askInvalid);
       } catch {
-        setErr(t.topic.sttFailed);
+        setErr(S.askSttFailed);
       }
       setRec("idle");
       return;
@@ -51,60 +58,66 @@ export default function TopicAsk() {
       await startRecording();
       setRec("rec");
     } catch {
-      setErr(t.topic.micDenied);
+      setErr(S.askMicDenied);
     }
   };
 
   return (
-    <form
-      id="istalgan-mavzu"
-      className="card mt-3 p-4"
-      onSubmit={(e) => {
-        e.preventDefault();
-        go();
-      }}
-    >
-      <div className="flex items-center gap-2">
-        <label htmlFor="topic-input" className="text-[16px] font-black">
-          {t.topic.question}
-        </label>
-        <span className="rounded-full bg-[#efe8ff] px-2 py-0.5 text-[11px] font-black text-[#6b3fe0]">Beta</span>
-      </div>
-      <div className="mt-1 text-[12px] font-bold text-mut">{t.topic.hint}</div>
-      <div className="mt-2.5 flex items-center gap-2">
-        <input
-          id="topic-input"
-          value={text}
-          onChange={(e) => {
-            setText(e.target.value);
-            setErr("");
-          }}
-          maxLength={80}
-          placeholder={t.topic.placeholder}
-          className="min-h-11 min-w-0 flex-1 rounded-[14px] border-2 border-[#dfe4f3] bg-white px-3 text-[15px] font-bold outline-none focus:border-blue"
-        />
-        {canMic && (
-          <button
-            type="button"
-            onClick={() => void mic()}
-            aria-label={rec === "rec" ? t.topic.micStop : t.topic.micStart}
-            title={rec === "rec" ? t.topic.micStop : t.topic.micStart}
-            disabled={rec === "stt"}
-            className={`icon-btn shrink-0 ${rec === "rec" ? "bg-[#ff5a5a] text-white" : "bg-soft2"}`}
-          >
-            <MicIcon size={20} />
-          </button>
-        )}
-        <button type="submit" aria-label={t.topic.go} title={t.topic.go} className="icon-btn shrink-0 bg-blue text-white">
-          <ArrowIcon size={18} />
-        </button>
-      </div>
-      {rec !== "idle" && <div className="mt-1.5 text-[12px] font-extrabold text-blue">{rec === "rec" ? t.topic.listening : t.common.loading}</div>}
-      {err && (
-        <div role="alert" className="mt-1.5 text-[12px] font-extrabold text-[#c2410c]">
-          {err}
+    <Card tone="line" className="rounded-md p-3.5">
+      <form
+        id="istalgan-mavzu"
+        aria-describedby="topic-hint"
+        onSubmit={(e) => {
+          e.preventDefault();
+          go();
+        }}
+      >
+        <div className="flex items-center gap-2">
+          <label htmlFor="topic-input" className="t-small font-black text-ink">
+            {S.askQuestion}
+          </label>
+          <span className="rounded-pill bg-tan-soft px-2 py-0.5 text-caption font-black text-ink">{S.askBeta}</span>
         </div>
-      )}
-    </form>
+        <p id="topic-hint" className="m-0 mt-0.5 text-caption font-bold text-mut">
+          {S.askHint}
+        </p>
+        <div className="mt-2.5 flex items-center gap-2">
+          <input
+            id="topic-input"
+            value={text}
+            onChange={(e) => {
+              setText(e.target.value);
+              setErr("");
+            }}
+            maxLength={80}
+            placeholder={S.askPlaceholder}
+            className="ui-ring h-tap min-w-0 flex-1 rounded-pill border-2 border-line bg-paper px-4 text-small font-bold text-ink outline-none focus:border-ink"
+          />
+          {canMic && (
+            <RoundButton
+              icon={<MicIcon size={20} />}
+              label={rec === "rec" ? S.askMicStop : S.askMicStart}
+              pressed={rec === "rec"}
+              onClick={() => {
+                if (rec !== "stt") void mic();
+              }}
+              // recording = gold (the "listening" colour), never red
+              className={`flex-none ${rec === "rec" ? "bg-gold!" : ""} ${rec === "stt" ? "opacity-55" : ""}`}
+            />
+          )}
+          <RoundButton icon={<ArrowIcon size={18} />} label={S.askGo} onClick={() => go()} className="flex-none" testId="topic-go" />
+        </div>
+        {rec !== "idle" && (
+          <div className="mt-1.5 text-caption font-extrabold text-mut" aria-live="polite">
+            {rec === "rec" ? S.askListening : ui.loading}
+          </div>
+        )}
+        {err && (
+          <div role="alert" className="mt-1.5 rounded-sm bg-hint-soft px-3 py-1.5 text-caption font-extrabold text-hint-soft-ink">
+            {err}
+          </div>
+        )}
+      </form>
+    </Card>
   );
 }

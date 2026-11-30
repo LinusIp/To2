@@ -1889,3 +1889,25 @@ comment, and the team reads it on `/dev/reports`.
 - 📸 `docs/screenshots/v2/phaseB-practice/`: `6-compare.png` (v2-compare), keypad empty/typed/wrong-hint/two-misses/revealed/right,
   tiles (the mockup's question via an intercepted /api/practice) idle/selected/wrong-hint/right, real `div-rules` tiles, diagnostic.
   Re-take: `node scripts/practice-shots.mjs http://localhost:5193`.
+
+- **To2-ui-ux/home (Phase B, 30 Nov): screens 1 Welcome + 2 Home on v2 tokens/primitives** (worktree branch, merged with
+  `claude/start-3e8a21` @ a1e1aa9). Compare shots: `docs/screenshots/v2/phaseB-home/`.
+  - **Welcome `/`:** the Qulaylik card is gone (still reachable from Profil), and there is no "Hisobim bor — kirish" link (guest-only
+    app). Both are user decisions. The returning-user "nickname · grade" link was dropped too, so the screen has ONE `<MainButton>`
+    (Boshlash / Davom etish), with bottom room so the button stays at the mockup's height. The tutor is ~20% larger and stands on the
+    book's left page. The title is `text-display` with "O‘rganish". The landing sections below the fold now use
+    `Card`/`CardHeader`/`IconTile`/`GhostButton`/`Pill`, with no raw hex/px left.
+  - **Home `/home`:** the sky (`sky` → `sky-soft`) continues under the map, behind "Bugungi dars", down behind the tab bar. Island
+    labels are flat white (`shadow-1`, no chunky edge, ≥ 44 px), at positions measured from the mockup, with dots from the
+    `subj-*` tokens. The header pills use `Pill` + `srLabel`. The today card is `Card` + `ProgressBar` + `MainButton`, and its
+    picture comes from the section. TopicAsk is kept but smaller: a line card, pill input, `RoundButton` mic (gold while
+    recording) and go button. Hints are soft tan, never red or blue. Strings are in `ui.home.*` with the typographic ‘.
+  - **TopicArt:** 5 new flat kinds (decimal, negative, division, expression, coordinates). No two neighbouring Matematika sections
+    share a picture any more (`src/components/v2/topicKind.test.ts`). The API is unchanged; `topicKind` moved to `topicKind.ts`
+    so vitest can import it without JSX. Art-only colours sit in one `ART` const (the documented exception).
+  - **Shared S1–S3:** S1: tab labels are muted to the AA limit (≈ #7a7368 on white, 4.7:1; ≈ #959ac7 on navy, 5.1:1). The mockup's
+    own greys are below 4.5:1. Unselected tabs are one weight lighter, the navy active pill is a dimmer slate, and high-contrast
+    mode keeps full-strength tokens. S3: screens 1 and 2 use `MainButton`; To2-tokens removed the glow itself. S2: ‘ applied in
+    `ui.home.*` only.
+  - Also: `IslandMap.tsx` (/roadmap) is on tokens. Left as is: the `MainButton` height (the 60 px `cta` token against the mockup's
+    ~56 px) is a primitive nit for To2-tokens.

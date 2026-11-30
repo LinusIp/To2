@@ -1,16 +1,20 @@
 "use client";
 // "Dunyo" — Home (Buddy UI v2, docs/mockups/v2/2-dunyo-xaritasi.png): the painted world map with the subject islands.
 // The island labels are real buttons (≥ 44 px) → each subject's topics page; Kimyo is locked ("Tez orada").
-// Header: avatar · hello · level/grade · streak + XP chips. "Bugungi dars" card with ONE green "Davom ettirish".
-// Below the fold: "Qaysi mavzuni o'rganmoqchisiz?" (any-topic lessons, TopicAsk) so that feature stays reachable.
+// Header: avatar · hello · level/grade · streak + XP pills. The sky continues below the map down to the tab bar, and
+// the "Bugungi dars" card (ONE green "Davom ettirish") floats over it. Under it, smaller: "Qaysi mavzuni
+// o‘rganmoqchisiz?" (any-topic lessons, TopicAsk) — kept by user decision (30 Nov).
 import { useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { t } from "@/i18n/uz";
 import { ui } from "@/i18n/uz-ui";
 import TutorPortrait from "@/components/characters/TutorPortrait";
 import TopicArt, { TOPIC_BG, topicKind } from "@/components/v2/TopicArt";
-import { BoltIcon, FlameIcon, LockIcon, PlayIcon } from "@/components/ui/icons";
+import { BoltLineIcon, FlameLineIcon, LockIcon, PlayIcon } from "@/components/ui/icons";
+import { MainButton } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { Pill } from "@/components/ui/Chip";
+import { ProgressBar } from "@/components/ui/Progress";
 import TopicAsk from "@/components/home/TopicAsk";
 import { subjectSkills } from "@/config/subjects";
 import { getCharacter } from "@/config/characters";
@@ -20,11 +24,14 @@ import { useMe } from "@/lib/client/me";
 
 /** the islands on public/art/world-map.webp (label anchors in % of the map, measured on the mockup) */
 const ISLANDS = [
-  { id: "kimyo", name: "Kimyo", left: 11.5, top: 36.5, dot: "", href: null as string | null },
-  { id: "fizika", name: "Fizika", left: 60, top: 39.5, dot: "#f08a34", href: "/fan/fizika" },
-  { id: "matematika", name: "Matematika", left: 6, top: 66, dot: "#4a7fe0", href: "/fan/matematika" },
-  { id: "ingliz", name: "Ingliz tili", left: 55, top: 82, dot: "#d84b3a", href: "/fan/ingliz" },
+  { id: "kimyo", name: "Kimyo", left: 11.3, top: 36.8, dot: "", href: null as string | null },
+  { id: "fizika", name: "Fizika", left: 60.5, top: 40.7, dot: "var(--color-subj-physics)", href: "/fan/fizika" },
+  { id: "matematika", name: "Matematika", left: 6.2, top: 65.5, dot: "var(--color-subj-math)", href: "/fan/matematika" },
+  { id: "ingliz", name: "Ingliz tili", left: 54.9, top: 85, dot: "var(--color-subj-english)", href: "/fan/ingliz" },
 ];
+
+/** a flat white label on the map: soft shadow, no chunky edge (mockup 2) */
+const LABEL = "absolute flex min-h-tap items-center gap-2 rounded-tile bg-card px-3 py-1.5 text-ink no-underline shadow-1";
 
 export default function HomePage() {
   const router = useRouter();
@@ -40,6 +47,7 @@ export default function HomePage() {
   // U4: no "Salom, Mehmon!" — a learner without a nickname is greeted by the tutor's own line
   const nick = user?.nickname?.trim() ?? "";
   const guest = !!user && (!nick || nick === GUEST_NAME);
+  const curKind = cur ? topicKind(cur.section) : "book";
 
   /** a subject island's subtitle: the next topic's section · % of its skills mastered */
   const islandInfo = (id: string) => {
@@ -52,108 +60,106 @@ export default function HomePage() {
   };
 
   return (
-    <>
-      <div className="relative">
-        {/* the painted world map (the only art on this screen) */}
-        <div className="relative w-full overflow-hidden md:rounded-b-[30px]" role="group" aria-label={ui.v2.mapLabel}>
-          <img src="/art/world-map.webp" alt="" width={1024} height={1536} className="float-img-slow block h-auto w-full select-none" draggable={false} fetchPriority="high" />
+    // the sky: one gradient from the map's bottom colour (sky) down behind the tab bar (sky-soft).
+    // On phones it runs under the tab bar: it takes back the shell's bottom padding as its own.
+    <div className="min-h-dvh bg-linear-to-b from-sky to-sky-soft max-md:mb-[calc(-1*(var(--tabbar-h)+var(--spacing-gutter)))] max-md:pb-tabbar md:rounded-b-lg">
+      {/* the painted world map (the only art on this screen) */}
+      <div className="relative w-full overflow-hidden" role="group" aria-label={ui.home.mapLabel}>
+        <img src="/art/world-map.webp" alt="" width={1024} height={1536} className="float-img-slow block h-auto w-full select-none" draggable={false} fetchPriority="high" />
+        {/* soften the map's bottom edge into the sky below it */}
+        <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-linear-to-b from-transparent to-sky" />
 
-          {/* header over the sky */}
-          <div className="absolute inset-x-0 top-0 flex items-start justify-between gap-2 px-4 pt-4">
-            <Link href="/tutors" aria-label={t.home.chooseTutor} title={t.home.chooseTutor} className="flex min-w-0 items-center gap-3 no-underline">
-              <span className="h-14 w-14 flex-none overflow-hidden rounded-full border-[3px] border-white bg-tan-soft shadow-[0_4px_12px_rgba(0,0,0,.12)]">
-                <TutorPortrait id={ch.id} pose="idle" frame="face" className="h-full w-full" alt="" />
+        {/* header over the sky */}
+        <div className="absolute inset-x-0 top-0 flex items-start justify-between gap-2 px-gutter pt-gutter">
+          <Link href="/tutors" aria-label={ui.home.chooseTutor} title={ui.home.chooseTutor} className="ui-ring flex min-w-0 items-center gap-3 rounded-pill no-underline">
+            <span className="h-14 w-14 flex-none overflow-hidden rounded-pill border-3 border-card bg-tan-soft shadow-1">
+              <TutorPortrait id={ch.id} pose="idle" frame="face" className="h-full w-full" alt="" />
+            </span>
+            <span className="min-w-0">
+              <h1 className="t-h2 m-0 truncate text-ink">{guest || !user ? ui.home.helloGuest : ui.home.hello(nick)}</h1>
+              {user && <span className="block text-label font-extrabold text-ink">{ui.home.levelGrade(user.level, user.grade)}</span>}
+            </span>
+          </Link>
+          {user && (
+            <div className="flex flex-none gap-2">
+              <Pill tone="warm" icon={<FlameLineIcon size={18} />} srLabel={ui.home.streak(user.streak)} title={ui.home.streak(user.streak)}>
+                {user.streak}
+              </Pill>
+              <Pill icon={<BoltLineIcon size={18} />} className="text-hint-soft-ink" srLabel={ui.home.xp(user.xp)}>
+                {user.xp}
+              </Pill>
+            </div>
+          )}
+        </div>
+        {guest && (
+          <p className="absolute top-21 left-gutter m-0 max-w-64 rounded-sm bg-card/90 px-3 py-1.5 text-label leading-snug font-extrabold text-ink" data-testid="home-tutor-hi">
+            {ch.name}: «{ch.hi}»
+          </p>
+        )}
+
+        {/* island labels = real buttons */}
+        {ISLANDS.map((isl) => {
+          const info = islandInfo(isl.id);
+          const pos = { left: `${isl.left}%`, top: `${isl.top}%` };
+          if (!isl.href)
+            return (
+              <span key={isl.id} className={LABEL} style={pos} role="img" aria-label={ui.home.islandLocked(isl.name)} data-testid={`island-${isl.id}`}>
+                <LockIcon size={14} />
+                <span>
+                  <b className="block font-head text-body leading-tight font-extrabold">{isl.name}</b>
+                  <span className="block text-caption leading-tight font-bold text-mut">{ui.home.islandSoon}</span>
+                </span>
               </span>
-              <span className="min-w-0">
-                <h1 className="m-0 truncate text-[22px] leading-tight font-extrabold text-ink">{guest || !user ? ui.v2.helloGuest : ui.v2.hello(nick)}</h1>
-                {user && <span className="block text-[13px] font-extrabold text-[#3d3a35]">{ui.v2.levelGrade(user.level, user.grade)}</span>}
+            );
+          const first = info ? (isl.id === "ingliz" ? ui.home.islandBeta : info.next) : ui.home.islandSoon;
+          const sub = info ? `${first} · ${info.pct}%` : first;
+          return (
+            <Link key={isl.id} href={isl.href} className={`${LABEL} ui-ring transition-transform active:scale-95`} style={pos} aria-label={`${isl.name}, ${sub}`} data-testid={`island-${isl.id}`}>
+              <span aria-hidden className="h-3 w-3 flex-none rounded-pill" style={{ background: isl.dot }} />
+              <span>
+                <b className="block font-head text-body leading-tight font-extrabold">{isl.name}</b>
+                <span className="flex max-w-36 text-caption leading-tight font-bold whitespace-nowrap text-mut">
+                  <span className="truncate">{first}</span>
+                  {info && <span className="flex-none">&nbsp;· {info.pct}%</span>}
+                </span>
               </span>
             </Link>
-            {user && (
-              <div className="flex flex-none gap-2">
-                <span className="chip h-10 px-3 text-[15px]" title={t.profile.streakDays(user.streak)} aria-label={ui.v2.streak(user.streak)}>
-                  <FlameIcon size={18} /> {user.streak}
-                </span>
-                <span className="chip h-10 px-3 text-[15px] text-[#7a4a00]" aria-label={ui.v2.xp(user.xp)}>
-                  <BoltIcon size={18} /> {user.xp}
-                </span>
-              </div>
-            )}
-          </div>
-          {guest && (
-            <p className="absolute top-[84px] left-4 m-0 max-w-[260px] rounded-2xl bg-white/90 px-3 py-1.5 text-[13px] leading-snug font-extrabold text-ink" data-testid="home-tutor-hi">
-              {ch.name}: «{ch.hi}»
-            </p>
-          )}
-
-          {/* island labels = real buttons */}
-          {ISLANDS.map((isl) => {
-            const info = islandInfo(isl.id);
-            const box = "absolute flex min-h-[48px] items-center gap-2.5 rounded-[18px] bg-white px-3.5 py-2 shadow-[0_4px_0_rgba(70,52,25,.08),0_8px_18px_rgba(30,40,80,.18)] no-underline";
-            if (!isl.href)
-              return (
-                <span key={isl.id} className={`${box} text-ink`} style={{ left: `${isl.left}%`, top: `${isl.top}%` }} role="img" aria-label={ui.v2.islandLocked(isl.name)} data-testid={`island-${isl.id}`}>
-                  <LockIcon size={14} />
-                  <span>
-                    <b className="block font-head text-[16px] leading-tight font-extrabold">{isl.name}</b>
-                    <span className="block text-[12px] leading-tight font-bold text-mut">{ui.v2.islandSoon}</span>
-                  </span>
-                </span>
-              );
-            const first = info ? (isl.id === "ingliz" ? ui.v2.islandBeta : info.next) : ui.v2.islandSoon;
-            const sub = info ? `${first} · ${info.pct}%` : first;
-            return (
-              <Link key={isl.id} href={isl.href} className={`${box} press-in text-ink`} style={{ left: `${isl.left}%`, top: `${isl.top}%` }} aria-label={`${isl.name}, ${sub}`} data-testid={`island-${isl.id}`}>
-                <span aria-hidden className="h-3 w-3 flex-none rounded-full" style={{ background: isl.dot }} />
-                <span>
-                  <b className="block font-head text-[16px] leading-tight font-extrabold">{isl.name}</b>
-                  <span className="flex max-w-[150px] text-[12px] leading-tight font-bold whitespace-nowrap text-mut">
-                    <span className="truncate">{first}</span>
-                    {info && <span className="flex-none">&nbsp;· {info.pct}%</span>}
-                  </span>
-                </span>
-              </Link>
-            );
-          })}
-        </div>
-
-        {/* today's lesson: one green CTA */}
-        <div className="relative z-10 -mt-7 px-3">
-          {cur ? (
-            <section className="card rounded-[28px] p-4" aria-label={t.home.today} data-testid="home-today">
-              <div className="flex items-center gap-3.5">
-                <span className="h-16 w-16 flex-none overflow-hidden rounded-[18px]" style={{ background: TOPIC_BG[topicKind(`${cur.section} ${cur.title}`)] }}>
-                  <TopicArt kind={topicKind(`${cur.section} ${cur.title}`)} className="h-full w-full" />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <div className="text-[12px] font-extrabold tracking-[0.06em] text-mut uppercase">{ui.v2.todayMeta(6)}</div>
-                  <h2 className="m-0 truncate text-[20px] leading-tight font-extrabold">{cur.title}</h2>
-                  <div className="mt-2 h-2 overflow-hidden rounded-full bg-[#efe5d6]" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(cur.p * 100)} aria-label={t.practice.mastery}>
-                    <div className="h-full rounded-full bg-cta" style={{ width: `${Math.round(cur.p * 100)}%` }} />
-                  </div>
-                </div>
-              </div>
-              <Link href={`/lesson/${cur.id}`} className="btn btn-primary mt-4 w-full">
-                <PlayIcon size={20} /> {ui.v2.continue}
-              </Link>
-            </section>
-          ) : (
-            loaded && (
-              <Link href="/diagnostic" className="card card-press flex items-center gap-3 rounded-[28px] p-5 no-underline">
-                <div className="flex-1">
-                  <h2 className="m-0 text-[18px] font-extrabold">{t.home.noPath}</h2>
-                  <span className="btn btn-primary mt-3 w-full">{t.home.diagnostic}</span>
-                </div>
-              </Link>
-            )
-          )}
-        </div>
-
-        {/* any topic (beta): keeps the TopicAsk feature reachable */}
-        <div className="px-3 pb-2">
-          <TopicAsk />
-        </div>
+          );
+        })}
       </div>
-    </>
+
+      {/* today's lesson: one green CTA, floating over the sky */}
+      <div className="relative z-10 -mt-7 flex flex-col gap-stack px-3 pb-gutter">
+        {cur ? (
+          <Card className="rounded-lg p-4" role="region" aria-label={ui.home.today} data-testid="home-today">
+            <div className="flex items-center gap-3.5">
+              <span className="h-16 w-16 flex-none overflow-hidden rounded-tile" style={{ background: TOPIC_BG[curKind] }}>
+                <TopicArt kind={curKind} className="h-full w-full" />
+              </span>
+              <div className="min-w-0 flex-1">
+                <div className="v2-label">{ui.home.todayMeta(6)}</div>
+                <h2 className="t-h3 m-0 truncate">{cur.title}</h2>
+                <ProgressBar value={Math.round(cur.p * 100)} label={ui.home.mastery} height={8} className="mt-2" />
+              </div>
+            </div>
+            <MainButton href={`/lesson/${cur.id}`} icon={<PlayIcon size={20} />} className="mt-4">
+              {ui.home.continue}
+            </MainButton>
+          </Card>
+        ) : (
+          loaded && (
+            <Card className="rounded-lg p-5">
+              <h2 className="t-h3 m-0">{ui.home.noPath}</h2>
+              <MainButton href="/diagnostic" className="mt-3">
+                {ui.home.diagnostic}
+              </MainButton>
+            </Card>
+          )
+        )}
+
+        {/* any topic (beta): smaller, keeps the TopicAsk feature reachable */}
+        <TopicAsk />
+      </div>
+    </div>
   );
 }
