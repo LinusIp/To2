@@ -1637,70 +1637,59 @@ No existing route changed; Home / the topics page are #5's — #5 links section 
   "6 daqiqa · +40 XP" as constants; every section uses the Kasrlar tower art until more towers are painted.
 - **Next:** 3D Blok minorasi (#10, queued per the user: after the v2 UI round).
 
-## 🧩 createTutor — the animated tutor inside any three.js scene (#4 To2-Tutor · 2026-11-29, branch `feat/tutor-embed`)
-For #10's 3D Blok minorasi: one canvas, one shadow light, and the tutor's contact shadow on the game's ground. The lesson
-(`TutorCanvas`) and the picker hero (`TutorHero` → `TutorCanvas`) now build the tutor the same way, so there is **one code
-path**: the same GLB loading (Draco, box-rig fallback), animator, lip-sync and blinks.
+## 🧩 createTutor — the animated tutor inside any three.js scene (#4 tutor role · 30 Nov, branch `feat/tutor-embed`)
+For #10's 3D Blok minorasi: ONE canvas, the host's lights and shadow, the tutor standing on the game's ground. The lesson
+(`TutorCanvas`) and the picker hero (`TutorHero` → `TutorCanvas`) build the tutor with the same `createTutor`, so there is
+**one code path**: the same GLB loading (Draco, box-rig fallback), animator, lip-sync and blinks. TutorHero and
+`createTutor().update` also fill the animator from the same helper (`anim/input.ts`: `SpeechGate` + `fillSimpleInput`).
 
 ```ts
-import { createTutor, addTutorLights, applyTutorTone, LESSON_LIGHT } from "@/components/characters/tutor3d";
-
-const tutor = await createTutor(scene, "lola", { height: 1.6 }); // world units, feet at y = 0, facing +Z
-tutor.root.position.set(2, 0, -1);                               // move / rotate it like any Object3D
-tutor.update(dt, { praiseCount, focusCount, waveCount, speaking, lookAt }); // every frame (dt in seconds)
-tutor.dispose();                                                 // or dispose({ releaseModel: true })
+const T3 = await import("@/components/characters/tutor3d");         // lazy: pulls three + GLTFLoader
+const tutor = await T3.createTutor(scene, tutorId, { height: 1.6, reducedMotion: calm });
+tutor.root.position.set(2, 0, -1);  // world units, feet at y = 0, faces +Z; move / rotate root like any Object3D
+tutor.update(dt, { praiseCount, waveCount, speaking, lookAt, focusCount, focus }); // every frame, dt in seconds
+tutor.dispose();                    // idempotent
 ```
 
-**`createTutor(parent, id, opts?)` → `Promise<Tutor>`** (it adds `tutor.root` to `parent`)
+**`createTutor(parent, id, opts?)` → `Promise<Tutor>`** (adds `tutor.root` to `parent`; never rejects on a missing/broken GLB)
 
 | option | default | |
 |---|---|---|
-| `height` | `1` | world height in units. The rig is scaled so the feet sit at y = 0 and the head is at `height`. |
-| `shadows` | `true` | every mesh casts and receives shadows. The host's light needs `castShadow`. |
-| `view` | — | stage mode (the lesson): stage px with an identity transform. Not for games. |
-| `load` | GLB | inject a model loader (tests). |
+| `height` | `1` | world height. The rig is scaled so its soles sit at y = 0 and the head at `height`. |
+| `shadows` | `true` | every mesh casts and receives shadows; the host's one key light needs `castShadow`. |
+| `reducedMotion` | `false` | calm mode / prefers-reduced-motion (also live: `tutor.anim.reducedMotion = …`). |
+| `view` | — | stage mode (the lesson only): stage px, identity transform. Not for games. |
+| `load` | the GLB | inject a model loader (tests). |
 
-**`Tutor`:**
+**`Tutor`:** `root` (THREE.Group) · `height` · `kind` (`"glb"` or `"box"` = the fallback rig) · `update(dt, input?)` ·
+`dispose(opts?)` · advanced: `anim` (state, speed, reducedMotion), `ch` (the rig), `step(dt, animInput, view?)` (the lesson's frame).
 
-| member | |
-|---|---|
-| `root` | the `THREE.Group` to place in your scene |
-| `height` | its height (world units) |
-| `update(dt, input?)` | one frame; every field of `input` is optional (below) |
-| `dispose(opts?)` | removes `root` and frees the instance's geometries, materials and textures. The cached GLB stays for the next tutor (instances share it); `{ releaseModel: true }` frees it too. |
-| `anim` | advanced: `anim.state`, `anim.speed`, `anim.reducedMotion` (set it from calm mode / `prefers-reduced-motion`) |
-| `ch` | advanced: the rig |
-| `step(dt, animInput, view?)` | the low-level frame the lesson uses |
-
-**`update` input** (every field optional; counters: bump by 1 to trigger once):
-- `waveCount` → wave hello (any tutor);
-- `praiseCount` → the tutor's praise move: Blokbek thumbs-up, Lola wave, Ziyo double jump;
-- `speaking: Speech | null` → lip-sync while that line plays. Another tutor's line doesn't move this mouth.
-- `lookAt: Vector3` → turn around Y toward a world point;
+**`update` input** (all optional; counters: +1 triggers once):
+- `praiseCount` → the tutor's praise move (Blokbek thumbs-up, Lola wave, Ziyo double jump); `waveCount` → wave hello.
+- `speaking: Speech | null` → lip-sync only while THAT line plays; stops by itself when it ends; other lines don't move this mouth.
+- `lookAt: Vector3` → turn around Y toward a world point (else face +Z of `root`).
+- `focusCount` + `focus: Vector3` → point at a world point for ~1.5 s (e.g. the block on the hook).
 - `emotion`, `listening`, `thinking`.
 
-**No lights of its own.** To match the lesson's look (M6):
-- `applyTutorTone(renderer)`: Neutral tone mapping, exposure 1.18.
-- `addTutorLights(scene, LESSON_LIGHT.neutral, scale)`: hemisphere 1.45π (sky `#f7f6f3`, ground `#8a8580`), key 0.6π
-  `#fff3e4` from the upper left front, fill 0.32π `#9fc3ff`, rim 0.4π. `scale` shrinks the light positions from stage px to
-  your units. For shadows: `lights.key.castShadow = true` plus its shadow camera.
-- `LESSON_LIGHT` has the raw values.
+**dispose:** removes `root`, frees what this instance created (box rig: all its geometries/materials/canvas textures, each once;
+GLB: the chalk). The cached GLB is shared by instances and stays valid for the next mount; `dispose({ releaseModel: true })`
+frees it only when no other live tutor uses that model. After `dispose`, `update`/`step` are no-ops.
 
-**Changed underneath (nothing else):**
-- `makeGlbChar` / `makeChar` accept any `Object3D` parent.
-- New `releaseGlb(id)`.
-- `TutorCanvas` uses `createTutor(scene, id, { view })`, `addTutorLights` and `applyTutorTone`.
+**No lights of its own.** For the lesson's look: `applyTutorTone(renderer)` (Neutral, exposure 1.18) and
+`addTutorLights(scene, LESSON_LIGHT.neutral, scale)` (hemisphere + key + fill + rim; `scale` = stage px → your units).
 
-**Checks:**
-- **Unit tests:** `tutor3d.test.ts`, 9 tests with a mocked hinged model:
-  - one root, no lights added;
-  - feet on y = 0 at ±5 % of the asked height;
-  - shadow flags on, and off with `shadows: false`;
-  - wave, praise and talk states, and another tutor's speech doesn't move this mouth;
-  - `lookAt` turns it to +X;
-  - `dispose` leaves the scene and frees the chalk;
-  - stage mode keeps the identity transform;
-  - the light helper uses the M6 values.
-- **Whole repo:** vitest 388/388, tsc clean, build ok.
-- **Lesson unchanged:** `docs/screenshots/tutor-embed/sheet.png` shows all 3 tutors in the lesson, before | after | portrait.
-  They are identical apart from a random blink.
+**Also fixed:** the box rig freed its face texture twice; TutorCanvas now frees its renderer when it unmounts while the model
+loads, or when no tutor can be built.
+
+**Checks (mock dev server on :5182, 0 credits):**
+- `tutor3d.test.ts` (13 tests, mocked hinged model): shape; one root and no lights; feet on y = 0 at ±5 % of the height;
+  shadow flags; wave / praise / talk; another line doesn't move this mouth; `lookAt`; `focus` → point; `dispose` frees the chalk,
+  is idempotent, and leaves the shared model's geometry/materials alone for the next mount; **the real box-rig fallback** when
+  the loader rejects (node gets a stub canvas): kind "box", feet on 0, every texture freed once; `SpeechGate`; stage mode = identity.
+- Whole repo: vitest 393/393, `tsc --noEmit` clean, `pnpm build` ok.
+- e2e (`E2E_BASE=http://localhost:5182`): answers, flow, inclusive2, stream, tower = **30/30**. a11y left to the orchestrator.
+- **Lesson unchanged:** `docs/screenshots/tutor-embed/` = 390×844 shots of each playable tutor, production code (`before-*`) vs.
+  this branch (`after-*`), frozen at the same 3 moments: talking to the learner (mouth open), mid-turn to the board, writing.
+  `sheet.jpg` = before | after pairs. Same states seen (`*-states.json`: idle, talk, turnToBoard, write, walkAlongBoard; mouth
+  frames 1–3 both times). The only difference: Ziyo's arm mid-turn, from where the freeze landed in the 380 ms turn.
+  Re-run: `node scripts/tutor-embed-shots.mjs http://localhost:5182 <dir> before|after` (dev server, TTS stubbed, 0 credits).
