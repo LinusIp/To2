@@ -223,3 +223,11 @@ Close match.
 8. **2** The painted map ends in a hard edge onto beige. The sky should continue behind the "Bugungi dars" card.
 9. **13** Qulaylik is about 2.5 screens long instead of one, because of long profile descriptions plus the extra Namuna card, "Alohida sozlamalar" and the green CTA. The "Iliq" colour option is also missing.
 10. **1** On the welcome screen the "Hisobim bor — kirish" link is missing and an extra Qulaylik card pushes the CTA down.
+
+---
+
+## User decisions (30 Nov, before Phase B)
+- **Screen 5 (lesson start):** put the start inside the mockup's bottom mic bar. Its big button reads "Boshlash" first, and after that first tap (which unlocks sound on phones) it becomes "Bosib gapir". Remove the separate start gate. Owner: To2-learn.
+- **Screen 6 (practice):** 2×2 choice tiles when the problem has choices; a big number keypad for free answers (still checked by mathjs on the server). Owner: To2-practice.
+- **Screen 2 (home):** KEEP the ask-any-topic card, restyled smaller with v2 tokens. Owner: To2-home.
+- **Screen 1 (welcome):** REMOVE the Qulaylik card (Qulaylik stays reachable from Profil). Leave OUT the "Hisobim bor — kirish" link: the app is guest-only, so it would lead nowhere. Owner: To2-home.
