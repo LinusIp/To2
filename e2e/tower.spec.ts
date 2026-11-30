@@ -51,6 +51,10 @@ test.describe("topic tower", () => {
     expect(anim).not.toBe("none");
     await expect(page.locator('[data-state="mastered"]').first()).toHaveAttribute("aria-label", /O'zlashtirildi/);
 
+    // the trophy chip shows the same finished-stops share as "x / n bosqich"
+    const sub = (await page.getByText(/\d+ \/ \d+ bosqich/).textContent())!.match(/(\d+) \/ (\d+)/)!;
+    await expect(page.getByRole("img", { name: `Mavzu ${Math.round((+sub[1] / +sub[2]) * 100)}% o'zlashtirildi` })).toBeVisible();
+
     // bottom card: the current lesson (mockup copy: no "Hozir · " prefix) + ONE green button
     await expect(page.getByText(/^Lola bilan · 6 daqiqa · \+40 XP$/)).toBeVisible();
     await expect(page.locator(".v2-main")).toHaveCount(1);

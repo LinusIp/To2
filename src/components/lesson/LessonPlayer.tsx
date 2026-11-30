@@ -132,7 +132,8 @@ function StepBar({ i, n }: { i: number; n: number }) {
   );
 }
 
-/** Earlier lines of the lesson (the current one is in the speech card). */
+/** Earlier lines of the lesson (the current one is in the speech card). Wide screens only: mockup 5 (phone) has just the
+ *  speech card, which always shows the current line, so captions stay on (To2-qa Phase B nit). */
 function Transcript() {
   const all = useLesson((s) => s.transcript);
   const caption = useLesson((s) => s.caption);
@@ -146,7 +147,7 @@ function Transcript() {
   }, [items.length]);
   if (!items.length) return null;
   return (
-    <div ref={ref} className="no-scrollbar flex max-h-50 flex-col gap-2 overflow-y-auto md:max-h-75" aria-label="Suhbat">
+    <div ref={ref} className="no-scrollbar hidden max-h-75 flex-col gap-2 overflow-y-auto md:flex" aria-label="Suhbat">
       {items.slice(-12).map((it, k) =>
         it.who === "me" ? (
           <div key={k} className="t-small max-w-[85%] self-end rounded-tile rounded-br-md bg-cta px-3.5 py-2 text-white">

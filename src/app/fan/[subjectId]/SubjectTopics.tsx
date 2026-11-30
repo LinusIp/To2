@@ -74,8 +74,8 @@ export default function SubjectTopics({ subjectId }: { subjectId: string }) {
           <div className="text-caption font-black tracking-widest uppercase">{ui.v2.gradeWith(user?.grade ?? skills[0]?.grade ?? 6, ch.name)}</div>
           <h1 className="t-h1 m-0 mt-1 text-white">{subject.name}</h1>
           <div className="mt-3 flex gap-2">
-            <span className="rounded-pill bg-white/20 px-3 py-1.5 text-label font-black">{ui.v2.topicsCount(topics.length)}</span>
-            <span className="rounded-pill bg-white/20 px-3 py-1.5 text-label font-black">{pctAll}%</span>
+            <span className="rounded-pill bg-card/90 px-3 py-1.5 text-label font-black text-ink">{ui.v2.topicsCount(topics.length)}</span>
+            <span className="rounded-pill bg-card/90 px-3 py-1.5 text-label font-black text-ink">{pctAll}%</span>
           </div>
         </div>
         <TutorPortrait id={ch.id} pose="wave" frame="full" alt="" className="float-img absolute right-1 -bottom-1.5 h-40 w-30" style={{ objectFit: "contain", objectPosition: "50% 100%" }} />
