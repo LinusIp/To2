@@ -8,6 +8,9 @@ import TutorPortrait from "@/components/characters/TutorPortrait";
 export default function QuizThinker({ characterId, happy }: { characterId: string; happy: boolean }) {
   const [alt, setAlt] = useState(false);
   useEffect(() => {
+    // calm mode / reduced motion: one still pose (the CSS sway and floating "?" are already off there)
+    const still = document.documentElement.hasAttribute("data-calm") || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (still) return;
     const iv = setInterval(() => setAlt((a) => !a), 1700);
     return () => clearInterval(iv);
   }, []);
@@ -18,7 +21,7 @@ export default function QuizThinker({ characterId, happy }: { characterId: strin
           <span className="cloud">Hmm…</span>
           <span className="q" style={{ left: 18, top: 30 }}>?</span>
           <span className="q" style={{ left: 110, top: 16, animationDelay: "-.8s" }}>?</span>
-          <span className="q" style={{ left: 64, top: -6, animationDelay: "-1.6s", fontSize: 16 }}>x?</span>
+          <span className="q" style={{ left: 64, top: -6, animationDelay: "-1.6s", fontSize: "var(--text-body)" }}>x?</span>
         </>
       )}
       {happy ? (

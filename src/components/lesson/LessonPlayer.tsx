@@ -242,8 +242,9 @@ function StartBar({ startAt, tutor, onStart, onFromStart }: { startAt: StartAt; 
   return (
     <div className="flex flex-col gap-3">
       <div className="flex gap-3">
-        {/* fresh start: visible "Boshlash", accessible name "Darsni boshlash" (contains the visible word, WCAG 2.5.3) */}
-        <MainButton className="min-w-0 flex-1" icon={<PlayIcon size={20} />} onClick={onStart} autoFocus aria-label={fresh ? t.lesson.start : undefined} data-testid="lesson-start">
+        {/* fresh start: visible "Boshlash", accessible name "Darsni boshlash" (contains the visible word, WCAG 2.5.3).
+            No autoFocus: on load the focus ring would read as the glow ring baseline 5 asked to remove. */}
+        <MainButton className="min-w-0 flex-1" icon={<PlayIcon size={20} />} onClick={onStart} aria-label={fresh ? t.lesson.start : undefined} data-testid="lesson-start">
           {label}
         </MainButton>
         <KeyboardToggle pressed={false} disabled />
@@ -436,7 +437,7 @@ export default function LessonPlayer({ skillId }: { skillId: string }) {
   const lessonLabel = ui.learn.lessonNo(lessonNo);
 
   return (
-    <div className="mx-auto flex max-w-[1500px] flex-col bg-paper-2 md:gap-4 md:bg-transparent md:px-6 md:pt-6 md:pb-6">
+    <div className="mx-auto flex max-w-375 flex-col bg-paper-2 md:gap-4 md:bg-transparent md:px-6 md:pt-6 md:pb-6">
       {/* desktop title row */}
       <div className="hidden items-center gap-3 md:flex">
         <RoundButton icon={<BackIcon />} label={t.nav.backToMap} href={backHref} className="flex-none" />
@@ -461,7 +462,7 @@ export default function LessonPlayer({ skillId }: { skillId: string }) {
         </div>
 
         {/* the panel under the stage: a cream sheet on phones, the side column on wide screens */}
-        <div className="relative z-10 mt-5 flex min-h-[calc(100dvh-59.2vw-var(--spacing)*15)] min-w-0 flex-col gap-4 rounded-t-lg bg-paper px-5 pt-5 md:mt-0 md:min-h-0 md:rounded-none md:bg-transparent md:px-0 md:pt-0 lg:min-w-[320px] lg:flex-[3_1_0%]">
+        <div className="relative z-10 mt-5 flex min-h-[calc(100dvh-59.2vw-var(--spacing)*15)] min-w-0 flex-col gap-4 rounded-t-lg bg-paper px-5 pt-5 md:mt-0 md:min-h-0 md:rounded-none md:bg-transparent md:px-0 md:pt-0 lg:min-w-80 lg:flex-[3_1_0%]">
           <StepHeader sectionLabel={sectionLabel} lessonLabel={lessonLabel} title={skill.title_uz} started={started} />
           <Bubble name={ch.name} characterId={characterId} />
           <LessonReport /> {/* report-hook: "Xabar berish" under the current line (src/components/report/) */}

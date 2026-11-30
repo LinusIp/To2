@@ -134,7 +134,7 @@ export default function TowerScreen({ slug, course }: { slug: string; course?: s
 
   if (loaded && !found) {
     return (
-      <div className="mx-auto flex max-w-[480px] flex-col gap-4 px-gutter pt-6">
+      <div className="mx-auto flex max-w-120 flex-col gap-4 px-gutter pt-6">
         <p className="t-h2 m-0">{t.tower.notFound}</p>
         <MainButton href="/home">{t.tabs.home}</MainButton>
       </div>
@@ -153,7 +153,7 @@ export default function TowerScreen({ slug, course }: { slug: string; course?: s
 
   return (
     // overflow: clip (not hidden) so nothing can widen the page and the header / bottom card stay sticky
-    <div className={`mx-auto flex min-h-dvh w-full max-w-[480px] flex-col overflow-x-clip ${SKY} md:min-h-0 md:bg-transparent`}>
+    <div className={`mx-auto flex min-h-dvh w-full max-w-120 flex-col overflow-x-clip ${SKY} md:min-h-0 md:bg-transparent`}>
       <section className={`relative [container-type:inline-size] md:mt-4 md:overflow-clip md:rounded-lg ${SKY}`} aria-label={found ? t.tower.road(found.section) : undefined}>
         {/* sticky header over the sky: a soft navy scrim keeps the white title readable over the art */}
         <div ref={header} data-tower-header className="sticky top-0 z-20 flex items-start gap-3 bg-linear-to-b from-navy/50 to-transparent px-gutter pt-[max(var(--spacing-gutter),env(safe-area-inset-top))] pb-8">
@@ -209,16 +209,16 @@ export default function TowerScreen({ slug, course }: { slug: string; course?: s
                   // label card: title + state word (colour is never the only signal)
                   <span
                     aria-hidden
-                    className={`pointer-events-none absolute top-1/2 w-max -translate-y-1/2 rounded-tile bg-card px-2.5 py-1 text-left shadow-pill ${s.side === "left" ? "right-[calc(100%+6px)]" : "left-[calc(100%+6px)]"}`}
+                    className={`pointer-events-none absolute top-1/2 w-max -translate-y-1/2 rounded-tile bg-card px-2.5 py-1 text-left shadow-pill ${s.side === "left" ? "right-[calc(100%+--spacing(1.5))]" : "left-[calc(100%+--spacing(1.5))]"}`}
                     // up to the column's edge: centre → edge, minus half a stop (24 px), the gap (6 px) and a 6 px margin
-                    style={{ maxWidth: `min(176px, calc(${(s.reach * 100).toFixed(2)}cqw - 36px))` }}
+                    style={{ maxWidth: `min(calc(var(--spacing) * 44), calc(${(s.reach * 100).toFixed(2)}cqw - var(--spacing) * 9))` }}
                   >
                     <span className="line-clamp-2 text-label leading-tight font-black text-ink">{title(s)}</span>
                     <span className="block text-caption leading-tight font-extrabold text-mut">{t.tower.state[s.state]}</span>
                   </span>
                 )}
                 {s.state === "current" && s.kind === "lesson" && (
-                  <span aria-hidden className={`pointer-events-none absolute top-1/2 h-10 w-10 -translate-y-1/2 overflow-hidden rounded-pill border-3 border-gold bg-card ${s.side === "left" ? "left-[calc(100%+4px)]" : "right-[calc(100%+4px)]"}`}>
+                  <span aria-hidden className={`pointer-events-none absolute top-1/2 h-10 w-10 -translate-y-1/2 overflow-hidden rounded-pill border-3 border-gold bg-card ${s.side === "left" ? "left-[calc(100%+--spacing(1))]" : "right-[calc(100%+--spacing(1))]"}`}>
                     <TutorPortrait id={ch.id} pose="idle" frame="face" className="h-full w-full" alt="" />
                   </span>
                 )}
