@@ -46,6 +46,16 @@ export function openEdge(): (open: boolean) => "focus" | "restore" | null {
   };
 }
 
+/** SegmentedControl (radiogroup): the option index an arrow / Home / End key moves to (wraps), or null */
+export function segmentKey(key: string, current: number, count: number): number | null {
+  if (count <= 0) return null;
+  if (key === "ArrowRight" || key === "ArrowDown") return (current + 1) % count;
+  if (key === "ArrowLeft" || key === "ArrowUp") return (current - 1 + count) % count;
+  if (key === "Home") return 0;
+  if (key === "End") return count - 1;
+  return null;
+}
+
 /** Tab inside a focus trap: the index to move to, or null to let the browser move normally */
 export function trapTab(count: number, current: number, shift: boolean): number | null {
   if (count <= 0) return null;

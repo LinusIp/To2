@@ -1,5 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { choiceKey, isTypingTarget, openEdge, trapTab } from "./keys";
+import { choiceKey, isTypingTarget, openEdge, segmentKey, trapTab } from "./keys";
+
+describe("segmentKey: radiogroup arrows", () => {
+  it("moves and wraps", () => {
+    expect(segmentKey("ArrowRight", 0, 2)).toBe(1);
+    expect(segmentKey("ArrowRight", 1, 2)).toBe(0);
+    expect(segmentKey("ArrowLeft", 0, 3)).toBe(2);
+    expect(segmentKey("ArrowDown", 1, 3)).toBe(2);
+    expect(segmentKey("Home", 2, 3)).toBe(0);
+    expect(segmentKey("End", 0, 3)).toBe(2);
+    expect(segmentKey("Enter", 0, 3)).toBeNull();
+  });
+});
 
 const btn = { tagName: "BUTTON" };
 

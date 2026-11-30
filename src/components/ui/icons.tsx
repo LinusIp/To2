@@ -118,6 +118,13 @@ export const BarsIcon = ({ size = 30 }: P) => (
     <rect x="17" y="3" width="4" height="18" rx="1" />
   </svg>
 );
+/** number keypad "delete one digit" (a key with a ✕ inside, pointing left) */
+export const BackspaceIcon = ({ size = 22, className }: P) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden>
+    <path d="M9 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6-7z" />
+    <path d="M12.5 9.5l5 5M17.5 9.5l-5 5" />
+  </svg>
+);
 export const KeyboardIcon = ({ size = 22, className }: P) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden>
     <rect x="2" y="6" width="20" height="12" rx="2" />

@@ -14,11 +14,12 @@ import { TOWER_QUESTIONS, comboMultiplier, towerAnswer, towerStart, type TowerSt
 import { play } from "@/lib/games/sfx";
 import type { GameQuestion } from "@/lib/games/questions";
 import { getSkill } from "@/data/skills";
+import { answerBlocks } from "@/config/tokens";
 import type { Pose } from "@/components/characters/voxel";
 import { BulbIcon, FlameLineIcon, TrophyLineIcon } from "@/components/games/icons";
 
 /** the colours of the four answer blocks (same order as .v2-block[data-i]) */
-const BLOCK = ["#2563eb", "#c2560c", "#2c6b35", "#b8392a"];
+const BLOCK = answerBlocks.map((b) => b.fill); // the block-* tokens (src/config/tokens.ts)
 
 export default function TowerGame({ settings }: { settings?: GameSettings }) {
   const { calm } = useGameSettings(settings); // a11y-hook

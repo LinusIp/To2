@@ -14,6 +14,9 @@ export const color = {
   // surfaces + text
   paper: "#fbf5ec", // page background
   "paper-2": "#f6eee1", // desktop page / sunk areas
+  sky: "#d6e8fd", // the sky that continues below the painted map / tower
+  "sky-soft": "#eaf3fd",
+  "sky-hill": "#c4e0f6", // tutor-picker hero hill
   card: "#ffffff",
   white: "#ffffff", // text / icons on a coloured fill (same as Tailwind's white)
   ink: "#1c1a17", // 16:1 on paper
@@ -42,15 +45,16 @@ export const color = {
   streak: "#fff4dc", // sidebar streak chip
   "streak-ink": "#8a5300",
   "streak-edge": "#f7dfa8",
-  // the 4 answer blocks (index 0–3) and their 3D bottom edges — white text ≥ 4.5:1 on each
-  "block-blue": "#2563eb",
-  "block-blue-edge": "#1a46b8",
-  "block-orange": "#c2560c",
-  "block-orange-edge": "#8a3d08",
-  "block-green": "#2c6b35",
-  "block-green-edge": "#1d4d25",
-  "block-red": "#b8392a",
-  "block-red-edge": "#7d2519",
+  // the 4 answer blocks (index 0–3) and their 3D bottom edges — lighter, as in the mockup: white 26 px / 900 text ≥ 3:1
+  // (large text); the small 1–4 key sits on a white badge in ink. Also used by Blok minorasi (TowerGame BLOCK colours).
+  "block-blue": "#3b82f6",
+  "block-blue-edge": "#1f5fc9",
+  "block-orange": "#e0721a",
+  "block-orange-edge": "#a85310",
+  "block-green": "#2e9a4c",
+  "block-green-edge": "#1f7036",
+  "block-red": "#e5533f",
+  "block-red-edge": "#b23a28",
   // hints: tip = encouragement (green), soft = after a miss (warm) — never red
   "hint-tip": "#e7f0e3",
   "hint-tip-ink": "#24502b",
@@ -163,6 +167,7 @@ export const space = {
   "tap-lg": "56px", // big tap targets (inclusive "big targets" mode)
   cta: "60px", // main button height
   tile: "64px", // answer block height
+  header: "64px", // inner-page header row (ScreenTop)
 } as const;
 
 /** radii → Tailwind `rounded-<name>` (sm/md/lg are the v2 20/24/30; note: these replace Tailwind's tiny sm/md/lg) */
@@ -196,8 +201,9 @@ export const shadow = {
   "press-line": "0 5px 0 var(--color-line)",
   "press-edge": "0 4px 0 var(--color-edge)",
   pill: "0 3px 0 rgba(0, 0, 0, 0.06)",
+  knob: "0 2px 0 rgba(0, 0, 0, 0.12), 0 2px 6px rgba(0, 0, 0, 0.15)", // the Switch knob
+  segment: "0 3px 0 var(--color-edge)", // the selected segment of a SegmentedControl
   exit: "0 3px 0 rgba(0, 0, 0, 0.08)",
-  "cta-glow": "0 12px 22px rgba(44, 107, 53, 0.24)",
   tabbar: "0 2px 0 rgba(70, 52, 25, 0.05), 0 10px 28px rgba(70, 52, 25, 0.14)",
   "tabbar-navy": "0 10px 28px rgba(0, 0, 0, 0.35)",
   sidebar: "6px 0 24px rgba(31, 54, 120, 0.05)",

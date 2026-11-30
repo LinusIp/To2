@@ -10,11 +10,12 @@ export function Chip({ soft, className = "", ...rest }: ComponentProps<"span"> &
  * Not interactive — it is information. Don't put aria-label on it (not allowed on a plain span): when the visible
  * icon + number alone aren't clear ("x3"), pass `srLabel` — screen readers then read that text instead of the visible one.
  * For a value that changes while playing and must be announced, pass role="status" (or "timer") yourself.
- * tone "warm" = flame text (streaks, a running timer).
+ * Colour: use `tone` — "warm" = flame (streak, a running timer), "red" = bus red (Qizil avtobus), "green" = success.
+ * (.v2-pill sits in the components layer, so a Tailwind text-* utility would also win, but tones keep it on tokens.)
  */
-export function Pill({ icon, tone = "default", srLabel, className = "", children, ...rest }: ComponentProps<"span"> & { icon?: ReactNode; tone?: "default" | "warm"; srLabel?: string }) {
+export function Pill({ icon, tone = "default", srLabel, className = "", children, ...rest }: ComponentProps<"span"> & { icon?: ReactNode; tone?: "default" | "warm" | "red" | "green"; srLabel?: string }) {
   return (
-    <span className={`v2-pill ${tone === "warm" ? "warm" : ""} ${className}`} {...rest}>
+    <span className={`v2-pill ${tone === "default" ? "" : tone} ${className}`} {...rest}>
       {icon}
       {srLabel ? (
         <>
