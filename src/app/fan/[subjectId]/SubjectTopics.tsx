@@ -11,6 +11,7 @@ import TutorPortrait from "@/components/characters/TutorPortrait";
 import TopicArt, { TOPIC_BG, topicKind } from "@/components/v2/TopicArt";
 import { Card } from "@/components/ui/Card";
 import { ProgressBar } from "@/components/ui/Progress";
+import { RoundButton } from "@/components/ui/RoundButton";
 import { BackIcon, LockIcon, SearchIcon } from "@/components/ui/icons";
 import { getSubject, SUBJECT_BY_ID, subjectSkills } from "@/config/subjects";
 import { getCharacter } from "@/config/characters";
@@ -21,9 +22,6 @@ import { useMe } from "@/lib/client/me";
 import { sectionSlug } from "@/lib/learning/tower";
 import { t } from "@/i18n/uz";
 import { ui } from "@/i18n/uz-ui";
-
-// TODO(round-button): use <RoundButton> from src/components/ui once To2-tokens lands it (same look: .v2-exit)
-const ROUND = "v2-exit ui-ring ui-hover border-0";
 
 export default function SubjectTopics({ subjectId }: { subjectId: string }) {
   const router = useRouter();
@@ -60,15 +58,12 @@ export default function SubjectTopics({ subjectId }: { subjectId: string }) {
   return (
     <div className="px-gutter pt-4 pb-section md:px-2 md:pt-6">
       <div className="flex h-12 items-center justify-between gap-3">
-        <button type="button" onClick={() => (history.length > 1 ? router.back() : router.push("/home"))} aria-label={t.nav.back} title={t.nav.back} className={ROUND}>
-          <BackIcon />
-        </button>
+        <RoundButton icon={<BackIcon />} label={t.nav.back} onClick={() => (history.length > 1 ? router.back() : router.push("/home"))} />
+
         {q !== null ? (
           <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder={ui.v2.search} aria-label={ui.v2.search} className="field h-12 min-w-0 flex-1" onBlur={() => !q && setQ(null)} />
         ) : (
-          <button type="button" onClick={() => setQ("")} aria-label={ui.v2.search} title={ui.v2.search} className={ROUND}>
-            <SearchIcon />
-          </button>
+          <RoundButton icon={<SearchIcon />} label={ui.v2.search} onClick={() => setQ("")} />
         )}
       </div>
 

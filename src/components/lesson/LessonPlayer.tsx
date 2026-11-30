@@ -5,7 +5,6 @@
 // that first tap unlocks audio on phones and starts the lesson (no /api/tutor call before it), then the same place
 // holds "Bosib gapir". All behaviour comes from the lesson engine. Tokens + primitives only (docs/interfaces.md §1–2).
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
 import { t } from "@/i18n/uz";
 import { ui } from "@/i18n/uz-ui";
 import { getSkill } from "@/data/skills";
@@ -42,6 +41,7 @@ import { Card } from "@/components/ui/Card";
 import { ExitButton } from "@/components/ui/ExitButton";
 import { Hint } from "@/components/ui/Hint";
 import { ProgressBar } from "@/components/ui/Progress";
+import { RoundButton } from "@/components/ui/RoundButton";
 import TutorPortrait from "@/components/characters/TutorPortrait";
 import { ArrowIcon, BackIcon, CheckIcon, KeyboardIcon, PlayIcon, ReplayIcon, SpeakerIcon } from "@/components/ui/icons";
 import SuccessScreen from "@/components/ui/SuccessScreen";
@@ -53,9 +53,6 @@ import LessonReport from "@/components/report/LessonReport"; // report-hook: "Xa
 
 // three.js + handwriting engine are code-split: the page shell paints first on phones.
 const ClassroomStage = lazy(() => import("./ClassroomStage"));
-
-// TODO(round-button): use <RoundButton> from src/components/ui once To2-tokens lands it (same look: .v2-exit)
-const ROUND = "v2-exit ui-ring ui-hover flex-none border-0";
 
 function Stage({ characterId }: { characterId: string }) {
   const board = useLesson((s) => s.board);
@@ -350,19 +347,18 @@ function Toolbar({ speed = false }: { speed?: boolean }) {
   const sound = muted ? ui.learn.soundOn : ui.learn.soundOff;
   return (
     <div className="flex items-center gap-2">
-      <button type="button" className={ROUND} onClick={replayStep} aria-label={t.lesson.replayStep} title={t.lesson.replayStep}>
-        <ReplayIcon />
-      </button>
-      {speed && (
-        <button type="button" className={`${ROUND} text-small font-black`} onClick={() => setRate(rate === 1 ? 0.75 : 1)} aria-label={t.lesson.speedLong(rate)} title={t.lesson.speedLong(rate)}>
-          {rate}×
-        </button>
-      )}
-      <button type="button" className={ROUND} onClick={() => setMuted(!muted)} aria-label={sound} title={sound} aria-pressed={muted}>
-        <span className={muted ? "opacity-35" : undefined}>
-          <SpeakerIcon size={18} />
-        </span>
-      </button>
+      <RoundButton icon={<ReplayIcon />} label={t.lesson.replayStep} onClick={replayStep} />
+      {speed && <RoundButton icon={<span className="text-small font-black">{rate}×</span>} label={t.lesson.speedLong(rate)} onClick={() => setRate(rate === 1 ? 0.75 : 1)} />}
+      <RoundButton
+        icon={
+          <span className={muted ? "opacity-35" : undefined}>
+            <SpeakerIcon size={18} />
+          </span>
+        }
+        label={sound}
+        pressed={muted}
+        onClick={() => setMuted(!muted)}
+      />
     </div>
   );
 }
@@ -443,9 +439,7 @@ export default function LessonPlayer({ skillId }: { skillId: string }) {
     <div className="mx-auto flex max-w-[1500px] flex-col bg-paper-2 md:gap-4 md:bg-transparent md:px-6 md:pt-6 md:pb-6">
       {/* desktop title row */}
       <div className="hidden items-center gap-3 md:flex">
-        <Link href={backHref} aria-label={t.nav.backToMap} title={t.nav.backToMap} className={ROUND}>
-          <BackIcon />
-        </Link>
+        <RoundButton icon={<BackIcon />} label={t.nav.backToMap} href={backHref} className="flex-none" />
         <div className="min-w-0 flex-1">
           <div className="text-label font-extrabold text-mut">
             {sectionLabel} · {lessonLabel} · {t.common.grade(user?.grade ?? skill.grade)}

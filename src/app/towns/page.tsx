@@ -55,8 +55,7 @@ export default function TownsPage() {
           cards.map((c) =>
             c.available ? (
               <LinkCard key={c.id} href={`/town/${c.id}`} className="flex items-center gap-3 overflow-hidden p-3" aria-label={`${c.name}, ${t.town.progress(c.done, c.total)}`}>
-                {/* TODO(sky-token): bg-blue-100 → the `sky` token once it lands */}
-                <span className="h-21 w-21 flex-none overflow-hidden rounded-tile bg-blue-100">
+                <span className="h-21 w-21 flex-none overflow-hidden rounded-tile bg-sky">
                   <img src={images[c.id] ?? "/ui/island.webp"} alt="" className="h-full w-full object-cover" />
                 </span>
                 <span className="min-w-0 flex-1">

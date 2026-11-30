@@ -14,6 +14,7 @@ import { useRouter } from "next/navigation";
 import { t } from "@/i18n/uz";
 import { MainButton } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { RoundButton } from "@/components/ui/RoundButton";
 import TutorPortrait from "@/components/characters/TutorPortrait";
 import { BackIcon, CheckIcon, LockIcon, PlayIcon, TrophyIcon } from "@/components/ui/icons";
 import { useMe } from "@/lib/client/me";
@@ -22,10 +23,8 @@ import { towerArtFor } from "@/config/towers";
 import { CURRICULA } from "@/data/curricula";
 import { buildTower, findSection, LESSON_MINUTES, LESSON_XP, skillTitle, type TowerStop } from "@/lib/learning/tower";
 
-// TODO(sky-token): bg-blue-100 / blue-50 → the `sky` / `sky-soft` tokens once To2-tokens lands them
-const SKY = "bg-blue-100";
-// TODO(round-button): use <RoundButton> from src/components/ui once To2-tokens lands it (same look: .v2-exit)
-const ROUND = "v2-exit ui-ring ui-hover flex-none border-0";
+// the light sky the painted tower fades into (mockup: the card floats over sky, not paper)
+const SKY = "bg-sky";
 
 /** How a stop LOOKS (its state word is always in the aria-label). */
 type Look = "mastered" | "current" | "next" | "quiet" | "lock";
@@ -158,9 +157,7 @@ export default function TowerScreen({ slug, course }: { slug: string; course?: s
       <section className={`relative [container-type:inline-size] md:mt-4 md:overflow-clip md:rounded-lg ${SKY}`} aria-label={found ? t.tower.road(found.section) : undefined}>
         {/* sticky header over the sky: a soft navy scrim keeps the white title readable over the art */}
         <div ref={header} data-tower-header className="sticky top-0 z-20 flex items-start gap-3 bg-linear-to-b from-navy/50 to-transparent px-gutter pt-[max(var(--spacing-gutter),env(safe-area-inset-top))] pb-8">
-          <button type="button" onClick={goBack} aria-label={t.tower.back} title={t.tower.back} className={ROUND}>
-            <BackIcon />
-          </button>
+          <RoundButton icon={<BackIcon />} label={t.tower.back} onClick={goBack} className="flex-none" />
           <div className="min-w-0 flex-1 pt-0.5 text-white">
             <h1 className="t-h2 m-0 text-white">{found ? t.tower.title(found.section) : t.common.loading}</h1>
             {tower && <p className="m-0 text-small font-extrabold">{t.tower.sub(tower.done, tower.total, tower.curriculumTitle)}</p>}
@@ -233,7 +230,7 @@ export default function TowerScreen({ slug, course }: { slug: string; course?: s
 
       {/* bottom card: the selected (default: current) stop + ONE green button */}
       {tower && selected && (
-        <div data-tower-card className="sticky bottom-0 z-30 -mt-10 bg-linear-to-b from-transparent to-blue-50 to-30% px-3 pt-3 pb-[max(var(--spacing-stack),env(safe-area-inset-bottom))] md:to-paper">
+        <div data-tower-card className="sticky bottom-0 z-30 -mt-10 bg-linear-to-b from-transparent to-sky-soft to-30% px-3 pt-3 pb-[max(var(--spacing-stack),env(safe-area-inset-bottom))] md:to-paper">
           <Card className="flex flex-col gap-3 rounded-lg p-4" aria-live="polite">
             <div className="flex items-center gap-3">
               <span className="grid h-14 w-14 flex-none place-items-center rounded-tile bg-hint-soft text-hint-soft-ink" aria-hidden>
