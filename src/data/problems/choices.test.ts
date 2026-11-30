@@ -43,7 +43,8 @@ const TEMPLATES = Object.entries(FRACTION_CHOICES).flatMap(([skill, gens]) =>
   Object.entries(gens).map(([name, gen]) => ({ id: `${skill}/${name}`, skill, gen })),
 );
 
-describe("fraction choice templates", () => {
+// 500 seeds × every template is CPU-heavy: under full-suite load the default 5 s limit flaked (To2-ui-ux/home run)
+describe("fraction choice templates", { timeout: 30_000 }, () => {
   it("every template has an independent truth function", () => {
     expect(TEMPLATES.map((t) => t.id).sort()).toEqual(Object.keys(TRUTH).sort());
   });
