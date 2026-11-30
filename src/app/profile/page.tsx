@@ -40,7 +40,7 @@ function Medal({ color, on, glyph }: { color: string; on: boolean; glyph: Glyph 
     <svg viewBox="0 0 64 76" width="58" height="68" aria-hidden>
       <path d="M18 2h10l8 24h-12z" fill={ribbon} opacity=".7" />
       <path d="M46 2H36l-8 24h12z" fill={ribbon} />
-      <circle cx="32" cy="46" r="24" fill={c} />
+      <circle cx="32" cy="46" r="24" fill={c} opacity={on ? 1 : 0.6} />
       <circle cx="32" cy="46" r="17" fill={white} opacity=".2" />
       {!on ? (
         <path d="M25 46v-4a7 7 0 0 1 14 0v4M23 46h18v11H23z" fill="none" stroke={white} strokeWidth="3" strokeLinejoin="round" />
@@ -121,7 +121,7 @@ export default function ProfilePage() {
             <div className="text-small font-extrabold text-ink">
               {user.level}-daraja · {user.xpInLevel} / {user.xpPerLevel} XP
             </div>
-            {/* ink on a light track, as in the mockup (ProgressBar has no ink tone yet) */}
+            {/* TODO(progress-ink): <ProgressBar tone="ink"> once To2-tokens adds it — ink on a light track, as in the mockup */}
             <div className="mt-2 h-2.5 overflow-hidden rounded-pill bg-card/60" role="progressbar" aria-valuemin={0} aria-valuemax={user.xpPerLevel} aria-valuenow={user.xpInLevel} aria-label="XP">
               <div className="h-full rounded-pill bg-ink" style={{ width: `${pct}%` }} />
             </div>
@@ -137,7 +137,7 @@ export default function ProfilePage() {
           <ul className="m-0 mt-3 grid list-none grid-cols-7 gap-1.5 p-0">
             {DAYS.map((d, i) => (
               <li key={d} className="flex flex-col items-center gap-1" aria-label={lit(i) ? ui.profile.dayLit(d) : ui.profile.dayOff(d)}>
-                <span className={`grid h-10 w-full max-w-11 place-items-center rounded-xl ${lit(i) ? "bg-flame/15 text-flame" : "bg-soft2 text-faint"}`} aria-hidden>
+                <span className={`grid h-10 w-full max-w-11 place-items-center rounded-xl ${lit(i) ? "bg-tan/40 text-flame" : "bg-soft2 text-faint"}`} aria-hidden>
                   <FlameLineIcon size={18} />
                 </span>
                 <span className="text-caption font-bold text-mut" aria-hidden>
@@ -151,13 +151,13 @@ export default function ProfilePage() {
         {/* badges */}
         <section aria-label={ui.v2.badges}>
           <h2 className="m-0 mb-2 font-head text-h2 font-black">{ui.v2.badges}</h2>
-          <div className="grid grid-cols-4 gap-1">
+          <div className="grid grid-cols-4 gap-2">
             {badges.map((b) => (
               <div key={b.name} className="flex flex-col items-center text-center" aria-label={`${b.name}: ${b.on ? b.sub : ui.profile.badgeLocked}`} role="img">
                 <span className={b.on ? "float-img" : ""}>
                   <Medal color={b.color} on={b.on} glyph={b.glyph} />
                 </span>
-                <b className="mt-1 text-small leading-tight font-extrabold">{b.name}</b>
+                <b className="mt-1 max-w-full text-small leading-tight font-extrabold wrap-break-word">{b.name}</b>
                 <span className="text-caption leading-tight font-bold text-mut">{b.on ? b.sub : ui.profile.badgeLocked}</span>
               </div>
             ))}

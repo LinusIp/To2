@@ -97,7 +97,9 @@ export default function TutorPicker({ value, onChange, xp, streak }: { value: Ch
     <div>
       {/* hero: flat sky, the tutor on the painted grass block */}
       {/* TODO(sky-token): bg-blue-100 / bg-blue-50 → bg-sky / bg-sky-hill once To2-tokens lands them */}
-      <section aria-label={`${t.tutors.title}: ${sel.name}`} className="relative mt-1 h-82 overflow-hidden rounded-lg bg-blue-100" data-testid="tutor-hero">
+      {/* The bubble is in the flow and the stage (h-62) sits under it, so bigger text (125 / 150 %) makes the card taller
+          instead of covering the tutor's face. */}
+      <section aria-label={`${t.tutors.title}: ${sel.name}`} className="relative mt-1 flex min-h-82 flex-col overflow-hidden rounded-lg bg-blue-100" data-testid="tutor-hero">
         <span aria-hidden className="absolute -bottom-24 -left-16 h-64 w-104 rounded-[50%] bg-blue-50" />
         <Burst fire={bump} count={14} />
         <img src="/art/tutor-base.webp" alt="" width={600} height={600} className="absolute -bottom-2 left-[58%] size-66 -translate-x-1/2 select-none" draggable={false} />
@@ -105,11 +107,12 @@ export default function TutorPicker({ value, onChange, xp, streak }: { value: Ch
           <TutorHero id={value} speaking={speech?.id === sel.id ? speech.s : null} wave={bump} className="h-full w-full" />
         </div>
         <h2 className="sr-only">{`${sel.name} — ${sel.tag}`}</h2>
-        <div aria-live="polite" className="absolute top-3 left-3 w-[54%]">
+        <div aria-live="polite" className="relative mt-3 ml-3 w-[54%]">
           <p key={bubble} className="bounce-in m-0 rounded-tile bg-card px-3.5 py-2.5 text-small leading-snug font-bold text-ink shadow-1" data-testid="greeting-bubble">
             {bubble}
           </p>
         </div>
+        <div aria-hidden className="h-62 flex-none" />
         <button
           type="button"
           onClick={() => greet(sel.id)}
@@ -131,11 +134,11 @@ export default function TutorPicker({ value, onChange, xp, streak }: { value: Ch
               aria-checked={on}
               aria-label={`${c.name}, ${c.tag}`}
               onClick={() => pick(c.id)}
-              className={`ui-ring relative flex h-36 flex-col items-center justify-end overflow-hidden rounded-md border-3 bg-card pb-2.5 ${on ? "border-ink" : "border-line"}`}
+              className={`ui-ring relative flex min-h-36 flex-col items-center justify-end overflow-hidden rounded-md border-3 bg-card px-1 pt-2 pb-2.5 ${on ? "border-ink" : "border-line"}`}
             >
-              <TutorPortrait id={c.id} pose="wave" frame="full" alt="" className="absolute top-2 left-1/2 h-22 w-17 -translate-x-1/2" style={{ objectFit: "contain", objectPosition: "50% 100%" }} />
-              <b className="relative font-head text-body leading-tight font-black">{c.name}</b>
-              <span className="relative max-w-full truncate px-1.5 text-caption font-bold text-mut">{traitOf(c)}</span>
+              <TutorPortrait id={c.id} pose="wave" frame="full" alt="" className="h-22 w-17 flex-none" style={{ objectFit: "contain", objectPosition: "50% 100%" }} />
+              <b className="max-w-full font-head text-body leading-tight font-black wrap-break-word">{c.name}</b>
+              <span className="max-w-full text-center text-caption leading-tight font-bold text-mut wrap-break-word">{traitOf(c)}</span>
               {on && (
                 <span className="bounce-in absolute top-2 right-2 grid size-7 place-items-center rounded-pill bg-ink text-white">
                   <CheckIcon size={14} />

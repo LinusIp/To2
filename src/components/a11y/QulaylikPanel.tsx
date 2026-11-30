@@ -30,8 +30,8 @@ const ORDER: PresetId[] = ["vision", "hearing", "motor", "focus"];
  *  The knob carries a faint outline so the "off" state stays ≥ 3:1 against white (non-text AA). */
 function Track({ on }: { on: boolean }) {
   return (
-    <span className={`relative inline-block h-8 w-14 flex-none rounded-pill transition-colors ${on ? "bg-cta" : "bg-edge"}`} aria-hidden>
-      <span className={`absolute top-1 left-1 size-6 rounded-pill border-2 bg-card shadow-pill transition-transform ${on ? "translate-x-6 border-card" : "border-faint"}`} />
+    <span className={`relative inline-block h-7 w-12 flex-none rounded-pill transition-colors ${on ? "bg-cta" : "bg-edge"}`} aria-hidden>
+      <span className={`absolute top-1 left-1 size-5 rounded-pill border-2 bg-card shadow-pill transition-transform ${on ? "translate-x-5 border-card" : "border-faint"}`} />
     </span>
   );
 }
@@ -62,7 +62,7 @@ export function Switch({ checked, onChange, label, description, disabled, id }: 
 /** A compact segmented pill (radios): the chosen option is ink on a soft track. */
 export function SegmentedControl({ options, value, onChange, label }: { options: { value: string; label: string }[]; value: string; onChange: (v: string) => void; label: string }) {
   return (
-    <div role="radiogroup" aria-label={label} className="inline-flex flex-wrap rounded-pill bg-soft p-1">
+    <div role="radiogroup" aria-label={label} className="inline-flex flex-wrap rounded-pill bg-soft p-0.5">
       {options.map((o) => {
         const on = o.value === value;
         return (
@@ -119,7 +119,7 @@ export function PresetCards({ sample = "always" }: { sample?: "always" | "when-o
               aria-describedby={`${uid}-${id}`}
               onClick={() => toggle(id)}
               data-testid={`preset-${id}`}
-              className={`ui-ring flex min-h-18 cursor-pointer items-center gap-3 rounded-md border-2 bg-card px-4 py-3 text-left font-[inherit] ${on ? "border-ink" : "border-line"}`}
+              className={`ui-ring flex min-h-17 cursor-pointer items-center gap-3 rounded-md border-2 bg-card px-3.5 py-2.5 text-left font-[inherit] ${on ? "border-ink" : "border-line"}`}
             >
               <span className="grid size-11 flex-none place-items-center rounded-xl bg-soft text-ink" aria-hidden>
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -127,13 +127,13 @@ export function PresetCards({ sample = "always" }: { sample?: "always" | "when-o
                 </svg>
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block font-head text-h3 leading-tight font-black text-ink">{p.title}</span>
+                <span className="block font-head text-body leading-tight font-black text-ink">{p.title}</span>
                 {on ? (
-                  <span className="mt-0.5 block text-small leading-snug font-extrabold text-cta" data-testid={`preset-${id}-enabled`}>
+                  <span className="mt-0.5 block text-caption leading-snug font-extrabold text-cta" data-testid={`preset-${id}-enabled`}>
                     {t.a11y.enabled} {enabledList(id)}
                   </span>
                 ) : (
-                  <span className="mt-0.5 block text-small leading-snug font-bold text-mut">{p.short}</span>
+                  <span className="mt-0.5 block text-caption leading-snug font-bold text-mut">{p.short}</span>
                 )}
                 <span id={`${uid}-${id}`} className="sr-only">
                   {t.a11y.presets[id].body}
@@ -311,11 +311,11 @@ export function QuickSettings() {
   const typed = useA11y((s) => !!s.typedBoard);
   const set = useA11y((s) => s.set);
   const i = Math.max(0, SCALES.indexOf(scale as (typeof SCALES)[number]));
-  const step = "ui-ring grid size-12 flex-none place-items-center rounded-xl border-2 border-line bg-card font-head text-h2 font-black text-ink disabled:opacity-40";
+  const step = "ui-ring grid size-11 flex-none place-items-center rounded-xl border-2 border-line bg-card font-head text-h3 font-black text-ink disabled:opacity-40";
   return (
-    <Card tone="line" className="flex flex-col gap-4 rounded-lg p-4" data-testid="a11y-quick">
+    <Card tone="line" className="flex flex-col gap-3 rounded-lg p-4" data-testid="a11y-quick">
       <div>
-        <div id="q-scale" className="mb-2 text-body font-extrabold">
+        <div id="q-scale" className="mb-1.5 text-small font-extrabold">
           {t.a11y.textScale}
         </div>
         <div className="flex items-center justify-between gap-stack" role="group" aria-labelledby="q-scale">
@@ -331,7 +331,7 @@ export function QuickSettings() {
         </div>
       </div>
       <div>
-        <div id="q-colors" className="mb-2 text-body font-extrabold">
+        <div id="q-colors" className="mb-1.5 text-small font-extrabold">
           {ui.v2.colors}
         </div>
         <div role="radiogroup" aria-labelledby="q-colors" className="grid grid-cols-2 gap-stack">
@@ -344,7 +344,7 @@ export function QuickSettings() {
                 role="radio"
                 aria-checked={on}
                 onClick={() => set({ highContrast: c.contrast })}
-                className={`ui-ring min-h-12 rounded-tile px-2 font-head text-body font-black ${c.cls} ${on ? "outline-3 outline-offset-2 outline-ink" : ""}`}
+                className={`ui-ring min-h-11 rounded-tile px-2 font-head text-body font-black ${c.cls} ${on ? "outline-3 outline-offset-2 outline-ink" : ""}`}
               >
                 {c.label}
               </button>
@@ -353,7 +353,7 @@ export function QuickSettings() {
         </div>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-x-stack gap-y-2">
-        <span className="text-body font-extrabold">{ui.v2.board}</span>
+        <span className="text-small font-extrabold">{ui.v2.board}</span>
         <SegmentedControl
           label={ui.v2.board}
           options={[
