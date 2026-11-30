@@ -123,7 +123,7 @@ export default function MemoryGame({ settings }: { settings?: GameSettings }) {
 
   return (
     <GameFrame v2 title={t.games.memory.name} calm={calm} announce={announce} testId="game-memory" xpFly={fly}>
-      <div className="v2-panel flex-none bg-game-scene-memory px-gutter pt-3 pb-8">
+      <div className="v2-panel flex-none bg-game-scene-memory px-gutter pt-3 pb-6">
         <div className="relative z-[2] flex items-center justify-between">
           <ExitButton />
           {/* TODO(pill-tone): <Pill tone="green"> once To2-tokens adds it */}
@@ -159,7 +159,8 @@ export default function MemoryGame({ settings }: { settings?: GameSettings }) {
                   cardEls.current[c.uid] = el;
                 }}
                 type="button"
-                className="mem-card v2-mem ui-ring block aspect-[0.86] w-full p-0"
+                className="mem-card v2-mem ui-ring block w-full p-0"
+                style={{ aspectRatio: "0.86" }}
                 data-open={open ? "1" : "0"}
                 data-done={isDone ? "1" : "0"}
                 aria-label={open ? faceText(c.face) : t.games.memory.card(i + 1)}

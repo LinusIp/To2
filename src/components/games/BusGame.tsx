@@ -179,7 +179,7 @@ export default function BusGame({ settings }: { settings?: GameSettings }) {
         <div className="flex flex-1 gap-1.5" role="img" aria-label={t.games.bus.passengers(boarded, BUS_PASSENGERS)}>
           {Array.from({ length: BUS_PASSENGERS }, (_, k) => (
             // small rounded squares that fill red (mockup 9): the square comes from the flex width
-            <span key={k} className={`bus-seat ${k < boarded ? "on" : ""} ${k === boarded - 1 && right ? "new" : ""}`} style={{ height: "auto", aspectRatio: "1" }} />
+            <span key={k} className={`bus-seat ${k < boarded ? "on" : ""} ${k === boarded - 1 && right ? "new" : ""}`} style={{ height: "auto", aspectRatio: "1", borderRadius: "28%" }} />
           ))}
         </div>
       </div>
