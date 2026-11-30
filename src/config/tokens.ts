@@ -272,3 +272,8 @@ export const gameColor = {
 Object.assign(themeVars, prefixed("--color-", gameColor));
 /** `var(--color-game-…)` for inline styles */
 export const gameVar = vars("--color-", gameColor);
+/** a see-through version of a raw #rrggbb token for SVG fills: tint(gameColor["game-chalk-blue"], 0.45) → "rgba(…, 0.45)" */
+export const tint = (hex: string, alpha: number) => {
+  const n = parseInt(hex.slice(1, 7), 16);
+  return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
+};

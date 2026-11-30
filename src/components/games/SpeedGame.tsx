@@ -17,33 +17,48 @@ import type { GameQuestion } from "@/lib/games/questions";
 import { getCharacter } from "@/config/characters";
 import { readPref, writePref } from "@/lib/client/prefs";
 import { BoltIcon } from "@/components/games/icons";
+import { MainButton } from "@/components/ui/Button";
+import { Pill } from "@/components/ui/Chip";
+import { Hint } from "@/components/ui/Hint";
+import { color, legacyColor } from "@/config/tokens";
 
-function Car({ color }: { color: string }) {
+function Car({ fill }: { fill: string }) {
   return (
     <svg viewBox="0 0 64 30" className="h-full w-full" aria-hidden>
-      <path d="M4 20c0-5 4-7 9-8l9-7h17c4 0 8 3 11 7h6c3 0 5 3 5 6v2H4z" fill={color} />
-      <path d="M24 7h14c2 0 5 2 7 5H18z" fill="#dbe6ff" />
-      <rect x={50} y={14} width={8} height={3} rx={1.5} fill="#fff" />
-      <circle cx={16} cy={22} r={5} fill="#1c1a17" />
-      <circle cx={48} cy={22} r={5} fill="#1c1a17" />
+      <path d="M4 20c0-5 4-7 9-8l9-7h17c4 0 8 3 11 7h6c3 0 5 3 5 6v2H4z" fill={fill} />
+      <path d="M24 7h14c2 0 5 2 7 5H18z" fill={legacyColor["blue-100"]} />
+      <rect x={50} y={14} width={8} height={3} rx={1.5} fill={color.white} />
+      <circle cx={16} cy={22} r={5} fill={color.ink} />
+      <circle cx={48} cy={22} r={5} fill={color.ink} />
     </svg>
   );
 }
 
-function Lane({ label, n, color, testId }: { label: string; n: number; color: string; testId: string }) {
+/** the chequered finish line (2 × 6 squares) */
+function Finish() {
+  return (
+    <svg viewBox="0 0 2 6" preserveAspectRatio="none" className="absolute top-1 right-2 bottom-1 h-[calc(100%-0.5rem)] w-3" aria-hidden>
+      {Array.from({ length: 12 }, (_, k) => (
+        <rect key={k} x={k % 2} y={Math.floor(k / 2)} width={1} height={1} fill={(k + Math.floor(k / 2)) % 2 ? color.ink : color.white} />
+      ))}
+    </svg>
+  );
+}
+
+function Lane({ label, n, fill, testId }: { label: string; n: number; fill: string; testId: string }) {
   return (
     <div>
-      <div className="flex justify-between text-[15px] font-extrabold text-[#6b6357]">
+      <div className="flex justify-between text-label font-extrabold text-mut">
         <span>{label}</span>
         <span data-testid={`${testId}-count`}>
           {n} / {LAP}
         </span>
       </div>
-      <div className="relative mt-1.5 h-[44px] overflow-hidden rounded-[14px] bg-[#5b5f78]">
+      <div className="relative mt-1 h-10 overflow-hidden rounded-tile bg-game-road">
         <span className="absolute inset-x-3 top-1/2 border-t-2 border-dashed border-white/60" aria-hidden />
-        <span className="absolute top-1 right-2 bottom-1 w-[12px] bg-[repeating-linear-gradient(0deg,#fff_0_6px,#1c1a17_6px_12px)]" aria-hidden />
-        <span className="lane-car absolute top-[7px] h-[30px] w-[60px]" style={{ left: `calc(${(n / LAP) * 82}% + 4px)` }} data-testid={testId}>
-          <Car color={color} />
+        <Finish />
+        <span className="lane-car absolute top-2 h-6 w-12" style={{ left: `calc(${(n / LAP) * 82}% + 0.25rem)` }} data-testid={testId}>
+          <Car fill={fill} />
         </span>
       </div>
     </div>
@@ -225,66 +240,68 @@ export default function SpeedGame({ settings }: { settings?: GameSettings }) {
 
   return (
     <GameFrame v2 title={t.games.speed.name} calm={calm} announce={announce} testId="game-speed" xpFly={fly}>
-      <div className="v2-panel flex-none bg-[#dcefd5] px-4 pt-3 pb-14">
+      <div className="v2-panel flex-none bg-game-scene-speed px-gutter pt-3 pb-12">
         <div className="relative z-[2] flex items-center justify-between">
           <ExitButton />
-          <span className={`v2-pill ${!untimed && left <= 10 && phase === "play" ? "text-[#b42318]" : "text-[#c2410c]"}`} role="timer" aria-label={untimed ? t.games.speed.untimed : t.games.speed.timeLeft(left)} data-testid="speed-clock">
-            <BoltIcon size={18} /> {clock}
-          </span>
+          <Pill tone="warm" role="timer" data-testid="speed-clock">
+            <BoltIcon size={18} />
+            <span aria-hidden>{clock}</span>
+            <span className="sr-only">{untimed ? t.games.speed.untimed : t.games.speed.timeLeft(left)}</span>
+          </Pill>
         </div>
-        <div className="mx-auto -mt-2 aspect-square w-[70%] max-w-[300px]">
+        <div className="mx-auto -mt-4 aspect-square w-[66%] max-w-72">
           <img src="/art/game-tezkor-hisob.webp" alt="" width={600} height={600} className="art-float h-full w-full object-contain" />
         </div>
       </div>
 
       {/* you vs your tutor */}
-      <div ref={lanes} className="relative z-[2] mx-4 -mt-14 flex flex-col gap-3 rounded-[26px] bg-white px-4 py-4 shadow-[0_6px_18px_rgba(30,60,20,.08)]" data-testid="race-lanes">
-        <Lane label={t.games.speed.you} n={me} color="#d63a2f" testId="race-me" />
-        <Lane label={rivalName} n={rival} color="#2563eb" testId="race-rival" />
+      <div ref={lanes} className="relative z-[2] mx-gutter -mt-12 flex flex-col gap-2 rounded-md bg-card px-4 py-3.5 shadow-1" data-testid="race-lanes">
+        <Lane label={t.games.speed.you} n={me} fill={color["bus-red"]} testId="race-me" />
+        <Lane label={rivalName} n={rival} fill={color["block-blue"]} testId="race-rival" />
         {note && (
-          <div className="absolute inset-x-6 top-1/2 -translate-y-1/2 rounded-[16px] bg-[#1c1a17] px-4 py-2.5 text-center text-[16px] font-black text-white" aria-hidden>
+          <div className="absolute inset-x-6 top-1/2 -translate-y-1/2 rounded-tile bg-ink px-4 py-2.5 text-center text-body font-black text-white" aria-hidden>
             {note}
           </div>
         )}
       </div>
 
-      <div className="flex flex-1 flex-col px-5 pt-5 pb-6">
+      <div className="flex flex-1 flex-col px-gutter pt-8 pb-6">
         {phase === "ready" && (
           <div className="flex flex-1 flex-col gap-3">
-            <div className="v2-label">{t.games.speed.goLabel}</div>
-            <div className="text-[16px] font-bold text-[#3d382f]">{t.games.speed.desc2(rivalName)}</div>
-            <label className="flex min-h-12 cursor-pointer items-center gap-3 rounded-[18px] bg-white px-3.5 py-2.5 font-extrabold shadow-[0_3px_0_var(--color-line)]">
-              <input type="checkbox" className="h-5 w-5 accent-[#2c6b35]" checked={untimed} onChange={toggleUntimed} disabled={a11yUntimed} data-testid="speed-untimed" />
+            <div className="v2-label text-caption!">{t.games.speed.goLabel}</div>
+            <div className="t-body text-ink">{t.games.speed.desc2(rivalName)}</div>
+            <label className="flex min-h-12 cursor-pointer items-center gap-3 rounded-tile bg-card px-3.5 py-2.5 font-extrabold shadow-press-line">
+              <input type="checkbox" className="h-5 w-5 accent-cta" checked={untimed} onChange={toggleUntimed} disabled={a11yUntimed} data-testid="speed-untimed" />
               <span>
                 {t.games.speed.untimed}
-                <span className="block text-[12.5px] text-[#6b6357]">{a11yUntimed ? t.a11y.untimedByProfile : t.games.speed.untimedHint}</span>
+                <span className="block text-caption text-mut">{a11yUntimed ? t.a11y.untimedByProfile : t.games.speed.untimedHint}</span>
               </span>
             </label>
             {err && (
-              <div role="alert" className="v2-hint soft">
+              <Hint tone="soft" role="alert">
                 {t.common.error}
-              </div>
+              </Hint>
             )}
             <div className="mt-auto pt-3">
-              <button type="button" className="v2-main" onClick={() => void begin()} disabled={!skills || loading} autoFocus>
+              <MainButton onClick={() => void begin()} disabled={!skills || loading} autoFocus>
                 {loading ? t.games.loading : `${t.games.speed.start} · ${t.games.best(best)}`}
-              </button>
+              </MainButton>
             </div>
           </div>
         )}
         {phase === "play" && q && (
           <>
-            <div className="v2-label">{t.games.speed.goLabel}</div>
-            <div className="mt-1.5 font-head text-[40px] leading-[1.1] font-black text-ink" data-testid="game-question">
+            <div className="v2-label text-caption!">{t.games.speed.goLabel}</div>
+            <div className="mt-1.5 font-head text-h1 leading-tight font-black text-ink" data-testid="game-question">
               {q.q}
             </div>
-            <div className="mt-5">
+            <div className="mt-4">
               <Choices variant="v2blocks" cols={3} question={q.q} choices={q.choices} onPick={pick} disabled={picked != null} picked={picked} correct={picked != null ? q.correct : null} />
             </div>
             {picked != null && picked !== q.correct && (
-              <div className="v2-hint soft mt-4" role="status">
+              <Hint tone="soft" live className="mt-4">
                 {t.games.wrong(q.choices[q.correct])}
-              </div>
+              </Hint>
             )}
           </>
         )}

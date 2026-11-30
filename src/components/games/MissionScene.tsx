@@ -5,12 +5,14 @@
 // answer is written in yellow chalk. `still` = no animation (finale panels, calm mode does it via CSS).
 // Model + values: src/lib/games/scenes.ts (a test checks every solved scene shows the item's answer).
 import type { ReactNode } from "react";
+import { gameColor, legacyColor, tint } from "@/config/tokens";
 import { sceneValue, uzNum, type Icon, type Scene, type SignIcon, type Vehicle } from "@/lib/games/scenes";
 
 export const SCENE_W = 320;
 export const SCENE_H = 190;
 
-const C = { chalk: "#f3f0e6", dim: "rgba(243,240,230,.45)", yellow: "#f2c94c", blue: "#9cc9ff", pink: "#ffb3c7", orange: "#ff9f43", green: "#7ee0a0" };
+// chalk colours = the board tokens (raw values: SVG fills); tint() makes the see-through fills from them
+const C = { chalk: legacyColor.chalk, dim: tint(legacyColor.chalk, 0.45), yellow: legacyColor["chalk-yellow"], blue: gameColor["game-chalk-blue"], pink: gameColor["game-chalk-pink"], orange: legacyColor.note, green: gameColor["game-chalk-green"] };
 const FONT = "var(--font-chalk), Kalam, 'Comic Sans MS', cursive";
 
 function T({ x, y, children, size = 15, color = C.chalk, anchor = "middle", pop, delay = 0 }: { x: number; y: number; children: ReactNode; size?: number; color?: string; anchor?: "start" | "middle" | "end"; pop?: boolean; delay?: number }) {
@@ -146,10 +148,10 @@ function Body({ s, on }: { s: Scene; on: boolean }) {
           <T x={160} y={34}>{`${uzNum(s.total)} ${s.u}`}</T>
           <path d="M20 44H300M20 38v12M300 38v12" {...stroke} />
           {/* the row itself: tall pieces so they read on a phone */}
-          <rect x={21} y={66} width={w - 2} height={30} rx={2} fill="rgba(242,201,76,.25)" stroke={C.yellow} strokeWidth={2} />
+          <rect x={21} y={66} width={w - 2} height={30} rx={2} fill={tint(C.yellow, 0.25)} stroke={C.yellow} strokeWidth={2} />
           <T x={20 + w / 2} y={62} size={11} color={C.yellow} anchor="start">{`${uzNum(s.unit)} ${s.u}`}</T>
           {!on && <rect x={20} y={66} width={280} height={30} rx={2} fill="none" stroke={C.dim} strokeDasharray="5 5" />}
-          {Array.from({ length: n - 1 }, (_, i) => <P key={i} on={on} i={i}><rect x={21 + (i + 1) * w} y={66} width={w - 2} height={30} rx={2} fill="rgba(243,240,230,.12)" stroke={C.chalk} strokeWidth={2} /></P>)}
+          {Array.from({ length: n - 1 }, (_, i) => <P key={i} on={on} i={i}><rect x={21 + (i + 1) * w} y={66} width={w - 2} height={30} rx={2} fill={tint(C.chalk, 0.12)} stroke={C.chalk} strokeWidth={2} /></P>)}
           <path d="M14 110H306" {...stroke} opacity={0.5} />
           <Ans x={160} y={150} on={on} text={`${uzNum(vn)} ta`} size={26} />
         </g>
@@ -180,7 +182,7 @@ function Body({ s, on }: { s: Scene; on: boolean }) {
       const per = 2 * (w + h);
       return (
         <g>
-          <rect x={x0} y={y0} width={w} height={h} fill="rgba(126,224,160,.12)" stroke={C.dim} strokeDasharray="4 6" strokeWidth={1.5} />
+          <rect x={x0} y={y0} width={w} height={h} fill={tint(C.green, 0.12)} stroke={C.dim} strokeDasharray="4 6" strokeWidth={1.5} />
           <T x={x0 + w / 2} y={y0 - 8}>{`${uzNum(s.w)} ${s.u}`}</T>
           <T x={x0 + w + 8} y={y0 + h / 2 + 5} anchor="start">{`${uzNum(s.h)} ${s.u}`}</T>
           {on && (
@@ -249,7 +251,7 @@ function Body({ s, on }: { s: Scene; on: boolean }) {
       const b = s.base * k, h = s.h * k, x0 = 160 - b / 2, yb = 140;
       return (
         <g>
-          {on && <path className="sc-pop" d={`M${x0} ${yb}L${160} ${yb - h}L${x0 + b} ${yb}z`} fill="rgba(242,201,76,.25)" />}
+          {on && <path className="sc-pop" d={`M${x0} ${yb}L${160} ${yb - h}L${x0 + b} ${yb}z`} fill={tint(C.yellow, 0.25)} />}
           <path d={`M${x0} ${yb}L${160} ${yb - h}L${x0 + b} ${yb}z`} {...stroke} />
           <path d={`M160 ${yb - h}V${yb}`} {...stroke} strokeDasharray="4 5" stroke={C.blue} />
           <T x={168} y={yb - h / 2 + 5} anchor="start" color={C.blue}>{`h = ${uzNum(s.h)} ${s.u}`}</T>
@@ -285,11 +287,11 @@ function Body({ s, on }: { s: Scene; on: boolean }) {
         <g>
           <T x={160} y={36}>{s.mode === "sum" ? `${s.have}/${s.parts} + ${add}/${s.parts}` : `${s.label}: ${s.have}/${s.parts} tayyor`}</T>
           {Array.from({ length: s.parts }, (_, i) => {
-            const fill = i < s.have ? (s.mode === "sum" ? "rgba(156,201,255,.45)" : "rgba(243,240,230,.35)") : s.mode === "sum" && i < s.have + add ? "rgba(255,179,199,.45)" : "none";
+            const fill = i < s.have ? (s.mode === "sum" ? tint(C.blue, 0.45) : tint(C.chalk, 0.35)) : s.mode === "sum" && i < s.have + add ? tint(C.pink, 0.45) : "none";
             return <rect key={i} x={x0 + i * w} y={y0} width={w} height={48} fill={fill} {...{ stroke: C.chalk, strokeWidth: 2 }} />;
           })}
           {s.mode === "rest" &&
-            Array.from({ length: s.parts - s.have }, (_, i) => <P key={i} on={on} i={i} step={120}><rect x={x0 + (s.have + i) * w + 3} y={y0 + 3} width={w - 6} height={42} fill="rgba(242,201,76,.45)" /></P>)}
+            Array.from({ length: s.parts - s.have }, (_, i) => <P key={i} on={on} i={i} step={120}><rect x={x0 + (s.have + i) * w + 3} y={y0 + 3} width={w - 6} height={42} fill={tint(C.yellow, 0.45)} /></P>)}
           {s.mode === "sum" && on && <rect className="sc-pop" x={x0 - 4} y={y0 - 4} width={(s.have + add) * w + 8} height={56} rx={6} fill="none" stroke={C.yellow} strokeWidth={3} />}
           <Ans x={160} y={160} on={on} text={`${v}${s.mode === "sum" ? ` ${s.label}` : ` ${s.label} qoldi`}`} size={24} />
         </g>
@@ -468,7 +470,7 @@ function SignBody({ s, on, answer }: { s: Extract<Scene, { kind: "sign" }>; on: 
 export default function MissionScene({ scene, solved, answer, label, className, still }: { scene: Scene; solved: boolean; answer: string; label?: string; className?: string; still?: boolean }) {
   return (
     <svg viewBox={`0 0 ${SCENE_W} ${SCENE_H}`} className={`${className ?? ""} ${still ? "sc-still" : ""}`} role="img" aria-label={label} data-testid="mission-scene" data-solved={solved ? "1" : "0"}>
-      <rect x={2} y={2} width={SCENE_W - 4} height={SCENE_H - 4} rx={14} fill="#253a30" stroke="#8a5a2c" strokeWidth={4} />
+      <rect x={2} y={2} width={SCENE_W - 4} height={SCENE_H - 4} rx={14} fill={legacyColor.chalkboard} stroke={gameColor["game-wood"]} strokeWidth={4} />
       {scene.kind === "sign" ? <SignBody s={scene} on={solved} answer={answer} /> : <Body s={scene} on={solved} />}
     </svg>
   );
@@ -480,7 +482,7 @@ export function ScenePanel({ scene, answer, x, y, w, missed }: { scene: Scene; a
   return (
     <g opacity={missed ? 0.5 : 1}>
       <svg x={x} y={y} width={w} height={h} viewBox={`0 0 ${SCENE_W} ${SCENE_H}`} className="sc-still">
-        <rect x={2} y={2} width={SCENE_W - 4} height={SCENE_H - 4} rx={14} fill="#253a30" stroke={missed ? "#f3f0e6" : "#8a5a2c"} strokeWidth={missed ? 6 : 8} strokeDasharray={missed ? "18 14" : undefined} />
+        <rect x={2} y={2} width={SCENE_W - 4} height={SCENE_H - 4} rx={14} fill={legacyColor.chalkboard} stroke={missed ? C.chalk : gameColor["game-wood"]} strokeWidth={missed ? 6 : 8} strokeDasharray={missed ? "18 14" : undefined} />
         {scene.kind === "sign" ? <SignBody s={scene} on answer={answer} /> : <Body s={scene} on />}
       </svg>
     </g>
