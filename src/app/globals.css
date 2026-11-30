@@ -1016,14 +1016,23 @@ html[data-calm] .float-img-slow,
 html[data-calm] .pulse-current { animation: none !important; }
 
 /* ── v2 tab bar: a floating card on paper; navy on the games hub (TabShell in the root layout) ── */
+/* S1 (baseline 30 Nov): unselected labels are muted like the mockup, but no lighter than AA allows: the mockup's
+   own greys (≈ #a0978a on white, ≈ #868cc2 on navy) are below 4.5:1, so we stop at the AA limit. Unselected tabs are
+   one weight lighter than the selected one. High-contrast mode keeps the full-strength tokens. */
 .tabbar { background: var(--color-card); box-shadow: var(--shadow-tabbar); }
-.tabbar a { color: var(--color-tab-ink); } /* 4.8:1 on white */
+.tabbar a { color: color-mix(in srgb, var(--color-tab-ink) 92%, var(--color-card)); } /* ≈ #7a7368, 4.7:1 on white */
+.tabbar a .tab-pill { font-weight: 700; }
 .tabbar a[aria-current="page"] { color: var(--color-ink); }
-.tabbar a[aria-current="page"] .tab-pill { background: var(--color-tan-soft); }
+.tabbar a[aria-current="page"] .tab-pill { background: var(--color-tan-soft); font-weight: 800; }
 .tabbar.navy { background: var(--color-navy-2); box-shadow: var(--shadow-tabbar-navy); }
-.tabbar.navy a { color: var(--color-navy-ink); } /* 7.7:1 on navy */
+.tabbar.navy a { color: color-mix(in srgb, var(--color-navy-ink) 76%, var(--color-navy-2)); } /* ≈ #959ac7, 5.1:1 on navy-2 */
 .tabbar.navy a[aria-current="page"] { color: var(--color-white); }
-.tabbar.navy a[aria-current="page"] .tab-pill { background: var(--color-navy-3); }
+/* a dimmer slate-navy pill, as in mockup 7 (≈ #343a75; white on it 11:1) */
+.tabbar.navy a[aria-current="page"] .tab-pill { background: color-mix(in srgb, var(--color-navy-ink) 14%, var(--color-navy-2)); }
+html[data-contrast] .tabbar a { color: var(--color-tab-ink); }
+html[data-contrast] .tabbar.navy a { color: var(--color-navy-ink); }
+html[data-contrast] .tabbar a[aria-current="page"] { color: var(--color-ink); }
+html[data-contrast] .tabbar.navy a[aria-current="page"] { color: var(--color-white); }
 
 /* ───────── O'yinlar v2 (Buddy mockups 7–10, 9a, 9b) ─────────
    These classes are also the look of the UI primitives (src/components/ui: MainButton, GhostButton, ChoiceTile, Pill,
