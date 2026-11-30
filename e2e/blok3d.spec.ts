@@ -66,7 +66,7 @@ test.describe("Blok minorasi 3D", () => {
 
     // the topic is on the chalk heading; progress is shown once ("0 / 10"), no separate "n blok"
     await expect(page.getByTestId("tower-topic")).toHaveText("Maxrajlari har xil kasrlarni qo'shish");
-    await expect(page.getByTestId("tower-height")).toHaveText(/^\s*0 \/ 10\s*$/);
+    await expect(page.getByTestId("tower-height-n")).toHaveText(/^\s*0 \/ 10\s*$/);
     await expect(page.getByTestId("tower-site").getByText(/\d+ blok\b/)).toHaveCount(0);
 
     // 4 big numbered buttons, real DOM text
@@ -78,16 +78,31 @@ test.describe("Blok minorasi 3D", () => {
       await expect(b).toHaveAttribute("aria-label", new RegExp(`^${i + 1}: `));
       await expect(b.locator(".choice-key")).toHaveText(String(i + 1));
     }
+    // info pills: no aria-label on a span (ARIA); the visible short text is aria-hidden, a sentence is for screen readers
+    for (const id of ["tower-height", "tower-streak"]) {
+      await expect(page.getByTestId(id)).not.toHaveAttribute("aria-label", /.*/);
+      await expect(page.getByTestId(id).locator(".sr-only")).not.toBeEmpty();
+    }
+    await expect(page.getByTestId("tower-height").locator(".sr-only")).toHaveText("Minora: 10 qavatdan 0 tasi qurildi.");
+    // the question is at most 2 lines (a type token step, scaled down for long questions)
+    const qbox = await page.getByTestId("game-question").evaluate((e) => ({ lines: Math.round(e.scrollHeight / parseFloat(getComputedStyle(e).lineHeight)), fit: e.getAttribute("data-fit") }));
+    expect(qbox.lines).toBeLessThanOrEqual(2);
+    expect(qbox.fit).toMatch(/^t-(display|h1|h2|h3)$/);
     // ONE canvas: the learner's tutor is mounted into the tower's own three.js scene
     await expect(page.getByTestId("tower-3d")).toHaveAttribute("data-tutor", "scene", { timeout: 20_000 });
     await expect(page.getByTestId("tower-site").locator("canvas")).toHaveCount(1);
     await page.waitForTimeout(800); // the block swings on the hook
+    // the tutor's bubble is next to the tutor (above its head, left part of the scene), not in the far corner
+    const spot = await page.getByTestId("tower-bubble-spot").boundingBox();
+    const site = await page.getByTestId("tower-site").boundingBox();
+    expect(spot!.x).toBeLessThan(site!.x + site!.width * 0.45);
+    expect(spot!.y + spot!.height).toBeLessThan(site!.y + site!.height * 0.8);
     await page.screenshot({ path: `${SHOTS}/blok3d-1-start.png` });
 
     // right (key 1–4): the block lands, the tutor cheers, "1 / 10"
     let q = await current(page, qs);
     await page.keyboard.press(String(q.correct + 1));
-    await expect(page.getByTestId("tower-height")).toHaveText(/^\s*1 \/ 10\s*$/, { timeout: 5000 });
+    await expect(page.getByTestId("tower-height-n")).toHaveText(/^\s*1 \/ 10\s*$/, { timeout: 5000 });
     await page.waitForTimeout(250);
     await page.screenshot({ path: `${SHOTS}/blok3d-2-right.png` });
     // +XP flies UNDER the chalk heading (lower z-index) and ends on the "n / 10" pill
@@ -112,12 +127,12 @@ test.describe("Blok minorasi 3D", () => {
     await expect(page.getByTestId("tower-bubble")).toHaveText(q.hint);
     await page.waitForTimeout(150); // the block tips off the top (the capture itself takes a while)
     await page.screenshot({ path: `${SHOTS}/blok3d-3-wrong.png` });
-    await expect(page.getByTestId("tower-height")).toHaveText(/^\s*1 \/ 10\s*$/);
+    await expect(page.getByTestId("tower-height-n")).toHaveText(/^\s*1 \/ 10\s*$/);
     await expect.poll(() => io.checks.includes(q.hint)).toBe(true); // asked check=1 for the hint, never generated it
     // the same question stays: answer it right
     await expect(choices.nth(q.correct)).toBeEnabled({ timeout: 5000 });
     await page.keyboard.press(String(q.correct + 1));
-    await expect(page.getByTestId("tower-height")).toHaveText(/^\s*2 \/ 10\s*$/, { timeout: 5000 });
+    await expect(page.getByTestId("tower-height-n")).toHaveText(/^\s*2 \/ 10\s*$/, { timeout: 5000 });
 
     // the rest right, through the goal line, to the end card
     let goalShot = false;
@@ -136,10 +151,10 @@ test.describe("Blok minorasi 3D", () => {
     goalShot = true;
     expect(goalShot).toBe(true);
     // past the goal the counter stops at "10 / 10" (never "22 / 10"); the full height is on the end card
-    await expect(page.getByTestId("tower-height")).toHaveText(/^\s*10 \/ 10\s*$/);
+    await expect(page.getByTestId("tower-height-n")).toHaveText(/^\s*10 \/ 10\s*$/);
     const floors = Number(await page.getByTestId("tower-height").getAttribute("data-floors"));
     expect(floors).toBeGreaterThanOrEqual(10);
-    await expect(page.getByTestId("tower-height")).toHaveAttribute("aria-label", new RegExp(`Maqsadga yetdingiz! Minora ${floors} qavat`));
+    await expect(page.getByTestId("tower-height").locator(".sr-only")).toHaveText(new RegExp(`Maqsadga yetdingiz! Minora ${floors} qavat`));
     await expect(page.getByTestId("game-end")).toContainText(`${floors} blok`);
     await expect(page.getByTestId("game-end")).toContainText(/XP/);
 
@@ -162,6 +177,24 @@ test.describe("Blok minorasi 3D", () => {
     await expect.poll(() => io.spent.includes(q.hint)).toBe(true); // the cached audio is fetched (free)
   });
 
+  test("a long question scales down to fit 2 lines (the tiles stay put)", async ({ page }) => {
+    await setup(page);
+    const long = "2 ta daftar 16000 so'm turadi. Shunday 4 ta daftar necha so'm bo'ladi?";
+    await page.route("**/api/games?game=tower**", async (r) => {
+      const res = await r.fetch();
+      const j = (await res.json()) as { questions: Q[] };
+      j.questions[0].q = long;
+      await r.fulfill({ response: res, json: j });
+    });
+    await open(page);
+    const q = page.getByTestId("game-question");
+    await expect(q).toHaveText(long);
+    await expect(q).not.toHaveAttribute("data-fit", "t-display");
+    const lines = await q.evaluate((e) => Math.round(e.scrollHeight / parseFloat(getComputedStyle(e).lineHeight)));
+    expect(lines).toBeLessThanOrEqual(2);
+    await page.screenshot({ path: `${SHOTS}/blok3d-long-question.png` });
+  });
+
   test("crane.glb loads; if it fails, a yellow box crane stands in", async ({ page }) => {
     await setup(page);
     await open(page);
@@ -182,7 +215,7 @@ test.describe("Blok minorasi 3D", () => {
     let q = await current(page, qs);
     await page.keyboard.press(String(q.correct + 1));
     // no lowering animation: the block is on the tower at once (the 3D one takes ~0.9 s)
-    await expect(page.getByTestId("tower-height")).toHaveText(/^\s*1 \/ 10\s*$/, { timeout: 400 });
+    await expect(page.getByTestId("tower-height-n")).toHaveText(/^\s*1 \/ 10\s*$/, { timeout: 400 });
     await expect(page.getByTestId("game-choice").first()).toBeEnabled({ timeout: 3000 });
     q = await current(page, qs);
     await page.keyboard.press(String(((q.correct + 1) % 4) + 1));

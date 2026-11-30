@@ -1,5 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { shellFor } from "./shellRoutes";
+import { shellFor, tabActive } from "./shellRoutes";
+
+describe("tabActive: segment-aware tab highlight", () => {
+  const lessons = ["/towns", "/town", "/tower", "/fan", "/map", "/roadmap", "/lesson", "/practice"];
+  it("lights for the route and anything under it", () => {
+    for (const p of ["/towns", "/town/3", "/tower/kasrlar", "/fan/matematika", "/lesson/frac-add-unlike", "/practice/x", "/towns/", "/town/3?x=1"]) expect(tabActive(p, lessons), p).toBe(true);
+  });
+  it("does not light for a route that only shares a prefix", () => {
+    for (const p of ["/townhall", "/fancy", "/mapping", "/lessons-old", "/home", "/", "", null]) expect(tabActive(p, lessons), String(p)).toBe(false);
+    expect(tabActive("/games/tower", ["/games"])).toBe(true);
+    expect(tabActive("/gamesroom", ["/games"])).toBe(false);
+  });
+});
 
 describe("shellFor: which chrome a route gets (keeps each route's behaviour from before TabShell)", () => {
   it("tab screens", () => {

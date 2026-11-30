@@ -4,7 +4,7 @@
 // is missing — the game never breaks.
 // The tutor (the learner's own) is mounted into the same scene (ONE canvas) by `mountSiteTutor` (./siteTutor);
 // the scene's move counters (cheer / point / wave) drive it.
-import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
+import { forwardRef, useEffect, useImperativeHandle, useRef, useState, type ReactNode } from "react";
 import type { TowerScene } from "./scene";
 import { mountSiteTutor, type SiteTutorMode } from "./siteTutor";
 
@@ -22,12 +22,23 @@ export interface Tower3DHandle {
   wave(): void;
 }
 
-const Tower3D = forwardRef<Tower3DHandle, { characterId: string; calm: boolean; blocks: readonly number[] }>(function Tower3D({ characterId, calm, blocks }, ref) {
+/** the tutor's speech bubble: above the tutor's head (it follows the camera); bottom-left when the tutor is out of view */
+export function TutorBubbleSpot({ head, children }: { head: { x: number; y: number; visible: boolean } | null; children: ReactNode }) {
+  if (!head?.visible) return <div className="absolute bottom-4 left-4 z-[3] w-max max-w-[62%]">{children}</div>;
+  return (
+    <div className="absolute z-[3] w-max max-w-[210px]" style={{ left: `max(12px, calc(${(head.x * 100).toFixed(2)}% - 28px))`, bottom: `calc(${((1 - head.y) * 100).toFixed(2)}% + 10px)` }} data-testid="tower-bubble-spot">
+      {children}
+    </div>
+  );
+}
+
+const Tower3D = forwardRef<Tower3DHandle, { characterId: string; calm: boolean; blocks: readonly number[]; bubble?: ReactNode }>(function Tower3D({ characterId, calm, blocks, bubble }, ref) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [scene, setScene] = useState<TowerScene | null>(null);
   const [ready, setReady] = useState(false);
   const [crane, setCrane] = useState<"" | "glb" | "fallback">("");
   const [tutorMode, setTutorMode] = useState<SiteTutorMode>("loading");
+  const [head, setHead] = useState<{ x: number; y: number; visible: boolean } | null>(null);
   const initial = useRef(blocks);
   const calmRef = useRef(calm);
   calmRef.current = calm;
@@ -44,6 +55,7 @@ const Tower3D = forwardRef<Tower3DHandle, { characterId: string; calm: boolean; 
         if (!alive) return;
         s = new TowerScene(el, { calm: calmRef.current });
         s.onCrane = (k) => alive && setCrane(k);
+        s.onView = () => alive && s && setHead(s.tutorHead());
         s.setBlocks(initial.current);
         s.hang(true);
         ro = new ResizeObserver(() => s?.resize());
@@ -107,6 +119,7 @@ const Tower3D = forwardRef<Tower3DHandle, { characterId: string; calm: boolean; 
       {/* painted fallback until the first 3D frame (and for good if WebGL is missing) */}
       <img src="/art/game-blok-minorasi.webp" alt="" width={600} height={600} className="absolute inset-x-0 top-[8%] mx-auto h-[84%] w-auto object-contain transition-opacity duration-300" style={{ opacity: ready ? 0 : 1 }} aria-hidden />
       <canvas ref={canvas} className="absolute inset-0 h-full w-full transition-opacity duration-300" style={{ opacity: ready ? 1 : 0 }} aria-hidden />
+      {bubble && <TutorBubbleSpot head={ready && tutorMode === "scene" ? head : null}>{bubble}</TutorBubbleSpot>}
     </div>
   );
 });

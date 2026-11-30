@@ -23,9 +23,10 @@ export const ChartIcon = ({ size = 24, className }: P) => (
 );
 export const GearIcon = ({ size = 24, className }: P) => (
   <svg width={size} height={size} viewBox="0 0 24 24" className={className} aria-hidden>
-    <g fill="none" stroke="currentColor" strokeWidth="2">
+    {/* an 8-tooth gear outline + hub (drawn for this app; the old circle with rays read as a sun) */}
+    <g fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round">
+      <path d="M19.13 10.03L21.86 10.31L21.86 13.69L19.13 13.97L18.44 15.65L20.17 17.77L17.77 20.17L15.65 18.44L13.97 19.13L13.69 21.86L10.31 21.86L10.03 19.13L8.35 18.44L6.23 20.17L3.83 17.77L5.56 15.65L4.87 13.97L2.14 13.69L2.14 10.31L4.87 10.03L5.56 8.35L3.83 6.23L6.23 3.83L8.35 5.56L10.03 4.87L10.31 2.14L13.69 2.14L13.97 4.87L15.65 5.56L17.77 3.83L20.17 6.23L18.44 8.35Z" />
       <circle cx="12" cy="12" r="3.2" />
-      <path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" />
     </g>
   </svg>
 );
@@ -116,6 +117,13 @@ export const BarsIcon = ({ size = 30 }: P) => (
     <rect x="3" y="13" width="4" height="8" rx="1" />
     <rect x="10" y="8" width="4" height="13" rx="1" />
     <rect x="17" y="3" width="4" height="18" rx="1" />
+  </svg>
+);
+/** number keypad "delete one digit" (a key with a ✕ inside, pointing left) */
+export const BackspaceIcon = ({ size = 22, className }: P) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden>
+    <path d="M9 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6-7z" />
+    <path d="M12.5 9.5l5 5M17.5 9.5l-5 5" />
   </svg>
 );
 export const KeyboardIcon = ({ size = 22, className }: P) => (

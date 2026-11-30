@@ -5,9 +5,10 @@
 //   <ChoiceTile>    one tile: variant "block" (index 0–3 → blue / orange / green / red, ≥ 64 px) or "card" (white)
 // States: idle · selected (select-then-check games) · right · wrong · disabled. Wrong is soft (faded block / tan card) —
 // never a red error. The state is also said in words for screen readers.
-import { useEffect, type ComponentProps, type ReactNode } from "react";
+import { useEffect, useRef, type ComponentProps, type ReactNode } from "react";
 import { ui } from "@/i18n/uz-ui";
 import type { AnswerIndex } from "@/config/tokens";
+import { choiceKey, MODAL_SELECTOR, type KeyLike } from "./keys";
 
 export type ChoiceState = "idle" | "selected" | "right" | "wrong";
 
@@ -50,24 +51,27 @@ export function ChoiceTile({ variant = "block", index, state = "idle", showKey =
   );
 }
 
-/** A 2-column group of tiles with keyboard 1–4 → onPick(index). Render <ChoiceTile>s as children. */
+/** A 2-column group of tiles with keyboard 1–4 → onPick(index) (ignored while typing in a field or while a modal sheet
+ *  is open over the tiles). Render <ChoiceTile>s as children. */
 export function ChoiceTiles({ count, onPick, disabled, label = ui.kit.choicesLabel, cols = 2, className = "", children }: { count: number; onPick: (i: number) => void; disabled?: boolean; label?: string; cols?: 2 | 3; className?: string; children: ReactNode }) {
+  const group = useRef<HTMLDivElement>(null);
+  const pick = useRef(onPick);
+  useEffect(() => {
+    pick.current = onPick;
+  }, [onPick]);
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
-      if (disabled || e.altKey || e.ctrlKey || e.metaKey) return;
-      const tag = (e.target as HTMLElement | null)?.tagName;
-      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
-      const i = Number(e.key) - 1;
-      if (i >= 0 && i < Math.min(count, 4)) {
-        e.preventDefault();
-        onPick(i);
-      }
+      // not while typing, not while a modal sheet is open over the tiles (keys.ts choiceKey)
+      const i = choiceKey(e as unknown as KeyLike, { count, disabled, modalOpen: !!document.querySelector(MODAL_SELECTOR), insideModal: !!group.current?.closest(MODAL_SELECTOR) });
+      if (i == null) return;
+      e.preventDefault();
+      pick.current(i);
     };
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
-  }, [count, disabled, onPick]);
+  }, [count, disabled]);
   return (
-    <div role="group" aria-label={label} className={`grid gap-stack ${cols === 3 ? "grid-cols-3" : "grid-cols-2"} ${className}`}>
+    <div ref={group} role="group" aria-label={label} className={`grid gap-stack ${cols === 3 ? "grid-cols-3" : "grid-cols-2"} ${className}`}>
       {children}
     </div>
   );
