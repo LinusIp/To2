@@ -1636,3 +1636,42 @@ No existing route changed; Home / the topics page are #5's — #5 links section 
 - **Known gaps:** no "Iliq" colour setting (Qulaylik); the tab bar highlights Dunyo instead of Darslar on /fan/*; lesson stops show
   "6 daqiqa · +40 XP" as constants; every section uses the Kasrlar tower art until more towers are painted.
 - **Next:** 3D Blok minorasi (#10, queued per the user: after the v2 UI round).
+
+
+## 🚩 "Xabar berish" — flag a bad AI answer (P6, branch `feat/ai-report`, 30 Nov) — not deployed
+The user chose **flag a bad AI answer**. A learner taps a small "Xabar berish" under a tutor line, picks a reason, may add a short
+comment, and the team reads it on `/dev/reports`.
+- ✅ **UI** (`src/components/report/`): `ReportButton` = a low-key grey text button with a flag icon (≥ 44 px, `aria-label` + title),
+  never the green action. Tapping opens an **inline** picker (no modal): 4 reasons as a radio group (Matematika xato · Tushunarsiz ·
+  Mavzudan tashqari · Noo'rin gap), an optional comment (≤ 300 chars, hint "don't write your name/phone"), Yuborish / Bekor qilish,
+  then a thank-you line. "Yuborish" without a reason only nudges. While the picker is open the reported line is **pinned**, so the
+  lesson keeps playing underneath and the report still names the line the learner tapped.
+- ✅ **What is reported in a lesson** (`LessonReport`): the line on screen (a lesson step, or the tutor's hint after a wrong answer);
+  for an answer to the learner's own question, the whole answer (its lines without the closing "Davom etamizmi?"), the question,
+  and the answer's source (pinned / interrupt-cache / llm / mock …). Hidden while the tutor listens or thinks.
+- ✅ **API** `POST /api/report`: zod `.strict()` (`src/lib/report/schema.ts`; extra fields such as `userId` are refused), skill must
+  exist, in-memory rate limit 8/min per isolate. Stores {id, createdAt, kind lesson|note|practice, skillId, segmentId, answerLogId,
+  source, tutor, question, answer, reason, comment} in D1 **`ai_reports`**. **No personal data**: no user id, nickname, IP or
+  voice. Phone numbers (≥ 7 digits) and e-mails are scrubbed from the comment and the question.
+  For a live answer the route reads the session only to find the learner's latest `answer_log` row for that skill (last 15 min)
+  and stores that row id; who sent the report is never stored.
+- ✅ **`GET /dev/reports[?limit=N]`**: newest first, JSON, same access rule as `/dev/answers` (401 without an app session). Reports
+  carry no owner, so every session sees all of them.
+- ✅ **DB**: Drizzle table `aiReports` in `src/db/schema.ts`, migration **`drizzle/0001_ai_reports.sql`** (`IF NOT EXISTS`), plus the
+  same statement in the `src/db/client.ts` bootstrap (like `answer_log`), so dev/mock and production work even before the
+  migration runs. **Orchestrator at release:** `pnpm wrangler d1 execute to2 --remote --file drizzle/0001_ai_reports.sql --yes`
+  (it's safe to skip: the bootstrap creates the table on first use).
+- 🔌 **Mount points (for a clean merge with `feat/tutor-embed`)**: `src/components/lesson/LessonPlayer.tsx` gets 2 lines, an import
+  and `<LessonReport />` right after `<Bubble … />` (outside the bubble's `aria-live`, so the picker isn't read out with every
+  caption). `src/app/practice/[skillId]/page.tsx` gets an import and `<ReportButton … />` after the hint card (the `hint` JSX is
+  wrapped in a fragment). Both are marked `report-hook`. Strings: the `report` block at the end of `src/i18n/uz.ts`.
+- ✅ **Checks** (mock dev server on :5184, no `.dev.vars`, 0 credits): vitest 395/395 (15 new: schema + route handler) · tsc clean ·
+  build · e2e `report.spec.ts` 3/3 (report a lesson line → on /dev/reports with no personal fields; report an answer to "Nega
+  maxrajlarni ko'paytirdik?" → `source: pinned` + `answerLogId`; /dev/reports 401 without a session) · e2e answers, flow,
+  inclusive2, stream, tower, report = **33/33** (a11y.spec skipped: it cannot load in a worktree; the orchestrator runs it).
+  Checked by hand at 390×844: the button sits under the practice hint, low-key; the picker opens inline below it.
+- ❓ **Assumptions:** (1) practice hints come from templates, not the LLM, but the spec asked for the button there too, so it's there
+  (`kind: practice`, `source: practice`); (2) `/dev/reports` is open to any app session, like `/dev/answers`. Reports can hold a
+  learner's typed question (scrubbed). If that's too open, gate it with a team-only token. (3) Earlier lines in the transcript
+  have no button; only the current line does.
+- ⚠️ The in-memory rate limit is per Worker isolate (like the other routes), so it's loose but stops a runaway client.
