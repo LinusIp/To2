@@ -10,9 +10,10 @@
 // One progress place: "7 / 10" (floors toward the goal line; it stops at "10 / 10" once the goal is reached). The topic's name is on the chalk heading. The
 // question and the four numbered answer buttons are real DOM (screen readers, keys 1–4, voice "javob n").
 // Calm mode / reduced motion: no swing, wobble or falling — blocks just appear.
-import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { t } from "@/i18n/uz";
 import { GameFrame, Choices, EndCard, Bubble, ExitButton } from "@/components/games/GameKit";
+import { Pill } from "@/components/ui/Chip";
 import { useRound } from "@/components/games/useRound";
 import { fetchQuestions, reportQuestion, saveBest, useGameSettings, type GameSettings } from "@/lib/games/client";
 import { TOWER_QUESTIONS, comboMultiplier, towerAnswer, towerStart, type TowerState } from "@/lib/games/scoring";
@@ -25,6 +26,41 @@ import { GOAL_FLOORS } from "./tower3d/layout";
 import type { Tower3DHandle } from "./tower3d/Tower3D";
 
 const Tower3D = lazy(() => import("./tower3d/Tower3D"));
+
+/** the type steps a question may use, biggest first (design tokens, docs/interfaces.md) */
+const FIT = ["t-display", "t-h1", "t-h2", "t-h3"] as const;
+/**
+ * The question in the biggest type step that keeps it to 2 lines (so long questions never push the answer tiles down).
+ * Measured, not guessed: it also follows the inclusive text scale and the screen width. The smallest step may wrap
+ * further rather than hide any of the question.
+ */
+function FitQuestion({ text }: { text: string }) {
+  const el = useRef<HTMLDivElement>(null);
+  const [step, setStep] = useState(0);
+  useLayoutEffect(() => {
+    const d = el.current;
+    if (!d || step >= FIT.length - 1) return;
+    const lh = parseFloat(getComputedStyle(d).lineHeight) || 1;
+    if (Math.round(d.scrollHeight / lh) > 2) setStep(step + 1);
+  }, [step, text]);
+  useEffect(() => {
+    const d = el.current;
+    if (!d || typeof ResizeObserver === "undefined") return;
+    let w = d.clientWidth;
+    const ro = new ResizeObserver(() => {
+      if (Math.abs(d.clientWidth - w) < 1) return;
+      w = d.clientWidth;
+      setStep(0); // re-fit from the biggest step
+    });
+    ro.observe(d);
+    return () => ro.disconnect();
+  }, []);
+  return (
+    <div ref={el} className={`mt-1 text-ink ${FIT[step]}`} data-testid="game-question" data-fit={FIT[step]}>
+      {text}
+    </div>
+  );
+}
 
 export default function TowerGame({ settings }: { settings?: GameSettings }) {
   const { calm } = useGameSettings(settings); // a11y-hook
@@ -160,31 +196,44 @@ export default function TowerGame({ settings }: { settings?: GameSettings }) {
 
   return (
     <GameFrame v2 title={t.games.tower.name} calm={calm} announce={announce} testId="game-tower" xpFly={fly} xpTo={pill}>
-      <div className="v2-panel relative h-[52dvh] min-h-[340px] flex-none overflow-hidden bg-[#cfe6ff]" data-testid="tower-site">
+      <div className="v2-panel relative h-[52dvh] min-h-[340px] flex-none overflow-hidden bg-blue-100" data-testid="tower-site">
         <Suspense fallback={<img src="/art/game-blok-minorasi.webp" alt="" width={600} height={600} className="absolute inset-x-0 top-[8%] mx-auto h-[84%] w-auto object-contain" />}>
-          <Tower3D ref={site} characterId={characterId} calm={calm} blocks={s.blocks} />
+          {/* the tutor's bubble sits above the tutor's head (Tower3D follows the camera) */}
+          <Tower3D
+            ref={site}
+            characterId={characterId}
+            calm={calm}
+            blocks={s.blocks}
+            bubble={
+              bubble && !s.done ? (
+                <Bubble className="relative! inset-auto! max-w-none!" tail="left" testId="tower-bubble">
+                  {bubble}
+                </Bubble>
+              ) : null
+            }
+          />
         </Suspense>
         <div className="absolute inset-x-4 top-3 z-[3] flex items-center justify-between gap-2">
           <ExitButton />
           <div className="flex gap-2">
-            {/* progress toward the goal line; it stops at the goal (the full height is on the end card) */}
-            <span ref={pill} className="v2-pill" aria-label={s.height >= GOAL_FLOORS ? `${t.games.tower.goalReached} ${t.games.tower.floors(s.height)}` : t.games.tower.progress(s.height, GOAL_FLOORS)} data-testid="tower-height" data-floors={s.height}>
-              <TrophyLineIcon size={18} /> {Math.min(s.height, GOAL_FLOORS)} / {GOAL_FLOORS}
-            </span>
-            <span className="v2-pill text-[#c2410c]" aria-label={t.games.tower.streak(s.streak)}>
-              <FlameLineIcon size={18} /> ×{s.streak}
-            </span>
+            {/* progress toward the goal line; it stops at the goal (the full height is on the end card).
+                Pills are info only: the short visible text is aria-hidden, a full sentence is there for screen readers */}
+            <Pill ref={pill} icon={<TrophyLineIcon size={18} aria-hidden />} data-testid="tower-height" data-floors={s.height}>
+              <span aria-hidden data-testid="tower-height-n">
+                {Math.min(s.height, GOAL_FLOORS)} / {GOAL_FLOORS}
+              </span>
+              <span className="sr-only">{s.height >= GOAL_FLOORS ? `${t.games.tower.goalReached} ${t.games.tower.floors(s.height)}` : t.games.tower.progress(s.height, GOAL_FLOORS)}</span>
+            </Pill>
+            <Pill tone="warm" icon={<FlameLineIcon size={18} aria-hidden />} data-testid="tower-streak">
+              <span aria-hidden>×{s.streak}</span>
+              <span className="sr-only">{t.games.tower.streak(s.streak)}</span>
+            </Pill>
           </div>
         </div>
         {/* the topic, chalked on a little board */}
-        <div className="chalk-sign absolute top-[68px] left-1/2 z-[3] max-w-[80%] -translate-x-1/2 truncate px-3 py-1 text-center font-chalk text-[18px] leading-tight" data-testid="tower-topic">
+        <div className="chalk-sign absolute top-[68px] left-1/2 z-[3] max-w-[80%] -translate-x-1/2 truncate px-3 py-1 text-center font-chalk text-h3 leading-tight" data-testid="tower-topic">
           {topic}
         </div>
-        {bubble && !s.done && (
-          <Bubble className="right-[14px] bottom-[16px] max-w-[58%]!" tail="down" testId="tower-bubble">
-            {bubble}
-          </Bubble>
-        )}
       </div>
 
       <div className="flex flex-1 flex-col px-5 pt-4 pb-6">
@@ -199,15 +248,13 @@ export default function TowerGame({ settings }: { settings?: GameSettings }) {
         {!s.done && !err && (
           <>
             <div className="v2-label">{t.games.tower.which}</div>
-            <div className="mt-1 font-head text-[36px] leading-[1.1] font-black text-ink" data-testid="game-question">
-              {q ? q.q : qs && !qs.length ? t.games.noQuestions : t.games.loading}
-            </div>
+            <FitQuestion key={q?.id ?? "none"} text={q ? q.q : qs && !qs.length ? t.games.noQuestions : t.games.loading} />
             {q && (
               <div className="mt-4">
                 <Choices variant="v2blocks" numbered cols={2} question={q.q} choices={q.choices} onPick={pick} disabled={!!placed || busy} picked={picked} correct={placed ? q.correct : null} />
               </div>
             )}
-            <div className={`v2-hint mt-4 ${wrongs.length ? "soft" : "bg-transparent px-0 text-[#6b6357]"}`} role={wrongs.length ? "status" : undefined}>
+            <div className={`v2-hint mt-4 ${wrongs.length ? "soft" : "bg-transparent px-0 text-mut"}`} role={wrongs.length ? "status" : undefined}>
               <BulbIcon size={20} className="mt-0.5 flex-none" />
               <span>{wrongs.length && q ? `${t.games.tower.fell} ${q.hint}` : t.games.tower.retryTip}</span>
             </div>

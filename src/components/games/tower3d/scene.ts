@@ -192,6 +192,9 @@ export class TowerScene {
   private tutor: SceneTutor | null = null;
   /** move counters (bump to trigger once): read by the in-scene tutor or by the TutorCanvas overlay */
   readonly moves = { praise: 0, focus: 0, wave: 0 };
+  /** called when the camera has moved (the tutor's speech bubble follows its head) */
+  onView: (() => void) | null = null;
+  private viewKey = "";
   /** "glb" | "fallback" once the crane is in place (tests, debugging) */
   onCrane: ((kind: "glb" | "fallback") => void) | null = null;
 
@@ -625,6 +628,13 @@ export class TowerScene {
     if (t.root.parent !== this.world) this.world.add(t.root);
   }
 
+  /** the tutor's head in canvas fractions (0..1 from the top-left); visible = inside the panel */
+  tutorHead(): { x: number; y: number; visible: boolean } {
+    const p = this.tmpV.set(TUTOR_SPOT.x, TUTOR_SPOT.h + 0.12, TUTOR_SPOT.z).project(this.cam);
+    const x = (p.x + 1) / 2, y = (1 - p.y) / 2;
+    return { x, y, visible: x > 0.02 && x < 0.98 && y > 0.25 && y < 0.95 };
+  }
+
   /** the tower's top in viewport px (for the +XP flight) */
   topOnScreen(): { x: number; y: number } {
     const p = new THREE.Vector3(0, towerTop(this.blocks), 0).project(this.cam);
@@ -712,6 +722,11 @@ export class TowerScene {
     this.camTarget.lerp(this.tmpV.fromArray(this.camGoal.target), k);
     this.camEye.lerp(this.tmpV.fromArray(this.camGoal.eye), k);
     this.placeCam();
+    const vk = `${Math.round(this.camEye.y * 400)},${Math.round(this.camEye.x * 400)},${this.cam.aspect.toFixed(3)}`;
+    if (this.onView && vk !== this.viewKey) {
+      this.viewKey = vk;
+      this.onView();
+    }
     // the shadow light and the clouds follow the view up
     const cy = this.camTarget.y;
     this.key.position.set(-4, 9 + cy, 5);

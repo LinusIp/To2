@@ -12,6 +12,8 @@ export interface AppEnv {
   VOICELAB_LLM_MODEL?: string;
   VOICELAB_LANG?: string;
   VOICE_IDS?: string;
+  /** secret: opens /dev/reports in production (`pnpm wrangler secret put DEV_REPORTS_KEY`); unset = 404 there */
+  DEV_REPORTS_KEY?: string;
 }
 
 export function getEnv(): AppEnv {

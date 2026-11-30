@@ -17,9 +17,16 @@ export interface ShellSpec {
 export const TAB_ROUTES = ["/home", "/fan", "/towns", "/town", "/map", "/roadmap", "/profile", "/progress", "/rewards", "/settings", "/tutors"] as const;
 
 const under = (path: string, base: string) => path === base || path.startsWith(`${base}/`);
+const clean = (rawPath: string | null | undefined) => (rawPath ?? "").split(/[?#]/)[0].replace(/\/+$/, "") || "/";
+
+/** is a tab active for this path? Whole segments only: "/town/3" lights Darslar, "/townhall" doesn't */
+export function tabActive(rawPath: string | null | undefined, match: readonly string[]): boolean {
+  const path = clean(rawPath);
+  return match.some((b) => under(path, b));
+}
 
 export function shellFor(rawPath: string | null | undefined): ShellSpec {
-  const path = (rawPath ?? "").split(/[?#]/)[0].replace(/\/+$/, "") || "/";
+  const path = clean(rawPath);
   // the games hub has tabs (navy); each game (/games/<game>) is full-screen with its own ✕
   if (path === "/games") return { mode: "tabs", wide: false, navy: true };
   if (TAB_ROUTES.some((b) => under(path, b))) return { mode: "tabs", wide: false, navy: false };

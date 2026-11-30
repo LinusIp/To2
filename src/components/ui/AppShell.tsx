@@ -12,7 +12,7 @@ export default function AppShell({ children }: { children: React.ReactNode; wide
 /** Screen header used on inner pages (v2): a round white back button · the title, left-aligned · right slot. */
 export function ScreenTop({ title, back = "/home", right }: { title: string; back?: string | null; right?: React.ReactNode }) {
   return (
-    <div className="flex min-h-[64px] items-center gap-3 px-4 pt-4 md:px-2 md:pt-6">
+    <div className="flex min-h-header items-center gap-3 px-4 pt-4 md:px-2 md:pt-6">
       {back && (
         <Link href={back} aria-label={t.nav.back} title={t.nav.back} className="icon-btn flex-none rounded-full bg-white shadow-[var(--shadow-1)]">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -20,7 +20,7 @@ export function ScreenTop({ title, back = "/home", right }: { title: string; bac
           </svg>
         </Link>
       )}
-      <h1 className="m-0 min-w-0 flex-1 text-[28px] leading-tight font-extrabold">{title}</h1>
+      <h1 className="m-0 min-w-0 flex-1 text-h1 leading-tight font-extrabold">{title}</h1>
       {right && <div className="flex flex-none justify-end">{right}</div>}
     </div>
   );
