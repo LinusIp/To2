@@ -393,9 +393,10 @@ export default function DevUi() {
         <div className="text-[12px] text-mut">2 options · 3 options · focus on the selected segment</div>
       </Section>
 
-      <Section id="progress" title="ProgressBar" note="continuous (cta / gold / navy) or segments (done green · current gold · to do line).">
+      <Section id="progress" title="ProgressBar" note="continuous (cta / gold / navy / ink) or segments (done green · current gold · to do line).">
         <ProgressBar value={40} label="Dars" />
         <ProgressBar value={70} tone="gold" label="XP" />
+        <ProgressBar value={55} tone="ink" label="Profil XP" />
         <ProgressBar value={2} segments={5} label="Quruvchi" />
         <ProgressBar value={4} segments={8} height={8} label="Minora" />
       </Section>
