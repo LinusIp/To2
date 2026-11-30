@@ -78,7 +78,7 @@ the orchestrator decides who adds it to `src/components/ui`.
 | **To2-ui-ux/learn** | 3 topics, 4 topic tower, 5 lesson (bottom panel only) | `src/app/fan/*`, `src/app/towns/*`, `src/app/tower/*`, `src/components/tower/*`, `src/app/lesson/*`, `src/components/lesson/{LessonPlayer,MicButton,ClassroomStage,QuizThinker}.tsx` | `src/components/characters/*`, `src/components/board/*`, `src/lib/audio/*`, `AnswerInput.tsx`, `src/components/report/*` |
 | **To2-ui-ux/practice** | 6 practice | `src/app/practice/*`, `src/components/practice/*`, `src/components/lesson/AnswerInput.tsx` (also used by lesson + diagnostic: keep its API compatible) | lesson files |
 | **To2-ui-ux/games** | 7 hub, 9 bus, 9a memory, 9b speed, 10 mission | `src/app/games/{page.tsx,bus,memory,speed,mission}`, `src/components/games/*` **except** `TowerGame.tsx` and `tower3d/*`; `GameKit.tsx` (shared with the tower: keep it working) | `TowerGame.tsx`, `tower3d/*`, `src/app/games/tower/*`, `QuizThinker.tsx` |
-| **To2-ui-ux/profile** | 11 tutor picker, 12 profile, 13 Qulaylik | `src/app/{tutors,profile,qulaylik,settings,progress,rewards}/*` | `TutorHero.tsx` / characters, `src/lib/a11y/*` (ask) |
+| **To2-ui-ux/profile** | 11 tutor picker, 12 profile, 13 Qulaylik | `src/app/{tutors,profile,qulaylik,settings,progress,rewards}/*`; presentation only in `src/components/characters/TutorPicker.tsx` (also used by `/onboarding`) and `src/components/a11y/QulaylikPanel.tsx` (approved 30 Nov) | `TutorHero.tsx`, `TutorPortrait`, `tutor3d`, `glbTutor`, `src/lib/a11y/*` (ask) |
 
 - Shared, orchestrator only: `globals.css` outside your own block, `tokens.ts`, `src/components/ui/*`, `shellRoutes.ts`,
   `layout.tsx`, `REPORT.md` (append only).
