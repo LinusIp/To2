@@ -1,4 +1,3 @@
-import AppShell from "@/components/ui/AppShell";
 import LessonPlayer from "@/components/lesson/LessonPlayer";
 
 export default async function LessonPage({ params }: { params: Promise<{ skillId: string }> }) {
@@ -9,8 +8,8 @@ export default async function LessonPage({ params }: { params: Promise<{ skillId
     skillId = decodeURIComponent(raw);
   } catch {}
   return (
-    <AppShell wide hideTabs>
+    <>
       <LessonPlayer skillId={skillId} />
-    </AppShell>
+    </>
   );
 }

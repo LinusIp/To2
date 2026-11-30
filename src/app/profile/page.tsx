@@ -5,7 +5,6 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import AppShell from "@/components/ui/AppShell";
 import TutorPortrait from "@/components/characters/TutorPortrait";
 import { ChevronIcon, FlameIcon, GearIcon } from "@/components/ui/icons";
 import { SkeletonPage } from "@/components/ui/Skeleton";
@@ -70,10 +69,10 @@ export default function ProfilePage() {
   );
   if (!user)
     return (
-      <AppShell>
+      <>
         {top}
         <SkeletonPage rows={3} />
-      </AppShell>
+      </>
     );
 
   const ch = getCharacter(user.characterId);
@@ -90,7 +89,7 @@ export default function ProfilePage() {
   ];
 
   return (
-    <AppShell>
+    <>
       {top}
       <div className="stagger flex flex-col gap-4 px-4 pb-6 md:px-2">
         {/* learner card */}
@@ -167,6 +166,6 @@ export default function ProfilePage() {
           ))}
         </nav>
       </div>
-    </AppShell>
+    </>
   );
 }

@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { t } from "@/i18n/uz";
-import AppShell, { ScreenTop } from "@/components/ui/AppShell";
+import { ScreenTop } from "@/components/ui/AppShell";
 import MindMap, { STATUS_STYLE } from "@/components/roadmap/MindMap";
 import { ArrowIcon, CheckIcon, LockIcon } from "@/components/ui/icons";
 import { useMe } from "@/lib/client/me";
@@ -55,7 +55,7 @@ export default function MindMapPage() {
   };
 
   return (
-    <AppShell>
+    <>
       <ScreenTop title={t.mindmap.title} back="/roadmap" />
       <div className="flex flex-col gap-4 px-[18px] pb-8 md:px-2">
         {!loaded ? (
@@ -132,7 +132,7 @@ export default function MindMapPage() {
           </>
         )}
       </div>
-    </AppShell>
+    </>
   );
 }
 

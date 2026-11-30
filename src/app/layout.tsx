@@ -3,6 +3,7 @@ import "./globals.css";
 import { brand } from "@/config/brand";
 import OldBrowserBanner from "@/components/ui/OldBrowserBanner";
 import A11yRoot from "@/components/a11y/A11yRoot";
+import TabShell from "@/components/ui/TabShell";
 import { t } from "@/i18n/uz";
 
 export const metadata: Metadata = {
@@ -27,7 +28,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <link rel="preload" href="/fonts/outfit/outfit-latin.woff2" as="font" type="font/woff2" crossOrigin="" />
       </head>
       <body>
-        {children}
+        {/* the app chrome (sidebar / tab bar / toasts), mounted once and chosen per route — pages render only content */}
+        <TabShell>{children}</TabShell>
         <OldBrowserBanner />
         <A11yRoot />
       </body>

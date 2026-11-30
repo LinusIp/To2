@@ -2,8 +2,10 @@
 //   openQuest("arena", skillId)    → an arena game that fits the skill (Blok minorasi / Tezkor hisob / Juftini top;
 //                                   + Qizil avtobus for English skills)
 //   openQuest("workshop", skillId) → Kasb sinovi (career mission)
-// questHref() is pure (tested); openQuest() navigates (pass Next's router.push to keep client navigation).
+// questHref() is pure (tested); openQuest() navigates in-app (client navigation via the router TabShell registers;
+// pass `navigate` to override).
 import type { Rng } from "@/data/problems";
+import { navigateInApp } from "@/lib/client/navigate";
 
 export type QuestKind = "arena" | "workshop";
 export const ARENA_GAMES = ["tower", "speed", "memory", "bus"] as const;
@@ -25,6 +27,6 @@ export function questHref(kind: QuestKind, skillId?: string | null, opts: { rng?
 export function openQuest(kind: QuestKind, skillId?: string | null, opts: { rng?: Rng; game?: ArenaGame; navigate?: (href: string) => void } = {}): string {
   const href = questHref(kind, skillId, opts);
   if (opts.navigate) opts.navigate(href);
-  else if (typeof window !== "undefined") window.location.assign(href);
+  else navigateInApp(href);
   return href;
 }

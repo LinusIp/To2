@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { t } from "@/i18n/uz";
-import AppShell, { ScreenTop } from "@/components/ui/AppShell";
+import { ScreenTop } from "@/components/ui/AppShell";
 import { Progress } from "@/components/ui/Progress";
 import { CountUp } from "@/components/ui/CountUp";
 import { IconTile, LinkCard } from "@/components/ui/Card";
@@ -28,10 +28,10 @@ export default function ProgressPage() {
 
   if (!user)
     return (
-      <AppShell>
+      <>
         <ScreenTop title={t.tabs.progress} back="/profile" />
         <SkeletonPage rows={5} />
-      </AppShell>
+      </>
     );
 
   const mastered = Object.entries(mastery).filter(([, p]) => p >= MASTERED).map(([id]) => id);
@@ -49,7 +49,7 @@ export default function ProgressPage() {
   ];
 
   return (
-    <AppShell>
+    <>
       <ScreenTop title={t.tabs.progress} back="/profile" />
       <div className="flex flex-col gap-4 px-[18px] pb-8 md:px-2">
         <div className="card overflow-hidden">
@@ -148,6 +148,6 @@ export default function ProgressPage() {
           </>
         )}
       </div>
-    </AppShell>
+    </>
   );
 }

@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { t } from "@/i18n/uz";
-import AppShell, { ScreenTop } from "@/components/ui/AppShell";
+import { ScreenTop } from "@/components/ui/AppShell";
 import TutorPortrait from "@/components/characters/TutorPortrait";
 import { LockIcon, StarIcon, TrophyIcon } from "@/components/ui/icons";
 import { CHARACTERS, isUnlocked, lockText } from "@/config/characters";
@@ -21,9 +21,9 @@ export default function RewardsPage() {
 
   if (!user)
     return (
-      <AppShell>
+      <>
         <div className="p-8 text-center font-extrabold text-mut">{t.common.loading}</div>
-      </AppShell>
+      </>
     );
 
   const mastered = Object.values(mastery).filter((p) => p >= MASTERED).length;
@@ -37,7 +37,7 @@ export default function RewardsPage() {
   const got = badges.filter((b) => b.on).length;
 
   return (
-    <AppShell>
+    <>
       <ScreenTop title={t.tabs.rewards} back="/profile" />
       <div className="flex flex-col gap-4 px-[18px] pb-8 md:px-2">
         <div className="card flex items-center gap-4 p-4">
@@ -80,6 +80,6 @@ export default function RewardsPage() {
           })}
         </div>
       </div>
-    </AppShell>
+    </>
   );
 }

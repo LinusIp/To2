@@ -2,7 +2,7 @@
 // "Qahramonlar" — change tutor (prototype screen 4).
 import { useEffect, useState } from "react";
 import { t } from "@/i18n/uz";
-import AppShell, { ScreenTop } from "@/components/ui/AppShell";
+import { ScreenTop } from "@/components/ui/AppShell";
 import TutorPicker from "@/components/characters/TutorPicker";
 import { getCharacter, type CharacterId } from "@/config/characters";
 import { useMe } from "@/lib/client/me";
@@ -35,7 +35,7 @@ export default function TutorsPage() {
   };
 
   return (
-    <AppShell>
+    <>
       <ScreenTop title={ui.v2.chooseTutor} back="/home" />
       <div className="px-[18px] pb-6 md:px-2">
         {err && (
@@ -45,6 +45,6 @@ export default function TutorsPage() {
         )}
         <TutorPicker value={value} onChange={(id) => void choose(id)} xp={user?.xp ?? 0} streak={user?.streak ?? 0} />
       </div>
-    </AppShell>
+    </>
   );
 }

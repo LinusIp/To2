@@ -8,7 +8,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { t } from "@/i18n/uz";
-import AppShell from "@/components/ui/AppShell";
 import { LinkButton } from "@/components/ui/Button";
 import TutorPortrait from "@/components/characters/TutorPortrait";
 import { BackIcon, CheckIcon, LockIcon, TrophyIcon } from "@/components/ui/icons";
@@ -107,14 +106,14 @@ export default function TowerScreen({ slug, course }: { slug: string; course?: s
 
   if (loaded && !found) {
     return (
-      <AppShell hideTabs>
+      <>
         <div className="mx-auto flex max-w-[480px] flex-col gap-4 px-[18px] pt-6">
           <p className="t-h2 m-0">{t.tower.notFound}</p>
           <LinkButton href="/home" variant="green" block>
             {t.tabs.home}
           </LinkButton>
         </div>
-      </AppShell>
+      </>
     );
   }
 
@@ -122,7 +121,7 @@ export default function TowerScreen({ slug, course }: { slug: string; course?: s
   const label = (s: TowerStop) => t.tower.stopLabel(s.n, title(s), t.tower.state[s.state]);
 
   return (
-    <AppShell hideTabs>
+    <>
       {/* overflow: clip (not hidden) so nothing can widen the page and the bottom card stays sticky */}
       <div className="mx-auto flex w-full max-w-[480px] flex-col overflow-x-clip">
         <section
@@ -232,6 +231,6 @@ export default function TowerScreen({ slug, course }: { slug: string; course?: s
           {t.tower.back}
         </Link>
       </div>
-    </AppShell>
+    </>
   );
 }

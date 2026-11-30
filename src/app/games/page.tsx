@@ -6,7 +6,6 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { t } from "@/i18n/uz";
-import AppShell from "@/components/ui/AppShell";
 import { useRound } from "@/components/games/useRound";
 import { useMe } from "@/lib/client/me";
 import { loadBest } from "@/lib/games/client";
@@ -73,7 +72,7 @@ export default function GamesPage() {
   const job = JOBS[courseOf(skillParam ?? skills?.[0])][0];
 
   return (
-    <AppShell>
+    <>
       {/* the navy page behind everything (the tab bar turns navy itself on /games) */}
       <div className="fixed inset-0 z-0 bg-navy md:left-[232px]" aria-hidden />
       <div className="relative z-[1] min-h-dvh px-[18px] pt-5 pb-6 md:px-6" data-testid="games-hub">
@@ -101,6 +100,6 @@ export default function GamesPage() {
           <Row art={ART("vulqon-sirri")} title={t.games.hub.volcano} sub="" locked lockText={t.games.hub.volcanoLock} testId="game-card-volcano" />
         </div>
       </div>
-    </AppShell>
+    </>
   );
 }

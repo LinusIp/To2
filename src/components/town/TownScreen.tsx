@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { t } from "@/i18n/uz";
-import AppShell, { ScreenTop } from "@/components/ui/AppShell";
+import { ScreenTop } from "@/components/ui/AppShell";
 import TutorPortrait from "@/components/characters/TutorPortrait";
 import Confetti from "@/components/characters/Confetti";
 import { ArrowIcon, CheckIcon, LockIcon } from "@/components/ui/icons";
@@ -90,10 +90,10 @@ export default function TownScreen({ townId }: { townId: string }) {
 
   if (!meta || !curriculum) {
     return (
-      <AppShell>
+      <>
         <ScreenTop title={meta?.name ?? t.town.pickerTitle} back="/towns" />
         <div className="card mx-[18px] p-5 text-center font-extrabold text-mut">{t.town.soon}</div>
-      </AppShell>
+      </>
     );
   }
 
@@ -113,7 +113,7 @@ export default function TownScreen({ townId }: { townId: string }) {
   const label = (q: TownQuest) => t.town.pin(q.n, t.town.kind[q.kind], q.status !== "locked");
 
   return (
-    <AppShell>
+    <>
       <ScreenTop title={meta.name} back="/towns" />
       <div className="flex flex-col gap-3 px-[18px] pb-8 md:px-2">
         <div className="flex items-center justify-between gap-2">
@@ -220,6 +220,6 @@ export default function TownScreen({ townId }: { townId: string }) {
           </>
         )}
       </div>
-    </AppShell>
+    </>
   );
 }

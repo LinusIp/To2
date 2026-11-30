@@ -4,7 +4,7 @@ import { lazy, Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { t } from "@/i18n/uz";
-import AppShell, { ScreenTop } from "@/components/ui/AppShell";
+import { ScreenTop } from "@/components/ui/AppShell";
 import RoadmapList from "@/components/roadmap/RoadmapList";
 import IslandMap from "@/components/roadmap/IslandMap";
 import TutorPortrait from "@/components/characters/TutorPortrait";
@@ -33,7 +33,7 @@ export default function RoadmapPage() {
   const sections = subject ? SUBJECT_BY_ID[subject].sections : undefined;
 
   return (
-    <AppShell>
+    <>
       <ScreenTop title={t.roadmap.title} back="/home" />
       <div className="flex flex-col gap-4 px-[18px] pb-8 md:px-2">
         {roadmap && <IslandMap roadmap={roadmap} />}
@@ -82,6 +82,6 @@ export default function RoadmapPage() {
           </Link>
         )}
       </div>
-    </AppShell>
+    </>
   );
 }
