@@ -90,6 +90,19 @@ test.describe("Blok minorasi 3D", () => {
     await expect(page.getByTestId("tower-height")).toHaveText(/^\s*1 \/ 10\s*$/, { timeout: 5000 });
     await page.waitForTimeout(250);
     await page.screenshot({ path: `${SHOTS}/blok3d-2-right.png` });
+    // +XP flies UNDER the chalk heading (lower z-index) and ends on the "n / 10" pill
+    await expect(page.getByTestId("xp-fly")).toHaveCount(1, { timeout: 5000 });
+    const flight = await page.evaluate(() => {
+      const f = document.querySelector<HTMLElement>('[data-testid="xp-fly"]')!;
+      const h = document.querySelector<HTMLElement>('[data-testid="tower-topic"]')!;
+      const p = document.querySelector<HTMLElement>('[data-testid="tower-height"]')!.getBoundingClientRect();
+      const x1 = parseFloat(f.style.left) + parseFloat(f.style.getPropertyValue("--dx"));
+      const y1 = parseFloat(f.style.top) + parseFloat(f.style.getPropertyValue("--dy"));
+      return { zf: Number(getComputedStyle(f).zIndex), zh: Number(getComputedStyle(h).zIndex), dx: x1 - (p.left + p.width / 2), dy: y1 - (p.top + p.height / 2) };
+    });
+    expect(flight.zf).toBeLessThan(flight.zh);
+    expect(Math.abs(flight.dx)).toBeLessThan(3);
+    expect(Math.abs(flight.dy)).toBeLessThan(3);
 
     // wrong: the block tips off and falls, the hint shows (text bubble: the line is not cached → no voice)
     await expect(page.getByTestId("game-choice").first()).toBeEnabled({ timeout: 5000 });
@@ -118,12 +131,16 @@ test.describe("Blok minorasi 3D", () => {
       await page.waitForTimeout(400);
     }
     await expect(page.getByTestId("game-end")).toBeVisible({ timeout: 10_000 });
-    const floors = Number((await page.getByTestId("tower-height").textContent())!.match(/(\d+) \//)![1]);
-    expect(floors).toBeGreaterThanOrEqual(10);
     // confetti in the air, the camera pulls back (no wait: a WebGL capture itself takes ~1 s)
     await page.screenshot({ path: `${SHOTS}/blok3d-4-goal.png` });
     goalShot = true;
     expect(goalShot).toBe(true);
+    // past the goal the counter stops at "10 / 10" (never "22 / 10"); the full height is on the end card
+    await expect(page.getByTestId("tower-height")).toHaveText(/^\s*10 \/ 10\s*$/);
+    const floors = Number(await page.getByTestId("tower-height").getAttribute("data-floors"));
+    expect(floors).toBeGreaterThanOrEqual(10);
+    await expect(page.getByTestId("tower-height")).toHaveAttribute("aria-label", new RegExp(`Maqsadga yetdingiz! Minora ${floors} qavat`));
+    await expect(page.getByTestId("game-end")).toContainText(`${floors} blok`);
     await expect(page.getByTestId("game-end")).toContainText(/XP/);
 
     expect(io.spent, "no TTS audio requested (0 credits)").toEqual([]);

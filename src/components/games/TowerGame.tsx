@@ -7,7 +7,7 @@
 //   wrong → the block tips off the side and falls; the tutor points and the hint shows in a bubble; the hint is
 //           voiced only if /api/tts?check=1 says the line is already cached (0 credits); the same question stays
 //   goal  → confetti, the tutor waves, the end card
-// One progress place: "7 / 10" (floors toward the goal line). The topic's name is on the chalk heading. The
+// One progress place: "7 / 10" (floors toward the goal line; it stops at "10 / 10" once the goal is reached). The topic's name is on the chalk heading. The
 // question and the four numbered answer buttons are real DOM (screen readers, keys 1–4, voice "javob n").
 // Calm mode / reduced motion: no swing, wobble or falling — blocks just appear.
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
@@ -44,6 +44,7 @@ export default function TowerGame({ settings }: { settings?: GameSettings }) {
   const [goalHit, setGoalHit] = useState(false);
   const started = useRef(0);
   const site = useRef<Tower3DHandle>(null);
+  const pill = useRef<HTMLSpanElement>(null);
 
   const start = useCallback(async () => {
     if (!skills) return;
@@ -158,7 +159,7 @@ export default function TowerGame({ settings }: { settings?: GameSettings }) {
   const placed = picked != null && q && picked === q.correct;
 
   return (
-    <GameFrame v2 title={t.games.tower.name} calm={calm} announce={announce} testId="game-tower" xpFly={fly}>
+    <GameFrame v2 title={t.games.tower.name} calm={calm} announce={announce} testId="game-tower" xpFly={fly} xpTo={pill}>
       <div className="v2-panel relative h-[52dvh] min-h-[340px] flex-none overflow-hidden bg-[#cfe6ff]" data-testid="tower-site">
         <Suspense fallback={<img src="/art/game-blok-minorasi.webp" alt="" width={600} height={600} className="absolute inset-x-0 top-[8%] mx-auto h-[84%] w-auto object-contain" />}>
           <Tower3D ref={site} characterId={characterId} calm={calm} blocks={s.blocks} />
@@ -166,8 +167,9 @@ export default function TowerGame({ settings }: { settings?: GameSettings }) {
         <div className="absolute inset-x-4 top-3 z-[3] flex items-center justify-between gap-2">
           <ExitButton />
           <div className="flex gap-2">
-            <span className="v2-pill" aria-label={t.games.tower.progress(s.height, GOAL_FLOORS)} data-testid="tower-height">
-              <TrophyLineIcon size={18} /> {s.height} / {GOAL_FLOORS}
+            {/* progress toward the goal line; it stops at the goal (the full height is on the end card) */}
+            <span ref={pill} className="v2-pill" aria-label={s.height >= GOAL_FLOORS ? `${t.games.tower.goalReached} ${t.games.tower.floors(s.height)}` : t.games.tower.progress(s.height, GOAL_FLOORS)} data-testid="tower-height" data-floors={s.height}>
+              <TrophyLineIcon size={18} /> {Math.min(s.height, GOAL_FLOORS)} / {GOAL_FLOORS}
             </span>
             <span className="v2-pill text-[#c2410c]" aria-label={t.games.tower.streak(s.streak)}>
               <FlameLineIcon size={18} /> ×{s.streak}

@@ -1730,7 +1730,9 @@ the hint shows in the bubble. Goal → confetti, the tutor waves, the camera pul
 **Calm mode / prefers-reduced-motion:** no swing, wobble, fall, confetti or camera easing; blocks just appear.
 
 **UX.** The chalk heading shows the topic (the question's skill title). Progress is in ONE place: the "n / 10" pill
-(floors toward the goal line on the tower). The old separate "n blok" is gone. 4 coloured answer buttons, numbered 1–4,
+(floors toward the goal line on the tower). It stops at "10 / 10" once the goal is reached; the full height (e.g. 22) is on
+the end card. The "+XP" flies from the tower top into that pill, UNDER the chalk heading (`.xp-fly-under`, z 2 < 3), so it
+never covers the heading text. The end card's confetti is behind its title and buttons (all games). The old separate "n blok" is gone. 4 coloured answer buttons, numbered 1–4,
 ≥ 64 px. The question and answers are real DOM text. GameVoice / `to2:voice` / keys 1–4 / calm hooks unchanged.
 
 **0 VoiceLab credits.** The hint is voiced only if `/api/tts?…&check=1` says the line is already cached

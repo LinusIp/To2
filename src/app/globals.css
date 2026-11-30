@@ -853,6 +853,8 @@ html[data-dyslexia] .typed-board { font-family: Lexend, Verdana, system-ui, sans
 .xp-fly { position: fixed; z-index: 60; pointer-events: none; white-space: nowrap; transform: translate(-50%, -50%); font-weight: 900; font-size: 18px; color: #6b4500; background: #ffc42e; border-radius: 999px; padding: 3px 10px; box-shadow: 0 3px 0 #c98a00; animation: xp-fly 0.7s cubic-bezier(0.5, 0, 0.75, 0.4) both; }
 @keyframes xp-fly { 0% { transform: translate(-50%, -50%) scale(0.6); opacity: 0; } 15% { transform: translate(-50%, -80%) scale(1.15); opacity: 1; } 100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.5); opacity: 0; } }
 .xp-fly-calm { animation: xp-calm 1.2s linear both; }
+/* v2 game scenes: the +XP passes UNDER the scene's heading and pills (z 3) into the progress pill */
+.xp-fly-under { z-index: 2; }
 @keyframes xp-calm { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
 .xp-bump { animation: xp-bump 0.35s ease-out; }
 @keyframes xp-bump { 50% { transform: scale(1.25); } }
