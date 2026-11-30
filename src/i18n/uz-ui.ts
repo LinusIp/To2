@@ -58,6 +58,35 @@ export const ui = {
     bigger: "Yozuvni kattalashtirish",
     presetsLabel: "Tayyor profillar · bir nechtasi mumkin",
   },
+  // To2-ui-ux/profile (Phase B): tutor picker, Profil, Qulaylik, Sozlamalar — docs/mockups/v2/11–13
+  profile: {
+    /** one short lower-case trait per tutor under the picker cards (mockup 11); falls back to the tagline */
+    traits: {
+      blokbek: "quvnoq",
+      lola: "mehribon",
+      ziyo: "qiziquvchan",
+      "agent-shox": "strateg",
+      sardor: "mantiqli",
+      ravshan: "tezkor",
+      diyorbek: "olim",
+      shadow: "sirli",
+    } as Record<string, string>,
+    /** profile cards on /qulaylik: title + one short line (the full description stays for screen readers) */
+    presets: {
+      vision: { title: "Ko‘rishda qiyinchilik", short: "ovozli o‘qish, katta yozuv" },
+      hearing: { title: "Eshitishda qiyinchilik", short: "katta subtitrlar" },
+      motor: { title: "Harakatda qiyinchilik", short: "ovozli buyruqlar, vaqtsiz o‘yinlar" },
+      focus: { title: "Diqqat / disleksiya", short: "tinch rejim, bosma doska" },
+    },
+    deviceOnly: "Sozlamalar faqat shu qurilmada saqlanadi.",
+    worldsLabel: "Mening dunyolarim: o‘yinlar",
+    dayLit: (d: string) => `${d}: o‘qildi`,
+    dayOff: (d: string) => `${d}: o‘qilmadi`,
+    qulaylikRow: "Qulaylik",
+    qulaylikSub: "yozuv o‘lchami, ranglar, tayyor profillar",
+    badgeLocked: "Yopiq",
+    bySubject: "Mavzular bo‘yicha",
+  },
   // UI primitives (src/components/ui: ChoiceTile, ExitButton, BottomSheet, ProgressBar) — To2-tokens Phase A
   kit: {
     exit: "Chiqish",

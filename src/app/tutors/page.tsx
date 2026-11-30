@@ -1,8 +1,10 @@
 "use client";
-// "Qahramonlar" — change tutor (prototype screen 4).
+// "Ustozingni tanla" (Buddy UI v2, docs/mockups/v2/11-ustoz-tanlash.png): back · title, then the TutorPicker
+// (3D hero on the grass block, playable tutors, "Tez orada" lock tiles). Choosing saves at once (PATCH /api/user).
 import { useEffect, useState } from "react";
 import { t } from "@/i18n/uz";
 import { ScreenTop } from "@/components/ui/AppShell";
+import { Hint } from "@/components/ui/Hint";
 import TutorPicker from "@/components/characters/TutorPicker";
 import { getCharacter, type CharacterId } from "@/config/characters";
 import { useMe } from "@/lib/client/me";
@@ -37,11 +39,11 @@ export default function TutorsPage() {
   return (
     <>
       <ScreenTop title={ui.v2.chooseTutor} back="/home" />
-      <div className="px-[18px] pb-6 md:px-2">
+      <div className="px-gutter pb-section md:px-2">
         {err && (
-          <div role="alert" className="mb-3 rounded-[14px] bg-[#fff4e8] px-3.5 py-2.5 text-[14px] font-extrabold text-[#c2410c]">
+          <Hint tone="soft" role="alert" className="mb-3">
             {err}
-          </div>
+          </Hint>
         )}
         <TutorPicker value={value} onChange={(id) => void choose(id)} xp={user?.xp ?? 0} streak={user?.streak ?? 0} />
       </div>

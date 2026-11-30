@@ -1,11 +1,14 @@
 "use client";
-// "Mukofotlar" tab (mockup v2 bottom bar): badges earned so far + the tutor collection (unlocks).
+// "Mukofotlar" (Profil → Sozlamalar → Mukofotlar; Buddy UI v2 look): badges earned so far + the tutor collection
+// (unlocks). Tokens only — no raw hex / px font sizes in this file.
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { t } from "@/i18n/uz";
 import { ScreenTop } from "@/components/ui/AppShell";
+import { Card } from "@/components/ui/Card";
+import { SkeletonPage } from "@/components/ui/Skeleton";
 import TutorPortrait from "@/components/characters/TutorPortrait";
-import { LockIcon, StarIcon, TrophyIcon } from "@/components/ui/icons";
+import { LockIcon, StarLineIcon, TrophyLineIcon } from "@/components/ui/icons";
 import { CHARACTERS, isUnlocked, lockText } from "@/config/characters";
 import { MASTERED } from "@/lib/learning/mastery";
 import { useMe } from "@/lib/client/me";
@@ -22,7 +25,8 @@ export default function RewardsPage() {
   if (!user)
     return (
       <>
-        <div className="p-8 text-center font-extrabold text-mut">{t.common.loading}</div>
+        <ScreenTop title={t.tabs.rewards} back="/settings" />
+        <SkeletonPage rows={3} />
       </>
     );
 
@@ -38,47 +42,50 @@ export default function RewardsPage() {
 
   return (
     <>
-      <ScreenTop title={t.tabs.rewards} back="/profile" />
-      <div className="flex flex-col gap-4 px-[18px] pb-8 md:px-2">
-        <div className="card flex items-center gap-4 p-4">
-          <TrophyIcon size={52} />
+      <ScreenTop title={t.tabs.rewards} back="/settings" />
+      <div className="mt-2 flex flex-col gap-4 px-gutter pb-section md:px-2">
+        <section className="flex items-center gap-4 rounded-lg bg-tan p-4 text-ink" aria-label={t.profile.badges}>
+          <span className="grid size-14 flex-none place-items-center rounded-md bg-card" aria-hidden>
+            <TrophyLineIcon size={30} />
+          </span>
           <div>
-            <div className="text-[28px] leading-none font-black">
+            <div className="font-head text-h1 leading-none font-black">
               {got}/{badges.length}
             </div>
-            <div className="text-[13px] font-bold text-mut">{t.profile.badges}</div>
+            <div className="text-small font-extrabold">{t.profile.badges}</div>
           </div>
           <div className="ml-auto text-right">
-            <div className="text-[22px] leading-none font-black">{user.xp}</div>
-            <div className="text-[13px] font-bold text-mut">XP</div>
+            <div className="font-head text-h2 leading-none font-black">{user.xp}</div>
+            <div className="text-small font-extrabold">XP</div>
           </div>
-        </div>
+        </section>
 
         <div className="grid grid-cols-2 gap-2.5">
           {badges.map((b) => (
-            <div key={b.label} className={`flex flex-col items-center gap-1.5 rounded-[20px] p-4 text-center ${b.on ? "bg-[#fff3d1] text-[#7a4d00]" : "bg-[#e9edf7] text-[#6b7392]"}`}>
-              {b.on ? <StarIcon size={34} /> : <LockIcon size={22} />}
-              <div className="text-[14px] font-black">{b.label}</div>
-              {!b.on && <div className="text-[12px] font-extrabold">{b.need}</div>}
+            <div key={b.label} className={`flex flex-col items-center gap-1.5 rounded-sm p-4 text-center ${b.on ? "bg-hint-soft text-hint-soft-ink" : "border-2 border-dashed border-edge bg-card text-mut"}`}>
+              <span aria-hidden>{b.on ? <StarLineIcon size={30} /> : <LockIcon size={22} />}</span>
+              <div className="text-small font-black">{b.label}</div>
+              {!b.on && <div className="text-caption font-extrabold">{b.need}</div>}
             </div>
           ))}
         </div>
 
-        <h2 className="mx-0.5 mt-2 mb-0 text-[18px] font-black">{t.tutors.title}</h2>
-        <div className="grid grid-cols-4 gap-2">
+        <h2 className="mx-0.5 mt-2 mb-0 font-head text-h3 font-black">{t.tutors.title}</h2>
+        <Card tone="line" className="grid grid-cols-4 gap-2 p-3 shadow-none!">
           {CHARACTERS.map((c) => {
             const open = isUnlocked(c.id, user.xp, user.streak);
             return (
-              <div key={c.id} className="flex flex-col items-center gap-1 text-center" aria-label={open ? c.name : `${c.name}: ${lockText(c, user.xp)}`}>
-                <div className={`h-[72px] w-[72px] overflow-hidden rounded-[18px] ${open ? "bg-[#dbe6ff]" : "bg-[#e9edf7]"}`}>
-                  <TutorPortrait id={c.id} pose="idle" frame="face" alt="" className="h-full w-full" style={open ? undefined : { opacity: 0.45, filter: "saturate(.4)" }} />
+              <div key={c.id} className="flex flex-col items-center gap-1 text-center" role="img" aria-label={open ? c.name : `${c.name}: ${lockText(c, user.xp)}`}>
+                {/* TODO(sky-token): bg-blue-100 → bg-sky once To2-tokens lands it */}
+                <div className={`size-18 overflow-hidden rounded-tile ${open ? "bg-blue-100" : "bg-soft"}`}>
+                  <TutorPortrait id={c.id} pose="idle" frame="face" alt="" className={`h-full w-full ${open ? "" : "opacity-45 saturate-50"}`} />
                 </div>
-                <div className="text-[12px] font-black">{c.name}</div>
-                {!open && <div className="text-[11px] font-extrabold text-mut">{lockText(c, user.xp)}</div>}
+                <div className="text-caption font-black">{c.name}</div>
+                {!open && <div className="text-caption font-bold text-mut">{lockText(c, user.xp)}</div>}
               </div>
             );
           })}
-        </div>
+        </Card>
       </div>
     </>
   );
