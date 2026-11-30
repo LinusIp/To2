@@ -58,6 +58,19 @@ export const ui = {
     bigger: "Yozuvni kattalashtirish",
     presetsLabel: "Tayyor profillar · bir nechtasi mumkin",
   },
+  // To2-ui-ux/learn: screens 3 (topics), 4 (topic tower), 5 (lesson panel)
+  learn: {
+    /** the big button of the lesson's mic bar before the first tap (that tap also unlocks sound on phones) */
+    startShort: "Boshlash",
+    /** the caption under the mic bar before the lesson starts */
+    startCaptionFor: (tutor: string) => `Bosing — ${tutor} gapira boshlaydi. Ovoz yoqilgan bo‘lsin.`,
+    /** pill: "Kasrlar · 2-dars" */
+    lessonNo: (n: number) => `${n}-dars`,
+    soundOn: "Ovozni yoqish",
+    soundOff: "Ovozni o‘chirish",
+    topicProgress: (topic: string, pct: number) => `${topic}: ${pct}%`,
+    stepsLabel: "Dars qadamlari",
+  },
   // UI primitives (src/components/ui: ChoiceTile, ExitButton, BottomSheet, ProgressBar) — To2-tokens Phase A
   kit: {
     exit: "Chiqish",

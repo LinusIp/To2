@@ -3,15 +3,17 @@
 // "Mavzular N / M ochiq" and a 2-column grid of flat topic cards (simple SVG art). A topic = a curriculum section;
 // tapping it opens the topic tower (#7, /tower/<section-slug>?course=<subject>), whose stops start the lessons. Locked = every skill of the section is
 // still locked on the learner's roadmap (maths); other subjects have no roadmap yet, so all their topics are open.
+// Tokens + primitives only (docs/interfaces.md §1–2); the hero fill is the subject's own colour (data).
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import TutorPortrait from "@/components/characters/TutorPortrait";
 import TopicArt, { TOPIC_BG, topicKind } from "@/components/v2/TopicArt";
+import { Card } from "@/components/ui/Card";
+import { ProgressBar } from "@/components/ui/Progress";
 import { BackIcon, LockIcon, SearchIcon } from "@/components/ui/icons";
 import { getSubject, SUBJECT_BY_ID, subjectSkills } from "@/config/subjects";
 import { getCharacter } from "@/config/characters";
-import { TOWN_BY_ID } from "@/config/towns";
 import { topoOrder } from "@/data/skills";
 import { MASTERED } from "@/lib/learning/mastery";
 import { aaFill } from "@/lib/format/color";
@@ -20,7 +22,8 @@ import { sectionSlug } from "@/lib/learning/tower";
 import { t } from "@/i18n/uz";
 import { ui } from "@/i18n/uz-ui";
 
-const TOWN_OF: Record<string, string> = { matematika: "math", fizika: "physics", ingliz: "english" };
+// TODO(round-button): use <RoundButton> from src/components/ui once To2-tokens lands it (same look: .v2-exit)
+const ROUND = "v2-exit ui-ring ui-hover border-0";
 
 export default function SubjectTopics({ subjectId }: { subjectId: string }) {
   const router = useRouter();
@@ -53,84 +56,77 @@ export default function SubjectTopics({ subjectId }: { subjectId: string }) {
   const allSkills = skills.length;
   const pctAll = allSkills ? Math.round((skills.filter((s) => (mastery[s.id] ?? 0) >= MASTERED).length / allSkills) * 100) : 0;
   const hero = aaFill(subject.to);
-  const town = TOWN_OF[subject.id];
 
   return (
-    <>
-      <div className="px-4 pt-4 pb-6 md:px-2 md:pt-6">
-        <div className="flex h-12 items-center justify-between gap-3">
-          <button type="button" onClick={() => (history.length > 1 ? router.back() : router.push("/home"))} aria-label={t.nav.back} title={t.nav.back} className="icon-btn bg-white shadow-[var(--shadow-1)]">
-            <BackIcon />
-          </button>
-          {q !== null ? (
-            <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder={ui.v2.search} aria-label={ui.v2.search} className="field h-12 min-w-0 flex-1" onBlur={() => !q && setQ(null)} />
-          ) : (
-            <button type="button" onClick={() => setQ("")} aria-label={ui.v2.search} title={ui.v2.search} className="icon-btn bg-white shadow-[var(--shadow-1)]">
-              <SearchIcon />
-            </button>
-          )}
-        </div>
-
-        {/* flat hero: subject colour, the tutor on the right */}
-        <section className="relative mt-4 h-[168px] overflow-hidden rounded-[28px] px-5 pt-5 text-white" style={{ background: hero }}>
-          <span aria-hidden className="absolute -top-10 -right-10 h-[210px] w-[210px] rounded-full bg-white/10" />
-          <div className="relative max-w-[60%]">
-            <div className="text-[12px] font-extrabold tracking-[0.08em] uppercase">{ui.v2.gradeWith(user?.grade ?? skills[0]?.grade ?? 6, ch.name)}</div>
-            <h1 className="m-0 mt-1 text-[32px] leading-tight font-extrabold">{subject.name}</h1>
-            <div className="mt-3 flex gap-2">
-              <span className="rounded-full bg-black/20 px-3 py-1.5 text-[13px] font-extrabold">{ui.v2.topicsCount(topics.length)}</span>
-              <span className="rounded-full bg-black/20 px-3 py-1.5 text-[13px] font-extrabold">{pctAll}%</span>
-            </div>
-          </div>
-          <TutorPortrait id={ch.id} pose="wave" frame="full" alt="" className="float-img absolute right-1 bottom-[-6px] h-[160px] w-[120px]" style={{ objectFit: "contain", objectPosition: "50% 100%" }} />
-        </section>
-
-        <div className="mt-6 mb-3 flex items-baseline justify-between">
-          <h2 className="m-0 text-[22px] font-extrabold">{ui.v2.topics}</h2>
-          <span className="text-[14px] font-extrabold text-mut">{ui.v2.topicsOpen(topics.filter((tp) => !tp.locked).length, topics.length)}</span>
-        </div>
-
-        {!known || topics.length === 0 ? (
-          <p className="card m-0 p-5 text-[15px] font-bold text-mut">{t.home.soon}</p>
+    <div className="px-gutter pt-4 pb-section md:px-2 md:pt-6">
+      <div className="flex h-12 items-center justify-between gap-3">
+        <button type="button" onClick={() => (history.length > 1 ? router.back() : router.push("/home"))} aria-label={t.nav.back} title={t.nav.back} className={ROUND}>
+          <BackIcon />
+        </button>
+        {q !== null ? (
+          <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder={ui.v2.search} aria-label={ui.v2.search} className="field h-12 min-w-0 flex-1" onBlur={() => !q && setQ(null)} />
         ) : (
-          <div className="stagger grid grid-cols-2 gap-3.5" data-testid="topic-grid">
-            {shown.map((tp) => {
-              const kind = topicKind(tp.sec);
-              const meta = tp.locked ? ui.v2.lessonsLocked(tp.n) : tp.started || tp.pct > 0 ? ui.v2.lessonsPct(tp.n, tp.pct) : ui.v2.lessonsNew(tp.n);
-              const body = (
-                <>
-                  <span className="relative block aspect-[16/11] overflow-hidden rounded-[22px]" style={{ background: tp.locked ? "#eceae6" : TOPIC_BG[kind] }}>
-                    <TopicArt kind={kind} muted={tp.locked} className="float-img h-full w-full" />
-                    {tp.locked && (
-                      <span className="absolute top-2.5 right-2.5 grid h-8 w-8 place-items-center rounded-full bg-white/85 text-mut">
-                        <LockIcon size={14} />
-                      </span>
-                    )}
-                  </span>
-                  <span className="mt-2 block font-head text-[17px] leading-tight font-extrabold text-ink">{tp.sec}</span>
-                  <span className="block text-[13px] font-bold text-mut">{meta}</span>
-                  {!tp.locked && tp.pct > 0 && (
-                    <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-[#efe5d6]" aria-hidden>
-                      <span className="block h-full rounded-full bg-cta" style={{ width: `${tp.pct}%` }} />
-                    </span>
-                  )}
-                </>
-              );
-              // every topic opens its tower (#7: /tower/<section-slug>?course=<subject>); its stops start the lessons
-              const href = `/tower/${sectionSlug(tp.sec)}?course=${subject.id}`;
-              return tp.locked ? (
-                <div key={tp.sec} aria-label={`${tp.sec}, ${meta}`} role="group" className="opacity-95">
-                  {body}
-                </div>
-              ) : (
-                <Link key={tp.sec} href={href} className="press-in block rounded-[22px] no-underline" style={{ boxShadow: "none" }} aria-label={`${tp.sec}, ${meta}`}>
-                  {body}
-                </Link>
-              );
-            })}
-          </div>
+          <button type="button" onClick={() => setQ("")} aria-label={ui.v2.search} title={ui.v2.search} className={ROUND}>
+            <SearchIcon />
+          </button>
         )}
       </div>
-    </>
+
+      {/* flat hero: subject colour, the tutor on the right */}
+      <section className="relative mt-4 h-42 overflow-hidden rounded-lg px-5 pt-5 text-white" style={{ background: hero }}>
+        <span aria-hidden className="absolute -top-10 -right-10 h-52 w-52 rounded-pill bg-white/10" />
+        <div className="relative max-w-[60%]">
+          <div className="text-caption font-black tracking-widest uppercase">{ui.v2.gradeWith(user?.grade ?? skills[0]?.grade ?? 6, ch.name)}</div>
+          <h1 className="t-h1 m-0 mt-1 text-white">{subject.name}</h1>
+          <div className="mt-3 flex gap-2">
+            <span className="rounded-pill bg-white/20 px-3 py-1.5 text-label font-black">{ui.v2.topicsCount(topics.length)}</span>
+            <span className="rounded-pill bg-white/20 px-3 py-1.5 text-label font-black">{pctAll}%</span>
+          </div>
+        </div>
+        <TutorPortrait id={ch.id} pose="wave" frame="full" alt="" className="float-img absolute right-1 -bottom-1.5 h-40 w-30" style={{ objectFit: "contain", objectPosition: "50% 100%" }} />
+      </section>
+
+      <div className="mt-section mb-stack flex items-baseline justify-between">
+        <h2 className="t-h3 m-0">{ui.v2.topics}</h2>
+        <span className="text-small font-extrabold text-mut">{ui.v2.topicsOpen(topics.filter((tp) => !tp.locked).length, topics.length)}</span>
+      </div>
+
+      {!known || topics.length === 0 ? (
+        <Card className="t-small m-0 p-5 text-mut">{t.home.soon}</Card>
+      ) : (
+        <div className="stagger grid grid-cols-2 gap-3.5" data-testid="topic-grid">
+          {shown.map((tp) => {
+            const kind = topicKind(tp.sec);
+            const meta = tp.locked ? ui.v2.lessonsLocked(tp.n) : tp.started || tp.pct > 0 ? ui.v2.lessonsPct(tp.n, tp.pct) : ui.v2.lessonsNew(tp.n);
+            const body = (
+              <>
+                <span className={`relative block aspect-[16/11] overflow-hidden rounded-main ${tp.locked ? "bg-soft" : ""}`} style={tp.locked ? undefined : { background: TOPIC_BG[kind] }}>
+                  <TopicArt kind={kind} muted={tp.locked} className={`h-full w-full ${tp.locked ? "" : "float-img"}`} />
+                  {tp.locked && (
+                    <span className="absolute top-2.5 right-2.5 grid h-8 w-8 place-items-center rounded-pill bg-card/85 text-mut" data-testid="topic-lock">
+                      <LockIcon size={14} />
+                    </span>
+                  )}
+                </span>
+                <span className="mt-2 block font-head text-h3 leading-tight font-black text-ink">{tp.sec}</span>
+                <span className="block text-label font-bold text-mut">{meta}</span>
+                {!tp.locked && tp.pct > 0 && <ProgressBar value={tp.pct} max={100} height={6} label={ui.learn.topicProgress(tp.sec, tp.pct)} className="mt-1.5" />}
+              </>
+            );
+            // every topic opens its tower (#7: /tower/<section-slug>?course=<subject>); its stops start the lessons
+            const href = `/tower/${sectionSlug(tp.sec)}?course=${subject.id}`;
+            return tp.locked ? (
+              <div key={tp.sec} aria-label={`${tp.sec}, ${meta}`} role="group" aria-disabled data-state="locked">
+                {body}
+              </div>
+            ) : (
+              <Link key={tp.sec} href={href} className="ui-ring block rounded-main no-underline transition-transform active:translate-y-0.5" aria-label={`${tp.sec}, ${meta}`}>
+                {body}
+              </Link>
+            );
+          })}
+        </div>
+      )}
+    </div>
   );
 }
