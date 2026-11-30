@@ -1854,3 +1854,40 @@ comment, and the team reads it on `/dev/reports`.
   a toothed gear; `ProgressBar tone="ink"` (Profil XP); `/dev/ui` axe: 0 violations.
   Visible changes: home/practice green CTAs lose their glow, games chips show their intended colours, answer blocks are lighter,
   wrong blocks are tan, /settings toggles are green when on.
+
+
+## 🎨 To2-ui-ux/profile — Phase B: tutor picker (11), Profil (12), Qulaylik (13) + Sozlamalar / Progress / Mukofotlar (30 Nov) — not deployed
+Branch `worktree-agent-a9fc27a766d5f6aff` (integration branch merged up to `3c4e49a`). Mockup v2 only.
+- ✅ **Files:** `src/app/{tutors,profile,qulaylik,settings,progress,rewards}/page.tsx`, the presentation of
+  `src/components/characters/TutorPicker.tsx` and `src/components/a11y/QulaylikPanel.tsx` (orchestrator-approved; same exports,
+  props, data-testids; TutorHero / TutorPortrait / tutor3d / `src/lib/a11y/*` untouched), new `ui.profile.*` block in `uz-ui.ts`.
+  No raw hex / px font sizes left in these files. Shared `ui/Switch`, `ui/Segmented`, `ProgressBar tone="ink"`, sky tokens, Card,
+  LinkCard, Pill, Hint, GhostButton, MainButton, ScreenTop.
+- ✅ **11 picker:** the greeting bubble is always shown (it shows the words being spoken while the voice plays). The selected tutor comes
+  first; the order freezes after the first tap, so cards never jump under the finger. One short trait per card (`ui.profile.traits`,
+  no truncation; Ziyo = "qiziquvchan" rather than the mockup's "sokin", to match his curious persona). The hero is about the mockup's
+  size and **grows** with big text: the bubble sits in the flow above the stage, so at 150 % it never covers the face. Smaller lock
+  tiles. "Eshit" logic unchanged (cached clips only, 0 credits). /onboarding uses the same picker and still works
+  (`docs/screenshots/v2/phaseB-profile/extra/onboarding.png`).
+- ✅ **12 Profil:** toothed gear; "Rekord: N" (⚠️ device-local: the highest streak seen on this phone, kept in prefs, because the server
+  has no best-streak field yet); grey day chips when not lit; medals in token colours; flat world cards with a 2 px line border, in the
+  mockup order (Blok minorasi · Qizil avtobus · Kasb sinovi · …). The extra list card is gone: Progress, Mukofotlar and Qulaylik are
+  rows in Sozlamalar (behind the gear).
+- ✅ **13 Qulaylik:** intro paragraph removed. Quick card: flat −/+ with a line border · colour swatches, the chosen one with an ink
+  outline · "Doska yozuvi" label and segmented pill on one row (on their own line at 125/150 %, so "Qo'lyozma" never breaks). Four
+  compact profile cards with one short line ("Yoqildi: …" in green when on; the full description stays for screen readers through
+  aria-describedby); brain icon; footer "Sozlamalar faqat shu qurilmada saqlanadi." (keeps the "faqat shu qurilmada" text that
+  `inclusive2` checks). **Namuna** appears once a profile is on (always in Sozlamalar). **Alohida sozlamalar** is a disclosure (and is
+  in Sozlamalar). The green CTA stays because the onboarding flow and `a11y-continue` need it; it is hidden when the page is opened
+  from Sozlamalar. Height at 390×844 and 100 %: 881 px, so the whole page including the CTA is in view and only the bottom padding is below the fold. No setting or
+  feature removed.
+- 🔑 **For the accessibility role:** the mockup's **"Iliq"** (warm, brown) colour option needs a new warm-palette setting in
+  `src/lib/a11y/settings.ts`. Its spot is marked `TODO(a11y)` in `COLOR_SWATCHES` (QulaylikPanel.tsx).
+- ✅ **Sozlamalar / Progress / Mukofotlar** on v2 tokens: tan learner cards, line cards, soft icon tiles, ui/Switch rows, grade as a
+  segmented pill. The red "reset" button is now a GhostButton (no red outside answer blocks and the bus). Progress and Mukofotlar go
+  back to Sozlamalar.
+- ✅ **Checks** (mock dev server :5195, no `.dev.vars`, 0 credits): tsc clean · vitest 441/441 · `pnpm build` · e2e inclusive2 + tabbar +
+  flow + answers = 23/24 in the full run, and the one miss (`flow` "quit mid-quiz") passes on its own rerun. It is a test-harness race:
+  `res.json()` on a /api/practice response after the page has already navigated away ("No resource with given identifier"), and it
+  touches no file of this run. Shots: `docs/screenshots/v2/phaseB-profile/{11,12,13}-compare.png` and `extra/` (Qulaylik at 100/125/150 %, with a
+  profile on, with the options open; Sozlamalar, Progress, Mukofotlar; the picker and Profil at 150 %; onboarding).
