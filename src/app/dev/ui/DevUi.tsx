@@ -57,7 +57,7 @@ const STATES: { label: string; state?: ChoiceState; force?: string; disabled?: b
   { label: "focus", force: "focus" },
   { label: "selected", state: "selected" },
   { label: "right", state: "right" },
-  { label: "wrong", state: "wrong" },
+  { label: "wrong (soft tan, 5.3:1)", state: "wrong" },
   { label: "disabled", disabled: true },
 ];
 
@@ -231,7 +231,7 @@ export default function DevUi() {
         </Row>
       </Section>
 
-      <Section id="choices" title="ChoiceTile" note="variant block (×4 colours, ≥ 64 px) or card (white). Keys 1–4. Wrong is soft, never red.">
+      <Section id="choices" title="ChoiceTile" note="variant block (×4 colours, ≥ 64 px) or card (white). Keys 1–4 (not while typing or while a sheet is open). Wrong is a soft tan tile with readable text, never red.">
         <Row label="block · the 4 colours (idle)">
           <div className="grid grid-cols-2 gap-stack">
             {choices.map((c, i) => (
@@ -309,7 +309,7 @@ export default function DevUi() {
       <Section id="pills" title="Pill" note="Information, not a button (40 px). tone warm = streak / timer.">
         <div className="flex flex-wrap gap-2 rounded-sm bg-navy p-3">
           <Pill icon={<TrophyLineIcon />}>6-qavat</Pill>
-          <Pill tone="warm" icon={<FlameLineIcon />} aria-label="3 ta ketma-ket">
+          <Pill tone="warm" icon={<FlameLineIcon />} srLabel="3 ta ketma-ket">
             x3
           </Pill>
           <Pill>3 / 8</Pill>

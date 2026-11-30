@@ -38,6 +38,10 @@ export const color = {
   "navy-3": "#2a3280", // navy active pill — white 11:1
   "navy-ink": "#b9bee6", // tab labels on navy 7.7:1
   "tab-ink": "#6f675b", // tab labels on white 4.8:1
+  "side-ink": "#5d5549", // sidebar links on white
+  streak: "#fff4dc", // sidebar streak chip
+  "streak-ink": "#8a5300",
+  "streak-edge": "#f7dfa8",
   // the 4 answer blocks (index 0–3) and their 3D bottom edges — white text ≥ 4.5:1 on each
   "block-blue": "#2563eb",
   "block-blue-edge": "#1a46b8",
@@ -124,6 +128,7 @@ export const text = {
   label: "13px", // UPPERCASE section labels
   hint: "14.5px",
   pill: "15px",
+  nav: "15px", // sidebar links + name
   btn: "17px", // ghost / secondary buttons
   main: "19px", // the green main button
   "choice-card": "24px", // white answer cards
@@ -169,6 +174,7 @@ export const radius = {
   main: "22px", // the green main button
   panel: "34px", // the bottom corners of a game scene panel
   pill: "999px",
+  tabbar: "26px", // the floating tab bar
 } as const;
 
 /** depth of the chunky 3D bottom edge; pressing moves the element down by the same amount */
@@ -194,6 +200,8 @@ export const shadow = {
   "cta-glow": "0 12px 22px rgba(44, 107, 53, 0.24)",
   tabbar: "0 2px 0 rgba(70, 52, 25, 0.05), 0 10px 28px rgba(70, 52, 25, 0.14)",
   "tabbar-navy": "0 10px 28px rgba(0, 0, 0, 0.35)",
+  sidebar: "6px 0 24px rgba(31, 54, 120, 0.05)",
+  streak: "0 3px 0 var(--color-streak-edge)",
 } as const;
 
 /** motion (all of it is switched off by prefers-reduced-motion and calm mode, see globals.css) */

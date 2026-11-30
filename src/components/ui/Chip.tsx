@@ -7,14 +7,23 @@ export function Chip({ soft, className = "", ...rest }: ComponentProps<"span"> &
 
 /**
  * v2 status pill (globals.css .v2-pill): white, 40 px, on a scene panel or the paper ("6-qavat", "x3", "3 / 8").
- * Not interactive — it is information. Give it `aria-label` when the icon/number alone isn't clear.
+ * Not interactive — it is information. Don't put aria-label on it (not allowed on a plain span): when the visible
+ * icon + number alone aren't clear ("x3"), pass `srLabel` — screen readers then read that text instead of the visible one.
+ * For a value that changes while playing and must be announced, pass role="status" (or "timer") yourself.
  * tone "warm" = flame text (streaks, a running timer).
  */
-export function Pill({ icon, tone = "default", className = "", children, ...rest }: ComponentProps<"span"> & { icon?: ReactNode; tone?: "default" | "warm" }) {
+export function Pill({ icon, tone = "default", srLabel, className = "", children, ...rest }: ComponentProps<"span"> & { icon?: ReactNode; tone?: "default" | "warm"; srLabel?: string }) {
   return (
     <span className={`v2-pill ${tone === "warm" ? "warm" : ""} ${className}`} {...rest}>
       {icon}
-      {children}
+      {srLabel ? (
+        <>
+          <span aria-hidden>{children}</span>
+          <span className="sr-only">{srLabel}</span>
+        </>
+      ) : (
+        children
+      )}
     </span>
   );
 }
