@@ -16,6 +16,7 @@ import SuccessScreen from "@/components/ui/SuccessScreen";
 import TutorPortrait from "@/components/characters/TutorPortrait";
 import PracticePicture from "@/components/practice/PracticePicture";
 import QuizA11y from "@/components/a11y/QuizA11y";
+import ReportButton from "@/components/report/ReportButton"; // report-hook (P6)
 import { Bar } from "@/components/ui/hud";
 import { ArrowIcon, CheckIcon, CloseIcon } from "@/components/ui/icons";
 import { getSkill } from "@/data/skills";
@@ -149,6 +150,7 @@ export default function QuizPage({ params }: { params: Promise<{ skillId: string
   // friendly hint card (never red): shown right above the green button
   const hint =
     tries > 0 && p ? (
+      <>
       <div className="rounded-[18px] border-2 border-tan bg-[#fff6e8] px-4 py-3 text-[15px] font-bold text-ink" role="status">
         <b className="font-extrabold">{t.lesson.hint}:</b> {p.hint}
         {tries >= OFFER_LESSON_AFTER && (
@@ -167,6 +169,8 @@ export default function QuizPage({ params }: { params: Promise<{ skillId: string
           </div>
         )}
       </div>
+      <ReportButton key={p.key} target={{ kind: "practice", skillId: p.skillId, segmentId: p.key, source: "practice", question: p.q, answer: p.hint }} className="-mt-1 justify-end" /> {/* report-hook: "Xabar berish" (P6) */}
+      </>
     ) : undefined;
 
   return (

@@ -3,7 +3,7 @@ import * as schema from "./schema";
 import { getEnv } from "@/lib/env";
 
 // Idempotent bootstrap so a fresh D1 (local or remote) works even before
-// `drizzle/` migrations are applied. Mirrors drizzle/0000_init.sql.
+// `drizzle/` migrations are applied. Mirrors drizzle/0000_init.sql (+ 0001_ai_reports.sql).
 const BOOTSTRAP = [
   `CREATE TABLE IF NOT EXISTS users (id text PRIMARY KEY NOT NULL, nickname text NOT NULL, grade integer NOT NULL, character_id text DEFAULT 'blokbek' NOT NULL, xp integer DEFAULT 0 NOT NULL, streak_days integer DEFAULT 0 NOT NULL, last_active_at integer NOT NULL, created_at integer NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS skill_mastery (user_id text NOT NULL, skill_id text NOT NULL, p_mastery real NOT NULL, attempts integer DEFAULT 0 NOT NULL, correct integer DEFAULT 0 NOT NULL, updated_at integer NOT NULL, PRIMARY KEY(user_id, skill_id))`,
@@ -19,6 +19,9 @@ const BOOTSTRAP = [
   // which path answered each live question (src/lib/server/answerLog.ts, /dev/answers)
   `CREATE TABLE IF NOT EXISTS answer_log (id integer PRIMARY KEY AUTOINCREMENT, at integer NOT NULL, user_id text NOT NULL, skill text NOT NULL, tutor text NOT NULL, step integer NOT NULL, question text NOT NULL, cache_key text NOT NULL, source text NOT NULL, reason text NOT NULL, display text NOT NULL, segments integer NOT NULL, ms integer NOT NULL)`,
   `CREATE INDEX IF NOT EXISTS answer_log_user_idx ON answer_log (user_id, id)`,
+  // "Xabar berish": flagged tutor answers, NO personal data (src/lib/server/reports.ts, /dev/reports). Mirrors drizzle/0001_ai_reports.sql
+  `CREATE TABLE IF NOT EXISTS ai_reports (id text PRIMARY KEY NOT NULL, created_at integer NOT NULL, kind text NOT NULL, skill_id text NOT NULL, segment_id text, answer_log_id integer, source text, tutor text, question text, answer text NOT NULL, reason text NOT NULL, comment text)`,
+  `CREATE INDEX IF NOT EXISTS ai_reports_created_idx ON ai_reports (created_at)`,
 ];
 
 let bootstrapped: Promise<void> | null = null;

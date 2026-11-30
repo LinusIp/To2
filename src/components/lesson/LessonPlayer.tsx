@@ -40,6 +40,7 @@ import type { StartAt } from "@/lib/lesson/resume";
 import AnswerInput from "./AnswerInput";
 import MicButton from "./MicButton";
 import LessonA11y from "@/components/a11y/LessonA11y"; // a11y-hook
+import LessonReport from "@/components/report/LessonReport"; // report-hook: "Xabar berish" (P6)
 
 // three.js + handwriting engine are code-split: the page shell paints first on phones.
 const ClassroomStage = lazy(() => import("./ClassroomStage"));
@@ -424,6 +425,7 @@ export default function LessonPlayer({ skillId }: { skillId: string }) {
         <div className="relative z-10 -mt-2 flex min-h-[calc(100dvh-56vw)] min-w-0 flex-col gap-4 rounded-t-[28px] bg-paper px-5 pt-5 md:mt-0 md:min-h-0 md:rounded-none md:bg-transparent md:px-0 md:pt-0 lg:min-w-[320px] lg:flex-[3_1_0%]">
           <StepHeader sectionLabel={sectionLabel} lessonLabel={t.lesson.lessonN(lessonNo)} title={skill.title_uz} started={started} />
           <Bubble name={ch.name} characterId={characterId} />
+          <LessonReport /> {/* report-hook: "Xabar berish" under the current line (src/components/report/) */}
           <LessonA11y voice={characterId} /> {/* a11y-hook: inclusive mode (renders nothing when off) */}
           {error && (
             <div role="alert" className="rounded-[16px] border-2 border-tan bg-[#fff6e8] px-3.5 py-2.5 text-[14px] font-extrabold text-ink">
