@@ -1636,3 +1636,27 @@ No existing route changed; Home / the topics page are #5's — #5 links section 
 - **Known gaps:** no "Iliq" colour setting (Qulaylik); the tab bar highlights Dunyo instead of Darslar on /fan/*; lesson stops show
   "6 daqiqa · +40 XP" as constants; every section uses the Kasrlar tower art until more towers are painted.
 - **Next:** 3D Blok minorasi (#10, queued per the user: after the v2 UI round).
+
+## 🧱 To2-tokens — Phase A (Buddy mockup v2 foundation, 30 Nov)
+Branch `worktree-agent-a22983d6a9001bae0` (not pushed, not deployed). Screen agents build ONLY from these tokens + primitives —
+all of them on **`/dev/ui`** (dev only, 404 in production) and in `docs/screenshots/v2/dev-ui/`.
+- ✅ **Tokens:** one `@theme static` block in `globals.css` (every token is a CSS var) + its typed mirror `src/config/tokens.ts`
+  (`color`, `legacyColor`, `font`, `text`, `weight`, `typeScale`, `space`, `radius`, `press`, `shadow`, `motion`, `answerBlocks`,
+  `themeVars`, `tokenVar`). `src/config/tokens.test.ts` fails if TS and CSS differ in a name or a value, or if a v2 class
+  (`.v2-*`, `.tabbar`, `.press-in`, `.btn-primary/green`, `.bus-seat`) still holds a raw hex. Old names keep working (`bg`/`ph` alias
+  `paper-2`/`paper`; the rest keep their values). Sizes are `--text-*`, so the inclusive text scale still applies.
+- ✅ **Primitives** (`src/components/ui`): `MainButton` (the one green CTA; `tone="red"` only for Qizil avtobus; `href` → Link),
+  `GhostButton`, `ChoiceTile` + `ChoiceTiles` (block ×4 colours ≥ 64 px or white card; idle · selected · right · wrong · disabled;
+  keys 1–4; state also in words for screen readers), `Card tone`, `Pill`, `Hint tone="tip|soft|plain"`, `ExitButton` (48 px ✕),
+  `ProgressBar` (continuous or `segments`), `BottomSheet` (focus trap + focus return; `Sheet` = old name), one icon set
+  (`games/icons.tsx` re-exports `ui/icons.tsx`). All: ink focus ring, press in, no motion under reduced motion / calm mode.
+- ✅ **Persistent tab bar:** `TabShell` in the root layout picks the chrome per route (`shellRoutes.ts`, unit-tested) — the same
+  result per route as before (checked at 390 and 1280 px). `AppShell` is a no-op kept for other branches; the page wrappers are gone.
+  One `<Toaster/>` app-wide. `openQuest()` navigates with the router. `e2e/tabbar.spec.ts`: the bar is the same DOM node across all 5
+  tabs, no page load.
+- ✅ Checks: tsc clean · vitest 391/391 · build · e2e answers/flow/inclusive2/stream/tabbar 27/27 (flow "quit mid-quiz" = known flake,
+  passed on rerun). a11y spec left to the orchestrator.
+- ⚠️ Changed only on interaction (not at rest): v2 buttons / ✕ / ghost press in with an 80 ms transition (off in calm / reduced
+  motion), the red bus button's edge presses in too, primitives + LinkCard use an ink focus ring (GameKit's ✕ keeps gold).
+- 🔑 Screen agents: no raw hex in screens — if a colour is missing, add a token in BOTH files. `GameKit.Choices` still renders its own
+  buttons with the same classes; moving it onto `ChoiceTile` is the games agent's call (blocks grow 62 → 64 px).
