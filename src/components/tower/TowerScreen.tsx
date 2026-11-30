@@ -42,7 +42,7 @@ function StopIcon({ s, look }: { s: TowerStop; look: Look }) {
   if (look === "mastered") return <CheckIcon size={20} />;
   if (look === "current") return <PlayIcon size={20} />;
   if (look === "lock") return <LockIcon size={16} />;
-  return <span className="text-h3 font-black">{s.n}</span>;
+  return <span className={`${look === "quiet" ? "text-body" : "text-h3"} font-black`}>{s.n}</span>;
 }
 
 /** Mockup rule: labels on done stops, the current one, the next two and the castle; the rest are quiet circles. */
@@ -100,7 +100,9 @@ export default function TowerScreen({ slug, course }: { slug: string; course?: s
     const r = el.getBoundingClientRect();
     const top = (header.current?.getBoundingClientRect().bottom ?? 0) + 8;
     const bottom = window.innerHeight - (card?.offsetHeight ?? 220) - 16;
-    if (r.bottom > bottom || r.top < top) window.scrollBy({ top: r.top + r.height / 2 - (top + bottom) / 2, behavior: "instant" as ScrollBehavior });
+    // scroll only as far as needed: the less it scrolls, the less of the tower top hides under the header
+    const dy = r.bottom > bottom ? r.bottom - bottom : r.top < top ? r.top - top : 0;
+    if (dy) window.scrollBy({ top: dy, behavior: "instant" as ScrollBehavior });
   }, [loaded, curN]);
 
   const goBack = () => {
@@ -202,7 +204,8 @@ export default function TowerScreen({ slug, course }: { slug: string; course?: s
                 className="ui-ring absolute z-10 grid h-12 w-12 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-pill"
                 style={{ left: `${s.x * 100}%`, top: `${s.y * 100}%` }}
               >
-                <span className={`grid h-12 w-12 place-items-center rounded-pill border-3 border-white shadow-float ${CIRCLE[look]} ${isSel ? "ring-4 ring-white/90" : ""}`}>
+                {/* unlabelled stops are smaller and grey (the mockup's quiet circles); the button stays 48 px */}
+                <span className={`grid place-items-center rounded-pill border-white ${labelled ? "h-12 w-12 border-3 shadow-float" : "h-10 w-10 border-2 shadow-pill"} ${CIRCLE[look]} ${isSel ? "ring-4 ring-white/90" : ""}`}>
                   <StopIcon s={s} look={look} />
                 </span>
                 {labelled && (
@@ -230,7 +233,7 @@ export default function TowerScreen({ slug, course }: { slug: string; course?: s
 
       {/* bottom card: the selected (default: current) stop + ONE green button */}
       {tower && selected && (
-        <div data-tower-card className="sticky bottom-0 z-30 mt-auto bg-linear-to-b from-transparent to-blue-50 to-30% px-3 pt-3 pb-[max(var(--spacing-stack),env(safe-area-inset-bottom))] md:to-paper">
+        <div data-tower-card className="sticky bottom-0 z-30 -mt-10 bg-linear-to-b from-transparent to-blue-50 to-30% px-3 pt-3 pb-[max(var(--spacing-stack),env(safe-area-inset-bottom))] md:to-paper">
           <Card className="flex flex-col gap-3 rounded-lg p-4" aria-live="polite">
             <div className="flex items-center gap-3">
               <span className="grid h-14 w-14 flex-none place-items-center rounded-tile bg-hint-soft text-hint-soft-ink" aria-hidden>
