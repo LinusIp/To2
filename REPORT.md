@@ -1889,3 +1889,23 @@ comment, and the team reads it on `/dev/reports`.
 - 📸 `docs/screenshots/v2/phaseB-practice/`: `6-compare.png` (v2-compare), keypad empty/typed/wrong-hint/two-misses/revealed/right,
   tiles (the mockup's question via an intercepted /api/practice) idle/selected/wrong-hint/right, real `div-rules` tiles, diagnostic.
   Re-take: `node scripts/practice-shots.mjs http://localhost:5193`.
+
+## To2-learning-content — 2×2 answer tiles for the fraction skills (30 Nov)
+- ✅ New `src/data/problems/fractionChoices.ts`: 4-choice templates, added **next to** the keypad templates in `GENERATORS`
+  (practice mixes tiles and keypad). Per skill: `frac-add-like` sum · word (tort) · sub; `frac-add-unlike` sum · word
+  (tarvuz/tort/pitsa); `frac-sub-unlike` sub; `frac-equivalent` reduce · missing numerator; `frac-compare` "eng katta" (4 fractions).
+- ✅ Every distractor comes from a named misconception, with a code comment next to it: adding numerators and denominators
+  (1/2+1/3 → 2/5), multiplying the denominators without scaling the numerators, LCD found but numerators not scaled, scaling only
+  one numerator, keeping the bigger denominator, multiplying instead of adding, adding instead of subtracting, doubling the
+  denominator for like fractions, dropping a 0 denominator, "simplifying" by subtracting, dividing only top or bottom, swapping
+  numerator and denominator, additive thinking for equivalent fractions (2/3 = ?/12 → 11), whole-number bias when comparing.
+  Counting slips (±1 numerator) are only a safety net when named mistakes land on the same value.
+- ✅ The answer is the exact result in lowest terms (or a whole number). **All options are shown in lowest terms too**, so the
+  answer is never "the only simplified tile". Options are distinct by value, a sum's tiles never repeat an addend, and sums are ≤ 1
+  for unlike fractions (no improper or mixed answers on a tile). An unsimplified equivalent is never a distractor.
+- 🧪 `src/data/problems/choices.test.ts`: 500 seeds per template → 4 options, answer among them, distinct by value, exactly one
+  equals the result computed independently from the question's numbers, lowest terms, the server checker accepts only the answer;
+  compare sets checked as real traps. tsc (only the known env.ts/client.ts worker-type errors) · vitest 466/466 · build · e2e
+  practice + flow + answers 13/13 on a mock server :5197 (0 credits).
+- 📸 `docs/screenshots/v2/content-fractions/` (390×844): two `frac-add-unlike` tile problems and one `frac-add-like`.
+- ⚠️ Not done (later step): the `story` field (word line under the equation). Mixed-number answers on tiles are avoided, not supported.
