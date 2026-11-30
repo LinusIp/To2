@@ -31,8 +31,10 @@ differs is listed in `docs/screenshots/v2/MISMATCHES-baseline.md`, with the user
 - **Games scene colours:** they live in the `game-*` block at the end of `@theme` / `gameColor` in `tokens.ts`
   (owner: To2-ui-ux/games).
 - **Approved additions to the primitives** (To2-tokens, after the gate): Pill `tone="red"|"green"`, `Switch`,
-  `SegmentedControl`, `BackspaceIcon`, and lighter answer-block colours (blue `#3b82f6`, orange `#e0721a`,
-  green `#2e9a4c`, red `#e5533f`).
+  `SegmentedControl`, `BackspaceIcon`, `RoundButton` (48 px round white icon button, which ExitButton wraps), sky tokens
+  `sky` `#d6e8fd` / `sky-soft` `#eaf3fd` / `sky-hill` `#c4e0f6`, no glow under `.btn-primary` / `.btn-green`, and lighter
+  answer-block colours (blue `#3b82f6`, orange `#e0721a`, green `#2e9a4c`, red `#e5533f`).
+- **Extra Phase B ownership:** `src/config/towers.ts` and `e2e/tower.spec.ts` belong to To2-ui-ux/learn.
 - **Wrong answers are never red:** use `soft-wrong` (tan). Red exists only as an answer-block colour and for the Qizil
   avtobus button.
 
