@@ -1693,3 +1693,63 @@ loads, or when no tutor can be built.
   `sheet.jpg` = before | after pairs. Same states seen (`*-states.json`: idle, talk, turnToBoard, write, walkAlongBoard; mouth
   frames 1–3 both times). The only difference: Ziyo's arm mid-turn, from where the freeze landed in the 380 ms turn.
   Re-run: `node scripts/tutor-embed-shots.mjs http://localhost:5182 <dir> before|after` (dev server, TTS stubbed, 0 credits).
+
+---
+
+## 🧱 3D Blok minorasi (games role #10, `feat/blok-3d`) — 30 Nov 2026
+
+Spec: `docs/HANDOFF.md` §1 P2. Gameplay unchanged (10 four-choice questions, server-checked answers, mastery, XP); the
+scene, motion and a few UX details are new. Files: `src/components/games/tower3d/{layout.ts,layout.test.ts,scene.ts,Tower3D.tsx,siteTutor.ts}`,
+`src/components/games/TowerGame.tsx`, `src/lib/games/cachedLine.ts`, `e2e/blok3d.spec.ts`.
+
+**Scene (three.js, ONE canvas, lazy).** `Tower3D` is `React.lazy`; three, the scene and `crane.glb` load only when the
+game opens (the painted diorama shows until the first frame, and stays if WebGL is missing).
+- **Crane** (`public/art/crane.glb`, not re-exported). Measured in the browser: one mesh, 28.8k tris, lattice mast at
+  x ≈ −0.265 / z ≈ −0.019 (not at the origin), base 0.27 wide below y 0.15. The **mast** stands on the back-right corner tile,
+  so the base (0.59 wide at scale 2.19) fits that tile and the jib reaches the tower. **Climbing:** the mesh is split on the
+  CPU at y = 0.25 (inside the lattice). The base stays on the ground, the cab + jib + hook climb, and a see-through lattice
+  section fills the gap. One draw per part, no clipping planes. The cable hangs at the spec's hook point
+  (0.38, 0.39, −0.01) of the climbing top. If the GLB fails, a yellow box crane with the same mast, split and hook point stands in.
+- Rounded blocks (RoundedBoxGeometry r ≈ 12 %, roughness 0.35, the 6 colours), ×2/×3 combo blocks are 2/3 floors tall
+  with the label as a CanvasTexture on both visible faces. 3×3 rounded grass/soil tiles, gradient sky + soft cloud
+  sprites (parallax), goal line (red dashed ring + flag at 10 floors).
+- **Camera:** fixed 3/4 view. `fitCamera` (pure, unit-tested) fits the site into the panel's free area, then the
+  projection is shifted so nothing hides under the HUD (exit, "n / 10" pill, chalk heading). As the tower grows the camera
+  rises. Above `SPAN` (6.2 units) the ground leaves the frame. At the end it pulls back to show the whole tower.
+- **Light:** warm key from the top-left = the ONE shadow caster (PCF soft, 1024², follows the view up) + hemisphere +
+  a non-shadow fill. Pixel ratio ≤ 1.5, adaptive (`lib/anim/pixelRatio`). The rAF loop pauses when the tab is hidden.
+  Shared geometries/materials; everything (incl. the tutor) is disposed on exit (e2e: no canvas left after leaving).
+- **Tutor = the learner's own, in the SAME scene** via `createTutor` (merged `origin/feat/tutor-embed` @ `f93815a`):
+  `siteTutor.ts` mounts it on the front-left tile (1.3 units tall, faces the learner, casts a shadow).
+  The scene drives it every frame: right → praise move, wrong → points at the tower top, goal → waves. Calm → `reducedMotion`.
+  No TutorCanvas overlay any more. Always-Lola is a one-line switch (the id passed in `Tower3D`).
+
+**Motion.** The next block (in its coming colour) swings on the hook. Right → it lowers, lands with a bounce, the tower
+wobbles, the tutor cheers, +XP flies from the tower top. Wrong → it lands, tips off, falls and fades. The tutor points and
+the hint shows in the bubble. Goal → confetti, the tutor waves, the camera pulls back, the end card with XP.
+**Calm mode / prefers-reduced-motion:** no swing, wobble, fall, confetti or camera easing; blocks just appear.
+
+**UX.** The chalk heading shows the topic (the question's skill title). Progress is in ONE place: the "n / 10" pill
+(floors toward the goal line on the tower). The old separate "n blok" is gone. 4 coloured answer buttons, numbered 1–4,
+≥ 64 px. The question and answers are real DOM text. GameVoice / `to2:voice` / keys 1–4 / calm hooks unchanged.
+
+**0 VoiceLab credits.** The hint is voiced only if `/api/tts?…&check=1` says the line is already cached
+(`lib/games/cachedLine.ts`). Otherwise it is text only. It never requests audio that would have to be generated.
+
+**Checks** (own mock dev server `pnpm dev --port 5183 --strictPort`, no `.dev.vars`; `.claude/launch.json` "blok3d-mock"):
+- `pnpm tsc --noEmit`: only the known `src/lib/env.ts` / `src/db/client.ts` worker-type errors.
+- `pnpm vitest run`: 398/398 (layout: stacking, the crane's mast/base/hook, climbing clearance up to 30 floors, the
+  camera keeps every point inside the free area at phone and desktop aspects).
+- `pnpm build`: ok.
+- e2e `E2E_BASE=http://localhost:5183`: `blok3d.spec.ts` covers right / wrong / goal, one progress place, 4 numbered
+  ≥ 64 px buttons, keys 1–4, the topic heading, ONE canvas with the tutor in the scene, check=1 only (0 TTS audio
+  requested), the cached-hint path, the crane fallback (GLB aborted → box crane), calm mode, dispose on exit.
+- Full e2e on :5183: **48/48** (a11y, answers, blok3d, flow, inclusive2, stream, tower; `@axe-core/playwright` is installed
+  in this worktree, so a11y ran here too).
+- **fps** (`FPS=1 pnpm e2e blok3d -g fps`: own Chromium on the real GPU, 390×844 Pixel 7 emulation, the block swinging,
+  the tutor idle, 6 s each): this PC (AMD Radeon integrated, ANGLE D3D11) **60 fps, p95 17 ms, DPR 1.5** with no throttle
+  AND with Chrome's **4× CPU throttle** (60 fps, p95 17 ms, DPR stays 1.5). Headless Playwright's default WebGL is
+  SwiftShader (software, ~16 fps), which is why the probe launches its own GPU browser. Not yet checked: a real
+  mid-range Android phone (the GPU side, not the CPU, is the unknown there; the adaptive DPR steps down to 0.75 if needed).
+- Shots (390×844, `SHOTS=1 pnpm e2e blok3d`): `docs/screenshots/blok-3d/blok3d-{1-start,2-right,3-wrong,4-goal,calm,fallback-crane}.png`.
+  The old WIP shots (2-canvas overlay, crane base off the grid) were removed.

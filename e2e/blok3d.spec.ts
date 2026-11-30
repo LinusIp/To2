@@ -4,7 +4,7 @@
 // TTS is stubbed (0 VoiceLab credits): check=1 answers "not cached", any real TTS request fails the test.
 // SHOTS=1 → writes the 390×844 shots to docs/screenshots/blok-3d/ (else test-results/blok-3d/).
 // FPS=1 → also measures the frame rate with Chrome's 4× CPU throttle and prints it.
-import { expect, test, type Page } from "@playwright/test";
+import { chromium, devices, expect, test, type Page } from "@playwright/test";
 
 const SKILL = "frac-add-unlike";
 const SHOTS = process.env.SHOTS === "1" ? "docs/screenshots/blok-3d" : "test-results/blok-3d";
@@ -175,25 +175,32 @@ test.describe("Blok minorasi 3D", () => {
     expect(errors).toEqual([]);
   });
 
-  test("fps with a 4× CPU throttle (FPS=1)", async ({ page }) => {
+  test("fps with a 4× CPU throttle (FPS=1)", async ({ baseURL }) => {
     test.skip(process.env.FPS !== "1", "set FPS=1 to measure");
+    test.setTimeout(120_000);
+    // headless Chromium renders WebGL in software (SwiftShader): measure on the machine's real GPU instead
+    const browser = await chromium.launch({ args: ["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist"] });
+    const ctx = await browser.newContext({ ...devices["Pixel 7"], viewport: { width: 390, height: 844 }, baseURL });
+    const page = await ctx.newPage();
     await setup(page);
     await open(page);
-    const cdp = await page.context().newCDPSession(page);
+    await page.waitForTimeout(2000);
+    const cdp = await ctx.newCDPSession(page);
     const measure = () =>
       page.evaluate(
         () =>
-          new Promise<{ fps: number; p95: number; gl: string }>((res) => {
+          new Promise<{ fps: number; p95: number; gl: string; dpr: number }>((res) => {
             const ts: number[] = [];
             const t0 = performance.now();
             const tick = (t: number) => {
               ts.push(t);
-              if (t - t0 < 5000) requestAnimationFrame(tick);
+              if (t - t0 < 6000) requestAnimationFrame(tick);
               else {
                 const d = ts.slice(1).map((x, i) => x - ts[i]).sort((a, b) => a - b);
                 const c = document.createElement("canvas").getContext("webgl");
                 const ext = c?.getExtension("WEBGL_debug_renderer_info");
-                res({ fps: Math.round((ts.length - 1) / ((ts.at(-1)! - ts[0]) / 1000)), p95: Math.round(d[Math.floor(d.length * 0.95)]), gl: ext ? String(c!.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : "?" });
+                const s = (window as unknown as { __tower3d?: { dpr: { ratio: number } } }).__tower3d;
+                res({ fps: Math.round((ts.length - 1) / ((ts.at(-1)! - ts[0]) / 1000)), p95: Math.round(d[Math.floor(d.length * 0.95)]), gl: ext ? String(c!.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : "?", dpr: s?.dpr.ratio ?? 0 });
               }
             };
             requestAnimationFrame(tick);
@@ -203,6 +210,7 @@ test.describe("Blok minorasi 3D", () => {
     await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
     const slow = await measure();
     await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
-    console.log(`[fps] no throttle: ${free.fps} fps (p95 ${free.p95} ms) · 4× CPU throttle: ${slow.fps} fps (p95 ${slow.p95} ms) · GL: ${slow.gl}`);
+    console.log(`[fps] no throttle: ${free.fps} fps (p95 ${free.p95} ms, dpr ${free.dpr}) · 4× CPU throttle: ${slow.fps} fps (p95 ${slow.p95} ms, dpr ${slow.dpr}) · GL: ${slow.gl}`);
+    await browser.close();
   });
 });
