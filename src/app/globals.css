@@ -1130,10 +1130,10 @@ html[data-calm] .pulse-current { animation: none !important; }
 .choice-tile:disabled { cursor: default; }
 /* RoundButton toggle that is on (e.g. sound) */
 .v2-exit[aria-pressed="true"] { background: var(--color-tan-soft); box-shadow: inset 0 0 0 2px var(--color-tan); }
-/* SegmentedControl (ui/Segmented): pill track, white selected segment with the press shadow */
+/* SegmentedControl (ui/Segmented): tan pill track; the selected segment is an ink pill with white text (mockup 13, 16:1) */
 .segmented { display: flex; gap: 4px; padding: 4px; border-radius: var(--radius-pill); background: var(--color-tan-soft); }
 .segment { flex: 1 1 0; min-width: 0; min-height: var(--spacing-tap); padding: 0 14px; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--color-mut); font-family: var(--font-body); font-weight: 900; font-size: var(--text-small); cursor: pointer; transition: background var(--dur-fast), color var(--dur-fast); }
-.segment[aria-checked="true"] { background: var(--color-card); color: var(--color-ink); box-shadow: var(--shadow-segment); }
+.segment[aria-checked="true"] { background: var(--color-ink); color: var(--color-white); box-shadow: none; }
 @media (hover: hover) { .segment:hover:not([aria-checked="true"]) { color: var(--color-ink); } }
 .segment[data-force="hover"]:not([aria-checked="true"]) { color: var(--color-ink); }
 /* a scope where nothing moves (the /dev/ui reduced-motion demo; real users get it from html[data-calm] / the OS) */
