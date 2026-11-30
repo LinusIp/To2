@@ -189,9 +189,18 @@ export default memo(function TutorCanvas({
 
       // the tutor (GLB or box-rig fallback + animator) in stage mode: stage px, identity transform —
       // the same createTutor() a game uses in world units
-      const tutor = await T3.createTutor(scene, characterId, { view: viewRef.current });
+      let tutor: import("./tutor3d").Tutor;
+      try {
+        tutor = await T3.createTutor(scene, characterId, { view: viewRef.current });
+      } catch (e) {
+        console.warn("[tutor] no 3D tutor", e); // the portrait / board + captions still work
+        ren.dispose();
+        return;
+      }
       if (disposed) {
+        // unmounted while the model loaded: free the tutor AND the renderer
         tutor.dispose();
+        ren.dispose();
         return;
       }
       const ch = tutor.ch;

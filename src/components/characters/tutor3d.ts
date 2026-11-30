@@ -4,41 +4,34 @@
 //   const tutor = await createTutor(scene, "lola", { height: 1.6 });   // world units, feet at y = 0
 //   tutor.root.position.set(2, 0, -1);                                  // place / rotate it like any object
 //   // every frame:
-//   tutor.update(dt, { praiseCount, focusCount, waveCount, speaking, lookAt });
+//   tutor.update(dt, { praiseCount, waveCount, speaking, lookAt, focusCount, focus });
 //   // when done:
 //   tutor.dispose();
 //
 // - Same model loading as before: the hinged Tripo GLB (Draco, public/draco/) when the tutor has one,
-//   else the box-built voxel rig (makeChar). Same animator (springs, crossfades, lip-sync, blinks).
+//   else the box-built voxel rig (makeChar) — also when the GLB fails to load. Same animator (springs,
+//   crossfades, lip-sync, blinks).
 // - It adds NO lights: the host scene owns its lights (and its one shadow-casting light). To match the
-//   lesson's look, use addTutorLights() / TUTOR_TONE below.
+//   lesson's look, use addTutorLights() / applyTutorTone() below.
 // - World mode (default): `height` world units tall (default 1), feet at y = 0, facing +Z, casts and
 //   receives shadows. Stage mode (`view` given): the lesson's 1600×900 stage pixels, identity transform.
 import * as THREE from "three";
 import { getCharacter } from "@/config/characters";
-import { mouth } from "@/lib/audio/lipsync";
-import type { Speech } from "@/lib/audio/player";
-import { FLOOR, FRONT_YAW, TutorAnimator, newInput, setFaceUpdater, type AnimInput, type AnimView, type Emotion } from "./anim/animator";
+import { FLOOR, BOARD, FRONT_YAW, TutorAnimator, newInput, setFaceUpdater, type AnimInput, type AnimView } from "./anim/animator";
+import { SpeechGate, fillSimpleInput, type SimpleInput } from "./anim/input";
 import { makeChar, updateFace, type VoxelChar } from "./voxel";
 import { hasGlb, loadGlb, makeGlbChar, releaseGlb } from "./glbTutor";
 
 setFaceUpdater(updateFace);
 
 /** What a host passes every frame (all optional; counters: bump by 1 to trigger once). */
-export interface TutorInput {
-  /** +1 → the tutor's praise move (Blokbek thumbs-up, Lola wave, Ziyo double jump) */
-  praiseCount?: number;
-  /** +1 → point at `focus` (world point) for ~1.5 s — world mode only; or a board element in stage mode */
-  focusCount?: number;
-  /** +1 → wave hello (any tutor) */
-  waveCount?: number;
-  /** the Speech playing this tutor's line (speak() in src/lib/audio/player): lip-sync while it plays */
-  speaking?: Speech | null;
+export interface TutorInput extends SimpleInput {
   /** turn to face this world point (around Y); null/undefined → face +Z of `root` */
   lookAt?: THREE.Vector3 | null;
-  emotion?: Emotion;
-  listening?: boolean;
-  thinking?: boolean;
+  /** +1 → point at `focus` for ~1.5 s (world mode) */
+  focusCount?: number;
+  /** the world point to point at when `focusCount` changes (e.g. the block on the hook) */
+  focus?: THREE.Vector3 | null;
 }
 
 export interface Tutor {
@@ -46,16 +39,19 @@ export interface Tutor {
   root: THREE.Group;
   /** world height of the tutor (world mode), or its height in stage px (stage mode) */
   height: number;
-  /** advanced: the rig and the animator (state, speed, reducedMotion…) */
+  /** the GLB model loaded ("glb") or the box-built fallback ("box") */
+  kind: "glb" | "box";
+  /** advanced: the rig and the animator (anim.state, anim.speed, anim.reducedMotion…) */
   ch: VoxelChar;
   anim: TutorAnimator;
-  /** one frame of animation from simple inputs (world mode) */
+  /** one frame of animation from simple inputs (world mode). No-op after dispose(). */
   update(dt: number, input?: TutorInput): void;
-  /** one frame from a full animator input (the lesson stage: chalk tip, rest spot, …) */
+  /** one frame from a full animator input (the lesson stage: chalk tip, rest spot, …). No-op after dispose(). */
   step(dt: number, inp: AnimInput, view?: AnimView): void;
   /**
-   * Remove it from the scene and free its own geometries/materials/textures. The GLB model stays cached
-   * for the next tutor (they share GPU data); `releaseModel: true` frees that too.
+   * Remove it from the scene and free the geometries/materials/textures this instance created.
+   * Safe to call twice. The cached GLB stays for the next mount (instances share its GPU data);
+   * `releaseModel: true` frees that too, but only once no other live tutor uses the same model.
    */
   dispose(opts?: { releaseModel?: boolean }): void;
 }
@@ -65,6 +61,8 @@ export interface CreateTutorOptions {
   height?: number;
   /** world mode: cast + receive shadows (default true; the host's light must have castShadow on) */
   shadows?: boolean;
+  /** calm mode / prefers-reduced-motion: no bounce, hops or wave swings (also settable later via anim.reducedMotion) */
+  reducedMotion?: boolean;
   /** stage mode (the lesson): animate in stage px for this view; the transform stays identity */
   view?: AnimView;
   /** load a model instead of public/models/tripo/<id>.glb (tests) */
@@ -73,6 +71,9 @@ export interface CreateTutorOptions {
 
 /** The view the animator uses in world mode: one tutor standing at x = 0. */
 const WORLD_VIEW: AnimView = { x0: -500, w: 1000, s: 1, frontX: 0 };
+
+/** live tutors per model id: `releaseModel` frees the shared GLB only when the last one goes */
+const live = new Map<string, number>();
 
 export async function createTutor(parent: THREE.Object3D, id: string, opts: CreateTutorOptions = {}): Promise<Tutor> {
   const stage = !!opts.view;
@@ -93,9 +94,10 @@ export async function createTutor(parent: THREE.Object3D, id: string, opts: Crea
       console.warn("[tutor] GLB failed, using voxel rig", e);
     }
   }
+  const kind = ch ? "glb" : "box";
   if (!ch) ch = makeChar(cfg, holder, false);
 
-  // height of the rig at rest, in rig px (GLB tutors ~750, the box rig ~650)
+  // the rig at rest, in rig px relative to its root (GLB tutors ~750 tall, the box rig ~650)
   ch.root.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(ch.root);
   const rigH = Math.max(1, box.max.y - box.min.y);
@@ -104,7 +106,9 @@ export async function createTutor(parent: THREE.Object3D, id: string, opts: Crea
   if (!stage) {
     const k = height / rigH;
     holder.scale.setScalar(k);
-    holder.position.y = -(900 - FLOOR) * k; // the animator stands the feet on stage y = FLOOR
+    // the animator stands the rig's root on stage y = FLOOR (three y = 900 − FLOOR); the soles sit
+    // box.min.y (≈ 0) above the root
+    holder.position.y = -(900 - FLOOR + box.min.y) * k;
     const shadows = opts.shadows ?? true;
     ch.root.traverse((o) => {
       const m = o as THREE.Mesh;
@@ -115,33 +119,41 @@ export async function createTutor(parent: THREE.Object3D, id: string, opts: Crea
     });
   }
   parent.add(root);
+  if (kind === "glb") live.set(id, (live.get(id) ?? 0) + 1);
 
   const anim = new TutorAnimator(ch, id, view);
+  anim.reducedMotion = !!opts.reducedMotion;
   const inp = newInput();
   anim.prime(inp);
+  const gate = new SpeechGate();
   const local = new THREE.Vector3();
   const rig = ch;
+  let disposed = false;
 
   return {
     root,
     height,
+    kind,
     ch: rig,
     anim,
     step(dt, i, v) {
-      anim.update(dt, i, v ?? view);
+      if (!disposed) anim.update(dt, i, v ?? view);
     },
     update(dt, input = {}) {
-      const talking = !!input.speaking && mouth.speaking;
-      inp.talking = talking;
-      inp.amp = talking ? mouth.amp : 0;
-      inp.listening = !!input.listening;
-      inp.thinking = !!input.thinking;
-      inp.emotion = input.emotion ?? "neutral";
-      inp.tipActive = false;
-      inp.praiseCount = input.praiseCount ?? inp.praiseCount;
-      inp.focusCount = input.focusCount ?? inp.focusCount;
-      inp.waveCount = input.waveCount ?? inp.waveCount;
-      inp.restX = view.frontX;
+      if (disposed) return;
+      gate.set(input.speaking);
+      fillSimpleInput(inp, input, gate.talking, view.frontX);
+      if (input.focusCount !== undefined && input.focusCount !== inp.focusCount) {
+        if (!stage && input.focus) {
+          // a world point → the holder's stage px → the board coords the animator points at
+          holder.updateMatrixWorld(true);
+          local.copy(input.focus);
+          holder.worldToLocal(local);
+          inp.focusX = (local.x - BOARD.x) / BOARD.s;
+          inp.focusY = (900 - local.y - BOARD.y) / BOARD.s;
+        }
+        inp.focusCount = input.focusCount;
+      }
       anim.update(dt, inp, view);
       if (!stage) {
         // face +Z (undo the lesson's 3/4 turn toward the board), or turn toward lookAt around Y
@@ -155,12 +167,21 @@ export async function createTutor(parent: THREE.Object3D, id: string, opts: Crea
       }
     },
     dispose(o) {
-      rig.dispose();
-      root.removeFromParent();
-      if (o?.releaseModel) void releaseGlb(id);
+      if (!disposed) {
+        disposed = true;
+        rig.dispose();
+        root.removeFromParent();
+        if (kind === "glb") {
+          const n = (live.get(id) ?? 1) - 1;
+          if (n > 0) live.set(id, n);
+          else live.delete(id);
+        }
+      }
+      if (o?.releaseModel && kind === "glb" && !live.has(id)) void releaseGlb(id);
     },
   };
 }
+
 
 // ── the lesson's light (M6), for hosts that want the same look ───────────────────────────────────
 // The tutors' textures carry painted shading, so a soft rig: a raised near-white hemisphere, a soft key,

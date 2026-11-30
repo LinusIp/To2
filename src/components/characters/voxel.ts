@@ -443,7 +443,7 @@ export function makeChar(cfg: VoxelCfg, scene: THREE.Object3D, silhouette = fals
       geos.forEach((g) => g.dispose());
       mats.forEach((m) => m.dispose());
       texs.forEach((t) => t.dispose());
-      faceT.dispose();
+      if (!texs.includes(faceT)) faceT.dispose(); // silhouettes don't list it; never free it twice
     },
   };
 }
