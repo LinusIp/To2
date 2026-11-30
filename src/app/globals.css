@@ -1090,7 +1090,15 @@ html[data-calm] .pulse-current { animation: none !important; }
 .choice-tile.v2-block { min-height: var(--spacing-tile); }
 /* a selected block (select-then-check games): held down + an ink ring */
 .choice-tile.v2-block[aria-pressed="true"] { transform: translateY(var(--press-md)); box-shadow: 0 1px 0 var(--edge); outline: 3px solid var(--color-ink); outline-offset: 3px; }
+.choice-tile.v2-card:active:not(:disabled),
+.choice-tile.v2-card[data-force="pressed"] { box-shadow: 0 2px 0 var(--sel, var(--color-line)); }
 .choice-tile.v2-card[data-dim] { opacity: 0.6; }
+/* v2 ProgressBar: flat fill on a warm track */
+.bar.bar-flat { background: var(--color-line); box-shadow: none; }
+.bar.bar-flat > b::after { display: none; }
+/* Card tones (ui/Card): a white card with a line edge (v2 lists), and the navy games card */
+.card-line { border: 2px solid var(--color-line); box-shadow: var(--shadow-press-line); }
+.card-navy { background: var(--color-navy-2); color: var(--color-white); box-shadow: none; }
 .choice-tile:disabled { cursor: default; }
 /* a scope where nothing moves (the /dev/ui reduced-motion demo; real users get it from html[data-calm] / the OS) */
 .motion-off *,

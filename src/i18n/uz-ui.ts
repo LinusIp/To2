@@ -58,4 +58,13 @@ export const ui = {
     bigger: "Yozuvni kattalashtirish",
     presetsLabel: "Tayyor profillar · bir nechtasi mumkin",
   },
+  // UI primitives (src/components/ui: ChoiceTile, ExitButton, BottomSheet, ProgressBar) — To2-tokens Phase A
+  kit: {
+    exit: "Chiqish",
+    choicesLabel: "Javoblar",
+    stateRight: "to'g'ri javob",
+    stateWrong: "bu emas",
+    stateSelected: "tanlangan",
+    progress: (done: number, all: number) => `${done} / ${all} qadam`,
+  },
 } as const;
