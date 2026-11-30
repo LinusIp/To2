@@ -12,7 +12,7 @@ import f2 from "./__fixtures__/geo-perimeter-llm-2.json";
 import f3 from "./__fixtures__/geo-perimeter-llm-3.json";
 
 // the two stage views of ClassroomStage (phone = COMPACT_VIEW, desktop = FULL_VIEW)
-const VIEWS = { phone: { x0: 250, w: 1320, s: 0.75 }, desktop: { x0: 0, w: 1600, s: 1 } };
+const VIEWS = { phone: { x0: 40, w: 1520, s: 0.85 }, desktop: { x0: 0, w: 1600, s: 1 } };
 
 const withTitle = (segs: LessonSegment[], topic: string): LessonSegment[] =>
   segs.map((s, i) => (i === 0 ? { ...s, board: [{ op: "write", id: "_title", x: 22, y: 10, size: "s", color: "ink", text: `Mavzu: ${topic}` }, ...s.board] } : s));
