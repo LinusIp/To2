@@ -77,7 +77,7 @@ export default function ReportButton({ target, onOpenChange, className = "" }: {
 
   if (phase === "sent")
     return (
-      <p role="status" data-report="thanks" className={`m-0 rounded-[16px] bg-[#e4efe1] px-3.5 py-2.5 text-[14px] font-extrabold text-ink ${className}`}>
+      <p role="status" data-report="thanks" className={`m-0 rounded-sm bg-success-soft px-3.5 py-2.5 text-small font-extrabold text-ink ${className}`}>
         {t.report.thanks}
       </p>
     );
@@ -92,7 +92,7 @@ export default function ReportButton({ target, onOpenChange, className = "" }: {
           title={t.report.buttonAria}
           aria-expanded={false}
           onClick={() => open(true)}
-          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3 text-[13px] font-extrabold text-mut hover:bg-[#f3eadb] focus-visible:bg-[#f3eadb]"
+          className="inline-flex min-h-tap items-center gap-1.5 rounded-pill px-3 text-small font-extrabold text-mut hover:bg-soft focus-visible:bg-soft"
         >
           <FlagIcon />
           {t.report.button}
@@ -102,11 +102,11 @@ export default function ReportButton({ target, onOpenChange, className = "" }: {
 
   const busy = phase === "sending";
   return (
-    <section aria-labelledby={`${uid}-t`} data-report="picker" className={`rounded-[20px] border-2 border-line bg-white px-4 py-3.5 ${className}`}>
-      <h2 id={`${uid}-t`} className="m-0 text-[15px] font-black text-ink">
+    <section aria-labelledby={`${uid}-t`} data-report="picker" className={`rounded-sm border-2 border-line bg-card px-4 py-3.5 ${className}`}>
+      <h2 id={`${uid}-t`} className="m-0 text-body font-black text-ink">
         {t.report.title}
       </h2>
-      <p className="m-0 mt-1 line-clamp-2 text-[13px] font-bold text-mut">
+      <p className="m-0 mt-1 line-clamp-2 text-small font-bold text-mut">
         {t.report.quoted} «{target.answer}»
       </p>
       <div role="radiogroup" aria-labelledby={`${uid}-t`} className="mt-3 grid grid-cols-2 gap-2">
@@ -122,14 +122,14 @@ export default function ReportButton({ target, onOpenChange, className = "" }: {
                 setReason(r);
                 setNudge(false);
               }}
-              className={`min-h-[44px] rounded-[14px] border-2 px-2.5 py-2 text-[14px] leading-tight font-extrabold ${on ? "border-ink bg-[#fff3d1] text-ink" : "border-line bg-white text-ink"}`}
+              className={`min-h-tap rounded-tile border-2 px-2.5 py-2 text-small leading-tight font-extrabold ${on ? "border-ink bg-tan-soft text-ink" : "border-line bg-card text-ink"}`}
             >
               {t.report.reasons[r]}
             </button>
           );
         })}
       </div>
-      <label htmlFor={`${uid}-c`} className="mt-3 block text-[13px] font-extrabold text-ink">
+      <label htmlFor={`${uid}-c`} className="mt-3 block text-small font-extrabold text-ink">
         {t.report.comment}
       </label>
       <input
@@ -138,21 +138,21 @@ export default function ReportButton({ target, onOpenChange, className = "" }: {
         maxLength={COMMENT_MAX}
         onChange={(e) => setComment(e.target.value)}
         aria-describedby={`${uid}-h`}
-        className="mt-1 min-h-[44px] w-full rounded-[14px] border-2 border-line bg-white px-3 text-[15px] font-bold text-ink outline-none focus:border-ink"
+        className="mt-1 min-h-tap w-full rounded-tile border-2 border-line bg-card px-3 text-body font-bold text-ink outline-none focus:border-ink"
       />
-      <p id={`${uid}-h`} className="m-0 mt-1 text-[12px] font-bold text-mut">
-        {t.report.commentHint}
+      <p id={`${uid}-h`} className="m-0 mt-1.5 text-small font-extrabold text-hint-soft-ink">
+        {t.report.privacy}
       </p>
       {(nudge || phase === "failed") && (
-        <p role="status" className="m-0 mt-2 text-[13px] font-extrabold text-[#8a4b00]">
+        <p role="status" className="m-0 mt-2 text-small font-extrabold text-hint-soft-ink">
           {nudge ? t.report.pickReason : t.report.failed}
         </p>
       )}
       <div className="mt-3 flex gap-2">
-        <button type="button" className="btn btn-secondary min-h-[44px] flex-1 px-3 text-[15px]" onClick={() => void send()} disabled={busy} aria-busy={busy}>
+        <button type="button" className="btn btn-secondary min-h-tap flex-1 px-3 text-btn" onClick={() => void send()} disabled={busy} aria-busy={busy}>
           {busy ? t.report.sending : t.report.send}
         </button>
-        <button type="button" className="btn btn-ghost min-h-[44px] px-3 text-[15px]" onClick={() => open(false)} disabled={busy}>
+        <button type="button" className="btn btn-ghost min-h-tap px-3 text-btn" onClick={() => open(false)} disabled={busy}>
           {t.report.cancel}
         </button>
       </div>

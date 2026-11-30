@@ -569,7 +569,8 @@ export const t = {
       inappropriate: "Noo'rin gap",
     },
     comment: "Izoh (ixtiyoriy)",
-    commentHint: "Ismingni, telefoningni yoki manzilingni yozma.",
+    // under the comment field: the learner must not leave contact details (the server also scrubs phones/e-mails)
+    privacy: "Ismingni yoki telefon raqamingni yozma — bu xabarni jamoa o‘qiydi.",
     send: "Yuborish",
     sending: "Yuborilmoqda…",
     cancel: "Bekor qilish",

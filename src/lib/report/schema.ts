@@ -13,14 +13,21 @@ export type ReportKind = (typeof REPORT_KINDS)[number];
 export const COMMENT_MAX = 300;
 
 const EMAIL = /[^\s@]+@[^\s@]+\.[^\s@]+/g;
-// a run of digits/spaces/dashes/brackets holding ≥ 7 digits (+998 90 123 45 67, 901234567 …)
-const PHONE = /[+(]?\d[\d\s().-]{5,}\d/g;
+// Phone-shaped text only, so big numbers in a maths comment survive (1234567, 123 456 789, 2026-11-30):
+//   +998 / 998 then 9 digits, separators optional:  +998 90 123 45 67 · 998901234567 · +998(90)123-45-67
+//   a local number in 2-3-2-2 groups WITH separators:  90 123 45 67 · (90) 123-45-67 · 90-123-45-67
+//   any other international number: "+" then ≥ 10 digits:  +7 701 123 4567
+const PHONE_UZ = /(?:\+|(?<!\d))998[\s.-]?\(?\d{2}\)?[\s.-]?\d{3}[\s.-]?\d{2}[\s.-]?\d{2}(?!\d)/g;
+const PHONE_LOCAL = /(?<![\d+])\(?\d{2}\)?[\s.-]?\d{3}[\s.-]\d{2}[\s.-]\d{2}(?!\d)/g;
+const PHONE_INTL = /\+\d[\d\s().-]{8,}\d(?!\d)/g;
 
 /** Drop what looks like contact details from learner-typed text (comment, question). */
 export function scrub(text: string): string {
   return text
     .replace(EMAIL, "…")
-    .replace(PHONE, (m) => ((m.match(/\d/g)?.length ?? 0) >= 7 ? "…" : m))
+    .replace(PHONE_UZ, "…")
+    .replace(PHONE_LOCAL, "…")
+    .replace(PHONE_INTL, (m) => ((m.match(/\d/g)?.length ?? 0) >= 10 ? "…" : m))
     .trim();
 }
 

@@ -9,10 +9,13 @@ import { Card, LinkCard } from "@/components/ui/Card";
 import { Pill } from "@/components/ui/Chip";
 import { Hint } from "@/components/ui/Hint";
 import { ExitButton } from "@/components/ui/ExitButton";
+import { RoundButton } from "@/components/ui/RoundButton";
+import { Switch } from "@/components/ui/Switch";
+import { SegmentedControl } from "@/components/ui/Segmented";
 import { ProgressBar } from "@/components/ui/Progress";
 import { BottomSheet } from "@/components/ui/Sheet";
 import * as Icons from "@/components/ui/icons";
-import { CheckLineIcon, FlameLineIcon, PlayIcon, TrophyLineIcon } from "@/components/ui/icons";
+import { BackIcon, BackspaceIcon, BusIcon, CheckLineIcon, FlameLineIcon, PlayIcon, ReplayIcon, SearchIcon, SoundIcon, TrophyLineIcon } from "@/components/ui/icons";
 
 // sorted: SSR and the client enumerate a module namespace in different orders
 const ICONS = Object.entries(Icons).filter(([n]) => n.endsWith("Icon")).sort(([a], [b]) => a.localeCompare(b)) as [string, (p: { size?: number }) => ReactNode][];
@@ -57,7 +60,7 @@ const STATES: { label: string; state?: ChoiceState; force?: string; disabled?: b
   { label: "focus", force: "focus" },
   { label: "selected", state: "selected" },
   { label: "right", state: "right" },
-  { label: "wrong", state: "wrong" },
+  { label: "wrong (soft tan, 5.3:1)", state: "wrong" },
   { label: "disabled", disabled: true },
 ];
 
@@ -65,6 +68,10 @@ export default function DevUi() {
   const [sheet, setSheet] = useState(false);
   const [picked, setPicked] = useState<number | null>(null);
   const [sel, setSel] = useState<number | null>(null);
+  const [sw, setSw] = useState({ a: false, b: true });
+  const [seg, setSeg] = useState("hand");
+  const [seg3, setSeg3] = useState("125");
+  const [sound, setSound] = useState(true);
   useEffect(() => {
     if (new URLSearchParams(location.search).get("sheet") === "1") setSheet(true);
   }, []);
@@ -78,7 +85,7 @@ export default function DevUi() {
         Tokens: <code>src/config/tokens.ts</code> = <code>@theme</code> in globals.css. Primitives: <code>src/components/ui</code>. Screens use only these.
       </p>
       <nav aria-label="Bo'limlar" className="mt-3 flex flex-wrap gap-2 text-[13px] font-extrabold">
-        {["colors", "type", "space", "radius", "shadow", "buttons", "choices", "cards", "pills", "hints", "exit", "progress", "sheet", "icons", "motion"].map((s) => (
+        {["colors", "type", "space", "radius", "shadow", "buttons", "choices", "cards", "pills", "hints", "exit", "round", "switch", "segmented", "progress", "sheet", "icons", "motion"].map((s) => (
           <a key={s} href={`#${s}`} className="ui-ring inline-flex min-h-tap items-center rounded-pill bg-card px-3 no-underline shadow-pill">
             {s}
           </a>
@@ -95,8 +102,12 @@ export default function DevUi() {
         <Row label="Answer blocks (index 0–3, fill + edge)">
           <div className="grid grid-cols-4 gap-2">
             {answerBlocks.map((b, i) => (
-              <div key={b.name} className="grid h-14 place-items-center rounded-tile text-[15px] font-black text-white" style={{ background: b.fill, boxShadow: `0 var(--press-lg) 0 ${b.edge}` }}>
-                {i} {b.name}
+              <div key={b.name} className="text-center">
+                {/* white on the lighter blocks only passes as LARGE text (≥ 3:1): 26 px / 900, like the real tiles */}
+                <div className="grid h-14 place-items-center rounded-tile font-head text-choice font-black text-white" style={{ background: b.fill, boxShadow: `0 var(--press-lg) 0 ${b.edge}` }}>
+                  {i}
+                </div>
+                <div className="mt-2 text-[12px] text-mut">{b.name}</div>
               </div>
             ))}
           </div>
@@ -231,7 +242,7 @@ export default function DevUi() {
         </Row>
       </Section>
 
-      <Section id="choices" title="ChoiceTile" note="variant block (×4 colours, ≥ 64 px) or card (white). Keys 1–4. Wrong is soft, never red.">
+      <Section id="choices" title="ChoiceTile" note="variant block (×4 colours, ≥ 64 px) or card (white). Keys 1–4 (not while typing or while a sheet is open). Wrong is a soft tan tile with readable text, never red.">
         <Row label="block · the 4 colours (idle)">
           <div className="grid grid-cols-2 gap-stack">
             {choices.map((c, i) => (
@@ -309,10 +320,16 @@ export default function DevUi() {
       <Section id="pills" title="Pill" note="Information, not a button (40 px). tone warm = streak / timer.">
         <div className="flex flex-wrap gap-2 rounded-sm bg-navy p-3">
           <Pill icon={<TrophyLineIcon />}>6-qavat</Pill>
-          <Pill tone="warm" icon={<FlameLineIcon />} aria-label="3 ta ketma-ket">
+          <Pill tone="warm" icon={<FlameLineIcon />} srLabel="3 ta ketma-ket">
             x3
           </Pill>
           <Pill>3 / 8</Pill>
+          <Pill tone="red" icon={<BusIcon />}>
+            4 / 8
+          </Pill>
+          <Pill tone="green" icon={<CheckLineIcon />}>
+            3 juft
+          </Pill>
         </div>
       </Section>
 
@@ -338,9 +355,48 @@ export default function DevUi() {
         </div>
       </Section>
 
-      <Section id="progress" title="ProgressBar" note="continuous (cta / gold / navy) or segments (done green · current gold · to do line).">
+      <Section id="round" title="RoundButton" note="48 px round white button with any icon (back, search, replay, sound). pressed = a toggle (aria-pressed).">
+        <div className="flex flex-wrap items-center gap-4 rounded-sm bg-tan-soft p-4">
+          <RoundButton icon={<BackIcon />} label="Orqaga" href="/dev/ui" />
+          <RoundButton icon={<SearchIcon />} label="Qidirish" onClick={() => undefined} data-force="hover" />
+          <RoundButton icon={<ReplayIcon size={22} />} label="Qayta tinglash" onClick={() => undefined} data-force="pressed" />
+          <RoundButton icon={<SoundIcon size={22} />} label="Ovoz" pressed={sound} onClick={() => setSound((v) => !v)} />
+          <RoundButton icon={<SoundIcon size={22} />} label="Ovoz o'chiq" pressed={false} onClick={() => undefined} data-force="focus" />
+          <RoundButton icon={<BackspaceIcon />} label="O'chirish" onClick={() => undefined} />
+        </div>
+        <div className="text-[12px] text-mut">link · hover · pressed · toggle on (tap it) · toggle off + focus · backspace</div>
+        <div className="flex items-center gap-4 rounded-sm bg-navy p-4">
+          <RoundButton icon={<BackIcon />} label="Orqaga" onClick={() => undefined} ring="gold" data-force="focus" />
+          <span className="text-[13px] font-extrabold text-navy-ink">on navy · focus (gold ring)</span>
+        </div>
+      </Section>
+
+      <Section id="switch" title="Switch" note="The whole row is the switch (≥ 56 px). Off = light tan track, on = cta green; the knob slides (still in calm mode).">
+        <Card className="flex flex-col px-3 py-1">
+          <Switch label="Ovozli boshqaruv" description="Javobni ovoz bilan ayting" checked={sw.a} onChange={(v) => setSw((s) => ({ ...s, a: v }))} />
+          <Switch label="Katta tugmalar" checked={sw.b} onChange={(v) => setSw((s) => ({ ...s, b: v }))} />
+          <Switch label="Tebranish (o'chirilgan)" checked={false} onChange={() => undefined} disabled />
+          <Switch label="Subtitrlar (yoqilgan, o'chirilgan)" checked onChange={() => undefined} disabled />
+          <div className="force-ring">
+            <Switch label="Fokusda (klaviatura)" checked onChange={() => undefined} />
+          </div>
+        </Card>
+        <div className="text-[12px] text-mut">off + description · on · disabled off · disabled on · focus (tap the first two)</div>
+      </Section>
+
+      <Section id="segmented" title="SegmentedControl" note="radiogroup on a pill track; arrows / Home / End move and select.">
+        <SegmentedControl label="Doska yozuvi" options={[{ value: "hand", label: "Qo'lyozma" }, { value: "print", label: "Bosma" }]} value={seg} onChange={setSeg} />
+        <SegmentedControl label="Yozuv o'lchami" options={[{ value: "100", label: "100%" }, { value: "125", label: "125%" }, { value: "150", label: "150%" }]} value={seg3} onChange={setSeg3} />
+        <div className="force-ring">
+          <SegmentedControl label="Fokus" options={[{ value: "a", label: "Fokusda" }, { value: "b", label: "Boshqa" }]} value="a" onChange={() => undefined} />
+        </div>
+        <div className="text-[12px] text-mut">2 options · 3 options · focus on the selected segment</div>
+      </Section>
+
+      <Section id="progress" title="ProgressBar" note="continuous (cta / gold / navy / ink) or segments (done green · current gold · to do line).">
         <ProgressBar value={40} label="Dars" />
         <ProgressBar value={70} tone="gold" label="XP" />
+        <ProgressBar value={55} tone="ink" label="Profil XP" />
         <ProgressBar value={2} segments={5} label="Quruvchi" />
         <ProgressBar value={4} segments={8} height={8} label="Minora" />
       </Section>
