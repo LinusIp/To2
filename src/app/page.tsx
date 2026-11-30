@@ -44,7 +44,8 @@ export default function Landing() {
 
       {/* 2 · what it does (task #3 in its own words) */}
       <section className="mx-auto max-w-5xl px-5 py-12">
-        <Pill className="mb-3">{t.landing.kicker}</Pill>
+        {/* the kicker is a long sentence: let the pill wrap (Pill is nowrap + 40 px by default) so the page never scrolls sideways */}
+        <Pill className="mb-3 h-auto max-w-full py-2 leading-snug whitespace-normal">{t.landing.kicker}</Pill>
         <h2 className="t-h1 m-0 mb-6 md:t-display">{t.landing.title}</h2>
         <div className="grid gap-4 md:grid-cols-[1.1fr_1fr] md:items-center">
           <div className="stagger grid gap-4 sm:grid-cols-2">
@@ -107,7 +108,7 @@ export default function Landing() {
           <span>
             {brand.name} · {t.landing.footer}
           </span>
-          <Link href="/maxfiylik" className="text-white underline">
+          <Link href="/maxfiylik" className="ui-ring inline-flex min-h-tap items-center px-1 text-white underline">
             {t.landing.privacy}
           </Link>
         </div>
