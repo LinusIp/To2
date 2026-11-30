@@ -1854,3 +1854,38 @@ comment, and the team reads it on `/dev/reports`.
   a toothed gear; `ProgressBar tone="ink"` (Profil XP); `/dev/ui` axe: 0 violations.
   Visible changes: home/practice green CTAs lose their glow, games chips show their intended colours, answer blocks are lighter,
   wrong blocks are tan, /settings toggles are green when on.
+
+## To2-ui-ux/practice — screen 6 (Mashq) on the v2 primitives (30 Nov)
+- ✅ **Look** (`/practice/[skillId]`, mockup `6-mashq.png`): `ExitButton` ✕ + `ProgressBar` + "3/5" counter, the flat picture,
+  "HISOBLA/TANLA" + the question, the answer area, a `Hint` strip and the screen's ONE `MainButton` (Tekshir → "Davom etish").
+  The ✕ confirmation is the shared `BottomSheet`; the < 60 % card is `Card` + `MainButton`/`GhostButton`. No raw hex/px in my
+  files (PracticePicture keeps one `ART` palette const, the documented SVG-art exception; gold/white come from `tokens.ts`).
+- ✅ **User decision applied:** a problem with choices → 2×2 white `ChoiceTiles` (tap selects, keys 1–4 select, Enter or Tekshir
+  checks; one column only when an answer is longer than 12 characters). A free number/fraction answer → the big **number keypad**
+  (`src/components/practice/NumberKeypad.tsx`: digits, "/", "−", ",", `BackspaceIcon`; rules in `keypad.ts` + 13 vitest cases). The
+  box is a real `<input aria-label="Javobing">` with `inputMode="none"` (no phone keyboard; a physical keyboard, voice and tests can
+  still type, through the same rules). Expression answers ("7x + 3": expr-like-terms, expr-distribute) keep a text box with the
+  phone keyboard, because the keypad has no letters. Checking is unchanged: `/api/answer`, mathjs on the server.
+- ✅ **Wrong = friendly:** soft tan tile/box + `Hint tone="soft"` (never red). After 2 misses: **"Ko‘rsatib ber"** (shows the
+  answer in green + "To‘g‘ri javob: …", then "Keyingi savol") and "Darsni qayta ko'rish". "Yana urinish" is gone (the learner can
+  simply answer again). On keypad questions the decorative picture steps aside after a miss so the CTA stays on screen. A right
+  answer stays 1.2 s (was 0.7 s) or until "Davom etish". When the keypad's prompt row ("1/3 = [?]/6") already is the question, the
+  question line is screen-reader-only (said once, not twice).
+- ✅ Kept: voice answers (`QuizA11y` → same submit path; the tile/box shows the result), keys 1–4, the `ReportButton` mount
+  (report-hook) under the hint, `?mode=review` / `?from=lesson`, all no-dead-end exits.
+- ✅ `AnswerInput.tsx` (lesson + diagnostic) moved onto tokens + `MainButton`; same props, still radios + "Javobing", so the lesson
+  scripts and `/diagnostic` work (checked by hand: 3 diagnostic answers in a row).
+- ❓ **Skills with choices** (`src/data/problems/index.ts`): always — `div-rules`, `frac-compare` (2 choices), all `en-*`; sometimes —
+  `primes`, `int-intro` (2 choices), `coord-plane`. **Everything else uses the keypad, including `frac-add-unlike`, the mockup's
+  screen.** For the mockup's 2×2 tiles there, To2-learning-content would add choice templates (real distractors such as 5/14) to
+  the fraction skills. The UI does not invent distractors.
+- ⚠️ Not fixed (content): the word-problem line under the equation ("Aziz pitsaning 2/7 qismini…"): generators give a sum OR a word
+  problem; it needs a `story` field from To2-learning-content. "Barakalla! To'g'ri!" is the existing lesson string (ASCII `'`).
+- 🧪 **Tests:** `e2e/practice.spec.ts` (new, 4: keypad + 44 px keys + typing rules; soft hint with the tan colour + report button +
+  2 misses → Ko‘rsatib ber; 2×2 tiles + keys 1–4 + Enter + right/wrong states; ✕ sheet + Esc). `e2e/flow.spec.ts` updated to the new
+  UI (tiles are buttons in the "Tanla" group; "Ko‘rsatib ber" → "Keyingi savol"; counter "1/3"). On my mock server :5193 (0 credits):
+  tsc (only the known env.ts/client.ts worker-type errors) · vitest 454/454 · build · e2e answers, flow, inclusive2, report 25/25 +
+  practice 4/4 (flow + practice rerun 9/9 after merging `a1e1aa9`).
+- 📸 `docs/screenshots/v2/phaseB-practice/`: `6-compare.png` (v2-compare), keypad empty/typed/wrong-hint/two-misses/revealed/right,
+  tiles (the mockup's question via an intercepted /api/practice) idle/selected/wrong-hint/right, real `div-rules` tiles, diagnostic.
+  Re-take: `node scripts/practice-shots.mjs http://localhost:5193`.
