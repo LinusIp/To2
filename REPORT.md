@@ -1843,3 +1843,14 @@ comment, and the team reads it on `/dev/reports`.
     right key in header or `?key=` → 200; dev → 401 then 200) · build green · e2e `report.spec.ts` **3/3** on :5184 (now also checks
     the privacy line + its `aria-describedby`, and that the input font is ≥ 16 px). `LessonPlayer.tsx` and the practice page were
     not touched.
+
+- **QA rounds (To2-qa + screen agents, items 1–16):** BottomSheet focuses only on the open edge (no focus theft on re-render);
+  ChoiceTiles' 1–4 keys are ignored under a modal sheet / in fields (`ui/keys.ts`, tested); wrong block = soft tan tile with muted
+  text (5.3:1, was 2.1:1); TabShell on tokens + segment-aware tab highlight; `Pill srLabel` (no aria-label on spans) + tones
+  red/green, `.v2-pill` moved into the components layer (so the games' `text-[…]` chip colours now apply); lighter answer blocks
+  (#3b82f6 / #e0721a / #2e9a4c / #e5533f, white 26 px/900 ≥ 3:1) with the 1–4 key as an ink badge; Blok minorasi's drop colours read
+  the tokens; new `Switch`, `SegmentedControl`, `RoundButton` (ExitButton wraps it), `BackspaceIcon`; `sky`, `sky-soft`, `sky-hill`;
+  no glow under green CTAs (`--shadow-cta-glow` removed); press-in is a 2 px step in calm / reduced motion; `GearIcon` redrawn as
+  a toothed gear; `ProgressBar tone="ink"` (Profil XP); `/dev/ui` axe: 0 violations.
+  Visible changes: home/practice green CTAs lose their glow, games chips show their intended colours, answer blocks are lighter,
+  wrong blocks are tan, /settings toggles are green when on.
