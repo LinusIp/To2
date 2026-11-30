@@ -1077,13 +1077,13 @@ html[data-calm] .pulse-current { animation: none !important; }
 .ui-ring[data-force="focus"] { outline: 3px solid var(--ring, var(--color-ink)); outline-offset: 3px; }
 @media (hover: hover) {
   .v2-main.ui-hover:hover:not(:disabled),
-  .v2-block.ui-hover:hover:not(:disabled) { filter: brightness(1.07); }
+  .v2-block.ui-hover:hover:not(:disabled) { filter: brightness(1.12); }
   .v2-ghost.ui-hover:hover:not(:disabled),
   .v2-card.ui-hover:hover:not(:disabled):not([aria-pressed="true"]):not([data-state]),
   .v2-exit.ui-hover:hover { background: var(--color-paper); }
 }
 .v2-main.ui-hover[data-force="hover"],
-.v2-block.ui-hover[data-force="hover"] { filter: brightness(1.07); }
+.v2-block.ui-hover[data-force="hover"] { filter: brightness(1.12); }
 .v2-ghost.ui-hover[data-force="hover"],
 .v2-card.ui-hover[data-force="hover"],
 .v2-exit.ui-hover[data-force="hover"] { background: var(--color-paper); }
