@@ -182,7 +182,7 @@ export interface VoxelChar {
 }
 
 /** Build a voxel tutor and add it to `scene`. Units: 1 ≈ 1 px of the 1600×900 stage at scale 1. */
-export function makeChar(cfg: VoxelCfg, scene: THREE.Scene, silhouette = false): VoxelChar {
+export function makeChar(cfg: VoxelCfg, scene: THREE.Object3D, silhouette = false): VoxelChar {
   const mats: THREE.Material[] = [];
   const texs: THREE.Texture[] = [];
   const geos: THREE.BufferGeometry[] = [];
@@ -443,7 +443,7 @@ export function makeChar(cfg: VoxelCfg, scene: THREE.Scene, silhouette = false):
       geos.forEach((g) => g.dispose());
       mats.forEach((m) => m.dispose());
       texs.forEach((t) => t.dispose());
-      faceT.dispose();
+      if (!texs.includes(faceT)) faceT.dispose(); // silhouettes don't list it; never free it twice
     },
   };
 }

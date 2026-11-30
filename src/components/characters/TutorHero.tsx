@@ -13,16 +13,16 @@
 // - className / style: size it like an image (transparent background, 3:4 frame, feet on a floor line
 //              with a soft shadow, the whole body in frame, room for the raised arm).
 //
-// Cheap by design: ONE canvas, reusing the lesson's TutorCanvas (animator, springs, lights, adaptive
-// pixel ratio ≤ 1.5, paused when the tab is hidden). The canvas is mounted only while the hero is on
+// Cheap by design: ONE canvas, reusing the lesson's TutorCanvas (createTutor in ./tutor3d: GLB or box
+// rig, animator, springs, lights; adaptive pixel ratio ≤ 1.5, paused when the tab is hidden). The canvas is mounted only while the hero is on
 // screen (IntersectionObserver). The static portrait shows until the 3D model has drawn its first
 // frame, and stays if WebGL is missing or the model fails to load.
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import TutorCanvas, { type TutorView } from "./TutorCanvas";
 import TutorPortrait from "./TutorPortrait";
 import type { AnimInput, TutorAnimator } from "./anim/animator";
+import { SpeechGate, fillSimpleInput } from "./anim/input";
 import type { Speech } from "@/lib/audio/player";
-import { mouth } from "@/lib/audio/lipsync";
 import { useA11y } from "@/lib/a11y/settings";
 
 /** A 3:4 frame around one standing tutor (stage px): feet at the stage floor (860), head + raised arm in frame. */
@@ -62,19 +62,9 @@ export default function TutorHero({ id, speaking = null, wave = 0, className, st
   }, [visible]);
   useEffect(() => setReady(false), [id]); // a new model loads: portrait until it draws
 
-  // the greeting: lip-sync only while THIS speech plays
-  const speechRef = useRef<Speech | null>(null);
-  useEffect(() => {
-    speechRef.current = speaking;
-    if (!speaking) return;
-    let alive = true;
-    void speaking.ended.then(() => {
-      if (alive && speechRef.current === speaking) speechRef.current = null;
-    });
-    return () => {
-      alive = false;
-    };
-  }, [speaking]);
+  // the greeting: lip-sync only while THIS speech plays (the same gate createTutor().update uses)
+  const [gate] = useState(() => new SpeechGate());
+  useEffect(() => gate.set(speaking), [gate, speaking]);
 
   // wave on every change of `wave` (not on mount); never in calm / reduced motion
   const waveRef = useRef(0);
@@ -85,17 +75,11 @@ export default function TutorHero({ id, speaking = null, wave = 0, className, st
     if (!calmNow()) waveRef.current++;
   }, [wave]);
 
-  const driver = useCallback((inp: AnimInput) => {
-    const talking = speechRef.current !== null && mouth.speaking;
-    inp.talking = talking;
-    inp.amp = talking ? mouth.amp : 0;
-    inp.listening = false;
-    inp.thinking = false;
-    inp.emotion = "happy";
-    inp.tipActive = false;
-    inp.waveCount = waveRef.current;
-    inp.restX = HERO_VIEW.frontX;
-  }, []);
+  // the same simple input a game passes to createTutor().update (./anim/input)
+  const driver = useCallback(
+    (inp: AnimInput) => fillSimpleInput(inp, { emotion: "happy", waveCount: waveRef.current }, gate.talking, HERO_VIEW.frontX),
+    [gate],
+  );
 
   const onReady = useCallback((a: TutorAnimator) => {
     void a;
