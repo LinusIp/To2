@@ -1756,7 +1756,12 @@ the hint shows in the bubble. Goal → confetti, the tutor waves, the camera pul
 **UX.** The chalk heading shows the topic (the question's skill title). Progress is in ONE place: the "n / 10" pill
 (floors toward the goal line on the tower). It stops at "10 / 10" once the goal is reached; the full height (e.g. 22) is on
 the end card. The "+XP" flies from the tower top into that pill, UNDER the chalk heading (`.xp-fly-under`, z 2 < 3), so it
-never covers the heading text. The end card's confetti is behind its title and buttons (all games). The old separate "n blok" is gone. 4 coloured answer buttons, numbered 1–4,
+never covers the heading text. The end card's confetti is behind its title and buttons (all games).
+QA pass (merged `claude/start-3e8a21`): v2 tokens only (`text-flame` via `Pill tone="warm"`, `text-mut`, `text-h3`, `bg-blue-100`,
+`t-h1`/`text-body` on the end card). The question uses the biggest type step (`t-display` → `t-h1` → `t-h2` → `t-h3`) that
+keeps it to 2 lines, measured, so it follows the text scale. The tutor's bubble sits above the tutor's head and follows the
+camera (bottom-left when the tutor is out of view). The info pills have no `aria-label`: the short text is `aria-hidden` and
+a sentence is in `sr-only`. The old separate "n blok" is gone. 4 coloured answer buttons, numbered 1–4,
 ≥ 64 px. The question and answers are real DOM text. GameVoice / `to2:voice` / keys 1–4 / calm hooks unchanged.
 
 **0 VoiceLab credits.** The hint is voiced only if `/api/tts?…&check=1` says the line is already cached
