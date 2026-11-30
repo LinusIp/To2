@@ -27,7 +27,7 @@ function labelTexture(text: string): THREE.CanvasTexture {
   const g = c.getContext("2d")!;
   g.fillStyle = "rgba(0,0,0,0)";
   g.fillRect(0, 0, 128, 64);
-  g.font = "900 44px Outfit, Nunito, system-ui, sans-serif";
+  g.font = "900 54px Outfit, Nunito, system-ui, sans-serif";
   g.textAlign = "center";
   g.textBaseline = "middle";
   g.lineWidth = 6;
@@ -56,7 +56,7 @@ export class TowerScene {
   private blockMat: THREE.MeshStandardMaterial[] = [];
   private greyMat: THREE.MeshStandardMaterial;
   private labelMat: Record<string, THREE.MeshBasicMaterial> = {};
-  private labelGeo = new THREE.PlaneGeometry(BLOCK_W * 0.6, BLOCK_W * 0.3);
+  private labelGeo = new THREE.PlaneGeometry(BLOCK_W * 0.86, BLOCK_W * 0.43);
 
   // the world
   private world = new THREE.Group();
@@ -76,6 +76,10 @@ export class TowerScene {
   private confettiV: Float32Array | null = null;
   private confettiT = 0;
   private key: THREE.DirectionalLight;
+  private mastTex: THREE.CanvasTexture;
+  /** called when the camera moved (the overlaid tutor re-places itself) */
+  onView: (() => void) | null = null;
+  private lastViewY = NaN;
 
   constructor(private canvas: HTMLCanvasElement, opts: { calm: boolean }) {
     this.calm = opts.calm;
@@ -133,8 +137,29 @@ export class TowerScene {
     this.world.add(this.stack);
 
     // the crane: a mast that extends as it climbs + the model (or a fallback) on top of it
-    const mastMat = new THREE.MeshStandardMaterial({ color: 0xf2b705, roughness: 0.5 });
-    const mastGeo = new THREE.BoxGeometry(0.34, 1, 0.34);
+    // a lattice section (yellow with dark cross braces), repeated up the mast as the crane climbs
+    const lc = document.createElement("canvas");
+    lc.width = 64;
+    lc.height = 64;
+    const lg = lc.getContext("2d")!;
+    lg.fillStyle = "#3a3f52";
+    lg.fillRect(0, 0, 64, 64);
+    lg.strokeStyle = "#f2b705";
+    lg.lineWidth = 9;
+    lg.strokeRect(4.5, 4.5, 55, 55);
+    lg.lineWidth = 6;
+    lg.beginPath();
+    lg.moveTo(6, 6);
+    lg.lineTo(58, 58);
+    lg.moveTo(58, 6);
+    lg.lineTo(6, 58);
+    lg.stroke();
+    this.mastTex = new THREE.CanvasTexture(lc);
+    this.mastTex.colorSpace = THREE.SRGBColorSpace;
+    this.mastTex.wrapS = this.mastTex.wrapT = THREE.RepeatWrapping;
+    const mastMat = new THREE.MeshStandardMaterial({ map: this.mastTex, roughness: 0.55 });
+    const mastGeo = new THREE.BoxGeometry(0.38, 1, 0.38);
+    this.disposables.push(this.mastTex);
     this.mast = new THREE.Mesh(mastGeo, mastMat);
     this.mast.castShadow = true;
     this.mast.position.set(CRANE_TILE.x * TILE, 0, CRANE_TILE.z * TILE);
@@ -441,10 +466,12 @@ export class TowerScene {
     return { x: r.left + ((p.x + 1) / 2) * r.width, y: r.top + ((1 - p.y) / 2) * r.height };
   }
 
-  /** ground point (x, z) in canvas-relative fractions — where the tutor's feet go */
-  groundOnScreen(x: number, z: number): { fx: number; fy: number } {
-    const p = new THREE.Vector3(x, 0, z).project(this.cam);
-    return { fx: (p.x + 1) / 2, fy: (1 - p.y) / 2 };
+  /** a person standing at ground (x, z), `h` units tall, in canvas fractions: feet point + on-screen height */
+  personOnScreen(x: number, z: number, h: number): { fx: number; fy: number; fh: number } {
+    this.cam.updateMatrixWorld();
+    const feet = new THREE.Vector3(x, 0, z).project(this.cam);
+    const head = new THREE.Vector3(x, h, z).project(this.cam);
+    return { fx: (feet.x + 1) / 2, fy: (1 - feet.y) / 2, fh: (head.y - feet.y) / 2 };
   }
 
   // ---------- frame ----------
@@ -460,6 +487,7 @@ export class TowerScene {
     this.mast.visible = lift > 0.01;
     this.mast.scale.y = Math.max(0.01, lift);
     this.mast.position.y = lift / 2;
+    this.mastTex.repeat.set(1, Math.max(1, Math.round(lift / 0.38)));
     // the hook point in world space
     const c = Math.cos(CRANE_YAW), s = Math.sin(CRANE_YAW);
     const hx = HOOK_LOCAL.x * CRANE_SCALE, hz = HOOK_LOCAL.z * CRANE_SCALE;
@@ -483,6 +511,14 @@ export class TowerScene {
     this.cam.aspect = r.width / r.height;
     this.cam.updateProjectionMatrix();
     this.camTarget = cameraFor(towerTop(this.blocks), this.cam.aspect);
+    this.placeCam();
+  }
+
+  private placeCam() {
+    const tgt = this.camTarget;
+    const dy = this.camY - tgt.target[1];
+    this.cam.position.set(tgt.eye[0], tgt.eye[1] + dy, tgt.eye[2]);
+    this.cam.lookAt(tgt.target[0], this.camY, tgt.target[2]);
   }
 
   private onVis = () => {
@@ -508,6 +544,10 @@ export class TowerScene {
     const dy = this.camY - tgt.target[1];
     this.cam.position.set(tgt.eye[0], tgt.eye[1] + dy, tgt.eye[2]);
     this.cam.lookAt(tgt.target[0], this.camY, tgt.target[2]);
+    if (this.onView && !(Math.abs(this.camY - this.lastViewY) < 0.002)) {
+      this.lastViewY = this.camY;
+      this.onView();
+    }
     // the shadow light follows the tower up
     this.key.position.set(-4, 9 + this.camY, 5);
     this.key.target.position.set(0, this.camY - 1, 0);

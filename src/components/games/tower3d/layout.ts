@@ -11,8 +11,8 @@ export const FLOOR_H = 0.3;
 export const GOAL_FLOORS = 10;
 /** the crane model's hook, glTF units (Y-up) */
 export const HOOK_LOCAL = { x: 0.38, y: 0.39, z: -0.01 } as const;
-/** the back corner tile the crane stands on */
-export const CRANE_TILE = { x: -1, z: -1 } as const;
+/** the crane stands on the back-right corner tile, so from the 3/4 camera its jib crosses the view */
+export const CRANE_TILE = { x: 1, z: -1 } as const;
 /** scale so the jib reaches from the corner tile to the tower in the centre */
 export const CRANE_SCALE = (Math.hypot(CRANE_TILE.x, CRANE_TILE.z) * TILE) / HOOK_LOCAL.x;
 /** turn the crane so its +x (the jib) points at the tower */
@@ -43,9 +43,9 @@ export function craneLift(top: number): number {
 
 /** where the camera looks and stands: a fixed 3/4 view that rises with the tower */
 export function cameraFor(top: number, aspect: number): { target: [number, number, number]; eye: [number, number, number] } {
-  const ty = Math.max(1.0, top * 0.75 + 0.5);
-  // portrait phones need to stand farther back to keep the 3×3 ground in view
-  const dist = (aspect < 0.8 ? 8.2 : 6.6) + Math.max(0, top - 2.2) * 0.75;
+  const ty = Math.max(1.45, top * 0.72 + 0.7);
+  // portrait / square panels on phones stand farther back to keep the 3×3 ground and the crane in view
+  const dist = (aspect < 1.1 ? 11.2 : 8.4) + Math.max(0, top - 2.2) * 1.0;
   const d = [1, 0.62, 1.05];
   const n = Math.hypot(d[0], d[1], d[2]);
   return { target: [0, ty, 0], eye: [(d[0] / n) * dist, ty + (d[1] / n) * dist, (d[2] / n) * dist] };

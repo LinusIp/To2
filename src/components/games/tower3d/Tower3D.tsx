@@ -28,7 +28,7 @@ const Tower3D = forwardRef<Tower3DHandle, { characterId: string; calm: boolean; 
   const canvas = useRef<HTMLCanvasElement>(null);
   const scene = useRef<TowerScene | null>(null);
   const [ready, setReady] = useState(false);
-  const [feet, setFeet] = useState<{ fx: number; fy: number } | null>(null);
+  const [feet, setFeet] = useState<{ fx: number; fy: number; fh: number } | null>(null);
   const initial = useRef(blocks);
   const calmRef = useRef(calm);
   calmRef.current = calm;
@@ -66,10 +66,11 @@ const Tower3D = forwardRef<Tower3DHandle, { characterId: string; calm: boolean; 
         scene.current = s;
         const place = () => {
           s?.resize();
-          // the tutor stands on the front-left tile
-          if (s) setFeet(s.groundOnScreen(-1, 0.75));
+          // the tutor stands on the front-left tile, as tall as ~4.5 floors (a teen beside a block tower)
+          if (s) setFeet(s.personOnScreen(-0.95, 0.85, 1.35));
         };
         place();
+        s.onView = () => s && setFeet(s.personOnScreen(-0.95, 0.85, 1.35));
         ro = new ResizeObserver(place);
         ro.observe(el);
         requestAnimationFrame(() => requestAnimationFrame(() => alive && setReady(true)));
@@ -119,7 +120,7 @@ const Tower3D = forwardRef<Tower3DHandle, { characterId: string; calm: boolean; 
       <canvas ref={canvas} className="absolute inset-0 h-full w-full transition-opacity duration-300" style={{ opacity: ready ? 1 : 0 }} aria-hidden />
       {/* the tutor, standing on the ground (feet at the tile's screen point) */}
       {ready && feet && (
-        <div className="pointer-events-none absolute" style={{ left: `${feet.fx * 100}%`, top: `${feet.fy * 100}%`, height: "40%", aspectRatio: `${VIEW.w} / ${VIEW.h}`, transform: "translate(-50%, -94%)" }} aria-hidden data-testid="tower-tutor">
+        <div className="pointer-events-none absolute" style={{ left: `${feet.fx * 100}%`, top: `${feet.fy * 100}%`, height: `${(feet.fh * 100) / 0.82}%`, aspectRatio: `${VIEW.w} / ${VIEW.h}`, transform: "translate(-50%, -95%)" }} aria-hidden data-testid="tower-tutor">
           <TutorCanvas key={characterId} characterId={characterId} view={VIEW} driver={driver} />
         </div>
       )}
