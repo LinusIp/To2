@@ -2,11 +2,11 @@
 // Blok minorasi 3D — the React side. Lazy: three.js, the scene and crane.glb load only when the game opens.
 // The painted diorama (public/art/game-blok-minorasi.webp) shows until the first 3D frame, and stays if WebGL
 // is missing — the game never breaks.
-// The tutor (the learner's own) goes through ONE adapter, `mountSiteTutor` (./siteTutor): the scene's move
-// counters (cheer / point / wave) drive it, whichever way it is shown.
+// The tutor (the learner's own) is mounted into the same scene (ONE canvas) by `mountSiteTutor` (./siteTutor);
+// the scene's move counters (cheer / point / wave) drive it.
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
 import type { TowerScene } from "./scene";
-import { SiteTutorOverlay, mountSiteTutor, type SiteTutorMode } from "./siteTutor";
+import { mountSiteTutor, type SiteTutorMode } from "./siteTutor";
 
 export interface Tower3DHandle {
   hang(show: boolean): void;
@@ -63,11 +63,11 @@ const Tower3D = forwardRef<Tower3DHandle, { characterId: string; calm: boolean; 
     };
   }, []);
 
-  // the learner's own tutor, through the adapter (one canvas when available, else the overlay)
+  // the learner's own tutor, in the same scene (one canvas)
   useEffect(() => {
     if (!scene) return;
     let alive = true;
-    const off = mountSiteTutor(scene, characterId, (m) => alive && setTutorMode(m));
+    const off = mountSiteTutor(scene, characterId, calmRef.current, (m) => alive && setTutorMode(m));
     return () => {
       alive = false;
       off();
@@ -107,7 +107,6 @@ const Tower3D = forwardRef<Tower3DHandle, { characterId: string; calm: boolean; 
       {/* painted fallback until the first 3D frame (and for good if WebGL is missing) */}
       <img src="/art/game-blok-minorasi.webp" alt="" width={600} height={600} className="absolute inset-x-0 top-[8%] mx-auto h-[84%] w-auto object-contain transition-opacity duration-300" style={{ opacity: ready ? 0 : 1 }} aria-hidden />
       <canvas ref={canvas} className="absolute inset-0 h-full w-full transition-opacity duration-300" style={{ opacity: ready ? 1 : 0 }} aria-hidden />
-      {ready && scene && tutorMode === "overlay" && <SiteTutorOverlay scene={scene} characterId={characterId} />}
     </div>
   );
 });

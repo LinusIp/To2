@@ -7,8 +7,8 @@
 // Motion (all off in calm mode / prefers-reduced-motion): the next block swings on the hook; a right answer lowers
 // it onto the tower with a small bounce and a wobble; a wrong one lands, tips off the side, falls and fades; the
 // goal throws confetti. The camera is a fixed 3/4 view fitted below the HUD that rises with the tower.
-// The tutor: a SceneTutor (createTutor from characters/tutor3d) can be mounted into this scene (ONE canvas);
-// until then Tower3D overlays TutorCanvas and reads the same move counters (`moves`).
+// The tutor: the learner's own, mounted into this scene with createTutor (characters/tutor3d) — ONE canvas —
+// and driven here every frame from the move counters (`moves`: cheer / point / wave). See ./siteTutor.
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
@@ -25,6 +25,7 @@ export const BLOCK_COLORS = ["#3b82f6", "#f28c38", "#2f9a4f", "#ffc42e", "#e5533
 export interface SceneTutor {
   root: THREE.Object3D;
   update(dt: number, input?: { praiseCount?: number; focusCount?: number; waveCount?: number; lookAt?: THREE.Vector3 | null; focus?: THREE.Vector3 | null }): void;
+  anim?: { reducedMotion: boolean };
   dispose(): void;
 }
 
@@ -191,11 +192,8 @@ export class TowerScene {
   private tutor: SceneTutor | null = null;
   /** move counters (bump to trigger once): read by the in-scene tutor or by the TutorCanvas overlay */
   readonly moves = { praise: 0, focus: 0, wave: 0 };
-  /** called when the camera moved (the overlaid tutor re-places itself) */
-  onView: (() => void) | null = null;
   /** "glb" | "fallback" once the crane is in place (tests, debugging) */
   onCrane: ((kind: "glb" | "fallback") => void) | null = null;
-  private viewKey = "";
 
   constructor(private canvas: HTMLCanvasElement, opts: { calm: boolean }) {
     this.calm = opts.calm;
@@ -599,6 +597,7 @@ export class TowerScene {
 
   setCalm(calm: boolean) {
     this.calm = calm;
+    if (this.tutor?.anim) this.tutor.anim.reducedMotion = calm;
   }
 
   cheer() {
@@ -611,13 +610,18 @@ export class TowerScene {
     this.moves.wave++;
   }
 
-  /** mount the tutor into this scene (ONE canvas). It stands beside the tower, facing the learner. */
+  /** where createTutor puts the tutor's root */
+  get tutorParent(): THREE.Object3D {
+    return this.world;
+  }
+
+  /** mount the tutor into this scene (ONE canvas). It stands beside the tower, turned toward the learner. */
   setTutor(t: SceneTutor | null) {
     if (this.tutor && this.tutor !== t) this.tutor.dispose();
     this.tutor = t;
     if (!t) return;
+    if (t.anim) t.anim.reducedMotion = this.calm;
     t.root.position.set(TUTOR_SPOT.x, 0, TUTOR_SPOT.z);
-    t.root.rotation.y = Math.atan2(this.camEye.x - TUTOR_SPOT.x, this.camEye.z - TUTOR_SPOT.z) * 0.6;
     if (t.root.parent !== this.world) this.world.add(t.root);
   }
 
@@ -626,14 +630,6 @@ export class TowerScene {
     const p = new THREE.Vector3(0, towerTop(this.blocks), 0).project(this.cam);
     const r = this.canvas.getBoundingClientRect();
     return { x: r.left + ((p.x + 1) / 2) * r.width, y: r.top + ((1 - p.y) / 2) * r.height };
-  }
-
-  /** a person standing at ground (x, z), `h` units tall, in canvas fractions: feet point + on-screen height */
-  personOnScreen(x = TUTOR_SPOT.x, z = TUTOR_SPOT.z, h = TUTOR_SPOT.h): { fx: number; fy: number; fh: number } {
-    this.cam.updateMatrixWorld();
-    const feet = new THREE.Vector3(x, 0, z).project(this.cam);
-    const head = new THREE.Vector3(x, h, z).project(this.cam);
-    return { fx: (feet.x + 1) / 2, fy: (1 - feet.y) / 2, fh: (head.y - feet.y) / 2 };
   }
 
   // ---------- frame ----------
@@ -697,6 +693,8 @@ export class TowerScene {
   };
 
   private tmpV = new THREE.Vector3();
+  private focusV = new THREE.Vector3();
+  private lookV = new THREE.Vector3();
   private tmpQ = new THREE.Quaternion();
   private tmpE = new THREE.Euler();
   private tmpM = new THREE.Matrix4();
@@ -714,11 +712,6 @@ export class TowerScene {
     this.camTarget.lerp(this.tmpV.fromArray(this.camGoal.target), k);
     this.camEye.lerp(this.tmpV.fromArray(this.camGoal.eye), k);
     this.placeCam();
-    const vk = `${this.camEye.x.toFixed(3)},${this.camEye.y.toFixed(3)},${this.camEye.z.toFixed(3)}`;
-    if (this.onView && vk !== this.viewKey) {
-      this.viewKey = vk;
-      this.onView();
-    }
     // the shadow light and the clouds follow the view up
     const cy = this.camTarget.y;
     this.key.position.set(-4, 9 + cy, 5);
@@ -784,7 +777,7 @@ export class TowerScene {
       this.confettiT += dt;
       const v = this.confettiV;
       for (let i = 0; i < this.confetti.count; i++) {
-        v[i * 6 + 4] -= 3.6 * dt;
+        v[i * 6 + 4] -= (this.overview ? 2.2 : 3.6) * dt;
         v[i * 6] += v[i * 6 + 3] * dt;
         v[i * 6 + 1] += v[i * 6 + 4] * dt;
         v[i * 6 + 2] += v[i * 6 + 5] * dt;
@@ -793,7 +786,7 @@ export class TowerScene {
         this.confetti.setMatrixAt(i, this.tmpM);
       }
       this.confetti.instanceMatrix.needsUpdate = true;
-      if (this.confettiT > 4.5) this.dropConfetti();
+      if (this.confettiT > (this.overview ? 7 : 4.5)) this.dropConfetti();
     }
 
     // the tutor (ONE canvas): moves from the counters, points at the tower's top
@@ -802,7 +795,8 @@ export class TowerScene {
         praiseCount: this.moves.praise,
         focusCount: this.moves.focus,
         waveCount: this.moves.wave,
-        focus: this.tmpV.set(0, towerTop(this.blocks) + 0.3, 0),
+        focus: this.focusV.set(0, towerTop(this.blocks) + 0.3, 0),
+        lookAt: this.lookV.set(this.camEye.x, 0, this.camEye.z), // faces the learner
       });
     }
 

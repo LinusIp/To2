@@ -78,6 +78,9 @@ test.describe("Blok minorasi 3D", () => {
       await expect(b).toHaveAttribute("aria-label", new RegExp(`^${i + 1}: `));
       await expect(b.locator(".choice-key")).toHaveText(String(i + 1));
     }
+    // ONE canvas: the learner's tutor is mounted into the tower's own three.js scene
+    await expect(page.getByTestId("tower-3d")).toHaveAttribute("data-tutor", "scene", { timeout: 20_000 });
+    await expect(page.getByTestId("tower-site").locator("canvas")).toHaveCount(1);
     await page.waitForTimeout(800); // the block swings on the hook
     await page.screenshot({ path: `${SHOTS}/blok3d-1-start.png` });
 
@@ -107,7 +110,8 @@ test.describe("Blok minorasi 3D", () => {
     let goalShot = false;
     for (let k = 0; k < 20; k++) {
       if (await page.getByTestId("game-end").isVisible()) break;
-      await expect(page.getByTestId("game-choice").first()).toBeEnabled({ timeout: 8000 }).catch(() => {});
+      // the next question's buttons, or the end card (whichever comes first)
+      await expect(page.getByTestId("game-end").or(page.locator('[data-testid="game-choice"]:enabled').first())).toBeVisible({ timeout: 8000 });
       if (await page.getByTestId("game-end").isVisible()) break;
       q = await current(page, qs);
       await page.keyboard.press(String(q.correct + 1));
