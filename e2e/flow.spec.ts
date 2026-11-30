@@ -31,10 +31,10 @@ async function answer(page: Page, answers: Ans[], right: boolean) {
   await expect(page.getByTestId("quiz-question")).toHaveAttribute("data-key", e.key);
   if (e.kind === "choice" && e.choices?.length) {
     const pick = right ? e.answer : (e.choices.find((c) => c !== e.answer) ?? "0");
-    // options are radios named "A 6", "B 7"…: pick the one whose text is exactly the answer
+    // options are ChoiceTiles (buttons) in the "Tanla" group: pick the one whose text is exactly the answer
     // decimals are shown with the Uzbek comma ("0,5"); the API answer keeps the dot
     const shown = pick.replace(/(\d)\.(?=\d)/g, "$1,");
-    await page.getByRole("radio").filter({ has: page.getByText(shown, { exact: true }) }).first().click();
+    await page.getByRole("group", { name: "Tanla" }).getByRole("button").filter({ has: page.getByText(shown, { exact: true }) }).first().click();
     await page.getByRole("button", { name: "Tekshir" }).click();
   } else {
     await page.getByLabel("Javobing").fill(right ? e.answer : "99999");
@@ -72,7 +72,7 @@ test("fail path: 2 misses → 'Darsni qayta ko'rish' → lesson explanation → 
   await answer(page, answers, false);
   await answer(page, answers, false);
   await expect(page.getByRole("button", { name: "Darsni qayta ko'rish" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Yana urinish" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Ko.rsatib ber/ })).toBeVisible();
   await page.getByRole("button", { name: "Darsni qayta ko'rish" }).click();
   // back on the lesson, offered at the explanation step
   await expect(page).toHaveURL(new RegExp(`/lesson/${SKILL}`));
@@ -92,6 +92,8 @@ test("fail by score (< 60 %): the tutor encourages, offers the lesson or a quick
     const n = answers.length;
     await answer(page, answers, false);
     await answer(page, answers, false);
+    // after 2 misses: "Ko‘rsatib ber" shows the right answer, then "Keyingi savol"
+    await page.getByRole("button", { name: /Ko.rsatib ber/ }).click();
     await page.getByRole("button", { name: "Keyingi savol" }).click();
     if (i < 4) await expect.poll(() => answers.length).toBeGreaterThan(n);
   }
@@ -99,7 +101,7 @@ test("fail by score (< 60 %): the tutor encourages, offers the lesson or a quick
   await expect(page.getByText("Keling, yana bir marta ko'rib chiqamiz")).toBeVisible();
   await page.getByRole("button", { name: "Tezkor takrorlash" }).click();
   await expect(page).toHaveURL(/mode=review/);
-  await expect(page.getByTestId("quiz-progress")).toHaveText("1/3-savol");
+  await expect(page.getByTestId("quiz-progress")).toHaveText("1/3");
 });
 
 test("quit mid-quiz: × asks first, then goes to the roadmap; browser back works", async ({ page }) => {

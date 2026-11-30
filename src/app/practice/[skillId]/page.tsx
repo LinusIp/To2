@@ -1,9 +1,13 @@
 "use client";
-// Quiz after a lesson (prototype "Savol" + "A'lo!" screens): QUIZ_LEN generated problems, checked on the
-// server (mathjs), XP + mastery per answer, then a score. No dead ends (REPORT.md "Lesson ↔ quiz flow"):
-//   • 2 wrong tries on a question → "Darsni qayta ko'rish" / "Yana urinish" / "Keyingi savol"
+// Practice quiz after a lesson (docs/mockups/v2/6-mashq.png): QUIZ_LEN generated problems, checked on the server
+// (mathjs), XP + mastery per answer, then a score. Look: ✕ + progress bar + "3/5", the flat picture, "HISOBLA" + the
+// question, then the answer area (src/components/practice/PracticeAnswer: 2×2 ChoiceTiles when the problem has choices,
+// else the big NumberKeypad), the feedback Hint and the screen's ONE MainButton (Tekshir → Davom etish).
+// No dead ends (REPORT.md "Lesson ↔ quiz flow"):
+//   • a miss → a friendly hint (never red); after 2 misses → "Ko‘rsatib ber" (shows the answer, then "Keyingi savol")
+//     and "Darsni qayta ko'rish"
 //   • score < 60 % → the tutor encourages: back to the lesson's explanation, or a quick easier review
-//   • × always works (confirm → lesson or roadmap); browser back = plain history (no traps, no loops)
+//   • ✕ always works (confirm sheet → lesson or roadmap); browser back = plain history (no traps, no loops)
 //   • pass → "Keyingi dars" = next open lesson (src/lib/learning/access.ts), else the roadmap
 // ?mode=review = the quick review (REVIEW_LEN easier questions from the prerequisites);
 // ?from=lesson = we came from the lesson page, so "back to the lesson" is a history step (no duplicates).
@@ -11,19 +15,29 @@ import { uzDecimal } from "@/lib/format/uzNum";
 import { use, useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { t } from "@/i18n/uz";
-import AnswerInput from "@/components/lesson/AnswerInput";
+import { ui } from "@/i18n/uz-ui";
 import SuccessScreen from "@/components/ui/SuccessScreen";
 import TutorPortrait from "@/components/characters/TutorPortrait";
 import PracticePicture from "@/components/practice/PracticePicture";
+import PracticeAnswer, { answerMode } from "@/components/practice/PracticeAnswer";
+import { canSubmit } from "@/components/practice/keypad";
 import QuizA11y from "@/components/a11y/QuizA11y";
 import ReportButton from "@/components/report/ReportButton"; // report-hook (P6)
-import { Bar } from "@/components/ui/hud";
-import { ArrowIcon, CheckIcon, CloseIcon } from "@/components/ui/icons";
+import { GhostButton, MainButton } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { ExitButton } from "@/components/ui/ExitButton";
+import { Hint } from "@/components/ui/Hint";
+import { ProgressBar } from "@/components/ui/Progress";
+import { BottomSheet } from "@/components/ui/Sheet";
+import { ArrowIcon, CheckIcon } from "@/components/ui/icons";
 import { getSkill } from "@/data/skills";
 import { getCharacter } from "@/config/characters";
 import { useMe } from "@/lib/client/me";
 import { OFFER_LESSON_AFTER, QUIZ_LEN, REVIEW_LEN, nextLesson, quizPassed, quizScore, type QuizResult } from "@/lib/learning/access";
 import type { Problem } from "@/data/problems";
+
+/** how long "Barakalla!" stays before the next question comes by itself ("Davom etish" is sooner) */
+const RIGHT_MS = 1200;
 
 export default function QuizPage({ params }: { params: Promise<{ skillId: string }> }) {
   const { skillId } = use(params);
@@ -38,10 +52,13 @@ export default function QuizPage({ params }: { params: Promise<{ skillId: string
   const [p, setP] = useState<Problem | null>(null);
   const [results, setResults] = useState<QuizResult[]>([]);
   const [tries, setTries] = useState(0);
-  const [wrong, setWrong] = useState(false);
+  const [value, setValue] = useState(""); // keypad text or the selected choice
+  const [wrongs, setWrongs] = useState<string[]>([]); // answers given wrong for this question
+  const [shake, setShake] = useState(false); // last check was wrong, nothing changed since
   const [busy, setBusy] = useState(false);
   const [xp, setXp] = useState(0);
-  const [flash, setFlash] = useState(false); // short "correct" moment before the next question
+  const [flash, setFlash] = useState<string | null>(null); // the right answer just given ("Barakalla!" moment)
+  const [revealed, setRevealed] = useState(false); // "Ko‘rsatib ber" was used
   const [leaving, setLeaving] = useState(false);
   const [next, setNext] = useState<string | null | undefined>(undefined);
   const startedAt = useRef(0);
@@ -57,8 +74,11 @@ export default function QuizPage({ params }: { params: Promise<{ skillId: string
   }, []);
 
   const fetchProblem = useCallback(async () => {
-    setWrong(false);
     setTries(0);
+    setValue("");
+    setWrongs([]);
+    setShake(false);
+    setRevealed(false);
     setP(null);
     const review = new URLSearchParams(window.location.search).get("mode") === "review";
     const r = await fetch(`/api/practice?skillId=${encodeURIComponent(skillId)}${review ? "&review=1" : ""}`, { cache: "no-store" });
@@ -71,6 +91,7 @@ export default function QuizPage({ params }: { params: Promise<{ skillId: string
   useEffect(() => {
     void load();
     void fetchProblem();
+    return () => clearTimeout(advanceT.current);
   }, [load, fetchProblem]);
 
   // when the quiz ends: refresh mastery/roadmap, then work out the next lesson
@@ -88,7 +109,7 @@ export default function QuizPage({ params }: { params: Promise<{ skillId: string
   };
 
   const submit = async (given: string) => {
-    if (!p || busy) return;
+    if (!p || busy || flash !== null || revealed) return;
     setBusy(true);
     try {
       const r = await fetch("/api/answer", {
@@ -101,23 +122,30 @@ export default function QuizPage({ params }: { params: Promise<{ skillId: string
       setXp((x) => x + (j.xp ?? 0));
       if (j.correct) {
         // "Barakalla!" for a moment, then the next question (or sooner with "Davom etish")
-        setFlash(true);
-        const r = tries === 0 ? "first" : "retry";
+        setFlash(given);
+        const res = tries === 0 ? "first" : "retry";
         advance.current = () => {
           advance.current = null;
           clearTimeout(advanceT.current);
-          setFlash(false);
-          record(r);
+          setFlash(null);
+          record(res);
         };
-        advanceT.current = setTimeout(() => advance.current?.(), 700);
+        advanceT.current = setTimeout(() => advance.current?.(), RIGHT_MS);
       } else {
-        setWrong(true);
+        setWrongs((w) => (w.includes(given) ? w : [...w, given]));
         setTries((x) => x + 1);
-        setTimeout(() => setWrong(false), 400);
+        setShake(true);
+        // a wrong tile is marked (tan); the learner picks again. The keypad keeps the text to fix it.
+        if (p.expect.kind === "choice") setValue("");
       }
     } finally {
       setBusy(false);
     }
+  };
+
+  const onChange = (v: string) => {
+    setValue(v);
+    setShake(false);
   };
 
   /** Back to the lesson. `explain` = start at the explanation step. History step if we came from it. */
@@ -139,55 +167,45 @@ export default function QuizPage({ params }: { params: Promise<{ skillId: string
     router.replace(`/practice/${skillId}?${m === "review" ? "mode=review&" : ""}${fromLesson ? "from=lesson" : ""}`);
     void fetchProblem();
   };
+  const closeLeave = useCallback(() => setLeaving(false), []);
 
   if (!skill) return null;
   const score = quizScore(results);
   const pct = Math.round(score * 100);
   const qNo = Math.min(results.length + 1, total);
+  const answered = flash !== null || revealed; // this question is finished (bar moves on, like the mockup's 3/5)
 
+  const am = p ? answerMode(p.expect) : null;
+  const filled = am === "tiles" ? !!value : am === "keypad" ? canSubmit(value) : !!value.trim();
+  const locked = busy || answered;
   // a short sum ("2/7 + 3/7 = ?", "7x = 77. x = ?") is shown big; a word problem as a sentence
   const isSum = !!p && p.q.length <= 30 && !/[A-Za-zʻ'’]{4,}/.test(p.q);
-  // friendly hint card (never red): shown right above the green button
-  const hint =
-    tries > 0 && p ? (
-      <>
-      <div className="rounded-[18px] border-2 border-tan bg-[#fff6e8] px-4 py-3 text-[15px] font-bold text-ink" role="status">
-        <b className="font-extrabold">{t.lesson.hint}:</b> {p.hint}
-        {tries >= OFFER_LESSON_AFTER && (
-          <div className="mt-3 flex flex-col gap-2">
-            <button type="button" className="btn btn-white w-full" onClick={() => toLesson(true)}>
-              {t.quiz.reviewLesson}
-            </button>
-            <div className="flex gap-2">
-              <button type="button" className="btn btn-white flex-1" onClick={() => setTries(0)}>
-                {t.quiz.retry}
-              </button>
-              <button type="button" className="btn btn-white flex-1" onClick={() => record("skipped")}>
-                {t.quiz.skip}
-              </button>
-            </div>
-          </div>
-        )}
-      </div>
-      <ReportButton key={p.key} target={{ kind: "practice", skillId: p.skillId, segmentId: p.key, source: "practice", question: p.q, answer: p.hint }} className="-mt-1 justify-end" /> {/* report-hook: "Xabar berish" (P6) */}
-      </>
-    ) : undefined;
+  const typed = am === "keypad" || am === "text";
+  // "1/3 = ?/6": the keypad's prompt row already shows the whole question (with the box for "?"), so it is said once
+  const squash = (s: string) => s.replace(/\s+/g, "");
+  const inPrompt = !!p?.expect.prompt && squash(p.expect.prompt) === squash(p.q);
+
+  const feedback = !p ? null : flash !== null ? (
+    <Hint tone="tip" live icon={<CheckIcon size={20} />}>
+      {t.lesson.correct}
+    </Hint>
+  ) : revealed ? (
+    <Hint tone="tip" live icon={<CheckIcon size={20} />}>
+      <b className="font-black">{ui.practice.rightAnswer(uzDecimal(p.expect.answer))}</b> · {p.hint}
+    </Hint>
+  ) : tries > 0 ? (
+    <Hint tone="soft" live>
+      <b className="font-black">{t.lesson.hint}:</b> {p.hint}
+    </Hint>
+  ) : null;
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-[640px] flex-col bg-paper px-5 pt-4 pb-[max(16px,env(safe-area-inset-bottom))]">
-      <div className="flex h-[52px] items-center gap-3.5">
-        <button
-          type="button"
-          aria-label={t.quiz.close}
-          title={t.quiz.close}
-          className="grid h-12 w-12 flex-none place-items-center rounded-full bg-white text-ink shadow-[0_4px_14px_rgba(40,25,5,.12)] transition-transform active:scale-[.93]"
-          onClick={() => (done ? toMap() : setLeaving(true))}
-        >
-          <CloseIcon />
-        </button>
-        <Bar value={Math.round((results.length / total) * 100)} color="var(--color-cta)" className="flex-1 bg-[#ece2d2]" label={t.quiz.progress(qNo, total)} />
-        <div className="font-extrabold whitespace-nowrap text-ink" data-testid="quiz-progress">
-          {t.quiz.progress(qNo, total)}
+    <main className="mx-auto flex min-h-dvh max-w-2xl flex-col bg-paper px-gutter pt-4 pb-[max(var(--spacing-gutter),env(safe-area-inset-bottom))]">
+      <div className="flex h-13 items-center gap-3.5">
+        <ExitButton label={t.quiz.close} onClick={() => (done ? toMap() : setLeaving(true))} className="flex-none" testId="quiz-close" />
+        <ProgressBar value={results.length + (answered ? 1 : 0)} max={total} label={t.quiz.progress(qNo, total)} className="flex-1" />
+        <div className="text-pill font-black whitespace-nowrap text-ink" data-testid="quiz-progress">
+          {qNo}/{total}
         </div>
       </div>
       <div className="sr-only">
@@ -195,29 +213,69 @@ export default function QuizPage({ params }: { params: Promise<{ skillId: string
       </div>
 
       {!done && (
-        <div className="mt-3 flex flex-1 flex-col gap-3">
-          <PracticePicture skillId={p?.skillId ?? skillId} section={getSkill(p?.skillId ?? skillId)?.section ?? skill.section} q={p?.q ?? ""} />
-          <div className="mt-1 text-[13px] font-black tracking-[1.5px] text-mut uppercase">{p?.expect.kind === "choice" ? t.quiz.eyebrowPick : t.quiz.eyebrowCalc}</div>
-          <div
-            className={isSum ? "font-head text-[34px] leading-tight font-black text-ink" : "text-[19px] leading-[1.45] font-bold text-ink"}
-            data-testid="quiz-question"
-            data-key={p?.key ?? ""}
-          >
+        <form
+          className="mt-3 flex flex-1 flex-col gap-stack"
+          data-answer-mode={am ?? ""}
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (filled && !locked) void submit(value.trim());
+          }}
+        >
+          {/* decorative: on keypad questions it makes room for the hint once there is one (the CTA stays on screen) */}
+          {!(typed && tries > 0) && <PracticePicture skillId={p?.skillId ?? skillId} section={getSkill(p?.skillId ?? skillId)?.section ?? skill.section} q={p?.q ?? ""} compact={typed} />}
+          <div className="mt-1 text-label font-black tracking-widest text-mut uppercase">{am === "tiles" ? t.quiz.eyebrowPick : t.quiz.eyebrowCalc}</div>
+          <div className={inPrompt ? "sr-only" : isSum ? "t-display text-ink" : "text-h3 leading-snug font-extrabold text-ink"} data-testid="quiz-question" data-key={p?.key ?? ""}>
             {p ? uzDecimal(p.q) : t.common.loading}
           </div>
-          {p && !flash && <AnswerInput key={p.key} expect={p.expect} disabled={busy} wrong={wrong} fill aboveAction={hint} onSubmit={(v) => void submit(v)} />}
-          {p && !flash && <QuizA11y questionKey={p.key} question={p.q} choices={p.expect.kind === "choice" ? p.expect.choices : undefined} voice={ch.id} busy={busy} onAnswer={(v) => void submit(v)} />}
-          {flash && (
-            <div className="mt-auto flex flex-col gap-3 pt-2">
-              <div className="flex items-center gap-2.5 rounded-[18px] bg-[#e4efe1] px-4 py-3 text-[16px] font-black text-cta-pressed" role="status">
-                <CheckIcon size={20} /> {t.lesson.correct}
-              </div>
-              <button type="button" className="btn btn-primary w-full" onClick={() => advance.current?.()}>
-                <ArrowIcon /> {t.quiz.continueNow}
-              </button>
+
+          {p && (
+            <PracticeAnswer
+              key={p.key}
+              expect={p.expect}
+              value={value}
+              onChange={onChange}
+              wrongs={wrongs}
+              right={flash ?? (revealed ? p.expect.answer : null)}
+              locked={locked}
+              shake={shake}
+              onEnter={() => filled && !locked && void submit(value)}
+            />
+          )}
+          {p && !answered && <QuizA11y questionKey={p.key} question={p.q} choices={p.expect.kind === "choice" ? p.expect.choices : undefined} voice={ch.id} busy={busy} onAnswer={(v) => void submit(v)} />}
+
+          {p && (
+            <div className="mt-auto flex flex-col gap-stack pt-2">
+              {feedback}
+              {tries > 0 && flash === null && (
+                // report-hook: "Xabar berish" (P6) — flag a bad hint
+                <ReportButton key={p.key} target={{ kind: "practice", skillId: p.skillId, segmentId: p.key, source: "practice", question: p.q, answer: p.hint }} className="-mt-1 justify-end" />
+              )}
+              {tries >= OFFER_LESSON_AFTER && !answered && (
+                <div className="grid grid-cols-2 gap-2">
+                  <GhostButton block onClick={() => setRevealed(true)} data-testid="quiz-show-me">
+                    {ui.practice.showMe}
+                  </GhostButton>
+                  <GhostButton block onClick={() => toLesson(true)}>
+                    {t.quiz.reviewLesson}
+                  </GhostButton>
+                </div>
+              )}
+              {flash !== null ? (
+                <MainButton icon={<ArrowIcon />} onClick={() => advance.current?.()}>
+                  {t.quiz.continueNow}
+                </MainButton>
+              ) : revealed ? (
+                <MainButton icon={<ArrowIcon />} onClick={() => record("skipped")}>
+                  {t.quiz.skip}
+                </MainButton>
+              ) : (
+                <MainButton type="submit" disabled={locked || !filled}>
+                  {t.lesson.check}
+                </MainButton>
+              )}
             </div>
           )}
-        </div>
+        </form>
       )}
 
       {/* end: passed */}
@@ -239,39 +297,35 @@ export default function QuizPage({ params }: { params: Promise<{ skillId: string
 
       {/* end: under 60 % → encourage, back to the explanation or a quick review */}
       {done && !quizPassed(results) && (
-        <div className="card mt-4 flex flex-col items-center gap-3 p-5 text-center" role="status" data-testid="quiz-fail">
-          <TutorPortrait id={ch.id} pose="point" frame="half" alt={ch.name} className="h-[160px] w-[160px]" />
-          <div className="text-[20px] font-black">{t.quiz.failTitle}</div>
-          <div className="text-[14px] font-extrabold text-mut">{t.quiz.failText(pct)}</div>
-          <button type="button" className="btn btn-primary w-full" onClick={() => toLesson(true)}>
-            {t.quiz.backToLesson}
-          </button>
-          <button type="button" className="btn btn-white w-full" onClick={() => restart("review")}>
+        <Card className="mt-4 flex flex-col items-center gap-stack p-5 text-center" role="status" data-testid="quiz-fail">
+          <TutorPortrait id={ch.id} pose="point" frame="half" alt={ch.name} className="h-40 w-40" />
+          <h2 className="t-h2 m-0">{t.quiz.failTitle}</h2>
+          <p className="t-small m-0 text-mut">{t.quiz.failText(pct)}</p>
+          <MainButton onClick={() => toLesson(true)}>{t.quiz.backToLesson}</MainButton>
+          <GhostButton block onClick={() => restart("review")}>
             {t.quiz.review}
-          </button>
-        </div>
+          </GhostButton>
+        </Card>
       )}
 
-      {/* × confirmation (an in-page sheet, not a browser dialog) */}
-      {leaving && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-4" role="dialog" aria-modal="true" aria-label={t.quiz.leaveTitle}>
-          <div className="card w-full max-w-[480px] p-5">
-            <div className="text-[19px] font-black">{t.quiz.leaveTitle}</div>
-            <div className="mt-1 text-[14px] font-bold text-mut">{t.quiz.leaveText}</div>
-            <div className="mt-4 flex flex-col gap-2">
-              <button type="button" className="btn btn-primary w-full" onClick={() => setLeaving(false)} autoFocus>
-                {t.quiz.stay}
-              </button>
-              <button type="button" className="btn btn-white w-full" onClick={() => toLesson(false)}>
-                {t.quiz.backToLesson}
-              </button>
-              <button type="button" className="btn btn-white w-full" onClick={toMap}>
-                {t.quiz.toMap}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* ✕ confirmation: the shared bottom sheet (focus trap, Esc, backdrop), not a browser dialog */}
+      <BottomSheet
+        open={leaving}
+        onClose={closeLeave}
+        title={t.quiz.leaveTitle}
+        description={t.quiz.leaveText}
+        footer={
+          <>
+            <MainButton onClick={closeLeave}>{t.quiz.stay}</MainButton>
+            <GhostButton block onClick={() => toLesson(false)}>
+              {t.quiz.backToLesson}
+            </GhostButton>
+            <GhostButton block onClick={toMap}>
+              {t.quiz.toMap}
+            </GhostButton>
+          </>
+        }
+      />
     </main>
   );
 }

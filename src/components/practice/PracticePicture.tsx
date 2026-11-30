@@ -3,8 +3,11 @@
 // Chosen by topic; numbers from the question make it concrete (5 of 6 slices, 30 %, x on a balance…).
 // Decorative: the question text says everything, so the picture is aria-hidden.
 import type { ReactNode } from "react";
+import { color } from "@/config/tokens";
 
-const C = {
+// SVG illustration art: the warm flat palette of the mockup's practice picture. This is the ONE documented exception to
+// "no raw hex" (docs/interfaces.md): art-only colours live here; colours that exist as UI tokens come from tokens.ts.
+const ART = {
   card: "#f6d9a6",
   blob: "#efc58b",
   leaf: "#5f9f58",
@@ -17,8 +20,10 @@ const C = {
   ink: "#4a3418",
   white: "#fffaf0",
   blue: "#5b8de8",
-  gold: "#ffc42e",
-};
+  cell: "#f1e3c8", // an empty square of the 100-grid
+  gridLine: "#ecdcbf", // graph-paper lines
+} as const;
+const C = { ...ART, gold: color.gold, shine: color.white } as const;
 
 const num = (s: string) => Number(s.replace(",", "."));
 
@@ -74,7 +79,7 @@ function Grid100({ q }: { q: string }) {
     <g>
       <rect x={x0 - 8} y={y0 - 8} width={10 * s + 16} height={10 * s + 16} rx={12} fill={C.white} />
       {Array.from({ length: 100 }, (_, i) => (
-        <rect key={i} x={x0 + (i % 10) * s} y={y0 + Math.floor(i / 10) * s} width={s - 2} height={s - 2} rx={2} fill={i < fill ? C.sauce : "#f1e3c8"} />
+        <rect key={i} x={x0 + (i % 10) * s} y={y0 + Math.floor(i / 10) * s} width={s - 2} height={s - 2} rx={2} fill={i < fill ? C.sauce : C.cell} />
       ))}
     </g>
   );
@@ -92,7 +97,7 @@ function Blocks({ q }: { q: string }) {
         return (
           <g key={i}>
             <rect x={x} y={y} width={s} height={s} rx={4} fill={i % 3 === 0 ? C.blue : i % 3 === 1 ? C.gold : C.sauce} />
-            <rect x={x} y={y} width={s} height={6} rx={3} fill="#ffffff" opacity={0.35} />
+            <rect x={x} y={y} width={s} height={6} rx={3} fill={C.shine} opacity={0.35} />
           </g>
         );
       })}
@@ -131,7 +136,7 @@ function Balance() {
       <path d="M78 68 L58 112 h80 L118 68" fill="none" stroke={C.ink} strokeWidth={3} />
       <path d="M242 68 L222 112 h80 L282 68" fill="none" stroke={C.ink} strokeWidth={3} />
       <rect x={70} y={84} width={30} height={28} rx={6} fill={C.blue} />
-      <text x={85} y={105} textAnchor="middle" fontSize={20} fontWeight={900} fill="#fff">x</text>
+      <text x={85} y={105} textAnchor="middle" fontSize={20} fontWeight={900} fill={C.shine}>x</text>
       <rect x={104} y={92} width={20} height={20} rx={5} fill={C.gold} />
       <rect x={230} y={92} width={20} height={20} rx={5} fill={C.gold} />
       <rect x={254} y={92} width={20} height={20} rx={5} fill={C.gold} />
@@ -175,7 +180,7 @@ function Graph() {
     <g>
       <rect x={96} y={28} width={168} height={148} rx={12} fill={C.white} />
       {Array.from({ length: 7 }, (_, i) => (
-        <g key={i} stroke="#ecdcbf" strokeWidth={1.5}>
+        <g key={i} stroke={C.gridLine} strokeWidth={1.5}>
           <line x1={108 + i * 24} y1={36} x2={108 + i * 24} y2={168} />
           <line x1={104} y1={44 + i * 20} x2={256} y2={44 + i * 20} />
         </g>
@@ -199,7 +204,8 @@ export function pictureKind(skillId: string, section: string): "pizza" | "grid" 
   return "blocks";
 }
 
-export default function PracticePicture({ skillId, section, q, className = "" }: { skillId: string; section: string; q: string; className?: string }) {
+/** `compact` = a shorter strip (keypad questions need the room): the same art, cropped top and bottom */
+export default function PracticePicture({ skillId, section, q, compact = false, className = "" }: { skillId: string; section: string; q: string; compact?: boolean; className?: string }) {
   const kind = pictureKind(skillId, section);
   const art: Record<typeof kind, ReactNode> = {
     pizza: <Pizza q={q} />,
@@ -211,7 +217,13 @@ export default function PracticePicture({ skillId, section, q, className = "" }:
     graph: <Graph />,
   };
   return (
-    <svg viewBox="0 0 360 200" className={`block w-full rounded-[28px] ${className}`} aria-hidden="true" data-picture={kind}>
+    <svg
+      viewBox="0 0 360 200"
+      preserveAspectRatio={compact ? "xMidYMid slice" : undefined}
+      className={`block w-full rounded-lg ${compact ? "h-36" : ""} ${className}`}
+      aria-hidden="true"
+      data-picture={kind}
+    >
       <rect width={360} height={200} rx={28} fill={C.card} />
       <circle cx={318} cy={18} r={70} fill={C.blob} />
       <path d="M20 200 C 18 160, 40 132, 66 124 C 60 156, 50 182, 46 200 Z" fill={C.leaf} />
