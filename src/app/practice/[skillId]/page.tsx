@@ -21,6 +21,7 @@ import TutorPortrait from "@/components/characters/TutorPortrait";
 import PracticePicture from "@/components/practice/PracticePicture";
 import PracticeAnswer, { answerMode } from "@/components/practice/PracticeAnswer";
 import { canSubmit } from "@/components/practice/keypad";
+import { createAdvanceTimer } from "@/components/practice/advanceTimer";
 import QuizA11y from "@/components/a11y/QuizA11y";
 import ReportButton from "@/components/report/ReportButton"; // report-hook (P6)
 import { GhostButton, MainButton } from "@/components/ui/Button";
@@ -62,8 +63,10 @@ export default function QuizPage({ params }: { params: Promise<{ skillId: string
   const [leaving, setLeaving] = useState(false);
   const [next, setNext] = useState<string | null | undefined>(undefined);
   const startedAt = useRef(0);
-  const advance = useRef<(() => void) | null>(null);
-  const advanceT = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  // the "Barakalla!" auto-advance: paused while the ✕ sheet is open, cancelled on unmount (advanceTimer.ts)
+  const timer = useRef(createAdvanceTimer()).current;
+  // the in-flight /api/practice request: aborted when a newer one starts or the page unmounts
+  const fetchCtl = useRef<AbortController | null>(null);
   const done = results.length >= total;
 
   // read ?mode / ?from once (client only)
@@ -81,18 +84,37 @@ export default function QuizPage({ params }: { params: Promise<{ skillId: string
     setRevealed(false);
     setP(null);
     const review = new URLSearchParams(window.location.search).get("mode") === "review";
-    const r = await fetch(`/api/practice?skillId=${encodeURIComponent(skillId)}${review ? "&review=1" : ""}`, { cache: "no-store" });
-    if (r.ok) {
-      setP(((await r.json()) as { problem: Problem }).problem);
+    fetchCtl.current?.abort();
+    const ctl = new AbortController();
+    fetchCtl.current = ctl;
+    try {
+      const r = await fetch(`/api/practice?skillId=${encodeURIComponent(skillId)}${review ? "&review=1" : ""}`, { cache: "no-store", signal: ctl.signal });
+      if (!r.ok) return;
+      const j = (await r.json()) as { problem: Problem };
+      if (ctl.signal.aborted) return;
+      setP(j.problem);
       startedAt.current = Date.now();
+    } catch {
+      /* aborted (a newer question or the page left) or offline: nothing to show */
     }
   }, [skillId]);
 
   useEffect(() => {
     void load();
     void fetchProblem();
-    return () => clearTimeout(advanceT.current);
-  }, [load, fetchProblem]);
+    return () => {
+      timer.cancel();
+      fetchCtl.current?.abort();
+    };
+  }, [load, fetchProblem, timer]);
+
+  // the ✕ sheet holds the quiz still: no next question behind it; "Testni davom ettirish" continues the countdown
+  const leavingRef = useRef(false);
+  useEffect(() => {
+    leavingRef.current = leaving;
+    if (leaving) timer.pause();
+    else timer.resume();
+  }, [leaving, timer]);
 
   // when the quiz ends: refresh mastery/roadmap, then work out the next lesson
   useEffect(() => {
@@ -124,13 +146,11 @@ export default function QuizPage({ params }: { params: Promise<{ skillId: string
         // "Barakalla!" for a moment, then the next question (or sooner with "Davom etish")
         setFlash(given);
         const res = tries === 0 ? "first" : "retry";
-        advance.current = () => {
-          advance.current = null;
-          clearTimeout(advanceT.current);
+        timer.start(RIGHT_MS, () => {
           setFlash(null);
           record(res);
-        };
-        advanceT.current = setTimeout(() => advance.current?.(), RIGHT_MS);
+        });
+        if (leavingRef.current) timer.pause(); // the learner tapped ✕ while we were checking
       } else {
         setWrongs((w) => (w.includes(given) ? w : [...w, given]));
         setTries((x) => x + 1);
@@ -261,7 +281,7 @@ export default function QuizPage({ params }: { params: Promise<{ skillId: string
                 </div>
               )}
               {flash !== null ? (
-                <MainButton icon={<ArrowIcon />} onClick={() => advance.current?.()}>
+                <MainButton icon={<ArrowIcon />} onClick={() => timer.fire()}>
                   {t.quiz.continueNow}
                 </MainButton>
               ) : revealed ? (

@@ -12,7 +12,9 @@ async function setup(page: Page) {
   const answers: Ans[] = [];
   page.on("response", async (res) => {
     if (res.url().includes("/api/practice") && res.ok()) {
-      const j = (await res.json()) as { problem: { q: string; key: string; expect: { kind: string; answer: string; choices?: string[] } } };
+      // the body can be gone when a navigation (goBack, reload) lands first: then it is not a question on screen
+      const j = (await res.json().catch(() => null)) as { problem: { q: string; key: string; expect: { kind: string; answer: string; choices?: string[] } } } | null;
+      if (!j) return;
       answers.push({ ...j.problem.expect, q: j.problem.q, key: j.problem.key });
     }
   });

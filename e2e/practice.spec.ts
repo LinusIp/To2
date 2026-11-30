@@ -14,7 +14,7 @@ const CHOICE = {
   key: "e2e#choice",
 };
 
-async function open(page: Page, problems: object[]) {
+async function open(page: Page, problems: object[], before?: string) {
   await page.route("**/api/tts**", (r) => r.fulfill({ status: 204 }));
   let n = 0;
   await page.route("**/api/practice**", (r) => {
@@ -24,6 +24,7 @@ async function open(page: Page, problems: object[]) {
   });
   const r = await page.request.post("/api/user", { data: { nickname: "E2E", grade: 6, characterId: "blokbek" } });
   expect(r.ok()).toBeTruthy();
+  if (before) await page.goto(before); // a real page behind the quiz in history (browser back lands there)
   await page.goto(`/practice/${SKILL}`);
   await expect(page.getByTestId("quiz-question")).not.toHaveAttribute("data-key", "");
 }
@@ -131,6 +132,46 @@ test("choices: 2×2 tiles, keys 1–4 select, Enter checks, wrong is tan, right 
   await expect(group.getByRole("button").filter({ hasText: "5/7" })).toHaveAttribute("data-state", "right");
   await page.getByRole("button", { name: "Davom etish" }).click();
   await expect(page.getByTestId("quiz-progress")).toHaveText("2/5");
+});
+
+test("regression (To2-qa): after a right answer the ✕ sheet holds the next question; staying resumes it", async ({ page }) => {
+  await open(page, [CHOICE]);
+  let fetches = 0;
+  page.on("request", (r) => {
+    if (r.url().includes("/api/practice")) fetches++;
+  });
+  await page.getByRole("group", { name: "Tanla" }).getByRole("button").filter({ hasText: "5/7" }).click();
+  await check(page).click();
+  await expect(page.getByText("Barakalla! To'g'ri!")).toBeVisible();
+  await page.getByRole("button", { name: "Yopish" }).click();
+  await expect(page.getByRole("dialog", { name: "Testdan chiqasanmi?" })).toBeVisible();
+  await page.waitForTimeout(2500); // well past the 1.2 s auto-advance
+  expect(fetches).toBe(0); // nothing fetched behind the sheet
+  await page.getByRole("button", { name: "Testni davom ettirish" }).click();
+  await expect(page.getByTestId("quiz-progress")).toHaveText("2/5"); // the countdown continued
+  expect(fetches).toBe(1);
+});
+
+test("regression (To2-qa): a question still loading when the learner leaves does not break the next page", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await open(page, [CHOICE], "/roadmap");
+  // hold the next /api/practice answer, like a slow phone network
+  await page.unroute("**/api/practice**");
+  await page.route("**/api/practice**", async (r) => {
+    await new Promise((res) => setTimeout(res, 800));
+    await r.fulfill({ json: { problem: { ...CHOICE, key: "e2e#slow" } } }).catch(() => {});
+  });
+  await page.getByRole("group", { name: "Tanla" }).getByRole("button").filter({ hasText: "5/7" }).click();
+  await check(page).click();
+  await page.getByRole("button", { name: "Davom etish" }).click(); // starts the slow fetch
+  await page.getByRole("button", { name: "Yopish" }).click();
+  await page.getByRole("button", { name: "Xaritaga qaytish" }).click();
+  await expect(page).toHaveURL(/\/roadmap/);
+  await page.waitForTimeout(1200); // the held answer arrives after the page changed
+  await page.goBack();
+  await expect(page.locator("main")).toBeVisible();
+  expect(errors).toEqual([]);
 });
 
 test("× opens the shared bottom sheet; staying keeps the question", async ({ page }) => {

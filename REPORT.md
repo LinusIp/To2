@@ -2027,3 +2027,16 @@ Branch `worktree-agent-aac15f0da3e73f7a3` (base `claude/start-3e8a21`, merged up
 - ⚠️ Not done (later step): the `story` field (word line under the equation). Mixed-number answers on tiles are avoided, not supported.
 
 - 🔧 **To2-ui-ux/learn QA fixes (To2-qa Phase B review):** (1) BLOCKER `/fan/matematika` hero chips are ink on a light chip (`bg-card/90 text-ink`); white on the translucent blue was 3.45:1. axe on /fan: 0 violations. (2) After start the earlier-lines card is wide-screen only; phones show just the speech card, which always holds the current line (captions stay on). (3) The tower trophy chip shows finished stops (done / total, the same as "x / n bosqich"), not mean mastery; e2e checks it. Checks: tsc · vitest 468/468 · build · e2e flow/stream/tower/inclusive2 26/26 on :5192. Shots in `docs/screenshots/v2/phaseB-learn/` refreshed.
+
+### To2-ui-ux/practice — fix for the flow "quit mid-quiz" flake (1 Dec, root cause by To2-qa)
+- 🐞 After a right answer the 1.2 s auto-advance kept running behind the ✕ leave sheet, so the next `/api/practice` fetch started
+  there and was never aborted; its body could arrive during `goBack()` and `flow.spec`'s listener threw on `res.json()`.
+- ✅ App: the auto-advance is a pausable timer (`src/components/practice/advanceTimer.ts`): paused while the sheet is open, resumed on
+  "Testni davom ettirish" with the time left, fired by "Davom etish", cancelled on unmount. `fetchProblem` has an `AbortController`
+  (aborted on unmount and when a newer fetch starts; an aborted answer never sets state).
+- ✅ Spec: `flow.spec.ts` `setup()` reads the body with `.catch(() => null)` and skips it.
+- 🧪 Regressions: `advanceTimer.test.ts` (5, fake timers: never fires while paused, resumes with the remaining time, cancel/fire);
+  `practice.spec.ts` + 2: no `/api/practice` request behind the open sheet (fails on the old page, checked), and a question held
+  800 ms while the learner leaves → roadmap → back: no page error. On :5193: flow 3× alone 5/5 each · flow + answers + practice
+  15/15 · vitest 473/473 · tsc (known env errors only) · build. (One combined run had a pass-path failure while I ran `pnpm build`
+  in parallel: the build rewrites `src/config/character*.json`, which full-reloads the dev server mid-navigation. Clean rerun 15/15.)
