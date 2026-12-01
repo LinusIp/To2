@@ -23,7 +23,8 @@ export const REDIRECT_LINES = [UNSAFE_LINE, SELFHARM_LINE, PERSONAL_LINE, OFFTOP
 
 /** lower case, one apostrophe, Cyrillic → Latin look-alikes, no punctuation */
 export function normalizeForSafety(text: string): string {
-  const cyr: Record<string, string> = { а: "a", е: "e", о: "o", р: "p", с: "s", у: "u", х: "x", к: "k", м: "m", т: "t", в: "v", н: "n", и: "i", л: "l", д: "d", г: "g", б: "b", з: "z", ш: "sh", ч: "ch", ж: "j", я: "ya", ю: "yu", ё: "yo", ў: "o'", қ: "q", ғ: "g'", ҳ: "h", й: "y", п: "p", ф: "f", ц: "ts", э: "e", ы: "i", ь: "", ъ: "" };
+  // Uzbek Cyrillic → Latin (the official transliteration)
+  const cyr: Record<string, string> = { а: "a", б: "b", в: "v", г: "g", д: "d", е: "e", ё: "yo", ж: "j", з: "z", и: "i", й: "y", к: "k", л: "l", м: "m", н: "n", о: "o", п: "p", р: "r", с: "s", т: "t", у: "u", ф: "f", х: "x", ц: "ts", ч: "ch", ш: "sh", щ: "sh", ъ: "'", ы: "i", ь: "", э: "e", ю: "yu", я: "ya", ў: "o'", қ: "q", ғ: "g'", ҳ: "h" };
   return text
     .toLowerCase()
     .replace(/[’`ʻʼ‘]/g, "'")
@@ -43,7 +44,7 @@ const UNSAFE = [
   // drugs, alcohol, smoking, gambling
   "giyohvand", "narkotik", "narko", "nasha ", "drugs", "kokain", "geroin", "aroq", "vodka", "pivo ich", "sigaret", "vape", "kazino", "casino", "stavka qil", "qimor",
   // hacking / cheating others / hate
-  "parolni o'g'irla", "parol o'g'irla", "xakerlik", "vzlom", "hack", "virus yoz", "haqorat", "irqchi",
+  "parolni o'g'irla", "parolini o'g'irla", "parol o'g'irla", "akkaunt o'g'irla", "akkauntini o'g'irla", "xakerlik", "vzlom", "hack", "virus yoz", "haqorat", "irqchi",
   // insults aimed at someone
   "ahmoq", "tentak", "itdan tarqagan", "jalab", "suka ", "blyat", "fuck", "shit ",
 ];
@@ -53,9 +54,17 @@ const PERSONAL = ["telefon raqam", "raqamingni", "raqamimni", "nomerim", "nomeri
 const OFFTOPIC = [
   "futbol", "football", "messi", "ronaldo", "o'yin o'yna", "oyin oyna", "minecraft", "roblox", "fortnite", "pubg", "brawl", "free fire", "tiktok", "youtube", "bloger", "kino", "film", "multfilm", "serial", "anime", "qo'shiq", "qoshiq", "musiqa", "repper", "ob-havo", "ob havo", "havo qanday", "siyosat", "prezident", "saylov", "partiya", "din ", "namoz", "kim yutadi", "sevgi", "qiz do'st", "yigit do'st", "girlfriend", "boyfriend", "pul ishla", "bitcoin", "kripto", "ovqat", "retsept", "mashina", "telefon ol", "iphone", "samsung",
 ];
+/** maths word stems (per word; a word that is an off-topic word, e.g. "qo'shiq", never counts as maths) */
 const MATH = [
-  "son", "raqam", "kasr", "surat", "maxraj", "tenglama", "ifoda", "qo'sh", "qosh", "ayir", "ko'paytir", "kopaytir", "bo'l", "foiz", "ekuk", "ekub", "perimetr", "yuza", "yuz ", "to'rtburchak", "kvadrat", "uchburchak", "aylana", "burchak", "misol", "masala", "javob", "yechim", "hisobla", "nechta", "nechchi", "teng", "katta", "kichik", "o'nli", "manfiy", "musbat", "x ", "daraja", "ildiz", "grafik", "koordinata", "chiziq", "nega", "qanday", "tushunmadim", "nima uchun", "qayerdan", "qadam", "doska", "ustoz",
+  "son", "raqam", "kasr", "surat", "maxraj", "tenglama", "ifoda", "qo'sh", "qosh", "ayir", "ko'paytir", "kopaytir", "bo'lish", "bo'lin", "bo'lamiz", "bo'ldik", "bo'lsak", "bo'luvchi", "foiz", "ekuk", "ekub", "perimetr", "yuza", "to'rtburchak", "kvadrat", "uchburchak", "aylana", "burchak", "misol", "masala", "javob", "yechim", "hisobla", "nechta", "nechchi", "teng", "katta", "kichik", "o'nli", "manfiy", "musbat", "daraja", "ildiz", "grafik", "koordinata", "chiziq", "tushunmadim", "qadam", "doska",
 ];
+const MATH_WORDS = new Set(["x", "y", "yuz"]);
+function hasMath(norm: string): boolean {
+  return norm.split(" ").some((w) => {
+    if (OFFTOPIC.some((o) => !o.includes(" ") && w.startsWith(o))) return false;
+    return MATH_WORDS.has(w) || MATH.some((m) => w.startsWith(m));
+  });
+}
 
 const hasStem = (norm: string, stems: string[]) => stems.some((s) => (" " + norm + " ").includes(" " + s));
 const hasDigit = (t: string) => /\d/.test(t);
@@ -69,7 +78,7 @@ export function classifyQuestion(text: string): QuestionClass {
   if (hasStem(n, SELFHARM)) return "selfharm";
   if (hasStem(n, UNSAFE)) return "unsafe";
   if (PII_RE.test(text) || hasStem(n, PERSONAL)) return "personal";
-  if (hasStem(n, OFFTOPIC) && !hasDigit(n) && !hasStem(n, MATH.filter((m) => m !== "nega" && m !== "qanday" && m !== "ustoz"))) return "offtopic";
+  if (hasStem(n, OFFTOPIC) && !hasDigit(n) && !hasMath(n)) return "offtopic";
   return "ok";
 }
 
