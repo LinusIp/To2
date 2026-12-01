@@ -7,7 +7,8 @@ import { Icon, BackspaceIcon } from "@/components/ui/icons";
 import { MainButton } from "@/components/ui/Button";
 import { FeedbackSheet } from "@/components/ui/v4";
 import type { AskStep } from "@/lib/lesson/script";
-import type { TutorMode } from "./runner";
+/** What the tutor is doing (the label next to its name). */
+export type TutorMode = "speaking" | "writing" | "listening" | "waiting" | "thinking";
 
 /** The tutor's name, three level bars (moving while it talks), and what it is doing. */
 export function TutorRow({ name, face, mode, ready, children }: { name: string; face: string; mode: TutorMode; ready: boolean; children?: React.ReactNode }) {
@@ -238,10 +239,10 @@ export function ListenPanel({ heard, level, held, onStop, note }: { heard: strin
 }
 
 /** LessonHint: the amber sheet (never red) with the hint for this miss; after 2 misses also "Javobni ko‘rsat". */
-export function HintSheet({ hint, misses, onRetry, onShow }: { hint: string; misses: number; onRetry: () => void; onShow: () => void }) {
+export function HintSheet({ hint, canShow, onRetry, onShow }: { hint: string; canShow: boolean; onRetry: () => void; onShow: () => void }) {
   return (
     <div className="lesson-sheet" data-testid="hint-sheet">
-      {misses >= 2 && (
+      {canShow && (
         <button type="button" className="lesson-show ui-ring" onClick={onShow} data-testid="show-answer">
           {L.showAnswer}
         </button>

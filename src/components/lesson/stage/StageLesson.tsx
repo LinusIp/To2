@@ -4,21 +4,25 @@
 //          (✕ · progress · ⋯); 59.7 % of the screen (mockup 504 / 844), less when the panel needs room (keypad).
 //   panel — white sheet: tutor row (face, name, level bars, what it's doing, Xabar, Qayta), the karaoke caption,
 //           then by phase: talk bar (Intro/Write) · choice tiles (Ask) · keypad (Type) · listening card (Listen) ·
-//           amber hint sheet (Hint) · green right sheet (Right). ✕ opens the exit sheet (Exit) and pauses everything.
-// A scripted lesson (src/data/lessons) is played by ScriptRunner; audio = /api/tts (mock → captions-only timer).
+//           amber hint sheet (Hint) · green right sheet (Right) · Davom et / Yana tushuntir (after a question).
+//           ✕ opens the exit sheet (Exit) and pauses everything.
+// The lesson itself is played by To2-ai-tutor's runner (`runLesson`, src/lib/lesson/runner.ts, interfaces.md
+// § To2-ai-tutor): this file only maps its state to the screens and gives it io (voice, answer check, barge-in, resume).
 import "./lesson.css";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import type { LessonScript } from "@/lib/lesson/script";
 import { TRIPO_IDS, type TripoId } from "@/lib/lesson/script";
-import { applyCommand, emptyBoard } from "@/lib/board/model";
+import { checkpointStore, resumeIndex, runLesson, type LessonRun, type RunnerIO, type RunnerState } from "@/lib/lesson/runner";
+import { fetchLessonScript, interruptVia } from "@/lib/lesson/tutorClient";
 import type { StageHandle } from "@/components/stage/types";
 import { lessonUz as L } from "@/i18n/uz-lesson";
 import { getCharacter } from "@/config/characters";
 import { useMe } from "@/lib/client/me";
 import { readPref, writePref } from "@/lib/client/prefs";
 import { isCalm, useA11y } from "@/lib/a11y/settings";
-import { speak, unlockAudio } from "@/lib/audio/player";
+import { speak, unlockAudio, type Speech } from "@/lib/audio/player";
+import { speakMath } from "@/lib/ai/speakMath";
 import { isRecording, micSupported, startRecording, stopRecording } from "@/lib/audio/recorder";
 import { LessonHeader } from "@/components/ui/v4";
 import { RoundButton } from "@/components/ui/RoundButton";
@@ -28,130 +32,168 @@ import { Switch } from "@/components/ui/Switch";
 import { Icon } from "@/components/ui/icons";
 import SuccessScreen from "@/components/ui/SuccessScreen";
 import ReportButton, { type ReportTarget } from "@/components/report/ReportButton";
-import { ScriptRunner, initialView, type LessonView } from "./runner";
-import { readTutorStream } from "@/lib/lesson/sse";
 import { voiceAnswer } from "./spoken";
-import { Caption, ChoiceRow, HintSheet, ListenPanel, QuestionField, RightSheet, TalkBar, TutorRow, TypePanel } from "./panels";
+import { Caption, ChoiceRow, HintSheet, ListenPanel, QuestionField, RightSheet, TalkBar, TutorRow, TypePanel, type TutorMode } from "./panels";
 
 const ClassroomStage = lazy(() => import("@/components/stage/ClassroomStage"));
 
-const resumeKey = (skillId: string, tutor: string) => `to2:stage-lesson:${skillId}:${tutor}`;
-function readResume(key: string): number {
-  try {
-    const n = Number(localStorage.getItem(key));
-    return Number.isFinite(n) && n > 0 ? n : 0;
-  } catch {
-    return 0;
-  }
-}
-function writeResume(key: string, step: number | null) {
-  try {
-    if (step == null || step <= 0) localStorage.removeItem(key);
-    else localStorage.setItem(key, String(step));
-  } catch {
-    /* private mode: no resume */
-  }
-}
+/** resume points of the v4 lesson (separate from the v2 player's keys) */
+export const CHECKPOINT_PREFIX = "to2:stage-lesson:";
 
-/** The board as it stands right before `step` (resume: the learner sees what was already written). */
-function boardBefore(script: LessonScript, step: number) {
-  let b = emptyBoard();
-  for (const s of script.steps.slice(0, step)) if ((s.kind === "say" || s.kind === "write") && s.chalk) for (const c of s.chalk) b = applyCommand(b, c);
-  return b;
-}
-
-const NO_VIEW = initialView(1);
+const NO_STATE: RunnerState = {
+  status: "idle",
+  activity: "idle",
+  index: 0,
+  total: 1,
+  caption: null,
+  ask: null,
+  awaitingNext: false,
+  depth: 0,
+  held: false,
+  calm: false,
+  xp: 0,
+  combo: 0,
+  right: 0,
+  asked: 0,
+};
+const noState = () => NO_STATE;
 const noopSub = () => () => {};
 
-export default function StageLesson({ script, backHref = "/roadmap", practiceHref, speed = 1 }: { script: LessonScript; backHref?: string; practiceHref?: string; /** voice rate multiplier (e2e / demos) */ speed?: number }) {
+type Panel = "talk" | "ask" | "type" | "listen" | "hint" | "right" | "check" | "done";
+
+export default function StageLesson({
+  script: given,
+  skillId,
+  backHref = "/roadmap",
+  practiceHref,
+  speed = 1,
+}: {
+  /** a ready script (demo lessons); without it the lesson is fetched from /api/tutor (format "steps") */
+  script?: LessonScript;
+  skillId: string;
+  backHref?: string;
+  practiceHref?: string;
+  /** voice rate multiplier (e2e / demos) */
+  speed?: number;
+}) {
   const router = useRouter();
-  const { user, load } = useMe();
+  const { user, load, loaded } = useMe();
   const calm = useA11y(isCalm);
   useEffect(() => void load(), [load]);
 
+  const [script, setScript] = useState<LessonScript | null>(given ?? null);
   // the learner's tutor when it has a 3D model, else the script's, else Ziyo
   const tutorId: TripoId = useMemo(() => {
     const mine = user?.characterId as TripoId | undefined;
     if (mine && (TRIPO_IDS as readonly string[]).includes(mine)) return mine;
-    return script.tutorId ?? "ziyo";
-  }, [user?.characterId, script.tutorId]);
+    return script?.tutorId ?? "ziyo";
+  }, [user?.characterId, script?.tutorId]);
   const tutor = getCharacter(tutorId);
   const face = `/ui/${tutorId}_idle_face.webp`;
+  const grade = user?.grade ?? 6;
+
+  // a generated lesson: ask /api/tutor for its steps (demo / cache / LLM / canned)
+  useEffect(() => {
+    if (given || !loaded) return;
+    let alive = true;
+    fetchLessonScript({ skillId, characterId: tutorId, grade })
+      .then((r) => alive && setScript(r.script))
+      .catch((e) => console.warn("[lesson] no script", e));
+    return () => {
+      alive = false;
+    };
+  }, [given, loaded, skillId, tutorId, grade]);
 
   const [stage, setStage] = useState<StageHandle | null>(null);
-  const [runner, setRunner] = useState<ScriptRunner | null>(null);
-  const view: LessonView = useSyncExternalStore(runner?.subscribe ?? noopSub, runner?.snapshot ?? (() => NO_VIEW), () => NO_VIEW);
+  const [run, setRun] = useState<LessonRun | null>(null);
+  const st: RunnerState = useSyncExternalStore(run?.subscribe ?? noopSub, run?.state ?? noState, noState);
   const [muted, setMutedState] = useState(() => readPref("sound", "1") === "0");
   const [slow, setSlow] = useState(() => readPref("lesson-slow", "0") === "1");
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [listen, setListen] = useState<{ held: boolean; note?: string } | null>(null);
-  const [doneSeen, setDoneSeen] = useState(false);
+  const [exitOpen, setExitOpen] = useState(false);
+  /** the listening card: for an answer to the open question, or a question mid-explanation */
+  const [listen, setListen] = useState<{ held: boolean; forAnswer: boolean; note?: string } | null>(null);
+  const [heard, setHeard] = useState("");
   /** typing a question in the middle of the explanation (keyboard button on the talk bar) */
   const [asking, setAsking] = useState(false);
+  /** the keypad opened from the keyboard button on a choice / voice question */
+  const [typeOpen, setTypeOpen] = useState(false);
+  /** the hint sheet after a miss (closed by "Qayta urinish") */
+  const [hintOpen, setHintOpen] = useState(false);
+  const [lastXp, setLastXp] = useState(0);
+  const [picked, setPicked] = useState<string | null>(null);
+  const [doneSeen, setDoneSeen] = useState(false);
   const prefs = useRef({ muted, slow });
   prefs.current = { muted, slow };
-  const rkey = resumeKey(script.skillId, tutorId);
+  const speechRef = useRef<Speech | null>(null);
+  const calmRef = useRef(calm);
+  calmRef.current = calm;
 
-  // one runner per (stage, script, tutor); it starts as soon as the stage is ready
+  // one run per (stage, script, tutor); it starts as soon as the stage is ready
   useEffect(() => {
-    if (!stage) return;
-    const from = Math.min(readResume(rkey), script.steps.length - 1);
-    if (from > 0) stage.board.setState(boardBefore(script, from));
-    else void stage.board.clear();
-    const r = new ScriptRunner(script, {
-      stage,
-      speak: (text) => speak(text, tutorId, { muted: prefs.current.muted, rate: (prefs.current.slow ? 0.85 : 1) * speed }),
-      check: async (ask, given, hintUsed) => {
+    if (!stage || !script) return;
+    const cps = checkpointStore(localStorage, CHECKPOINT_PREFIX);
+    const target = { skillId: script.skillId, characterId: tutorId, grade };
+    const io: RunnerIO = {
+      speak: (text, o) => {
+        const sp = speak(text, tutorId, { muted: prefs.current.muted, rate: (prefs.current.slow ? 0.85 : 1) * speed, fromMs: o.fromMs, emotion: o.emotion });
+        speechRef.current = sp;
+        return sp;
+      },
+      check: async (step, answer, ctx) => {
         try {
           const res = await fetch("/api/answer", {
             method: "POST",
             headers: { "content-type": "application/json" },
-            body: JSON.stringify({ skillId: script.skillId, expect: ask.expect, given, hintUsed, source: "lesson" }),
+            body: JSON.stringify({ skillId: script.skillId, expect: step.expect, given: answer, hintUsed: ctx.hintUsed, source: "lesson" }),
           });
           if (!res.ok) throw new Error(String(res.status));
           const j = (await res.json()) as { correct: boolean; xp?: number };
           return { correct: !!j.correct, xp: j.xp ?? 0 };
         } catch {
           const { checkAnswer } = await import("@/lib/learning/checker");
-          return { correct: checkAnswer(ask.expect, given).correct, xp: 0 };
+          return { correct: checkAnswer(step.expect, answer).correct, xp: 0 };
         }
       },
-      answerQuestion: async (question, ctx) => {
-        const res = await fetch("/api/tutor", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ mode: "interrupt", skillId: script.skillId, characterId: tutorId, grade: user?.grade ?? 6, question, simpler: ctx.simpler, segment: ctx.caption.slice(0, 600), step: ctx.step, steps: script.steps.length }),
-        });
-        const lines: string[] = [];
-        await readTutorStream(res, { onSegment: (seg) => void (seg.type !== "check" && lines.push(seg.say)) });
-        return lines.slice(0, 3);
+      interrupt: interruptVia(target),
+      save: (cp) => cps.save(script.id, cp),
+      spokenAnswer: speakMath,
+      emit: (ev) => {
+        if (ev.type === "ask") {
+          setTypeOpen(false);
+          setHintOpen(false);
+          setPicked(null);
+        } else if (ev.type === "hint") setHintOpen(true);
+        else if (ev.type === "answer" && ev.correct) {
+          setLastXp(ev.xp);
+          setHintOpen(false);
+        } else if (ev.type === "done") void load(true);
       },
-      onStep: (i) => writeResume(rkey, i),
-      onDone: () => {
-        writeResume(rkey, null);
-        void load(true);
-      },
-    });
-    setRunner(r);
-    (window as unknown as { __lesson?: ScriptRunner }).__lesson = r;
-    void r.play(from);
+    };
+    const r = runLesson(script, stage, io, { calm: calmRef.current, from: resumeIndex(script, cps.load(script.id)), confirmRight: true });
+    setRun(r);
+    (window as unknown as { __lesson?: LessonRun }).__lesson = r;
     return () => {
       r.stop();
-      setRunner(null);
+      setRun(null);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stage, script, tutorId]);
 
+  useEffect(() => run?.setCalm(calm), [run, calm]);
+
   // the app in the background (tab switch, phone lock) pauses at the same spot
+  const exitRef = useRef(exitOpen);
+  exitRef.current = exitOpen;
   useEffect(() => {
-    if (!runner) return;
+    if (!run) return;
     const onVis = () => {
-      if (document.hidden) runner.pause();
-      else if (!runner.view.exitOpen) runner.resume();
+      if (document.hidden) run.pause();
+      else if (!exitRef.current) run.resume();
     };
     document.addEventListener("visibilitychange", onVis);
     return () => document.removeEventListener("visibilitychange", onVis);
-  }, [runner]);
+  }, [run]);
 
   // the first touch anywhere unlocks audio on phones
   useEffect(() => {
@@ -164,34 +206,40 @@ export default function StageLesson({ script, backHref = "/roadmap", practiceHre
     setStage(h);
     (window as unknown as { __stage?: StageHandle }).__stage = h; // e2e / perf scripts (same as /dev/stage)
   }, []);
-  const progress = useCallback(() => runner?.captionProgress() ?? 1, [runner]);
+  // karaoke: how far into the caption the voice is
+  const captionDur = st.caption?.durationMs ?? 0;
+  const progress = useCallback(() => {
+    const sp = speechRef.current;
+    if (!sp || !captionDur) return 1;
+    return Math.max(0, Math.min(1, sp.position() / captionDur));
+  }, [captionDur]);
 
   // ── voice: push to talk ────────────────────────────────────────────────────────────────
   const level = useRef(0);
   const levelFn = useCallback(() => level.current, []);
+  const answeringNow = !!st.ask && st.status === "awaiting" && !st.awaitingNext;
   const talkStart = useCallback(async () => {
-    if (!runner) return;
+    if (!run) return;
     unlockAudio();
     if (!micSupported()) {
-      runner.setAnswerPanel("type");
-      setListen(null);
+      if (answeringNow) setTypeOpen(true);
       return;
     }
-    const asking = !!runner.view.ask;
-    if (!asking) runner.pause(); // barge-in: the explanation stops where it is
-    else runner.setAnswerPanel("listen");
-    setListen({ held: true });
+    // an open question → the voice is an answer; otherwise a question mid-explanation (barge-in)
+    if (!answeringNow && !run.bargeIn()) return;
+    setHeard("");
+    setListen({ held: true, forAnswer: answeringNow });
     try {
       await startRecording();
       level.current = 0.6;
     } catch {
-      setListen({ held: false, note: L.micBlocked });
       level.current = 0;
+      setListen((l) => (l ? { ...l, held: false, note: L.micBlocked } : l));
     }
-  }, [runner]);
+  }, [run, answeringNow]);
 
   const finishTalk = useCallback(async () => {
-    if (!runner) return;
+    if (!run || !listen) return;
     level.current = 0;
     const rec = isRecording() ? await stopRecording() : null;
     let text = "";
@@ -200,28 +248,26 @@ export default function StageLesson({ script, backHref = "/roadmap", practiceHre
         const fd = new FormData();
         fd.append("audio", rec.blob, "talk.webm");
         const r = await fetch("/api/stt", { method: "POST", body: fd });
-        text = r.ok ? ((await r.json()) as { text?: string }).text?.trim() ?? "" : "";
+        text = r.ok ? (((await r.json()) as { text?: string }).text?.trim() ?? "") : "";
       } catch {
         text = "";
       }
     }
-    runner.setHeard(text);
-    const ask = runner.view.ask;
-    if (ask) {
-      setListen(null);
-      if (text) runner.answer(voiceAnswer(text, ask.expect.choices));
-      else {
-        runner.setAnswerPanel(ask.expect.choices?.length ? "ask" : "type");
-        setListen({ held: false, note: L.heardNothing });
-        setTimeout(() => setListen((l) => (l?.note === L.heardNothing ? null : l)), 2500);
+    setHeard(text);
+    const { forAnswer } = listen;
+    setListen(null);
+    if (forAnswer) {
+      const ask = run.state().ask;
+      if (text && ask) {
+        const a = voiceAnswer(text, ask.step.expect.choices);
+        setPicked(a);
+        run.answer(a);
       }
       return;
     }
-    // a question in the middle of the explanation (barge-in): the tutor answers, then "Davom et" resumes
-    setListen(null);
-    if (text) void runner.interject(text);
-    else runner.resume();
-  }, [runner]);
+    if (text) void run.question(text);
+    else run.cancel();
+  }, [run, listen]);
 
   const talkEnd = useCallback(
     (held: boolean) => {
@@ -231,7 +277,7 @@ export default function StageLesson({ script, backHref = "/roadmap", practiceHre
     [finishTalk],
   );
 
-  // ── settings ───────────────────────────────────────────────────────────────────────────
+  // ── settings / exit / report ─────────────────────────────────────────────────────────────
   const setMuted = (m: boolean) => {
     setMutedState(m);
     writePref("sound", m ? "0" : "1");
@@ -241,70 +287,93 @@ export default function StageLesson({ script, backHref = "/roadmap", practiceHre
     writePref("lesson-slow", s ? "1" : "0");
   };
   const openSettings = () => {
-    runner?.pause();
+    run?.pause();
     setSettingsOpen(true);
   };
   const closeSettings = () => {
     setSettingsOpen(false);
-    if (!runner?.view.exitOpen) runner?.resume();
+    if (!exitOpen) run?.resume();
+  };
+  const openExit = () => {
+    run?.pause();
+    setExitOpen(true);
+  };
+  const stay = () => {
+    setExitOpen(false);
+    run?.resume();
+  };
+  const leave = () => {
+    run?.stop(); // the runner's last checkpoint stays: "shu joyni eslab qoladi"
+    router.push(backHref);
   };
 
   // "Xabar" (report this line, Google Play AI-content rule): the shared picker opens under the tutor row, paused
   const [report, setReport] = useState<ReportTarget | null>(null);
   const reportSlot = useRef<HTMLDivElement>(null);
+  const captionText = st.caption?.text ?? "";
   const openReport = () => {
-    if (!view.caption) return;
-    runner?.pause();
-    setReport({ kind: "lesson", skillId: script.skillId, answer: view.caption, tutor: tutorId, source: "script" });
+    if (!captionText || !script) return;
+    run?.pause();
+    setReport({ kind: st.depth ? "note" : "lesson", skillId: script.skillId, answer: captionText, tutor: tutorId, source: "script" });
   };
   const closeReport = () => {
     setReport(null);
-    if (!runner?.view.exitOpen) runner?.resume();
+    if (!exitOpen) run?.resume();
   };
   useEffect(() => {
     if (report) reportSlot.current?.querySelector<HTMLButtonElement>('[data-report="open"]')?.click();
   }, [report]);
 
-  const leave = () => {
-    if (runner) writeResume(rkey, runner.view.step);
-    runner?.stop();
-    router.push(backHref);
-  };
-
   // ── render ─────────────────────────────────────────────────────────────────────────────
-  const ready = !!runner;
-  const panel = listen ? "listen" : view.panel;
-  const ask = view.ask;
-  const value = Math.round((100 * Math.min(view.total, view.step + (view.panel === "right" || view.panel === "done" ? 1 : 0.5))) / Math.max(1, view.total));
-  const answering = panel === "ask" || panel === "type";
-  const tip = panel === "talk" || panel === "ask";
+  const ready = !!run;
+  const ask = st.ask;
+  const panel: Panel =
+    st.status === "done"
+      ? "done"
+      : listen
+        ? "listen"
+        : st.status === "checking"
+          ? "check"
+          : st.awaitingNext
+            ? "right"
+            : ask && hintOpen && ask.hint
+              ? "hint"
+              : ask && (ask.mode === "type" || typeOpen)
+                ? "type"
+                : ask
+                  ? "ask"
+                  : "talk";
+  const mode: TutorMode = listen ? "listening" : st.activity === "idle" ? "waiting" : st.activity;
+  const total = Math.max(1, st.total);
+  const value = Math.round((100 * Math.min(total, st.index + (panel === "right" || panel === "done" ? 1 : 0.5))) / total);
+  const title = script?.title ?? "";
 
   return (
-    <div className="lesson-v4" data-panel={panel} data-testid="stage-lesson" data-step={view.step} data-ready={ready ? "1" : "0"}>
+    <div className="lesson-v4" data-panel={panel} data-testid="stage-lesson" data-step={st.index} data-ready={ready ? "1" : "0"} data-status={st.status}>
       <div className="lesson-stage-box">
         <div className="lesson-stage-wrap">
           <Suspense fallback={<div className="lesson-stage" />}>
-            <ClassroomStage className="lesson-stage" tutorId={tutorId} calm={calm} onReady={onReady} label={L.stage(tutor.name, script.title)} />
+            <ClassroomStage className="lesson-stage" tutorId={tutorId} calm={calm} onReady={onReady} label={L.stage(tutor.name, title)} />
           </Suspense>
         </div>
         <LessonHeader
           surface="scene"
           value={value}
           label={L.progress}
-          onExit={() => runner?.openExit()}
+          onExit={openExit}
           exitLabel={L.exit}
-          combo={view.combo}
+          combo={st.combo}
           right={<RoundButton icon={<Icon name="more" size={22} />} label={L.settings} onClick={openSettings} className="flex-none" />}
         />
       </div>
 
-      <section className="lesson-panel" aria-label={script.title}>
-        <TutorRow name={tutor.name} face={face} mode={listen ? "listening" : view.tutorMode} ready={ready}>
-          <button type="button" className="inline-flex min-h-tap items-center gap-1 px-1 text-[12px] font-extrabold text-mut ui-ring" aria-label={L.reportAria} title={L.reportAria} onClick={openReport} disabled={!view.caption} data-testid="report">
+      <section className="lesson-panel" aria-label={title}>
+        <TutorRow name={tutor.name} face={face} mode={mode} ready={ready}>
+          <button type="button" className="inline-flex min-h-tap items-center gap-1 px-1 text-[12px] font-extrabold text-mut ui-ring" aria-label={L.reportAria} title={L.reportAria} onClick={openReport} disabled={!captionText} data-testid="report">
             <Icon name="flag" size={16} />
             {L.report}
           </button>
-          <button type="button" className="inline-flex min-h-tap items-center gap-1 rounded-sm bg-ground-2 px-2.5 text-[13px] font-extrabold text-mut ui-ring" aria-label={L.replayAria} onClick={() => runner?.replayLine()} disabled={!ready || panel === "listen"} data-testid="replay">
+          <button type="button" className="inline-flex min-h-tap items-center gap-1 rounded-sm bg-ground-2 px-2.5 text-[13px] font-extrabold text-mut ui-ring" aria-label={L.replayAria} onClick={() => run?.replay()} disabled={!ready || panel === "listen"} data-testid="replay">
             <Icon name="back" size={14} strokeWidth={2.8} />
             {L.replay}
           </button>
@@ -316,28 +385,35 @@ export default function StageLesson({ script, backHref = "/roadmap", practiceHre
           </div>
         )}
 
-        {panel !== "listen" && <Caption text={view.caption} progress={progress} small={panel === "type"} />}
+        {panel !== "listen" && <Caption text={captionText} progress={progress} small={panel === "type"} />}
 
         {panel === "listen" ? (
-          <ListenPanel heard={view.heard} level={levelFn} held={!!listen?.held} note={listen?.note} onStop={() => void finishTalk()} />
+          <ListenPanel heard={heard} level={levelFn} held={!!listen?.held} note={listen?.note} onStop={() => void finishTalk()} />
         ) : panel === "type" && ask ? (
-          <TypePanel ask={ask} onSend={(v) => runner?.answer(v)} disabled={view.tutorMode === "thinking"} />
-        ) : panel === "hint" && view.hint ? (
+          <TypePanel
+            ask={ask.step}
+            onSend={(v) => {
+              setPicked(v);
+              run?.answer(v);
+            }}
+            disabled={st.activity === "thinking"}
+          />
+        ) : panel === "hint" && ask?.hint ? (
           <>
             <div className="flex-1" />
-            <HintSheet hint={view.hint} misses={view.misses} onRetry={() => runner?.retry()} onShow={() => runner?.showAnswer()} />
+            <HintSheet hint={ask.hint} canShow={ask.canShowAnswer} onRetry={() => (setHintOpen(false), setPicked(null))} onShow={() => (setHintOpen(false), run?.showAnswer())} />
           </>
         ) : panel === "right" ? (
           <>
             <div className="flex-1" />
-            <RightSheet xp={view.lastXp} combo={view.combo} onNext={() => runner?.next()} />
+            <RightSheet xp={lastXp} combo={st.combo} onNext={() => run?.next()} />
           </>
         ) : panel === "check" ? (
           <>
             <div className="flex-1" />
             <div className="flex flex-col gap-3" data-testid="check">
-              <MainButton onClick={() => runner?.next()}>{L.goOn}</MainButton>
-              <GhostButton block onClick={() => runner?.retry()}>
+              <MainButton onClick={() => run?.continue()}>{L.goOn}</MainButton>
+              <GhostButton block onClick={() => void run?.explainAgain()}>
                 {L.explainAgain}
               </GhostButton>
             </div>
@@ -348,39 +424,52 @@ export default function StageLesson({ script, backHref = "/roadmap", practiceHre
           <QuestionField
             onSend={(q) => {
               setAsking(false);
-              void runner?.interject(q);
+              void run?.question(q);
             }}
             onCancel={() => {
               setAsking(false);
-              runner?.resume();
+              run?.cancel();
             }}
           />
         ) : (
           <>
             <div className="flex-1" />
-            {panel === "ask" && ask?.expect.choices?.length ? <ChoiceRow ask={ask} picked={view.picked} onPick={(c) => runner?.answer(c)} disabled={view.tutorMode === "thinking"} /> : null}
-            <TalkBar onTalkStart={() => void talkStart()} onTalkEnd={talkEnd} onKeyboard={() => {
-                if (answering && ask) runner?.setAnswerPanel("type");
-                else if (runner) {
-                  runner.pause();
-                  setAsking(true);
-                }
-              }} keyboardPressed={false} disabled={!ready} />
-            {tip && <p className="lesson-tip">{L.askAnytime}</p>}
+            {panel === "ask" && ask?.step.expect.choices?.length ? (
+              <ChoiceRow
+                ask={ask.step}
+                picked={picked}
+                onPick={(c) => {
+                  setPicked(c);
+                  run?.answer(c);
+                }}
+                disabled={st.activity === "thinking"}
+              />
+            ) : null}
+            <TalkBar
+              onTalkStart={() => void talkStart()}
+              onTalkEnd={talkEnd}
+              onKeyboard={() => {
+                if (ask) setTypeOpen(true);
+                else if (run?.bargeIn()) setAsking(true);
+              }}
+              keyboardPressed={false}
+              disabled={!ready || st.depth > 0}
+            />
+            <p className="lesson-tip">{L.askAnytime}</p>
           </>
         )}
       </section>
 
       <BottomSheet
-        open={view.exitOpen}
-        onClose={() => runner?.closeExit()}
+        open={exitOpen}
+        onClose={stay}
         title={L.exitTitle}
         description={L.exitBody(tutor.name)}
         // eslint-disable-next-line @next/next/no-img-element
         hero={<img src={face} alt="" width={80} height={80} className="size-20 rounded-pill bg-ground-2 object-cover" />}
         footer={
           <div className="flex flex-col gap-3">
-            <MainButton tone="blue" onClick={() => runner?.closeExit()} data-testid="exit-stay">
+            <MainButton tone="blue" onClick={stay} data-testid="exit-stay">
               {L.stay}
             </MainButton>
             <GhostButton tone="text" block className="lesson-leave" onClick={leave} data-testid="exit-leave">
@@ -397,10 +486,10 @@ export default function StageLesson({ script, backHref = "/roadmap", practiceHre
         </div>
       </BottomSheet>
 
-      {view.panel === "done" && !doneSeen && (
+      {panel === "done" && !doneSeen && (
         <SuccessScreen
           title={L.doneTitle}
-          subtitle={L.doneSub(view.xp + 20)}
+          subtitle={L.doneSub(st.xp + 20)}
           characterId={tutorId}
           primary={{ label: practiceHref ? L.toPractice : L.toMap, href: practiceHref ?? backHref }}
           secondary={{ label: L.toMap, onClick: () => (setDoneSeen(true), router.push(backHref)) }}

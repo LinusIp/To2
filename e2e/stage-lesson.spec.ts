@@ -14,6 +14,13 @@ async function guest(page: Page) {
   // start from step 1 (no saved resume point)
   await page.addInitScript(() => {
     for (const k of Object.keys(localStorage)) if (k.startsWith("to2:stage-lesson")) localStorage.removeItem(k);
+    // every caption shown (lines are short at speed=4, so polling the DOM can miss one)
+    const w = window as unknown as { __caps: string[] };
+    w.__caps = [];
+    new MutationObserver(() => {
+      const t = document.querySelector('[data-testid="caption"]')?.textContent ?? "";
+      if (t && w.__caps[w.__caps.length - 1] !== t) w.__caps.push(t);
+    }).observe(document, { subtree: true, childList: true, characterData: true });
   });
 }
 
@@ -25,7 +32,7 @@ test("intro → write → ask → hint → retry → right → type → right", 
   // LessonIntro: the stage is up, the tutor greets, the caption is a karaoke line
   await expect(lesson(page)).toHaveAttribute("data-ready", "1", { timeout: 30_000 });
   await expect(page.getByRole("img", { name: /Sinfxona: Ziyo doskada/ })).toBeVisible();
-  await expect(page.getByTestId("caption")).toContainText("Salom!");
+  await expect.poll(() => page.evaluate(() => (window as unknown as { __caps: string[] }).__caps.join(" | "))).toContain("Salom!");
   await expect(page.getByRole("progressbar", { name: "Dars" })).toBeVisible();
   await expect(page.getByTestId("talk")).toBeEnabled();
   // LessonWrite: the tutor writes on the board
@@ -65,7 +72,7 @@ test("exit: ✕ pauses and asks; Davom etish carries on; Chiqish goes to the map
   await guest(page);
   await page.goto(URL);
   await expect(lesson(page)).toHaveAttribute("data-ready", "1", { timeout: 30_000 });
-  await expect(page.getByTestId("caption")).toContainText("Salom!");
+  await expect(page.getByTestId("caption")).not.toBeEmpty();
   await page.getByRole("button", { name: "Darsni yopish" }).click();
   const dialog = page.getByRole("dialog", { name: "Darsni to‘xtatasanmi?" });
   await expect(dialog).toBeVisible();
@@ -82,7 +89,7 @@ test("exit: ✕ pauses and asks; Davom etish carries on; Chiqish goes to the map
   await page.getByTestId("exit-leave").click();
   await expect(page).toHaveURL(/\/roadmap/);
   const saved = await page.evaluate(() => Object.entries(localStorage).find(([k]) => k.startsWith("to2:stage-lesson"))?.[1]);
-  expect(Number(saved)).toBeGreaterThan(0);
+  expect((JSON.parse(saved ?? "{}") as { index?: number }).index).toBeGreaterThan(0);
 });
 
 test("the stage's handle: write / zoom / tutor", async ({ page }) => {
@@ -105,14 +112,16 @@ test("barge-in: a typed question mid-explanation is answered, then Davom et resu
   await guest(page);
   await page.goto(URL);
   await expect(lesson(page)).toHaveAttribute("data-ready", "1", { timeout: 30_000 });
-  await expect(page.getByTestId("caption")).toContainText("Salom!");
-  const step = await lesson(page).getAttribute("data-step");
+  await expect(page.getByTestId("caption")).not.toBeEmpty();
   await page.getByTestId("keyboard").click();
+  // frozen from here (bargeIn): the step must not move until "Davom et"
+  await expect(page.getByTestId("question-input")).toBeVisible();
+  const step = await lesson(page).getAttribute("data-step");
   await page.getByTestId("question-input").fill("Nega maxrajlarni oltiga keltirdik?");
   await page.getByTestId("question-input").press("Enter");
   const check = page.getByTestId("check");
   await expect(check).toBeVisible({ timeout: 30_000 });
-  await expect(page.getByTestId("caption")).toContainText("Tushunarli bo‘ldimi?");
+  await expect(page.getByTestId("caption")).toContainText(/Tushunarli bo.ldimi/);
   await expect(lesson(page)).toHaveAttribute("data-step", step!);
   await check.getByRole("button", { name: "Davom et" }).click();
   await expect(check).toHaveCount(0);

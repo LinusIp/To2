@@ -10,6 +10,7 @@ import { subjectOfSkill } from "@/config/subjects";
  * `?ui=v4` / `?ui=v2` picks one per visit. The orchestrator flips this default once v4 has the runner (§5).
  */
 const SCRIPTED_DEFAULT: "v2" | "v4" = "v2";
+// (the default applies to scripted skills only; `?ui=v4` opens any skill on the stage)
 
 export default async function LessonPage({ params, searchParams }: { params: Promise<{ skillId: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { skillId: raw } = await params;
@@ -20,14 +21,15 @@ export default async function LessonPage({ params, searchParams }: { params: Pro
     skillId = decodeURIComponent(raw);
   } catch {}
   const script = demoScriptFor(skillId);
-  const ui = sp.ui === "v4" || sp.ui === "v2" ? sp.ui : SCRIPTED_DEFAULT;
-  if (script && ui === "v4") {
+  const ui = sp.ui === "v4" || sp.ui === "v2" ? sp.ui : script ? SCRIPTED_DEFAULT : "v2";
+  // v4: scripted skills (demo lessons) start at once; any other skill fetches its steps from /api/tutor
+  if (ui === "v4") {
     const skill = getSkill(skillId);
     const subject = skill ? subjectOfSkill(skill) : null;
     const isMath = !subject || subject.id === "matematika";
     // `?speed=2..4` speeds the captions-only voice up (e2e, demos); 1 by default
     const speed = Math.min(4, Math.max(1, Number(sp.speed) || 1));
-    return <StageLesson script={script} speed={speed} backHref={isMath ? "/roadmap" : (subject?.href ?? "/home")} practiceHref={isMath ? `/practice/${skillId}?from=lesson` : undefined} />;
+    return <StageLesson script={script} skillId={skillId} speed={speed} backHref={isMath ? "/roadmap" : (subject?.href ?? "/home")} practiceHref={isMath ? `/practice/${skillId}?from=lesson` : undefined} />;
   }
   return (
     <>
