@@ -2,8 +2,9 @@
 import { z } from "zod";
 import { Expect } from "@/lib/ai/schema";
 import { checkAnswer } from "@/lib/learning/checker";
-import { level, xpFor } from "@/lib/learning/mastery";
+import { xpFor } from "@/lib/learning/mastery";
 import { getSkill, isTopicSkill } from "@/data/skills";
+import { answerPayload } from "@/lib/progress/answer";
 import { bad, json, userIdFor } from "@/lib/server/session";
 import { getUser, recordAnswer } from "@/lib/server/repo";
 
@@ -33,17 +34,5 @@ export async function POST(req: Request) {
   const user = await getUser(await userIdFor(req));
   if (!user) return json({ correct: res.correct, xp: 0 });
   const r = await recordAnswer({ userId: user.id, skillId, problem: { q: question, expect }, answer: given, correct: res.correct, hintUsed, xp, msTaken, attemptId });
-  return json({
-    correct: res.correct,
-    xp,
-    p: r.p,
-    before: r.before,
-    level: level(r.p),
-    becameMastered: level(r.before) !== "mastered" && level(r.p) === "mastered",
-    totalXp: r.xp,
-    streak: r.streak,
-    duplicate: !!r.duplicate,
-    // v4: today's XP vs goal, goalJustDone (→ GoalDone screen), streak + best, newBadges (src/lib/progress/types.ts)
-    progress: r.progress ?? null,
-  });
+  return json(answerPayload(res.correct, xp, r));
 }
