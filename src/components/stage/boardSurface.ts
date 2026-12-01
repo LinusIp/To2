@@ -51,6 +51,7 @@ export interface BoardSnapshot {
 export interface BoardStore extends BoardSurface {
   subscribe(fn: () => void): () => void;
   snapshot(): BoardSnapshot;
+  /** resolve every pending run/wait (unmount) */
   dispose(): void;
 }
 
@@ -80,7 +81,6 @@ export function createBoardSurface(deps: { now?: () => number; frame?: Frame } =
   let offset = 0;
   const clock = () => (pausedAt ?? now()) - offset;
 
-  let disposed = false;
   const cancels = new Set<() => void>();
   /** finish the element being written now (a new run started, or clear()) */
   let finishActive: (() => void) | null = null;
@@ -100,7 +100,6 @@ export function createBoardSurface(deps: { now?: () => number; frame?: Frame } =
       };
       cancels.add(stop);
       const tick = () => {
-        if (disposed) return done();
         const p = ms > 0 ? Math.min(1, (clock() - t0) / ms) : 1;
         onFrame?.(p);
         if (p >= 1) return done();
@@ -145,7 +144,6 @@ export function createBoardSurface(deps: { now?: () => number; frame?: Frame } =
     strokePath: (cmd, layer = "main") => strokesOf(cmd, layer).map((s) => s.pts.map(([x, y]) => ({ x, y }))),
 
     async run(cmd, opts = {}) {
-      if (disposed) return;
       const layer = opts.layer ?? "main";
       finishActive?.();
       if (cmd.op === "pause") return wait(cmd.ms);
@@ -187,10 +185,10 @@ export function createBoardSurface(deps: { now?: () => number; frame?: Frame } =
       }
     },
 
+    /** Resolve every pending run/wait now (unmount). The store stays usable (React strict mode remounts). */
     dispose() {
-      disposed = true;
+      finishActive?.();
       [...cancels].forEach((c) => c());
-      subs.clear();
     },
   };
   return surface;

@@ -32,7 +32,7 @@ export const WALL_X = { min: 110, max: 760 } as const;
 /** Part of the painting that must stay visible at rest: the board and the tutor's front spot. */
 export const REST_REGION = { x: 60, y: 330, w: 881, h: 900 } as const;
 /** Push-in targets (image px). The board one includes the tutor's writing spot on its left. */
-export const BOARD_REGION = { x: 150, y: 380, w: 765, h: 470 } as const;
+export const BOARD_REGION = { x: 200, y: 380, w: 715, h: 470 } as const;
 /** Push-in never zooms more than this × the rest view. */
 export const MAX_PUSH = 1.6;
 
