@@ -31,22 +31,47 @@ async function postSteps(body: Record<string, unknown>, fetchImpl: FetchLike, si
   });
   const steps: ScriptStep[] = [];
   let meta: Record<string, unknown> = {};
-  const r = await readTutorStream(res, {
-    onSegment: () => {},
-    onMeta: (m) => void (meta = { ...meta, ...m }),
-    onStep: (s) => {
-      const ok = Step.safeParse(s);
-      if (ok.success) steps.push(ok.data);
-      else console.warn("[tutorClient] dropped an invalid step", ok.error.issues[0]?.message);
-    },
-  });
-  return { steps, meta, complete: r.done };
+  try {
+    const r = await readTutorStream(res, {
+      onSegment: () => {},
+      onMeta: (m) => void (meta = { ...meta, ...m }),
+      onStep: (s) => {
+        const ok = Step.safeParse(s);
+        if (ok.success) steps.push(ok.data);
+        else console.warn("[tutorClient] dropped an invalid step", ok.error.issues[0]?.message);
+      },
+    });
+    return { steps, meta, complete: r.done };
+  } catch (e) {
+    // the connection dropped mid-stream: what arrived is still playable, marked incomplete (retry with `resume`)
+    if (steps.length && !(e instanceof TutorStreamError)) return { steps, meta, complete: false };
+    throw e;
+  }
 }
 
-/** The whole lesson for a skill, as a script the runner can play. Throws if nothing playable came back. */
-export async function fetchLessonScript(t: TutorTarget, opts: { fresh?: boolean; signal?: AbortSignal; fetchImpl?: FetchLike } = {}): Promise<FetchedLesson> {
+export interface LessonResume {
+  /** `source` of the fetch that broke (FetchedLesson.source): "llm" continues the SAME generated lesson */
+  source: string;
+  /** the steps that already arrived (FetchedLesson.script.steps of the broken fetch) */
+  prior: ScriptStep[];
+}
+
+/**
+ * The whole lesson for a skill, as a script the runner can play. Throws if nothing playable came back.
+ * `resume` (after `complete: false`): the server sends only the steps after `prior` — deterministic sources (demo,
+ * cache, canned) are re-sent minus what you have, an LLM lesson is continued from `prior` — and the returned script
+ * is `prior` + the rest, so playback goes on at index `prior.length`.
+ */
+export async function fetchLessonScript(
+  t: TutorTarget,
+  opts: { fresh?: boolean; resume?: LessonResume; signal?: AbortSignal; fetchImpl?: FetchLike } = {},
+): Promise<FetchedLesson> {
   const f = opts.fetchImpl ?? ((i, init) => fetch(i, init));
-  const { steps, meta, complete } = await postSteps({ mode: "lesson", ...t, fresh: opts.fresh }, f, opts.signal);
+  const prior = opts.resume?.prior ?? [];
+  const body = { mode: "lesson", ...t, fresh: opts.fresh, ...(opts.resume ? { resume: { source: opts.resume.source, prior } } : {}) };
+  const got = await postSteps(body, f, opts.signal);
+  const { meta, complete } = got;
+  const steps = [...prior, ...got.steps];
   const parsed = parseSteps(steps);
   if (!parsed.ok) throw new Error(`lesson ${t.skillId}: no playable steps`);
   return {
@@ -56,19 +81,33 @@ export async function fetchLessonScript(t: TutorTarget, opts: { fresh?: boolean;
       title: typeof meta.title === "string" ? meta.title : t.skillId,
       steps: parsed.value,
     },
-    source: String(meta.source ?? "unknown"),
+    source: String(meta.source ?? opts.resume?.source ?? "unknown"),
     complete,
   };
 }
 
-/** RunnerIO.interrupt backed by /api/tutor { mode: "interrupt", format: "steps" }. */
-export function interruptVia(t: TutorTarget, opts: { fetchImpl?: FetchLike; timeoutMs?: number } = {}) {
+/** What came back for one barge-in question (for the screen: report button, "answer was cut" retry). */
+export interface InterruptAnswer {
+  question: string;
+  steps: ScriptStep[];
+  /** false = the stream broke after part of the answer (the part still plays; offer a retry) */
+  complete: boolean;
+  /** the server's meta: `source` (pinned / mock / interrupt-cache / llm / safety / …), `key`, `display`… */
+  meta: Record<string, unknown>;
+}
+
+/**
+ * RunnerIO.interrupt backed by /api/tutor { mode: "interrupt", format: "steps" }.
+ * `onAnswer` gets every answer with its `complete` flag and `meta` (a stream with NO answer throws instead → the
+ * runner's AIErrorScreen state).
+ */
+export function interruptVia(t: TutorTarget, opts: { fetchImpl?: FetchLike; timeoutMs?: number; onAnswer?: (a: InterruptAnswer) => void } = {}) {
   const f = opts.fetchImpl ?? ((i, init) => fetch(i, init));
   return async (req: InterruptRequest): Promise<ScriptStep[]> => {
     const ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
     const timer = ctl ? setTimeout(() => ctl.abort(), opts.timeoutMs ?? 20_000) : null;
     try {
-      const { steps, complete } = await postSteps(
+      const { steps, complete, meta } = await postSteps(
         {
           mode: "interrupt",
           ...t,
@@ -86,6 +125,11 @@ export function interruptVia(t: TutorTarget, opts: { fetchImpl?: FetchLike; time
       );
       // a stream that broke before any answer arrived is an error (the runner shows the AIErrorScreen), not silence
       if (!complete && !steps.length) throw new TutorStreamError("tutor stream ended without an answer");
+      try {
+        opts.onAnswer?.({ question: req.question, steps, complete, meta });
+      } catch (e) {
+        console.warn("[tutorClient] onAnswer failed", e);
+      }
       return steps;
     } finally {
       if (timer) clearTimeout(timer);
