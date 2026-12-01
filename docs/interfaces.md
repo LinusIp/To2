@@ -217,6 +217,12 @@ The §2 signatures are unchanged. `createTutorController` returns `TutorControll
 - `write(path, ms)`: the tutor sidesteps along the board first if the stroke is out of reach, moves the hand in the air, then
   writes. The promise resolves when the stroke ends, including the step. Call `penUp()` between strokes. The pen is
   on the board (draw ink) only while `debug.penDown`.
+- **QA #11, writing hitches (1 Dec):** the tutor's part is fixed in `5904863`: the chalk shader no longer compiles on the first
+  writing frame, and `update()` costs ≈ 0.5 ms/frame at 4× CPU. **To2-scene:** with the fixed camera, about one 117–193 ms
+  hitch per second remains while strokes land. A Chrome trace shows these as GPU-process raster tasks
+  (`RasterDecoderImpl::DoEndRasterCHROMIUM`), not WebGL and not main-thread JS. The likely cause is the SVG chalk board
+  (feTurbulence/feDisplacementMap filter groups) re-rasterising at DPR 2.625, plus the dev-mode re-renders of `BoardInk` /
+  `ChalkPrims` / `Strokes`. Numbers are in `docs/recordings/tutor-anim/README.md`.
 ## To2-games: hub + race
 Branch `feat/games-v4`. Built from `mockup/games-v4/` (1 hub, 2 race start, 3 result, 4 race).
 - **Asks for To2-ui-ux (TabShell / tab bar):** the v4 hub is a light meadow (sky `#BFE3FF`, grass `#7FD35F`) and the
