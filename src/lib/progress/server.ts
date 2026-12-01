@@ -59,8 +59,10 @@ export async function loadProfile(db: SqlDb, userId: string, now: number): Promi
   const sel = () => db.prepare("SELECT * FROM progress_profile WHERE user_id = ?").bind(userId).first<ProfileRow>();
   const row = await sel();
   if (row) return row;
-  const legacy = await db.prepare("SELECT streak_days, last_active_at FROM users WHERE id = ?").bind(userId).first<{ streak_days: number; last_active_at: number }>();
-  const s = legacy ? seedFromLegacy(legacy.streak_days, legacy.last_active_at ? dayKey(legacy.last_active_at) : null) : seedFromLegacy(0, null);
+  const legacy = await db.prepare("SELECT streak_days, last_active_at, created_at FROM users WHERE id = ?").bind(userId).first<{ streak_days: number; last_active_at: number; created_at: number }>();
+  // createUser stamps streak_days = 1 at sign-up: a learner who has not done anything since has no streak yet
+  const active = legacy && legacy.last_active_at > legacy.created_at;
+  const s = active ? seedFromLegacy(legacy.streak_days, dayKey(legacy.last_active_at)) : seedFromLegacy(0, null);
   await db
     .prepare("INSERT OR IGNORE INTO progress_profile (user_id, goal_id, streak_current, streak_best, streak_last_day, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)")
     .bind(userId, DEFAULT_GOAL, s.current, s.best, s.lastDay, now, now)

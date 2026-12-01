@@ -145,6 +145,9 @@ describe("activity", () => {
   it("legacy learner: the first v4 read seeds the streak from users.streak_days", async () => {
     const t = tash("2026-12-01T10:00:00");
     db.raw.prepare("UPDATE users SET streak_days = 4, last_active_at = ? WHERE id = ?").run(tash("2026-11-30T19:00:00"), U);
+    // (a fresh sign-up has streak_days = 1 but no activity: no streak)
+    db.raw.prepare("INSERT INTO users (id, nickname, grade, character_id, xp, streak_days, last_active_at, created_at) VALUES ('fresh', 'N', 6, 'blokbek', 0, 1, 77, 77)").run();
+    expect((await loadProfile(db, "fresh", t)).streak_current).toBe(0);
     const p = await loadProfile(db, U, t);
     expect([p.streak_current, p.streak_best, p.streak_last_day]).toEqual([4, 4, "2026-11-30"]);
     const r = await noteActivity(db, U, { key: "x", xp: 10, answer: { correct: true } }, t);
