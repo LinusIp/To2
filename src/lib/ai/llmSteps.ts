@@ -9,6 +9,7 @@ import { CHOICE_COUNT, parseSteps, segmentsToScript, type AskStep, type Step } f
 import { MISCONCEPTIONS } from "@/data/lessons/misconceptions";
 import type { BoardCommand, LessonSegment } from "./schema";
 import { sanitizeChalk, sanitizeSpoken } from "./safety";
+import { speakMath } from "./speakMath";
 import type { Msg } from "./types";
 
 export const GENERIC_HINT = "Qani, shoshilmasdan yana bir o'ylab ko'r.";
@@ -185,9 +186,39 @@ export function segmentToAnswerStep(seg: LessonSegment): Step | null {
   return safeStep({ kind: "say", id: seg.id, text: seg.say, emotion: seg.emotion, ...(chalk ? { chalk } : {}) });
 }
 
-/** Segments (canned / cached v1) → safe, playable steps. */
+/**
+ * A canned line the way lesson scripts write it: numbers and maths symbols as Uzbek words (speakMath: "3/5 + 1/5 =?"
+ * → "beshdan uch qo‘shuv beshdan bir nechaga teng?") and the typographic ‘ after a letter (o‘, g‘, ma‘lum). The
+ * caption shows this; TTS gets ASCII ' back through ttsText, so the audio cache key is unchanged.
+ */
+export function cannedSpoken(text: string): string {
+  return speakMath(text).replace(/(\p{L})['’ʻʼ`]/gu, "$1‘");
+}
+
+function cannedStep(step: Step): Step {
+  const c = cannedSpoken;
+  switch (step.kind) {
+    case "pause":
+      return step;
+    case "say":
+      return { ...step, text: c(step.text) };
+    case "write":
+      return step.text ? { ...step, text: c(step.text) } : step;
+    case "ask":
+      return {
+        ...step,
+        text: c(step.text),
+        hints: step.hints.map(c),
+        right: c(step.right),
+        wrong: c(step.wrong),
+        ...(step.distractors ? { distractors: step.distractors.map((d) => ({ ...d, feedback: c(d.feedback) })) } : {}),
+      };
+  }
+}
+
+/** Segments (canned lessons: mock mode, rate limit, LLM failure) → safe, playable steps with TTS-friendly spoken text. */
 export function segmentsToSteps(segs: LessonSegment[], skillId: string): Step[] {
-  return segmentsToScript(segs, { id: `gen-${skillId}`, skillId, title: skillId }).steps.map((s) => safeStep(s));
+  return segmentsToScript(segs, { id: `gen-${skillId}`, skillId, title: skillId }).steps.map((s) => cannedStep(safeStep(s)));
 }
 
 /** Messages for continuing a step list whose stream broke (same idea as continuationMessages). */
