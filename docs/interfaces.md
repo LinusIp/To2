@@ -129,3 +129,20 @@ To2-learning-content agree on one value here, and To2-scene records it.
 ## To2-learning-content: lesson scripts
 ## To2-ai-tutor: lesson runner
 ## To2-progress: v4 data
+
+**Board coordinates (agreed with To2-scene, 1 Dec 2026; confirmed in their section on `feat/classroom-stage`, commit 2f7820d / PR #6):**
+- Chalk coordinates stay the flat **1000×625** board (`BOARD_W`/`BOARD_H`, `FLAT` in the stage). Nothing changes in board or stage code.
+- Lesson scripts keep every stroke inside a **1000×620 authoring box** (`SCRIPT_BOARD` in `src/lib/lesson/script.ts`): the user's "1000×620", with 5 px clear at the bottom so the warp and the chalk tray never clip ink.
+- `validateLessonScript` warns on chalk outside that box. The lesson tests check every real handwriting stroke against it.
+
+**Format additions (backward compatible; old scripts still parse):**
+- `LessonScript.skills?: string[]` and `AskStep.skills?: string[]`: skill ids from `src/data/skills.uz.json`. The lesson's own `skillId` comes first. `skillsOf(script, step?)` falls back to `[skillId]`. Validation warns when they're missing, and errors on unknown ids when `{ skillIds }` is passed.
+- **Choice asks show exactly 3 answers** (`CHOICE_COUNT`): the right one + 2 distractors. This is an error otherwise, and it applies to every ask that carries `expect.choices`. Open asks (`answerMode: "type" | "voice"`) need no choices.
+- `AskStep.distractors?: { answer, misconception, feedback }[]`:
+  - every wrong choice must have one;
+  - `misconception` is a kebab-case id from `src/data/lessons/misconceptions.ts` (`MISCONCEPTIONS`, each with its fixing skill);
+  - `feedback` is a spoken line (≤ 2 sentences, why it's tempting + the fix);
+  - open asks may list common typed answers the same way.
+- **Runner (To2-ai-tutor / To2-scene):** on a miss, say `feedbackFor(step, given)` (the matching distractor's feedback, else `wrong`), then `hints[n]` as before. Report `distractorFor(step, given)?.misconception` to To2-plans with the attempt.
+- **Data:** `PATH_SCRIPTS` (the first 5 grade-5 path lessons, in order: `nat-place-value`, `nat-add-sub`, `nat-mul`, `nat-div`, `nat-order-ops`), `DEMO_SCRIPTS` (same 4 keys as before), `LESSON_SCRIPTS` (all 9), `scriptFor(skillId)`. `demoScriptFor` is now an alias of `scriptFor`.
+- **Board convention (unchanged):** main work x 40–600, top → down. A `divider` at x 640, with side calculations at x ≥ 660, y < 430, yellow, size `s`. The `SIDE_BOARD` slate (560,430) stays empty. The answer is yellow `ans`, with a yellow ellipse and a `tick`. At most 1 `strike`.
