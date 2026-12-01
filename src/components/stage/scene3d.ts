@@ -16,6 +16,11 @@ export interface Stage3D {
   /** load a tutor (replaces the current one); resolves with its controller, placed at the front spot */
   setTutor(id: TripoId, calm: boolean): Promise<TutorController>;
   setRunning(on: boolean): void;
+  /**
+   * Move the tutor's floor line (image y of his feet) over `ms`, eased. The controller walks only along its floor (it keeps
+   * root.y); in this scene "towards the board" is UP the screen (front y 1150 → the wall's 1015), so the stage moves it.
+   */
+  moveFloor(feetY: number, ms: number): Promise<void>;
   /** frame stats since the last call (for the dev page) */
   stats(): { fps: number; ms: number; calls: number; triangles: number; dpr: number };
   /** the tutor's current 3D bounds as an image-px rect (tests: the tutor must never cover chalk) */
@@ -119,6 +124,10 @@ export function createStage3D(canvas: HTMLCanvasElement): Stage3D {
   scene.add(shadow);
 
   let tutor: TutorController | null = null;
+  /** an eased move of the tutor's floor line (see moveFloor) */
+  let floor: { from: number; to: number; t0: number; ms: number; done: () => void } | null = null;
+  /** the tutor's feet line (image y), enforced every frame (null = leave it to the controller) */
+  let feetY: number | null = null;
   let tutorScale = 1;
   let loadSeq = 0;
   let cw = 1;
@@ -146,6 +155,17 @@ export function createStage3D(canvas: HTMLCanvasElement): Stage3D {
     const dt = Math.min(0.05, dtMs / 1000);
     if (tutor) {
       tutor.update(dt);
+      if (floor) {
+        const p = Math.min(1, (now - floor.t0) / floor.ms);
+        const e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+        feetY = floor.from + (floor.to - floor.from) * e;
+        if (p >= 1) {
+          floor.done();
+          floor = null;
+        }
+      }
+      // every frame, after the controller: its walks keep the y they started with, so the stage owns the feet line
+      if (feetY !== null) tutor.root.position.y = -feetY;
       const p = tutor.root.position;
       shadow.visible = tutor.root.visible;
       shadow.position.set(p.x, p.y - 4, p.z - 60);
@@ -193,6 +213,9 @@ export function createStage3D(canvas: HTMLCanvasElement): Stage3D {
       tutorScale = TUTOR_HEIGHT / (rig.height || 750);
       ctl.root.scale.setScalar(tutorScale);
       ctl.root.position.set(SPOTS_IMG.front.x, -SPOTS_IMG.front.y, FLOOR_Z);
+      feetY = SPOTS_IMG.front.y;
+      floor?.done();
+      floor = null;
       // where "learner" / "board" / "answers" are in this scene (the camera looks down −Z)
       ctl.setAnchors({
         learner: new THREE.Vector3(IMG.w / 2, -SPOTS_IMG.front.y + TUTOR_HEIGHT * 0.85, 3000),
@@ -210,6 +233,30 @@ export function createStage3D(canvas: HTMLCanvasElement): Stage3D {
     },
 
     setRunning,
+
+    moveFloor(target, ms) {
+      if (!tutor) return Promise.resolve();
+      floor?.done();
+      const from = feetY ?? -tutor.root.position.y;
+      if (Math.abs(from - target) < 0.5 || ms <= 0 || !running) {
+        floor = null;
+        feetY = target;
+        tutor.root.position.y = -target;
+        return Promise.resolve();
+      }
+      return new Promise<void>((done) => {
+        floor = { from, to: target, t0: performance.now(), ms, done };
+        // finishes even if frames stop (hidden tab): snap to the end
+        setTimeout(() => {
+          if (floor && floor.done === done && tutor) {
+            feetY = target;
+            tutor.root.position.y = -target;
+            floor = null;
+            done();
+          }
+        }, ms + 120);
+      });
+    },
 
     stats() {
       const now = performance.now();

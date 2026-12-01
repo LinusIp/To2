@@ -17,7 +17,7 @@ import { BoardInk } from "@/components/board/Board";
 import type { BoardCommand } from "@/lib/ai/schema";
 import type { BoardState } from "@/lib/board/model";
 import { createBoardSurface, type BoardStore } from "./boardSurface";
-import { BOARD_MATRIX3D, FLAT, FLOOR_Z, IMG, SPOTS_IMG, clearFrontX, flatToImage, flatToWorldXYZ, restView, worldTransform, type View } from "./geometry";
+import { BOARD_MATRIX3D, FLAT, FLOOR_Z, IMG, SPOTS_IMG, flatToImage, frontSpot, flatToWorldXYZ, restView, worldTransform, type View } from "./geometry";
 import type { Stage3D } from "./scene3d";
 import type { ClassroomStageProps, StageHandle, TutorController } from "./types";
 import type { GestureName } from "@/lib/tutor/controller";
@@ -277,11 +277,16 @@ export default function ClassroomStage({ tutorId, calm, onReady, className, labe
         },
         write: (strokes, opts) => writeAll(h, Array.isArray(strokes) ? strokes : [strokes as BoardCommand], opts),
         zoom: still,
-        // the front spot that keeps every chalk element clear of the tutor (QA B4)
-        toFront: () => backToFront(h, clearFrontX(chalkBoxes(store))),
+        // while the learner reads: a step towards the class and aside, covering no chalk (QA B4)
+        toFront: () => {
+          const L = live.current;
+          const spot = frontSpot(chalkBoxes(store), L.view, L.cw, L.ch);
+          return backToFront(h, spot.x, spot.y);
+        },
         tutorFallback: fallback,
         stats: () => s3d?.stats() ?? { fps: 0, ms: 0, calls: 0, triangles: 0, dpr: 0 },
         tutorBox: () => s3d?.tutorBox() ?? null,
+        moveFloor: (feetY, ms) => (s3d ? s3d.moveFloor(feetY, live.current.calm ? 0 : ms) : Promise.resolve()),
         tutorBands: (edges) => s3d?.tutorBands(edges) ?? edges.slice(1).map(() => null),
       };
       return h;

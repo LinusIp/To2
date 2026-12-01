@@ -52,6 +52,8 @@ export interface StageHandle {
   // ── extras beyond §3 (additive) ──
   /** true if the 3D tutor is a stand-in (no WebGL or the model failed to load) */
   tutorFallback: boolean;
+  /** move the tutor's feet line (image y) over `ms` — towards the board is up the screen (internal: write/toFront) */
+  moveFloor(feetY: number, ms: number): Promise<void>;
   /** the tutor's current bounds in image px (null without a 3D tutor) — dev / tests */
   tutorBox(): { x: number; y: number; w: number; h: number } | null;
   /** the tutor's x extent in horizontal bands of image y (dev / tests: the chalk-overlap check) */

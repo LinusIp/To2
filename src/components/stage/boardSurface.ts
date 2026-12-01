@@ -35,15 +35,22 @@ export interface BoardSurface {
   durationMs(cmd: BoardCommand, layer?: Layer): number;
   /** Raw strokes (with lengths) for timing a tutor along them. */
   strokes(cmd: BoardCommand, layer?: Layer): Stroke[];
-  /** Freeze / continue the writing clock (barge-in: the chalk stops mid-stroke). */
-  setPaused(paused: boolean): void;
-  /** Resolves at once, or when the clock is running again (nothing new starts on a paused board). */
-  whenRunning(): Promise<void>;
+  /**
+   * Freeze / continue the writing clock. `reason` "hold" (default) = the lesson is held (barge-in, exit sheet, app
+   * hidden); "pen" = the chalk waits for the tutor's hand (stage write). The clock runs only when no reason is set.
+   */
+  setPaused(paused: boolean, reason?: PauseReason): void;
+  /** Resolves at once, or when `reason` (default "hold") is lifted: nothing new starts on a held board. */
+  whenRunning(reason?: PauseReason): Promise<void>;
+  /** The board's own clock (ms; stops while paused) — what run() animates on. */
+  clockMs(): number;
   /** Current board (for describeBoard() on an interruption). */
   getState(): BoardState;
   /** Replace the board state (e.g. clearNotes() after "Davom et"). */
   setState(s: BoardState): void;
 }
+
+export type PauseReason = "hold" | "pen";
 
 export interface BoardSnapshot {
   board: BoardState;
@@ -84,8 +91,10 @@ export function createBoardSurface(deps: { now?: () => number; frame?: Frame } =
   const clock = () => (pausedAt ?? now()) - offset;
 
   const cancels = new Set<() => void>();
-  /** run()s / writes waiting for the paused clock to run again */
-  const resumeWaiters: (() => void)[] = [];
+  /** why the clock is paused (none = running) */
+  const reasons = new Set<PauseReason>();
+  /** writes waiting for a pause reason to be lifted */
+  const resumeWaiters: { reason: PauseReason; wake: () => void }[] = [];
   /** finish the element being written now (a new run started, or clear()) */
   let finishActive: (() => void) | null = null;
 
@@ -181,26 +190,33 @@ export function createBoardSurface(deps: { now?: () => number; frame?: Frame } =
       await wait(WIPE_MS);
     },
 
-    setPaused(paused) {
-      if (paused && pausedAt === null) pausedAt = now();
-      else if (!paused && pausedAt !== null) {
+    setPaused(paused, reason = "hold") {
+      if (paused) reasons.add(reason);
+      else reasons.delete(reason);
+      if (reasons.size && pausedAt === null) pausedAt = now();
+      else if (!reasons.size && pausedAt !== null) {
         offset += now() - pausedAt;
         pausedAt = null;
-        const ws = resumeWaiters.splice(0);
-        ws.forEach((w) => w());
+      }
+      // wake whoever waited for a reason that is now lifted
+      for (const w of resumeWaiters.splice(0)) {
+        if (reasons.has(w.reason)) resumeWaiters.push(w);
+        else w.wake();
       }
     },
 
-    whenRunning() {
-      if (pausedAt === null) return Promise.resolve();
-      return new Promise<void>((r) => resumeWaiters.push(r));
+    clockMs: () => clock(),
+
+    whenRunning(reason = "hold") {
+      if (!reasons.has(reason)) return Promise.resolve();
+      return new Promise<void>((wake) => resumeWaiters.push({ reason, wake }));
     },
 
     /** Resolve every pending run/wait now (unmount). The store stays usable (React strict mode remounts). */
     dispose() {
       finishActive?.();
       [...cancels].forEach((c) => c());
-      resumeWaiters.splice(0).forEach((w) => w());
+      resumeWaiters.splice(0).forEach((w) => w.wake());
     },
   };
   return surface;

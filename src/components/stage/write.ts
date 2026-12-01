@@ -16,13 +16,17 @@ export interface WriteOpts {
 }
 
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, Math.max(0, ms)));
+/** one frame (or ~16 ms when frames are throttled) */
+const nextFrame = () => new Promise<void>((r) => (typeof requestAnimationFrame === "function" ? requestAnimationFrame(() => r()) : setTimeout(r, 16)));
+/** the chalk counts as "on" a point within this many image px */
+const HAND_ON = 8;
+/** step along the board first when a stroke starts this far (image px) from where he likes to stand for it */
+const STEP_TOL = 35;
 /**
  * The board (wall clock) is the source of truth; the tutor runs on its own frame clock, which crawls when frames are
  * throttled (slow phone, hidden pane). Its moves are bounded so a slow tutor never stalls the lesson.
  */
 export const within = <T>(p: Promise<T>, ms: number) => Promise.race([p.then(() => undefined), sleep(ms)]);
-/** hysteresis of the walk along the board while writing (image px, prototype index.html: 55) */
-export const SIDESTEP_PX = 55;
 /** walking time budget: ≈ 1.6 px/ms of world distance + a start/stop margin, max 3 s */
 const walkBudget = (from: { x: number }, to: { x: number }) => Math.min(3000, 600 + Math.abs(to.x - from.x) * 1.6);
 
@@ -47,54 +51,120 @@ export async function writeOnBoard(stage: StageHandle, cmd: BoardCommand, opts: 
   const strokes = board.strokes(cmd, layer);
   await board.whenRunning(); // held (barge-in, exit sheet): nothing new starts until it resumes
   if (!strokes.length) return board.run(cmd, { layer, ms: opts.ms });
-  let standX = tutor.root.position.x;
   if (opts.walk !== false) {
     const spot = writeSpot(stage, cmd, layer);
     if (spot) {
-      await within(tutor.walkTo(spot), walkBudget(tutor.root.position, spot));
-      standX = spot.x;
+      // to the wall under the board: along the floor (the controller) and up the screen (the stage) together
+      const budget = walkBudget(tutor.root.position, spot);
+      await Promise.all([within(tutor.walkTo(spot), budget), stage.moveFloor(-spot.y, Math.min(budget, 900))]);
     }
   }
   await board.whenRunning(); // the walk runs on wall time: if the lesson was held meanwhile, wait before the chalk starts
   const total = opts.ms ?? board.durationMs(cmd, layer);
   const unit = total / strokes.reduce((a, s) => a + s.len + PEN_GAP, 0);
   tutor.event("writeStart");
-  let t0 = performance.now();
+  // The hand leads, the chalk follows: before each stroke the board waits ("pen") until the tutor's chalk is on the
+  // stroke's first point — stepping along the board first if the stroke is past his comfortable reach — then hand and
+  // board draw the stroke together. A real teacher's chalk never draws where his hand isn't.
+  const chalk = tutor.root.getObjectByName?.("chalkW") ?? null;
+  const chalkXY = () => {
+    if (!chalk) return null;
+    chalk.updateWorldMatrix(true, false);
+    const m = chalk.matrixWorld.elements;
+    return { x: m[12], y: m[13] };
+  };
+  const handTo = async (p: { x: number; y: number }, maxMs: number) => {
+    const t1 = performance.now() + maxMs;
+    while (performance.now() < t1) {
+      const c = chalkXY();
+      if (!c || Math.hypot(c.x - p.x, c.y - p.y) <= HAND_ON) return;
+      await nextFrame();
+    }
+  };
+  const untilBoard = async (ms: number) => {
+    while (board.clockMs() < ms) {
+      if (boardDone) return;
+      await nextFrame();
+    }
+  };
   let boardDone = false;
-  const follow = async () => {
-    let at = 0; // scheduled start of the stroke (ms after t0)
-    for (const s of strokes) {
+  board.setPaused(true, "pen"); // the first stroke waits for the hand, too
+  const started = board.clockMs();
+  const drawing = board.run(cmd, { layer, ms: total }).then(() => void (boardDone = true));
+  try {
+    let at = 0; // the stroke's start on the board's clock (ms after `started`)
+    for (let i = 0; i < strokes.length; i++) {
+      const s = strokes[i];
       if (boardDone) break;
-      // a hold (barge-in, exit sheet) freezes the board's clock: the hand waits too, and its schedule shifts by the hold
-      const held0 = performance.now();
-      await board.whenRunning();
-      t0 += performance.now() - held0;
-      await sleep(t0 + at - performance.now()); // catch up with the board's clock
       const dur = s.len * unit;
-      // the prototype's tutor shuffles along a long line: a new spot only when the pen is > 55 px from the old one
-      if (opts.walk !== false && s.pts.length) {
-        const want = writeSpotX(s.pts[0][0], s.pts[0][1]);
-        if (Math.abs(want - standX) > SIDESTEP_PX) {
-          standX = want;
-          void tutor.walkTo(stage.spots.board.clone().setX(want));
-        }
+      // hold the board in the gap before this stroke (the first one is held already)
+      if (i > 0) {
+        await untilBoard(started + at - (PEN_GAP * unit) / 2);
+        board.setPaused(true, "pen");
       }
-      // never longer than the board takes for this stroke (+ a little): a throttled tutor skips ahead
-      await within(
-        tutor.write(
-          s.pts.map(([x, y]) => stage.flatToWorld(x, y)),
-          dur,
-        ),
-        dur + 120,
-      );
+      const path = s.pts.map(([x, y]) => stage.flatToWorld(x, y));
+      // past his comfortable reach: one step along the board first (his own planner would step while drawing)
+      const want = writeSpotX(s.pts[0][0], s.pts[0][1]);
+      if (Math.abs(tutor.root.position.x - want) > STEP_TOL) {
+        const spot = stage.spots.board.clone().setX(want);
+        await within(tutor.walkTo(spot), walkBudget(tutor.root.position, spot));
+      }
+      // the chalk onto the stroke's first point (a dot: no ink, the board is held)
+      void tutor.write([path[0], path[0]], 140);
+      await handTo(path[0], i === 0 ? 1400 : 600);
+      await board.whenRunning(); // a lesson hold meanwhile: wait it out too
+      board.setPaused(false, "pen");
+      // together: ONE write per stroke (the hand's own controller plans, eases and sidesteps it), a little slower than the
+      // board; every frame the stage finds how far along the stroke the chalk really is and holds the board whenever its
+      // tip would run ahead of the hand — so the chalk never appears where the hand isn't
+      const cum = [0];
+      for (let k = 1; k < path.length; k++) cum.push(cum[k - 1] + path[k].distanceTo(path[k - 1]));
+      const len = cum[cum.length - 1] || 1;
+      let seen = 0; // the hand's progress (world length along the stroke), monotonic
+      const handProgress = () => {
+        const c = chalkXY();
+        if (!c) return 1; // no 3D tutor: never hold the board
+        let best = Infinity;
+        let at2 = seen;
+        for (let k = 1; k < path.length; k++) {
+          const ax = path[k - 1].x;
+          const ay = path[k - 1].y;
+          const dx = path[k].x - ax;
+          const dy = path[k].y - ay;
+          const L2 = dx * dx + dy * dy || 1;
+          const t = Math.max(0, Math.min(1, ((c.x - ax) * dx + (c.y - ay) * dy) / L2));
+          const d = Math.hypot(ax + dx * t - c.x, ay + dy * t - c.y);
+          const along = cum[k - 1] + t * Math.sqrt(L2);
+          // nearest point, but never far behind what the hand already reached (strokes may cross themselves)
+          if (d < best && along >= seen - 12) {
+            best = d;
+            at2 = along;
+          }
+        }
+        if (best <= HAND_ON * 2) seen = Math.max(seen, at2);
+        return seen / len;
+      };
+      const b0 = board.clockMs();
+      void tutor.write(path, dur * 1.35);
+      let heldSince = 0;
+      for (;;) {
+        const fBoard = Math.min(1, (board.clockMs() - b0) / Math.max(1, dur));
+        if (fBoard >= 1 || boardDone) break;
+        const ahead = fBoard > handProgress() + 0.02;
+        if (ahead && !heldSince) heldSince = performance.now();
+        if (!ahead) heldSince = 0;
+        // a hand that can't get there (out of reach) must not stop the lesson: give up holding after 700 ms
+        board.setPaused(ahead && performance.now() - heldSince < 700, "pen");
+        await nextFrame();
+      }
+      board.setPaused(false, "pen");
       tutor.penUp();
       at += (s.len + PEN_GAP) * unit;
     }
-  };
-  const following = follow();
-  await board.run(cmd, { layer, ms: total });
-  boardDone = true;
-  await within(following, 250);
+  } finally {
+    board.setPaused(false, "pen");
+  }
+  await drawing;
   tutor.penUp();
   tutor.event("writeEnd");
 }
@@ -114,11 +184,13 @@ export async function writeAll(stage: StageHandle, cmds: readonly BoardCommand[]
 }
 
 /** Walk back to the front spot, facing the learner. */
-export async function backToFront(stage: StageHandle, x?: number) {
+export async function backToFront(stage: StageHandle, x?: number, feetY?: number) {
   stage.tutor.lookAt("learner");
   const spot = stage.spots.front.clone();
   if (x != null) spot.setX(x);
-  await within(stage.tutor.walkTo(spot), walkBudget(stage.tutor.root.position, spot));
+  if (feetY != null) spot.setY(-feetY);
+  const budget = walkBudget(stage.tutor.root.position, spot);
+  await Promise.all([within(stage.tutor.walkTo(spot), budget), stage.moveFloor(-spot.y, Math.min(budget, 900))]);
 }
 
 /** Front-spot y in image px (for overlays). */
