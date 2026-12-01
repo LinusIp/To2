@@ -1,0 +1,4 @@
+-- first
+{"correct":true,"xp":10,"p":0.475,"before":0.3,"level":"weak","becameMastered":false,"totalXp":10,"streak":1,"duplicate":false,"progress":{"duplicate":false,"goalJustDone":false,"streakExtended":false
+-- duplicate
+{"correct":true,"xp":0,"p":0.475,"before":0.475,"level":"weak","becameMastered":false,"totalXp":10,"streak":1,"duplicate":true,"progress":null}

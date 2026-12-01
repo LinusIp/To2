@@ -1,0 +1,11 @@
+start: record = Rekord yo'q | Blokbek time = 0:44
+answers: 1/8:R(2 · 80 = ?) 2/8:R(2 · 30 = ?) 3/8:R(7 · 80 = ?) 4/8:W(6 · 70 = ?) 5/8:R(5 · 20 = ?) 6/8:R(6 · 70 = ?) 7/8:R(3 · 90 = ?) 8/8:R(4 · 30 = ?)
+spin-out: my car stood still ≈ 793 ms after the reveal appeared (rule: 800 ms; calm: none)
+requeue: missed "6 · 70 = ?" at checkpoint 4/8; came back at 6/8 (rule: 2 checkpoints later)
+nitro chain values seen: ["0","1","2","3",null]
+Blokbek's biggest lead over me: 1.8 % of the race (rule: ≤ 15 %)
+laps shown: ["1/2 aylana","2/2 aylana",""] | checkpoints shown: ["1/8","2/8","3/8","4/8","5/8","6/8","7/8","8/8",""]
+result: won=true record=true right=7 xp=34; formula 10+2×7+5+5 = 34 (×2 daily = 68) → OK
+POST /api/games/race: [{"mode":"race","finishMs":36180,"right":7,"mistakes":1,"won":true,"raceId":"63c1fd6b-6140-42ea-8d03-0ec9c1ae6bd8"}] → [{"rec":{"bestMs":36180,"wins":1,"races":1,"stars":2},"xp":34,"record":true,"prevBestMs":null,"saved":true}]
+next start: record = Rekord 0:36
+TTS requests: 0
