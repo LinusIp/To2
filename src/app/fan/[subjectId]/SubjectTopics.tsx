@@ -214,7 +214,7 @@ export default function SubjectTopics({ subjectId }: { subjectId: string }) {
               <GhostButton icon={<Icon name="target" size={18} />} href={`/practice/${sheet.first}`} className="whitespace-nowrap">
                 {sx.subject.test}
               </GhostButton>
-              <MainButton icon={<Icon name="play" size={18} />} href={href(needsUnit)} className="min-w-0 [&>span]:truncate" aria-label={needsUnit.sec}>
+              <MainButton icon={<Icon name="play" size={18} />} href={href(needsUnit)} className="h-auto min-w-0 py-2 leading-tight [&>span]:text-center [&>span]:whitespace-normal" aria-label={needsUnit.sec}>
                 {needsUnit.sec}
               </MainButton>
             </div>
