@@ -107,7 +107,7 @@
   background: var(--color-card); color: var(--color-brand); font-size: 14px; font-weight: 900; cursor: pointer;
 }
 
-.lesson-leave { color: var(--color-bus-red); }
+.v2-ghost.lesson-leave, .v2-ghost.lesson-leave:hover { color: var(--color-bus-red); }
 
 /* tablet / desktop: the stage left, the panel as a column on the right; the lesson goes full width */
 @media (min-width: 1024px) {
