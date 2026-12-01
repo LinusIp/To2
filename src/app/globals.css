@@ -354,6 +354,10 @@
   html[data-ground="soft"] body {
     background: var(--color-ground-2);
   }
+  html[data-ground="brand"],
+  html[data-ground="brand"] body {
+    background: var(--color-brand);
+  }
   a {
     color: inherit;
   }

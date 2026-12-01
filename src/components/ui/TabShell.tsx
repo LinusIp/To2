@@ -19,7 +19,8 @@ import { Icon, Logo, type IconName } from "./icons";
 import TutorPortrait from "@/components/characters/TutorPortrait";
 import { Toaster } from "./Toast";
 import { brand } from "@/config/brand";
-import { shellFor, tabActive, type ShellSpec } from "./shellRoutes";
+import { groundFor, shellFor, tabActive, type ShellSpec } from "./shellRoutes";
+import { applyGround } from "@/lib/client/ground";
 
 const tabIcon = (name: IconName) => {
   const TabIcon = ({ size = 24 }: { size?: number }) => <Icon name={name} size={size} strokeWidth={2.6} />;
@@ -30,10 +31,11 @@ const tabIcon = (name: IconName) => {
 export const TABS = [
   { href: "/home", label: t.tabs.world, Icon: tabIcon("home"), match: ["/home"] },
   // a subject's topics (/fan/*) and its topic towers (/tower/*) are lessons
-  { href: "/towns", label: t.tabs.lessons, Icon: tabIcon("map"), match: ["/towns", "/town", "/tower", "/fan", "/map", "/roadmap", "/lesson", "/practice"] },
+  // Darslar opens the current subject's units (v4 Subject); its towns, unit paths, lessons and practice light it too
+  { href: "/fan/matematika", label: t.tabs.lessons, Icon: tabIcon("map"), match: ["/towns", "/town", "/tower", "/fan", "/map", "/roadmap", "/lesson", "/practice", "/review"] },
   { href: "/games", label: t.games.tab, Icon: tabIcon("game"), match: ["/games"] },
   { href: "/tutors", label: t.tabs.tutor, Icon: tabIcon("hero"), match: ["/tutors"] },
-  { href: "/profile", label: t.tabs.profile, Icon: tabIcon("user"), match: ["/profile", "/settings", "/progress", "/rewards", "/qulaylik"] },
+  { href: "/profile", label: t.tabs.profile, Icon: tabIcon("user"), match: ["/profile", "/settings", "/progress", "/rewards", "/qulaylik", "/parent"] },
 ];
 
 // useLayoutEffect on the client (sets the ground before paint), a no-op on the server
@@ -44,12 +46,10 @@ export default function TabShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   useEffect(() => setAppNavigator((href) => router.push(href)), [router]);
   const spec = shellFor(path);
-  // the route's ground on <html> (globals.css html[data-ground]): navy on the games hub, white everywhere else
-  useIsoLayoutEffect(() => {
-    const root = document.documentElement;
-    if (spec.navy) root.dataset.ground = "navy";
-    else delete root.dataset.ground;
-  }, [spec.navy]);
+  // the route's ground on <html> (globals.css html[data-ground]) + the status-bar colour: navy on the games hub,
+  // grey on Settings, white everywhere else (shellRoutes.groundFor)
+  const ground = groundFor(path);
+  useIsoLayoutEffect(() => applyGround(ground), [ground]);
   return (
     <>
       {spec.mode === "none" ? children : <Chrome spec={spec} path={path}>{children}</Chrome>}
