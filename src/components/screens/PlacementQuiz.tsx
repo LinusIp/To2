@@ -9,7 +9,7 @@ import { ExitButton } from "@/components/ui/ExitButton";
 import { ProgressBar } from "@/components/ui/Progress";
 import { Eyebrow } from "@/components/ui/v4";
 import PracticeAnswer, { answerMode } from "@/components/practice/PracticeAnswer";
-import PracticePicture from "@/components/practice/PracticePicture";
+import PracticePicture, { hasPicture } from "@/components/practice/PracticePicture";
 import { canSubmit } from "@/components/practice/keypad";
 import { getSkill } from "@/data/skills";
 import { uzDecimal } from "@/lib/format/uzNum";
@@ -99,9 +99,11 @@ export default function PlacementQuiz({ onDone, onExit }: { onDone: (r: Placemen
         </h1>
         {p && (
           <>
-            <div className="v4s-card overflow-hidden p-2 shadow-none!">
-              <PracticePicture skillId={p.skillId} section={getSkill(p.skillId)?.section ?? ""} q={p.q} compact />
-            </div>
+            {hasPicture(p.skillId, getSkill(p.skillId)?.section ?? "", p.q) && (
+              <div className="v4s-card overflow-hidden p-2 shadow-none!">
+                <PracticePicture skillId={p.skillId} section={getSkill(p.skillId)?.section ?? ""} q={p.q} compact />
+              </div>
+            )}
             {expect && <PracticeAnswer key={p.index} expect={expect} value={value} onChange={setValue} wrongs={[]} right={null} locked={busy} shake={false} onEnter={() => filled && void send(value)} />}
             <GhostButton tone="text" className="mx-auto" disabled={busy} onClick={() => void send("")} data-testid="placement-dont-know">
               {sx.placement.dontKnow}

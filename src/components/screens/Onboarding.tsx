@@ -179,7 +179,7 @@ export default function Onboarding() {
             <OptionRow key={g} selected={g === grade} onClick={() => setGrade(g)} label={<b className="text-[18px] font-black">{sx.onb.grade(g)}</b>} meta={sx.onb.age(g)} />
           ))}
         </div>
-        <GhostButton tone="text" block className="mt-4" disabled={busy} onClick={() => void ensureGuest("placement")} data-testid="onb-dont-know">
+        <GhostButton tone="text" block className="mt-4 px-1! text-[14px]! tracking-[0.03em]! whitespace-nowrap" disabled={busy} onClick={() => void ensureGuest("placement")} data-testid="onb-dont-know">
           {sx.onb.dontKnow}
         </GhostButton>
       </StepFrame>
@@ -328,12 +328,17 @@ function Ready({ tutor, name, tested, roadmap, onStart }: { tutor: TripoTutor; n
     const nodes = roadmap?.nodes ?? [];
     const cur = nodes.find((n) => n.id === roadmap?.currentId) ?? nodes.find((n) => n.status === "current");
     const strong = nodes.find((n) => n.status === "mastered" && n.section !== cur?.section);
-    const later = (roadmap?.path ?? []).map((id) => nodes.find((n) => n.id === id)).find((n) => n && n.section !== cur?.section && n.section !== strong?.section);
-    return [
+    // the next units: along the personal path first, then the curriculum order (never a unit already shown)
+    const seen = new Set([cur?.section, strong?.section]);
+    const order = [...(roadmap?.path ?? []).map((id) => nodes.find((n) => n.id === id)?.section), ...nodes.map((n) => n.section)];
+    const later: string[] = [];
+    for (const sec of order) if (sec && !seen.has(sec) && !later.includes(sec)) later.push(sec);
+    const rows = [
       strong && { icon: "check" as const, tone: "var(--color-success)", title: strong.section, sub: sx.onb.strong },
       cur && { icon: "star" as const, tone: "var(--color-brand)", title: cur.section, sub: sx.onb.startHere },
-      later && { icon: "lock" as const, tone: "var(--color-faint)", title: later.section, sub: sx.onb.later(2) },
+      ...later.slice(0, 2).map((sec, i) => ({ icon: "lock" as const, tone: "var(--color-faint)", title: sec, sub: sx.onb.later(i + 2) })),
     ].filter(Boolean) as { icon: "check" | "star" | "lock"; tone: string; title: string; sub: string }[];
+    return rows.slice(0, 3);
   }, [roadmap]);
   const lesson = roadmap?.currentId ? `/lesson/${roadmap.currentId}` : "/home";
   // "Sizga qanday qulay?" (docs/INCLUSIVE.md) is still offered once, between onboarding and the first lesson

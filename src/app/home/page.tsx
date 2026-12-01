@@ -12,6 +12,7 @@ import { Icon } from "@/components/ui/icons";
 import { Eyebrow, ProgressRing, SubjectFlag, TopHud, TopicGlyph } from "@/components/ui/v4";
 import TopicAsk from "@/components/home/TopicAsk";
 import { ISLANDS, unitKind } from "@/components/screens/world";
+import { useStreak } from "@/components/screens/useStreak";
 import { WORLD_MAP } from "@/components/screens/art";
 import { subjectSkills } from "@/config/subjects";
 import { topoOrder } from "@/data/skills";
@@ -24,6 +25,7 @@ import { sx } from "@/i18n/uz-screens";
 export default function HomePage() {
   const router = useRouter();
   const { user, roadmap, mastery, load, loaded } = useMe();
+  const streak = useStreak();
   const [today, setToday] = useState({ xp: 0, goal: 20, done: false });
   useEffect(() => {
     void load(true).then((u) => {
@@ -51,7 +53,7 @@ export default function HomePage() {
 
   return (
     <div className="bg-sky">
-      <TopHud className="sticky top-0 z-20" left={<SubjectFlag label="Matematika" href="/fan/matematika" />} streak={user?.streak ?? 0} xp={user?.xp ?? 0} streakHref="/profile" xpHref="/rewards" />
+      <TopHud className="sticky top-0 z-20" left={<SubjectFlag label="Matematika" href="/fan/matematika" />} streak={streak} xp={user?.xp ?? 0} streakHref="/profile" xpHref="/rewards" />
 
       {/* the world: one painted map, the islands' labels are links */}
       <div className="relative -mt-6 aspect-[2/3] w-full overflow-hidden" role="group" aria-label={ui.home.mapLabel}>

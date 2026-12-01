@@ -40,7 +40,7 @@ test("tab bar persists across all 5 tabs (same node, no page load)", async ({ pa
       const w = window as unknown as { __tabsNoReload?: boolean; __tabsNode?: Element };
       return { tagged: el?.dataset.persist === "1", sameNode: !!el && el === w.__tabsNode, noReload: w.__tabsNoReload === true, navy: el?.classList.contains("navy") };
     });
-    expect(same, tab.label).toEqual({ tagged: true, sameNode: true, noReload: true, navy: tab.label === "O'yinlar" });
+    expect(same, tab.label).toEqual({ tagged: true, sameNode: true, noReload: true, navy: false }); // games-v4: the hub's bar is white too
   }
   expect(loads).toBe(0);
 });

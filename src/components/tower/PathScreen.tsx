@@ -238,6 +238,7 @@ export default function PathScreen({ slug, course }: { slug: string; course?: st
           <div aria-hidden>
             <img src={tutorArt(tutor, "point_full")} alt="" width={80} height={135} className="absolute h-[135px] w-auto" style={{ left: Math.max(0, at(nowIdx).x - 150), top: at(nowIdx).y - 108 }} />
             <span className="pop-in absolute flex items-center gap-1.5 rounded-[14px] bg-card px-2.5 py-1.5 text-[15px] font-black whitespace-nowrap shadow-[0_4px_0_rgba(0,0,0,0.12)]" style={{ left: Math.max(0, at(nowIdx).x - 95), top: at(nowIdx).y - 96 }}>
+              <span className="max-w-[118px] truncate text-ink">{items[nowIdx].kind === "lesson" ? (items[nowIdx] as { stop: TowerStop }).stop.title : ""}</span>
               <span className="text-xp-icon">
                 <Icon name="bolt" size={16} />
               </span>

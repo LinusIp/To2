@@ -23,6 +23,7 @@ import { brand } from "@/config/brand";
 import { groundFor, shellFor, tabActive, type ShellSpec } from "./shellRoutes";
 import { applyGround } from "@/lib/client/ground";
 import { notePath } from "@/lib/client/history";
+import { useStreak } from "@/components/screens/useStreak";
 
 const tabIcon = (name: IconName) => {
   const TabIcon = ({ size = 24 }: { size?: number }) => <Icon name={name} size={size} strokeWidth={2.6} />;
@@ -66,6 +67,7 @@ export default function TabShell({ children }: { children: React.ReactNode }) {
 function Chrome({ spec, path, children }: { spec: ShellSpec; path: string; children: React.ReactNode }) {
   const hideTabs = spec.mode !== "tabs";
   const { user, load } = useMe();
+  const streak = useStreak(); // the progress streak, like every v4 HUD (QA #7)
   useEffect(() => {
     void load();
   }, [load]);
@@ -103,7 +105,7 @@ function Chrome({ spec, path, children }: { spec: ShellSpec; path: string; child
         {user && (
           <div className="mt-auto flex flex-col gap-3">
             <div className="v4-stat" data-kind="streak">
-              <Icon name="flame" size={22} /> {t.profile.streakDays(user.streak)}
+              <Icon name="flame" size={22} /> {t.profile.streakDays(streak)}
             </div>
             <Link href="/profile" className="ui-ring flex items-center gap-3 rounded-sm px-2 py-2 no-underline">
               <span className="h-11 w-11 flex-none overflow-hidden rounded-full bg-ground-2">

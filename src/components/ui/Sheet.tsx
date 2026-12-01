@@ -13,7 +13,7 @@ import { openEdge, trapTab } from "./keys";
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-export function BottomSheet({ open, onClose, title, description, footer, hero, children }: { open: boolean; onClose: () => void; title: string; description?: ReactNode; footer?: ReactNode; hero?: ReactNode; children?: ReactNode }) {
+export function BottomSheet({ open, onClose, title, description, footer, hero, children, closeButton = true }: { open: boolean; onClose: () => void; title: string; description?: ReactNode; footer?: ReactNode; hero?: ReactNode; children?: ReactNode; /** the ✕ in the corner (off when the footer already has a way out, e.g. v4 Exit); Esc + backdrop still close */ closeButton?: boolean }) {
   const panel = useRef<HTMLDivElement>(null);
   // latest onClose without re-running effects (callers usually pass an inline arrow)
   const closeRef = useRef(onClose);
@@ -66,7 +66,7 @@ export function BottomSheet({ open, onClose, title, description, footer, hero, c
         <div className="mx-auto mb-3 h-[5px] w-11 rounded-[3px] bg-edge md:hidden" aria-hidden />
         {hero ? (
           <>
-            <ExitButton tone="plain" onClick={() => closeRef.current()} label={ui.close} className="absolute top-3 right-3" />
+            {closeButton && <ExitButton tone="plain" onClick={() => closeRef.current()} label={ui.close} className="absolute top-3 right-3" />}
             <div className="mx-auto mt-2 flex justify-center">{hero}</div>
             <h2 className="t-h2 m-0 mt-3">{title}</h2>
             {description && <p className="m-0 mt-1.5 text-[15px] leading-snug font-bold text-mut">{description}</p>}

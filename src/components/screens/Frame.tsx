@@ -80,7 +80,7 @@ export function StateScreen({
 }) {
   return (
     <main className={`v4s-screen mx-auto w-full max-w-[640px] ${className}`} data-testid={testId}>
-      <div className="flex flex-1 flex-col items-center justify-center px-8 pt-[calc(24px+env(safe-area-inset-top))] text-center">
+      <div className="flex flex-1 flex-col items-center justify-center px-8 pt-[calc(24px+env(safe-area-inset-top))] pb-20 text-center">
         {art}
         <h1 className="m-0 mt-5 text-[24px] leading-tight font-black">{title}</h1>
         {text && <p className="m-0 mt-2.5 max-w-[320px] text-[15px] leading-normal font-bold text-mut">{text}</p>}
