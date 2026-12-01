@@ -15,6 +15,13 @@
       "when": 1796055515072,
       "tag": "0001_ai_reports",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1796100394421,
+      "tag": "0002_progress_v4",
+      "breakpoints": true
     }
   ]
 }
