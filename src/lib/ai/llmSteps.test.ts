@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { GENERIC_HINT, newStepState, segmentToAnswerStep, segmentsToSteps, stepFromLLM, stepsFromText } from "./llmSteps";
+import { GENERIC_HINT, cannedSpoken, newStepState, segmentToAnswerStep, segmentsToSteps, stepFromLLM, stepsFromText } from "./llmSteps";
+import { ttsText } from "./ttsText";
 import { cannedLesson } from "./canned";
 import { getSkill } from "@/data/skills";
-import { parseSteps, validateLessonScript, type Step } from "@/lib/lesson/script";
+import { parseSteps, spokenLines, validateLessonScript, type Step } from "@/lib/lesson/script";
 import { MISCONCEPTIONS } from "@/data/lessons/misconceptions";
 
 describe("stepFromLLM", () => {
@@ -116,5 +117,19 @@ describe("segment converters", () => {
       // asks name no misconceptions, so they become typed asks (script v4.1: 3 choices, each wrong one named)
       expect(v.issues.filter((i) => i.level === "error" && i.rule !== "sentences")).toEqual([]);
     }
+  });
+
+  it("N5: canned spoken lines are TTS-friendly (numbers in words, no symbols) and use the typographic ‘", () => {
+    for (const id of ["lcm", "frac-add-like", "nat-add-sub", "nat-powers", "pct-of-number"]) {
+      const skill = getSkill(id);
+      if (!skill) continue;
+      const steps = segmentsToSteps(cannedLesson(skill), id);
+      const v = validateLessonScript({ id: "c", skillId: id, title: id, steps });
+      expect(v.issues.filter((i) => i.rule === "tts-symbols").map((i) => i.message)).toEqual([]);
+      for (const s of steps) for (const { text } of spokenLines(s)) expect(text).not.toMatch(/\p{L}'/u);
+    }
+    expect(cannedSpoken("3/5 + 1/5 =?")).toBe("beshdan uch qo‘shuv beshdan bir nechaga teng?");
+    expect(cannedSpoken("Salom! Bugun o'rganamiz.")).toBe("Salom! Bugun o‘rganamiz.");
+    expect(ttsText(cannedSpoken("o'n"))).toBe("o'n"); // the voice / cache key stay ASCII
   });
 });
