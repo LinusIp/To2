@@ -107,3 +107,18 @@ export function Stepper({ value, label, onDecrease, onIncrease, canDecrease = tr
     </div>
   );
 }
+
+/** a settings row that is one on/off switch (role="switch"): icon · title + subtitle · the track (v3ds settings()) */
+export function SwitchRow({ icon, title, subtitle, checked, onChange, disabled }: { icon?: IconName | ReactNode; title: string; subtitle?: string; checked: boolean; onChange: (v: boolean) => void; disabled?: boolean }) {
+  const glyph = typeof icon === "string" ? <Icon name={icon as IconName} size={22} strokeWidth={2.4} /> : icon;
+  return (
+    <button type="button" role="switch" aria-checked={checked} aria-label={subtitle ? `${title}. ${subtitle}` : title} disabled={disabled} onClick={() => onChange(!checked)} className="v4-row ui-ring cursor-pointer disabled:cursor-not-allowed disabled:opacity-55">
+      {glyph && <span className="v4-row-icon">{glyph}</span>}
+      <span className="min-w-0 flex-1" aria-hidden>
+        <span className="block text-[15px] leading-snug font-black">{title}</span>
+        {subtitle && <span className="block text-caption font-bold text-mut">{subtitle}</span>}
+      </span>
+      <span className="switch flex-none" data-on={checked} aria-hidden />
+    </button>
+  );
+}

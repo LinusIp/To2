@@ -3,5 +3,5 @@
 export { HudStat, SubjectFlag, TopHud, ScreenHeader, LessonHeader, type HudKind } from "./Hud";
 export { FeedbackSheet, type FeedbackKind } from "./FeedbackSheet";
 export { VoxelBlock, PathNode, ChestNode, TrailStone, pathNodeSize, type PathNodeState } from "./Voxel";
-export { Eyebrow, Avatar, SpeechBubble, ListGroup, ListRow, OptionRow, Stepper, type EyebrowTone } from "./Bits";
+export { Eyebrow, Avatar, SpeechBubble, ListGroup, ListRow, OptionRow, Stepper, SwitchRow, type EyebrowTone } from "./Bits";
 export { StatTile, ProgressRing, Medal, TopicGlyph, type StatTone, type TopicKind } from "./Stats";

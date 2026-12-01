@@ -1,0 +1,350 @@
+"use client";
+// v4 onboarding (canvas page "onboard"): OnbTutor → OnbGrade → [Bilmayman → OnbPlacement → OnbPlacementQ] → OnbGoal →
+// OnbReminder → OnbProfile → OnbReady → /home. Each step is a URL (?s=grade…), so the phone's back button walks back
+// through the steps. The guest is created (nickname = guest) when the grade is chosen, because the placement test needs
+// a learner; the name and colour are saved at OnbProfile. Data the backend doesn't keep yet (goal, reminder, colour,
+// "with a parent") goes through src/lib/client/progress.ts (typed stubs).
+import { useEffect, useMemo, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import Link from "next/link";
+import { MainButton, GhostButton } from "@/components/ui/Button";
+import { Icon } from "@/components/ui/icons";
+import { OptionRow } from "@/components/ui/v4";
+import { StepFrame, TutorSays } from "./Frame";
+import PlacementQuiz from "./PlacementQuiz";
+import { useGreeting } from "./useGreeting";
+import { AVATAR_BG, tutorArt, v4Tutor, type TripoTutor } from "./art";
+import { brand, GUEST_NAME } from "@/config/brand";
+import { getCharacter } from "@/config/characters";
+import { useMe } from "@/lib/client/me";
+import { AVATAR_COLORS, GOALS, getAvatarColor, getDailyGoal, getReminder, getWithParent, goalOf, joinedAt, setAvatarColor, setDailyGoal, setReminder, setWithParent, type AvatarColor, type GoalId } from "@/lib/client/progress";
+import type { PublicUser } from "@/lib/server/repo";
+import { sx } from "@/i18n/uz-screens";
+import { loadSettings } from "@/lib/a11y/settings";
+
+const STEPS = ["tutor", "grade", "placement", "test", "goal", "reminder", "profile", "ready"] as const;
+type Step = (typeof STEPS)[number];
+/** progress per step (the mockup's bar: 25 · 40 · 55 · — · 70 · 85 · 95 %) */
+const PCT: Record<Step, number> = { tutor: 25, grade: 40, placement: 55, test: 55, goal: 70, reminder: 85, profile: 95, ready: 100 };
+const ORDER: TripoTutor[] = ["lola", "blokbek", "ziyo"];
+
+async function saveUser(body: { nickname: string; grade: number; characterId: string }): Promise<PublicUser> {
+  const r = await fetch("/api/user", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+  if (!r.ok) throw new Error(String(r.status));
+  return ((await r.json()) as { user: PublicUser }).user;
+}
+
+export default function Onboarding() {
+  const router = useRouter();
+  const params = useSearchParams();
+  const raw = params?.get("s") ?? "tutor";
+  const step: Step = (STEPS as readonly string[]).includes(raw) ? (raw as Step) : "tutor";
+  const { user, roadmap, load, setUser } = useMe();
+  const hello = useGreeting();
+
+  const [tutor, setTutor] = useState<TripoTutor>("ziyo");
+  const [grade, setGrade] = useState(7);
+  const [goal, setGoal] = useState<GoalId>("medium");
+  const [name, setName] = useState("");
+  const [color, setColor] = useState<AvatarColor>("brand");
+  const [withParent, setParent] = useState(true);
+  const [tested, setTested] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState(false);
+
+  // a returning guest: start from what we know
+  useEffect(() => {
+    void load().then((u) => {
+      if (!u) return;
+      setTutor(v4Tutor(u.characterId));
+      setGrade(u.grade);
+      if (u.nickname !== GUEST_NAME) setName(u.nickname);
+    });
+    setGoal(getDailyGoal());
+    setColor(getAvatarColor());
+    setParent(getWithParent());
+  }, [load]);
+
+  const go = (s: Step) => router.push(`/onboarding?s=${s}`);
+  const back = () => (window.history.length > 1 ? router.back() : router.push("/"));
+  const ch = getCharacter(tutor);
+  const face = tutorArt(tutor, "idle_face");
+  const min = goalOf(goal).minutes;
+
+  const ensureGuest = async (next: Step) => {
+    setBusy(true);
+    setErr(false);
+    try {
+      const u = await saveUser({ nickname: user && user.nickname !== GUEST_NAME ? user.nickname : GUEST_NAME, grade, characterId: tutor });
+      setUser(u);
+      go(next);
+    } catch {
+      setErr(true);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const finishProfile = async () => {
+    setBusy(true);
+    setErr(false);
+    try {
+      setAvatarColor(color);
+      setWithParent(withParent);
+      joinedAt();
+      const u = await saveUser({ nickname: name.trim() || GUEST_NAME, grade, characterId: tutor });
+      setUser(u);
+      await load(true);
+      void import("@/components/characters/glbTutor").then((m) => m.preloadGlb(tutor)).catch(() => {});
+      go("ready");
+    } catch {
+      setErr(true);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const errLine = err && (
+    <p role="alert" className="m-0 rounded-tile bg-wrong-soft px-3.5 py-2.5 text-small font-extrabold text-wrong-ink">
+      {sx.onb.error}
+    </p>
+  );
+  const next = (onClick: () => void, label: string = sx.onb.next, disabled = false) => (
+    <>
+      {errLine}
+      <MainButton onClick={onClick} disabled={busy || disabled} data-testid="onb-next">
+        {label}
+      </MainButton>
+    </>
+  );
+
+  if (step === "test")
+    return (
+      <PlacementQuiz
+        onExit={() => go("goal")}
+        onDone={() => {
+          setTested(true);
+          void load(true);
+          go("goal");
+        }}
+      />
+    );
+
+  if (step === "tutor")
+    return (
+      <StepFrame value={PCT.tutor} label={sx.onb.progress(1, 6)} back={back} footer={next(() => go("grade"))} testId="onb-tutor">
+        <TutorSays face={face} name={ch.name}>
+          {sx.onb.tutorAsk}
+        </TutorSays>
+        <div role="radiogroup" aria-label={sx.onb.tutorAsk} className="mt-7 flex flex-col gap-3">
+          {ORDER.map((id) => {
+            const c = getCharacter(id);
+            const on = id === tutor;
+            return (
+              <div key={id} className="v4s-pick" data-on={on ? "" : undefined}>
+                <span className="v4s-portrait h-[68px] w-[68px]" aria-hidden>
+                  <img src={tutorArt(id, "wave_half")} alt="" width={68} height={68} />
+                </span>
+                <button type="button" role="radio" aria-checked={on} onClick={() => setTutor(id)} className="ui-ring min-h-tap min-w-0 flex-1 rounded-sm border-0 bg-transparent p-0 text-left">
+                  <span className="v4s-pick-name block text-[18px] font-black">{c.name}</span>
+                  <span className="block text-[13px] font-bold text-mut">{sx.onb.tutors[id].mood}</span>
+                  <span className="mt-0.5 block text-[12px] font-extrabold text-ink-2">{sx.onb.tutors[id].how}</span>
+                </button>
+                <button type="button" className="v4s-icon-btn v4-press ui-ring" aria-label={sx.onb.hear(c.name)} title={sx.onb.hear(c.name)} onClick={() => hello(id)}>
+                  <Icon name="speaker" size={20} />
+                </button>
+              </div>
+            );
+          })}
+        </div>
+        <p className="m-0 mt-4 px-0.5 text-[13px] font-bold text-mut">{sx.onb.tutorLater}</p>
+      </StepFrame>
+    );
+
+  if (step === "grade")
+    return (
+      <StepFrame value={PCT.grade} label={sx.onb.progress(2, 6)} back={back} footer={next(() => void ensureGuest("goal"))} testId="onb-grade">
+        <TutorSays face={face} name={ch.name}>
+          {sx.onb.gradeAsk}
+        </TutorSays>
+        <div role="radiogroup" aria-label={sx.onb.gradeAsk} className="mt-7 flex flex-col gap-3">
+          {[5, 6, 7, 8, 9].map((g) => (
+            <OptionRow key={g} selected={g === grade} onClick={() => setGrade(g)} label={<b className="text-[18px] font-black">{sx.onb.grade(g)}</b>} meta={sx.onb.age(g)} />
+          ))}
+        </div>
+        <GhostButton tone="text" block className="mt-4" disabled={busy} onClick={() => void ensureGuest("placement")} data-testid="onb-dont-know">
+          {sx.onb.dontKnow}
+        </GhostButton>
+      </StepFrame>
+    );
+
+  if (step === "placement")
+    return (
+      <StepFrame value={PCT.placement} label={sx.onb.progress(3, 6)} back={back} footer={next(() => go("test"))} testId="onb-placement">
+        <TutorSays face={face} name={ch.name}>
+          {sx.onb.placementAsk}
+        </TutorSays>
+        <ul className="v4s-card m-0 mt-7 list-none px-4 py-2 shadow-none!">
+          {sx.onb.placementFacts.map((f, i) => (
+            <li key={f} className="v4s-fact">
+              <span className="v4s-fact-icon" aria-hidden>
+                <Icon name={(["clock", "target", "map"] as const)[i]} size={18} />
+              </span>
+              {f}
+            </li>
+          ))}
+        </ul>
+      </StepFrame>
+    );
+
+  if (step === "goal")
+    return (
+      <StepFrame
+        value={PCT.goal}
+        label={sx.onb.progress(4, 6)}
+        back={back}
+        footer={next(() => {
+          setDailyGoal(goal);
+          go("reminder");
+        })}
+        testId="onb-goal"
+      >
+        <TutorSays face={face} name={ch.name}>
+          {sx.onb.goalAsk}
+        </TutorSays>
+        <div role="radiogroup" aria-label={sx.onb.goalAsk} className="mt-7 flex flex-col gap-3">
+          {GOALS.map((g) => (
+            <OptionRow key={g.id} selected={g.id === goal} onClick={() => setGoal(g.id)} label={<b className="text-[17px] font-black">{sx.onb.goals[g.id]}</b>} meta={sx.onb.goalMeta(g.minutes, g.xp)} />
+          ))}
+        </div>
+        <p className="m-0 mt-4 flex items-start gap-2.5 rounded-tile bg-ground-2 px-3.5 py-3 text-[13px] font-bold text-ink-2">
+          <Icon name="bell" size={16} className="mt-0.5 flex-none text-brand" />
+          {sx.onb.goalNote}
+        </p>
+      </StepFrame>
+    );
+
+  if (step === "reminder") {
+    const time = getReminder().time;
+    const answer = (on: boolean) => {
+      setReminder({ on, time });
+      go("profile");
+    };
+    return (
+      <StepFrame
+        value={PCT.reminder}
+        label={sx.onb.progress(5, 6)}
+        back={back}
+        footer={
+          <>
+            <MainButton onClick={() => answer(true)} data-testid="onb-next">
+              {sx.onb.remindYes}
+            </MainButton>
+            <GhostButton tone="text" block onClick={() => answer(false)}>
+              {sx.onb.remindNo}
+            </GhostButton>
+          </>
+        }
+        testId="onb-reminder"
+      >
+        <div className="flex flex-col items-center pt-6 text-center">
+          <div className="relative grid h-[170px] w-[170px] place-items-center rounded-pill bg-streak-soft text-streak" aria-hidden>
+            <Icon name="bell" size={72} strokeWidth={2.6} />
+            <img src={face} alt="" width={72} height={72} className="v4-avatar absolute -right-1 bottom-0 border-4 border-card" style={{ width: 78, height: 78 }} />
+          </div>
+          <h1 className="m-0 mt-6 text-[24px] leading-tight font-black">{sx.onb.reminderTitle(time)}</h1>
+          <p className="m-0 mt-2.5 text-[15px] leading-normal font-bold text-mut">{sx.onb.reminderText}</p>
+          <div className="v4s-card mt-6 flex w-full items-center gap-3 px-3.5 py-3 text-left" aria-hidden>
+            <img src={face} alt="" width={40} height={40} className="v4-avatar" style={{ width: 40, height: 40, borderRadius: 10 }} />
+            <span className="min-w-0">
+              <b className="block text-[14px] font-black">{sx.onb.reminderPreview(brand.name, time)}</b>
+              <span className="block text-[13px] font-bold text-ink-2">{sx.onb.reminderBody(ch.name, goalOf(getDailyGoal()).minutes)}</span>
+            </span>
+          </div>
+        </div>
+      </StepFrame>
+    );
+  }
+
+  if (step === "profile")
+    return (
+      <StepFrame value={PCT.profile} label={sx.onb.progress(6, 6)} back={back} footer={next(() => void finishProfile(), sx.onb.ready)} testId="onb-profile">
+        <TutorSays face={face} name={ch.name}>
+          {sx.onb.profileAsk}
+        </TutorSays>
+        <label className="mt-7 block">
+          <span className="mb-2 block text-[14px] font-black text-ink-2">{sx.onb.name}</span>
+          <input className="v4s-input" value={name} maxLength={24} autoComplete="off" placeholder={sx.onb.namePlaceholder} onChange={(e) => setName(e.target.value.slice(0, 24))} data-testid="onb-name" />
+        </label>
+        <div className="mt-5">
+          <div id="onb-color" className="mb-2 text-[14px] font-black text-ink-2">
+            {sx.onb.color}
+          </div>
+          <div role="radiogroup" aria-labelledby="onb-color" className="flex flex-wrap gap-3">
+            {AVATAR_COLORS.map((c) => (
+              <button key={c} type="button" role="radio" aria-checked={c === color} aria-label={sx.onb.colorName[c]} className="v4s-swatch ui-ring" style={{ background: AVATAR_BG[c] }} onClick={() => setColor(c)}>
+                {(name.trim()[0] ?? "A").toUpperCase()}
+              </button>
+            ))}
+          </div>
+        </div>
+        <label className="mt-5 flex cursor-pointer items-start gap-3 rounded-tile bg-ground-2 px-3.5 py-3">
+          <input type="checkbox" checked={withParent} onChange={(e) => setParent(e.target.checked)} className="mt-0.5 h-6 w-6 flex-none accent-[var(--color-success)]" />
+          <span className="text-[13px] leading-snug font-bold text-ink-2">{sx.onb.withParent}</span>
+        </label>
+        <Link href="/maxfiylik" className="ui-ring mt-3 inline-flex min-h-tap items-center text-[13px] font-extrabold text-brand underline">
+          {sx.onb.privacy}
+        </Link>
+      </StepFrame>
+    );
+
+  return <Ready tutor={tutor} name={name.trim() || user?.nickname || GUEST_NAME} tested={tested} roadmap={roadmap} onStart={(href) => router.replace(href)} />;
+}
+
+function Ready({ tutor, name, tested, roadmap, onStart }: { tutor: TripoTutor; name: string; tested: boolean; roadmap: ReturnType<typeof useMe.getState>["roadmap"]; onStart: (href: string) => void }) {
+  const ch = getCharacter(tutor);
+  // three rows of the personal path: a strong section, where we start, what comes later
+  const rows = useMemo(() => {
+    const nodes = roadmap?.nodes ?? [];
+    const cur = nodes.find((n) => n.id === roadmap?.currentId) ?? nodes.find((n) => n.status === "current");
+    const strong = nodes.find((n) => n.status === "mastered" && n.section !== cur?.section);
+    const later = (roadmap?.path ?? []).map((id) => nodes.find((n) => n.id === id)).find((n) => n && n.section !== cur?.section && n.section !== strong?.section);
+    return [
+      strong && { icon: "check" as const, tone: "var(--color-success)", title: strong.section, sub: sx.onb.strong },
+      cur && { icon: "star" as const, tone: "var(--color-brand)", title: cur.section, sub: sx.onb.startHere },
+      later && { icon: "lock" as const, tone: "var(--color-faint)", title: later.section, sub: sx.onb.later(2) },
+    ].filter(Boolean) as { icon: "check" | "star" | "lock"; tone: string; title: string; sub: string }[];
+  }, [roadmap]);
+  const lesson = roadmap?.currentId ? `/lesson/${roadmap.currentId}` : "/home";
+  // "Sizga qanday qulay?" (docs/INCLUSIVE.md) is still offered once, between onboarding and the first lesson
+  const start = loadSettings().asked ? lesson : `/qulaylik?next=${encodeURIComponent(lesson)}`;
+  return (
+    <main className="v4s-screen mx-auto w-full max-w-[640px]" data-testid="onb-ready">
+      <div className="v4s-body flex flex-col items-center pt-[calc(28px+env(safe-area-inset-top))] text-center">
+        <img src={tutorArt(tutor, "cheer_half")} alt={ch.name} width={260} height={250} className="v4s-hero-img v4s-float h-[250px] w-auto" />
+        <h1 className="m-0 mt-3 text-[28px] leading-tight font-black">{sx.onb.readyTitle(name)}</h1>
+        <p className="m-0 mt-2 text-[14px] font-bold text-mut">{tested ? sx.onb.readyText(ch.name) : sx.onb.readyTextNoTest(ch.name)}</p>
+        {rows.length > 0 && (
+          <ul className="v4s-card m-0 mt-6 flex w-full list-none flex-col gap-1 px-4 py-3 text-left">
+            {rows.map((r) => (
+              <li key={r.sub} className="flex items-center gap-3 py-1.5">
+                <span className="grid h-10 w-10 flex-none place-items-center rounded-pill text-white" style={{ background: r.tone }} aria-hidden>
+                  <Icon name={r.icon} size={18} strokeWidth={3} />
+                </span>
+                <span>
+                  <b className="block text-[16px] font-black">{r.title}</b>
+                  <span className="block text-[13px] font-extrabold text-mut">{r.sub}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+      <footer className="v4s-foot plain">
+        <MainButton onClick={() => onStart(start)} data-testid="onb-start">
+          {sx.onb.firstLesson}
+        </MainButton>
+      </footer>
+    </main>
+  );
+}

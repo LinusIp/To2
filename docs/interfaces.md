@@ -123,6 +123,75 @@ Board coordinates: the board engine uses a 1000×625 flat board (CLAUDE.md §5).
 To2-learning-content agree on one value here, and To2-scene records it.
 
 ## To2-ui-ux: v4 screens
+Branch `feat/v4-ui`. Built: every canvas screen except the lesson stage (LessonIntro…LessonRight, LessonExit) and the
+games. Components + props: `docs/interfaces-v4.md` §1b.
+
+**Routes.** `/` Splash → Welcome (new) or `/home` (returning) · `/onboarding?s=tutor|grade|placement|test|goal|reminder|profile|ready`
+· `/home` Main · `/fan/<subject>` Subject (+ Locked sheet) · `/tower/<unit>` Path · `/practice/<skill>` Flow/Q…Streak (+ Fail)
+· `/review` · `/tutors` · `/tutors/ask` · `/profile` · `/rewards` Achievements · `/settings` · `/parent` PIN → dashboard ·
+`/all-done` · `/diagnostic` (re-check, same placement test) · `/dev/screens?s=Loading|Report|Offline|AIError|AllDone|Update`.
+
+**For To2-scene (lesson screens):** please show `<LessonLoading tutorId progress?>` while the stage loads (the mockup's
+Loading), open `<ReportSheet>` from the lesson's flag (the mockup's Report), and `<AIErrorScreen>` when STT hears nothing.
+All in `src/components/screens/`. The practice + Path pages link into `/lesson/<skill>` as before.
+
+**For To2-scene, one line touched in your file:** `src/components/lesson/LessonPlayer.tsx:174`, the lesson chip `text-cta` → `text-success-ink` (v4 green on success-soft is 4.31:1 at 12 px; a11y.spec failed). Keep it when you rework the lesson chrome.
+
+**For To2-games:** `/all-done` and the Main card send the learner to `/games` when today's plan is done.
+
+**Stubs for To2-progress: v4 data (`feat/progress-v4`)** — all in `src/lib/client/progress.ts`, device-local
+(localStorage `to2-pref:*`), no server tables or APIs. Screens import only these names; To2-progress says below (in its
+section) which `src/lib/progress/client.ts` function replaces each one, and the bodies here then forward to it.
+```ts
+// types
+type GoalId = "light" | "medium" | "serious" | "intense";
+const GOALS: { id: GoalId; minutes: number; xp: number }[];           // 5/10 · 10/20 · 15/30 · 20/50
+interface Reminder { on: boolean; time: string /* "19:00" */ }
+const AVATAR_COLORS: readonly ["brand", "success", "purple", "orange", "teal"]; type AvatarColor = (typeof AVATAR_COLORS)[number];
+type AchievementId = "fiery" | "scholar" | "builder" | "sharp" | "fast" | "traveller";
+interface Achievement { id: AchievementId; value: number; goal: number }
+interface ReviewItem { skillId: string; q: string; given: string; answer: string; at: number }
+
+// daily goal                                    used by: OnbGoal, Main ring, practice end, GoalDone, AllDone
+goalOf(id: string): { id: GoalId; minutes: number; xp: number };
+getDailyGoal(): GoalId;
+setDailyGoal(id: GoalId): void;
+getTodayXp(): number;                                    // XP earned today
+addTodayXp(xp: number): { before: number; after: number };   // practice end
+goalJustReached(before: number, after: number): boolean;     // true once a day, when the goal is crossed
+// time                                          used by: practice end, GoalDone, Streak week, ParentDash
+addTodayMinutes(ms: number): void;
+getTodayMinutes(): number;
+getWeekMinutes(): number[];                              // Mon..Sun, this week
+activeDays(): boolean[];                                 // Mon..Sun practised (the Streak screen's week)
+// reminder                                      used by: OnbReminder, Settings (To2-native schedules the notification)
+getReminder(): Reminder;
+setReminder(r: Reminder): void;
+// profile extras                                used by: OnbProfile, Profile
+getAvatarColor(): AvatarColor;  setAvatarColor(c: AvatarColor): void;
+getWithParent(): boolean;       setWithParent(v: boolean): void;
+joinedAt(): Date;                                        // "Noyabr 2026 dan beri"
+// parent PIN                                    used by: ParentPin
+hasParentPin(): boolean;
+checkParentPin(pin: string): "ok" | "set" | "wrong";     // first PIN entered sets it
+// achievements                                  used by: Profile, Achievements, GoalDone ("Yangi yutuq")
+achievements(s: { streak: number; lessonsFinished: number; bestCombo?: number; worldsVisited?: number; towerFloors?: number; raceWins?: number }): Achievement[];
+getBestCombo(): number;  noteCombo(n: number): void;     // practice reports each first-try streak
+// review queue                                  used by: practice (2nd miss → push, right → clear), Review, AllDone
+getReviewQueue(): ReviewItem[];                          // newest first, max 12
+pushReview(item: ReviewItem): void;
+clearReview(q: string): void;
+// all done / update                             used by: Main card, practice end (→ /all-done), SystemOverlay
+dailyPlanDone(): boolean;                                // goal reached && review queue empty
+checkForUpdate(): Promise<{ version: string; url?: string } | null>;   // To2-native fills it; null today
+```
+Streak and best streak: screens read `user.streak` from `/api/user` (no best-streak stub; Streak shows the current one).
+Data the parent dashboard reads besides `getWeekMinutes`: per-topic mastery from `useMe().mastery` (real).
+
+**Not built, on purpose:** Welcome's "Menda hisob bor" (guest-only app, no accounts yet); the Report sheet's "Ovozli izoh"
+is a written comment (recording a child's voice would spend STT credits and store voice); the list of reported answers in
+Settings (no per-learner report listing API yet).
+
 ## To2-scene: ClassroomStage
 **Board coordinates — agreed with To2-learning-content (1 Dec):**
 - **Coordinate space: 1000×625** (flat board, x right, y down). The handwriting engine, `BoardCommand` (`src/lib/ai/schema.ts`),

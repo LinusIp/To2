@@ -7,6 +7,7 @@
     { "name": "stage-mock", "runtimeExecutable": "pnpm", "runtimeArgs": ["dev", "--port", "5212", "--strictPort", "--host"], "port": 5212 },
     { "name": "games-v4-mock", "runtimeExecutable": "pnpm", "runtimeArgs": ["dev", "--port", "5214", "--strictPort"], "port": 5214 },
     { "name": "to2-lesson-runner-mock", "runtimeExecutable": "pnpm", "runtimeArgs": ["dev", "--port", "5216", "--strictPort"], "port": 5216 },
+    { "name": "v4-ui-mock", "runtimeExecutable": "pnpm", "runtimeArgs": ["dev", "--port", "5211", "--strictPort"], "port": 5211 },
     { "name": "to2-tutor-embed-mock", "runtimeExecutable": "pnpm", "runtimeArgs": ["dev", "--port", "5182", "--strictPort"], "port": 5182 }
   ]
 }

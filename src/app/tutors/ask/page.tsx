@@ -1,0 +1,182 @@
+"use client";
+// "Ustozdan so‘rash" (design v4 AskTutor): a chat with the chosen tutor. Header: back · face · name · "onlayn".
+// The learner's questions are blue bubbles on the right, the tutor's answers white bubbles on the left with its face
+// and a "Xabar berish" flag (→ the Report sheet). Bottom: the text field + the green mic / send button.
+// Answers come from /api/tutor (mode "interrupt", the current skill as context): the says of the streamed segments,
+// without the closing "Tushunarli bo‘ldimi?" check. Voice: record → /api/stt → the text is sent like a typed one.
+import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { Icon } from "@/components/ui/icons";
+import { RoundButton } from "@/components/ui/RoundButton";
+import ReportSheet from "@/components/screens/ReportSheet";
+import { tutorArt, v4Tutor } from "@/components/screens/art";
+import { getCharacter } from "@/config/characters";
+import { useMe } from "@/lib/client/me";
+import { readTutorStream } from "@/lib/lesson/sse";
+import { micSupported, startRecording, stopRecording } from "@/lib/audio/recorder";
+import type { ReportTarget } from "@/components/report/ReportButton";
+import { ui } from "@/i18n/uz-ui";
+import { sx } from "@/i18n/uz-screens";
+
+interface Msg {
+  from: "me" | "tutor";
+  text: string;
+  id: number;
+  q?: string;
+}
+
+export default function AskTutorPage() {
+  const router = useRouter();
+  const { user, roadmap, load } = useMe();
+  const [msgs, setMsgs] = useState<Msg[]>([]);
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [rec, setRec] = useState<"idle" | "rec" | "stt">("idle");
+  const [report, setReport] = useState<ReportTarget | null>(null);
+  const [canMic, setCanMic] = useState(false); // read after mount (the server can't know): no hydration mismatch
+  const list = useRef<HTMLDivElement>(null);
+  const seq = useRef(0);
+  const asked = useRef(false);
+  const tutor = v4Tutor(user?.characterId);
+  const name = getCharacter(tutor).name;
+  const face = tutorArt(tutor, "idle_face");
+  const skillId = roadmap?.currentId ?? "frac-add-unlike";
+
+  const ask = async (q: string) => {
+    const question = q.trim();
+    if (!question || busy) return;
+    setText("");
+    setBusy(true);
+    const history = msgs.slice(-6).map((m) => ({ role: m.from === "me" ? "user" : "tutor", text: m.text.slice(0, 600) }));
+    setMsgs((m) => [...m, { from: "me", text: question, id: ++seq.current }]);
+    try {
+      const res = await fetch("/api/tutor", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ mode: "interrupt", skillId, characterId: tutor, grade: user?.grade ?? 6, question, history }),
+      });
+      const says: string[] = [];
+      await readTutorStream(res, { onSegment: (s) => s.type !== "check" && says.push(s.say) });
+      setMsgs((m) => [...m, { from: "tutor", text: says.join(" ") || sx.ask.error, id: ++seq.current, q: question }]);
+    } catch {
+      setMsgs((m) => [...m, { from: "tutor", text: sx.ask.error, id: ++seq.current, q: question }]);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  useEffect(() => {
+    void load().then(() => {
+      const q = new URLSearchParams(window.location.search).get("q");
+      if (q && !asked.current) {
+        asked.current = true;
+        void ask(q);
+      }
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [load]);
+  useEffect(() => setCanMic(micSupported()), []);
+  useEffect(() => {
+    list.current?.scrollTo({ top: list.current.scrollHeight, behavior: "smooth" });
+  }, [msgs, busy]);
+
+  const mic = async () => {
+    if (rec === "rec") {
+      setRec("stt");
+      const r = await stopRecording().catch(() => null);
+      if (!r) return setRec("idle");
+      try {
+        const fd = new FormData();
+        fd.append("audio", r.blob, "ask.webm");
+        const j = (await (await fetch("/api/stt", { method: "POST", body: fd })).json()) as { text?: string };
+        if (j.text?.trim()) void ask(j.text);
+      } catch {
+        /* nothing heard: the field stays for typing */
+      }
+      return setRec("idle");
+    }
+    try {
+      await startRecording();
+      setRec("rec");
+    } catch {
+      setRec("idle");
+    }
+  };
+
+  const send = text.trim().length > 0 || !canMic;
+
+  return (
+    <main className="v4s-screen mx-auto h-dvh min-h-0 w-full max-w-[640px]" data-testid="ask-tutor-chat">
+      <header className="v4-header flex-none">
+        <RoundButton tone="plain" icon={<Icon name="back" size={26} strokeWidth={2.6} />} label={ui.v4.back} onClick={() => (history.length > 1 ? router.back() : router.push("/tutors"))} />
+        <img src={face} alt="" width={36} height={36} className="v4-avatar" style={{ width: 36, height: 36 }} />
+        <div className="min-w-0 flex-1">
+          <h1 className="m-0 text-[17px] leading-tight font-black">{name}</h1>
+          <span className="block text-[12px] font-extrabold text-success">{sx.ask.online}</span>
+        </div>
+      </header>
+
+      <div ref={list} className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 py-4" role="log" aria-live="polite" aria-label={sx.tutors.ask(name)}>
+        {msgs.length === 0 && <TutorBubble face={face}>{sx.ask.hello(name)}</TutorBubble>}
+        {msgs.map((m) =>
+          m.from === "me" ? (
+            <p key={m.id} className="m-0 ml-auto max-w-[80%] rounded-[18px] bg-brand px-4 py-3 text-[15px] leading-snug font-black text-white shadow-[0_4px_0_var(--color-brand-pressed)]">
+              {m.text}
+            </p>
+          ) : (
+            <TutorBubble key={m.id} face={face} onReport={() => setReport({ kind: "note", skillId, answer: m.text, question: m.q, source: "ask", tutor })}>
+              {m.text}
+            </TutorBubble>
+          ),
+        )}
+        {busy && (
+          <TutorBubble face={face}>
+            <span className="text-mut">{sx.ask.thinking}</span>
+          </TutorBubble>
+        )}
+      </div>
+
+      <form
+        className="flex flex-none items-center gap-2.5 border-t-2 border-line px-4 pt-3 pb-[max(16px,calc(8px+env(safe-area-inset-bottom)))]"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void ask(text);
+        }}
+      >
+        <label className="min-w-0 flex-1">
+          <span className="sr-only">{sx.ask.placeholder}</span>
+          <input value={text} onChange={(e) => setText(e.target.value.slice(0, 500))} placeholder={sx.ask.placeholder} className="v4s-input h-[56px] rounded-[18px] text-[16px] font-extrabold" data-testid="ask-input" />
+        </label>
+        {send ? (
+          <button type="submit" disabled={busy || !text.trim()} aria-label={sx.ask.send} title={sx.ask.send} className="v4-press ui-ring grid h-14 w-14 flex-none place-items-center rounded-[18px] border-0 bg-cta text-white shadow-[0_4px_0_var(--color-cta-pressed)] disabled:opacity-60">
+            <Icon name="play" size={22} />
+          </button>
+        ) : (
+          <button type="button" onClick={() => void mic()} aria-pressed={rec === "rec"} aria-label={sx.ask.voice} title={sx.ask.voice} disabled={rec === "stt" || busy} className="v4-press ui-ring grid h-14 w-14 flex-none place-items-center rounded-[18px] border-0 bg-cta text-white shadow-[0_4px_0_var(--color-cta-pressed)] aria-pressed:bg-streak-ink">
+            <Icon name="mic" size={24} />
+          </button>
+        )}
+      </form>
+      <ReportSheet open={!!report} onClose={() => setReport(null)} target={report} />
+    </main>
+  );
+}
+
+function TutorBubble({ face, children, onReport }: { face: string; children: React.ReactNode; onReport?: () => void }) {
+  return (
+    <div className="flex max-w-[88%] items-end gap-2.5">
+      <img src={face} alt="" width={32} height={32} className="v4-avatar mb-6" style={{ width: 32, height: 32 }} />
+      <div className="min-w-0">
+        <div className="v4s-card px-4 py-3 text-[15px] leading-normal font-extrabold shadow-none!">{children}</div>
+        {onReport ? (
+          <button type="button" onClick={onReport} className="ui-ring mt-1 inline-flex min-h-tap items-center gap-1.5 rounded-sm border-0 bg-transparent px-1 text-[12px] font-extrabold text-mut">
+            <Icon name="flag" size={14} />
+            {sx.ask.report}
+          </button>
+        ) : (
+          <span className="block h-6" />
+        )}
+      </div>
+    </div>
+  );
+}

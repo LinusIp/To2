@@ -1,179 +1,90 @@
 "use client";
-// "Profil" (Buddy UI v2, docs/mockups/v2/12-profil.png): the learner card (tutor face · level · XP bar), the week's
-// streak with the record, badges as flat SVG medals and "Mening dunyolarim" (the games, with their diorama art).
-// The gear opens Sozlamalar (/settings), which also holds the entries to Progress, Mukofotlar and Qulaylik.
-// Tokens only — no raw hex / px font sizes in this file.
-import { useEffect, useState } from "react";
+// "Profil" (design v4 Profile): the title bar with the settings gear, the learner (avatar letter in their colour,
+// name, grade · since, "Ustozi: Ziyo"), "Statistika" (streak · XP · level · worlds) and the first three achievements
+// with "Hammasi" (→ /rewards). Achievements beyond what the server knows are device-local stubs
+// (src/lib/client/progress.ts).
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import TutorPortrait from "@/components/characters/TutorPortrait";
-import { FlameLineIcon, GearIcon } from "@/components/ui/icons";
-import { ScreenTop } from "@/components/ui/AppShell";
-import { Card, LinkCard } from "@/components/ui/Card";
-import { ProgressBar } from "@/components/ui/Progress";
+import { Icon } from "@/components/ui/icons";
+import { RoundButton } from "@/components/ui/RoundButton";
 import { SkeletonPage } from "@/components/ui/Skeleton";
-import { getCharacter } from "@/config/characters";
-import { tokenVar } from "@/config/tokens";
+import { StatTile, TopHud } from "@/components/ui/v4";
+import { AchievementRow } from "@/components/screens/AchievementList";
+import { AVATAR_BG, tutorArt, v4Tutor } from "@/components/screens/art";
 import { GUEST_NAME } from "@/config/brand";
-import { MASTERED } from "@/lib/learning/mastery";
+import { getCharacter } from "@/config/characters";
+import { SUBJECTS, subjectSkills } from "@/config/subjects";
 import { useMe } from "@/lib/client/me";
-import { readPref, writePref } from "@/lib/client/prefs";
-import { t } from "@/i18n/uz";
-import { ui } from "@/i18n/uz-ui";
+import { achievements, getAvatarColor, joinedAt, type AvatarColor } from "@/lib/client/progress";
+import { sx } from "@/i18n/uz-screens";
 
-const DAYS = ui.profile.days;
-// the games, in the mockup's order (Blok minorasi · Qizil avtobus · the builder mission first)
-const WORLDS = [
-  { href: "/games/tower", art: "/art/game-blok-minorasi.webp", name: ui.profile.worlds.tower },
-  { href: "/games/bus", art: "/art/game-qizil-avtobus.webp", name: ui.profile.worlds.bus },
-  { href: "/games/mission", art: "/art/game-kasb-sinovi.webp", name: ui.profile.worlds.mission },
-  { href: "/games/speed", art: "/art/game-tezkor-hisob.webp", name: ui.profile.worlds.speed },
-  { href: "/games/memory", art: "/art/game-juftini-top.webp", name: ui.profile.worlds.memory },
-];
-
-type Glyph = "check" | "star" | "bars" | "flame";
-/** a flat ribbon medal; `on` = earned (its colour) else grey with a lock. Colours are tokens (CSS variables). */
-function Medal({ color, on, glyph }: { color: string; on: boolean; glyph: Glyph }) {
-  const c = on ? color : tokenVar.color.faint;
-  const ribbon = on ? color : tokenVar.color.edge;
-  const white = tokenVar.color.white;
-  return (
-    <svg viewBox="0 0 64 76" width="58" height="68" aria-hidden>
-      <path d="M18 2h10l8 24h-12z" fill={ribbon} opacity=".7" />
-      <path d="M46 2H36l-8 24h12z" fill={ribbon} />
-      <circle cx="32" cy="46" r="24" fill={c} opacity={on ? 1 : 0.6} />
-      <circle cx="32" cy="46" r="17" fill={white} opacity=".2" />
-      {!on ? (
-        <path d="M25 46v-4a7 7 0 0 1 14 0v4M23 46h18v11H23z" fill="none" stroke={white} strokeWidth="3" strokeLinejoin="round" />
-      ) : glyph === "check" ? (
-        <path d="M23 46l6 6 12-13" fill="none" stroke={white} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
-      ) : glyph === "star" ? (
-        <path d="M32 34l3.6 7.4 8 1.1-5.8 5.6 1.4 8-7.2-3.8-7.2 3.8 1.4-8-5.8-5.6 8-1.1z" fill={white} />
-      ) : glyph === "bars" ? (
-        <path d="M23 56V47h5v9M30 56V39h5v17M37 56V43h5v13" fill={white} />
-      ) : (
-        <path d="M32 34c5 6 9 9 9 15a9 9 0 0 1-18 0c0-4 2-6 4-8 0 3 2 4 3 4-1-4 0-8 2-11z" fill={white} />
-      )}
-    </svg>
-  );
-}
+const MONTHS = ["Yanvar", "Fevral", "Mart", "Aprel", "May", "Iyun", "Iyul", "Avgust", "Sentabr", "Oktabr", "Noyabr", "Dekabr"];
 
 export default function ProfilePage() {
   const router = useRouter();
-  const { user, mastery, lessonsFinished, load } = useMe();
-  /** the longest streak seen on this device (the server keeps only the current one) */
-  const [best, setBest] = useState(0);
+  const { user, mastery, lessonsFinished, load, loaded } = useMe();
+  const [color, setColor] = useState<AvatarColor>("brand");
+  const [since, setSince] = useState("");
   useEffect(() => {
     void load(true).then((u) => {
       if (!u) router.replace("/onboarding");
     });
+    setColor(getAvatarColor());
+    const d = joinedAt();
+    setSince(`${MONTHS[d.getMonth()]} ${d.getFullYear()}`);
   }, [load, router]);
-  useEffect(() => {
-    if (!user) return;
-    const b = Math.max(user.streak, Number(readPref("streakBest", "0")) || 0);
-    writePref("streakBest", String(b));
-    setBest(b);
-  }, [user]);
 
-  const top = (
-    <ScreenTop
-      title={ui.v2.profile}
-      back={null}
-      right={
-        <Link href="/settings" aria-label={ui.v2.settings} title={ui.v2.settings} className="icon-btn ui-ring rounded-pill bg-card shadow-1">
-          <GearIcon size={24} />
-        </Link>
-      }
-    />
-  );
-  if (!user)
-    return (
-      <>
-        {top}
-        <SkeletonPage rows={3} />
-      </>
-    );
+  // worlds = live subjects; visited = the learner has mastery on one of its skills
+  const worlds = useMemo(() => {
+    const live = SUBJECTS.filter((s) => s.status !== "soon");
+    const visited = live.filter((s) => subjectSkills(s.id).some((k) => (mastery[k.id] ?? 0) > 0)).length;
+    return { visited: Math.max(1, visited), total: live.length + 3 };
+  }, [mastery]);
+  const list = useMemo(() => achievements({ streak: user?.streak ?? 0, lessonsFinished, worldsVisited: worlds.visited }), [user?.streak, lessonsFinished, worlds.visited]);
 
-  const ch = getCharacter(user.characterId);
-  const nick = user.nickname?.trim() && user.nickname !== GUEST_NAME ? user.nickname : ch.name;
-  const mastered = Object.values(mastery).filter((p) => p >= MASTERED).length;
-  // the week's streak: the last `streak` days up to today, Monday-first
-  const today = (new Date().getDay() + 6) % 7;
-  const lit = (d: number) => d <= today && today - d < user.streak;
-  const badges: { name: string; sub: string; on: boolean; color: string; glyph: Glyph }[] = [
-    { name: ui.profile.medals.streak, sub: t.profile.badgeNames.streak3, on: user.streak >= 3, color: tokenVar.color["block-orange"], glyph: "check" },
-    { name: ui.profile.medals.star, sub: t.profile.badgeNames.xp100, on: user.xp >= 100, color: tokenVar.color["block-blue"], glyph: "star" },
-    { name: ui.profile.medals.builder, sub: t.profile.badgeNames.first, on: lessonsFinished >= 1, color: tokenVar.color["block-green"], glyph: "bars" },
-    { name: ui.profile.medals.racer, sub: t.profile.badgeNames.master5, on: mastered >= 5, color: tokenVar.color["block-red"], glyph: "flame" },
-  ];
+  if (!loaded || !user) return <SkeletonPage />;
+  const name = user.nickname || GUEST_NAME;
+  const tutor = v4Tutor(user.characterId);
 
   return (
-    <>
-      {top}
-      <div className="stagger mt-2 flex flex-col gap-4 px-gutter pb-section md:px-2">
-        {/* learner card */}
-        <section className="flex items-center gap-4 rounded-lg bg-tan p-4" aria-label={nick}>
-          <span className="size-18 flex-none overflow-hidden rounded-pill border-4 border-card bg-tan-soft">
-            <TutorPortrait id={ch.id} pose="idle" frame="face" className="h-full w-full" alt="" />
+    <div>
+      <TopHud title={sx.profile.title} className="sticky top-0 z-20" right={<RoundButton tone="plain" icon={<Icon name="gear" size={26} />} label={sx.profile.settings} href="/settings" />} />
+      <div className="px-5 pt-5 pb-6">
+        <section className="flex items-center gap-4">
+          <span className="grid h-[88px] w-[88px] flex-none place-items-center rounded-pill border-4 border-brand-soft text-[38px] font-black text-white" style={{ background: AVATAR_BG[color] }} aria-hidden>
+            {(name.trim()[0] ?? "A").toUpperCase()}
           </span>
-          <div className="min-w-0 flex-1">
-            <div className="truncate font-head text-h2 leading-tight font-black text-ink">{nick}</div>
-            <div className="text-small font-extrabold text-ink">
-              {user.level}-daraja · {user.xpInLevel} / {user.xpPerLevel} XP
-            </div>
-            <ProgressBar value={user.xpInLevel} max={user.xpPerLevel} tone="ink" height={10} label="XP" className="mt-2" />
+          <div className="min-w-0">
+            <h2 className="m-0 truncate text-[26px] leading-tight font-black">{name}</h2>
+            <p className="m-0 text-[14px] font-bold text-mut">{sx.profile.gradeSince(user.grade, since)}</p>
+            <Link href="/tutors" className="ui-ring mt-1 inline-flex min-h-tap items-center gap-2 rounded-sm text-[14px] font-extrabold text-ink-2 no-underline">
+              <img src={tutorArt(tutor, "idle_face")} alt="" width={24} height={24} className="v4-avatar" style={{ width: 24, height: 24 }} />
+              {sx.profile.tutor(getCharacter(tutor).name)}
+            </Link>
           </div>
         </section>
 
-        {/* streak week + record */}
-        <Card tone="line" className="p-4 shadow-none!" aria-label={ui.v2.streak(user.streak)} role="group">
-          <div className="flex items-baseline justify-between gap-3">
-            <h2 className="m-0 font-head text-h3 font-black">{ui.v2.streak(user.streak)}</h2>
-            {best > 0 && <span className="text-small font-black text-flame">{ui.v2.record(best)}</span>}
-          </div>
-          <ul className="m-0 mt-3 grid list-none grid-cols-7 gap-1.5 p-0">
-            {DAYS.map((d, i) => (
-              <li key={d} className="flex flex-col items-center gap-1" aria-label={lit(i) ? ui.profile.dayLit(d) : ui.profile.dayOff(d)}>
-                <span className={`grid h-10 w-full max-w-11 place-items-center rounded-xl ${lit(i) ? "bg-tan/40 text-flame" : "bg-soft2 text-faint"}`} aria-hidden>
-                  <FlameLineIcon size={18} />
-                </span>
-                <span className="text-caption font-bold text-mut" aria-hidden>
-                  {d}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </Card>
+        <h2 className="m-0 mt-6 mb-3 text-[19px] font-black">{sx.profile.stats}</h2>
+        <div className="grid grid-cols-2 gap-3">
+          <StatTile variant="card" tone="streak" icon="flame" value={user.streak} label={sx.profile.streak} />
+          <StatTile variant="card" tone="xp" icon="bolt" value={user.xp} label={sx.profile.xp} />
+          <StatTile variant="card" tone="brand" icon="trophy" value={user.level} label={sx.profile.level} />
+          <StatTile variant="card" tone="success" icon="globe" value={`${worlds.visited} / ${worlds.total}`} label={sx.profile.worlds} />
+        </div>
 
-        {/* badges */}
-        <section aria-label={ui.v2.badges}>
-          <h2 className="m-0 mb-2 font-head text-h2 font-black">{ui.v2.badges}</h2>
-          <div className="grid grid-cols-4 gap-2">
-            {badges.map((b) => (
-              <div key={b.name} className="flex flex-col items-center text-center" aria-label={`${b.name}: ${b.on ? b.sub : ui.profile.badgeLocked}`} role="img">
-                <span className={b.on ? "float-img" : ""}>
-                  <Medal color={b.color} on={b.on} glyph={b.glyph} />
-                </span>
-                <b className="mt-1 max-w-full text-small leading-tight font-extrabold wrap-break-word">{b.name}</b>
-                <span className="text-caption leading-tight font-bold text-mut">{b.on ? b.sub : ui.profile.badgeLocked}</span>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* my worlds = the games (diorama art) */}
-        <section aria-label={ui.profile.worldsLabel}>
-          <h2 className="m-0 mb-2 font-head text-h2 font-black">{ui.v2.myWorlds}</h2>
-          <div className="no-scrollbar -mx-4 flex gap-stack overflow-x-auto px-4 pb-2 md:mx-0 md:px-0">
-            {WORLDS.map((w) => (
-              <LinkCard key={w.href} href={w.href} tone="line" className="flex w-34 flex-none flex-col items-center rounded-md p-3 shadow-none!">
-                <img src={w.art} alt="" width={600} height={600} loading="lazy" className="float-img size-26 object-contain" />
-                <span className="mt-1 text-center text-small font-extrabold text-ink">{w.name}</span>
-              </LinkCard>
-            ))}
-          </div>
-        </section>
+        <div className="mt-6 mb-2 flex items-center justify-between">
+          <h2 className="m-0 text-[19px] font-black">{sx.profile.achievements}</h2>
+          <Link href="/rewards" className="ui-ring inline-flex min-h-tap items-center px-1 text-[14px] font-black tracking-wide text-brand uppercase no-underline">
+            {sx.profile.all}
+          </Link>
+        </div>
+        <ul className="v4s-card m-0 list-none divide-y-2 divide-line px-4 py-1" data-testid="profile-achievements">
+          {list.slice(0, 3).map((a) => (
+            <AchievementRow key={a.id} a={a} />
+          ))}
+        </ul>
       </div>
-    </>
+    </div>
   );
 }
