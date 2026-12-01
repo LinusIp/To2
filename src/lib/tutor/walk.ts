@@ -1,22 +1,46 @@
 // Locomotion maths: walk speed profile, stride ↔ speed tie (no foot sliding) and turns with
 // anticipation. Pure functions; the controller holds the state.
-import { clamp, easeInOutCubic, easeOutBack, lerp, smootherstep, smootherstepD } from "./math";
+import { clamp, easeInOutCubic, easeOutBack, lerp, smoothstep } from "./math";
 
-/** Peak walking speed in rig units/s (a rig is ≈ 750 units tall; ≈ 0.9 body heights per second). */
-export const WALK_VMAX = 420;
+/** Cruising speed in rig units/s (a rig is ≈ 750 units tall: ≈ 0.7 body heights per second). */
+export const WALK_VMAX = 520;
+/** time to reach cruising speed (and to stop): about two steps */
+export const WALK_RAMP_S = 0.45;
 export const LEG_AMP = 0.42; // max hip swing (rad, ≈ 24°)
 export const ARM_AMP = 0.3; // arm counter-swing at full speed
 export const MIN_WALK_S = 0.5;
 
 /**
- * Duration of a walk over `dist` so the PEAK speed is `vmax`: position follows smootherstep (zero
- * speed and zero acceleration at both ends), whose peak slope is 1.875.
+ * Speed profile: ease in over WALK_RAMP_S (smoothstep velocity: zero speed and zero acceleration at
+ * the start), cruise at `vmax`, ease out the same way. Short walks never reach cruising speed.
+ * Duration of a walk over `dist`:
  */
-export const walkDuration = (dist: number, vmax = WALK_VMAX) => Math.max(MIN_WALK_S, (1.875 * dist) / vmax);
-/** fraction of the distance covered at time t (s) */
-export const walkProgress = (t: number, dur: number) => smootherstep(t / dur);
-/** speed (units/s) at time t */
-export const walkSpeed = (t: number, dur: number, dist: number) => (smootherstepD(t / dur) * dist) / dur;
+export function walkDuration(dist: number, vmax = WALK_VMAX): number {
+  if (dist >= vmax * WALK_RAMP_S) return dist / vmax + WALK_RAMP_S;
+  return Math.max(MIN_WALK_S, 2 * Math.sqrt((dist * WALK_RAMP_S) / vmax));
+}
+const rampOf = (dur: number) => Math.min(WALK_RAMP_S, dur / 2);
+/** ∫ smoothstep from 0 to u */
+const rampArea = (u: number) => u * u * u - (u * u * u * u) / 2;
+/** fraction of the distance covered at time t (seconds) */
+export function walkProgress(t: number, dur: number): number {
+  if (t <= 0) return 0;
+  if (t >= dur) return 1;
+  const ta = rampOf(dur);
+  const v = 1 / (dur - ta); // in "distance fractions" per time unit
+  if (t < ta) return v * ta * rampArea(t / ta);
+  if (t <= dur - ta) return v * ta * 0.5 + v * (t - ta);
+  return 1 - v * ta * rampArea((dur - t) / ta);
+}
+/** speed (dist units per second) at time t (seconds) */
+export function walkSpeed(t: number, dur: number, dist: number): number {
+  if (t <= 0 || t >= dur) return 0;
+  const ta = rampOf(dur);
+  const v = dist / (dur - ta);
+  if (t < ta) return v * smoothstep(t / ta);
+  if (t <= dur - ta) return v;
+  return v * smoothstep((dur - t) / ta);
+}
 
 /** Hip swing for a speed: short steps when slow, full steps at cruising speed. */
 export const legAmpFor = (speed: number, vmax = WALK_VMAX) => LEG_AMP * clamp(0.35 + (0.65 * speed) / (vmax * 0.8), 0.35, 1);

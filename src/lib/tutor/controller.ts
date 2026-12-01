@@ -55,6 +55,8 @@ export interface TutorAnchors {
   learner?: THREE.Vector3;
   board?: THREE.Vector3;
   answers?: THREE.Vector3;
+  /** world direction pointing OUT of the board into the room; default: toward the learner */
+  boardNormal?: THREE.Vector3;
 }
 
 /** Read-only snapshot for dev tools (no allocation: one object, refreshed in update). */
@@ -69,6 +71,10 @@ export interface TutorDebug {
   look: string;
   yaw: number;
   amp: number;
+  /** the chalk is on the board (a stroke is being written) */
+  penDown: boolean;
+  /** distance from the solved chalk tip to its target (rig units; 0 when not writing) */
+  ikErr: number;
 }
 
 export interface TutorControllerEx extends TutorController {
@@ -93,7 +99,7 @@ const newPending = (): Pending => ({ resolve: null, timer: null });
 
 class Controller implements TutorControllerEx {
   readonly root = new THREE.Group();
-  readonly debug: TutorDebug = { mode: "front", talking: false, walking: false, turning: false, gesture: null, mouth: -1, blinking: false, look: "learner", yaw: 0, amp: 0 };
+  readonly debug: TutorDebug = { mode: "front", talking: false, walking: false, turning: false, gesture: null, mouth: -1, blinking: false, look: "learner", yaw: 0, amp: 0, penDown: false, ikErr: 0 };
   private readonly rig: TripoRig;
   private calm: boolean;
   private readonly seed: number;
@@ -164,6 +170,8 @@ class Controller implements TutorControllerEx {
   private readonly lookPoint = new THREE.Vector3();
   private readonly anchors = { learner: new THREE.Vector3(), board: new THREE.Vector3(), answers: new THREE.Vector3() };
   private readonly hasAnchor = { learner: false, board: false, answers: false };
+  private readonly boardNormal = new THREE.Vector3(0, 0, 1);
+  private hasBoardNormal = false;
   private readonly gaze = newGaze();
   private glanceUntil = 0;
   private lastGlance = -1e9;
@@ -230,6 +238,10 @@ class Controller implements TutorControllerEx {
 
   // ── public API ─────────────────────────────────────────────────────────────────────────
   setAnchors(a: TutorAnchors) {
+    if (a.boardNormal && a.boardNormal.lengthSq() > 1e-9) {
+      this.boardNormal.copy(a.boardNormal).normalize();
+      this.hasBoardNormal = true;
+    }
     for (const k of ["learner", "board", "answers"] as const) {
       const v = a[k];
       if (v) {
@@ -291,7 +303,8 @@ class Controller implements TutorControllerEx {
     this.wEnd.copy(this.v1);
     this.wDist = dist;
     this.sidestep = this.mode === "board" && dist < this.reach * 2.5;
-    this.wDur = walkDuration(dist) * (this.sidestep ? 1.25 : 1) * 1000;
+    // sidesteps along the board are quick shuffles (the stroke is already being written)
+    this.wDur = walkDuration(dist) * (this.sidestep ? 0.7 : 1) * 1000;
     this.wT = 0;
     this.wP = 0;
     this.walking = true;
@@ -633,6 +646,7 @@ class Controller implements TutorControllerEx {
     d.blinking = blinking;
     d.yaw = this.yaw;
     d.amp = amp;
+    d.penDown = this.stroking && !this.penLifted;
   }
 
   // ── internals ──────────────────────────────────────────────────────────────────────────
@@ -662,10 +676,18 @@ class Controller implements TutorControllerEx {
     return Math.atan2(this.v3.x, this.v3.z);
   }
 
+  /** yaw that faces the board squarely (against its normal), in the wrapper's frame */
+  private boardYaw(): number {
+    if (!this.hasBoardNormal) return this.learnerYaw() + Math.PI;
+    this.root.getWorldQuaternion(this.q1).invert();
+    this.v3.copy(this.boardNormal).applyQuaternion(this.q1);
+    return Math.atan2(-this.v3.x, -this.v3.z);
+  }
+
   private desiredYaw(): number {
     if (this.facingOverride !== null) return this.facingOverride;
     const ly = this.learnerYaw();
-    if (this.mode === "board") return ly + Math.PI;
+    if (this.mode === "board") return this.boardYaw();
     // a 3/4 view, opened a little toward the board side (like the prototype)
     let bias = 0;
     if (this.hasAnchor.board) {
@@ -718,10 +740,10 @@ class Controller implements TutorControllerEx {
     // full walks wait for the turn toward the destination (it has its own anticipation)
     if (!this.sidestep && this.turning && this.turn.t < this.turn.dur * 0.7) return;
     this.wT += dt * 1000;
-    const p = walkProgress(this.wT, this.wDur);
+    const p = walkProgress(this.wT / 1000, this.wDur / 1000);
     const ds = (p - this.wP) * this.wDist; // rig units
     this.wP = p;
-    const speed = walkSpeed(this.wT, this.wDur, this.wDist) * 1000;
+    const speed = walkSpeed(this.wT / 1000, this.wDur / 1000, this.wDist); // rig units / s
     this.legAmp = legAmpFor(speed) * (this.sidestep ? 0.7 : 1);
     this.phase += phaseAdvance(ds, this.hipH, this.legAmp);
     this.root.position.lerpVectors(this.wStart, this.wEnd, p);
@@ -751,17 +773,21 @@ class Controller implements TutorControllerEx {
     this.v1.addVectors(start, end).multiplyScalar(0.5);
     if (parent) parent.worldToLocal(this.v1);
     // where to stand for it: shoulder offset toward the body, at a comfortable distance from the board
-    const yaw = this.learnerYaw() + Math.PI; // facing the board
+    const yaw = this.boardYaw(); // facing the board
     const fx = Math.sin(yaw);
     const fz = Math.cos(yaw);
     const xx = Math.cos(yaw);
     const xz = -Math.sin(yaw);
-    // shoulder ≈ 0.3 reach to the side of the stroke and ≈ 0.4 reach from the board (elbow bent)
-    const lateral = (this.reach * 0.3 - this.rig.shW.position.x) * s;
-    const standoff = (this.reach * 0.4 + this.rig.shW.position.z) * s;
+    // shoulder ≈ 0.25 reach beside the stroke and ≈ 0.45 reach from the board after the writing lean
+    const lateral = (this.reach * 0.25 - this.rig.shW.position.x) * s;
+    const standoff = (this.reach * 0.45 + this.rig.shW.position.z + this.shoulderY * Math.sin(0.07)) * s;
     this.v2.set(this.v1.x - fx * standoff + xx * lateral, this.root.position.y, this.v1.z - fz * standoff + xz * lateral);
-    const off = this.v2.distanceTo(this.root.position) / s;
-    if (off > this.reach * 0.45 && !this.walking) {
+    // offset from where he stands, split into along-the-board and toward-the-board
+    const dx = this.v2.x - this.root.position.x;
+    const dz = this.v2.z - this.root.position.z;
+    const side = Math.abs(dx * xx + dz * xz) / s;
+    const depth = Math.abs(dx * fx + dz * fz) / s;
+    if ((side > this.reach * 0.45 || depth > this.reach * 0.15) && !this.walking) {
       this.v1.copy(this.v2);
       if (parent) parent.localToWorld(this.v1);
       void this.walkTo(this.v1);
@@ -885,6 +911,10 @@ class Controller implements TutorControllerEx {
     this.q2.copy(r.elW.quaternion).slerp(this.ik.el, w);
     r.shW.quaternion.copy(this.q1);
     r.elW.quaternion.copy(this.q2);
+    if (w > 0.99) {
+      r.chalkW.getWorldPosition(this.v3);
+      this.debug.ikErr = this.v3.distanceTo(this.tipSmooth) / this.scale();
+    } else this.debug.ikErr = 0;
   }
 
   private speechAmp(t: number): number {

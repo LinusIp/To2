@@ -1,285 +1,481 @@
 "use client";
-// Tutor animation bench: pick a tutor, poke every animation state, slow time down, and run a
-// short scripted "lesson" (talk → turn → write 3 strokes → walk → turn back → praise) with a
-// synthetic chalk tip moving at hand speed. The strokes are drawn on the board so you can see
-// whether the chalk stays on the line.
-import { useCallback, useEffect, useRef, useState } from "react";
-import TutorCanvas from "@/components/characters/TutorCanvas";
-import LipsyncDebug from "./LipsyncDebug";
-import { mouth } from "@/lib/audio/lipsync";
-import { BOARD_S, BOARD_X, BOARD_Y, COMPACT_VIEW, FULL_VIEW, Room, type StageView } from "@/components/lesson/ClassroomStage";
-import type { AnimInput, AnimState, Emotion, TutorAnimator } from "@/components/characters/anim/animator";
+// /dev/tutor — test bench for the tutor runtime (src/lib/tutor): pick a Tripo tutor, fire every
+// lesson event and gesture, aim the look-at, walk to spots, write a sample stroke (the chalk line is
+// drawn from the REAL chalk-tip position, so you can see the IK stay on the line), talk with a
+// generated test clip (WebAudio analyser lip-sync) or speechSynthesis (text envelope), toggle calm
+// mode, and read fps / draw calls. No VoiceLab: 0 credits.
+import { useEffect, useRef, useState } from "react";
+import * as THREE from "three";
+import { loadTripoRig, TRIPO_IDS, type TripoId } from "@/lib/tutor/load";
+import { createTutorController, GESTURES, LESSON_EVENTS, type TutorControllerEx, type TutorDebug } from "@/lib/tutor/controller";
+
+// ── world layout (rig units: a tutor is ≈ 750 tall, feet at y = 0) ───────────────────────────
+// writing is comfortable between ≈ shoulder − 0.8 reach and shoulder + 0.8 reach (≈ 310–630 for Ziyo)
+const BOARD = { left: -150, right: 1250, top: 650, bottom: 170, z: -260 };
+const FLAT = { w: 1000, h: 625 };
+const flatToWorld = (fx: number, fy: number, out = new THREE.Vector3()) =>
+  out.set(BOARD.left + (fx / FLAT.w) * (BOARD.right - BOARD.left), BOARD.top - (fy / FLAT.h) * (BOARD.top - BOARD.bottom), BOARD.z + 2);
+const SPOTS: Record<string, THREE.Vector3> = {
+  left: new THREE.Vector3(-60, 0, 260),
+  centre: new THREE.Vector3(450, 0, 320),
+  right: new THREE.Vector3(1050, 0, 260),
+  board: new THREE.Vector3(20, 0, -140),
+};
+const ANSWERS = new THREE.Vector3(450, 60, 700);
+const BOARD_CENTRE = new THREE.Vector3((BOARD.left + BOARD.right) / 2, (BOARD.top + BOARD.bottom) / 2, BOARD.z);
 
 type Pt = [number, number];
-const TUTORS = [
-  { id: "blokbek", label: "Blokbek" },
-  { id: "lola", label: "Lola" },
-  { id: "ziyo", label: "Ziyo" },
-  { id: "agent-shox", label: "makeChar (fallback)" },
-];
-
-// strokes in board coords (1000×625): "1/2 + 1/3" on the first row, then one far to the right
+// "2 + 3 = 5" on the first row, "x = 5" on a low row (he bends for it); flat board coords
 const ROW1: Pt[][] = [
-  [[70, 50], [80, 42], [80, 105]], // 1
-  [[55, 125], [110, 125]], // fraction bar
-  [[58, 150], [70, 140], [88, 142], [92, 156], [60, 190], [96, 190]], // 2
+  [[100, 120], [114, 104], [138, 101], [154, 116], [150, 140], [100, 196], [162, 196]],
+  [[200, 152], [252, 152]],
+  [[226, 126], [226, 178]],
+  [[290, 110], [330, 104], [342, 124], [312, 148], [344, 166], [336, 190], [290, 196]],
+  [[382, 140], [432, 140]],
+  [[382, 166], [432, 166]],
+  [[512, 104], [476, 104], [470, 146], [506, 140], [522, 166], [506, 196], [470, 192]],
 ];
-const FAR: Pt[][] = [[[820, 70], [870, 70], [845, 70], [845, 150]]]; // T on the right
-const LOW: Pt[][] = [[[120, 520], [260, 520]]]; // low row (bend)
+const ROW2: Pt[][] = [
+  [[110, 470], [160, 540]],
+  [[160, 470], [110, 540]],
+  [[200, 495], [250, 495]],
+  [[200, 520], [250, 520]],
+  [[330, 468], [294, 468], [288, 506], [324, 500], [340, 524], [324, 548], [288, 544]],
+];
 
-interface Sim {
-  t: number;
-  speed: number;
-  talking: boolean;
-  listening: boolean;
-  thinking: boolean;
-  emotion: Emotion;
-  tipActive: boolean;
-  tip: Pt;
-  focusCount: number;
-  focus: Pt;
-  praiseCount: number;
-  queue: Pt[][]; // strokes still to write
-  seg: number; // index into the current stroke's points
-  pause: number; // ms of pen-up left before the next stroke
+/** a speech-like test clip: voiced syllables with stressed ones, as a WAV blob URL (no network) */
+function makeTestClip(seconds = 3.2): string {
+  const sr = 22050;
+  const n = Math.floor(seconds * sr);
+  const pcm = new Int16Array(n);
+  let seed = 12345;
+  const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
+  let t = 0.15;
+  const syll: { a: number; b: number; amp: number }[] = [];
+  let i = 0;
+  while (t < seconds - 0.3) {
+    const len = 0.12 + rnd() * 0.14;
+    syll.push({ a: t, b: t + len, amp: i % 3 === 0 ? 1 : 0.5 + rnd() * 0.15 });
+    t += len + (rnd() < 0.15 ? 0.25 : 0.04 + rnd() * 0.05);
+    i++;
+  }
+  for (let k = 0; k < n; k++) {
+    const s = k / sr;
+    let env = 0;
+    for (const y of syll)
+      if (s >= y.a && s < y.b) {
+        const u = (s - y.a) / (y.b - y.a);
+        env = y.amp * Math.sin(Math.PI * u);
+      }
+    const f0 = 135 + 20 * Math.sin(s * 3);
+    const voice = Math.sin(2 * Math.PI * f0 * s) * 0.6 + Math.sin(4 * Math.PI * f0 * s) * 0.25 + Math.sin(6 * Math.PI * f0 * s) * 0.12;
+    pcm[k] = Math.max(-32767, Math.min(32767, (voice * 0.85 + (rnd() - 0.5) * 0.15) * env * 0.55 * 32767));
+  }
+  const buf = new ArrayBuffer(44 + n * 2);
+  const v = new DataView(buf);
+  const str = (o: number, s: string) => [...s].forEach((c, j) => v.setUint8(o + j, c.charCodeAt(0)));
+  str(0, "RIFF");
+  v.setUint32(4, 36 + n * 2, true);
+  str(8, "WAVEfmt ");
+  v.setUint32(16, 16, true);
+  v.setUint16(20, 1, true);
+  v.setUint16(22, 1, true);
+  v.setUint32(24, sr, true);
+  v.setUint32(28, sr * 2, true);
+  v.setUint16(32, 2, true);
+  v.setUint16(34, 16, true);
+  str(36, "data");
+  v.setUint32(40, n * 2, true);
+  new Int16Array(buf, 44).set(pcm);
+  return URL.createObjectURL(new Blob([buf], { type: "audio/wav" }));
 }
 
-const newSim = (): Sim => ({
-  t: 0, speed: 1, talking: false, listening: false, thinking: false, emotion: "neutral",
-  tipActive: false, tip: [0, 0], focusCount: 0, focus: [0, 0], praiseCount: 0, queue: [], seg: 0, pause: 0,
-});
+const SAMPLE = "Salom! Bugun kasrlarni qo'shishni o'rganamiz. Doskaga qara.";
+
+interface Bench {
+  renderer: THREE.WebGLRenderer;
+  scene: THREE.Scene;
+  camera: THREE.PerspectiveCamera;
+  ctl: TutorControllerEx | null;
+  shadow: THREE.Mesh;
+  ink: THREE.Line;
+  inkPos: Float32Array;
+  inkCount: number;
+  chalkTip: THREE.Vector3;
+  fps: number;
+  frameMs: number;
+  calls: number;
+  tris: number;
+}
+
+const INK_MAX = 4000;
 
 export default function DevTutor() {
-  const [tutor, setTutor] = useState("blokbek");
-  const realVoice = useRef(false);
-  const [view, setView] = useState<StageView>(FULL_VIEW);
-  const [speed, setSpeed] = useState(1);
-  const [state, setState] = useState<AnimState>("idle");
-  const [ink, setInk] = useState<Pt[][]>([]);
-  const [running, setRunning] = useState(false);
-  const sim = useRef<Sim>(newSim());
-  const anim = useRef<TutorAnimator | null>(null);
-  const inkRef = useRef<Pt[][]>([]);
-  const scriptGen = useRef(0);
+  const mount = useRef<HTMLDivElement>(null);
+  const bench = useRef<Bench | null>(null);
+  const [tutor, setTutor] = useState<TripoId>("ziyo");
+  const [calm, setCalm] = useState(false);
+  const [status, setStatus] = useState("yuklanmoqda…");
+  const [dbg, setDbg] = useState<TutorDebug | null>(null);
+  const [perf, setPerf] = useState({ fps: 0, ms: 0, calls: 0, tris: 0 });
+  const busy = useRef(0);
+  const audioUrl = useRef<string | null>(null);
 
+  // renderer + room, once
   useEffect(() => {
-    const mq = window.matchMedia("(max-width: 767px)");
-    const set = () => setView(mq.matches ? COMPACT_VIEW : FULL_VIEW);
-    set();
-    mq.addEventListener("change", set);
-    return () => mq.removeEventListener("change", set);
-  }, []);
+    const el = mount.current!;
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+    renderer.setClearColor(new THREE.Color("#e9c9a5"));
+    el.appendChild(renderer.domElement);
+    renderer.domElement.setAttribute("aria-label", "Tutor test stage");
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(28, 1, 10, 20000);
+    camera.position.set(560, 700, 3900);
+    camera.lookAt(560, 380, -80);
+    // light like the prototype: warm sun from the left window, warm ambient, cool rim
+    scene.add(new THREE.HemisphereLight(0xfff1df, 0xc9a07a, 1.35));
+    const sun = new THREE.DirectionalLight(0xffd29a, 2.4);
+    sun.position.set(-600, 500, 700);
+    scene.add(sun);
+    const rim = new THREE.DirectionalLight(0xcfe0ff, 0.9);
+    rim.position.set(700, 300, -300);
+    scene.add(rim);
+    // floor, wall, board
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(6000, 3000), new THREE.MeshLambertMaterial({ color: "#b98a5e" }));
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.z = 600;
+    floor.name = "floor";
+    scene.add(floor);
+    const wall = new THREE.Mesh(new THREE.PlaneGeometry(6000, 2400), new THREE.MeshLambertMaterial({ color: "#f0dcc3" }));
+    wall.position.set(500, 1200, BOARD.z - 20);
+    scene.add(wall);
+    const frame = new THREE.Mesh(
+      new THREE.BoxGeometry(BOARD.right - BOARD.left + 60, BOARD.top - BOARD.bottom + 60, 16),
+      new THREE.MeshLambertMaterial({ color: "#8a5a2c" }),
+    );
+    frame.position.set(BOARD_CENTRE.x, BOARD_CENTRE.y, BOARD.z - 12);
+    scene.add(frame);
+    const board = new THREE.Mesh(
+      new THREE.PlaneGeometry(BOARD.right - BOARD.left, BOARD.top - BOARD.bottom),
+      new THREE.MeshLambertMaterial({ color: "#2f4a3a" }),
+    );
+    board.position.set(BOARD_CENTRE.x, BOARD_CENTRE.y, BOARD.z);
+    scene.add(board);
+    // answer buttons (a look-at target)
+    ["#7cc98d", "#84aef7", "#f2c27c"].forEach((c, i) => {
+      const b = new THREE.Mesh(new THREE.BoxGeometry(110, 24, 70), new THREE.MeshLambertMaterial({ color: c }));
+      b.position.set(ANSWERS.x - 140 + i * 140, 12, ANSWERS.z);
+      scene.add(b);
+    });
+    // soft blob shadow under the tutor
+    const shadow = new THREE.Mesh(
+      new THREE.CircleGeometry(150, 32),
+      new THREE.MeshBasicMaterial({ color: "#3c1e0a", transparent: true, opacity: 0.22, depthWrite: false }),
+    );
+    shadow.rotation.x = -Math.PI / 2;
+    shadow.scale.set(1, 0.45, 1);
+    shadow.position.y = 1;
+    scene.add(shadow);
+    // chalk ink, drawn from the real chalk tip
+    const inkPos = new Float32Array(INK_MAX * 3);
+    const inkGeo = new THREE.BufferGeometry();
+    inkGeo.setAttribute("position", new THREE.BufferAttribute(inkPos, 3).setUsage(THREE.DynamicDrawUsage));
+    inkGeo.setDrawRange(0, 0);
+    const ink = new THREE.LineSegments(inkGeo, new THREE.LineBasicMaterial({ color: "#f4f1e8" }));
+    ink.frustumCulled = false;
+    scene.add(ink);
 
-  // simulation loop: advances the chalk tip along the queued strokes at ~500 board px/s
-  useEffect(() => {
+    const b: Bench = { renderer, scene, camera, ctl: null, shadow, ink, inkPos, inkCount: 0, chalkTip: new THREE.Vector3(), fps: 0, frameMs: 0, calls: 0, tris: 0 };
+    bench.current = b;
+
+    const resize = () => {
+      const w = el.clientWidth;
+      const h = el.clientHeight;
+      renderer.setSize(w, h);
+      camera.aspect = w / h;
+      camera.fov = w / h < 1 ? 40 : 25;
+      camera.updateProjectionMatrix();
+    };
+    resize();
+    const ro = new ResizeObserver(resize);
+    ro.observe(el);
+
     let raf = 0;
     let last = performance.now();
+    let acc = 0;
+    let frames = 0;
+    let worst = 0;
+    const prevTip = new THREE.Vector3();
+    let hadTip = false;
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick);
-      const s = sim.current;
-      const dt = Math.min(1 / 30, (now - last) / 1000) * s.speed;
+      if (document.visibilityState === "hidden") {
+        last = now;
+        return; // paused while hidden (the controller tolerates missing updates)
+      }
+      const dtMs = now - last;
       last = now;
-      s.t += dt * 1000;
-      if (s.queue.length && anim.current?.holdBoard && s.seg > 0) {
-        s.tipActive = true; // the tutor asked the board to wait (turning / walking to the stroke)
-      } else if (s.queue.length) {
-        if (s.pause > 0) {
-          s.pause -= dt * 1000;
-          s.tipActive = true; // pen-up between strokes: the tip still "belongs" to the writing
-          return;
-        }
-        const stroke = s.queue[0];
-        if (s.seg === 0) {
-          s.tip = [stroke[0][0], stroke[0][1]];
-          inkRef.current = [...inkRef.current, [[stroke[0][0], stroke[0][1]]]];
-          s.seg = 1;
-        }
-        let step = 500 * dt;
-        while (step > 0 && s.seg < stroke.length) {
-          const [tx, ty] = stroke[s.seg];
-          const dx = tx - s.tip[0];
-          const dy = ty - s.tip[1];
-          const d = Math.hypot(dx, dy);
-          if (d <= step) {
-            s.tip = [tx, ty];
-            step -= d;
-            s.seg++;
-          } else {
-            s.tip = [s.tip[0] + (dx / d) * step, s.tip[1] + (dy / d) * step];
-            step = 0;
+      acc += dtMs;
+      frames++;
+      worst = Math.max(worst, dtMs);
+      if (acc >= 1000) {
+        b.fps = (frames * 1000) / acc;
+        b.frameMs = worst;
+        acc = 0;
+        frames = 0;
+        worst = 0;
+      }
+      const ctl = b.ctl;
+      if (ctl) {
+        ctl.update(dtMs / 1000);
+        b.shadow.position.x = ctl.root.position.x;
+        b.shadow.position.z = ctl.root.position.z;
+        // ink: segment from the previous chalk tip to this one while the pen is down
+        if (ctl.debug.penDown) {
+          ctl.root.updateMatrixWorld(true);
+          const chalkW = ctl.root.getObjectByName("chalkW");
+          if (chalkW) {
+            chalkW.getWorldPosition(b.chalkTip);
+            b.chalkTip.z = BOARD.z + 3;
+            if (hadTip && b.inkCount < INK_MAX - 2) {
+              b.inkPos.set([prevTip.x, prevTip.y, prevTip.z, b.chalkTip.x, b.chalkTip.y, b.chalkTip.z], b.inkCount * 3);
+              b.inkCount += 2;
+              b.ink.geometry.setDrawRange(0, b.inkCount);
+              (b.ink.geometry.attributes.position as THREE.BufferAttribute).needsUpdate = true;
+            }
+            prevTip.copy(b.chalkTip);
+            hadTip = true;
           }
-        }
-        const cur = inkRef.current[inkRef.current.length - 1];
-        inkRef.current = [...inkRef.current.slice(0, -1), [...cur, [s.tip[0], s.tip[1]]]];
-        setInk(inkRef.current);
-        s.tipActive = true;
-        if (s.seg >= stroke.length) {
-          s.queue.shift();
-          s.seg = 0;
-          s.pause = 60;
-        }
-      } else s.tipActive = false;
+        } else hadTip = false;
+      }
+      renderer.render(scene, camera);
+      b.calls = renderer.info.render.calls;
+      b.tris = renderer.info.render.triangles;
     };
     raf = requestAnimationFrame(tick);
-    const poll = setInterval(() => anim.current && setState(anim.current.state), 100);
+    const poll = setInterval(() => {
+      if (b.ctl) setDbg({ ...b.ctl.debug });
+      setPerf({ fps: Math.round(b.fps), ms: Math.round(b.frameMs), calls: b.calls, tris: b.tris });
+    }, 250);
+
+    // click the floor → walk there
+    const ray = new THREE.Raycaster();
+    const ndc = new THREE.Vector2();
+    const onClick = (e: PointerEvent) => {
+      const r = renderer.domElement.getBoundingClientRect();
+      ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+      ray.setFromCamera(ndc, camera);
+      const hit = ray.intersectObject(floor)[0];
+      if (hit && b.ctl) void b.ctl.walkTo(hit.point.setY(0));
+    };
+    renderer.domElement.addEventListener("pointerdown", onClick);
+
     return () => {
       cancelAnimationFrame(raf);
       clearInterval(poll);
+      ro.disconnect();
+      renderer.domElement.removeEventListener("pointerdown", onClick);
+      b.ctl?.dispose();
+      scene.traverse((o) => {
+        const m = o as THREE.Mesh;
+        if (m.isMesh || (o as THREE.Line).isLine) {
+          m.geometry?.dispose();
+          (m.material as THREE.Material)?.dispose();
+        }
+      });
+      renderer.dispose();
+      renderer.domElement.remove();
+      bench.current = null;
     };
   }, []);
 
-  const driver = useCallback((inp: AnimInput) => {
-    const s = sim.current;
-    if (realVoice.current) {
-      // a real voice line is playing (lip-sync overlay): the mouth follows its audio
-      inp.talking = mouth.speaking;
-      inp.amp = mouth.amp;
-    } else {
-      inp.talking = s.talking;
-      // synthetic voice: syllable-like bursts with short gaps
-      const ph = s.t / 1000;
-      const syl = Math.abs(Math.sin(ph * 9.5)) * (0.55 + 0.45 * Math.abs(Math.sin(ph * 2.3 + 1)));
-      inp.amp = s.talking ? (Math.sin(ph * 1.7) > -0.85 ? syl : 0) : 0;
-    }
-    inp.listening = s.listening;
-    inp.thinking = s.thinking;
-    inp.emotion = s.emotion;
-    inp.tipActive = s.tipActive;
-    inp.tipX = s.tip[0];
-    inp.tipY = s.tip[1];
-    inp.focusCount = s.focusCount;
-    inp.focusX = s.focus[0];
-    inp.focusY = s.focus[1];
-    inp.praiseCount = s.praiseCount;
-  }, []);
+  // load / switch the tutor
+  useEffect(() => {
+    let alive = true;
+    setStatus("yuklanmoqda…");
+    loadTripoRig(tutor).then(
+      (rig) => {
+        const b = bench.current;
+        if (!alive || !b) return rig.dispose();
+        const old = b.ctl;
+        const pos = old ? old.root.position.clone() : SPOTS.left.clone();
+        old?.dispose();
+        const ctl = createTutorController(rig, { calm, seed: 7 });
+        ctl.root.position.copy(pos);
+        ctl.setAnchors({ learner: b.camera.position, board: BOARD_CENTRE, answers: ANSWERS, boardNormal: new THREE.Vector3(0, 0, 1) });
+        b.scene.add(ctl.root);
+        b.ctl = ctl;
+        (window as unknown as { __tutor?: TutorControllerEx }).__tutor = ctl;
+        setStatus("tayyor");
+      },
+      (e) => alive && setStatus(`xato: ${String(e)}`),
+    );
+    return () => {
+      alive = false;
+    };
+    // calm is applied separately (setCalm) — no reload
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tutor]);
 
-  const onReady = useCallback((a: TutorAnimator) => {
-    anim.current = a;
-    a.speed = sim.current.speed;
-  }, []);
+  useEffect(() => {
+    bench.current?.ctl?.setCalm(calm);
+  }, [calm]);
 
-  const setSpd = (v: number) => {
-    setSpeed(v);
-    sim.current.speed = v;
-    if (anim.current) anim.current.speed = v;
-  };
+  const ctl = () => bench.current?.ctl ?? null;
+  const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-  const reset = () => {
-    scriptGen.current++;
-    setRunning(false);
-    const s = sim.current;
-    Object.assign(s, { talking: false, listening: false, thinking: false, emotion: "neutral", queue: [], seg: 0, pause: 0, tipActive: false });
-  };
   const clearInk = () => {
-    inkRef.current = [];
-    setInk([]);
-  };
-  const write = (strokes: Pt[][]) => {
-    sim.current.queue.push(...strokes.map((st) => st.map((p) => [p[0], p[1]] as Pt)));
+    const b = bench.current;
+    if (!b) return;
+    b.inkCount = 0;
+    b.ink.geometry.setDrawRange(0, 0);
   };
 
-  /** wait in simulated time (respects the speed slider) */
-  const wait = (ms: number, gen: number) =>
-    new Promise<void>((res) => {
-      const end = sim.current.t + ms;
-      const iv = setInterval(() => {
-        if (sim.current.t >= end || gen !== scriptGen.current) {
-          clearInterval(iv);
-          res();
-        }
-      }, 16);
-    });
-  const until = (f: () => boolean, gen: number) =>
-    new Promise<void>((res) => {
-      const iv = setInterval(() => {
-        if (f() || gen !== scriptGen.current) {
-          clearInterval(iv);
-          res();
-        }
-      }, 16);
-    });
-
-  const playScript = async () => {
-    reset();
+  /** walk to the board, write the strokes at hand speed (~600 board px/s), pen up between them */
+  const writeRows = async (rows: Pt[][][]) => {
+    const c = ctl();
+    if (!c) return;
+    const run = ++busy.current;
     clearInk();
-    const gen = ++scriptGen.current;
-    setRunning(true);
-    const s = sim.current;
-    s.talking = true; // talk
-    await wait(2200, gen);
-    s.talking = false;
-    write(ROW1); // turn → write 3 strokes
-    await until(() => !s.queue.length, gen);
-    await wait(250, gen);
-    write(FAR); // walk along the board, write
-    await until(() => !s.queue.length, gen);
-    await wait(1500, gen); // turn back
-    s.praiseCount++; // praise
-    await wait(2200, gen);
-    if (gen === scriptGen.current) setRunning(false);
+    c.event("writeStart");
+    await c.walkTo(SPOTS.board);
+    for (const row of rows) {
+      for (const stroke of row) {
+        if (run !== busy.current) return;
+        const pts = stroke.map(([x, y]) => flatToWorld(x, y));
+        let len = 0;
+        for (let i = 1; i < stroke.length; i++) len += Math.hypot(stroke[i][0] - stroke[i - 1][0], stroke[i][1] - stroke[i - 1][1]);
+        await c.write(pts, Math.max(180, (len / 600) * 1000));
+        c.penUp();
+        await sleep(140 + Math.random() * 120);
+      }
+      await sleep(350);
+    }
+    if (run !== busy.current) return;
+    await sleep(500);
+    c.event("writeEnd");
   };
 
-  const s = sim.current;
-  const btn = "rounded-full bg-white px-3 py-2 text-[13px] font-bold shadow-[0_2px_8px_rgba(0,0,0,.1)] active:scale-95";
+  const sayTest = async () => {
+    const c = ctl();
+    if (!c) return;
+    audioUrl.current ??= makeTestClip();
+    const audio = new Audio(audioUrl.current);
+    await c.say(SAMPLE, audio);
+  };
+
+  const saySynth = async () => {
+    const c = ctl();
+    if (!c) return;
+    try {
+      const u = new SpeechSynthesisUtterance(SAMPLE);
+      u.lang = "uz-UZ";
+      speechSynthesis.cancel();
+      speechSynthesis.speak(u);
+    } catch {
+      /* no speech synthesis: captions only */
+    }
+    await c.say(SAMPLE, null);
+  };
+
+  const btn = "min-h-11 rounded-xl border-2 border-[#e5e7eb] bg-white px-3 py-2 text-sm font-extrabold text-[#1b1f2a] shadow-[0_3px_0_#e5e7eb] active:translate-y-[2px] active:shadow-none";
+  const on = "border-[#84aef7] bg-[#eaf1fe] text-[#2563eb]";
+
   return (
-    <main className="mx-auto max-w-[1100px] p-3">
-      <h1 className="mb-2 text-[18px] font-black">Tutor animation bench</h1>
-      <div className="mb-2 flex flex-wrap gap-2">
-        {TUTORS.map((t) => (
-          <button key={t.id} type="button" className={`${btn} ${tutor === t.id ? "!bg-blue text-white" : ""}`} onClick={() => setTutor(t.id)}>
-            {t.label}
-          </button>
-        ))}
-      </div>
-      <div className="relative w-full overflow-hidden rounded-[16px]" style={{ aspectRatio: `${view.w} / ${view.h}` }}>
-        <svg viewBox={`${view.x0} ${view.y0} ${view.w} ${view.h}`} className="absolute inset-0 h-full w-full">
-          <Room />
-          <g transform={`translate(${BOARD_X},${BOARD_Y}) scale(${BOARD_S})`}>
-            <rect x="-18" y="-18" width="1036" height="661" fill="#7a4f2c" />
-            <rect x="0" y="0" width="1000" height="625" fill="#253a30" />
-            {ink.map((pl, i) => (
-              <polyline key={i} points={pl.map((p) => p.join(",")).join(" ")} fill="none" stroke="#f4f1e8" strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" />
-            ))}
-            {s.tipActive && <circle cx={s.tip[0]} cy={s.tip[1]} r={6} fill="#ffcc4d" />}
-          </g>
-        </svg>
-        <TutorCanvas key={tutor} characterId={tutor} view={view} driver={driver} onReady={onReady} />
-        <div className="absolute top-2 left-2 rounded-full bg-black/70 px-3 py-1 font-mono text-[13px] text-white" data-testid="anim-state">
-          {state}
+    <div className="flex min-h-dvh flex-col bg-[#f6efe6] text-[#1b1f2a] lg:flex-row" data-testid="dev-tutor">
+      <div ref={mount} className="relative h-[58dvh] w-full lg:h-dvh lg:flex-1">
+        <div className="pointer-events-none absolute left-3 top-3 rounded-xl bg-black/60 px-3 py-2 font-mono text-xs leading-5 text-white" data-testid="fps">
+          {perf.fps} fps · worst {perf.ms} ms · {perf.calls} calls · {Math.round(perf.tris / 1000)}k tris
+          <br />
+          {status}
+          {dbg && (
+            <>
+              <br />
+              {dbg.mode} · look {dbg.look} · mouth {dbg.mouth} {dbg.blinking ? "· blink" : ""} {dbg.walking ? "· walk" : ""} {dbg.turning ? "· turn" : ""}
+              {dbg.gesture ? ` · ${dbg.gesture}` : ""} {dbg.penDown ? `· pen (IK err ${dbg.ikErr.toFixed(1)})` : ""}
+            </>
+          )}
         </div>
       </div>
-
-      <div className="mt-3 flex flex-wrap gap-2">
-        <button type="button" className={`${btn} !bg-blue text-white`} onClick={() => void playScript()} disabled={running}>
-          {running ? "Playing…" : "Play lesson script"}
-        </button>
-        <button type="button" className={btn} onClick={() => { reset(); clearInk(); }}>idle (reset)</button>
-        <button type="button" className={btn} onClick={() => (s.talking = !s.talking)}>talk</button>
-        <button type="button" className={btn} onClick={() => (s.listening = !s.listening)}>listen</button>
-        <button type="button" className={btn} onClick={() => (s.thinking = !s.thinking)}>think</button>
-        <button type="button" className={btn} onClick={() => write(ROW1)}>turnToBoard + write</button>
-        <button type="button" className={btn} onClick={() => write(FAR)}>walkAlongBoard (far)</button>
-        <button type="button" className={btn} onClick={() => write(LOW)}>write low row</button>
-        <button type="button" className={btn} onClick={() => (s.queue = [])}>turnToLearner</button>
-        <button
-          type="button"
-          className={btn}
-          onClick={() => {
-            s.focus = [520, 300];
-            s.focusCount++;
-          }}
-        >
-          point
-        </button>
-        <button type="button" className={btn} onClick={() => s.praiseCount++}>praise</button>
-        <button type="button" className={btn} onClick={() => (s.emotion = s.emotion === "excited" ? "neutral" : "excited")}>excited</button>
-        <button type="button" className={btn} onClick={clearInk}>clear board</button>
+      <div className="flex w-full flex-col gap-3 overflow-y-auto p-3 lg:h-dvh lg:w-[420px]">
+        <Group title="Tutor">
+          {TRIPO_IDS.map((id) => (
+            <button key={id} className={`${btn} ${tutor === id ? on : ""}`} onClick={() => setTutor(id)} aria-pressed={tutor === id}>
+              {id}
+            </button>
+          ))}
+          <label className={`${btn} flex items-center gap-2 ${calm ? on : ""}`}>
+            <input type="checkbox" checked={calm} onChange={(e) => setCalm(e.target.checked)} aria-label="Calm mode" />
+            calm
+          </label>
+        </Group>
+        <Group title="Events">
+          {LESSON_EVENTS.map((e) => (
+            <button key={e} className={btn} onClick={() => ctl()?.event(e)}>
+              {e}
+            </button>
+          ))}
+        </Group>
+        <Group title="Gestures">
+          {GESTURES.map((g) => (
+            <button key={g} className={btn} onClick={() => void ctl()?.gesture(g)}>
+              {g}
+            </button>
+          ))}
+        </Group>
+        <Group title="Look at">
+          {(["learner", "board", "chalk", "answers"] as const).map((t) => (
+            <button key={t} className={btn} onClick={() => ctl()?.lookAt(t)}>
+              {t}
+            </button>
+          ))}
+          <button className={btn} onClick={() => ctl()?.lookAt(new THREE.Vector3(1400, 900, 400))}>
+            top-right point
+          </button>
+          <button className={btn} onClick={() => ctl()?.lookAt(null)}>
+            auto
+          </button>
+        </Group>
+        <Group title="Walk (or tap the floor)">
+          {Object.keys(SPOTS).map((k) => (
+            <button key={k} className={btn} onClick={() => void ctl()?.walkTo(SPOTS[k])}>
+              {k}
+            </button>
+          ))}
+        </Group>
+        <Group title="Write">
+          <button className={btn} onClick={() => void writeRows([ROW1])}>
+            2 + 3 = 5
+          </button>
+          <button className={btn} onClick={() => void writeRows([ROW1, ROW2])}>
+            two rows (low row bends)
+          </button>
+          <button className={btn} onClick={clearInk}>
+            wipe
+          </button>
+        </Group>
+        <Group title="Say (no VoiceLab)">
+          <button className={btn} onClick={() => void sayTest()}>
+            test audio (analyser)
+          </button>
+          <button className={btn} onClick={() => void saySynth()}>
+            speechSynthesis (text envelope)
+          </button>
+        </Group>
       </div>
-      <LipsyncDebug tutor={tutor} onVoice={(on) => (realVoice.current = on)} />
-      <label className="mt-3 flex items-center gap-3 text-[14px] font-bold">
-        Speed {speed.toFixed(2)}×
-        <input type="range" min={0.25} max={1} step={0.05} value={speed} onChange={(e) => setSpd(Number(e.target.value))} />
-      </label>
-    </main>
+    </div>
+  );
+}
+
+function Group({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="rounded-2xl border-2 border-[#e5e7eb] bg-white p-3">
+      <h2 className="mb-2 text-xs font-black uppercase tracking-wide text-[#667085]">{title}</h2>
+      <div className="flex flex-wrap gap-2">{children}</div>
+    </section>
   );
 }

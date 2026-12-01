@@ -195,26 +195,34 @@ describe("blink scheduler", () => {
 describe("walk", () => {
   it("speed eases in and out and peaks at WALK_VMAX", () => {
     const d = 900;
-    const T = walkDuration(d) * 1000;
+    const T = walkDuration(d);
     expect(walkSpeed(0, T, d)).toBeCloseTo(0);
     expect(walkSpeed(T, T, d)).toBeCloseTo(0);
-    expect(walkSpeed(T / 2, T, d) * 1000).toBeCloseTo(WALK_VMAX, 0);
+    expect(walkSpeed(T / 2, T, d)).toBeCloseTo(WALK_VMAX, 6);
     expect(walkProgress(T, T)).toBe(1);
+    // speed is the derivative of the progress, and it eases in (no jump at the start)
+    const h = 1e-4;
+    for (const t of [0.05, 0.2, T / 2, T - 0.2, T - 0.05]) expect(((walkProgress(t + h, T) - walkProgress(t - h, T)) / (2 * h)) * d).toBeCloseTo(walkSpeed(t, T, d), 1);
+    expect(walkSpeed(0.02, T, d)).toBeLessThan(WALK_VMAX * 0.02);
+    // a short shuffle never reaches cruising speed
+    const ts = walkDuration(60);
+    expect(walkSpeed(ts / 2, ts, 60)).toBeLessThan(WALK_VMAX);
+    expect(walkProgress(ts, ts)).toBe(1);
   });
 
   it("stride is tied to distance (no foot sliding): the planted foot moves exactly with the hips", () => {
     const hipH = 285;
     // integrate a walk at 60 fps: phase from distance, speed-dependent amplitude
     const d = 1200;
-    const T = walkDuration(d) * 1000;
+    const T = walkDuration(d);
     let phase = 0;
     let prevP = 0;
     let maxSlip = 0;
-    for (let t = 1000 / 60; t <= T; t += 1000 / 60) {
+    for (let t = 1 / 60; t <= T; t += 1 / 60) {
       const p = walkProgress(t, T);
       const ds = (p - prevP) * d;
       prevP = p;
-      const amp = legAmpFor(walkSpeed(t, T, d) * 1000);
+      const amp = legAmpFor(walkSpeed(t, T, d));
       const dPhase = phaseAdvance(ds, hipH, amp);
       // foot of the stance leg: x = hipH·sin(amp·sin(phase)); its motion relative to the ground =
       // body motion − foot motion under the hip; averaged over a step it must cancel
