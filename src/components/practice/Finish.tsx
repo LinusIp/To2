@@ -80,7 +80,7 @@ export function GoalDoneScreen({ tutorId, xp, goal, minutes, badge, next, more }
   );
 }
 
-export function StreakScreen({ streak, week, next, remind }: { streak: number; /** Mon..Sun: practised */ week: boolean[]; next: Act; remind: Act }) {
+export function StreakScreen({ streak, best, week, next, remind }: { streak: number; /** the record (server) */ best?: number; /** Mon..Sun: practised */ week: boolean[]; next: Act; remind: Act }) {
   const today = (new Date().getDay() + 6) % 7;
   return (
     <Shell testId="streak" primary={next} secondary={{ ...remind }}>
@@ -105,6 +105,7 @@ export function StreakScreen({ streak, week, next, remind }: { streak: number; /
           );
         })}
         <li className="col-span-7 mt-2 text-[14px] font-bold text-ink-2">{sx.streak.tomorrow(streak + 1)}</li>
+        {best != null && best > streak && <li className="col-span-7 text-[13px] font-extrabold text-mut">{sx.streak.best(best)}</li>}
       </ol>
     </Shell>
   );

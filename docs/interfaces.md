@@ -139,54 +139,24 @@ All in `src/components/screens/`. The practice + Path pages link into `/lesson/<
 
 **For To2-games:** `/all-done` and the Main card send the learner to `/games` when today's plan is done.
 
-**Stubs for To2-progress: v4 data (`feat/progress-v4`)** — all in `src/lib/client/progress.ts`, device-local
-(localStorage `to2-pref:*`), no server tables or APIs. Screens import only these names; To2-progress says below (in its
-section) which `src/lib/progress/client.ts` function replaces each one, and the bodies here then forward to it.
-```ts
-// types
-type GoalId = "light" | "medium" | "serious" | "intense";
-const GOALS: { id: GoalId; minutes: number; xp: number }[];           // 5/10 · 10/20 · 15/30 · 20/50
-interface Reminder { on: boolean; time: string /* "19:00" */ }
-const AVATAR_COLORS: readonly ["brand", "success", "purple", "orange", "teal"]; type AvatarColor = (typeof AVATAR_COLORS)[number];
-type AchievementId = "fiery" | "scholar" | "builder" | "sharp" | "fast" | "traveller";
-interface Achievement { id: AchievementId; value: number; goal: number }
-interface ReviewItem { skillId: string; q: string; given: string; answer: string; at: number }
-
-// daily goal                                    used by: OnbGoal, Main ring, practice end, GoalDone, AllDone
-goalOf(id: string): { id: GoalId; minutes: number; xp: number };
-getDailyGoal(): GoalId;
-setDailyGoal(id: GoalId): void;
-getTodayXp(): number;                                    // XP earned today
-addTodayXp(xp: number): { before: number; after: number };   // practice end
-goalJustReached(before: number, after: number): boolean;     // true once a day, when the goal is crossed
-// time                                          used by: practice end, GoalDone, Streak week, ParentDash
-addTodayMinutes(ms: number): void;
-getTodayMinutes(): number;
-getWeekMinutes(): number[];                              // Mon..Sun, this week
-activeDays(): boolean[];                                 // Mon..Sun practised (the Streak screen's week)
-// reminder                                      used by: OnbReminder, Settings (To2-native schedules the notification)
-getReminder(): Reminder;
-setReminder(r: Reminder): void;
-// profile extras                                used by: OnbProfile, Profile
-getAvatarColor(): AvatarColor;  setAvatarColor(c: AvatarColor): void;
-getWithParent(): boolean;       setWithParent(v: boolean): void;
-joinedAt(): Date;                                        // "Noyabr 2026 dan beri"
-// parent PIN                                    used by: ParentPin
-hasParentPin(): boolean;
-checkParentPin(pin: string): "ok" | "set" | "wrong";     // first PIN entered sets it
-// achievements                                  used by: Profile, Achievements, GoalDone ("Yangi yutuq")
-achievements(s: { streak: number; lessonsFinished: number; bestCombo?: number; worldsVisited?: number; towerFloors?: number; raceWins?: number }): Achievement[];
-getBestCombo(): number;  noteCombo(n: number): void;     // practice reports each first-try streak
-// review queue                                  used by: practice (2nd miss → push, right → clear), Review, AllDone
-getReviewQueue(): ReviewItem[];                          // newest first, max 12
-pushReview(item: ReviewItem): void;
-clearReview(q: string): void;
-// all done / update                             used by: Main card, practice end (→ /all-done), SystemOverlay
-dailyPlanDone(): boolean;                                // goal reached && review queue empty
-checkForUpdate(): Promise<{ version: string; url?: string } | null>;   // To2-native fills it; null today
-```
-Streak and best streak: screens read `user.streak` from `/api/user` (no best-streak stub; Streak shows the current one).
-Data the parent dashboard reads besides `getWeekMinutes`: per-topic mastery from `useMe().mastery` (real).
+**Progress data: wired to To2-progress (`feat/progress-v4` merged, 1 Dec 2026).** The device-local stubs
+(`src/lib/client/progress.ts`) are deleted; the screens call `@/lib/progress/client` as mapped in To2-progress's section:
+- Main: `getProgress()` → the goal ring (`today.xp` / `today.goal.xp`) and "all done" (`today.planDone` → O‘yinlarga o‘tish).
+- OnbGoal / OnbReminder / OnbProfile: `setDailyGoal`, `setReminder({on, time, permission: on ? "unknown" : "later"})`,
+  `saveSettings({avatarColor, withParent})`; saved values are read back with `getProgress()` and never overwrite a choice
+  made on the screen meanwhile. Settings: the reminder row reads/saves the same preference (offline → reverts + toast).
+- Practice: `/api/answer` gets `attemptId` + `question`; its `progress` outcome feeds GoalDone (`goalJustDone`, or
+  `today.goalDone && !goalShown` → `markGoalShown()`), a new badge on GoalDone (`newBadges[0]` → `markBadgesSeen`), and
+  Streak (shown when this run made today a streak day; `streak.current/best/week`). `addTime(ms, key)` at the end.
+  `planDone` → `/all-done`. No local XP / review / combo bookkeeping any more.
+- Review: `getReview()` lists today's items; the run happens on the Review screen with `answerReview(id, given, attemptId)`.
+- Achievements / Profile: `getAchievements()` / `getProgress().badges` (new ones marked seen), streak + avatar colour
+  from the snapshot. ParentPin / ParentDash: `getPinStatus`, `setParentPin` (first PIN), `unlockParent` (tries left / lock
+  time), `getParentSummary` (null → back to the PIN), `lockParent` (the lock button).
+- Still device-local, by To2-progress's mapping: `joinedAt()` and `checkForUpdate()` (To2-native) in `src/lib/client/device.ts`.
+- Loading = skeletons, offline / no profile (`null`) = a friendly line or the local default; nothing throws.
+- e2e: `e2e/progress-screens.spec.ts` (goal + reminder saved, review run, PIN + dashboard + lockout message, badges,
+  GoalDone → Streak → all done).
 
 **Not built, on purpose:** Welcome's "Menda hisob bor" (guest-only app, no accounts yet); the Report sheet's "Ovozli izoh"
 is a written comment (recording a child's voice would spend STT credits and store voice); the list of reported answers in

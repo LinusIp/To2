@@ -21,6 +21,11 @@ const local = (kv) => async (page) => {
   await page.evaluate((kv) => Object.entries(kv).forEach(([k, v]) => localStorage.setItem(`to2-pref:${k}`, v)), kv);
 };
 
+const miss = async (page) => {
+  for (const [skillId, q, answer, given] of [["frac-add-like", "2/7 + 3/7 = ?", "5/7", "5/14"], ["nat-mul", "3 × 5 = ?", "15", "8"], ["pct-of-number", "80 ning 25% i = ?", "20", "25"]])
+    await page.request.post("/api/answer", { data: { skillId, expect: { kind: answer.includes("/") ? "fraction" : "number", answer }, given, question: q, source: "practice", firstTry: true, hintUsed: false, msTaken: 3000 } });
+};
+
 // canvas screen → how to reach it in the app. `guest:false` = a fresh visitor. `before` runs before the route loads
 // (localStorage), `after` once it is on screen.
 export const SCREENS = [
@@ -49,7 +54,7 @@ export const SCREENS = [
   { id: "Done", route: "/practice/frac-add-like?demo=done" },
   { id: "GoalDone", route: "/practice/frac-add-like?demo=goal" },
   { id: "Streak", route: "/practice/frac-add-like?demo=streak" },
-  { id: "Review", route: "/review", before: local({ review: JSON.stringify([{ skillId: "frac-add-like", q: "2/7 + 3/7", given: "5/14", answer: "5/7", at: 1 }, { skillId: "mult-basic", q: "3 × 5", given: "8", answer: "15", at: 2 }, { skillId: "pct-of-number", q: "25% 80 dan", given: "25", answer: "20", at: 3 }]) }) },
+  { id: "Review", route: "/review", before: miss },
   { id: "Tutors", route: "/tutors" },
   { id: "AskTutor", route: "/tutors/ask?q=6%2F8%20ni%20qanday%20qisqartiraman%3F", wait: 4000 },
   { id: "Profile", route: "/profile" },

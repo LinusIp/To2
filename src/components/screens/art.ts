@@ -1,7 +1,7 @@
 // Real v4 art (public/ui, docs/interfaces-v4.md): the three Tripo tutors have every pose, the others a face only.
 // Screens ask for a pose; a tutor without that pose falls back to Ziyo's (same composition, so layouts hold).
 import type { CharacterId } from "@/config/characters";
-import type { AvatarColor } from "@/lib/client/progress";
+import type { AvatarColor } from "@/lib/progress/client";
 
 export type ArtPose = "idle_face" | "idle_half" | "wave_half" | "cheer_half" | "thumbs_half" | "point_full" | "think1" | "think2" | "board";
 export const TRIPO = ["ziyo", "lola", "blokbek"] as const;

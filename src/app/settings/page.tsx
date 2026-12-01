@@ -5,7 +5,7 @@
 //   OVOZ VA ESLATMA   sound effects, the tutor's voice speed (cycles slow → normal → fast), the daily reminder
 //   OTA-ONALAR UCHUN  the parent panel (PIN), reported answers
 //   + grade, change tutor, re-check, privacy, start over.
-// Settings live in the a11y store (src/lib/a11y) and prefs; the reminder is a typed stub (src/lib/client/progress.ts).
+// Settings live in the a11y store (src/lib/a11y) and prefs; the reminder preference on the server (src/lib/progress).
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ListGroup, ListRow, ScreenHeader, Stepper, SwitchRow } from "@/components/ui/v4";
@@ -17,7 +17,7 @@ import { getCharacter } from "@/config/characters";
 import { useA11y, clampRate } from "@/lib/a11y/settings";
 import { useMe } from "@/lib/client/me";
 import { readPref, writePref } from "@/lib/client/prefs";
-import { getReminder, setReminder, type Reminder } from "@/lib/client/progress";
+import { getProgress, setReminder, type Reminder } from "@/lib/progress/client";
 import { v4Tutor } from "@/components/screens/art";
 import { t } from "@/i18n/uz";
 import { ui } from "@/i18n/uz-ui";
@@ -32,20 +32,27 @@ export default function SettingsPage() {
   const { user, load, setUser } = useMe();
   const a = useA11y();
   const [sound, setSound] = useState(true);
-  const [rem, setRem] = useState<Reminder>({ on: false, time: "19:00" });
+  const [rem, setRem] = useState<Reminder>({ on: false, time: "19:00", permission: "unknown" });
   const [remOpen, setRemOpen] = useState(false);
   const [restart, setRestart] = useState(false);
   useEffect(() => {
     void load();
     useA11y.getState().hydrate();
     setSound(readPref("sound", "1") === "1");
-    setRem(getReminder());
+    void getProgress().then((s) => s && setRem(s.settings.reminder));
   }, [load]);
 
   const scaleIx = Math.max(0, SCALES.indexOf(a.textScale));
   const saveRem = (r: Reminder) => {
+    const before = rem;
     setRem(r);
-    setReminder(r);
+    void setReminder({ on: r.on, time: r.time }).then((saved) => {
+      if (saved) setRem(saved.reminder);
+      else {
+        setRem(before); // offline: nothing changed
+        toast(t.common.error);
+      }
+    });
   };
   const setGrade = async (g: number) => {
     if (!user || g === user.grade) return;
@@ -111,7 +118,7 @@ export default function SettingsPage() {
       <BottomSheet open={remOpen} onClose={() => setRemOpen(false)} title={sx.settings.reminderTime}>
         <div role="radiogroup" aria-label={sx.settings.reminderTime} className="grid grid-cols-2 gap-3">
           {TIMES.map((tm) => (
-            <button key={tm} type="button" role="radio" aria-checked={rem.on && rem.time === tm} onClick={() => saveRem({ on: true, time: tm })} className="v4-option v4-press ui-ring justify-center text-[18px] font-black">
+            <button key={tm} type="button" role="radio" aria-checked={rem.on && rem.time === tm} onClick={() => saveRem({ ...rem, on: true, time: tm })} className="v4-option v4-press ui-ring justify-center text-[18px] font-black">
               {tm}
             </button>
           ))}

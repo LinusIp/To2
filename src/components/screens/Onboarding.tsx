@@ -3,8 +3,8 @@
 // OnbReminder → OnbProfile → OnbReady → /home. Each step is a URL (?s=grade…), so the phone's back button walks back
 // through the steps. The guest is created (nickname = guest) when the grade is chosen, because the placement test needs
 // a learner; the name and colour are saved at OnbProfile. Data the backend doesn't keep yet (goal, reminder, colour,
-// "with a parent") goes through src/lib/client/progress.ts (typed stubs).
-import { useEffect, useMemo, useState } from "react";
+// "with a parent") is saved on the server through src/lib/progress/client.ts (offline: the step goes on, defaults stay).
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { MainButton, GhostButton } from "@/components/ui/Button";
@@ -17,7 +17,8 @@ import { AVATAR_BG, tutorArt, v4Tutor, type TripoTutor } from "./art";
 import { brand, GUEST_NAME } from "@/config/brand";
 import { getCharacter } from "@/config/characters";
 import { useMe } from "@/lib/client/me";
-import { AVATAR_COLORS, GOALS, getAvatarColor, getDailyGoal, getReminder, getWithParent, goalOf, joinedAt, setAvatarColor, setDailyGoal, setReminder, setWithParent, type AvatarColor, type GoalId } from "@/lib/client/progress";
+import { AVATAR_COLORS, GOALS, getProgress, goalOf, saveSettings, setDailyGoal, setReminder, type AvatarColor, type GoalId } from "@/lib/progress/client";
+import { joinedAt } from "@/lib/client/device";
 import type { PublicUser } from "@/lib/server/repo";
 import { sx } from "@/i18n/uz-screens";
 import { loadSettings } from "@/lib/a11y/settings";
@@ -48,21 +49,28 @@ export default function Onboarding() {
   const [name, setName] = useState("");
   const [color, setColor] = useState<AvatarColor>("brand");
   const [withParent, setParent] = useState(true);
+  const [remTime, setRemTime] = useState("19:00");
+  // what the learner already chose here: the saved settings arriving later never overwrite it
+  const touched = useRef(new Set<"goal" | "color" | "parent">());
   const [tested, setTested] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState(false);
 
   // a returning guest: start from what we know
   useEffect(() => {
-    void load().then((u) => {
+    void load().then(async (u) => {
       if (!u) return;
       setTutor(v4Tutor(u.characterId));
       setGrade(u.grade);
       if (u.nickname !== GUEST_NAME) setName(u.nickname);
+      // saved settings (goal, reminder time, colour, with a parent); no profile / offline → the defaults above
+      const s = await getProgress();
+      if (!s) return;
+      if (!touched.current.has("goal")) setGoal(s.settings.goalId);
+      if (!touched.current.has("color")) setColor(s.settings.avatarColor);
+      if (!touched.current.has("parent")) setParent(s.settings.withParent);
+      setRemTime(s.settings.reminder.time);
     });
-    setGoal(getDailyGoal());
-    setColor(getAvatarColor());
-    setParent(getWithParent());
   }, [load]);
 
   const go = (s: Step) => router.push(`/onboarding?s=${s}`);
@@ -89,10 +97,9 @@ export default function Onboarding() {
     setBusy(true);
     setErr(false);
     try {
-      setAvatarColor(color);
-      setWithParent(withParent);
       joinedAt();
       const u = await saveUser({ nickname: name.trim() || GUEST_NAME, grade, characterId: tutor });
+      await saveSettings({ avatarColor: color, withParent }); // null offline: the profile still goes on
       setUser(u);
       await load(true);
       void import("@/components/characters/glbTutor").then((m) => m.preloadGlb(tutor)).catch(() => {});
@@ -109,7 +116,7 @@ export default function Onboarding() {
       {sx.onb.error}
     </p>
   );
-  const next = (onClick: () => void, label: string = sx.onb.next, disabled = false) => (
+  const next = (onClick: () => void | Promise<void>, label: string = sx.onb.next, disabled = false) => (
     <>
       {errLine}
       <MainButton onClick={onClick} disabled={busy || disabled} data-testid="onb-next">
@@ -203,8 +210,11 @@ export default function Onboarding() {
         value={PCT.goal}
         label={sx.onb.progress(4, 6)}
         back={back}
-        footer={next(() => {
-          setDailyGoal(goal);
+        footer={next(async () => {
+          // saved before the next step reads the settings back (offline: null, the step still goes on)
+          setBusy(true);
+          await setDailyGoal(goal);
+          setBusy(false);
           go("reminder");
         })}
         testId="onb-goal"
@@ -214,7 +224,10 @@ export default function Onboarding() {
         </TutorSays>
         <div role="radiogroup" aria-label={sx.onb.goalAsk} className="mt-7 flex flex-col gap-3">
           {GOALS.map((g) => (
-            <OptionRow key={g.id} selected={g.id === goal} onClick={() => setGoal(g.id)} label={<b className="text-[17px] font-black">{sx.onb.goals[g.id]}</b>} meta={sx.onb.goalMeta(g.minutes, g.xp)} />
+            <OptionRow key={g.id} selected={g.id === goal} onClick={() => {
+                touched.current.add("goal");
+                setGoal(g.id);
+              }} label={<b className="text-[17px] font-black">{sx.onb.goals[g.id]}</b>} meta={sx.onb.goalMeta(g.minutes, g.xp)} />
           ))}
         </div>
         <p className="m-0 mt-4 flex items-start gap-2.5 rounded-tile bg-ground-2 px-3.5 py-3 text-[13px] font-bold text-ink-2">
@@ -225,9 +238,10 @@ export default function Onboarding() {
     );
 
   if (step === "reminder") {
-    const time = getReminder().time;
+    const time = remTime;
     const answer = (on: boolean) => {
-      setReminder({ on, time });
+      // the wish (+ "later" when declined); the OS permission + scheduling are To2-native's
+      void setReminder({ on, time, permission: on ? "unknown" : "later" });
       go("profile");
     };
     return (
@@ -258,7 +272,7 @@ export default function Onboarding() {
             <img src={face} alt="" width={40} height={40} className="v4-avatar" style={{ width: 40, height: 40, borderRadius: 10 }} />
             <span className="min-w-0">
               <b className="block text-[14px] font-black">{sx.onb.reminderPreview(brand.name, time)}</b>
-              <span className="block text-[13px] font-bold text-ink-2">{sx.onb.reminderBody(ch.name, goalOf(getDailyGoal()).minutes)}</span>
+              <span className="block text-[13px] font-bold text-ink-2">{sx.onb.reminderBody(ch.name, min)}</span>
             </span>
           </div>
         </div>
@@ -282,14 +296,20 @@ export default function Onboarding() {
           </div>
           <div role="radiogroup" aria-labelledby="onb-color" className="flex flex-wrap gap-3">
             {AVATAR_COLORS.map((c) => (
-              <button key={c} type="button" role="radio" aria-checked={c === color} aria-label={sx.onb.colorName[c]} className="v4s-swatch ui-ring" style={{ background: AVATAR_BG[c] }} onClick={() => setColor(c)}>
+              <button key={c} type="button" role="radio" aria-checked={c === color} aria-label={sx.onb.colorName[c]} className="v4s-swatch ui-ring" style={{ background: AVATAR_BG[c] }} onClick={() => {
+                  touched.current.add("color");
+                  setColor(c);
+                }}>
                 {(name.trim()[0] ?? "A").toUpperCase()}
               </button>
             ))}
           </div>
         </div>
         <label className="mt-5 flex cursor-pointer items-start gap-3 rounded-tile bg-ground-2 px-3.5 py-3">
-          <input type="checkbox" checked={withParent} onChange={(e) => setParent(e.target.checked)} className="mt-0.5 h-6 w-6 flex-none accent-[var(--color-success)]" />
+          <input type="checkbox" checked={withParent} onChange={(e) => {
+              touched.current.add("parent");
+              setParent(e.target.checked);
+            }} className="mt-0.5 h-6 w-6 flex-none accent-[var(--color-success)]" />
           <span className="text-[13px] leading-snug font-bold text-ink-2">{sx.onb.withParent}</span>
         </label>
         <Link href="/maxfiylik" className="ui-ring mt-3 inline-flex min-h-tap items-center text-[13px] font-extrabold text-brand underline">

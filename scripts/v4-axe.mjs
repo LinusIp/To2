@@ -29,10 +29,7 @@ for (const [id, route] of Object.entries(ROUTES)) {
     const page = await ctx.newPage();
     await page.route("**/api/tts**", (r) => r.fulfill({ status: 204 }));
     if (!FRESH.has(id)) await page.request.post("/api/user", { data: { nickname: "Aziz", grade: 7, characterId: "ziyo" } });
-    if (id === "Review") {
-      await page.goto("/maxfiylik");
-      await page.evaluate(() => localStorage.setItem("to2-pref:review", JSON.stringify([{ skillId: "frac-add-like", q: "2/7 + 3/7 = ?", given: "5/14", answer: "5/7", at: 1 }])));
-    }
+    if (id === "Review") await page.request.post("/api/answer", { data: { skillId: "frac-add-like", expect: { kind: "fraction", answer: "5/7" }, given: "5/14", question: "2/7 + 3/7 = ?", source: "practice", firstTry: true, hintUsed: false, msTaken: 3000 } });
     await page.goto(route, { waitUntil: "load" });
     await page.waitForTimeout(1500);
     const side = await page.evaluate(async () => {
