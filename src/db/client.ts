@@ -1,9 +1,10 @@
 import { drizzle } from "drizzle-orm/d1";
 import * as schema from "./schema";
 import { getEnv } from "@/lib/env";
+import { PROGRESS_DDL } from "./progressDdl";
 
 // Idempotent bootstrap so a fresh D1 (local or remote) works even before
-// `drizzle/` migrations are applied. Mirrors drizzle/0000_init.sql (+ 0001_ai_reports.sql).
+// `drizzle/` migrations are applied. Mirrors drizzle/0000_init.sql (+ 0001_ai_reports.sql, 0002_progress_v4.sql).
 const BOOTSTRAP = [
   `CREATE TABLE IF NOT EXISTS users (id text PRIMARY KEY NOT NULL, nickname text NOT NULL, grade integer NOT NULL, character_id text DEFAULT 'blokbek' NOT NULL, xp integer DEFAULT 0 NOT NULL, streak_days integer DEFAULT 0 NOT NULL, last_active_at integer NOT NULL, created_at integer NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS skill_mastery (user_id text NOT NULL, skill_id text NOT NULL, p_mastery real NOT NULL, attempts integer DEFAULT 0 NOT NULL, correct integer DEFAULT 0 NOT NULL, updated_at integer NOT NULL, PRIMARY KEY(user_id, skill_id))`,
@@ -22,6 +23,8 @@ const BOOTSTRAP = [
   // "Xabar berish": flagged tutor answers, NO personal data (src/lib/server/reports.ts, /dev/reports). Mirrors drizzle/0001_ai_reports.sql
   `CREATE TABLE IF NOT EXISTS ai_reports (id text PRIMARY KEY NOT NULL, created_at integer NOT NULL, kind text NOT NULL, skill_id text NOT NULL, segment_id text, answer_log_id integer, source text, tutor text, question text, answer text NOT NULL, reason text NOT NULL, comment text)`,
   `CREATE INDEX IF NOT EXISTS ai_reports_created_idx ON ai_reports (created_at)`,
+  // v4 progress layer (src/lib/progress/**). Mirrors drizzle/0002_progress_v4.sql
+  ...PROGRESS_DDL,
 ];
 
 let bootstrapped: Promise<void> | null = null;

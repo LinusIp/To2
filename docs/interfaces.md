@@ -156,3 +156,61 @@ The §2 signatures are unchanged. `createTutorController` returns `TutorControll
 - **Runner (To2-ai-tutor / To2-scene):** on a miss, say `feedbackFor(step, given)` (the matching distractor's feedback, else `wrong`), then `hints[n]` as before. Report `distractorFor(step, given)?.misconception` to To2-plans with the attempt.
 - **Data:** `PATH_SCRIPTS` (the first 5 grade-5 path lessons, in order: `nat-place-value`, `nat-add-sub`, `nat-mul`, `nat-div`, `nat-order-ops`), `DEMO_SCRIPTS` (same 4 keys as before), `LESSON_SCRIPTS` (all 9), `scriptFor(skillId)`. `demoScriptFor` is now an alias of `scriptFor`.
 - **Board convention (unchanged):** main work x 40–600, top → down. A `divider` at x 640, with side calculations at x ≥ 660, y < 430, yellow, size `s`. The `SIDE_BOARD` slate (560,430) stays empty. The answer is yellow `ans`, with a yellow ellipse and a `tick`. At most 1 `strike`.
+
+Branch `feat/progress-v4`. Data for OnbGoal, GoalDone, OnbReminder, Streak, Achievements, ParentPin, ParentDash, Review,
+AllDone, OnbProfile (avatar colour / with parent) and OnbPlacement. **Screens import only `@/lib/progress/client`**
+(`"use client"`, typed, never throws; offline / no profile → `null` and the screen keeps its local default).
+
+**Tables** (migration `drizzle/0002_progress_v4.sql`, also bootstrapped by `src/db/client.ts`; orchestrator applies it at
+release: `pnpm wrangler d1 execute to2 --remote --file drizzle/0002_progress_v4.sql --yes`):
+`progress_profile` (goal, reminder pref + permission, avatar colour, with-parent, streak current/best/last day, combo,
+race wins, tower best) · `daily_activity` (per learner per Tashkent day: XP, active ms, answers, lessons, goal done/shown,
+double-submit keys) · `achievements` (badge + unlocked/seen dates) · `parent_pins` (PBKDF2 hash + salt, failed count, lock)
+· `review_items` (missed questions, Leitner box, due date). No names/phones/IPs/device ids. All writes go to D1.
+
+**Rules.** Days = Asia/Tashkent calendar days from the SERVER clock (device time zone never used). Streak: any answer
+(right or wrong), finished lesson or XP counts; same day = no change; next day +1; a gap → 1; `best` = server "Rekord";
+shown as 0 after a missed day. Goal is met by XP (minutes shown). Review: a miss comes back in 10 min (box 0), then
++1/+3/+7 days at 00:00 Tashkent, then done; a miss resets to box 0. PIN: 4 digits, hash only; 5 wrong → locked 1 min, then
+5/15/60 min; the panel stays open 15 min (HttpOnly cookie).
+
+**Stub → real function** (stubs: `src/lib/client/progress.ts` on `feat/v4-ui`). All real ones are `async`.
+| UI stub | Replace with (`@/lib/progress/client`) |
+|---|---|
+| `GOALS`, `goalOf`, `GoalId` | same names (identical ids/minutes/XP) |
+| `getDailyGoal()` / `setDailyGoal(id)` | `(await getProgress())?.settings.goalId` / `setDailyGoal(id)` |
+| `getTodayXp()`, `getTodayMinutes()` | `getProgress()` → `today.xp`, `today.minutes`, `today.ratio` |
+| `addTodayXp(xp)` | nothing: the server counts XP from `/api/answer`, lessons, diagnostic. `/api/answer` now returns `progress: ActivityOutcome` (`todayXp`, `goalXp`, `goalJustDone`, `streak`, `bestStreak`, `newBadges`) |
+| `addTodayMinutes(ms)` | `addTime(ms, key?)` (≤ 10 min per call, ≤ 4 h a day; same key counted once) |
+| `goalJustReached(before, after)` | `progress.goalJustDone` from the answer response, or `today.goalDone && !today.goalShown`; then `markGoalShown()` |
+| `getWeekMinutes()` / `activeDays()` | `getParentSummary().week.minutes` / `getProgress().streak.week` (Mon..Sun) |
+| `getReminder()` / `setReminder(r)` | `settings.reminder` (`{on, time, permission}`) / `setReminder({on?, time?, permission?})` — permission `unknown|granted|denied|later`; scheduling the notification is To2-native's |
+| `getAvatarColor()` / `setAvatarColor(c)` | `settings.avatarColor` / `setAvatarColor(c)` (same `AVATAR_COLORS`) |
+| `getWithParent()` / `setWithParent(v)` | `settings.withParent` / `setWithParent(v)` |
+| `joinedAt()` | keep local for now (not stored server-side) |
+| `hasParentPin()` | `(await getPinStatus())?.hasPin` (also `locked`, `lockedUntil`, `triesLeft`, `unlocked`) |
+| `checkParentPin(pin)` → ok/set/wrong | no PIN yet: `setParentPin(pin)` (also opens the panel); else `unlockParent(pin)` → `{result:"ok"}` \| `{result:"wrong", triesLeft, lockedUntil}` \| `{result:"locked", lockedUntil}` \| `{result:"no-pin"}` \| `{result:"offline"}`. Change: `setParentPin(new, current)`. Close: `lockParent()` |
+| ParentDash data | `getParentSummary()` → `ParentSummary` (`nickname`, `week{days,minutes,totalMinutes}`, `streak`, `goal`, `skills[{title,section,subject,p,level}]`, `counts{mastered,inProgress,weak,lessonsFinished,badges}`, `weakest` for the tutor tip, `recent[]`); `null` = locked → show ParentPin |
+| `achievements(stats)`, `AchievementId` | `getProgress().badges` or `getAchievements()` → `BadgeView[]` (`id, value, goal, unlocked, unlockedAt, isNew`); same 6 ids; `newBadges` + `markBadgesSeen(ids?)` |
+| `noteCombo(n)` / `getBestCombo()` | nothing: the server counts right-in-a-row from answers |
+| `readPref("tower-floors")`, `readPref("race-wins")` | To2-games calls `noteTower(floors)` at tower end and `noteRaceWin()` on a won race (both return newly unlocked badges) |
+| `getReviewQueue()` | `getReview()` → `{today: ReviewItemView[] (q, given, answer, skillTitle, box, dueAt), dueToday, later, nextDueAt}` |
+| `pushReview(item)` / `clearReview(q)` | nothing: every wrong `/api/answer` with `question` is queued; answer on the Review screen with `answerReview(id, given, attemptId?)` |
+| `dailyPlanDone()` | `getProgress().today.planDone` (goal met AND `today.reviewDue === 0`) |
+| placement (`/api/diagnostic`) | unchanged API; typed wrappers `startPlacement()`, `answerPlacement(a)`, `dontKnowPlacement()` (= answer `""`), `skipPlacement()`, `PLACEMENT_LENGTH = 8`; `getProgress().placementDone` |
+| `checkForUpdate()` | not mine (To2-native) |
+
+**One call for Home:** `getProgress()` → `ProgressSnapshot { day, settings, today{goal,xp,minutes,ratio,goalDone,goalShown,
+reviewDue,planDone,…}, streak{current,best,doneToday,week}, badges, newBadges, placementDone }`.
+
+**Asks / notes for other sessions**
+- Answer screens (practice, lesson quiz, games): send `attemptId: crypto.randomUUID()` per tap in `/api/answer` (optional;
+  a double tap is then recorded once) and pass `question` (text) so misses reach the review queue.
+- To2-games: `noteTower(floors)` / `noteRaceWin()`; `/api/games/answer` already feeds XP, streak and combo through
+  `recordAnswer` (its response does not carry `progress` yet; call `getProgress()` after a round).
+- Lesson/practice/game screens: `addTime(ms, key)` when the screen closes (and every ~5 min while open).
+- Shared files touched (additive only): `src/lib/server/repo.ts` (`recordAnswer` takes `attemptId`, returns `progress`;
+  hooks in `addXp`, `finishLessonRow`, `deleteUser`) and `src/app/api/answer/route.ts` (`attemptId` in, `progress` +
+  `duplicate` out).
+- Known limit: the first PIN can be set by whoever opens the panel first (no parent account yet). A forgotten PIN has no
+  reset except "Boshidan boshlash" (deletes the profile). TODO(team) with a parent account later.
