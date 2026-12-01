@@ -7,6 +7,8 @@ import type { LessonSegment } from "@/lib/ai/schema";
 export interface TutorStreamHandlers {
   onSegment: (s: LessonSegment) => void;
   onMeta?: (m: Record<string, unknown>) => void;
+  /** format "steps": one lesson-script Step per `step` event (validated by the caller) */
+  onStep?: (s: unknown) => void;
 }
 
 export interface TutorStreamResult {
@@ -47,6 +49,7 @@ export async function readTutorStream(res: Response, h: TutorStreamHandlers): Pr
         continue; // a garbled event is skipped, not fatal
       }
       if (event === "segment") h.onSegment(parsed as LessonSegment);
+      else if (event === "step") h.onStep?.(parsed);
       else if (event === "meta") h.onMeta?.(parsed as Record<string, unknown>);
       else if (event === "error") throw new TutorStreamError(parsed.message ?? "tutor error");
       else if (event === "done") {
