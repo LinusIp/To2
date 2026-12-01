@@ -7,7 +7,7 @@ import * as THREE from "three";
 import { loadTripoRig, type TripoId } from "@/lib/tutor/load";
 import { createTutorController, type TutorController } from "@/lib/tutor/controller";
 import { newDpr, resetDpr, stepDpr } from "@/lib/anim/pixelRatio";
-import { FLOOR_Z, SPOTS_IMG, TUTOR_HEIGHT, frustum, type View } from "./geometry";
+import { FLAT, FLOOR_Z, IMG, SPOTS_IMG, TUTOR_HEIGHT, flatToWorldXYZ, frustum, type View } from "./geometry";
 
 export { THREE };
 
@@ -156,6 +156,12 @@ export function createStage3D(canvas: HTMLCanvasElement): Stage3D {
       tutorScale = TUTOR_HEIGHT / (rig.height || 750);
       ctl.root.scale.setScalar(tutorScale);
       ctl.root.position.set(SPOTS_IMG.front.x, -SPOTS_IMG.front.y, FLOOR_Z);
+      // where "learner" / "board" / "answers" are in this scene (the camera looks down −Z)
+      ctl.setAnchors({
+        learner: new THREE.Vector3(IMG.w / 2, -SPOTS_IMG.front.y + TUTOR_HEIGHT * 0.85, 3000),
+        board: new THREE.Vector3(...flatToWorldXYZ(FLAT.w / 2, FLAT.h / 2)),
+        answers: new THREE.Vector3(IMG.w / 2, -IMG.h, 1500),
+      });
       if (tutor) {
         scene.remove(tutor.root);
         tutor.dispose();
