@@ -7,7 +7,8 @@ import { memo, useEffect, useId, useMemo, useRef, useState } from "react";
 import type { Color } from "@/lib/ai/schema";
 import { BOARD_H, BOARD_W, SIDE_BOARD, SIDE_PAD_X, bbox, type BoardEl, type BoardState } from "@/lib/board/model";
 import { boardFocus, boardTip } from "@/lib/board/tip";
-import { chalkEllipse, pathD, progressOf, rngFrom, strokesFor, type PlotFn, type Stroke } from "./handwriting";
+import { chalkEllipse, pathD, progressOf, rngFrom, strokesFor, type PlotFn } from "./handwriting";
+import { boundsOf, hash, inkFor, plotCache, type Ink } from "./ink";
 import { TypedText, isTypedOp, useTypedBoard } from "./typed"; // a11y-hook: typed board (inclusive mode)
 
 export type BoardTheme = "chalk";
@@ -23,17 +24,7 @@ const CHALK: Record<Color | "dim", string> = {
   dim: "rgba(243,240,230,.35)",
 };
 
-function hash(s: string) {
-  let h = 2166136261;
-  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
-  return h >>> 0;
-}
-
-/** One random seed per page load → each run of a lesson looks a little different. */
-const SESSION_SEED = Math.floor(Math.random() * 1e9);
-
 // lazily compiled plot functions (mathjs is only loaded when a plot appears)
-const plotCache = new Map<string, PlotFn>();
 function usePlotFns(els: BoardEl[]) {
   const [, force] = useState(0);
   const fns = els.filter((e) => e.cmd.op === "plot").map((e) => (e.cmd as { fn: string }).fn);
@@ -60,40 +51,6 @@ function usePlotFns(els: BoardEl[]) {
   return (fn: string) => plotCache.get(fn) ?? null;
 }
 
-/**
- * Strokes + their SVG path strings, computed once per element (not per frame). Keyed by the command
- * object (board commands are immutable: a changed element gets a new cmd), then by element key
- * (it seeds the handwriting jitter) and the plot function (null until mathjs has compiled it).
- */
-interface Ink {
-  strokes: Stroke[];
-  ds: string[];
-  plotFn: PlotFn;
-  /** bounds of the strokes (board coords), for the live element's own filter region */
-  box: { x: number; y: number; w: number; h: number };
-}
-function boundsOf(strokes: Stroke[]) {
-  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-  for (const s of strokes)
-    for (const [x, y] of s.pts) {
-      if (x < x0) x0 = x;
-      if (y < y0) y0 = y;
-      if (x > x1) x1 = x;
-      if (y > y1) y1 = y;
-    }
-  return Number.isFinite(x0) ? { x: x0, y: y0, w: x1 - x0, h: y1 - y0 } : { x: 0, y: 0, w: 0, h: 0 };
-}
-const inkCache = new WeakMap<object, Map<string, Ink>>();
-function inkFor(el: BoardEl, plotFn: PlotFn): Ink {
-  let byKey = inkCache.get(el.cmd);
-  if (!byKey) inkCache.set(el.cmd, (byKey = new Map()));
-  const hit = byKey.get(el.key);
-  if (hit && hit.plotFn === plotFn) return hit;
-  const strokes = strokesFor(el.cmd, rngFrom(SESSION_SEED ^ hash(el.key + JSON.stringify(el.cmd))), plotFn);
-  const ink = { strokes, ds: strokes.map((s) => pathD(s.pts)), plotFn, box: boundsOf(strokes) };
-  byKey.set(el.key, ink);
-  return ink;
-}
 const plotOf = (el: BoardEl, plot: (fn: string) => PlotFn): PlotFn => (el.cmd.op === "plot" ? plot(el.cmd.fn) : null);
 
 const Strokes = memo(function Strokes({ ink, drawn }: { ink: Ink; drawn: number[] | null }) {
