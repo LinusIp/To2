@@ -95,11 +95,20 @@ test("1st miss: an amber hint sheet (never red); 2nd miss: the answer + why, the
   await expect(display(page)).toHaveAttribute("data-state", "wrong");
   expect(await display(page).evaluate((el) => getComputedStyle(el).borderTopColor)).toBe(AMBER_LINE);
   expect(await sheet(page, "hint").evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(AMBER_SOFT);
-  // the AI report flag sits on the sheet and opens the v4 report sheet
+  // the AI report flag sits on the sheet and opens the v4 report sheet: pick a reason, write a comment, send
   await sheet(page, "hint").getByRole("button", { name: "Xabar berish" }).click();
-  await expect(page.getByRole("dialog", { name: "Nima noto‘g‘ri?" })).toBeVisible();
-  await page.keyboard.press("Escape");
+  const rep = page.getByRole("dialog", { name: "Nima noto‘g‘ri?" });
+  await expect(rep).toBeVisible();
+  await expect(rep.getByRole("button", { name: "Yuborish" })).toBeDisabled(); // a reason first
+  await rep.getByRole("button", { name: "Tushunarsiz" }).click();
+  await rep.getByRole("button", { name: "Ovozli izoh" }).click();
+  const comment = `e2e-hint-${Math.random().toString(36).replace(/[^a-z]/g, "").slice(0, 8)}`;
+  await rep.getByRole("textbox").fill(comment);
+  await rep.getByRole("button", { name: "Yuborish" }).click();
+  await expect(page.getByText("Rahmat! Tekshirib chiqamiz.")).toBeVisible();
   await expect(page.getByRole("dialog")).toHaveCount(0);
+  const stored = ((await (await page.request.get("/dev/reports")).json()) as { reports: { comment: string | null; kind: string; reason: string; answer: string }[] }).reports.find((x) => x.comment === comment);
+  expect(stored).toMatchObject({ kind: "practice", reason: "unclear", answer: NUMBER.hint });
   // "Yana urinish" closes the hint; editing clears the wrong state
   await sheet(page, "hint").getByRole("button", { name: "Yana urinish" }).click();
   await expect(sheet(page, "hint")).toHaveCount(0);

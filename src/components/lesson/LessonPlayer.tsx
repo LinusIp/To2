@@ -171,7 +171,7 @@ function StepHeader({ sectionLabel, lessonLabel, title, started }: { sectionLabe
   return (
     <div className="flex flex-col gap-2.5">
       <div className="flex items-center justify-between gap-3 md:hidden">
-        <span className="inline-flex min-h-8 items-center rounded-pill bg-success-soft px-3.5 py-1 text-label font-extrabold text-cta">
+        <span className="inline-flex min-h-8 items-center rounded-pill bg-success-soft px-3.5 py-1 text-label font-extrabold text-success-ink">
           {sectionLabel} · {lessonLabel}
         </span>
         {started && <span className="text-label font-extrabold whitespace-nowrap text-mut">{ui.learn.stepOf(i, n)}</span>}

@@ -133,6 +133,8 @@ games. Components + props: `docs/interfaces-v4.md` §1b.
 Loading), open `<ReportSheet>` from the lesson's flag (the mockup's Report), and `<AIErrorScreen>` when STT hears nothing.
 All in `src/components/screens/`. The practice + Path pages link into `/lesson/<skill>` as before.
 
+**For To2-scene, one line touched in your file:** `src/components/lesson/LessonPlayer.tsx:174`, the lesson chip `text-cta` → `text-success-ink` (v4 green on success-soft is 4.31:1 at 12 px; a11y.spec failed). Keep it when you rework the lesson chrome.
+
 **For To2-games:** `/all-done` and the Main card send the learner to `/games` when today's plan is done.
 
 **Stubs for To2-progress: v4 data (`feat/progress-v4`)** — all in `src/lib/client/progress.ts`, device-local
