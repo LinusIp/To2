@@ -2063,3 +2063,33 @@ Branch `worktree-agent-aac15f0da3e73f7a3` (base `claude/start-3e8a21`, merged up
   - The "Iliq" colour option.
   - Real-device checks.
   - One accidental guest user ("Aziz") was created on production by an agent's script on 30 Nov. Left as is pending the user's OK.
+
+## To2-learning-content: lesson scripts v4 (1 Dec 2026, Phase 1, interfaces-v4 §4)
+- ✅ **`src/lib/lesson/script.ts`** turns a lesson into data. It contains:
+  - The zod `LessonScript` / `Step`, exactly as in §4.
+  - `parseLessonScript`, which gives readable errors (`steps[3] (ask "id").expect…`) and has a lenient chalk option for LLM output. Also `parseSteps` and `loadLessonScript`.
+  - `validateLessonScript`, which checks the content rules: at most 2 sentences per spoken line; every ask has an expect, at least 1 hint, and right and wrong lines; choice answers are among the choices; chalk is valid against `BoardCommand`; chalk targets are already drawn; chalk stays on the board; at most 1 strike; spoken text is TTS-friendly.
+  - Two converters: `segmentsToScript` and `scriptToSegments`.
+  - The format is documented at the top of the file. The "§4 as built" note is in `docs/interfaces-v4.md`. The shape is unchanged.
+- ✅ **4 demo lessons** are in `src/data/lessons/*.json`. `index.ts` (`DEMO_SCRIPTS`, `demoScriptFor`) parses them at import. Each lesson is Socratic, writes top-left → down, has side calculations behind a divider, and ends with the answer in yellow, ringed, with a green tick.
+  | Lesson | Steps | Asks | Self-correction |
+  |---|---|---|---|
+  | `frac-add-unlike`: 1/2 + 1/3 = 5/6 | 14 | 3 (EKUK choice, 1/3 = ?/6, 3/6 + 2/6) | 1/2 + 1/3 = 2/5 struck. A 2/5 bar shows it is shorter than 1/2 |
+  | `eq-two-step`: 2x + 3 = 11 | 12 | 3 (which step, choice; 2x = 8; x = 4) | x = 8 − 2 = 6 struck (2 · 6 = 12 ≠ 8) |
+  | `pct-of-number`: 25 % of 120 | 14 | 3 (25/100 = 1/4, choice; 120 : 4; 50 % of 80) | 120 − 25 = 95 struck |
+  | `geo-area-rect`: 5 m × 3 m | 12 | 3 (squares per row, choice; area, choice; 8 × 4) | none (area vs perimeter is taught as a contrast step) |
+  - Every hint targets a real misconception: adding numerators and denominators, keeping the numerator, using 12 instead of the least multiple, changing only one side, subtracting instead of dividing, 25 % read as 1/25, subtracting the percent, counting lines instead of cells, perimeter instead of area.
+  - Fraction readings use the standard form ("ikkidan bir", "oltidan besh"). The old mock said "bir ikkidan bir".
+- 🧪 **Tests:** `src/lib/lesson/script.test.ts` and `src/data/lessons/lessons.test.ts`, 80 tests.
+  - Every demo parses and validates with 0 errors and 0 warnings.
+  - The maths is checked three ways:
+    - every ask is recomputed independently with mathjs, and the real `checkAnswer` accepts the answer and rejects every distractor;
+    - every finished equality written on the board is evaluated;
+    - fraction bars are checked against their labels.
+  - The deliberate mistakes are checked to be real mistakes.
+  - Board layout is checked with the real handwriting strokes over 3 seeds after every step: everything stays on the board, nothing overlaps, and the interruption slate stays free. A test also checks that every chalk character has a glyph.
+  - The converter round-trips all 6 existing `DEMO_LESSONS` (segments → script → segments). It keeps every spoken line, every ask with its expect, and the board command order, and each praise keeps its board. The 4 demo scripts also go script → segments → script.
+- ⚠️ **Found for To2-scene:** the handwriting engine has no `<` / `>` glyphs (CLAUDE.md §5b lists them), so "2/5 < 1/2" drew as "2/5  1/2". The demos avoid them.
+- ⚠️ `tutorId` per lesson is my choice: blokbek for fractions and area, ziyo for the equation, lola for percentages.
+- ⚠️ Nothing uses the scripts yet. The runner and `/api/tutor` are To2-ai-tutor's work in Phase 2.
+- **Checks:** `tsc --noEmit` is clean (after `pnpm cf-typegen` generates the worker types in the worktree). `pnpm vitest run` 553/553 · `pnpm build` ok · 0 VoiceLab credits · no dev server used · no TODO-CHECK items.
