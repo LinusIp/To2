@@ -80,6 +80,11 @@ export interface TutorDebug {
 export interface TutorControllerEx extends TutorController {
   setAnchors(a: TutorAnchors): void;
   readonly debug: TutorDebug;
+  /**
+   * Heights above the tutor's feet (world units, i.e. rig units × root scale) that the chalk can reach.
+   * Keep written rows inside this band (the arms are rigid blocks: lower rows can't be reached).
+   */
+  writeBand(): { low: number; high: number };
 }
 
 // ── tuning ─────────────────────────────────────────────────────────────────────────────────
@@ -198,7 +203,8 @@ class Controller implements TutorControllerEx {
   private pathTimes: Float32Array = new Float32Array(0); // ms at which each point is reached
   private strokeT0 = 0;
   private strokeDur = 0;
-  private stroking = false;
+  /** pen state: 0 = lifted (or no stroke), 1 = in the air on the way to a stroke, 2 = on the board */
+  private pen: 0 | 1 | 2 = 0;
   private penLifted = true;
   private lastPenAt = -1e9;
   private readonly tipWorld = new THREE.Vector3();
@@ -206,8 +212,15 @@ class Controller implements TutorControllerEx {
   private tipFromT0 = -1e9;
   private readonly tipSmooth = new THREE.Vector3();
   private tipValid = false;
+  /** the lifted hand, in the BODY frame (it travels with the body while he sidesteps) */
+  private readonly liftLocal = new THREE.Vector3();
+  private hasLift = false;
+  private apT0 = -1; // approach start (ms), −1 = not started (waiting for a sidestep to end)
+  private apDur = 0;
+  private readonly apFrom = new THREE.Vector3();
   private readonly writeDone = newPending();
   private bend = 0;
+  private bendPlan = 0;
 
   // scratch
   private readonly v1 = new THREE.Vector3();
@@ -253,6 +266,12 @@ class Controller implements TutorControllerEx {
 
   setCalm(calm: boolean) {
     this.calm = calm;
+  }
+
+  writeBand() {
+    const b = writeBandOf(this.shoulderY, this.reach);
+    const s = this.scale();
+    return { low: b.low * s, high: b.high * s };
   }
 
   lookAt(target: LookTarget) {
@@ -359,27 +378,38 @@ class Controller implements TutorControllerEx {
       this.pathTimes[i] = t;
       t += dwell[i] * dScale;
     }
-    this.strokeT0 = this.now;
     this.strokeDur = dur;
-    this.stroking = true;
-    // pen down: the tip travels from where it is to the stroke start
-    this.tipFrom.copy(this.tipValid ? this.tipSmooth : this.tipWorld.set(path[0].x, path[0].y, path[0].z));
-    this.tipFromT0 = this.now;
+    // 1. step along the board first if the stroke is out of comfortable reach, 2. move the hand to
+    // the stroke start in the air, 3. touch down and write the stroke exactly (stepTip)
+    this.pen = 1;
+    this.apT0 = -1;
     this.penLifted = false;
     this.lastPenAt = this.now;
     if (this.now < this.glanceUntil) this.glanceUntil = Math.min(this.glanceUntil, this.now + 120);
-    this.ensureReach(path[0], path[n - 1]);
-    return this.wait(this.writeDone, dur);
+    this.planStance(path);
+    const walkMs = this.walking ? this.wDur - this.wT : 0;
+    return this.wait(this.writeDone, walkMs + 300 + dur);
   }
 
   penUp() {
-    this.stroking = false;
     this.finish(this.writeDone);
-    if (this.penLifted) return;
+    if (this.pen === 0) return;
+    const wasDown = this.pen === 2;
+    this.pen = 0;
     this.penLifted = true;
+    this.lastPenAt = this.now;
+    if (!this.tipValid) return;
+    // the hand comes off the board: back toward the body and a little up, then travels with the body
+    this.rig.root.getWorldDirection(this.v3); // rig +Z in world (toward the board while writing)
+    const s = this.scale();
+    this.v1.copy(this.tipSmooth).addScaledVector(this.v3, -22 * s);
+    this.v1.y += 8 * s;
+    this.rig.body.updateMatrixWorld(true);
+    this.liftLocal.copy(this.rig.body.worldToLocal(this.v1));
+    this.hasLift = true;
     this.tipFrom.copy(this.tipSmooth);
     this.tipFromT0 = this.now;
-    this.lastPenAt = this.now;
+    if (!wasDown) return;
     // between lines: a quick look over the shoulder at the learner (not every time)
     if (!this.calm && this.now - this.lastGlance > 3000 && rand(this.rng) < 0.7) {
       this.glanceUntil = this.now + randRange(this.rng, 550, 800);
@@ -541,7 +571,7 @@ class Controller implements TutorControllerEx {
     slowT[C.lean] += 0.045 * wAsk;
     slowT[C.headRoll] += 0.07 * wAsk;
     slowT[C.headPitch] += -0.02 * wAsk;
-    slowT[C.lean] += (0.07 + this.bend * 0.8) * wWrite;
+    slowT[C.lean] += (0.07 + this.bend) * wWrite; // bends at the hips for low rows
     slowT[C.pOut] += 0.04 * wWrite;
     slowT[C.pElb] += 0.1 * wWrite;
 
@@ -646,7 +676,7 @@ class Controller implements TutorControllerEx {
     d.blinking = blinking;
     d.yaw = this.yaw;
     d.amp = amp;
-    d.penDown = this.stroking && !this.penLifted;
+    d.penDown = this.pen === 2;
   }
 
   // ── internals ──────────────────────────────────────────────────────────────────────────
@@ -765,39 +795,72 @@ class Controller implements TutorControllerEx {
     return this.v3.x * c - this.v3.z * s >= 0 ? 1 : -1;
   }
 
-  /** Make sure the stroke is in reach: sidestep along the board if the tip would be too far. */
-  private ensureReach(start: THREE.Vector3, end: THREE.Vector3) {
+  /**
+   * Keep the stroke inside a comfortable zone of the writing shoulder; if it isn't, sidestep along the
+   * board BEFORE the pen goes down (the approach waits for the step). Writing runs outward (toward the
+   * writing arm's side), so after a step the stroke starts near the inner edge of the zone and the
+   * next glyphs fit without another step. Low strokes plan a hip bend (lean), which moves the shoulder
+   * toward the board, so the stance backs off by the same amount.
+   */
+  private planStance(path: THREE.Vector3[]) {
+    if (this.walking) return;
     const parent = this.root.parent;
     const s = this.scale();
-    // stroke middle, in the parent frame
-    this.v1.addVectors(start, end).multiplyScalar(0.5);
-    if (parent) parent.worldToLocal(this.v1);
-    // where to stand for it: shoulder offset toward the body, at a comfortable distance from the board
-    const yaw = this.boardYaw(); // facing the board
+    const R = this.reach;
+    const yaw = this.boardYaw();
     const fx = Math.sin(yaw);
     const fz = Math.cos(yaw);
-    const xx = Math.cos(yaw);
-    const xz = -Math.sin(yaw);
-    // shoulder ≈ 0.25 reach beside the stroke and ≈ 0.45 reach from the board after the writing lean
-    const lateral = (this.reach * 0.25 - this.rig.shW.position.x) * s;
-    const standoff = (this.reach * 0.45 + this.rig.shW.position.z + this.shoulderY * Math.sin(0.07)) * s;
-    this.v2.set(this.v1.x - fx * standoff + xx * lateral, this.root.position.y, this.v1.z - fz * standoff + xz * lateral);
-    // offset from where he stands, split into along-the-board and toward-the-board
-    const dx = this.v2.x - this.root.position.x;
-    const dz = this.v2.z - this.root.position.z;
-    const side = Math.abs(dx * xx + dz * xz) / s;
-    const depth = Math.abs(dx * fx + dz * fz) / s;
-    if ((side > this.reach * 0.45 || depth > this.reach * 0.15) && !this.walking) {
-      this.v1.copy(this.v2);
-      if (parent) parent.localToWorld(this.v1);
-      void this.walkTo(this.v1);
+    // world (parent-frame) direction from the body to the writing shoulder, when facing the board
+    const side = this.rig.shW.position.x >= 0 ? 1 : -1;
+    const ax = Math.cos(yaw) * side;
+    const az = -Math.sin(yaw) * side;
+    const shOut = Math.abs(this.rig.shW.position.x);
+    const rx = this.root.position.x;
+    const rz = this.root.position.z;
+    let aMin = Infinity;
+    let aMax = -Infinity;
+    let dSum = 0;
+    let yMin = Infinity;
+    for (let i = 0; i < path.length; i++) {
+      this.v1.copy(path[i]);
+      if (parent) parent.worldToLocal(this.v1);
+      const dx = this.v1.x - rx;
+      const dz = this.v1.z - rz;
+      const a = (dx * ax + dz * az) / s - shOut; // + = outward past the shoulder
+      if (a < aMin) aMin = a;
+      if (a > aMax) aMax = a;
+      dSum += (dx * fx + dz * fz) / s;
+      const y = (this.v1.y - this.root.position.y) / s;
+      if (y < yMin) yMin = y;
     }
+    const d = dSum / path.length;
+    this.bendPlan = bendFor(this.shoulderY, R, yMin);
+    // comfortable standoff: shoulder ≈ 0.45 reach from the board after the writing lean (hip pivot)
+    const lean = 0.07 + this.bendPlan;
+    // the deeper the bend, the closer the shoulder comes to the board (the arm hangs more vertically)
+    const k = 0.45 - 0.25 * (this.bendPlan / BEND_MAX);
+    const d0 = R * k + this.rig.shW.position.z + (this.shoulderY - this.hipH) * Math.sin(lean);
+    // lateral zone around the writing shoulder; after a step the stroke starts at LEAD, just outside
+    // the shoulder, so the body doesn't hide the line and the next glyphs still fit
+    const IN = -0.45 * R;
+    const OUT = 0.75 * R;
+    const LEAD = -0.1 * R;
+    const okSide = aMin >= IN && aMax <= OUT;
+    const okDepth = Math.abs(d - d0) <= 0.2 * R;
+    if (okSide && okDepth) return;
+    let da = 0;
+    if (!okSide) da = aMax - aMin > OUT - LEAD ? (aMin + aMax) / 2 - (IN + OUT) / 2 : aMin - LEAD;
+    const dd = d - d0;
+    this.v2.set(rx + (ax * da + fx * dd) * s, this.root.position.y, rz + (az * da + fz * dd) * s);
+    if (parent) parent.localToWorld(this.v2);
+    void this.walkTo(this.v2);
   }
 
   private leaveBoard() {
     this.mode = "front";
-    this.stroking = false;
+    this.pen = 0;
     this.penLifted = true;
+    this.hasLift = false;
     this.finish(this.writeDone);
     fadeTo(this.fWrite, 0, this.now, 250);
     fadeTo(this.fArmIK, 0, this.now, 250);
@@ -831,8 +894,12 @@ class Controller implements TutorControllerEx {
     const p = this.pose;
     const r = this.rig;
     const body = r.body;
-    body.position.set(this.bodyX, p[C.rootY], 0);
-    body.rotation.set(p[C.lean], p[C.twist], p[C.roll]);
+    // lean pivots at the hips, not the feet: the body origin is at the feet, so shift it back/up by
+    // the hip's arc and counter-rotate the legs (below) — the feet stay planted, no sliding
+    const lean = p[C.lean];
+    const h = this.hipH;
+    body.position.set(this.bodyX, p[C.rootY] + h * (1 - Math.cos(lean)), -h * Math.sin(lean));
+    body.rotation.set(lean, p[C.twist], p[C.roll]);
     const sy = 1 + p[C.squash];
     const sxz = 1 / Math.sqrt(Math.max(0.5, sy));
     body.scale.set(sxz, sy, sxz);
@@ -846,64 +913,96 @@ class Controller implements TutorControllerEx {
     r.elW.rotation.set(-p[C.wElb], 0, wSide * p[C.wElbIn]);
     const lSide = r.legL.position.x >= 0 ? 1 : -1;
     const rSide = r.legR.position.x >= 0 ? 1 : -1;
-    r.legL.rotation.set(-p[C.legL], 0, lSide * p[C.legLOut]);
-    r.legR.rotation.set(-p[C.legR], 0, rSide * p[C.legROut]);
+    r.legL.rotation.set(-(p[C.legL] + lean), 0, lSide * p[C.legLOut]);
+    r.legR.rotation.set(-(p[C.legR] + lean), 0, rSide * p[C.legROut]);
   }
 
   /** chalk tip target for this frame (world) */
-  private stepTip(t: number) {
+  private stepTip(t: number, dt: number) {
     const now = this.now;
-    const n = this.pathTimes.length;
-    if (n === 0) return false;
+    const s = this.scale();
     const P = this.path;
-    // where the pen would be on the stroke now
+    const body = this.rig.body;
+    if (this.pen === 0) {
+      // lifted: the hand rests off the board and travels with the body (eased out of the last stroke)
+      if (!this.hasLift) return false;
+      this.tipWorld.copy(this.liftLocal);
+      body.localToWorld(this.tipWorld);
+      const tu = (now - this.tipFromT0) / 160;
+      if (tu < 1) this.tipSmooth.lerpVectors(this.tipFrom, this.tipWorld, easeInOutCubic(tu));
+      else this.tipSmooth.copy(this.tipWorld);
+      return (this.tipValid = true);
+    }
+    if (this.pen === 1) {
+      const facing = Math.abs(angleDelta(this.yaw, this.boardYaw())) < 0.3;
+      if (this.walking || this.turning || !facing) {
+        // waiting for the sidestep: hand held off the board, moving with the body
+        if (this.hasLift) body.localToWorld(this.tipWorld.copy(this.liftLocal));
+        else if (this.tipValid) this.tipWorld.copy(this.tipSmooth);
+        else this.rig.chalkW.getWorldPosition(this.tipWorld);
+        if (this.tipValid) {
+          const k = 1 - Math.exp(-14 * dt);
+          this.tipSmooth.lerp(this.tipWorld, k);
+        } else this.tipSmooth.copy(this.tipWorld);
+        return (this.tipValid = true);
+      }
+      if (this.apT0 < 0) {
+        // start the approach from where the hand is now (FK pose on the first stroke)
+        if (this.tipValid) this.apFrom.copy(this.tipSmooth);
+        else this.rig.chalkW.getWorldPosition(this.apFrom);
+        this.tipWorld.set(P[0], P[1], P[2]);
+        const dist = this.apFrom.distanceTo(this.tipWorld) / s;
+        this.apDur = this.calm ? clamp(dist * 1.6, 120, 380) : clamp(dist * 1.1, 90, 280); // ≈ 900 units/s in the air
+        this.apT0 = now;
+      }
+      const u = clamp((now - this.apT0) / this.apDur, 0, 1);
+      this.tipWorld.set(P[0], P[1], P[2]);
+      this.tipSmooth.lerpVectors(this.apFrom, this.tipWorld, easeInOutCubic(u));
+      // a small arc away from the board on the way
+      this.rig.root.getWorldDirection(this.v3);
+      this.tipSmooth.addScaledVector(this.v3, -10 * s * Math.sin(Math.PI * u));
+      if (u >= 1) {
+        this.pen = 2; // touch down: the stroke clock starts now
+        this.strokeT0 = now;
+        this.lastPenAt = now;
+        this.tipSmooth.copy(this.tipWorld);
+      }
+      return (this.tipValid = true);
+    }
+    // pen on the board: exactly on the stroke, timed by the stroke's own clock
+    const n = this.pathTimes.length;
+    const st = now - this.strokeT0;
     let i = n - 1;
     let u = 1;
-    if (this.stroking) {
-      const st = now - this.strokeT0;
-      if (st >= this.strokeDur) {
-        this.stroking = false;
-        this.finish(this.writeDone);
-      } else {
-        i = 1;
-        while (i < n && this.pathTimes[i] < st) i++;
-        if (i >= n) i = n - 1;
-        const a = this.pathTimes[i - 1] ?? 0;
-        const b = this.pathTimes[i];
-        u = b > a ? clamp((st - a) / (b - a), 0, 1) : 1;
-      }
-    }
+    if (st < this.strokeDur) {
+      i = 1;
+      while (i < n && this.pathTimes[i] < st) i++;
+      if (i >= n) i = n - 1;
+      const a = this.pathTimes[i - 1] ?? 0;
+      const b = this.pathTimes[i];
+      u = b > a ? clamp((st - a) / (b - a), 0, 1) : 1;
+    } else this.finish(this.writeDone); // stroke done; the pen stays down until penUp()
     const j = Math.max(0, i - 1);
     this.tipWorld.set(lerp(P[j * 3], P[i * 3], u), lerp(P[j * 3 + 1], P[i * 3 + 1], u), lerp(P[j * 3 + 2], P[i * 3 + 2], u));
-    const s = this.scale();
-    if (this.penLifted) {
-      // off the board: back toward the body and a little up
-      this.rig.root.getWorldDirection(this.v3); // rig +Z in world (toward the board while writing)
-      this.tipWorld.addScaledVector(this.v3, -22 * s);
-      this.tipWorld.y += 8 * s;
-    } else if (!this.calm) {
+    if (!this.calm && st < this.strokeDur) {
       // wrist wobble: ±1.2 units of seeded noise around the true line
       this.tipWorld.x += 1.2 * s * noise1(this.seed + 41, t * 9);
       this.tipWorld.y += 1.2 * s * noise1(this.seed + 43, t * 8.3);
     }
-    // pen-down / pen-up transitions are eased; on the stroke the tip is exact (no lag behind the line)
-    const tu = (now - this.tipFromT0) / 130;
-    if (tu < 1) this.tipSmooth.lerpVectors(this.tipFrom, this.tipWorld, easeInOutCubic(tu));
-    else this.tipSmooth.copy(this.tipWorld);
-    this.tipValid = true;
-    return true;
+    this.tipSmooth.copy(this.tipWorld);
+    this.lastPenAt = now;
+    return (this.tipValid = true);
   }
 
   private solveArm(w: number, t: number, dt: number) {
     if (this.mode !== "board" && !this.tipValid) return;
-    if (this.mode === "board" && !this.stepTip(t)) return;
     const r = this.rig;
     this.root.updateMatrixWorld(true);
+    if (this.mode === "board" && !this.stepTip(t, dt)) return;
+    // low rows: bend at the hips (planned per stroke, eased)
+    this.bend = follow(this.bend, this.pen === 0 && !this.hasLift ? 0 : this.bendPlan, 3, dt);
     // target in the body frame
     const target = r.body.worldToLocal(this.v1.copy(this.tipSmooth));
-    // low rows: bend (the body leans and dips a little)
-    const low = this.shoulderY - this.reach * 0.8 - target.y;
-    this.bend = follow(this.bend, clamp(low / this.shoulderY, 0, 0.15), 4, dt);
     const wSide = r.shW.position.x >= 0 ? 1 : -1;
     this.pole.set(wSide * 0.35, -1, -0.5);
     solveTwoBone(this.ik, r.shW.position, target, r.elW.position, r.chalkW.position, this.pole);
@@ -984,6 +1083,18 @@ class Controller implements TutorControllerEx {
     if (r) r();
   }
 }
+
+/**
+ * Hip bend (rad) for a stroke whose lowest point is `yLow` (rig units above the feet): none down to
+ * 0.55 reach below the shoulder, then up to BEND_MAX at 0.95 reach below it (the lowest row he can write).
+ */
+export const BEND_MAX = 0.4; // rad, ≈ 23°
+export function bendFor(shoulderY: number, reach: number, yLow: number): number {
+  const below = shoulderY - yLow - 0.55 * reach;
+  return clamp(below / (0.4 * reach), 0, 1) * BEND_MAX;
+}
+/** Board heights the chalk can reach, in rig units above the feet: [shoulder − 0.95 reach, shoulder + 0.85 reach]. */
+export const writeBandOf = (shoulderY: number, reach: number) => ({ low: shoulderY - 0.95 * reach, high: shoulderY + 0.85 * reach });
 
 /** speeds the hand up after the pen touches down and slows it before lifting (inverse of the time→arc map) */
 export function invEase(a: number): number {

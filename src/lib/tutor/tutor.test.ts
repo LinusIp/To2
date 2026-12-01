@@ -8,7 +8,7 @@ import { WALK_VMAX, legAmpFor, newTurn, phaseAdvance, stepLength, turnYaw, walkD
 import { solveTwoBone, newIKResult } from "./ik";
 import { CLIPS, C, N_CH, sampleClip } from "./gestures";
 import { rigFromScene, type TripoId } from "./load";
-import { GESTURES, createTutorController, invEase } from "./controller";
+import { BEND_MAX, GESTURES, bendFor, createTutorController, invEase, writeBandOf } from "./controller";
 
 // ── a synthetic rig with the Tripo node tree (ziyo's measurements, no meshes) ─────────────────
 function fakeRig(id: TripoId = "ziyo") {
@@ -375,6 +375,91 @@ describe("IK", () => {
     await Promise.resolve();
     expect(done).toBe(true);
     expect(worst).toBeLessThan(6);
+    ctl.dispose();
+  });
+
+  it("writing a long row: he steps BEFORE the pen goes down, and on the board the chalk is exactly on the stroke", async () => {
+    const rig = fakeRig();
+    const ctl = createTutorController(rig, { calm: true, seed: 4 });
+    const scene = new THREE.Scene();
+    scene.add(ctl.root);
+    ctl.setAnchors({ learner: new THREE.Vector3(0, 600, 3000), boardNormal: new THREE.Vector3(0, 0, 1) });
+    ctl.event("writeStart");
+    for (let i = 0; i < 90; i++) ctl.update(1 / 60);
+    const tip = new THREE.Vector3();
+    const seg = new THREE.Line3();
+    const onSeg = new THREE.Vector3();
+    let worst = 0;
+    let downWhileWalking = 0;
+    let downFrames = 0;
+    let steps = 0;
+    let wasWalking = false;
+    // ten short horizontal strokes marching 90 units at a time along the board (far beyond one reach)
+    for (let g = 0; g < 10; g++) {
+      const a = new THREE.Vector3(-300 + g * 90, 520, -150);
+      const b = new THREE.Vector3(-240 + g * 90, 520, -150);
+      seg.set(a, b);
+      let done = false;
+      void ctl.write([a, b], 300).then(() => (done = true));
+      for (let i = 0; i < 60 * 4 && !done; i++) {
+        ctl.update(1 / 60);
+        const d = ctl.debug;
+        if (d.walking && !wasWalking) steps++;
+        wasWalking = d.walking;
+        if (!d.penDown) continue;
+        downFrames++;
+        if (d.walking) downWhileWalking++;
+        scene.updateMatrixWorld(true);
+        rig.chalkW.getWorldPosition(tip);
+        worst = Math.max(worst, tip.distanceTo(seg.closestPointToPoint(tip, true, onSeg)));
+      }
+      await Promise.resolve();
+      expect(done).toBe(true);
+      ctl.penUp();
+      for (let i = 0; i < 8; i++) ctl.update(1 / 60);
+    }
+    expect(downFrames).toBeGreaterThan(100);
+    expect(downWhileWalking).toBe(0);
+    expect(worst).toBeLessThan(1);
+    expect(steps).toBeGreaterThanOrEqual(2); // he moved along the board…
+    expect(steps).toBeLessThanOrEqual(7); // …but not for every glyph
+    ctl.dispose();
+  });
+
+  it("low rows: a hip bend (planned per stroke) with the feet planted", async () => {
+    expect(bendFor(470, 204, 600)).toBe(0);
+    expect(bendFor(470, 204, 470 - 0.55 * 204)).toBe(0);
+    expect(bendFor(470, 204, 470 - 0.75 * 204)).toBeCloseTo(BEND_MAX / 2);
+    expect(bendFor(470, 204, 0)).toBe(BEND_MAX);
+    const band = writeBandOf(470, 204);
+    expect(band.low).toBeLessThan(band.high);
+    expect(bendFor(470, 204, band.low)).toBeCloseTo(BEND_MAX);
+
+    const rig = fakeRig();
+    const ctl = createTutorController(rig, { calm: true, seed: 2 });
+    const scene = new THREE.Scene();
+    scene.add(ctl.root);
+    ctl.event("writeStart");
+    for (let i = 0; i < 90; i++) ctl.update(1 / 60);
+    const foot = () => {
+      scene.updateMatrixWorld(true);
+      return rig.legL.localToWorld(new THREE.Vector3(0, -285, 0));
+    };
+    const y = band.low + 10;
+    void ctl.write([new THREE.Vector3(150, y, -150), new THREE.Vector3(200, y, -150)], 600);
+    for (let i = 0; i < 60 * 3 && ctl.debug.walking === false; i++) ctl.update(1 / 60);
+    for (let i = 0; i < 60 * 3 && ctl.debug.walking; i++) ctl.update(1 / 60);
+    const before = foot();
+    let maxLean = 0;
+    for (let i = 0; i < 60; i++) {
+      ctl.update(1 / 60);
+      maxLean = Math.max(maxLean, rig.body.rotation.x);
+    }
+    expect(maxLean).toBeGreaterThan(0.3); // bent over for the low row
+    expect(foot().distanceTo(before)).toBeLessThan(4); // feet stayed where they were
+    expect(ctl.writeBand().low).toBeCloseTo(band.low);
+    ctl.root.scale.setScalar(0.002);
+    expect(ctl.writeBand().high).toBeCloseTo(band.high * 0.002);
     ctl.dispose();
   });
 });

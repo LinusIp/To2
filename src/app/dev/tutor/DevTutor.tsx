@@ -10,8 +10,8 @@ import { loadTripoRig, TRIPO_IDS, type TripoId } from "@/lib/tutor/load";
 import { createTutorController, GESTURES, LESSON_EVENTS, type TutorControllerEx, type TutorDebug } from "@/lib/tutor/controller";
 
 // ── world layout (rig units: a tutor is ≈ 750 tall, feet at y = 0) ───────────────────────────
-// writing is comfortable between ≈ shoulder − 0.8 reach and shoulder + 0.8 reach (≈ 310–630 for Ziyo)
-const BOARD = { left: -150, right: 1250, top: 650, bottom: 170, z: -260 };
+// the chalk reaches ≈ shoulder − 0.95 reach … shoulder + 0.85 reach (ctl.writeBand(): ≈ 276–643 for Ziyo)
+const BOARD = { left: -150, right: 1250, top: 650, bottom: 260, z: -260 };
 const FLAT = { w: 1000, h: 625 };
 const flatToWorld = (fx: number, fy: number, out = new THREE.Vector3()) =>
   out.set(BOARD.left + (fx / FLAT.w) * (BOARD.right - BOARD.left), BOARD.top - (fy / FLAT.h) * (BOARD.top - BOARD.bottom), BOARD.z + 2);
@@ -242,7 +242,9 @@ export default function DevTutor() {
             chalkW.getWorldPosition(b.chalkTip);
             b.chalkTip.z = BOARD.z + 3;
             if (hadTip && b.inkCount < INK_MAX - 2) {
-              b.inkPos.set([prevTip.x, prevTip.y, prevTip.z, b.chalkTip.x, b.chalkTip.y, b.chalkTip.z], b.inkCount * 3);
+              const o = b.inkCount * 3;
+              prevTip.toArray(b.inkPos, o);
+              b.chalkTip.toArray(b.inkPos, o + 3);
               b.inkCount += 2;
               b.ink.geometry.setDrawRange(0, b.inkCount);
               (b.ink.geometry.attributes.position as THREE.BufferAttribute).needsUpdate = true;
