@@ -156,7 +156,9 @@ export type RunnerEvent =
   | { type: "noteCleared" }
   | { type: "restart" }
   | { type: "done"; xp: number; right: number; asked: number }
-  | { type: "error"; where: string; message: string };
+  | { type: "error"; where: string; message: string }
+  /** show the v4 AIErrorScreen ("Ustoz eshitmadi"): `state().error` holds the same object until retry / dismiss */
+  | { type: "aiError"; error: RunnerError };
 
 // ── state ────────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -183,6 +185,41 @@ export interface RunnerState {
   combo: number;
   right: number;
   asked: number;
+  /** the tutor couldn't hear / answer: show the AIErrorScreen until retry() / dismissError() (null / absent = none) */
+  error?: RunnerError | null;
+}
+
+/**
+ * Why the tutor couldn't go on (→ AIErrorScreen):
+ * - "stt-failed"       /api/stt failed (the screen reports it with reportError)
+ * - "empty-transcript" the mic heard nothing usable (reported by the screen)
+ * - "llm-timeout"      the answer took too long (interruptVia aborts after 20 s)
+ * - "offline"          no network
+ * - "llm-failed"       the server answered with an error / a broken stream with nothing in it
+ */
+export type RunnerErrorReason = "stt-failed" | "empty-transcript" | "llm-timeout" | "offline" | "llm-failed";
+
+export interface RunnerError {
+  reason: RunnerErrorReason;
+  /** "question" = a barge-in question (mic / typed); "answer" = a spoken answer to an open ask */
+  context: "question" | "answer";
+  /** the question that was sent (LLM errors): retry() sends it again */
+  question?: string;
+  simpler?: boolean;
+  /** the primary button: "speak" = open the mic again ("Qaytadan gapir"); "again" = send the same question again */
+  retry: "speak" | "again";
+}
+
+/** Map a thrown error to a reason (fetch / stream / abort). `online` defaults to navigator.onLine. */
+export function classifyError(e: unknown, online: boolean = typeof navigator === "undefined" ? true : navigator.onLine !== false): RunnerErrorReason {
+  const err = e as { name?: string; message?: string } | null;
+  const name = err?.name ?? "";
+  const msg = String(err?.message ?? e ?? "");
+  if (!online) return "offline";
+  if (name === "AbortError" || name === "TimeoutError" || /time ?out|timed out/i.test(msg)) return "llm-timeout";
+  if (name === "TypeError" && /fetch|network|load failed/i.test(msg)) return "offline";
+  if (/network|offline|failed to fetch/i.test(msg)) return "offline";
+  return "llm-failed";
 }
 
 export interface RunnerOptions {
@@ -225,6 +262,15 @@ export interface LessonRun {
   continue(): void;
   /** [Yana tushuntir] */
   explainAgain(): Promise<void>;
+  /**
+   * The screen reports a voice failure: "stt-failed" or "empty-transcript" (also any reason it classified itself).
+   * While listening (barge-in) it is a question error; while an ask is open, an answer error. Shows the AIErrorScreen.
+   */
+  reportError(reason: RunnerErrorReason): void;
+  /** AIErrorScreen primary button: speak again (mic re-opens, the runner keeps listening) / send the same question again */
+  retry(): Promise<void>;
+  /** AIErrorScreen text button ("Yozib yuboraman") or close: clear the error; a question error resumes the lesson */
+  dismissError(): void;
   pause(): void;
   resume(): void;
   skip(): void;
@@ -405,6 +451,7 @@ class Runner<P> implements LessonRun {
       combo: 0,
       right: 0,
       asked: 0,
+      error: null,
     };
     stage.tutor.setCalm(!!opts.calm);
     this.done = this.loop();
@@ -821,6 +868,7 @@ class Runner<P> implements LessonRun {
 
   answer(given: string) {
     const t = given.trim();
+    if (t && this.s.error?.context === "answer") this.set({ error: null });
     if (!t || !this.s.ask || !this.inMain()) return;
     if (this.answerW) this.answerW.resolve({ kind: "answer", text: t });
     else this.pendingAnswer = { kind: "answer", text: t };
@@ -862,6 +910,7 @@ class Runner<P> implements LessonRun {
   async question(text: string) {
     const q = text.trim();
     if (this.stopped) return;
+    if (this.s.error?.context === "question") this.set({ error: null });
     if (this.player.status !== "paused" && this.player.status !== "listening" && this.player.status !== "checking") {
       if (!this.bargeIn()) return;
     }
@@ -917,7 +966,13 @@ class Runner<P> implements LessonRun {
         });
       }
     } catch (e) {
+      if (this.stopped || a !== this.agen) return;
+      // no answer (timeout / offline / server error): back to listening with the AIErrorScreen, the lesson stays
+      // stopped at its resume point; retry() sends the same question, dismissError() resumes the lesson
       this.emit({ type: "error", where: "interrupt", message: (e as Error).message });
+      this.player = { status: "listening", resumeTo: this.player.resumeTo, depth: this.player.depth };
+      this.raise({ reason: classifyError(e), context: "question", question: q, simpler, retry: "again" });
+      return;
     }
     if (this.stopped || a !== this.agen) return;
     if (!steps.length) steps = [{ kind: "say", id: "no-answer", text: NO_ANSWER_LINE, emotion: "encouraging" }];
@@ -957,6 +1012,43 @@ class Runner<P> implements LessonRun {
       }
       await this.speakWithChalk(step.text, chalk, "note", a, -1, step.kind === "say" ? step.emotion : undefined, step.id, gate);
     }
+  }
+
+  private raise(error: RunnerError) {
+    this.set({ error, status: this.player.status, depth: this.player.depth, activity: "idle" });
+    this.emit({ type: "aiError", error });
+  }
+
+  reportError(reason: RunnerErrorReason) {
+    if (this.stopped) return;
+    const st = this.player.status;
+    if (st === "paused" || st === "listening") this.raise({ reason, context: "question", retry: "speak" });
+    else if (st === "awaiting" && this.s.ask) {
+      this.speech?.stop();
+      this.raise({ reason, context: "answer", retry: "speak" });
+    }
+  }
+
+  async retry() {
+    const e = this.s.error;
+    if (!e || this.stopped) return;
+    this.set({ error: null, activity: e.context === "answer" ? "waiting" : "listening" });
+    // the question never got an answer: send it again (listening → thinking → answering)
+    if (e.question) await this.answerQuestion(e.question, !!e.simpler);
+  }
+
+  dismissError() {
+    const e = this.s.error;
+    if (!e || this.stopped) return;
+    this.set({ error: null });
+    if (e.context === "answer") return this.set({ activity: "waiting" });
+    if (!e.question) return this.cancel(); // nothing was sent: resume exactly where it froze
+    // the question was sent and the main step stopped at its resume point: go back to the lesson (like "Davom et")
+    const b = this.stage.board;
+    if (b.getState && b.setState) b.setState(clearNotes(b.getState()));
+    this.player = { status: this.player.resumeTo ?? "speaking", resumeTo: null, depth: 0 };
+    this.set({ status: this.player.status, depth: 0, activity: "speaking", caption: null });
+    this.poke();
   }
 
   continue() {

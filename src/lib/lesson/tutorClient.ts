@@ -3,7 +3,7 @@
 //   interruptVia(...)       → RunnerIO.interrupt: a barge-in question → Step[] for the note layer
 // Every step from the wire is validated again with parseSteps (the server already did; this guards the client).
 import { Step, parseSteps, type LessonScript, type Step as ScriptStep } from "./script";
-import { readTutorStream } from "./sse";
+import { readTutorStream, TutorStreamError } from "./sse";
 import type { InterruptRequest } from "./runner";
 
 export interface TutorTarget {
@@ -68,7 +68,7 @@ export function interruptVia(t: TutorTarget, opts: { fetchImpl?: FetchLike; time
     const ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
     const timer = ctl ? setTimeout(() => ctl.abort(), opts.timeoutMs ?? 20_000) : null;
     try {
-      const { steps } = await postSteps(
+      const { steps, complete } = await postSteps(
         {
           mode: "interrupt",
           ...t,
@@ -84,6 +84,8 @@ export function interruptVia(t: TutorTarget, opts: { fetchImpl?: FetchLike; time
         f,
         ctl?.signal,
       );
+      // a stream that broke before any answer arrived is an error (the runner shows the AIErrorScreen), not silence
+      if (!complete && !steps.length) throw new TutorStreamError("tutor stream ended without an answer");
       return steps;
     } finally {
       if (timer) clearTimeout(timer);

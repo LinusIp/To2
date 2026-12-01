@@ -65,4 +65,11 @@ describe("tutorClient", () => {
       { role: "user", text: "Nega?" },
     ]);
   });
+
+  it("interruptVia: a stream that broke with no answer throws (→ the runner's AIErrorScreen)", async () => {
+    const ask = interruptVia({ skillId: "x", characterId: "blokbek", grade: 6 }, { fetchImpl: async () => sse([["meta", { source: "llm" }]], false) });
+    await expect(
+      ask({ question: "Nega?", simpler: false, scriptId: "s", skillId: "x", step: 0, steps: 1, segment: "", board: [], history: [] }),
+    ).rejects.toThrow(/without an answer/);
+  });
 });
