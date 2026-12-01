@@ -39,6 +39,7 @@ const PLACEHOLDER =
   "data:image/webp;base64,UklGRuIAAABXRUJQVlA4INYAAADwBgCdASoYACsAPslUoUunpSMhsBqtUPAZCWoAnTMOOD9gAbHeVYVMTUX7EVyfWUyNIcGud4BcLWT4UgwCBXAAAP51kh2DLuX1+IQHPcUHoY6BgVDS10049vluMlrIBPt2cSw8IajgJG6FskjgD7XEnTPB/PwxBl3pXPVjTDZV4KJFSUuuvJ09Kbwt/PfMUvTPdf+e0/9vidw1NDCcdbT6kz+89bW4rTcF+FEaEa/6/+RkGEPsTz3ZrwGGagCfPEduSSGuVjocfKyZ4tyH+0+lIY+SkAAA";
 /** The painting's average wall colour (behind the placeholder, and the side bands on wide screens). */
 const BACKDROP = "#d9b48f";
+const EDGE_FADE = "linear-gradient(to right, transparent 0, #000 6%, #000 94%, transparent 100%)";
 const DEFAULT_LABEL = "Sinfxona: doska va ustoz";
 
 const SVG_STYLE = {
@@ -84,6 +85,8 @@ export default function ClassroomStage({ tutorId, calm, onReady, className, labe
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [store] = useState(() => createBoardSurface());
   const [restK, setRestK] = useState(0.45);
+  /** wide boxes show the painting with side bands: fade its left/right edges into the blurred backdrop */
+  const [bands, setBands] = useState(false);
   const [imgLoaded, setImgLoaded] = useState(false);
 
   // live values read by the camera + handle (never trigger renders)
@@ -168,6 +171,7 @@ export default function ClassroomStage({ tutorId, calm, onReady, className, labe
       L.ch = r.height;
       L.rest = restView(r.width, r.height);
       setRestK(L.rest.k);
+      setBands(L.rest.x < 0);
       stopTween();
       apply(viewFor(L.target));
     };
@@ -326,6 +330,8 @@ export default function ClassroomStage({ tutorId, calm, onReady, className, labe
           transformOrigin: "0 0",
           backgroundImage: `url(${PLACEHOLDER})`,
           backgroundSize: "100% 100%",
+          maskImage: bands ? EDGE_FADE : undefined,
+          WebkitMaskImage: bands ? EDGE_FADE : undefined,
         }}
       >
         <img
