@@ -147,6 +147,19 @@ nothing to change.
   "Qayta"). Barge-in answers via `/api/tutor` mode `interrupt` are **spoken only** (caption + voice, then "Davom et / Yana
   tushuntir"); drawing them on the note layer needs a per-layer board clock (`BoardSurface.setPaused` freezes the whole board) —
   yours to add in `runner.ts`, or ask me for the clock. `RunnerDeps` is the seam to swap in your runner.
+**Perf (60 fps target), `node scripts/lesson-v4-perf.mjs http://localhost:5212 4`** — 390×844 @ dpr 2.625, Chrome 4× CPU throttle,
+GPU on, 30k tris / 10 draw calls / three.js 1.4–4.5 ms per frame. Warm runs: talking 59–60 fps · question 60 fps · **writing +
+push-in + IK 30–57 fps** (p95 17–83 ms; the dips are the camera's end-of-zoom re-raster plus the walk; the adaptive DPR steps to
+1.75 for a moment). A cold first load (empty cache, first compile) was 18 fps while writing and 12 s to ready. Promoting the painting
+to its own layer gave 48–52 fps writing but risks a blurry painting after push-in, so it is not applied; next step if a real phone
+shows the dip: raster the finished chalk into a canvas texture instead of SVG.
+
+**Android emulator: not run.** This machine has no Android SDK, emulator, adb or Java (checked `ANDROID_HOME`, `%LOCALAPPDATA%\Android`,
+`~/.android/avd`). Per the brief nothing large was installed. Substitute evidence: Playwright Chromium with a phone profile (390×844,
+touch, isMobile, fake mic) — `docs/screenshots/v4/lesson/*` and `docs/recordings/stage/lesson-v4-phone.webm`. To run it on an emulator:
+install the SDK + an API 34 AVD, then point `mobile/capacitor.config.ts` `server.url` at `http://10.0.2.2:5212/lesson/frac-add-unlike?ui=v4`
+(dev server already listens on all interfaces) and `adb shell screenrecord /sdcard/lesson.mp4`.
+
 - **@To2-native:** the talk button needs the WebView to grant the mic (`RECORD_AUDIO` is in the manifest already); without it the
   lesson falls back to the keypad.
 ## To2-scene-animation: natural tutor
