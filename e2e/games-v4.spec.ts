@@ -94,6 +94,12 @@ test.describe("O'yinlar v4", () => {
     const io = await guest(page);
     const finishes: unknown[] = [];
     page.on("request", (r) => r.url().endsWith("/api/games/race") && r.method() === "POST" && finishes.push(r.postDataJSON()));
+    const progress: string[] = []; // progress-v4: the "Tezkor" badge on a win, today's learning time
+    page.on("request", (r) => {
+      if (r.method() !== "POST") return;
+      if (r.url().endsWith("/api/achievements")) progress.push(`badge:${(r.postDataJSON() as { event: string }).event}`);
+      if (r.url().endsWith("/api/progress/time")) progress.push("time");
+    });
     await page.goto(`/games/speed?skill=${SKILL}&ts=6`);
     await expect(page.getByTestId("race-start")).toBeVisible();
     await expect(page.getByTestId("race-mode-race")).toBeChecked();
@@ -166,6 +172,9 @@ test.describe("O'yinlar v4", () => {
     await expect(page.getByTestId("race-mistakes")).toContainText(want);
     expect(finishes).toHaveLength(1);
     expect(finishes[0]).toMatchObject({ mode: "race", won, mistakes: 1 });
+    expect((finishes[0] as { raceId?: string }).raceId).toBeTruthy();
+    expect(progress).toContain("time");
+    expect(progress.includes("badge:race-win")).toBe(won);
 
     // the record shows on the next start (YANA POYGA starts again straight away)
     await page.getByTestId("race-again").click();

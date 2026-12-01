@@ -14,6 +14,8 @@ export const RaceFinishBody = z.object({
   right: z.number().int().min(0).max(100),
   mistakes: z.number().int().min(0).max(100),
   won: z.boolean(),
+  /** one id per race (client): a retried finish pays XP once (progress-v4 addXp key) */
+  raceId: z.string().max(64).optional(),
 });
 export type RaceFinishBody = z.infer<typeof RaceFinishBody>;
 
