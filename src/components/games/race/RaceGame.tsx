@@ -349,26 +349,41 @@ const QuestionCard = memo(function QuestionCard({ current, last, countdown, usua
           {current.q.q}
         </div>
         {timed && (
-          <div className={css.speedBar} aria-hidden title={g4.race.answerSpeed}>
+          <div className={css.speedBar} aria-hidden title={g4.race.answerSpeed} data-testid="race-speed-bar">
             <div key={`${current.slot}`} className={css.speedFill} style={{ animationDuration: `${usualMs * 2}ms` }} />
           </div>
         )}
       </>
     );
-  } else if (last && !last.right) {
+  } else if (last) {
+    // the hold after an answer: the answered question stays on the card (never a blank card, To2-qa #21) and the
+    // feedback sits where the answer-speed bar was — green Nitro for right, the right answer in amber for wrong
+    const long = last.q.q.length > 12;
     body = (
       <>
-        <div className="text-[26px] font-black text-[#1b1f2a]">{timed ? g4.race.spin : last.q.q}</div>
-        <div className={`${css.reveal} ${css.pop}`} data-testid="race-reveal">
-          {g4.race.rightIs(last.q.choices[last.q.correct])}
+        <div className={`${css.question} ${long ? css.questionLong : ""} opacity-60`} aria-hidden>
+          {last.q.q}
         </div>
+        {last.right ? (
+          <div className={`${css.boostLine} ${eventKind === "super" ? css.boostSuper : ""} ${css.pop}`} data-testid="race-between">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M5 12.5l4.5 4.5L19 7.5" />
+            </svg>
+            {eventKind === "super" ? g4.race.superBoost : g4.race.boost}
+            <span className="font-extrabold text-[#344054]">· {lastLeg ? g4.race.toFinish : g4.race.nextGate}</span>
+          </div>
+        ) : (
+          <div className={`${css.reveal} ${css.pop}`} data-testid="race-reveal">
+            {timed ? `${g4.race.spin} ` : ""}
+            {g4.race.rightIs(last.q.choices[last.q.correct])}
+          </div>
+        )}
       </>
     );
   } else {
     body = (
-      <div className={`text-[34px] font-black ${eventKind === "super" ? "text-[#ff7a1a]" : "text-[#1f8a3a]"} ${css.pop}`} data-testid="race-between">
-        {eventKind === "super" ? g4.race.superBoost : last ? g4.race.boost : g4.race.nextGate}
-        <div className="mt-1 text-[16px] text-[#667085]">{lastLeg ? g4.race.toFinish : g4.race.nextGate}</div>
+      <div className="text-[30px] font-black text-[#1f8a3a]" data-testid="race-between">
+        {g4.race.nextGate}
       </div>
     );
   }
