@@ -17,6 +17,7 @@ import { ProgressBar } from "@/components/ui/Progress";
 import { HudStat, TopicGlyph } from "@/components/ui/v4";
 import { ISLAND, tutorArt, v4Tutor } from "@/components/screens/art";
 import { unitKind, unitTone } from "@/components/screens/world";
+import { useStreak } from "@/components/screens/useStreak";
 import { getSubject, SUBJECT_BY_ID, subjectSkills } from "@/config/subjects";
 import { topoOrder } from "@/data/skills";
 import { MASTERED } from "@/lib/learning/mastery";
@@ -54,6 +55,7 @@ export default function SubjectTopics({ subjectId }: { subjectId: string }) {
   const router = useRouter();
   const { user, mastery, roadmap, load } = useMe();
   const [sheet, setSheet] = useState<Unit | null>(null);
+  const streak = useStreak();
   useEffect(() => {
     void load();
   }, [load]);
@@ -110,7 +112,7 @@ export default function SubjectTopics({ subjectId }: { subjectId: string }) {
             {subject.name}
           </h1>
           <span className="flex-1" />
-          <HudStat kind="streak" value={user?.streak ?? 0} className="h-11 rounded-pill bg-card/95 px-3.5" />
+          <HudStat kind="streak" value={streak} className="h-11 rounded-pill bg-card/95 px-3.5" />
         </header>
       </div>
 
@@ -149,7 +151,7 @@ export default function SubjectTopics({ subjectId }: { subjectId: string }) {
                     <span className="opacity-55">
                       <TopicGlyph kind={unitKind(u.sec)} color="var(--color-node-lock-edge)" size={56} />
                     </span>
-                    <span className="line-clamp-2 text-center text-[15px] leading-tight font-black text-ink-2">{u.sec}</span>
+                    <span className="line-clamp-2 w-full min-w-0 text-center text-[15px] leading-tight font-black [overflow-wrap:anywhere] text-ink-2">{u.sec}</span>
                     <span aria-hidden className="absolute top-2.5 right-2.5 grid h-[30px] w-[30px] place-items-center rounded-[10px] bg-card text-faint" data-testid="topic-lock">
                       <Icon name="lock" size={14} />
                     </span>
@@ -163,7 +165,7 @@ export default function SubjectTopics({ subjectId }: { subjectId: string }) {
                     style={{ background: u.tone.top, boxShadow: `0 8px 0 ${u.tone.side}`, ["--press" as string]: "8px" }}
                   >
                     <TopicGlyph kind={unitKind(u.sec)} color={u.tone.side} size={56} />
-                    <span className="line-clamp-2 text-center text-[15px] leading-tight font-black">{u.sec}</span>
+                    <span className="line-clamp-2 w-full min-w-0 text-center text-[15px] leading-tight font-black [overflow-wrap:anywhere]">{u.sec}</span>
                     <Stars n={u.stars} />
                   </Link>
                 ),
@@ -208,11 +210,11 @@ export default function SubjectTopics({ subjectId }: { subjectId: string }) {
         }
         footer={
           sheet && needsUnit ? (
-            <div className="grid grid-cols-2 gap-3">
-              <GhostButton block icon={<Icon name="target" size={18} />} href={`/practice/${sheet.first}`}>
+            <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-3">
+              <GhostButton icon={<Icon name="target" size={18} />} href={`/practice/${sheet.first}`} className="whitespace-nowrap">
                 {sx.subject.test}
               </GhostButton>
-              <MainButton icon={<Icon name="play" size={18} />} href={href(needsUnit)}>
+              <MainButton icon={<Icon name="play" size={18} />} href={href(needsUnit)} className="min-w-0 [&>span]:truncate" aria-label={needsUnit.sec}>
                 {needsUnit.sec}
               </MainButton>
             </div>

@@ -4,6 +4,8 @@
 // Decorative: the question text says everything, so the picture is aria-hidden.
 import type { ReactNode } from "react";
 import { color } from "@/config/tokens";
+import { fractionScene, pictureKind, type Frac } from "./picture";
+export { fractionScene, hasPicture, pictureKind, type FractionScene } from "./picture";
 
 // SVG illustration art: the warm flat palette of the mockup's practice picture. This is the ONE documented exception to
 // "no raw hex" (docs/interfaces.md): art-only colours live here; colours that exist as UI tokens come from tokens.ts.
@@ -27,20 +29,10 @@ const C = { ...ART, gold: color.gold, shine: color.white } as const;
 
 const num = (s: string) => Number(s.replace(",", "."));
 
-/** first "a/b" in the question, or "N ta teng bo'lak … M tasi" (fraction word problems) */
-function fractionOf(q: string): [number, number] {
-  const f = q.match(/(\d+)\s*\/\s*(\d+)/);
-  if (f) return [Number(f[1]), Number(f[2])];
-  const n = q.match(/(\d+)\s*ta\s*teng/);
-  const k = q.match(/(\d+)\s*tasi/);
-  if (n && k) return [Number(k[1]), Number(n[1])];
-  return [3, 8];
-}
 
-function Pizza({ q }: { q: string }) {
-  let [k, n] = fractionOf(q);
-  n = Math.min(12, Math.max(2, n));
-  k = Math.min(n, Math.max(1, k > n ? k % n || n : k));
+
+function Pizza({ f }: { f: Frac }) {
+  const [k, n] = f;
   const cx = 168, cy = 104, r = 74;
   const wedge = (i: number, rr: number, dx = 0, dy = 0) => {
     const a0 = (i / n) * Math.PI * 2 - Math.PI / 2;
@@ -194,21 +186,47 @@ function Graph() {
 }
 
 /** which picture fits this skill */
-export function pictureKind(skillId: string, section: string): "pizza" | "grid" | "blocks" | "line" | "balance" | "shape" | "graph" {
-  if (section === "Kasrlar" || skillId.startsWith("frac")) return "pizza";
-  if (section === "Foizlar" || section === "O'nli kasrlar") return "grid";
-  if (section === "Manfiy sonlar") return "line";
-  if (section === "Ifodalar" || section === "Chiziqli tenglamalar") return "balance";
-  if (section === "Geometriya") return "shape";
-  if (section.startsWith("Koordinata")) return "graph";
-  return "blocks";
+
+/** a fraction circle: the k/n sector filled from 12 o'clock, a thin ink rim (v4 Q mockup) */
+function Pie({ cx, cy, r, f }: { cx: number; cy: number; r: number; f: Frac }) {
+  const [k, n] = f;
+  const a1 = (k / n) * Math.PI * 2 - Math.PI / 2;
+  const x = (cx + r * Math.cos(a1)).toFixed(1);
+  const y = (cy + r * Math.sin(a1)).toFixed(1);
+  const sector = k >= n ? <circle cx={cx} cy={cy} r={r} fill={color.brand} /> : k > 0 ? <path d={`M${cx} ${cy} L${cx} ${cy - r} A${r} ${r} 0 ${k / n > 0.5 ? 1 : 0} 1 ${x} ${y} Z`} fill={color.brand} /> : null;
+  return (
+    <g>
+      <circle cx={cx} cy={cy} r={r} fill={color.white} />
+      {sector}
+      <circle cx={cx} cy={cy} r={r} fill="none" stroke={color.ink} strokeWidth={4} />
+    </g>
+  );
 }
+
+/** "2/7 + 3/7 = ?": two circles, the sign, "=", and a dashed "?" circle, on the white question card */
+function FractionSum({ a, op, b, compact }: { a: Frac; op: string; b: Frac; compact: boolean }) {
+  const t = { fontFamily: "var(--font-body)", fontWeight: 900, fill: color.mut, textAnchor: "middle" as const, dominantBaseline: "central" as const };
+  return (
+    <svg viewBox="0 0 330 110" className={`block w-full ${compact ? "h-24" : "h-28"}`} aria-hidden="true" data-picture="fractions">
+      <Pie cx={55} cy={55} r={34} f={a} />
+      <text x={112} y={57} fontSize={30} {...t}>{op}</text>
+      <Pie cx={169} cy={55} r={34} f={b} />
+      <text x={224} y={57} fontSize={30} {...t}>=</text>
+      <circle cx={278} cy={55} r={34} fill="none" stroke={color.edge} strokeWidth={3} strokeDasharray="6 6" />
+      <text x={278} y={57} fontSize={30} {...t}>?</text>
+    </svg>
+  );
+}
+
 
 /** `compact` = a shorter strip (keypad questions need the room): the same art, cropped top and bottom */
 export default function PracticePicture({ skillId, section, q, compact = false, className = "" }: { skillId: string; section: string; q: string; compact?: boolean; className?: string }) {
   const kind = pictureKind(skillId, section);
+  const scene = kind === "pizza" ? fractionScene(q) : null;
+  if (kind === "pizza" && !scene) return null;
+  if (scene?.kind === "sum") return <FractionSum a={scene.a} op={scene.op} b={scene.b} compact={compact} />;
   const art: Record<typeof kind, ReactNode> = {
-    pizza: <Pizza q={q} />,
+    pizza: scene?.kind === "one" ? <Pizza f={scene.f} /> : null,
     grid: <Grid100 q={q} />,
     blocks: <Blocks q={q} />,
     line: <NumberLine q={q} />,

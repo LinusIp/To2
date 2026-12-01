@@ -1,37 +1,38 @@
 /* v4 lesson screens on the classroom stage (mockup/project/Lesson*.dc.html). Owner: To2-scene.
    Tokens only (globals.css @theme): no raw colours below except the painting's wall tone behind the stage. */
 
+/* Layout (user decision, 1 Dec: the camera and the scene never move): the stage is a constant 63 % of the screen
+   (the prototype's #scene); the white panel is pinned to the bottom, at least the remaining 37 % + its 26 px rounded
+   top, and grows UPWARD over the stage when it needs more room (the keypad) — the scene underneath never resizes. */
 .lesson-v4 {
-  --lesson-panel-need: 300px; /* how much the bottom panel needs; the stage gets the rest (≤ 63 %, as the prototype's #scene) */
+  --lesson-stage-h: 63dvh;
   position: relative;
-  display: flex;
-  flex-direction: column;
   height: 100dvh;
   overflow: hidden;
   background: var(--color-ground);
   color: var(--color-ink);
 }
-.lesson-v4[data-panel="type"] { --lesson-panel-need: 420px; }
-.lesson-v4[data-panel="hint"],
-.lesson-v4[data-panel="right"] { --lesson-panel-need: 360px; }
 
 .lesson-stage-box {
-  position: relative;
-  flex: none;
-  height: max(200px, min(63dvh, calc(100dvh - var(--lesson-panel-need))));
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: var(--lesson-stage-h);
   background: #e9c9a5; /* the prototype's #scene colour, until the painting loads */
-  transition: height 260ms cubic-bezier(0.2, 0.9, 0.3, 1);
 }
 .lesson-stage-box > .lesson-stage-wrap { position: absolute; inset: 0; }
 .lesson-stage { width: 100%; height: 100%; }
 .lesson-stage-box > .v4-lesson-head { position: absolute; left: 0; right: 0; top: 0; z-index: 5; }
 
 .lesson-panel {
-  position: relative;
+  position: absolute;
   z-index: 6;
-  flex: 1;
-  min-height: 0;
-  margin-top: -26px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  min-height: calc(100dvh - var(--lesson-stage-h) + 26px);
+  max-height: calc(100dvh - 60px); /* never over the HUD */
   display: flex;
   flex-direction: column;
   padding: 18px 16px max(24px, calc(12px + env(safe-area-inset-bottom)));
@@ -51,8 +52,8 @@
 @keyframes lesson-bar { 0%, 100% { transform: scaleY(0.35); } 50% { transform: scaleY(1); } }
 
 /* karaoke caption */
-/* unspoken words: the prototype's #c3c8d1 (between the faint and edge tokens); spoken: ink */
-.lesson-caption { margin-top: 8px; min-height: 88px; font: 800 21px/1.38 var(--font-body); color: color-mix(in srgb, var(--color-faint) 35%, var(--color-edge)); }
+/* karaoke: spoken words ink, the rest muted — the prototype's #c3c8d1 is 1.7:1, below WCAG AA; `mut` keeps 5.0:1 */
+.lesson-caption { margin-top: 8px; min-height: 88px; font: 800 21px/1.38 var(--font-body); color: var(--color-mut); }
 .lesson-caption.small { margin: 8px 0 10px; min-height: 0; font-size: 17px; line-height: 1.35; }
 .lesson-caption > span { transition: color 150ms; }
 .lesson-caption > span.said { color: var(--color-ink); }
@@ -118,25 +119,32 @@
   min-height: var(--spacing-tap); padding: 14px 20px; border: 0; border-radius: 16px; background: rgb(27 31 42 / 0.82); color: var(--color-white);
   font-size: 16px; font-weight: 900; cursor: pointer;
 }
-.v2-ghost.lesson-leave, /* the prototype's #tapnote: start the lesson with a tap (audio may only start after one) */
-.lesson-tapnote {
-  position: absolute; left: 50%; top: 44%; z-index: 8; transform: translate(-50%, -50%); display: flex; gap: 8px; align-items: center;
-  min-height: var(--spacing-tap); padding: 14px 20px; border: 0; border-radius: 16px; background: rgb(27 31 42 / 0.82); color: var(--color-white);
-  font-size: 16px; font-weight: 900; cursor: pointer;
-}
-.v2-ghost.lesson-leave:hover { color: var(--color-bus-red); }
+/* Qulaylik hearing mode: what the tutor is doing, as a coloured strip; captions bigger and boxed */
+.lesson-a11y-state { margin-top: 8px; padding: 8px 12px; border-radius: 14px; font-size: 16px; font-weight: 900; color: var(--color-white); background: var(--color-brand); }
+.lesson-a11y-state[data-mode="listening"] { background: var(--color-wrong); }
+.lesson-a11y-state[data-mode="thinking"] { background: var(--color-purple); }
+.lesson-a11y-state[data-mode="waiting"] { background: var(--color-cta); }
+.lesson-caption-big .lesson-caption { font-size: 26px; line-height: 1.4; }
+
+/* typed board (Qulaylik): the board's writing again as large typed text under the caption */
+.lesson-typed { margin-top: 10px; padding: 10px 14px; border: 2px solid var(--color-line); border-radius: 16px; background: var(--color-card); }
+.lesson-typed .typed-board { display: flex; flex-direction: column; gap: 4px; font-size: 22px; line-height: 1.3; font-weight: 700; color: var(--color-ink); overflow-wrap: anywhere; }
+
+/* the v4 AIError screen over the lesson (the tutor heard nothing): full screen, the lesson stays frozen underneath */
+.lesson-overlay { position: fixed; inset: 0; z-index: 40; overflow-y: auto; background: var(--color-ground); }
+
+/* LessonExit "Chiqish": the red text button under "Davom etish" (mockup) */
+.v2-ghost.lesson-leave, .v2-ghost.lesson-leave:hover { color: var(--color-bus-red); }
 
 /* tablet / desktop: the stage left, the panel as a column on the right; the lesson goes full width */
 @media (min-width: 1024px) {
-  .lesson-v4 { flex-direction: row; }
-  .lesson-stage-box { flex: 1; height: 100dvh; }
-  .lesson-panel { flex: none; width: 400px; margin-top: 0; border-radius: 0; box-shadow: -6px 0 20px rgb(60 30 10 / 0.12); padding-top: 28px; }
+  .lesson-stage-box { right: 400px; height: 100dvh; }
+  .lesson-panel { left: auto; top: 0; width: 400px; min-height: 0; max-height: none; border-radius: 0; box-shadow: -6px 0 20px rgb(60 30 10 / 0.12); padding-top: 28px; }
   .lesson-sheet { margin-left: -16px; margin-right: -16px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .lesson-bars.live > span { animation: none; }
-  .lesson-stage-box { transition: none; }
   .lesson-choices { animation: none; }
   .lesson-square:active, .lesson-choice:active, .lesson-key:active { transform: none; }
 }

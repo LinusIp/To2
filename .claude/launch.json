@@ -1,13 +1,99 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "to2-dev", "runtimeExecutable": "pnpm", "runtimeArgs": ["dev", "--port", "5173", "--strictPort"], "port": 5173 },
-    { "name": "to2-dev-attach", "url": "http://localhost:5173", "port": 5173 },
-    { "name": "blok3d-mock", "runtimeExecutable": "pnpm", "runtimeArgs": ["dev", "--port", "5183", "--strictPort"], "port": 5183 },
-    { "name": "stage-mock", "runtimeExecutable": "pnpm", "runtimeArgs": ["dev", "--port", "5212", "--strictPort", "--host"], "port": 5212 },
-    { "name": "games-v4-mock", "runtimeExecutable": "pnpm", "runtimeArgs": ["dev", "--port", "5214", "--strictPort"], "port": 5214 },
-    { "name": "to2-lesson-runner-mock", "runtimeExecutable": "pnpm", "runtimeArgs": ["dev", "--port", "5216", "--strictPort"], "port": 5216 },
-    { "name": "v4-ui-mock", "runtimeExecutable": "pnpm", "runtimeArgs": ["dev", "--port", "5211", "--strictPort"], "port": 5211 },
-    { "name": "to2-tutor-embed-mock", "runtimeExecutable": "pnpm", "runtimeArgs": ["dev", "--port", "5182", "--strictPort"], "port": 5182 }
+    {
+      "name": "to2-dev",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "dev",
+        "--port",
+        "5173",
+        "--strictPort"
+      ],
+      "port": 5173
+    },
+    {
+      "name": "to2-dev-attach",
+      "url": "http://localhost:5173",
+      "port": 5173
+    },
+    {
+      "name": "blok3d-mock",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "dev",
+        "--port",
+        "5183",
+        "--strictPort"
+      ],
+      "port": 5183
+    },
+    {
+      "name": "stage-mock",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "dev",
+        "--port",
+        "5212",
+        "--strictPort",
+        "--host"
+      ],
+      "port": 5212
+    },
+    {
+      "name": "games-v4-mock",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "dev",
+        "--port",
+        "5214",
+        "--strictPort"
+      ],
+      "port": 5214
+    },
+    {
+      "name": "to2-lesson-runner-mock",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "dev",
+        "--port",
+        "5216",
+        "--strictPort"
+      ],
+      "port": 5216
+    },
+    {
+      "name": "v4-ui-mock",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "dev",
+        "--port",
+        "5211",
+        "--strictPort"
+      ],
+      "port": 5211
+    },
+    {
+      "name": "to2-tutor-embed-mock",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "dev",
+        "--port",
+        "5182",
+        "--strictPort"
+      ],
+      "port": 5182
+    },
+    {
+      "name": "v4-preview",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "dev",
+        "--port",
+        "5219",
+        "--strictPort"
+      ],
+      "port": 5219
+    }
   ]
 }

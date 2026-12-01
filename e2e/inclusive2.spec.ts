@@ -32,6 +32,14 @@ async function overflow(page: Page) {
   });
 }
 
+/** the v4 lesson (classroom stage): ready once the runner plays; "Darsni boshlash" only on a page with no gesture yet */
+async function lessonReady(page: Page) {
+  const lesson = page.getByTestId("stage-lesson");
+  const start = page.getByTestId("start");
+  await Promise.race([start.waitFor({ state: "visible", timeout: 60_000 }).then(() => start.click()), expect(lesson).toHaveAttribute("data-ready", "1", { timeout: 60_000 })]).catch(() => {});
+  await expect(lesson).toHaveAttribute("data-ready", "1", { timeout: 60_000 });
+}
+
 const PAGES: { name: string; go: (p: Page) => Promise<void> }[] = [
   { name: "home", go: async (p) => void (await p.goto("/home")) },
   { name: "qulaylik", go: async (p) => void (await p.goto("/qulaylik?next=/home")) },
@@ -39,7 +47,7 @@ const PAGES: { name: string; go: (p: Page) => Promise<void> }[] = [
     name: "lesson",
     go: async (p) => {
       await p.goto(`/lesson/${SKILL}`);
-      await p.getByRole("button", { name: /Darsni boshlash/ }).first().click();
+      await lessonReady(p);
       await p.waitForTimeout(3500);
     },
   },
@@ -74,7 +82,7 @@ for (const width of [360, 375]) {
 test("text 150 %: the board writing is also shown large as typed text", async ({ page }) => {
   await guest(page, { textScale: 1.5 });
   await page.goto(`/lesson/${SKILL}`);
-  await page.getByRole("button", { name: /Darsni boshlash/ }).first().click();
+  await lessonReady(page);
   const tb = page.getByTestId("typed-board");
   await expect(tb).toBeVisible({ timeout: 30_000 });
   const size = await tb.locator(".typed-board").evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
@@ -129,7 +137,7 @@ for (const width of [360, 375]) {
     await page.goto(`/lesson/${SKILL}`);
     // A11yRoot sets the attribute once it has hydrated
     await expect.poll(() => page.evaluate(() => document.documentElement.hasAttribute("data-typed-board")), { timeout: 20_000 }).toBe(true);
-    await page.getByRole("button", { name: /Darsni boshlash/ }).first().click();
+    await lessonReady(page);
     const typed = page.locator("svg text[data-typed]");
     await expect(typed.first()).toBeAttached({ timeout: 30_000 });
     await page.waitForTimeout(6000); // a few lines written
@@ -145,7 +153,7 @@ for (const width of [360, 375]) {
 test("typed board OFF: the board is handwriting only (no <text>)", async ({ page }) => {
   await guest(page, {});
   await page.goto(`/lesson/${SKILL}`);
-  await page.getByRole("button", { name: /Darsni boshlash/ }).first().click();
+  await lessonReady(page);
   await page.waitForTimeout(5000);
   expect(await page.locator("svg text[data-typed]").count()).toBe(0);
 });

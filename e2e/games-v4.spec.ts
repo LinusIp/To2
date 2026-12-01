@@ -125,15 +125,18 @@ test.describe("O'yinlar v4", () => {
     expect(await pos("race-bot")).toBeGreaterThan(0);
     await page.screenshot({ path: `${SHOTS}/race-390.png` });
 
-    // a right answer = nitro (the meter fills)
+    // the per-question answer-speed bar (mockup: "7 × 8" + a green bar)
+    await expect(page.getByTestId("race-speed-bar")).toBeVisible();
+    // a right answer = nitro (the meter fills); the card never goes blank in the hold (To2-qa #21)
     await answer(page, io.questions(), true);
     await expect(page.getByTestId("race-nitro")).toHaveAttribute("data-chain", "1");
+    await expect(page.getByTestId("race-between").or(page.getByTestId("game-question"))).toBeVisible();
 
     // a wrong answer = spin-out, the right answer in amber, and the question comes back later
     await expect(page.getByTestId("game-question")).toBeVisible({ timeout: 15_000 });
     const missedQ = (await page.getByTestId("game-question").textContent())!.trim();
     const want = await answer(page, io.questions(), false);
-    await expect(page.getByTestId("race-reveal")).toHaveText(`To'g'risi: ${want}`);
+    await expect(page.getByTestId("race-reveal")).toContainText(`To'g'risi: ${want}`);
     await expect(page.locator("[data-state='reveal']")).toHaveText(want);
     await expect(page.getByTestId("race-nitro")).toHaveAttribute("data-chain", "0");
     await page.screenshot({ path: `${SHOTS}/race-wrong-390.png` });
@@ -212,7 +215,7 @@ test.describe("O'yinlar v4", () => {
     // wrong: no spin-out, the answer in amber, nobody but Blokbek moves
     await expect(page.getByTestId("game-question")).toBeVisible();
     const want = await answer(page, io.questions(), false);
-    await expect(page.getByTestId("race-reveal")).toHaveText(`To'g'risi: ${want}`);
+    await expect(page.getByTestId("race-reveal")).toContainText(`To'g'risi: ${want}`);
     await expect(page.getByTestId("race-me")).toHaveAttribute("data-pos", "0.125");
     await expect(page.getByTestId("race-bot")).toHaveAttribute("data-pos", "0.200");
     await page.screenshot({ path: `${SHOTS}/race-calm-390.png` });
@@ -253,6 +256,19 @@ test.describe("O'yinlar v4", () => {
     await expect(page.getByTestId("race-again")).toBeVisible();
     await page.waitForTimeout(600); // the title pop
     await axe(page, "race-result");
+  });
+
+  test("axe + v4 chrome: Blok minorasi, Qizil avtobus, Juftini top — 0 serious/critical", async ({ page }) => {
+    test.setTimeout(120_000);
+    await guest(page);
+    for (const [path, ready] of [["/games/tower?skill=frac-add-like", "game-choice"], ["/games/bus", "game-question"], ["/games/memory", "mem-card"]] as const) {
+      await page.goto(path);
+      await expect(page.getByTestId(ready).first()).toBeVisible({ timeout: 30_000 });
+      // v4 header: ✕ + the progress bar on the scene
+      await expect(page.locator(".v4-lesson-head [role=progressbar]")).toHaveCount(1);
+      await page.waitForTimeout(800);
+      await axe(page, path);
+    }
   });
 
   test("fps: the race at 4× CPU throttle", async ({ page }) => {

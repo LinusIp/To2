@@ -65,7 +65,8 @@ const Body = z.object({
   resume: z
     .object({
       source: z.string().max(16),
-      prior: z.array(z.unknown()).max(30),
+      // v4 lesson scripts can be longer than 30 steps (Steps allows 80)
+      prior: z.array(z.unknown()).max(80),
     })
     .optional(),
 });

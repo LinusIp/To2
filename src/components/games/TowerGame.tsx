@@ -12,8 +12,8 @@
 // Calm mode / reduced motion: no swing, wobble or falling — blocks just appear.
 import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { t } from "@/i18n/uz";
-import { GameFrame, Choices, EndCard, Bubble, ExitButton } from "@/components/games/GameKit";
-import { Pill } from "@/components/ui/Chip";
+import { GameFrame, Choices, EndCard, Bubble, GameHead, GameSheet } from "@/components/games/GameKit";
+import { g4 } from "@/lib/games/strings.uz";
 import { useRound } from "@/components/games/useRound";
 import { fetchQuestions, reportQuestion, saveBest, useGameSettings, type GameSettings } from "@/lib/games/client";
 import { TOWER_QUESTIONS, comboMultiplier, towerAnswer, towerStart, type TowerState } from "@/lib/games/scoring";
@@ -22,7 +22,7 @@ import { play } from "@/lib/games/sfx";
 import { playCachedLine, stopCachedLine } from "@/lib/games/cachedLine";
 import type { GameQuestion } from "@/lib/games/questions";
 import { getSkill } from "@/data/skills";
-import { BulbIcon, FlameLineIcon, TrophyLineIcon } from "@/components/games/icons";
+import { BulbIcon, FlameLineIcon } from "@/components/games/icons";
 import { GOAL_FLOORS } from "./tower3d/layout";
 import type { Tower3DHandle } from "./tower3d/Tower3D";
 
@@ -202,7 +202,7 @@ export default function TowerGame({ settings }: { settings?: GameSettings }) {
 
   return (
     <GameFrame v2 title={t.games.tower.name} calm={calm} announce={announce} testId="game-tower" xpFly={fly} xpTo={pill}>
-      <div className="v2-panel relative h-[52dvh] min-h-[340px] flex-none overflow-hidden bg-blue-100" data-testid="tower-site">
+      <div className="relative h-[52dvh] min-h-[340px] flex-none overflow-hidden bg-blue-100" data-testid="tower-site">
         <Suspense fallback={<img src="/art/game-blok-minorasi.webp" alt="" width={600} height={600} className="absolute inset-x-0 top-[8%] mx-auto h-[84%] w-auto object-contain" />}>
           {/* the tutor's bubble sits above the tutor's head (Tower3D follows the camera) */}
           <Tower3D
@@ -219,30 +219,33 @@ export default function TowerGame({ settings }: { settings?: GameSettings }) {
             }
           />
         </Suspense>
-        <div className="absolute inset-x-4 top-3 z-[3] flex items-center justify-between gap-2">
-          <ExitButton />
-          <div className="flex gap-2">
-            {/* progress toward the goal line; it stops at the goal (the full height is on the end card).
-                Pills are info only: the short visible text is aria-hidden, a full sentence is there for screen readers */}
-            <Pill ref={pill} icon={<TrophyLineIcon size={18} aria-hidden />} data-testid="tower-height" data-floors={s.height}>
-              <span aria-hidden data-testid="tower-height-n">
-                {Math.min(s.height, GOAL_FLOORS)} / {GOAL_FLOORS}
-              </span>
-              <span className="sr-only">{s.height >= GOAL_FLOORS ? `${t.games.tower.goalReached} ${t.games.tower.floors(s.height)}` : t.games.tower.progress(s.height, GOAL_FLOORS)}</span>
-            </Pill>
-            <Pill tone="warm" icon={<FlameLineIcon size={18} aria-hidden />} data-testid="tower-streak">
-              <span aria-hidden>×{s.streak}</span>
-              <span className="sr-only">{t.games.tower.streak(s.streak)}</span>
-            </Pill>
-          </div>
-        </div>
+        {/* v4 chrome: ✕ + the progress bar toward the goal line (+ the combo flame) */}
+        <GameHead className="absolute! inset-x-0 top-0" value={(Math.min(s.height, GOAL_FLOORS) / GOAL_FLOORS) * 100} label={t.games.tower.progress(s.height, GOAL_FLOORS)} combo={s.streak} />
         {/* the topic, chalked on a little board */}
         <div className="chalk-sign absolute top-[68px] left-1/2 z-[3] max-w-[80%] -translate-x-1/2 truncate px-3 py-1 text-center font-chalk text-h3 leading-tight" data-testid="tower-topic">
           {topic}
         </div>
       </div>
 
-      <div className="flex flex-1 flex-col px-5 pt-4 pb-6">
+      <GameSheet>
+        {/* the eyebrow row: "n / 10 QAVAT" (the +XP lands here) and the streak. Info only: the short visible text is
+            aria-hidden, a full sentence is there for screen readers */}
+        <div className="flex items-center justify-between gap-2">
+          <span ref={pill} className="v2-label text-brand!" data-testid="tower-height" data-floors={s.height}>
+            <span aria-hidden>
+              <span data-testid="tower-height-n">
+                {Math.min(s.height, GOAL_FLOORS)} / {GOAL_FLOORS}
+              </span>{" "}
+              {g4.kit.floors}
+            </span>
+            <span className="sr-only">{s.height >= GOAL_FLOORS ? `${t.games.tower.goalReached} ${t.games.tower.floors(s.height)}` : t.games.tower.progress(s.height, GOAL_FLOORS)}</span>
+          </span>
+          <span className="flex items-center gap-1 font-black text-streak-ink" data-testid="tower-streak">
+            <FlameLineIcon size={18} aria-hidden />
+            <span aria-hidden>×{s.streak}</span>
+            <span className="sr-only">{t.games.tower.streak(s.streak)}</span>
+          </span>
+        </div>
         {err && (
           <div className="v2-hint soft" role="alert">
             {t.common.error}
@@ -253,7 +256,6 @@ export default function TowerGame({ settings }: { settings?: GameSettings }) {
         )}
         {!s.done && !err && (
           <>
-            <div className="v2-label">{t.games.tower.which}</div>
             <FitQuestion key={q?.id ?? "none"} text={q ? q.q : qs && !qs.length ? t.games.noQuestions : t.games.loading} />
             {q && (
               <div className="mt-4">
@@ -279,7 +281,7 @@ export default function TowerGame({ settings }: { settings?: GameSettings }) {
             onAgain={() => void start()}
           />
         )}
-      </div>
+      </GameSheet>
     </GameFrame>
   );
 }

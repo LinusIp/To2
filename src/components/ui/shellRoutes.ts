@@ -37,8 +37,8 @@ export function tabActive(rawPath: string | null | undefined, match: readonly st
 
 export function shellFor(rawPath: string | null | undefined): ShellSpec {
   const path = clean(rawPath);
-  // the games hub has tabs (navy); each game (/games/<game>) is full-screen with its own ✕
-  if (path === "/games") return { mode: "tabs", wide: false, navy: true };
+  // the games hub has tabs (white, like the games-v4 mockup — PR #7); each game (/games/<game>) is full-screen with its ✕
+  if (path === "/games") return { mode: "tabs", wide: false, navy: false };
   if (TAB_ROUTES.some((b) => under(path, b)) || TAB_EXACT.includes(path)) return { mode: "tabs", wide: false, navy: false };
   // a lesson (/lesson/<skill>) is full-width; /lesson alone only redirects (no chrome)
   if (path.startsWith("/lesson/")) return { mode: "bare", wide: true, navy: false };
@@ -49,7 +49,8 @@ export function shellFor(rawPath: string | null | undefined): ShellSpec {
 /** the route's ground (html/body + the status bar). The splash paints itself brand while it shows. */
 export function groundFor(rawPath: string | null | undefined): Ground {
   const path = clean(rawPath);
-  if (path === "/games") return "navy";
+  // the race (Tezkor hisob) is a navy screen; the hub and the other games are light
+  if (under(path, "/games/speed")) return "navy";
   if (SOFT_ROUTES.some((b) => under(path, b))) return "soft";
   return "white";
 }

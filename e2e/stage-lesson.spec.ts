@@ -5,7 +5,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 const SKILL = "frac-add-unlike";
-const URL = `/lesson/${SKILL}?ui=v4&speed=4`;
+const URL = `/lesson/${SKILL}?speed=4`;
 
 async function guest(page: Page) {
   await page.route("**/api/tts**", (r) => r.fulfill({ status: 204 }));
@@ -100,20 +100,46 @@ test("exit: ✕ pauses and asks; Davom etish carries on; Chiqish goes to the map
   expect((JSON.parse(saved ?? "{}") as { index?: number }).index).toBeGreaterThan(0);
 });
 
-test("the stage's handle: write / zoom / tutor", async ({ page }) => {
+test("the stage's handle: write / tutor — and the camera never moves (zoom is a no-op)", async ({ page }) => {
   await guest(page);
   await page.goto("/dev/stage");
   await page.waitForFunction(() => !!(window as unknown as { __stage?: unknown }).__stage, null, { timeout: 30_000 });
-  const ok = await page.evaluate(async () => {
+  const r = await page.evaluate(async () => {
     const s = (window as unknown as { __stage: { write: (c: unknown, o?: unknown) => Promise<void>; zoom: (m: string, ms?: number) => Promise<void>; toFront: () => Promise<void>; tutor: { root: unknown }; board: { getState: () => { els: { key: string }[] } } } }).__stage;
+    const world = () => (document.querySelector('[role="img"] > div') as HTMLElement | null)?.style.transform ?? "";
+    const before = world();
     await s.write({ op: "write", id: "e2e", x: 60, y: 80, text: "2+3=5", size: "l" });
     const drawn = s.board.getState().els.some((e) => e.key === "main:e2e");
+    const afterWrite = world();
     await s.zoom("tutor", 200);
-    await s.zoom("rest", 200);
+    await s.zoom("board", 200);
     await s.toFront();
-    return drawn && !!s.tutor.root;
+    return { drawn, tutor: !!s.tutor.root, before, afterWrite, after: world() };
   });
-  expect(ok).toBe(true);
+  expect(r.drawn && r.tutor).toBe(true);
+  expect(r.before).not.toBe("");
+  expect(r.afterWrite).toBe(r.before);
+  expect(r.after).toBe(r.before);
+});
+
+test("the camera stays fixed through the lesson: rest, writing, question, answer", async ({ page }) => {
+  await guest(page);
+  await page.goto(URL);
+  await start(page);
+  await expect(lesson(page)).toHaveAttribute("data-ready", "1", { timeout: 30_000 });
+  const frame = () => page.evaluate(() => `${(document.querySelector(".lesson-stage > div") as HTMLElement | null)?.style.transform} ${Math.round(document.querySelector(".lesson-stage-box")!.getBoundingClientRect().height)}`);
+  const rest = await frame();
+  await expect(page.getByTestId("tutor-mode")).toHaveText("doskaga yozmoqda", { timeout: 30_000 });
+  expect(await frame()).toBe(rest);
+  const tiles = page.getByRole("group", { name: "Javob variantlari" });
+  await expect(tiles).toBeVisible({ timeout: 90_000 });
+  expect(await frame()).toBe(rest);
+  await tiles.getByRole("button", { name: "6", exact: true }).click();
+  await expect(page.getByTestId("right-sheet")).toBeVisible();
+  expect(await frame()).toBe(rest);
+  await page.getByTestId("right-sheet").getByRole("button", { name: "Davom etish" }).click();
+  await expect(lesson(page)).toHaveAttribute("data-panel", "type", { timeout: 90_000 });
+  expect(await frame()).toBe(rest); // the keypad panel overlays the stage; the scene keeps its size
 });
 
 test("barge-in: a typed question mid-explanation is answered, then Davom et resumes the same step", async ({ page }) => {

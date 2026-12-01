@@ -43,12 +43,30 @@ describe("side-board notes", () => {
       ["bir xil bo'laklar kerak", "1/2 = 3/6", "1/3 = 2/6"],
       ["EKUB (6; 8) = 2", "8 = 2 · 2 · 2", "6 = 2 · 3"],
     ];
+    // how many notes stay up: rows fill top-down; a note that doesn't fit wipes the slate and starts at the top
+    // (with the bigger chalk, FONT_PX ×1.3, a long note wraps to 2 rows)
+    const kept = (texts: string[]) => {
+      let row = 0;
+      let n = 0;
+      for (const t of texts) {
+        const rows = wrapNote(t).length;
+        if (row + rows > SIDE_ROWS) {
+          row = 0;
+          n = 0;
+        }
+        row += rows;
+        n++;
+      }
+      return n;
+    };
     answers.forEach((texts, n) => {
       // before every answer the engine clears the previous one (wipe animation)
       s = { ...s, els: s.els.filter((e) => e.layer !== "note") };
       s = answer(s, n, texts);
-      expect(notesOk(s)).toBe(3);
+      expect(notesOk(s)).toBe(kept(texts));
     });
+    // short notes all fit at once
+    expect(kept(answers[0])).toBe(3);
   });
 
   it("the SAME answer's notes never share a row, even without clearing (e.g. 'Yana tushuntir' adds more)", () => {

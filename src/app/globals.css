@@ -1282,14 +1282,14 @@ html[data-calm] :is(.btn, .btn-primary):active:not(:disabled),
 .v4-hud { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: var(--spacing-header); padding: env(safe-area-inset-top) 14px 0; box-sizing: border-box; background: var(--color-card); border-bottom: 2px solid var(--color-line); }
 .v4-hud.scene { background: transparent; border-bottom: 0; padding-top: calc(14px + env(safe-area-inset-top)); }
 .v4-hud.navy { background: var(--color-navy); border-bottom-color: var(--color-navy-3); color: var(--color-white); }
-.v4-stat { display: inline-flex; align-items: center; gap: 5px; min-height: 40px; padding: 0 6px; font-weight: 900; font-size: var(--text-pill); border-radius: var(--radius-sm); white-space: nowrap; }
+.v4-stat { display: inline-flex; align-items: center; gap: 5px; min-height: var(--spacing-tap); padding: 0 6px; font-weight: 900; font-size: var(--text-pill); border-radius: var(--radius-sm); white-space: nowrap; }
 .v4-stat[data-kind="streak"] { color: var(--color-streak-ink); }
 .v4-stat[data-kind="streak"] svg { color: var(--color-streak); }
 .v4-stat[data-kind="xp"] { color: var(--color-xp-ink); }
 .v4-stat[data-kind="xp"] svg { color: var(--color-xp-icon); }
 .v4-stat[data-kind="hearts"] { color: var(--color-wrong-ink); }
 .v4-hud.navy .v4-stat[data-kind="xp"] { color: var(--color-xp); }
-.v4-flag { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 10px 0 6px; border-radius: 12px; border: 2px solid var(--color-line); background: var(--color-card); box-shadow: 0 var(--press-sm) 0 var(--color-line); color: var(--color-ink); font-weight: 900; font-size: var(--text-small); --press: var(--press-sm); }
+.v4-flag { display: inline-flex; align-items: center; gap: 8px; height: var(--spacing-tap); padding: 0 10px 0 6px; border-radius: 12px; border: 2px solid var(--color-line); background: var(--color-card); box-shadow: 0 var(--press-sm) 0 var(--color-line); color: var(--color-ink); font-weight: 900; font-size: var(--text-small); --press: var(--press-sm); }
 .v4-flag-glyph { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; background: var(--subj, var(--color-brand)); color: var(--color-white); font-weight: 900; font-size: 13px; }
 /* screen header: back · title · right slot */
 .v4-header { display: flex; align-items: center; gap: 6px; min-height: var(--spacing-header); padding: env(safe-area-inset-top) 12px 0; box-sizing: border-box; border-bottom: 2px solid var(--color-line); background: inherit; }

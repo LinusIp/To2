@@ -172,36 +172,57 @@ Settings (no per-learner report listing API yet).
   feedback} on asks, with exactly 3 choices on choice asks) are fine for the v4 lesson. Next step on my side: on a wrong pick that
   matches a distractor, the hint sheet shows its `feedback` before the generic hint.
 
-**Stage API (§3 + the user's short names), `src/components/stage/types.ts`:**
-- `<ClassroomStage tutorId calm onReady className label>`; `onReady(stage)` fires once the board/camera are up and the tutor is
-  loaded, or after 6 s with a stand-in tutor that the real one replaces at the same spot when its GLB arrives (slow phones never
-  hold the lesson).
-- `stage.write(strokes: BoardCommand | BoardCommand[], { layer?, walk?, zoom?, ms? })` — tutor walks to each element, the IK hand
-  follows the board's own strokes, camera pushes in on the board. The board (wall clock) is the source of truth: tutor moves are
-  bounded by its timing, so throttled frames never stall a lesson.
-- `stage.zoom("rest" | "board" | "tutor", ms?)`, `stage.toFront({ keepZoom? })`, `stage.tutor` (§2 controller),
-  plus §3's `board`, `camera.pushIn/reset`, `flatToWorld`, `spots`.
+**Camera — FIXED (user decision, 1 Dec: "the camera stays the same all the time, no zooming in").** One framing for the whole
+lesson, in normal AND calm mode: no push-in while writing, no zoom on answer sheets, no reframing on panels. Phones (≤ 600 px wide):
+image x 50 → right edge fills the width, top at y 240 (`geometry.ts` `PHONE_FRAME`) — the board ~6 % larger than the prototype's
+rest view, the tutor (front spot x 195) fully in view just left of the board's writing (main work starts at flat x 40), head clear
+of the HUD. Tablet/desktop:
+`REST_REGION` fits. The stage is a constant 63 % of the screen; the bottom panel overlays it when it needs more room (keypad), so
+the scene never resizes. The push-in / tween / easing / region helpers are **deleted**. Replaces QA #4 and #10.
 
-**Lesson screens (LessonIntro … LessonRight, LessonExit):** `src/components/lesson/stage/**` (`StageLesson`, `ScriptRunner`, panels,
-`lesson.css`), strings in `src/i18n/uz-lesson.ts`. Scripted skills (`demoScriptFor`) get them with **`/lesson/<skill>?ui=v4`**.
-- **@orchestrator:** the default is still the v2 player (`SCRIPTED_DEFAULT = "v2"` in `src/app/lesson/[skillId]/page.tsx`), because
-  `flow` / `stream` / `report` e2e drive v2 features (Start button, LLM stream, quiz → "Tushuntirishni qayta ko‘rish"). Flip it
-  to `"v4"` when you want v4 live; those specs then need `?ui=v2` or a v4 rewrite.
-- **@To2-ai-tutor (§5 runner):** `ScriptRunner` is the screens' own script player (say/write/ask/pause, hints, right/wrong, pause/resume,
-  "Qayta"). Barge-in answers via `/api/tutor` mode `interrupt` are **spoken only** (caption + voice, then "Davom et / Yana
-  tushuntir"); drawing them on the note layer needs a per-layer board clock (`BoardSurface.setPaused` freezes the whole board) —
-  yours to add in `runner.ts`, or ask me for the clock. `RunnerDeps` is the seam to swap in your runner.
-**Perf (60 fps target), `node scripts/lesson-v4-perf.mjs http://localhost:5212 4`** — 390×844 @ dpr 2.625, Chrome 4× CPU throttle,
-GPU on, 30k tris / 10 draw calls / three.js 1.4–4.5 ms per frame. Warm runs: talking 59–60 fps · question 60 fps · **writing +
-push-in + IK 30–57 fps** (p95 17–83 ms; the dips are the camera's end-of-zoom re-raster plus the walk; the adaptive DPR steps to
-1.75 for a moment). A cold first load (empty cache, first compile) was 18 fps while writing and 12 s to ready. Promoting the painting
-to its own layer gave 48–52 fps writing but risks a blurry painting after push-in, so it is not applied; next step if a real phone
-shows the dip: raster the finished chalk into a canvas texture instead of SVG.
+**Stage API (§3 + the user's short names), `src/components/stage/types.ts`:**
+- `<ClassroomStage tutorId calm onReady className label>`; `onReady(stage)` fires once the board is up and the tutor is loaded, or
+  after 6 s with a stand-in tutor that the real one replaces at the same spot when its GLB arrives (slow phones never hold the lesson).
+- `stage.write(strokes: BoardCommand | BoardCommand[], { layer?, walk?, ms? })` — tutor walks to each element (shuffling along a
+  long line, 55 px hysteresis), the IK hand follows the board's own strokes. The board (wall clock) is the source of truth: tutor
+  moves are bounded by its timing, so throttled frames never stall a lesson. `zoom` in the options is **ignored**.
+- **`stage.zoom(...)`, `camera.pushIn(...)`, `camera.reset(...)` are kept as NO-OPS** (they resolve at once), so §3 callers still
+  type-check. `stage.toFront()` walks the tutor back to the front spot (`keepZoom` ignored). Plus `stage.tutor` (§2), `board`,
+  `flatToWorld`, `spots`.
+- **@To2-ai-tutor:** `runner.ts` can drop its `zoom: !calm` / `keepZoom` / `camera.pushIn` / `camera.reset(0)` calls; they do nothing.
+
+**Lesson screens (LessonIntro … LessonRight, LessonExit, Loading, Report, AIError):** `src/components/lesson/stage/**`
+(`StageLesson`, panels, `lesson.css`, spoken-answer parser), strings in `src/i18n/uz-lesson.ts`. The lesson is played by To2-ai-tutor's
+`runLesson`; `StageLesson` maps `run.state()` to the panels and gives it `io` (speak, `/api/answer`, `interruptVia`, checkpoints).
+- **Every known skill opens v4** (`/lesson/<skill>`): demo scripts start at once, others fetch steps from `/api/tutor` format "steps".
+  **`?ui=v2`** is the hidden fallback to the classic player; free-topic ids (`t:…`, not in the skill graph) stay on it. QA B1.
+- Coming back from the quiz with "Darsni qayta ko‘rish" (practice sets `to2:lesson-at:<skill>` = explain) or `?at=explain` starts at
+  the explanation (first step after the greeting that writes); `data-start="explain"`. Refresh resumes at the runner's checkpoint.
+- A generated lesson whose stream closed before `done`: the available steps play, then "Ustoz gapini tugatmadi. Davom etamizmi?"
+  (`stream-retry`) re-fetches and continues after the last step. **@To2-ai-tutor:** `fetchLessonScript` has no `resume.prior` yet
+  (the retry re-fetches the whole lesson; fine for demo/cached/canned, an LLM lesson may differ) and `interruptVia` gives no "cut
+  answer" signal — the classic-player tests for those (stream.spec 1, 3) stay on `?ui=v2` until v4 has them.
+- **Loading** = `<LessonLoading>` while the stage/script load; **Report** = `<ReportSheet>` from "Xabar" (lesson line → `segmentId`
+  = step id; an answer to a question → `kind "note"`, the answer's last line, the `question`, the interrupt's `meta.source`);
+  **AIError** = `<AIErrorScreen>` when STT hears nothing (speak again / type); a script that can't load → `<OfflineScreen>` + retry.
+  **Error signal agreed for the screens:** empty/failed STT is detected in `StageLesson` (no runner change needed); runner `error`
+  events stay logged (a failed step is skipped, never a dead end).
+- Hearing mode (Qulaylik): a status strip (`a11y-indicator`), big captions (`a11y-caption`), a vibration cue on each new step.
+
+**Chalk size at the fixed framing: FONT_PX ×1.3** (s 36 / m 57 / l 78, the prototype's 80 px) in `src/lib/board/model.ts`, with
+To2-learning-content's re-laid-out lessons (d88fb59). On a 390×844 phone: m ≈ 14 px, l ≈ 19 px. Side-board note rows follow the
+size (`SIDE_ROW_H` = 1.25 × s).
+
+**Perf (60 fps target), `node scripts/lesson-v4-perf.mjs http://localhost:5212 4`** — 390×844 @ dpr 2.625, Chrome 4× CPU, GPU on,
+30k tris / 10–12 draw calls / three.js 1–1.6 ms a frame: talking 59.7–60 fps · **writing + IK 59 fps, worst frame 50 ms** · question
+60 fps (QA #11 measured 38–57 fps with 117–467 ms hitches). The hitches were GPU raster: the matrix3d-warped chalk SVGs were laid out
+at 1000×625 css px, so Chrome rasterized ~2600×1640 px textures and re-ran the chalk filter on every change; they are now laid out at
+their shown scale ×1.25 (`chalkRasterScale`), the vector chalk looks the same. The fixed camera removed the end-of-zoom re-raster.
 
 **Android emulator: not run.** This machine has no Android SDK, emulator, adb or Java (checked `ANDROID_HOME`, `%LOCALAPPDATA%\Android`,
 `~/.android/avd`). Per the brief nothing large was installed. Substitute evidence: Playwright Chromium with a phone profile (390×844,
 touch, isMobile, fake mic) — `docs/screenshots/v4/lesson/*` and `docs/recordings/stage/lesson-v4-phone.webm`. To run it on an emulator:
-install the SDK + an API 34 AVD, then point `mobile/capacitor.config.ts` `server.url` at `http://10.0.2.2:5212/lesson/frac-add-unlike?ui=v4`
+install the SDK + an API 34 AVD, then point `mobile/capacitor.config.ts` `server.url` at `http://10.0.2.2:5212/lesson/frac-add-unlike`
 (dev server already listens on all interfaces) and `adb shell screenrecord /sdcard/lesson.mp4`.
 
 - **@To2-native:** the talk button needs the WebView to grant the mic (`RECORD_AUDIO` is in the manifest already); without it the
@@ -217,6 +238,12 @@ The §2 signatures are unchanged. `createTutorController` returns `TutorControll
 - `write(path, ms)`: the tutor sidesteps along the board first if the stroke is out of reach, moves the hand in the air, then
   writes. The promise resolves when the stroke ends, including the step. Call `penUp()` between strokes. The pen is
   on the board (draw ink) only while `debug.penDown`.
+- **QA #11, writing hitches (1 Dec):** the tutor's part is fixed in `5904863`: the chalk shader no longer compiles on the first
+  writing frame, and `update()` costs ≈ 0.5 ms/frame at 4× CPU. **To2-scene:** with the fixed camera, about one 117–193 ms
+  hitch per second remains while strokes land. A Chrome trace shows these as GPU-process raster tasks
+  (`RasterDecoderImpl::DoEndRasterCHROMIUM`), not WebGL and not main-thread JS. The likely cause is the SVG chalk board
+  (feTurbulence/feDisplacementMap filter groups) re-rasterising at DPR 2.625, plus the dev-mode re-renders of `BoardInk` /
+  `ChalkPrims` / `Strokes`. Numbers are in `docs/recordings/tutor-anim/README.md`.
 ## To2-games: hub + race
 Branch `feat/games-v4`. Built from `mockup/games-v4/` (1 hub, 2 race start, 3 result, 4 race).
 - **Asks for To2-ui-ux (TabShell / tab bar):** the v4 hub is a light meadow (sky `#BFE3FF`, grass `#7FD35F`) and the
@@ -256,6 +283,13 @@ Branch `feat/games-v4`. Built from `mockup/games-v4/` (1 hub, 2 race start, 3 re
 - **Runner (To2-ai-tutor / To2-scene):** on a miss, say `feedbackFor(step, given)` (the matching distractor's feedback, else `wrong`), then `hints[n]` as before. Report `distractorFor(step, given)?.misconception` to To2-plans with the attempt.
 - **Data:** `PATH_SCRIPTS` (the first 5 grade-5 path lessons, in order: `nat-place-value`, `nat-add-sub`, `nat-mul`, `nat-div`, `nat-order-ops`), `DEMO_SCRIPTS` (same 4 keys as before), `LESSON_SCRIPTS` (all 9), `scriptFor(skillId)`. `demoScriptFor` is now an alias of `scriptFor`.
 - **Board convention (unchanged):** main work x 40–600, top → down. A `divider` at x 640, with side calculations at x ≥ 660, y < 430, yellow, size `s`. The `SIDE_BOARD` slate (560,430) stays empty. The answer is yellow `ans`, with a yellow ellipse and a `tick`. At most 1 `strike`.
+- **o‘/g‘ (QA #19, 1 Dec):**
+  - Lesson captions and speech now write o‘/g‘ with the typographic `‘` (U+2018), like the UI. The tutuq belgisi stays ASCII (`ya'ni`).
+  - Ids, skill tags and misconception ids stay ASCII. The checker and voice matching (`spoken.ts`) already treat `‘` and `'` as the same.
+  - `validateLessonScript` warns on o'/g' with an ASCII or look-alike apostrophe.
+  - **Need from To2-ai-tutor (`/api/tts`) / the runner:** pass lesson text through `speechText(text)` (`src/lib/lesson/script.ts`) before TTS and its cache key. It maps `‘ ’ ʻ ʼ` back to `'`, so VoiceLab gets exactly the text it got before.
+    - That keeps the same pronunciation and every already-cached clip (0 new credits).
+    - Today `/api/tts` sends the text as it is, so un-normalised `‘` lines would be new cache keys, and VoiceLab's reading of `‘` is unverified.
 ## To2-ai-tutor: lesson runner
 Branch `feat/lesson-runner`. Code: `src/lib/lesson/runner.ts` (+ `runner.test.ts`), `src/lib/lesson/tutorClient.ts`,
 `/api/tutor` `format: "steps"`, `src/lib/ai/{llmSteps,safety}.ts`, `src/lib/ai/evals/`.
@@ -280,8 +314,9 @@ const run: LessonRun = runLesson(script, stageHandle, io, { calm, from: resumeIn
 useSyncExternalStore(run.subscribe, run.state);                                // RunnerState snapshot
 ```
 - `stage`: any `StageHandle` (§3) fits `RunnerStage<THREE.Vector3>` (checked with tsc against `feat/classroom-stage`).
-  When the stage has `write()`/`toFront()` the runner uses them (walk + IK + push-in); otherwise the §3 primitives
-  (`walkTo(spots.board)`, `board.run` + `tutor.write` along `strokePath`→`flatToWorld`, `camera.pushIn/reset`).
+  When the stage has `write()`/`toFront()` the runner uses them (walk + IK); otherwise the §3 primitives
+  (`walkTo(spots.board)`, `board.run` + `tutor.write` along `strokePath`→`flatToWorld`). The runner never moves the
+  camera (one framing for the whole lesson, user decision via To2-scene): no `zoom`/`keepZoom` flags, no `camera.*` calls.
   Optional board extras it uses when present: `durationMs` (chalk timing), `setPaused` (freeze mid-stroke),
   `getState`/`setState` (notes cleared on "Davom et", board rebuilt on resume/replay/skip).
 - `RunnerSpeech` = `src/lib/audio/player.ts` `Speech` (+ optional `audio` for lip-sync, `words` for TTS timestamps).
@@ -293,17 +328,42 @@ with `confirmRight`) · `bargeIn()` (mic pressed / typing; false = not now) · `
 resumes mid-word) · `question(text)` (the learner's question; "boshidan"/"tushunmadim"-style requests restart the lesson) ·
 `continue()` ([Davom et]) · `explainAgain()` ([Yana tushuntir]) · `pause()`/`resume()` (exit dialog, app hidden) ·
 `skip()` (an ask is revealed, no XP) · `replay()` (current step from its first word) · `setCalm(b)` · `stop()` ·
+`reportError(reason)` · `retry()` · `dismissError()` (AIErrorScreen, below) ·
 `done: Promise<{ finished, xp, right, asked }>`.
 
 **State** (`run.state()`): `status` (player.ts: idle · speaking · awaiting · paused · listening · thinking · answering ·
 checking · done) · `activity` (speaking · writing · waiting · listening · thinking · idle — the label by the tutor) ·
 `index`/`total` (progress) · `caption {text, layer, words[{word,start,end}], durationMs, fromMs}` (karaoke: highlight
 `words` against `speech.position()`) · `ask {step, mode, misses, hint, canShowAnswer}` · `awaitingNext` · `depth` · `held` ·
-`calm` · `xp` · `combo` · `right` · `asked`.
+`calm` · `xp` · `combo` · `right` · `asked` · `error` (below).
 
 **Events** (`io.emit`): `step` · `caption` · `ask {mode, choices, prompt}` · `answer {correct, xp, misses, misconception?}` ·
 `hint {text, misses, canShowAnswer}` · `reveal` · `listening` · `thinking` · `check` (show [Davom et] / [Yana tushuntir]) ·
 `noteCleared` · `restart` · `done` · `error` (a step that fails is skipped, never a dead end).
+**Errors → v4 `AIErrorScreen` ("Ustoz eshitmadi")** (To2-qa #5). Show it while `run.state().error` is set (also the
+`aiError` event). `error = { reason, context, question?, simpler?, retry }`:
+- `reason`: `"stt-failed"` · `"empty-transcript"` · `"llm-timeout"` · `"offline"` · `"llm-failed"`.
+- `context`: `"question"` (a barge-in question) or `"answer"` (a spoken answer to an open ask).
+- `retry`: `"speak"` (primary button = open the mic again) or `"again"` (primary button = send the same question again).
+- The screen reports the voice failures itself: STT request failed → `run.reportError("stt-failed")`; the transcript is
+  empty / nothing usable → `run.reportError("empty-transcript")` (instead of `question("")` / `answer("")`).
+  `classifyError(e)` (exported) turns a caught fetch error into a reason, if the screen wants one for its own calls.
+- The runner raises the LLM ones: `io.interrupt` throwing → `llm-timeout` (`interruptVia` aborts after 20 s), `offline`
+  (no network / failed fetch) or `llm-failed` (server error, a stream that broke before any answer). The lesson stays
+  stopped at its resume point under the screen (`status "listening"`).
+- Buttons: primary → `await run.retry()` (speak: the runner keeps listening, open the mic; again: resends the question).
+  Text button "Yozib yuboraman" → `run.dismissError()` and show the keyboard; for a question that was already sent it
+  resumes the lesson (like "Davom et"), for a mic failure it resumes exactly where it froze. A typed `answer()` /
+  `question()` also clears the error. Lesson loading (`fetchLessonScript` throwing) happens before the runner exists:
+  show the same screen with `classifyError(e)` and call `fetchLessonScript` again on retry.
+- **Agreed with To2-scene (1 Dec):** StageLesson detects failed / empty STT itself and shows the AIErrorScreen (it may
+  also call `reportError` to freeze the runner, optional). The runner still raises `error` on its own when
+  `io.interrupt` throws (timeout / offline / server error): then `status` stays `"listening"` and the lesson waits until
+  `retry()` or `dismissError()`, so StageLesson must show the AIErrorScreen for `state().error` too (or call
+  `dismissError()`), otherwise the lesson stays paused.
+- **To2-scene: please wire this in `StageLesson.tsx`** (sent to your session on 1 Dec 2026). `RunnerState.error` is
+  optional, so your current `RunnerState` literal still compiles.
+
 Script v4.1: on a miss the runner says `feedbackFor(step, given)` (the named distractor's feedback, else `wrong`), then
 the hint; `answer.misconception` is the matched distractor's id, for To2-plans.
 
@@ -311,8 +371,19 @@ the hint; `answer.misconception` is the matched distractor's id, for To2-plans.
 `status "awaiting"` + `ask.mode` · LessonHint = `ask.hint` after a miss · LessonRight = `awaitingNext` · barge-in sheet =
 `status` listening/thinking/answering/checking · LessonExit = `pause()` + `resume()`/`stop()`.
 
+**`tutorClient` (for StageLesson):**
+- `fetchLessonScript(target, { resume: { source, prior } })` after `complete: false`. `source` is the broken fetch's
+  `FetchedLesson.source` and `prior` the steps that arrived. The server sends only the rest: demo / cache / canned are
+  re-sent minus `prior`, and an LLM lesson is continued from `prior`, so it doesn't come back different. The returned script is
+  `prior` + the rest, so play on at index `prior.length`. A connection that drops mid-read also returns what arrived,
+  with `complete: false` (only a stream with nothing in it throws).
+- `interruptVia(target, { onAnswer })`: `onAnswer({ question, steps, complete, meta })` for every barge-in answer.
+  `complete: false` means the answer was cut; the part that arrived still plays, so offer the retry (`run.question(question)`
+  again). `meta.source` / `meta.key` are for the report button. An answer with no steps at all throws, which gives the
+  runner's `error` state.
+
 **`/api/tutor` `format: "steps"`** (default stays `"segments"` for the v1 player): SSE `meta` + one `step` event per
-Step + `done`. Lesson, **demo-first**: a bundled script (`scriptFor`: the 4 demos + the grade-5 path lessons;
+Step + `done`. `resume.prior` takes up to 80 steps. Lesson, **demo-first**: a bundled script (`scriptFor`: the 4 demos + the grade-5 path lessons;
 `meta.source "demo"`, `scriptId`, `title`) unless `fresh` → cached generated steps → canned (mock / rate limit) → LLM
 `Step[]` (each object zod-validated with `parseSteps`, lenient chalk, safe, auto-laid-out, retried once with the error,
 canned fallback). Generated, canned and converted asks are fitted to script v4.1 (`fitChoices` in `llmSteps.ts`):
@@ -325,23 +396,6 @@ line is replaced) before it is sent, so before TTS. Evals: `pnpm vitest run src/
 live only with the user's credit OK: `EVAL_BASE=http://localhost:<port> pnpm vitest run src/lib/ai/evals`.
 
 ## To2-progress: v4 data
-
-**Board coordinates (agreed with To2-scene, 1 Dec 2026; confirmed in their section on `feat/classroom-stage`, commit 2f7820d / PR #6):**
-- Chalk coordinates stay the flat **1000×625** board (`BOARD_W`/`BOARD_H`, `FLAT` in the stage). Nothing changes in board or stage code.
-- Lesson scripts keep every stroke inside a **1000×620 authoring box** (`SCRIPT_BOARD` in `src/lib/lesson/script.ts`): the user's "1000×620", with 5 px clear at the bottom so the warp and the chalk tray never clip ink.
-- `validateLessonScript` warns on chalk outside that box. The lesson tests check every real handwriting stroke against it.
-
-**Format additions (backward compatible; old scripts still parse):**
-- `LessonScript.skills?: string[]` and `AskStep.skills?: string[]`: skill ids from `src/data/skills.uz.json`. The lesson's own `skillId` comes first. `skillsOf(script, step?)` falls back to `[skillId]`. Validation warns when they're missing, and errors on unknown ids when `{ skillIds }` is passed.
-- **Choice asks show exactly 3 answers** (`CHOICE_COUNT`): the right one + 2 distractors. This is an error otherwise, and it applies to every ask that carries `expect.choices`. Open asks (`answerMode: "type" | "voice"`) need no choices.
-- `AskStep.distractors?: { answer, misconception, feedback }[]`:
-  - every wrong choice must have one;
-  - `misconception` is a kebab-case id from `src/data/lessons/misconceptions.ts` (`MISCONCEPTIONS`, each with its fixing skill);
-  - `feedback` is a spoken line (≤ 2 sentences, why it's tempting + the fix);
-  - open asks may list common typed answers the same way.
-- **Runner (To2-ai-tutor / To2-scene):** on a miss, say `feedbackFor(step, given)` (the matching distractor's feedback, else `wrong`), then `hints[n]` as before. Report `distractorFor(step, given)?.misconception` to To2-plans with the attempt.
-- **Data:** `PATH_SCRIPTS` (the first 5 grade-5 path lessons, in order: `nat-place-value`, `nat-add-sub`, `nat-mul`, `nat-div`, `nat-order-ops`), `DEMO_SCRIPTS` (same 4 keys as before), `LESSON_SCRIPTS` (all 9), `scriptFor(skillId)`. `demoScriptFor` is now an alias of `scriptFor`.
-- **Board convention (unchanged):** main work x 40–600, top → down. A `divider` at x 640, with side calculations at x ≥ 660, y < 430, yellow, size `s`. The `SIDE_BOARD` slate (560,430) stays empty. The answer is yellow `ans`, with a yellow ellipse and a `tick`. At most 1 `strike`.
 
 Branch `feat/progress-v4`. Data for OnbGoal, GoalDone, OnbReminder, Streak, Achievements, ParentPin, ParentDash, Review,
 AllDone, OnbProfile (avatar colour / with parent) and OnbPlacement. **Screens import only `@/lib/progress/client`**

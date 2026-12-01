@@ -9,7 +9,7 @@
 //           Karaoke word timings go out as a `caption` event (TTS word timestamps if the speech has them, else
 //           proportional to word length).
 // - write → the tutor walks to the board and writes (stage.write when the stage has it, else walkTo + board.run
-//           with tutor.write following the stroke tips via strokePath/flatToWorld + camera push-in); back to the
+//           with tutor.write following the stroke tips via strokePath/flatToWorld; one camera framing, no push-in); back to the
 //           front when a later step faces the learner.
 // - ask   → the answer UI gets an `ask` event; run.answer() checks it via io.check; `wrong` + hints[min(n-1, last)]
 //           after the n-th miss, "Ko'rsatib ber" after 2 misses, `right` + tutor reaction on success.
@@ -19,7 +19,7 @@
 //           layer, then asks "Tushunarli bo'ldimi?" → continue() clears the note and resumes the main lesson at the
 //           step it stopped in, from the first chalk command not yet on the board; explainAgain() asks for a simpler
 //           answer. A question during the answer replaces the answer (nesting max 1, player.ts).
-// - calm mode: no camera moves, no big gestures (tutor.setCalm also damps motion).
+// - calm mode: no big gestures (tutor.setCalm also damps motion). The camera never moves (one framing per lesson).
 // - resume after refresh: io.save(checkpoint) at every step; runLesson(…, { from }) rebuilds the board instantly
 //   (stateBeforeStep) and continues there.
 // - skip / replay: skip() finishes the current step instantly (an ask is revealed, no XP); replay() plays the
@@ -32,6 +32,7 @@ import { answerModeOf, distractorFor, feedbackFor, type AnswerMode, type Gesture
 import type { BoardCommand, Emotion } from "@/lib/ai/schema";
 import { applyCommand, clearNotes, commandWeight, describeBoard, emptyBoard, isDraw, LEAD_MS, type BoardState, type Layer } from "@/lib/board/model";
 import { canBargeIn, initialPlayer, transition, type PlayerEvent, type PlayerState, type PlayerStatus } from "./player";
+import { ttsText } from "@/lib/ai/ttsText";
 import { isRestartRequest } from "./intents";
 
 // ── the stage, as the runner needs it (structural: StageHandle from To2-scene is assignable) ─────────────────────
@@ -64,13 +65,14 @@ export interface RunnerBoard {
 export interface RunnerStage<P = unknown> {
   tutor: RunnerTutor<P>;
   board: RunnerBoard;
-  camera: { pushIn(target: "board" | "tutor", ms?: number): Promise<void>; reset(ms?: number): Promise<void> };
+  /** not used: one camera framing for the whole lesson (user decision, To2-scene 1 Dec); kept optional so §3 stages fit */
+  camera?: { pushIn(target: "board" | "tutor", ms?: number): Promise<void>; reset(ms?: number): Promise<void> };
   flatToWorld(x: number, y: number): P;
   spots: { board: P; front: P };
-  /** To2-scene's short API: walk + IK write + push-in for a list of commands. Used instead of the primitives when present. */
-  write?(cmds: BoardCommand | readonly BoardCommand[], opts?: { layer?: Layer; walk?: boolean; zoom?: boolean; ms?: number }): Promise<void>;
-  /** Walk back to the front spot facing the learner, camera to rest. */
-  toFront?(opts?: { keepZoom?: boolean; ms?: number }): Promise<void>;
+  /** To2-scene's short API: walk + IK write for a list of commands. Used instead of the primitives when present. */
+  write?(cmds: BoardCommand | readonly BoardCommand[], opts?: { layer?: Layer; walk?: boolean; ms?: number }): Promise<void>;
+  /** Walk back to the front spot facing the learner. */
+  toFront?(opts?: { ms?: number }): Promise<void>;
 }
 
 // ── io ───────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -127,7 +129,7 @@ export interface Checkpoint {
 }
 
 export interface RunnerIO {
-  /** Start saying a line now (TTS, or captions-only). */
+  /** Start saying a line now (TTS, or captions-only). `text` is already the TTS text (ttsText: ‘ → '). */
   speak(text: string, opts: { layer: Layer; emotion?: Emotion; stepId?: string; fromMs?: number }): RunnerSpeech;
   /** Check an answer (mathjs locally / POST /api/answer). XP for the right sheet. */
   check(step: AskStep, given: string, ctx: { misses: number; hintUsed: boolean }): Promise<{ correct: boolean; xp?: number }>;
@@ -156,7 +158,9 @@ export type RunnerEvent =
   | { type: "noteCleared" }
   | { type: "restart" }
   | { type: "done"; xp: number; right: number; asked: number }
-  | { type: "error"; where: string; message: string };
+  | { type: "error"; where: string; message: string }
+  /** show the v4 AIErrorScreen ("Ustoz eshitmadi"): `state().error` holds the same object until retry / dismiss */
+  | { type: "aiError"; error: RunnerError };
 
 // ── state ────────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -183,6 +187,41 @@ export interface RunnerState {
   combo: number;
   right: number;
   asked: number;
+  /** the tutor couldn't hear / answer: show the AIErrorScreen until retry() / dismissError() (null / absent = none) */
+  error?: RunnerError | null;
+}
+
+/**
+ * Why the tutor couldn't go on (→ AIErrorScreen):
+ * - "stt-failed"       /api/stt failed (the screen reports it with reportError)
+ * - "empty-transcript" the mic heard nothing usable (reported by the screen)
+ * - "llm-timeout"      the answer took too long (interruptVia aborts after 20 s)
+ * - "offline"          no network
+ * - "llm-failed"       the server answered with an error / a broken stream with nothing in it
+ */
+export type RunnerErrorReason = "stt-failed" | "empty-transcript" | "llm-timeout" | "offline" | "llm-failed";
+
+export interface RunnerError {
+  reason: RunnerErrorReason;
+  /** "question" = a barge-in question (mic / typed); "answer" = a spoken answer to an open ask */
+  context: "question" | "answer";
+  /** the question that was sent (LLM errors): retry() sends it again */
+  question?: string;
+  simpler?: boolean;
+  /** the primary button: "speak" = open the mic again ("Qaytadan gapir"); "again" = send the same question again */
+  retry: "speak" | "again";
+}
+
+/** Map a thrown error to a reason (fetch / stream / abort). `online` defaults to navigator.onLine. */
+export function classifyError(e: unknown, online: boolean = typeof navigator === "undefined" ? true : navigator.onLine !== false): RunnerErrorReason {
+  const err = e as { name?: string; message?: string } | null;
+  const name = err?.name ?? "";
+  const msg = String(err?.message ?? e ?? "");
+  if (!online) return "offline";
+  if (name === "AbortError" || name === "TimeoutError" || /time ?out|timed out/i.test(msg)) return "llm-timeout";
+  if (name === "TypeError" && /fetch|network|load failed/i.test(msg)) return "offline";
+  if (/network|offline|failed to fetch/i.test(msg)) return "offline";
+  return "llm-failed";
 }
 
 export interface RunnerOptions {
@@ -225,6 +264,15 @@ export interface LessonRun {
   continue(): void;
   /** [Yana tushuntir] */
   explainAgain(): Promise<void>;
+  /**
+   * The screen reports a voice failure: "stt-failed" or "empty-transcript" (also any reason it classified itself).
+   * While listening (barge-in) it is a question error; while an ask is open, an answer error. Shows the AIErrorScreen.
+   */
+  reportError(reason: RunnerErrorReason): void;
+  /** AIErrorScreen primary button: speak again (mic re-opens, the runner keeps listening) / send the same question again */
+  retry(): Promise<void>;
+  /** AIErrorScreen text button ("Yozib yuboraman") or close: clear the error; a question error resumes the lesson */
+  dismissError(): void;
   pause(): void;
   resume(): void;
   skip(): void;
@@ -405,6 +453,7 @@ class Runner<P> implements LessonRun {
       combo: 0,
       right: 0,
       asked: 0,
+      error: null,
     };
     stage.tutor.setCalm(!!opts.calm);
     this.done = this.loop();
@@ -579,7 +628,9 @@ class Runner<P> implements LessonRun {
   /** Start a line; resolves with its duration once the voice has started (or 0 if it ended first). */
   private beginLine(text: string, layer: Layer, emotion?: Emotion, stepId?: string, fromMs = 0): { sp: RunnerSpeech; started: Promise<number> } {
     const { tutor } = this.stage;
-    const sp = this.io.speak(text, fromMs > 0 ? { layer, emotion, stepId, fromMs } : { layer, emotion, stepId });
+    // the voice gets the TTS text (‘ → ', one cache entry per line); the caption below keeps the original
+    const say = ttsText(text);
+    const sp = this.io.speak(say, fromMs > 0 ? { layer, emotion, stepId, fromMs } : { layer, emotion, stepId });
     this.speech = sp;
     if (layer === "main") this.mainLine = text;
     if (!fromMs) this.remember("tutor", text);
@@ -679,13 +730,12 @@ class Runner<P> implements LessonRun {
     }
   }
 
-  /** One chalk command: the stage's own write (walk + IK + push-in) or the §3 primitives. */
+  /** One chalk command: the stage's own write (walk + IK) or the §3 primitives. No camera moves (one framing). */
   private async drawOne(c: BoardCommand, layer: Layer, ms: number) {
     const st = this.stage;
-    const calm = this.s.calm;
     if (st.write) {
       this.atBoard = this.atBoard || isDraw(c);
-      await st.write(c, { layer, ms: ms > 0 ? ms : undefined, zoom: !calm });
+      await st.write(c, { layer, ms: ms > 0 ? ms : undefined });
       return;
     }
     if (!isDraw(c)) {
@@ -694,7 +744,7 @@ class Runner<P> implements LessonRun {
     }
     if (!this.atBoard) {
       this.atBoard = true;
-      await Promise.all([st.tutor.walkTo(st.spots.board), calm ? null : st.camera.pushIn("board")]);
+      await st.tutor.walkTo(st.spots.board);
     }
     const strokes = st.board.strokePath(c, layer).filter((s) => s.length > 1);
     const len = (s: { x: number; y: number }[]) => s.reduce((a, p, k) => (k ? a + Math.hypot(p.x - s[k - 1].x, p.y - s[k - 1].y) : 0), 0);
@@ -717,8 +767,8 @@ class Runner<P> implements LessonRun {
     const st = this.stage;
     if (!this.atBoard) return;
     this.atBoard = false;
-    if (st.toFront) return st.toFront(this.s.calm ? { keepZoom: true } : undefined);
-    await Promise.all([st.tutor.walkTo(st.spots.front), this.s.calm ? null : st.camera.reset()]);
+    if (st.toFront) return st.toFront();
+    await st.tutor.walkTo(st.spots.front);
   }
 
   // ── ask ──
@@ -821,6 +871,7 @@ class Runner<P> implements LessonRun {
 
   answer(given: string) {
     const t = given.trim();
+    if (t && this.s.error?.context === "answer") this.set({ error: null });
     if (!t || !this.s.ask || !this.inMain()) return;
     if (this.answerW) this.answerW.resolve({ kind: "answer", text: t });
     else this.pendingAnswer = { kind: "answer", text: t };
@@ -862,6 +913,7 @@ class Runner<P> implements LessonRun {
   async question(text: string) {
     const q = text.trim();
     if (this.stopped) return;
+    if (this.s.error?.context === "question") this.set({ error: null });
     if (this.player.status !== "paused" && this.player.status !== "listening" && this.player.status !== "checking") {
       if (!this.bargeIn()) return;
     }
@@ -917,7 +969,13 @@ class Runner<P> implements LessonRun {
         });
       }
     } catch (e) {
+      if (this.stopped || a !== this.agen) return;
+      // no answer (timeout / offline / server error): back to listening with the AIErrorScreen, the lesson stays
+      // stopped at its resume point; retry() sends the same question, dismissError() resumes the lesson
       this.emit({ type: "error", where: "interrupt", message: (e as Error).message });
+      this.player = { status: "listening", resumeTo: this.player.resumeTo, depth: this.player.depth };
+      this.raise({ reason: classifyError(e), context: "question", question: q, simpler, retry: "again" });
+      return;
     }
     if (this.stopped || a !== this.agen) return;
     if (!steps.length) steps = [{ kind: "say", id: "no-answer", text: NO_ANSWER_LINE, emotion: "encouraging" }];
@@ -957,6 +1015,43 @@ class Runner<P> implements LessonRun {
       }
       await this.speakWithChalk(step.text, chalk, "note", a, -1, step.kind === "say" ? step.emotion : undefined, step.id, gate);
     }
+  }
+
+  private raise(error: RunnerError) {
+    this.set({ error, status: this.player.status, depth: this.player.depth, activity: "idle" });
+    this.emit({ type: "aiError", error });
+  }
+
+  reportError(reason: RunnerErrorReason) {
+    if (this.stopped) return;
+    const st = this.player.status;
+    if (st === "paused" || st === "listening") this.raise({ reason, context: "question", retry: "speak" });
+    else if (st === "awaiting" && this.s.ask) {
+      this.speech?.stop();
+      this.raise({ reason, context: "answer", retry: "speak" });
+    }
+  }
+
+  async retry() {
+    const e = this.s.error;
+    if (!e || this.stopped) return;
+    this.set({ error: null, activity: e.context === "answer" ? "waiting" : "listening" });
+    // the question never got an answer: send it again (listening → thinking → answering)
+    if (e.question) await this.answerQuestion(e.question, !!e.simpler);
+  }
+
+  dismissError() {
+    const e = this.s.error;
+    if (!e || this.stopped) return;
+    this.set({ error: null });
+    if (e.context === "answer") return this.set({ activity: "waiting" });
+    if (!e.question) return this.cancel(); // nothing was sent: resume exactly where it froze
+    // the question was sent and the main step stopped at its resume point: go back to the lesson (like "Davom et")
+    const b = this.stage.board;
+    if (b.getState && b.setState) b.setState(clearNotes(b.getState()));
+    this.player = { status: this.player.resumeTo ?? "speaking", resumeTo: null, depth: 0 };
+    this.set({ status: this.player.status, depth: 0, activity: "speaking", caption: null });
+    this.poke();
   }
 
   continue() {
@@ -1048,7 +1143,6 @@ class Runner<P> implements LessonRun {
   setCalm(calm: boolean) {
     this.stage.tutor.setCalm(calm);
     this.set({ calm });
-    if (calm) void this.stage.camera.reset(0).catch(() => {});
   }
 
   stop() {

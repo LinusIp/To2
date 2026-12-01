@@ -51,10 +51,10 @@ export default function TutorsPage() {
   return (
     <div>
       <TopHud title={sx.tutors.title} className="sticky top-0 z-20" />
-      <div className="relative h-[250px] overflow-hidden bg-sky-soft">
-        <img src={tutorArt(tutor, "wave_half")} alt={sx.tutors.chosen(name)} width={260} height={250} className="v4s-float absolute bottom-0 left-1/2 h-[250px] w-auto -translate-x-1/2" />
+      <div className="relative h-[210px] overflow-hidden bg-sky-soft">
+        <img src={tutorArt(tutor, "wave_half")} alt={sx.tutors.chosen(name)} width={260} height={250} className="v4s-float absolute bottom-0 left-1/2 h-[210px] w-auto -translate-x-1/2" />
       </div>
-      <div className="px-5 pt-5 pb-6">
+      <div className="px-5 pt-4 pb-4">
         <h2 className="m-0 text-[19px] font-black">{sx.tutors.askAny}</h2>
         <ul className="m-0 mt-3 flex list-none flex-wrap gap-2.5 p-0">
           {sx.tutors.chips.map((c) => (
@@ -65,7 +65,7 @@ export default function TutorsPage() {
             </li>
           ))}
         </ul>
-        <h2 id="tutor-pick" className="m-0 mt-6 text-[19px] font-black">
+        <h2 id="tutor-pick" className="m-0 mt-5 text-[19px] font-black">
           {sx.tutors.yours}
         </h2>
         <div role="radiogroup" aria-labelledby="tutor-pick" className="mt-3 grid grid-cols-3 gap-2.5">
@@ -80,9 +80,12 @@ export default function TutorsPage() {
             );
           })}
         </div>
-        <MainButton href="/tutors/ask" icon={<Icon name="mic" size={20} />} className="mt-5" data-testid="ask-tutor">
-          {sx.tutors.ask(name)}
-        </MainButton>
+        {/* QA #6: the ONE button never hides behind the tab bar — on short phones it sticks just above it */}
+        <div className="-mx-5 mt-4 bg-card px-5 pt-1 pb-1 max-md:sticky max-md:bottom-[calc(var(--tabbar-h,84px)+4px)]">
+          <MainButton href="/tutors/ask" icon={<Icon name="mic" size={20} />} data-testid="ask-tutor">
+            {sx.tutors.ask(name)}
+          </MainButton>
+        </div>
       </div>
     </div>
   );

@@ -11,6 +11,9 @@
 //
 // - Every spoken line (say/write text, ask text, hints, right, wrong) is Uzbek (Latin script), at most 2 sentences,
 //   numbers spelled as words so TTS reads them well ("oltidan besh", not "5/6").
+// - o‘/g‘ use the typographic ‘ (U+2018) like the UI and the captions; the tutuq belgisi stays ASCII (ya'ni).
+//   Before TTS (and its cache key) call `speechText(text)`: it maps every apostrophe variant back to ASCII ', so the
+//   voice and the cached audio are exactly what they were with ASCII text.
 // - `chalk` uses the existing board command language (`BoardCommand`, src/lib/ai/schema.ts). Coordinates are the flat
 //   1000×625 board (BOARD_W × BOARD_H); scripts keep every stroke inside the 1000×620 authoring box (SCRIPT_BOARD),
 //   agreed with To2-scene in docs/interfaces.md.
@@ -211,7 +214,8 @@ export interface ScriptIssue {
     | "self-correction"
     | "no-ask"
     | "skill-tags"
-    | "distractors";
+    | "distractors"
+    | "apostrophe";
   message: string;
 }
 
@@ -225,6 +229,17 @@ export function countSentences(text: string): number {
     .split(/[.!?]+(?=\s|$)/)
     .map((s) => s.trim())
     .filter((s) => /[\p{L}\p{N}]/u.test(s)).length;
+}
+
+/** o‘/g‘ written with an ASCII ' or a look-alike (’ ʻ ʼ `): captions should use ‘ like the UI. */
+const OKINA_NOT_TYPOGRAPHIC = /[oOgG]['’ʻʼ`]/;
+
+/**
+ * The text to send to TTS (and to key its audio cache): every apostrophe variant (‘ ’ ʻ ʼ `) → ASCII '.
+ * Captions keep o‘/g‘; the voice gets the same text as before the switch, so pronunciation and cached audio don't change.
+ */
+export function speechText(text: string): string {
+  return text.replace(/[‘’ʻʼ`]/g, "'");
 }
 
 /** Spoken text must be TTS-friendly: numbers as words, no math symbols. */
@@ -323,6 +338,7 @@ export function validateLessonScript(script: LessonScript, opts: ValidateOptions
       const n = countSentences(text);
       if (n > MAX_SENTENCES) add("error", i, step, "sentences", `${label} has ${n} sentences (max ${MAX_SENTENCES}): "${text}"`);
       if (TTS_UNFRIENDLY.test(text)) add("warn", i, step, "tts-symbols", `${label} has digits or math symbols; spell numbers as words: "${text}"`);
+      if (OKINA_NOT_TYPOGRAPHIC.test(text)) add("warn", i, step, "apostrophe", `${label} writes o'/g' without the typographic ‘ (o‘, g‘): "${text}"`);
     }
     if (step.kind === "ask") {
       asks++;
@@ -400,8 +416,8 @@ export interface ScriptMeta {
 }
 
 /** Used when a converted `ask` has no following praise / no wrong line in the source. */
-export const DEFAULT_RIGHT = "To'g'ri, barakalla!";
-export const DEFAULT_WRONG = "Hechqisi yo'q, yana bir urinib ko'ramiz.";
+export const DEFAULT_RIGHT = "To‘g‘ri, barakalla!";
+export const DEFAULT_WRONG = "Hechqisi yo‘q, yana bir urinib ko‘ramiz.";
 
 /**
  * Existing LessonSegment[] → LessonScript.

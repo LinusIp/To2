@@ -121,10 +121,10 @@ function Pin({ status, onOk, close }: { status: PinStatus | null | undefined; on
           {msg ?? (locked ? sx.parent.pinLocked(minutesLeft(lockedUntil)) : "")}
         </p>
       </div>
-      <div className="mx-auto mt-auto grid w-full max-w-[300px] grid-cols-3 gap-3 px-2 pb-[max(32px,calc(16px+env(safe-area-inset-bottom)))]">
-        {keys.map((k, i) =>
+      <div className="mx-auto mt-auto grid w-full max-w-[276px] grid-cols-3 gap-3 px-2 pb-[max(32px,calc(16px+env(safe-area-inset-bottom)))]">
+        {keys.map((k) =>
           k === "" ? (
-            <span key={i} />
+            <span key="gap" aria-hidden />
           ) : (
             <button
               key={k}
@@ -132,7 +132,7 @@ function Pin({ status, onOk, close }: { status: PinStatus | null | undefined; on
               disabled={busy || locked || status === undefined || status === null}
               onClick={() => (k === "back" ? setPin((p) => p.slice(0, -1)) : press(k))}
               aria-label={k === "back" ? sx.parent.erase : k}
-              className="v4-press ui-ring grid h-[60px] place-items-center rounded-[16px] border-2 border-edge bg-card text-[24px] font-black text-ink shadow-[0_4px_0_var(--color-edge)] disabled:opacity-55"
+              className="v4-press ui-ring grid h-[58px] place-items-center rounded-[16px] border-2 border-edge bg-card text-[24px] font-black text-ink shadow-[0_4px_0_var(--color-edge)] disabled:opacity-55"
             >
               {k === "back" ? <BackspaceIcon size={24} /> : k}
             </button>
@@ -180,7 +180,7 @@ function Dashboard({ demo, back, onLocked }: { demo: boolean; back: () => void; 
   };
 
   return (
-    <div className="min-h-dvh bg-ground" data-testid="parent-dash">
+    <div className="min-h-dvh bg-ground-2" data-testid="parent-dash">
       <ScreenHeader title={sx.parent.weekOf(sum.nickname)} back={back} right={<RoundButton tone="plain" icon={<Icon name="lock" size={22} />} label={sx.parent.lock} onClick={() => void close()} />} className="sticky top-0 z-20 bg-ground" />
       <div className="flex flex-col gap-3.5 px-4 py-4">
         <section className="v4s-card px-4 pt-3.5 pb-3 shadow-none!">
