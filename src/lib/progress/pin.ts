@@ -9,7 +9,7 @@
 // again for the next (longer) step. A right PIN resets the counter.
 
 export const PIN_RE = /^\d{4}$/;
-export const PIN_ITERATIONS = 20_000;
+export const PIN_ITERATIONS = 5_000;
 export const FREE_TRIES = 5;
 export const LOCK_STEPS_MS = [60_000, 5 * 60_000, 15 * 60_000, 60 * 60_000] as const;
 
