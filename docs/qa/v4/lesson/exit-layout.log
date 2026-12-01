@@ -1,0 +1,9 @@
+tap → right sheet: 272 ms
+{
+ "dialog": "0,0 390×844 pos=fixed bg=rgba(0, 0, 0, 0) color=rgb(27, 31, 42)",
+ "title": "20,665 350×28 pos=static bg=rgba(0, 0, 0, 0) color=rgb(27, 31, 42)",
+ "stay": "20,764 350×52 pos=static bg=rgb(37, 99, 235) color=rgb(255, 255, 255)",
+ "leave": "0,649 390×52 pos=absolute bg=rgba(27, 31, 42, 0.82) color=rgb(255, 255, 255)",
+ "leaveText": "Chiqish",
+ "vh": 844
+}

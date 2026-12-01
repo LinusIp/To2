@@ -1,0 +1,11 @@
+import { chromium } from "@playwright/test";
+const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, baseURL: "http://localhost:5218" });
+const page = await ctx.newPage(); await page.route("**/api/tts**", (x) => x.fulfill({ status: 204 }));
+page.on("console", (m) => { const t = m.text(); if (/hydrat|did not match|\+ |\- /i.test(t)) console.log("CONSOLE", m.type(), t.slice(0, 2500)); });
+page.on("pageerror", (e) => console.log("PAGEERROR", (e.stack ?? e.message).slice(0, 2500)));
+await page.request.post("/api/user", { data: { nickname: "QA", grade: 5, characterId: "ziyo" } });
+await page.goto("/lesson/nat-mul?ui=v4"); await page.waitForTimeout(3000);
+const ssr = await (await page.request.get("/lesson/nat-mul?ui=v4")).text();
+const m = ssr.match(/data-testid="stage-lesson"[^>]*>/); console.log("SSR stage-lesson tag:", m?.[0]);
+console.log("SSR has start button:", ssr.includes('data-testid="start"'), "| SSR has calm/data-calm:", /data-calm/.test(ssr));
+await b.close();

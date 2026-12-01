@@ -1,0 +1,3 @@
+{"rect":[100,345,191,52],"top":"DIV.","anim":"none","tr":"matrix(1, 0, 0, 1, -95.3594, -26)","ready":"0","mode":"Sinfxona tayyorlanmoqda…","customEls":"SCRIPT,SCRIPT,SCRIPT,SCRIPT,SCRIPT,DIV,DIV,DIV,DIV"}
+tap failed: locator.click: Timeout 8000ms exceeded. / Call log: / [2m  - waiting for getByTestId('start')[22m / [2m    - locator resolved to <button type="button" data-testid="start" class="lesson-tapnote ui-ring">…</button>[22m / [2m  - attempting click action[22m / [2m    2 × waiting for element to be visible, enabled and stable[22m
+after: ready = 0 | mode = Sinfxona tayyorlanmoqda…

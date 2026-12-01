@@ -1,0 +1,6 @@
+[2m  - waiting for locator('[data-panel="ask"]') to be visible[22m
+
+  name: 'TimeoutError'
+}
+
+Node.js v24.19.0

@@ -1,0 +1,25 @@
+// To2-qa v4: LessonIntro + LessonWrite shots at the right moments (intro caption on screen; 2.5 s into the first write).
+import { chromium } from "@playwright/test";
+const BASE = process.argv[2] ?? "http://localhost:5218";
+const b = await chromium.launch({ args: ["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist"] });
+const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, baseURL: BASE });
+const page = await ctx.newPage();
+await page.route("**/api/tts**", (r) => r.fulfill({ status: 204 }));
+await page.request.post("/api/user", { data: { nickname: "QA", grade: 5, characterId: "ziyo" } });
+await page.addInitScript(() => Object.keys(localStorage).filter((k) => k.startsWith("to2:stage-lesson")).forEach((k) => localStorage.removeItem(k)));
+const t0 = Date.now();
+await page.goto("/lesson/nat-mul?ui=v4");
+const s = page.getByTestId("start");
+if (await s.isVisible().catch(() => false)) await s.click();
+await page.waitForFunction(() => /Salom/.test(document.querySelector('[data-testid="caption"]')?.textContent ?? ""), null, { timeout: 60000 });
+console.log("intro caption after", Date.now() - t0, "ms; data-ready =", await page.getByTestId("stage-lesson").getAttribute("data-ready"));
+await page.waitForTimeout(1200);
+await page.screenshot({ path: "docs/qa/v4/lesson/1-LessonIntro.png" });
+await page.waitForSelector('[data-testid="stage-lesson"][data-ready="1"]', { timeout: 60000 });
+console.log("data-ready after", Date.now() - t0, "ms");
+await page.waitForFunction(() => document.querySelector('[data-testid="tutor-mode"]')?.textContent === "doskaga yozmoqda", null, { timeout: 60000 });
+await page.waitForTimeout(2500);
+await page.screenshot({ path: "docs/qa/v4/lesson/2-LessonWrite.png" });
+await page.waitForTimeout(6000);
+await page.screenshot({ path: "docs/qa/v4/lesson/2b-LessonWrite-later.png" });
+await b.close();

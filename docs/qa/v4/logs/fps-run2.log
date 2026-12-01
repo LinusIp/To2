@@ -1,0 +1,8 @@
+GL renderer: ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001681) Direct3D11 vs_5_0 ps_5_0, D3D11); CPU throttle 4×; viewport 390×844 @ DPR 2.625
+/dev/tutor idle: 60.0 fps, p95 16.7 ms, worst 17 ms, 0/240 frames > 50 ms
+dev error overlays removed: 1; "Darsni boshlash" visible: true
+lesson ready (stage + tutor) in 3.0 s at 4× CPU
+lesson talking (intro): 59.3 fps, p95 16.8 ms, worst 33 ms, 0/178 frames > 50 ms
+lesson writing + push-in + IK: 56.7 fps, p95 16.8 ms, worst 117 ms, 1/170 frames > 50 ms
+lesson question (idle): 60.0 fps, p95 16.8 ms, worst 17 ms, 0/180 frames > 50 ms
+race (racing): 55.4 fps, p95 33.3 ms, worst 50 ms, 0/167 frames > 50 ms
