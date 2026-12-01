@@ -127,11 +127,13 @@ export default function StageLesson({
   /** the prototype's tile states: the right tile turns green, a wrong one amber and disabled */
   const [tiles, setTiles] = useState<{ right: string | null; wrong: string[] }>({ right: null, wrong: [] });
   /** "Darsni boshlash" (the prototype's #tapnote): only when the page has had no tap yet, so audio can't start */
-  const [needTap, setNeedTap] = useState(() => {
-    if (typeof navigator === "undefined") return false;
+  // null until mounted: the server and the first client render must match (no hydration mismatch), so the
+  // browser-only check runs in an effect; the lesson waits for it
+  const [needTap, setNeedTap] = useState<boolean | null>(null);
+  useEffect(() => {
     const ua = (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation;
-    return !!ua && !ua.hasBeenActive;
-  });
+    setNeedTap(!!ua && !ua.hasBeenActive);
+  }, []);
   /** "Darsni boshidan" restarts the run from step 1 */
   const [runKey, setRunKey] = useState(0);
   const [doneSeen, setDoneSeen] = useState(false);
@@ -143,7 +145,7 @@ export default function StageLesson({
 
   // one run per (stage, script, tutor); it starts as soon as the stage is ready
   useEffect(() => {
-    if (!stage || !script || needTap) return;
+    if (!stage || !script || needTap !== false) return;
     const cps = checkpointStore(localStorage, CHECKPOINT_PREFIX);
     const target = { skillId: script.skillId, characterId: tutorId, grade };
     const io: RunnerIO = {
@@ -222,13 +224,22 @@ export default function StageLesson({
     setStage(h);
     (window as unknown as { __stage?: StageHandle }).__stage = h; // e2e / perf scripts (same as /dev/stage)
   }, []);
-  // karaoke: how far into the caption the voice is
+  // karaoke: how far into the caption the voice is. With a known duration (TTS audio) it follows the voice;
+  // captions-only (no audio, mock TTS) runs the prototype's word timer: 330 ms a word, +90 ms for long words.
   const captionDur = st.caption?.durationMs ?? 0;
+  const captionKey = `${st.caption?.text ?? ""}|${st.caption?.fromMs ?? 0}`;
+  const captionT0 = useRef(0);
+  useEffect(() => {
+    captionT0.current = performance.now();
+  }, [captionKey]);
   const progress = useCallback(() => {
     const sp = speechRef.current;
-    if (!sp || !captionDur) return 1;
-    return Math.max(0, Math.min(1, sp.position() / captionDur));
-  }, [captionDur]);
+    if (sp && captionDur > 0) return Math.max(0, Math.min(1, sp.position() / captionDur));
+    const words = (captionKey.split("|")[0] || "").split(/\s+/).filter(Boolean);
+    if (!words.length) return 1;
+    const total = words.reduce((a, w) => a + 330 + (w.length > 7 ? 90 : 0), 0);
+    return Math.max(0, Math.min(1, (performance.now() - captionT0.current) / total));
+  }, [captionDur, captionKey]);
 
   // ── voice: push to talk ────────────────────────────────────────────────────────────────
   const level = useRef(0);
@@ -485,7 +496,7 @@ export default function StageLesson({
         )}
       </section>
 
-      {needTap && (
+      {needTap === true && (
         <button
           type="button"
           className="lesson-tapnote ui-ring"

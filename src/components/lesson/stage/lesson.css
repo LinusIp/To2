@@ -12,8 +12,8 @@
   color: var(--color-ink);
 }
 .lesson-v4[data-panel="type"] { --lesson-panel-need: 420px; }
-.lesson-v4[data-panel="hint"],
-.lesson-v4[data-panel="right"] { --lesson-panel-need: 360px; }
+/* hint / right sheets fit the prototype's 37 % panel (it scrolls if a hint is long): the stage keeps its size, so the
+   camera never reframes when a sheet opens (QA #4) */
 
 .lesson-stage-box {
   position: relative;
@@ -118,13 +118,8 @@
   min-height: var(--spacing-tap); padding: 14px 20px; border: 0; border-radius: 16px; background: rgb(27 31 42 / 0.82); color: var(--color-white);
   font-size: 16px; font-weight: 900; cursor: pointer;
 }
-.v2-ghost.lesson-leave, /* the prototype's #tapnote: start the lesson with a tap (audio may only start after one) */
-.lesson-tapnote {
-  position: absolute; left: 50%; top: 44%; z-index: 8; transform: translate(-50%, -50%); display: flex; gap: 8px; align-items: center;
-  min-height: var(--spacing-tap); padding: 14px 20px; border: 0; border-radius: 16px; background: rgb(27 31 42 / 0.82); color: var(--color-white);
-  font-size: 16px; font-weight: 900; cursor: pointer;
-}
-.v2-ghost.lesson-leave:hover { color: var(--color-bus-red); }
+/* LessonExit "Chiqish": the red text button under "Davom etish" (mockup) */
+.v2-ghost.lesson-leave, .v2-ghost.lesson-leave:hover { color: var(--color-bus-red); }
 
 /* tablet / desktop: the stage left, the panel as a column on the right; the lesson goes full width */
 @media (min-width: 1024px) {
