@@ -209,9 +209,9 @@ the scene never resizes. The push-in / tween / easing / region helpers are **del
   events stay logged (a failed step is skipped, never a dead end).
 - Hearing mode (Qulaylik): a status strip (`a11y-indicator`), big captions (`a11y-caption`), a vibration cue on each new step.
 
-**Chalk size at the fixed framing:** size m ≈ 11 px, l ≈ 15 px on a 390×844 phone. `FONT_PX` ×1.3 (prototype's 80 px) breaks the
-lesson-script layouts (19 tests: overlaps, overflow, answer rings, note slate) — **waiting on the orchestrator / To2-learning-content**
-for a re-layout; one line in `src/lib/board/model.ts` once the scripts are ready.
+**Chalk size at the fixed framing: FONT_PX ×1.3** (s 36 / m 57 / l 78, the prototype's 80 px) in `src/lib/board/model.ts`, with
+To2-learning-content's re-laid-out lessons (d88fb59). On a 390×844 phone: m ≈ 14 px, l ≈ 19 px. Side-board note rows follow the
+size (`SIDE_ROW_H` = 1.25 × s).
 
 **Perf (60 fps target), `node scripts/lesson-v4-perf.mjs http://localhost:5212 4`** — 390×844 @ dpr 2.625, Chrome 4× CPU, GPU on,
 30k tris / 10–12 draw calls / three.js 1–1.6 ms a frame: talking 59.7–60 fps · **writing + IK 59 fps, worst frame 50 ms** · question
