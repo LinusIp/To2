@@ -136,8 +136,8 @@
   gap: 4px;
   padding: 3px 8px 3px 3px;
   border-radius: 14px;
-  background: #ff7a1a;
-  box-shadow: 0 3px 0 #c4520f;
+  background: #c4520f; /* streak orange, dark enough for white 11px text (axe) */
+  box-shadow: 0 3px 0 #8f3a0a;
   color: #fff;
   font-weight: 900;
   font-size: 11px;

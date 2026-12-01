@@ -24,10 +24,10 @@ const ART: Record<HubGame | "volcano", string> = {
   mission: "/art/game-kasb-sinovi.webp",
   volcano: "/art/game-vulqon-sirri.webp",
 };
-const TAG: Record<Course, { label: string; bg: string; sr: string }> = {
-  math: { label: "½", bg: "#2563eb", sr: g4.hub.math },
-  physics: { label: "F", bg: "#0e9f8f", sr: "Fizika" },
-  english: { label: "ABC", bg: "#e5484d", sr: g4.hub.english },
+const TAG: Record<Course, { label: string; bg: string }> = {
+  math: { label: "½", bg: "#2563eb" },
+  physics: { label: "F", bg: "#0a7a6e" },
+  english: { label: "ABC", bg: "#c2363b" },
 };
 
 function Stars({ n, size = 18 }: { n: number; size?: number }) {
@@ -88,11 +88,11 @@ export default function GamesPage() {
   const [best, setBest] = useState<Partial<Record<HubGame, number>>>({});
   const [raceStars, setRaceStars] = useState(0);
   const [played, setPlayed] = useState(0);
-  const [today, setToday] = useState<HubGame>("tower");
+  // the same on the server and in the browser (Tashkent day), so the big island never swaps after hydration
+  const today = useMemo(() => dailyGame(), []);
   useEffect(() => {
     setSkillParam(new URLSearchParams(window.location.search).get("skill"));
     setPlayed(playedCount());
-    setToday(dailyGame());
     void loadBest().then(setBest);
     void loadRace().then((r) => setRaceStars(r.stars));
   }, []);
@@ -175,9 +175,11 @@ export default function GamesPage() {
             <li key={g.id} className="min-w-0">
               <Link href={g.href} className={`${css.island} ${css.press}`} aria-label={`${g.name}. ${g.stars ? g4.hub.stars(g.stars) : ""}${g.id === "speed" ? `. ${g4.hub.waitingAria("Blokbek")}` : ""}`} data-testid={`game-card-${g.id}`}>
                 <img src={ART[g.id]} alt="" width={600} height={600} className="block w-full" />
-                <span className={css.tag} style={{ background: TAG[g.course].bg }} aria-hidden>
-                  {TAG[g.course].label}
-                </span>
+                {g.id !== "speed" && (
+                  <span className={css.tag} style={{ background: TAG[g.course].bg }} aria-hidden>
+                    {TAG[g.course].label}
+                  </span>
+                )}
                 {g.id === "speed" && (
                   <span className={css.waiting} aria-hidden data-testid="hub-waiting">
                     <img src="/ui/blokbek_idle_face.webp" alt="" width={22} height={22} className="h-[22px] w-[22px] rounded-full bg-white object-cover" />

@@ -96,7 +96,7 @@
   height: 22px;
   border-radius: 8px;
   background: #fff;
-  color: #e5484d;
+  color: #c2363b; /* the car red, dark enough for 12px text (axe) */
   font: 900 12px/22px Nunito, system-ui, sans-serif;
   text-align: center;
 }

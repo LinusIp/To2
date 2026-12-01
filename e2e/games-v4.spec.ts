@@ -3,6 +3,7 @@
 // No TTS, no VoiceLab (0 credits): the race never asks for audio; any /api/tts request fails the test.
 // SHOTS=1 → 390×844 screenshots to docs/screenshots/games-v4/ (else test-results/games-v4/).
 // FPS=1 → measures the race frame rate with Chrome's 4× CPU throttle and prints it.
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
 const SHOTS = process.env.SHOTS === "1" ? "docs/screenshots/games-v4" : "test-results/games-v4";
@@ -47,6 +48,16 @@ async function answer(page: Page, qs: Q[], right: boolean) {
   return want;
 }
 
+/** axe (WCAG 2.1 A/AA): 0 serious / critical violations, everything else printed */
+async function axe(page: Page, name: string) {
+  const res = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+  const bad = res.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
+  if (bad.length) console.log(name, JSON.stringify(bad.map((v) => ({ id: v.id, nodes: v.nodes.slice(0, 4).map((n) => n.target.join(" ")) })), null, 1));
+  const minor = res.violations.filter((v) => !bad.includes(v)).map((v) => `${v.id}(${v.impact})`);
+  if (minor.length) console.log(name, "minor:", minor.join(", "));
+  expect(bad, `${name}: serious/critical axe violations`).toEqual([]);
+}
+
 test.describe("O'yinlar v4", () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
@@ -68,6 +79,7 @@ test.describe("O'yinlar v4", () => {
     await expect(page.getByTestId("game-card-volcano").locator("a")).toHaveCount(0);
     await expect(page.getByTestId("game-card-speed")).toHaveAttribute("aria-label", /Blokbek seni poygaga kutyapti/);
     await expect(page.locator("[data-stars]").first()).toBeVisible();
+    await expect.poll(() => page.evaluate(() => [...document.images].every((i) => i.complete && i.naturalWidth > 0))).toBe(true);
     await page.screenshot({ path: `${SHOTS}/hub-390.png` });
     await page.getByTestId("game-card-speed").click();
     await expect(page).toHaveURL(/\/games\/speed/);
@@ -204,6 +216,34 @@ test.describe("O'yinlar v4", () => {
     await expect(page.getByTestId("speed-untimed")).toBeChecked();
     await expect(page.getByTestId("speed-untimed")).toBeDisabled();
     await expect(page.getByTestId("race-mode-race")).toBeDisabled();
+  });
+
+  test("axe: hub, start, race, result — 0 serious/critical", async ({ page }) => {
+    test.setTimeout(120_000);
+    const io = await guest(page);
+    await page.goto("/games");
+    await expect(page.getByTestId("games-hub")).toBeVisible();
+    await axe(page, "hub");
+    await page.goto(`/games/speed?skill=${SKILL}&ts=8`);
+    await expect(page.getByTestId("race-go")).toBeEnabled({ timeout: 30_000 });
+    await expect.poll(() => io.questions().length, { timeout: 30_000 }).toBeGreaterThan(8);
+    await axe(page, "race-start");
+    await page.getByTestId("race-go").click();
+    await expect(page.getByTestId("game-question")).toBeVisible({ timeout: 15_000 });
+    await axe(page, "race-run");
+    const seen: string[] = [];
+    while ((await page.getByTestId("race-result").count()) === 0) {
+      const q = page.getByTestId("game-question");
+      const text = (await q.textContent({ timeout: 100 }).catch(() => null))?.trim();
+      if (text && seen[seen.length - 1] !== text) {
+        seen.push(text);
+        await answer(page, io.questions(), true).catch(() => undefined);
+      }
+      await page.waitForTimeout(60);
+    }
+    await expect(page.getByTestId("race-again")).toBeVisible();
+    await page.waitForTimeout(600); // the title pop
+    await axe(page, "race-result");
   });
 
   test("fps: the race at 4× CPU throttle", async ({ page }) => {
