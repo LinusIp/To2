@@ -16,12 +16,14 @@ const Body = z.object({
   msTaken: z.number().int().min(0).max(3_600_000).optional(),
   question: z.string().max(300).optional(),
   source: z.enum(["lesson", "practice", "diagnostic"]).default("lesson"),
+  /** idempotency key from the client (a double tap / retry with the same id is recorded once) */
+  attemptId: z.string().min(8).max(64).optional(),
 });
 
 export async function POST(req: Request) {
   const b = Body.safeParse(await req.json().catch(() => null));
   if (!b.success) return bad("So'rov noto'g'ri");
-  const { skillId, expect, given, hintUsed, firstTry, msTaken, question } = b.data;
+  const { skillId, expect, given, hintUsed, firstTry, msTaken, question, attemptId } = b.data;
   if (!getSkill(skillId)) return bad("Mavzu topilmadi", 404);
   const res = checkAnswer(expect, given);
   if (res.unreadable) return json({ correct: false, unreadable: true, xp: 0 });
@@ -30,7 +32,7 @@ export async function POST(req: Request) {
   if (isTopicSkill(skillId)) return json({ correct: res.correct, xp: 0 });
   const user = await getUser(await userIdFor(req));
   if (!user) return json({ correct: res.correct, xp: 0 });
-  const r = await recordAnswer({ userId: user.id, skillId, problem: { q: question, expect }, answer: given, correct: res.correct, hintUsed, xp, msTaken });
+  const r = await recordAnswer({ userId: user.id, skillId, problem: { q: question, expect }, answer: given, correct: res.correct, hintUsed, xp, msTaken, attemptId });
   return json({
     correct: res.correct,
     xp,
@@ -40,5 +42,8 @@ export async function POST(req: Request) {
     becameMastered: level(r.before) !== "mastered" && level(r.p) === "mastered",
     totalXp: r.xp,
     streak: r.streak,
+    duplicate: !!r.duplicate,
+    // v4: today's XP vs goal, goalJustDone (→ GoalDone screen), streak + best, newBadges (src/lib/progress/types.ts)
+    progress: r.progress ?? null,
   });
 }
