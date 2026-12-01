@@ -7,7 +7,8 @@
 // them aloud and "karta besh" flips card 5 (useCardVoice). Calm = no flip animation.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { t } from "@/i18n/uz";
-import { GameFrame, EndCard, ExitButton } from "@/components/games/GameKit";
+import { GameFrame, EndCard, GameHead, GameSheet } from "@/components/games/GameKit";
+import { g4 } from "@/lib/games/strings.uz";
 import { CardVoiceHint, useCardVoice } from "@/components/a11y/GameVoice"; // a11y-hook
 import { useRound } from "@/components/games/useRound";
 import TutorPortrait from "@/components/characters/TutorPortrait";
@@ -17,7 +18,6 @@ import { memoryScore } from "@/lib/games/scoring";
 import { play } from "@/lib/games/sfx";
 import { StarOutlineIcon } from "@/components/games/icons";
 import { GhostButton } from "@/components/ui/Button";
-import { Pill } from "@/components/ui/Chip";
 import { color } from "@/config/tokens";
 
 /** a circle cut into `parts` sectors, `filled` of them green (SVG fills take the raw token values) */
@@ -123,26 +123,28 @@ export default function MemoryGame({ settings }: { settings?: GameSettings }) {
 
   return (
     <GameFrame v2 title={t.games.memory.name} calm={calm} announce={announce} testId="game-memory" xpFly={fly}>
-      <div className="v2-panel flex-none bg-game-scene-memory px-gutter pt-3 pb-6">
-        <div className="relative z-[2] flex items-center justify-between">
-          <ExitButton />
-          <Pill tone="green" icon={<StarOutlineIcon size={18} />} srLabel={t.games.memory.pairs(s.matched.length, pairs)} data-testid="memory-pairs">
-            {s.matched.length} / {pairs} {t.games.memory.pairsShort}
-          </Pill>
-        </div>
-        <div className="mt-1 flex items-center gap-2">
+      <div className="relative flex-none bg-game-scene-memory pb-9">
+        <GameHead value={(s.matched.length / Math.max(1, pairs)) * 100} label={t.games.memory.pairs(s.matched.length, pairs)} />
+        <div className="mt-1 flex items-center gap-2 px-gutter">
           <div className="min-w-0 flex-1">
             <div className="v2-label text-game-eyebrow!">{t.games.memory.name}</div>
             <div className="mt-1 t-h1 text-ink" data-testid="memory-board">
               {fractions ? t.games.memory.fracTitle : t.games.memory.pairsTitle}
             </div>
-            <div className="mt-2 t-small text-mut">{fractions ? t.games.memory.fracSub : t.games.memory.pairsSub}</div>
+            <div className="mt-2 t-small text-ink-2">{fractions ? t.games.memory.fracSub : t.games.memory.pairsSub}</div>
           </div>
-          <img src="/art/game-juftini-top.webp" alt="" width={600} height={600} className="art-float h-40 w-40 flex-none object-contain" />
+          <img src="/art/game-juftini-top.webp" alt="" width={600} height={600} className="art-float h-32 w-32 flex-none object-contain" />
         </div>
       </div>
 
-      <div className="flex flex-1 flex-col px-gutter pt-4 pb-5">
+      <GameSheet>
+        <div className="mb-3 flex items-center gap-1.5 text-success-ink" data-testid="memory-pairs">
+          <StarOutlineIcon size={18} aria-hidden />
+          <span className="v2-label text-success-ink!" aria-hidden>
+            {s.matched.length} / {pairs} {g4.kit.pairs}
+          </span>
+          <span className="sr-only">{t.games.memory.pairs(s.matched.length, pairs)}</span>
+        </div>
         <div className="grid grid-cols-4 gap-2.5" role="group" aria-label={t.games.memory.name}>
           {cards.map((c, i) => {
             const isDone = s.matched.includes(c.pairId);
@@ -191,7 +193,7 @@ export default function MemoryGame({ settings }: { settings?: GameSettings }) {
                 {t.games.memory.restart}
               </GhostButton>
               <div className="flex w-[44%] flex-none flex-col items-center justify-center rounded-sm bg-tan-soft">
-                <span className="v2-label text-caption!">{t.games.memory.movesLabel}</span>
+                <span className="v2-label text-caption! text-ink-2!">{t.games.memory.movesLabel}</span>
                 <span className="font-head text-h2 leading-none font-black text-ink" data-testid="memory-moves">
                   {s.moves}
                 </span>
@@ -205,7 +207,7 @@ export default function MemoryGame({ settings }: { settings?: GameSettings }) {
             <EndCard title={t.success.title} line={t.games.memory.done(s.moves)} best={end?.best ?? memoryScore(pairs, s.moves)} record={!!end?.record} xp={xp} characterId={characterId} calm={calm} onAgain={start} />
           </div>
         )}
-      </div>
+      </GameSheet>
     </GameFrame>
   );
 }

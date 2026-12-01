@@ -11,6 +11,8 @@ import { MainButton, GhostButton } from "@/components/ui/Button";
 import { Pill } from "@/components/ui/Chip";
 import { Card } from "@/components/ui/Card";
 import TutorPortrait from "@/components/characters/TutorPortrait";
+import { LessonHeader, StatTile } from "@/components/ui/v4";
+import { g4 } from "@/lib/games/strings.uz";
 import Confetti from "@/components/characters/Confetti";
 import { GameVoice } from "@/components/a11y/GameVoice"; // a11y-hook: voice-first + hands-free answers
 import type { Pose } from "@/components/characters/voxel";
@@ -40,6 +42,23 @@ export function GameFrame({ title, calm, announce, children, testId, xpFly, xpTo
       {children}
       {xpFly && xpFly.amount > 0 && <XpFly key={xpFly.key} amount={xpFly.amount} from={xpFly.from} to={xpTo ?? fallback} calm={calm} under={!!xpTo} />}
     </main>
+  );
+}
+
+/**
+ * v4 game chrome (mockup project/{Tower,Bus,Cards}.dc.html): ✕ + the green progress bar (+ the combo flame from 2) over the
+ * scene. `value` 0–100. Games hide the tab bar.
+ */
+export function GameHead({ value, label, combo, className = "" }: { value: number; label: string; combo?: number; className?: string }) {
+  return <LessonHeader value={Math.max(0, Math.min(100, value))} label={label} exitHref="/games" exitLabel={t.games.close} surface="scene" combo={combo} className={`relative z-[3] ${className}`} />;
+}
+
+/** The white sheet under the scene, rounded on top and pulled up over it (v4 game layout). */
+export function GameSheet({ children, className = "", testId }: { children: React.ReactNode; className?: string; testId?: string }) {
+  return (
+    <div className={`relative z-[2] -mt-6 flex flex-1 flex-col rounded-t-[24px] bg-card px-5 pt-5 pb-6 ${className}`} data-testid={testId}>
+      {children}
+    </div>
   );
 }
 
@@ -112,18 +131,23 @@ export function EndCard({ title, line, best, record, xp, characterId, calm, onAg
           <FullTutor id={characterId} pose="cheer" act={calm ? null : "cheer"} className="relative h-38 w-30" />
         </div>
       )}
+      {/* v4 GameWin (mockup project/GameWin.dc.html): title, one line, three stat tiles, the green button, a text link */}
       <div className="relative z-[1] t-h1 text-ink">{title}</div>
-      <div className="relative z-[1] t-body text-ink">{line}</div>
+      {record && (
+        <span className="relative z-[1] -mt-1 font-black text-xp-ink" role="status">
+          {t.games.newRecord}
+        </span>
+      )}
+      <div className="relative z-[1] t-body text-ink-2">{line}</div>
       {extra}
-      <div className="relative z-[1] mt-1 flex flex-wrap justify-center gap-2">
-        {record && <Pill tone="warm">{t.games.newRecord}</Pill>}
-        <Pill>{t.games.best(best)}</Pill>
-        {xp > 0 && <Pill tone="warm">{t.games.xpEarned(xp)}</Pill>}
+      <div className="relative z-[1] mt-2 grid w-full grid-cols-2 gap-2.5 text-left" data-testid="game-end-stats">
+        <StatTile variant="card" tone="brand" icon="trophy" label={g4.kit.best} value={best} />
+        <StatTile variant="card" tone="xp" icon="bolt" label="XP" value={`+${xp}`} />
       </div>
       <MainButton className="relative z-[1] mt-3" onClick={onAgain} autoFocus>
         {t.games.again}
       </MainButton>
-      <GhostButton block href="/games" className="relative z-[1]">
+      <GhostButton block tone="text" href="/games" className="relative z-[1]">
         {t.games.toGames}
       </GhostButton>
     </>
@@ -134,7 +158,7 @@ export function EndCard({ title, line, best, record, xp, characterId, calm, onAg
       {body}
     </div>
   ) : (
-    <Card tone="line" className={`${cls} mt-3 p-5`} role="status" data-testid="game-end">
+    <Card tone="line" className={`${cls} mt-1 p-5`} role="status" data-testid="game-end">
       {body}
     </Card>
   );

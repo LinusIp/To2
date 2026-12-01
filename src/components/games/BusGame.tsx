@@ -7,14 +7,14 @@
 // the main button checks; calm / reduced motion = no float, no hop.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { t } from "@/i18n/uz";
-import { GameFrame, Choices, EndCard, ExitButton } from "@/components/games/GameKit";
+import { GameFrame, Choices, EndCard, GameHead, GameSheet } from "@/components/games/GameKit";
+import { g4 } from "@/lib/games/strings.uz";
 import { reportQuestion, saveBest, useGameSettings, type GameSettings } from "@/lib/games/client";
 import { BUS_PASSENGERS, pickBus, type BusQuestion } from "@/lib/games/bus";
 import { play } from "@/lib/games/sfx";
 import { useRound } from "@/components/games/useRound";
 import { BusIcon, CheckLineIcon, SoundIcon } from "@/components/games/icons";
 import { MainButton } from "@/components/ui/Button";
-import { Pill } from "@/components/ui/Chip";
 import { Hint } from "@/components/ui/Hint";
 import { color, gameColor, legacyColor } from "@/config/tokens";
 
@@ -154,15 +154,10 @@ export default function BusGame({ settings }: { settings?: GameSettings }) {
 
   return (
     <GameFrame v2 title={t.games.bus.name} calm={calm} announce={announce} testId="game-bus" xpFly={fly}>
-      {/* the painted London stop */}
-      <div className="v2-panel flex-none bg-game-scene-bus px-gutter pt-3 pb-12">
-        <div className="relative z-[2] flex items-center justify-between">
-          <ExitButton />
-          <Pill tone="red" data-testid="bus-count">
-            <BusIcon size={19} /> {t.games.bus.passengers(boarded, BUS_PASSENGERS)}
-          </Pill>
-        </div>
-        <div className="relative mx-auto -mt-2 aspect-square w-[78%] max-w-82">
+      {/* the painted London stop, v4 chrome on top: ✕ + the passengers bar */}
+      <div className="relative flex-none overflow-hidden bg-game-scene-bus pb-8">
+        <GameHead value={(boarded / BUS_PASSENGERS) * 100} label={t.games.bus.passengers(boarded, BUS_PASSENGERS)} />
+        <div className="relative mx-auto -mt-1 aspect-square w-[66%] max-w-72">
           <img src="/art/game-qizil-avtobus.webp" alt="" width={600} height={600} className="art-float h-full w-full object-contain" />
           {hop > 0 && right && (
             <span key={hop} className="bus-hop absolute bottom-[34%] left-[18%] h-10 w-10" aria-hidden>
@@ -172,19 +167,20 @@ export default function BusGame({ settings }: { settings?: GameSettings }) {
         </div>
       </div>
 
-      {/* the bus filling up */}
-      <div ref={seats} className="relative z-[2] mx-gutter -mt-10 flex items-center gap-3 rounded-md bg-card px-4 py-3 shadow-1">
-        <span className="w-20 flex-none text-caption leading-tight font-extrabold text-mut">{t.games.bus.filling}</span>
-        <div className="flex flex-1 gap-1.5" role="img" aria-label={t.games.bus.passengers(boarded, BUS_PASSENGERS)}>
-          {Array.from({ length: BUS_PASSENGERS }, (_, k) => (
-            // small rounded squares that fill red (mockup 9): the square comes from the flex width
-            <span key={k} className={`bus-seat ${k < boarded ? "on" : ""} ${k === boarded - 1 && right ? "new" : ""}`} style={{ height: "auto", aspectRatio: "1", borderRadius: "28%" }} />
-          ))}
+      <GameSheet>
+        {/* the eyebrow: "YO'LOVCHI 7 / 10" + the bus filling up (small squares that fill red) */}
+        <div ref={seats} className="flex items-center gap-3">
+          <span className="v2-label flex-none text-bus-red!" data-testid="bus-count">
+            {g4.kit.passengers} {boarded} / {BUS_PASSENGERS}
+          </span>
+          <div className="flex flex-1 gap-1" role="img" aria-label={t.games.bus.passengers(boarded, BUS_PASSENGERS)}>
+            {Array.from({ length: BUS_PASSENGERS }, (_, k) => (
+              <span key={k} className={`bus-seat ${k < boarded ? "on" : ""} ${k === boarded - 1 && right ? "new" : ""}`} style={{ height: "auto", aspectRatio: "1", borderRadius: "28%" }} />
+            ))}
+          </div>
         </div>
-      </div>
-
       {!done && q && (
-        <div className="flex flex-1 flex-col px-gutter pt-5 pb-5">
+        <div className="flex flex-1 flex-col pt-4">
           <div className="flex items-center gap-3">
             <span className="h-12 w-12 flex-none">
               <Passenger hue={i} />
@@ -221,11 +217,11 @@ export default function BusGame({ settings }: { settings?: GameSettings }) {
           )}
           <div className="mt-auto pt-5">
             {picked == null ? (
-              <MainButton tone="red" icon={<CheckLineIcon size={20} />} disabled={selected == null} onClick={() => selected != null && check(selected)} data-testid="bus-board">
+              <MainButton icon={<CheckLineIcon size={20} />} disabled={selected == null} onClick={() => selected != null && check(selected)} data-testid="bus-board">
                 {selected == null ? t.games.bus.choose : t.games.bus.board}
               </MainButton>
             ) : (
-              <MainButton tone="red" onClick={next} autoFocus data-testid="bus-next">
+              <MainButton onClick={next} autoFocus data-testid="bus-next">
                 {i + 1 >= qs.length ? t.games.bus.doneTitle : t.games.bus.next}
               </MainButton>
             )}
@@ -233,11 +229,8 @@ export default function BusGame({ settings }: { settings?: GameSettings }) {
         </div>
       )}
 
-      {done && (
-        <div className="px-gutter pb-6">
-          <EndCard title={t.games.bus.doneTitle} line={t.games.bus.done(boarded, BUS_PASSENGERS)} best={end?.best ?? boarded} record={!!end?.record} xp={xp} characterId={characterId} calm={calm} onAgain={start} />
-        </div>
-      )}
+      {done && <EndCard title={t.games.bus.doneTitle} line={t.games.bus.done(boarded, BUS_PASSENGERS)} best={end?.best ?? boarded} record={!!end?.record} xp={xp} characterId={characterId} calm={calm} onAgain={start} />}
+      </GameSheet>
     </GameFrame>
   );
 }
