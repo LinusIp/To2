@@ -45,72 +45,104 @@
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
-/* Design tokens — Buddy UI v2 (docs/mockups/v2). Typed mirror: src/config/tokens.ts — keep both equal
-   (src/config/tokens.test.ts parses this block and fails on any difference). `static` = every token is emitted as a CSS
-   variable even if no utility uses it, so var(--…) works from TS inline styles and the /dev/ui page.
-   Old (v1) names stay as aliases / raw values, so screens that aren't restyled yet keep working. */
+/* Design tokens — Buddy UI v4 (docs/design/buddy-design-v4/generator/v3ds.py). Typed mirror: src/config/tokens.ts — keep
+   both equal (src/config/tokens.test.ts parses this block and fails on any difference). `static` = every token is emitted as
+   a CSS variable even if no utility uses it, so var(--…) works from TS inline styles and the /dev/ui page.
+   v2 names stay as aliases (same value as their v4 twin, tokens.ts v2Alias) and v1 names as raw values, so screens that
+   aren't rebuilt yet keep working. */
 @theme static {
-  /* ── v2 palette: surfaces + text ── */
-  --color-paper: #fbf5ec; /* page background */
-  --color-paper-2: #f6eee1; /* desktop page / sunk areas */
-  --color-sky: #d6e8fd; /* the sky that continues below the painted map / tower */
-  --color-sky-soft: #eaf3fd;
-  --color-sky-hill: #c4e0f6; /* tutor-picker hero hill */
+  /* ── v4 palette (raw values; v2 names at the end of this group are aliases with the same value) ── */
+  /* surfaces + text */
+  --color-ground: #ffffff; /* screen background (html/body) */
+  --color-ground-2: #f5f6f8; /* sunk areas, settings page, avatar wells */
   --color-card: #ffffff;
-  --color-white: #ffffff; /* text / icons on a coloured fill (same as Tailwind's white) */
-  --color-ink: #1c1a17; /* 16:1 on paper */
-  --color-mut: #6b6357; /* inclusive: 5.5:1 on paper, 5.9:1 on white (e2e/a11y.spec.ts) */
-  --color-faint: #8a8174; /* decorative only (aria-hidden key numbers) */
-  --color-line: #efe5d6; /* borders + the 3D edge under white cards */
-  --color-edge: #e3d7c3; /* the 3D edge under white buttons */
-  --color-soft: #f5ede0;
-  --color-soft2: #efe5d6; /* = line, kept raw: high-contrast mode re-colours line but not soft2 */
-  --color-scrim: rgba(28, 26, 23, 0.45); /* backdrop behind a bottom sheet */
-  /* the ONE green main button per screen */
-  --color-cta: #2c6b35; /* white on it 6.4:1 */
-  --color-cta-pressed: #1d4d25; /* pressed + its 3D bottom edge — white 9.8:1 */
-  --color-gold: #ffc42e;
-  --color-gold-dark: #f0a400;
-  --color-tan: #e7b472; /* ink on tan 9.2:1 */
-  --color-tan-soft: #f3e9d8; /* active tab pill */
-  --color-flame: #c2410c; /* streak / timer text on white pills 5.2:1 */
-  /* games hub */
-  --color-navy: #101548;
-  --color-navy-2: #1e2563; /* games cards / navy tab bar */
-  --color-navy-3: #2a3280; /* navy active pill — white 11:1 */
-  --color-navy-ink: #b9bee6; /* tab labels on navy 7.7:1 */
-  --color-tab-ink: #6f675b; /* tab labels on white 4.8:1 */
-  --color-side-ink: #5d5549; /* sidebar links on white */
-  --color-streak: #fff4dc; /* sidebar streak chip */
-  --color-streak-ink: #8a5300;
-  --color-streak-edge: #f7dfa8;
-  /* the 4 answer blocks (index 0–3) + their 3D bottom edges */
-  --color-block-blue: #3b82f6; /* white 26 px / 900 text ≥ 3:1 (large text) on all four */
-  --color-block-blue-edge: #1f5fc9;
+  --color-white: #ffffff; /* text / icons on a coloured fill */
+  --color-ink: #1b1f2a; /* 16.4:1 on white */
+  --color-ink-2: #4b5262; /* secondary text 7.8:1 */
+  --color-mut: #667085; /* muted text 5.0:1 on white, 4.6:1 on ground-2 */
+  --color-faint: #9aa1ad; /* decorative / disabled only — never for text people must read */
+  --color-line: #e5e7eb; /* 2 px borders + the 3 px edge under cards */
+  --color-edge: #d5d9e0; /* the border + 4 px edge of white pressables (v3ds LINE2) */
+  --color-line-strong: #8a93a3; /* a UI outline that must reach 3:1 (switch track off) */
+  --color-scrim: rgba(15, 19, 32, 0.45); /* dim behind a bottom sheet */
+  /* green: continue / correct (the ONE main button per screen) */
+  --color-cta: #1d8336; /* white on it 4.83:1 */
+  --color-cta-pressed: #156a2b; /* its 4 px bottom edge */
+  --color-success: #1d8336; /* a right answer: check marks, the progress fill */
+  --color-success-soft: #e7f6ea; /* right-answer sheet / tile background */
+  --color-success-ink: #145a26; /* text on success-soft 7.4:1 */
+  --color-success-line: #7cc98d; /* right tile border + edge */
+  /* blue: brand / selection / navigation */
+  --color-brand: #2563eb; /* white on it 5.2:1 */
+  --color-brand-pressed: #1a49b8;
+  --color-brand-soft: #eaf1fe; /* a selected tile / the active tab (brand text on it 4.6:1) */
+  --color-brand-line: #84aef7; /* a selected tile's border + edge */
+  --color-brand-ring: #b9d0fb; /* the active tab's border */
+  /* amber: wrong (never red) */
+  --color-wrong: #b45f06; /* the "Tushundim" button — white on it 4.6:1 */
+  --color-wrong-pressed: #8c4903;
+  --color-wrong-soft: #fff3e0; /* wrong-answer sheet / tile background */
+  --color-wrong-ink: #7a3f02; /* text on wrong-soft 8.4:1 */
+  --color-wrong-line: #f2c27c; /* wrong tile border + edge */
+  /* orange: streak · gold: XP */
+  --color-streak: #ff7a1a; /* flame fill / icon (not for text: 2.6:1) */
+  --color-streak-ink: #c2410c; /* streak numbers on white 5.2:1 */
+  --color-streak-soft: #ffe1c9; /* today's ring on the streak week */
+  --color-xp: #ffb800; /* XP / done fill, gold progress (not for text) */
+  --color-xp-pressed: #c98f00; /* edge under gold blocks */
+  --color-xp-icon: #d99a00; /* the HUD bolt icon */
+  --color-xp-ink: #9a6a00; /* XP numbers on white 4.75:1 */
+  --color-purple: #7c4ddb; /* "YANGI MASHQ" eyebrow 5.3:1 */
+  /* navy: the games hub */
+  --color-navy: #12164a; /* games screen ground + tab bar */
+  --color-navy-2: #1d2266; /* games cards */
+  --color-navy-3: #262d86; /* active tab / top border on navy — white 11:1 */
+  --color-navy-line: #2b3290; /* games card border */
+  --color-navy-edge: #0a0d33; /* games card bottom edge */
+  --color-navy-ring: #3a43a8; /* active navy tab border */
+  --color-navy-ink: #8e94c8; /* tab labels on navy 5.8:1 */
+  --color-navy-sub: #a9b0e3; /* card subtitles on navy-2 6.8:1 */
+  /* sky (painted worlds continue in it) */
+  --color-sky: #bfe3ff;
+  --color-sky-soft: #e6f4ff; /* voxel clouds */
+  --color-sky-hill: #c4e0f6; /* tutor-picker hero hill (v2, no v4 twin yet) */
+  /* answer blocks (index 0–3) + their bottom edges; white 26 px / 900 text ≥ 3:1 (large text) on all four */
+  --color-block-blue: #2563eb;
+  --color-block-blue-edge: #1a49b8;
   --color-block-orange: #e0721a;
   --color-block-orange-edge: #a85310;
-  --color-block-green: #2e9a4c;
-  --color-block-green-edge: #1f7036;
-  --color-block-red: #e5533f;
+  --color-block-green: #1d8336;
+  --color-block-green-edge: #156a2b;
+  --color-block-purple: #7c4ddb;
+  --color-block-purple-edge: #5b33ad;
+  --color-block-red: #e5533f; /* v2's 4th block (Qizil avtobus art); v4 uses purple as the 4th answer colour */
   --color-block-red-edge: #b23a28;
-  /* hints: tip = encouragement, soft = after a miss — never red */
-  --color-hint-tip: #e7f0e3;
-  --color-hint-tip-ink: #24502b;
-  --color-hint-soft: #fbf1e2;
-  --color-hint-soft-ink: #6b4a12;
-  /* answer feedback: right = green, wrong = soft tan (no red error states) */
-  --color-success: #2c6b35;
-  --color-success-soft: #eaf4eb;
-  --color-soft-wrong: #e7b472;
-  --color-soft-wrong-bg: #fbf1e2;
-  /* Qizil avtobus (mockup 9): its bus red main button — a brand colour, not an error */
+  /* Qizil avtobus: its bus red is a brand colour, not an error */
   --color-bus-red: #d63a2f;
   --color-bus-red-edge: #9c2a21;
+  /* v2 names, kept until Phase 2 removes their last use (values = their v4 twin in v2Alias) */
+  --color-paper: #ffffff;
+  --color-paper-2: #f5f6f8;
+  --color-soft: #f5f6f8;
+  --color-soft2: #e5e7eb;
+  --color-gold: #ffb800;
+  --color-gold-dark: #c98f00;
+  --color-tan: #84aef7;
+  --color-tan-soft: #eaf1fe;
+  --color-flame: #c2410c;
+  --color-tab-ink: #6b7385; /* inactive tab labels 4.75:1 (the mockup's #8a93a3 is 3.1:1) */
+  --color-side-ink: #4b5262;
+  --color-streak-edge: #ffe1c9;
+  --color-hint-tip: #e7f6ea;
+  --color-hint-tip-ink: #145a26;
+  --color-hint-soft: #fff3e0;
+  --color-hint-soft-ink: #7a3f02;
+  --color-soft-wrong: #f2c27c;
+  --color-soft-wrong-bg: #fff3e0;
 
   /* ── v1 names (aliases / raw values) ── */
   --color-bg: var(--color-paper-2);
   --color-ph: var(--color-paper);
-  /* one blue scale (primary = 600: white text 5.2:1) */
   --color-blue-50: #eef4ff;
   --color-blue-100: #dbe6ff;
   --color-blue-200: #bcd2ff;
@@ -121,114 +153,148 @@
   --color-blue-700: #1d4ed8;
   --color-blue-800: #1e40af;
   --color-blue-900: #1e3a8a;
-  --color-blue: #2a5ce8; /* inclusive: white on it 5.5:1 (WCAG AA) */
+  --color-blue: #2563eb; /* = brand */
   --color-blue2: #3b74f6;
-  /* subject accents (fill · dark edge for the 3D bottom · text-safe ink) */
+  /* subject colours (v4 SUBJ: fill · dark edge; the -ink ones are text-safe on white) */
   --color-subj-math: #2563eb;
-  --color-subj-math-dark: #1a46b8;
+  --color-subj-math-dark: #1a49b8;
   --color-subj-physics: #f97316;
-  --color-subj-physics-dark: #c2560c;
+  --color-subj-physics-dark: #c2550a;
   --color-subj-physics-ink: #b4470a;
-  --color-subj-chemistry: #8b5cf6;
-  --color-subj-chemistry-dark: #6431d6;
+  --color-subj-chemistry: #7c4ddb;
+  --color-subj-chemistry-dark: #5b33ad;
   --color-subj-chemistry-ink: #6d28d9;
   --color-subj-biology: #22c55e;
   --color-subj-biology-dark: #15913f;
   --color-subj-biology-ink: #15803d;
-  --color-subj-english: #ef4444;
-  --color-subj-english-dark: #b91c1c;
+  --color-subj-english: #e5484d;
+  --color-subj-english-dark: #b4262b;
   --color-subj-english-ink: #b91c1c;
   --color-green: #22b45a;
   --color-green-btn: #127a37;
   --color-green-dark: #0f6b30;
   --color-orange: #ff8a1f;
-  --color-purple: #8a5cf6;
   --color-red: #ff6b6b;
   --color-chalkboard: #253a30;
   --color-chalk: #f3f0e6;
   --color-chalk-yellow: #f2c94c;
   --color-note: #ff9f43;
 
-  /* ── type: self-hosted (public/fonts, SIL OFL): Outfit headings, Nunito body, Kalam chalk UI text ── */
+  /* ── type: Nunito 700–900 (self-hosted, public/fonts); Kalam for chalk UI text ── */
   --font-body: Nunito, system-ui, sans-serif;
-  --font-head: Outfit, Nunito, system-ui, sans-serif;
+  --font-head: Nunito, system-ui, sans-serif;
   --font-chalk: Kalam, "Chalkboard SE", "Segoe Print", "Comic Sans MS", cursive;
-  /* size scale → text-<name>; scripts/postcss/text-scale.mjs multiplies each by --ts (inclusive text size) */
-  --text-display: 40px;
-  --text-h1: 28px;
-  --text-h2: 22px;
-  --text-h3: 18px;
+
+  /* ── size scale → text-<name>; scripts/postcss/text-scale.mjs multiplies each by --ts (inclusive text size) ── */
+  --text-display: 30px; /* "Dars tugadi!" */
+  --text-h1: 26px; /* a question / screen title */
+  --text-h2: 22px; /* sheet titles, Profil */
+  --text-h3: 18px; /* section headings, card titles */
   --text-body: 16px;
   --text-small: 14px;
   --text-caption: 12px;
-  --text-label: 13px; /* UPPERCASE section labels */
-  --text-hint: 14.5px;
-  --text-pill: 15px;
+  --text-label: 12px; /* UPPERCASE eyebrows / section labels (letter-spacing .06em) */
+  --text-hint: 14px;
+  --text-pill: 16px; /* HUD stats + chips */
   --text-nav: 15px; /* sidebar links + name */
-  --text-btn: 17px; /* ghost / secondary buttons */
-  --text-main: 19px; /* the green main button */
-  --text-choice-card: 24px; /* white answer cards */
+  --text-btn: 16px; /* every button (UPPERCASE 900) */
+  --text-main: 16px; /* the green main button */
+  --text-tab: 11px; /* tab-bar labels (mockup 10 px, +1 for readability) */
+  --text-choice-card: 28px; /* white answer tiles */
   --text-choice: 26px; /* coloured answer blocks */
   --font-weight-bold: 700;
   --font-weight-extrabold: 800;
   --font-weight-black: 900;
 
   /* ── spacing (named; the 4-px Tailwind scale still works) ── */
-  --spacing-gutter: 16px; /* page side padding on phones */
+  --spacing-gutter: 16px; /* page side padding (lists) */
+  --spacing-gutter-lg: 20px; /* page side padding (questions, footers, sheets) */
   --spacing-stack: 12px; /* gap between stacked cards / choices */
-  --spacing-section: 24px;
-  --spacing-tap: 44px; /* minimum tap target */
-  --spacing-tap-lg: 56px; /* inclusive "big targets" */
-  --spacing-cta: 56px; /* main button height */
-  --spacing-tile: 64px; /* answer block height */
-  --spacing-header: 64px; /* inner-page header row (ScreenTop) */
+  --spacing-section: 24px; /* gap between sections */
+  --spacing-tap: 44px; /* minimum tap target (icon buttons) */
+  --spacing-tap-lg: 56px; /* big tap targets (inclusive "big targets" mode) */
+  --spacing-cta: 52px; /* every button's height */
+  --spacing-tile: 64px; /* answer tile height */
+  --spacing-tile-lg: 80px; /* the big practice answer tiles */
+  --spacing-header: 64px; /* top HUD / screen header row */
+  --spacing-tab: 52px; /* one tab in the tab bar */
+  --spacing-tabbar: 76px; /* the tab bar (without the safe area) */
 
-  /* ── radius 20 / 24 / 30 (v2), plus the game pieces and pills ── */
-  --radius-sm: 20px;
-  --radius-md: 24px;
-  --radius-lg: 30px;
-  --radius-tile: 18px; /* answer blocks */
-  --radius-main: 22px; /* the green main button */
-  --radius-panel: 34px; /* bottom corners of a game scene panel */
+  /* ── radius ── */
+  --radius-sm: 14px; /* icon buttons, tabs, inputs */
+  --radius-md: 18px; /* cards, list groups */
+  --radius-lg: 24px; /* big cards, sheet tops */
+  --radius-tile: 16px; /* answer tiles + blocks */
+  --radius-main: 16px; /* buttons */
+  --radius-panel: 28px; /* the white panel over a scene / sheet top */
   --radius-pill: 999px;
-  --radius-tabbar: 26px; /* the floating tab bar */
+  --radius-tabbar: 14px; /* one tab's highlight (the bar itself is square) */
 
-  /* ── chunky 3D bottom edge depth (pressing moves the element down by the same amount) ── */
-  --press-sm: 3px;
-  --press-md: 4px;
-  --press-lg: 5px;
+  /* ── the tactile bottom edge (pressing moves the element down by the same amount) ── */
+  --press-sm: 3px; /* cards, chips, keys */
+  --press-md: 4px; /* buttons, tiles — the v4 default */
+  --press-lg: 6px; /* big blocks (subject tiles, path nodes) */
 
-  /* ── shadows (warm): 1 = resting card, 2 = raised / hovered / hero; press-* = solid 3D edges ── */
-  --shadow-1: 0 2px 0 rgba(70, 52, 25, 0.06), 0 6px 18px rgba(70, 52, 25, 0.08);
-  --shadow-2: 0 4px 0 rgba(70, 52, 25, 0.07), 0 16px 36px rgba(70, 52, 25, 0.14);
+  /* ── shadows: flat solid edges, no blur, no glow (float = the panel over a painted scene) ── */
+  --shadow-1: 0 3px 0 var(--color-line); /* resting card edge */
+  --shadow-2: 0 4px 0 var(--color-edge); /* raised / pressable white */
   --shadow-card: var(--shadow-1);
-  --shadow-float: var(--shadow-2);
-  --shadow-blue: 0 5px 0 var(--color-blue-800), 0 10px 22px rgba(37, 99, 235, 0.3);
-  --shadow-press-cta: 0 5px 0 var(--color-cta-pressed);
-  --shadow-press-line: 0 5px 0 var(--color-line);
+  --shadow-float: 0 -6px 20px rgba(60, 30, 10, 0.12); /* the white panel over a painted scene */
+  --shadow-blue: 0 4px 0 var(--color-brand-pressed);
+  --shadow-press-cta: 0 4px 0 var(--color-cta-pressed);
+  --shadow-press-brand: 0 4px 0 var(--color-brand-pressed);
+  --shadow-press-wrong-btn: 0 4px 0 var(--color-wrong-pressed);
+  --shadow-press-line: 0 4px 0 var(--color-line);
   --shadow-press-edge: 0 4px 0 var(--color-edge);
-  --shadow-press-success: 0 5px 0 var(--color-success); /* a right answer field / key */
-  --shadow-press-success-sm: 0 4px 0 var(--color-success);
-  --shadow-press-wrong: 0 5px 0 var(--color-soft-wrong); /* a wrong answer field / key (soft, never red) */
-  --shadow-press-wrong-sm: 0 4px 0 var(--color-soft-wrong);
-  --shadow-press-focus: 0 4px 0 var(--color-cta); /* a focused answer field */
-  --shadow-press-gold: 0 5px 0 var(--color-gold-dark); /* the listening mic */
+  --shadow-press-sel: 0 4px 0 var(--color-brand-line); /* a selected tile */
+  --shadow-press-success: 0 4px 0 var(--color-success-line); /* a right answer tile / field */
+  --shadow-press-success-sm: 0 3px 0 var(--color-success-line);
+  --shadow-press-wrong: 0 4px 0 var(--color-wrong-line); /* a wrong answer tile / field (amber, never red) */
+  --shadow-press-wrong-sm: 0 3px 0 var(--color-wrong-line);
+  --shadow-press-focus: 0 4px 0 var(--color-brand-line); /* a focused answer field */
+  --shadow-press-gold: 0 4px 0 var(--color-xp-pressed);
   --shadow-inset-block-blue: inset 0 -4px 0 var(--color-block-blue-edge); /* small blue number tile */
-  --shadow-pill: 0 3px 0 rgba(0, 0, 0, 0.06);
-  --shadow-knob: 0 2px 0 rgba(0, 0, 0, 0.12), 0 2px 6px rgba(0, 0, 0, 0.15);
-  --shadow-segment: 0 3px 0 var(--color-edge);
-  --shadow-exit: 0 3px 0 rgba(0, 0, 0, 0.08);
-  --shadow-tabbar: 0 2px 0 rgba(70, 52, 25, 0.05), 0 10px 28px rgba(70, 52, 25, 0.14);
-  --shadow-tabbar-navy: 0 10px 28px rgba(0, 0, 0, 0.35);
-  --shadow-sidebar: 6px 0 24px rgba(31, 54, 120, 0.05);
-  --shadow-streak: 0 3px 0 var(--color-streak-edge);
+  --shadow-pill: 0 3px 0 var(--color-line);
+  --shadow-scene: 0 3px 0 rgba(0, 0, 0, 0.12); /* white round buttons / chips over a painted scene */
+  --shadow-knob: 0 1px 2px rgba(15, 19, 32, 0.25); /* the Switch knob */
+  --shadow-segment: 0 3px 0 var(--color-brand-line); /* the selected segment of a SegmentedControl */
+  --shadow-exit: 0 3px 0 rgba(0, 0, 0, 0.12);
+  --shadow-tabbar: 0 -2px 0 var(--color-line); /* the tab bar's 2 px top line */
+  --shadow-tabbar-navy: 0 -2px 0 var(--color-navy-3);
+  --shadow-sidebar: 2px 0 0 var(--color-line);
+  --shadow-streak: 0 3px 0 var(--color-streak-soft);
 
   /* ── motion (off under prefers-reduced-motion and calm mode) ── */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-sheet: cubic-bezier(0.2, 0.9, 0.3, 1.1); /* a sheet slides up */
+  --ease-pop: cubic-bezier(0.2, 0.9, 0.3, 1.4); /* a check mark / badge pops in */
   --dur-fast: 120ms;
   --dur-page: 200ms;
   --dur-press: 80ms;
+  --dur-sheet: 220ms;
+  --dur-pop: 350ms;
+
+  /* ── worlds — path nodes, chests, the meadow (mirror: worldColor in src/config/tokens.ts) ── */
+  --color-world-grass: #7fd35f;
+  --color-world-dirt: #d9b07c; /* the stepping-stone trail */
+  --color-world-dirt-edge: #b48653;
+  --color-node-now: #2f8f2a; /* the current lesson block (white star 4.1:1) */
+  --color-node-now-edge: #1f6a1c;
+  --color-node-now-grass: #5bd04a;
+  --color-node-next: #c9a27a;
+  --color-node-next-edge: #9c7752;
+  --color-node-next-grass: #8fdd70;
+  --color-node-next-icon: #f6e7d4;
+  --color-node-lock: #b9bfca;
+  --color-node-lock-edge: #8a93a3;
+  --color-node-lock-icon: #eef0f3;
+  --color-node-boss: #8a93a3;
+  --color-node-boss-edge: #5f6775;
+  --color-node-boss-icon: #e5e7eb;
+  --color-chest: #b8742f;
+  --color-chest-edge: #85501d;
+  --color-chest-lid: #d18a3d;
 
   /* ── games scenes — To2-ui-ux/games (mirror: gameColor at the end of src/config/tokens.ts) ── */
   --color-game-scene-bus: #fde4e1; /* Qizil avtobus panel (mockup 9) */
@@ -237,7 +303,7 @@
   --color-game-scene-speed: #dcefd5; /* Tezkor hisob panel (9b) */
   --color-game-scene-mission: #fbe2b4; /* Kasb sinovi panel (10) */
   --color-game-hub-bus: #7a2a3a; /* hub: the Qizil avtobus big card (7) */
-  --color-game-eyebrow: #96491f; /* scene labels "JUFTINI TOP", "QURUVCHI" — 5.1:1 on the memory panel */
+  --color-game-eyebrow: #96491f; /* scene labels — 5.1:1 on the memory panel */
   --color-game-road: #5b5f78; /* race lanes */
   --color-game-skin: #f2c9a0; /* passenger drawing */
   --color-game-hair: #6e4520;
@@ -247,10 +313,10 @@
   --color-game-wood: #8a5a2c; /* chalkboard frame */
 }
 
-/* type scale (Outfit headings, Nunito 700/800 body) — 8-pt rhythm: line-heights are multiples of 4/8.
+/* type scale (v4: Nunito 900 headings, Nunito 700/800 body) — 8-pt rhythm: line-heights are multiples of 4/8.
    Sizes come from --text-*; line heights stay literal px so the text-scale plugin scales them too (tokens.ts typeScale). */
-@utility t-display { font-family: var(--font-head); font-size: var(--text-display); line-height: 48px; font-weight: 900; letter-spacing: -0.5px; }
-@utility t-h1 { font-family: var(--font-head); font-size: var(--text-h1); line-height: 36px; font-weight: 900; letter-spacing: -0.2px; }
+@utility t-display { font-family: var(--font-head); font-size: var(--text-display); line-height: 36px; font-weight: 900; letter-spacing: -0.3px; }
+@utility t-h1 { font-family: var(--font-head); font-size: var(--text-h1); line-height: 32px; font-weight: 900; letter-spacing: -0.2px; }
 @utility t-h2 { font-family: var(--font-head); font-size: var(--text-h2); line-height: 28px; font-weight: 900; }
 @utility t-h3 { font-family: var(--font-head); font-size: var(--text-h3); line-height: 24px; font-weight: 900; }
 @utility t-body { font-size: var(--text-body); line-height: 24px; font-weight: 700; }
@@ -261,14 +327,24 @@
   :root {
     color-scheme: light;
   }
+  /* v4: the white ground is painted on html + body, so nothing flashes white or shows a different colour under
+     overscroll. A route with another ground (the navy games hub) sets html[data-ground] from TabShell. */
   html,
   body {
-    background: var(--color-ph);
+    background: var(--color-ground);
     color: var(--color-ink);
     font-family: var(--font-body);
     font-weight: 700;
     margin: 0;
     -webkit-tap-highlight-color: transparent;
+  }
+  html[data-ground="navy"],
+  html[data-ground="navy"] body {
+    background: var(--color-navy);
+  }
+  html[data-ground="soft"],
+  html[data-ground="soft"] body {
+    background: var(--color-ground-2);
   }
   a {
     color: inherit;
@@ -279,111 +355,98 @@
     font-family: var(--font-head);
   }
   :focus-visible {
-    outline: 3px solid var(--color-gold);
+    outline: 3px solid var(--color-brand);
     outline-offset: 2px;
   }
 }
 
 @layer components {
-  /* ── cards: white, r24, shadow-1; .card-press = tappable (lift on hover, sink on press) ── */
+  /* ── cards (v4): white, 2 px line border, 3 px line edge, r18; .card-press = tappable (sinks into its edge) ── */
   .card {
-    background: #fff;
+    background: var(--color-card);
+    border: 2px solid var(--color-line);
     border-radius: var(--radius-md);
     box-shadow: var(--shadow-1);
   }
   .card-press {
-    transition: transform var(--dur-fast) var(--ease-out), box-shadow 160ms var(--ease-out);
+    transition: transform var(--dur-press) ease, box-shadow var(--dur-press) ease;
     cursor: pointer;
   }
-  @media (hover: hover) {
-    .card-press:hover {
-      transform: translateY(-2px);
-      box-shadow: var(--shadow-2);
-    }
-  }
   .card-press:active {
-    transform: translateY(2px) scale(0.99);
-    box-shadow: 0 1px 0 rgba(31, 54, 120, 0.06), 0 2px 8px rgba(31, 54, 120, 0.08);
+    transform: translateY(var(--press-sm));
+    box-shadow: 0 0 0 transparent;
   }
-  /* flat header strip for a card (set --hd to the accent colour) — no gradient washes (CLAUDE.md §10, U3) */
+  /* flat header strip for a card (set --hd to the accent colour) — no gradient washes */
   .card-head {
-    --hd: var(--color-blue);
+    --hd: var(--color-brand);
     background: var(--hd);
-    color: #fff;
+    color: var(--color-white);
   }
-  /* consistent icon tile: rounded square, accent fill, 3D bottom edge */
+  /* consistent icon tile: rounded square, accent fill, a darker bottom edge */
   .icon-tile {
-    --tile: var(--color-blue);
+    --tile: var(--color-brand);
     display: grid;
     place-items: center;
     flex: none;
     width: 48px;
     height: 48px;
     border-radius: var(--radius-sm);
-    color: #fff;
+    color: var(--color-white);
     font-weight: 900;
     background: var(--tile);
-    box-shadow: 0 3px 0 color-mix(in srgb, var(--tile) 70%, #000), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    box-shadow: 0 3px 0 color-mix(in srgb, var(--tile) 70%, black);
   }
 
-  /* ── buttons: chunky 3D (solid bottom edge), press = sink into the edge; ≥ 48 px ── */
+  /* ── buttons (v4): 52 px, r16, UPPERCASE 16/900, a 4 px edge that the button sinks into on press ── */
   .btn {
-    --edge: #e3d7c3;
+    --edge: var(--color-edge);
     position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 10px;
-    min-height: 52px;
-    padding: 0 24px;
-    border: 2px solid var(--color-line);
-    border-radius: var(--radius-sm);
+    gap: 8px;
+    min-height: var(--spacing-cta);
+    padding: 0 22px;
+    border: 2px solid var(--color-edge);
+    border-radius: var(--radius-main);
     font-family: var(--font-body);
     font-weight: 900;
-    font-size: 17px;
+    font-size: var(--text-btn);
     line-height: 1.2;
-    letter-spacing: 0.2px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
     color: var(--color-ink);
-    background: #fff;
-    box-shadow: 0 4px 0 var(--edge);
+    background: var(--color-card);
+    box-shadow: 0 var(--press-md) 0 var(--edge);
     cursor: pointer;
     text-decoration: none;
-    transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out), background 150ms ease, filter 150ms ease;
+    transition: transform var(--dur-press) ease, box-shadow var(--dur-press) ease;
     user-select: none;
   }
-  @media (hover: hover) {
-    .btn:hover:not(:disabled) {
-      filter: brightness(1.04);
-    }
-  }
   .btn:active:not(:disabled) {
-    transform: translateY(4px);
-    box-shadow: 0 0 0 var(--edge);
+    transform: translateY(var(--press-md));
+    box-shadow: 0 0 0 transparent;
   }
   .btn:disabled {
-    opacity: 0.55;
+    --edge: var(--color-line);
+    border-color: transparent;
+    background: var(--color-line);
+    color: var(--color-faint);
     cursor: not-allowed;
-    filter: saturate(0.6);
   }
-  /* v2: the ONE green primary per screen (white 6.4:1); 5 px bottom edge that presses in */
-  .btn-primary {
+  /* the ONE green primary per screen (white 4.8:1) */
+  .btn-primary,
+  .btn-green {
     --edge: var(--color-cta-pressed);
     border-color: transparent;
     background: var(--color-cta);
-    color: var(--color-card);
-    min-height: 58px;
-    font-size: 18px;
-    box-shadow: 0 var(--press-lg) 0 var(--edge); /* the chunky edge only, no glow (mockup) */
+    color: var(--color-white);
   }
-  .btn-primary:active:not(:disabled) {
-    transform: translateY(var(--press-lg));
-    background: var(--color-cta-pressed);
-    box-shadow: 0 0 0 var(--edge);
-  }
-  .btn-secondary {
-    --edge: #e3d7c3;
-    border-color: var(--color-line);
-    background: #fff;
+  .btn-secondary,
+  .btn-white {
+    --edge: var(--color-edge);
+    border-color: var(--color-edge);
+    background: var(--color-card);
     color: var(--color-ink);
   }
   .btn-ghost {
@@ -391,59 +454,35 @@
     border-color: transparent;
     background: transparent;
     box-shadow: none;
-    color: var(--color-ink);
-  }
-  @media (hover: hover) {
-    .btn-ghost:hover:not(:disabled) {
-      background: var(--color-blue-50);
-    }
+    color: var(--color-brand);
   }
   .btn-ghost:active:not(:disabled) {
     transform: scale(0.97);
   }
+  /* "Chiqish" in a leave sheet: amber text, never red */
   .btn-danger {
-    --edge: #f3c3a8;
-    border-color: #f6d5c2;
-    color: #b4380a;
-  }
-  .btn-green {
-    --edge: var(--color-cta-pressed);
-    border-color: transparent;
-    background: var(--color-cta);
-    color: var(--color-card);
-    box-shadow: 0 var(--press-lg) 0 var(--edge); /* the chunky edge only, no glow (mockup) */
-  }
-  .btn-white {
-    --edge: #e3d7c3;
-    border-color: transparent;
-    background: #fff;
-    color: var(--color-ink);
-    min-height: 58px;
-    box-shadow: 0 5px 0 var(--edge), 0 12px 24px rgba(0, 0, 0, 0.16);
+    --edge: var(--color-wrong-line);
+    border-color: var(--color-wrong-line);
+    color: var(--color-wrong-ink);
   }
   .btn-soft {
-    --edge: var(--color-soft2);
+    --edge: var(--color-line);
     border-color: transparent;
-    background: var(--color-soft);
+    background: var(--color-ground-2);
     color: var(--color-ink);
   }
   .icon-btn {
     display: grid;
     place-items: center;
-    width: 48px;
-    height: 48px;
+    width: var(--spacing-tap);
+    height: var(--spacing-tap);
     border: 0;
     border-radius: var(--radius-sm);
     background: transparent;
-    color: var(--color-ink);
+    color: var(--color-mut);
     cursor: pointer;
     text-decoration: none;
-    transition: background 150ms ease, transform var(--dur-fast) var(--ease-out);
-  }
-  @media (hover: hover) {
-    .icon-btn:hover {
-      background: rgba(37, 99, 235, 0.08);
-    }
+    transition: transform var(--dur-press) ease;
   }
   .icon-btn:active {
     transform: scale(0.92);
@@ -454,54 +493,55 @@
     gap: 6px;
     height: 40px;
     padding: 0 14px;
-    border-radius: 999px;
-    background: #fff;
-    box-shadow: 0 3px 0 #dfe5f5, 0 6px 14px rgba(31, 54, 120, 0.07);
+    border-radius: var(--radius-pill);
+    background: var(--color-card);
+    border: 2px solid var(--color-line);
+    box-shadow: var(--shadow-pill);
     font-weight: 900;
-    font-size: 17px;
+    font-size: var(--text-pill);
   }
   .chip-soft {
     height: 32px;
     padding: 0 12px;
-    font-size: 14px;
+    font-size: var(--text-small);
+    border-color: transparent;
     box-shadow: none;
-    background: var(--color-blue-50);
-    color: var(--color-blue-800);
+    background: var(--color-brand-soft);
+    color: var(--color-brand-pressed);
   }
+  /* progress track (v4): line track, green fill, a light stripe on the fill */
   .bar {
-    height: 12px;
-    border-radius: 999px;
-    background: #e3e9f8;
-    box-shadow: inset 0 2px 0 rgba(20, 26, 58, 0.06);
+    height: 16px;
+    border-radius: var(--radius-pill);
+    background: var(--color-line);
     overflow: hidden;
   }
   .bar > b {
     position: relative;
     display: block;
     height: 100%;
-    border-radius: 999px;
-    background: var(--color-blue);
-    transition: width 700ms var(--ease-out);
+    border-radius: var(--radius-pill);
+    background: var(--color-success);
+    transition: width 400ms var(--ease-sheet);
   }
-  /* glossy highlight stripe on the fill (game-HUD look) */
   .bar > b::after {
     content: "";
     position: absolute;
-    left: 6px;
-    right: 6px;
-    top: 2px;
-    height: 3px;
+    left: 8px;
+    right: 8px;
+    top: 22%;
+    height: 25%;
+    max-height: 4px;
     border-radius: 2px;
-    background: rgba(255, 255, 255, 0.4);
+    background: rgba(255, 255, 255, 0.35);
   }
-  /* skeleton loader (shimmer) instead of blank screens */
+  /* skeleton loader (flat pulse, no gradient) instead of blank screens */
   .skeleton {
     border-radius: var(--radius-sm);
-    background: linear-gradient(90deg, #e6ebf8 0%, #f3f6fe 40%, #e6ebf8 80%);
-    background-size: 220% 100%;
-    animation: shimmer 1.3s linear infinite;
+    background: var(--color-line);
+    animation: skeleton-pulse 1.3s ease-in-out infinite;
   }
-  /* toggle switch track (v2, ui/Switch + settings): off = light tan track with a 2 px faint ring (3.6:1), on = cta green;
+  /* toggle switch track (v4 Settings): off = edge grey with a 2 px line-strong ring (3:1), on = brand blue;
      the white knob slides (no motion in calm / reduced motion — the global rules kill the transition) */
   .switch {
     position: relative;
@@ -510,40 +550,41 @@
     height: 32px;
     border-radius: var(--radius-pill);
     background: var(--color-edge);
-    box-shadow: inset 0 0 0 2px var(--color-faint);
+    box-shadow: inset 0 0 0 2px var(--color-line-strong);
     transition: background 180ms ease, box-shadow 180ms ease;
   }
   .switch::after {
     content: "";
     position: absolute;
-    top: 3px;
-    left: 3px;
-    width: 26px;
-    height: 26px;
+    top: 4px;
+    left: 4px;
+    width: 24px;
+    height: 24px;
     border-radius: var(--radius-pill);
     background: var(--color-white);
     box-shadow: var(--shadow-knob);
     transition: transform 220ms var(--ease-spring);
   }
   .switch[data-on="true"] {
-    background: var(--color-cta);
-    box-shadow: inset 0 0 0 2px var(--color-cta-pressed);
+    background: var(--color-brand);
+    box-shadow: inset 0 0 0 2px var(--color-brand);
   }
   .switch[data-on="true"]::after {
     transform: translateX(20px);
   }
+  /* v1 option row → v4 choice look (white, edge border + edge, selected = brand) */
   .opt {
     display: flex;
     align-items: center;
-    gap: 16px;
-    min-height: 62px;
+    gap: 14px;
+    min-height: 60px;
     padding: 0 14px;
-    border-radius: 18px;
-    background: #fff;
-    box-shadow: 0 4px 14px rgba(31, 54, 120, 0.06);
-    font-weight: 800;
-    font-size: 18px;
-    border: 2px solid transparent;
+    border-radius: var(--radius-tile);
+    background: var(--color-card);
+    box-shadow: var(--shadow-press-edge);
+    font-weight: 900;
+    font-size: 17px;
+    border: 2px solid var(--color-edge);
     cursor: pointer;
     text-align: left;
     width: 100%;
@@ -552,42 +593,52 @@
   }
   .opt i {
     font-style: normal;
-    width: 36px;
-    height: 36px;
-    border-radius: 12px;
-    background: var(--color-soft);
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    border: 2px solid var(--color-edge);
     display: grid;
     place-items: center;
     font-weight: 900;
     flex: none;
   }
   .opt[aria-checked="true"] {
-    border-color: var(--color-blue);
-    background: #f0f5ff;
+    border-color: var(--color-brand-line);
+    background: var(--color-brand-soft);
+    color: var(--color-brand);
+    box-shadow: var(--shadow-press-sel);
   }
   .opt[aria-checked="true"] i {
-    background: var(--color-blue);
-    color: #fff;
+    border-color: var(--color-brand-line);
+    color: var(--color-brand);
   }
   .opt.bad {
-    border-color: var(--color-red);
+    border-color: var(--color-wrong-line);
+    background: var(--color-wrong-soft);
+    color: var(--color-wrong-ink);
     animation: shake 0.35s;
   }
   .field {
-    height: 54px;
-    border-radius: 16px;
-    border: 2px solid var(--color-line);
-    background: #fff;
-    padding: 0 16px;
+    height: var(--spacing-cta);
+    border-radius: var(--radius-sm);
+    border: 2px solid var(--color-edge);
+    background: var(--color-card);
+    padding: 0 14px;
     font-family: var(--font-body);
-    font-weight: 800;
+    font-weight: 900;
     font-size: 18px;
     color: var(--color-ink);
   }
   .field:focus {
-    border-color: var(--color-blue);
+    border-color: var(--color-brand-line);
+    background: var(--color-brand-soft);
+    color: var(--color-brand);
     outline: none;
   }
+}
+@keyframes skeleton-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
 }
 
 /* ── animations ───────────────────────────────────────── */
@@ -699,7 +750,7 @@
 .float-y { animation: float-y 3.2s ease-in-out infinite; }
 .burst-dot { position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; border-radius: 3px; pointer-events: none; animation: burst 700ms var(--ease-out) forwards; }
 .toast-up { animation: toast-in 220ms var(--ease-out) both; }
-.sheet { animation: sheet-in 260ms var(--ease-out) both; }
+.sheet { animation: sheet-in var(--dur-sheet) var(--ease-sheet) both; }
 .backdrop { animation: fade-in 200ms ease both; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -878,6 +929,14 @@ html[data-contrast] {
   --color-ink: #000;
   --color-blue: #0039c6;
   --color-green: #0b6b2f;
+  /* v4 names */
+  --color-ink-2: #1b1f2a;
+  --color-edge: #4b5262;
+  --color-tab-ink: #2b3150;
+  --color-brand: #0039c6;
+  --color-cta: #0b6b2f;
+  --color-success: #0b6b2f;
+  --color-line-strong: #1b1f2a;
 }
 html[data-contrast] .card { box-shadow: none; outline: 2px solid #141a3a; }
 html[data-contrast] .btn { outline: 2px solid #141a3a; }
@@ -1054,137 +1113,238 @@ html[data-calm] .float-img,
 html[data-calm] .float-img-slow,
 html[data-calm] .pulse-current { animation: none !important; }
 
-/* ── v2 tab bar: a floating card on paper; navy on the games hub (TabShell in the root layout) ── */
-/* S1 (baseline 30 Nov): unselected labels are muted like the mockup, but no lighter than AA allows: the mockup's
-   own greys (≈ #a0978a on white, ≈ #868cc2 on navy) are below 4.5:1, so we stop at the AA limit. Unselected tabs are
-   one weight lighter than the selected one. High-contrast mode keeps the full-strength tokens. */
-.tabbar { background: var(--color-card); box-shadow: var(--shadow-tabbar); }
-.tabbar a { color: color-mix(in srgb, var(--color-tab-ink) 92%, var(--color-card)); } /* ≈ #7a7368, 4.7:1 on white */
-.tabbar a .tab-pill { font-weight: 700; }
-.tabbar a[aria-current="page"] { color: var(--color-ink); }
-.tabbar a[aria-current="page"] .tab-pill { background: var(--color-tan-soft); font-weight: 800; }
-.tabbar.navy { background: var(--color-navy-2); box-shadow: var(--shadow-tabbar-navy); }
-.tabbar.navy a { color: color-mix(in srgb, var(--color-navy-ink) 76%, var(--color-navy-2)); } /* ≈ #959ac7, 5.1:1 on navy-2 */
+/* ── v4 tab bar (TabShell in the root layout): a full-width white bar with a 2 px top line; navy on the games hub.
+   The active tab is a brand-soft pill with a brand-ring border and brand text. Unselected labels use tab-ink (4.75:1 —
+   the mockup's #8a93a3 is 3.1:1). The bottom padding includes the safe area. ── */
+.tabbar { background: var(--color-card); box-shadow: var(--shadow-tabbar); padding: 8px 10px max(16px, calc(8px + env(safe-area-inset-bottom))); padding-left: max(10px, env(safe-area-inset-left)); padding-right: max(10px, env(safe-area-inset-right)); }
+.tabbar a { color: var(--color-tab-ink); }
+.tabbar a .tab-pill { border: 2px solid transparent; border-radius: var(--radius-tabbar); font-weight: 900; font-size: var(--text-tab); letter-spacing: 0.03em; }
+.tabbar a[aria-current="page"] { color: var(--color-brand); }
+.tabbar a[aria-current="page"] .tab-pill { background: var(--color-brand-soft); border-color: var(--color-brand-ring); }
+.tabbar a:active .tab-pill { transform: scale(0.95); }
+.tabbar.navy { background: var(--color-navy); box-shadow: var(--shadow-tabbar-navy); }
+.tabbar.navy a { color: var(--color-navy-ink); }
 .tabbar.navy a[aria-current="page"] { color: var(--color-white); }
-/* a dimmer slate-navy pill, as in mockup 7 (≈ #343a75; white on it 11:1) */
-.tabbar.navy a[aria-current="page"] .tab-pill { background: color-mix(in srgb, var(--color-navy-ink) 14%, var(--color-navy-2)); }
-html[data-contrast] .tabbar a { color: var(--color-tab-ink); }
-html[data-contrast] .tabbar.navy a { color: var(--color-navy-ink); }
-html[data-contrast] .tabbar a[aria-current="page"] { color: var(--color-ink); }
-html[data-contrast] .tabbar.navy a[aria-current="page"] { color: var(--color-white); }
+.tabbar.navy a[aria-current="page"] .tab-pill { background: var(--color-navy-3); border-color: var(--color-navy-ring); }
+html[data-contrast] .tabbar a { color: var(--color-ink-2); }
+html[data-contrast] .tabbar.navy a { color: var(--color-white); }
+html[data-contrast] .tabbar a[aria-current="page"] .tab-pill { border-color: var(--color-brand); }
+/* sidebar links (tablet / desktop) */
+.side-link { color: var(--color-ink-2); border: 2px solid transparent; }
+.side-link[aria-current="page"] { color: var(--color-brand); background: var(--color-brand-soft); border-color: var(--color-brand-ring); }
 
-/* ───────── O'yinlar v2 (Buddy mockups 7–10, 9a, 9b) ─────────
-   These classes are also the look of the UI primitives (src/components/ui: MainButton, GhostButton, ChoiceTile, Pill,
-   Hint, ExitButton). Tokens only — no raw colours (src/config/tokens.test.ts checks). */
+/* ───────── O'yinlar scenes (games-owned helpers kept here) ───────── */
 .art-float { animation: art-float 4.5s ease-in-out infinite; }
 @keyframes art-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
 .hub-row, .hub-big { transition: transform 0.1s; }
 .hub-row:active, .hub-big:active { transform: scale(0.98); }
-/* game screens: a painted scene panel on top, the paper play area below */
-.v2-game { background: var(--color-paper); }
+/* game screens: a painted scene panel on top, the white play area below */
+.v2-game { background: var(--color-ground); }
 .v2-panel { position: relative; border-radius: 0 0 var(--radius-panel) var(--radius-panel); overflow: hidden; }
-.v2-exit { width: 48px; height: 48px; border-radius: var(--radius-pill); background: var(--color-card); display: grid; place-items: center; color: var(--color-ink); box-shadow: var(--shadow-exit); transition: transform var(--dur-press), box-shadow var(--dur-press); }
+
+/* ───────── UI primitives v4 (src/components/ui) — tokens only, no raw colours (src/config/tokens.test.ts checks).
+   Everything you can press has a 4 px solid bottom edge and sinks into it on :active (.08 s); data-force="hover|pressed|focus"
+   shows a state without the pointer (the /dev/ui gallery). ───────── */
+/* round icon button (RoundButton / ExitButton): 44 px; "scene" = white circle over a painted scene, "plain" = header icon */
+.v2-exit { width: var(--spacing-tap); height: var(--spacing-tap); flex: none; border-radius: var(--radius-pill); background: var(--color-card); display: grid; place-items: center; color: var(--color-ink); box-shadow: var(--shadow-scene); transition: transform var(--dur-press) ease, box-shadow var(--dur-press) ease; }
 .v2-exit:active, .v2-exit[data-force="pressed"] { transform: translateY(var(--press-sm)); box-shadow: none; }
-/* status pill — in the components layer, so Tailwind utilities (text-*, absolute…) on the element win; colour it with
-   ui/Pill tone (warm / red / green) rather than raw text-[#…] */
+.v2-exit.plain { border-radius: var(--radius-sm); background: transparent; color: var(--color-mut); box-shadow: none; }
+.v2-exit.plain:active, .v2-exit.plain[data-force="pressed"] { transform: scale(0.92); }
+.v2-exit.boxed { border-radius: var(--radius-sm); border: 2px solid var(--color-edge); box-shadow: 0 var(--press-sm) 0 var(--color-edge); color: var(--color-brand); }
+.v2-exit[aria-pressed="true"] { background: var(--color-brand-soft); color: var(--color-brand); box-shadow: inset 0 0 0 2px var(--color-brand-line); }
+/* status pill / chip — in the components layer, so Tailwind utilities on the element win; colour it with ui/Pill tone */
 @layer components {
-  .v2-pill { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px; border-radius: var(--radius-pill); background: var(--color-card); font-weight: 900; font-size: var(--text-pill); color: var(--color-ink); box-shadow: var(--shadow-pill); white-space: nowrap; }
-  .v2-pill.warm { color: var(--color-flame); }
+  .v2-pill { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px; border-radius: var(--radius-pill); background: var(--color-card); border: 2px solid var(--color-line); font-weight: 900; font-size: var(--text-pill); color: var(--color-ink); box-shadow: var(--shadow-pill); white-space: nowrap; }
+  .v2-pill.scene { height: var(--spacing-tap); padding: 0 14px 0 10px; border: 0; background: rgba(255, 255, 255, 0.92); box-shadow: none; }
+  .v2-pill.warm { color: var(--color-streak-ink); }
   .v2-pill.red { color: var(--color-bus-red); } /* 4.7:1 on white */
-  .v2-pill.green { color: var(--color-success); } /* 6.4:1 on white */
+  .v2-pill.green { color: var(--color-success-ink); }
+  .v2-pill.xp { color: var(--color-xp-ink); }
+  .v2-pill.brand { color: var(--color-brand); }
 }
 .v2-label { font-weight: 900; font-size: var(--text-label); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-mut); }
-/* chunky coloured answer blocks (Blok minorasi, Tezkor hisob) */
-.v2-block { position: relative; min-height: var(--spacing-tile); border-radius: var(--radius-tile); border: none; color: var(--color-white); font-family: var(--font-head); font-weight: 900; font-size: var(--text-choice); box-shadow: 0 var(--press-lg) 0 var(--edge); transition: transform var(--dur-press), box-shadow var(--dur-press); }
-.v2-block:active, .v2-block[data-force="pressed"] { transform: translateY(var(--press-md)); box-shadow: 0 1px 0 var(--edge); }
+/* coloured answer blocks (Blok minorasi, Tezkor hisob): v4 tower blocks */
+.v2-block { position: relative; min-height: var(--spacing-tile); border-radius: var(--radius-tile); border: none; color: var(--color-white); font-family: var(--font-head); font-weight: 900; font-size: var(--text-choice); box-shadow: 0 var(--press-md) 0 var(--edge); transition: transform var(--dur-press) ease, box-shadow var(--dur-press) ease; }
+.v2-block:active, .v2-block[data-force="pressed"] { transform: translateY(var(--press-md)); box-shadow: 0 0 0 var(--edge); }
 .v2-block[data-i="0"] { background: var(--color-block-blue); --edge: var(--color-block-blue-edge); }
 .v2-block[data-i="1"] { background: var(--color-block-orange); --edge: var(--color-block-orange-edge); }
 .v2-block[data-i="2"] { background: var(--color-block-green); --edge: var(--color-block-green-edge); }
-.v2-block[data-i="3"] { background: var(--color-block-red); --edge: var(--color-block-red-edge); }
-.v2-block[data-state] { color: var(--color-white); border: none; }
-.v2-block[data-state="right"] { outline: 4px solid var(--color-gold); outline-offset: 3px; }
-/* wrong = soft tan tile, muted ink text 5.3:1 (a faded colour block was 2.1:1 and failed axe) — never red */
-.v2-block[data-state="wrong"] { background: var(--color-soft-wrong-bg); color: var(--color-mut); --edge: var(--color-soft-wrong); }
+.v2-block[data-i="3"] { background: var(--color-block-purple); --edge: var(--color-block-purple-edge); }
+.v2-block[data-state] { border: none; }
+.v2-block[data-state="right"] { background: var(--color-success-soft); color: var(--color-success-ink); --edge: var(--color-success-line); box-shadow: inset 0 0 0 2px var(--color-success-line), 0 var(--press-md) 0 var(--edge); }
+/* wrong = the amber tile (never red) */
+.v2-block[data-state="wrong"] { background: var(--color-wrong-soft); color: var(--color-wrong-ink); --edge: var(--color-wrong-line); box-shadow: inset 0 0 0 2px var(--color-wrong-line), 0 var(--press-md) 0 var(--edge); }
 .v2-block:disabled:not([data-state]) { opacity: 0.6; }
-/* the small 1–4 key: ink on a white badge (≥ 4.5:1 on every block colour and state) */
-.v2-block .choice-key, .v2-card .choice-key { left: 8px; top: 8px; display: grid; place-items: center; min-width: 22px; padding: 1px 6px; border-radius: var(--radius-pill); font-size: var(--text-label); line-height: 1.4; opacity: 1; color: var(--color-ink); background: var(--color-white); }
-.v2-card .choice-key, .v2-block[data-state="wrong"] .choice-key { background: var(--color-line); }
-/* white selectable answer cards (Kasb sinovi, Qizil avtobus): select, then the main button checks */
-.v2-card { position: relative; min-height: 60px; border-radius: var(--radius-sm); border: 2px solid var(--color-line); background: var(--color-card); color: var(--color-ink); font-family: var(--font-head); font-weight: 900; font-size: var(--text-choice-card); box-shadow: var(--shadow-press-line); transition: transform var(--dur-press); }
-.v2-card:active, .v2-card[data-force="pressed"] { transform: translateY(var(--press-sm)); }
-.v2-card[aria-pressed="true"] { border-color: var(--sel, var(--color-success)); background: var(--sel-bg, var(--color-success-soft)); box-shadow: 0 var(--press-lg) 0 var(--sel, var(--color-success)); }
-.v2-card[data-state="right"] { border-color: var(--color-success); background: var(--color-success-soft); box-shadow: 0 var(--press-lg) 0 var(--color-success); }
-.v2-card[data-state="wrong"] { border-color: var(--color-soft-wrong); background: var(--color-soft-wrong-bg); box-shadow: 0 var(--press-lg) 0 var(--color-soft-wrong); color: var(--color-mut); }
-.v2-hint { display: flex; align-items: flex-start; gap: 10px; border-radius: var(--radius-tile); padding: 12px 14px; font-weight: 800; font-size: var(--text-hint); line-height: 1.35; }
-.v2-hint.tip { background: var(--color-hint-tip); color: var(--color-hint-tip-ink); }
-.v2-hint.soft { background: var(--color-hint-soft); color: var(--color-hint-soft-ink); }
+/* the small 1–4 key: ink on a white badge */
+.v2-block .choice-key, .v2-card .choice-key { position: absolute; left: 8px; top: 8px; display: grid; place-items: center; min-width: 22px; padding: 1px 6px; border-radius: var(--radius-pill); font-size: var(--text-caption); line-height: 1.4; font-weight: 900; opacity: 1; text-shadow: none; color: var(--color-ink); background: var(--color-white); }
+.v2-card .choice-key, .v2-block[data-state] .choice-key { background: var(--color-ground-2); color: var(--color-mut); }
+/* white answer tiles (v4 choice): idle · selected (blue) · right (green) · wrong (amber) · dim */
+.v2-card { position: relative; min-height: var(--spacing-tile); border-radius: var(--radius-tile); border: 2px solid var(--color-edge); background: var(--color-card); color: var(--color-ink); font-family: var(--font-head); font-weight: 900; font-size: var(--text-choice-card); box-shadow: var(--shadow-press-edge); transition: transform var(--dur-press) ease, box-shadow var(--dur-press) ease; }
+.v2-card:active:not(:disabled), .v2-card[data-force="pressed"] { transform: translateY(var(--press-md)); box-shadow: 0 0 0 transparent; }
+.v2-card[aria-pressed="true"] { border-color: var(--sel, var(--color-brand-line)); background: var(--sel-bg, var(--color-brand-soft)); color: var(--sel-ink, var(--color-brand)); box-shadow: 0 var(--press-md) 0 var(--sel, var(--color-brand-line)); }
+.v2-card[data-state="right"] { border-color: var(--color-success-line); background: var(--color-success-soft); color: var(--color-success-ink); box-shadow: var(--shadow-press-success); }
+.v2-card[data-state="wrong"] { border-color: var(--color-wrong-line); background: var(--color-wrong-soft); color: var(--color-wrong-ink); box-shadow: var(--shadow-press-wrong); }
+.v2-hint { display: flex; align-items: flex-start; gap: 10px; border-radius: var(--radius-sm); padding: 12px 14px; font-weight: 800; font-size: var(--text-hint); line-height: 1.4; }
+.v2-hint.tip { background: var(--color-success-soft); color: var(--color-success-ink); }
+.v2-hint.soft { background: var(--color-wrong-soft); color: var(--color-wrong-ink); }
+.v2-hint.note { background: var(--color-ground-2); color: var(--color-ink-2); font-weight: 700; }
+.v2-hint.note > span:first-child { color: var(--color-brand); }
 .v2-hint.plain { background: transparent; padding-left: 0; padding-right: 0; color: var(--color-mut); }
-/* the one main button of a game screen (green; Qizil avtobus uses its red, mockup 9) */
-.v2-main { width: 100%; min-height: var(--spacing-cta); border-radius: var(--radius-main); border: none; color: var(--color-white); font-family: var(--font-head); font-weight: 900; font-size: var(--text-main); background: var(--color-cta); box-shadow: var(--shadow-press-cta); display: flex; align-items: center; justify-content: center; gap: 10px; transition: transform var(--dur-press), box-shadow var(--dur-press), filter var(--dur-fast); }
-.v2-main:active, .v2-main[data-force="pressed"] { transform: translateY(var(--press-md)); box-shadow: 0 1px 0 var(--color-cta-pressed); }
-.v2-main.red { background: var(--color-bus-red); box-shadow: 0 var(--press-lg) 0 var(--color-bus-red-edge); }
-.v2-main.red:active, .v2-main.red[data-force="pressed"] { box-shadow: 0 1px 0 var(--color-bus-red-edge); }
-.v2-main:disabled { opacity: 0.55; cursor: not-allowed; }
-.v2-ghost { min-height: 56px; border-radius: var(--radius-sm); border: 2px solid var(--color-line); background: var(--color-card); font-family: var(--font-head); font-weight: 900; font-size: var(--text-btn); color: var(--color-ink); box-shadow: 0 var(--press-md) 0 var(--color-line); transition: transform var(--dur-press), box-shadow var(--dur-press), background var(--dur-fast); }
-.v2-ghost:active, .v2-ghost[data-force="pressed"] { transform: translateY(var(--press-md)); box-shadow: 0 0 0 var(--color-line); }
-.v2-ghost:disabled { opacity: 0.55; cursor: not-allowed; }
+/* the one main button (v4 btn primary): 52 px, r16, UPPERCASE 16/900 .06em; tones: blue (brand), amber (wrong), red (bus) */
+.v2-main { width: 100%; min-height: var(--spacing-cta); border-radius: var(--radius-main); border: none; color: var(--color-white); font-family: var(--font-body); font-weight: 900; font-size: var(--text-main); letter-spacing: 0.06em; text-transform: uppercase; background: var(--color-cta); box-shadow: var(--shadow-press-cta); display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 22px; cursor: pointer; transition: transform var(--dur-press) ease, box-shadow var(--dur-press) ease; }
+.v2-main:active:not(:disabled), .v2-main[data-force="pressed"] { transform: translateY(var(--press-md)); box-shadow: 0 0 0 transparent; }
+.v2-main.blue { background: var(--color-brand); box-shadow: var(--shadow-press-brand); }
+.v2-main.amber { background: var(--color-wrong); box-shadow: var(--shadow-press-wrong-btn); }
+.v2-main.red { background: var(--color-bus-red); box-shadow: 0 var(--press-md) 0 var(--color-bus-red-edge); }
+.v2-main.blue:active:not(:disabled), .v2-main.amber:active:not(:disabled), .v2-main.red:active:not(:disabled),
+.v2-main.blue[data-force="pressed"], .v2-main.amber[data-force="pressed"], .v2-main.red[data-force="pressed"] { box-shadow: 0 0 0 transparent; }
+.v2-main:disabled, .v2-ghost:disabled { background: var(--color-line); color: var(--color-faint); border-color: transparent; box-shadow: 0 var(--press-md) 0 var(--color-line); cursor: not-allowed; }
+/* secondary (white, edge border + edge) and text (no box, brand text) */
+.v2-ghost { min-height: var(--spacing-cta); border-radius: var(--radius-main); border: 2px solid var(--color-edge); background: var(--color-card); font-family: var(--font-body); font-weight: 900; font-size: var(--text-btn); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-ink); box-shadow: var(--shadow-press-edge); cursor: pointer; transition: transform var(--dur-press) ease, box-shadow var(--dur-press) ease; }
+.v2-ghost:active:not(:disabled), .v2-ghost[data-force="pressed"] { transform: translateY(var(--press-md)); box-shadow: 0 0 0 transparent; }
+.v2-ghost.text { min-height: var(--spacing-tap); border-color: transparent; background: transparent; box-shadow: none; color: var(--color-brand); }
+.v2-ghost.text:active:not(:disabled), .v2-ghost.text[data-force="pressed"] { transform: scale(0.97); }
+.v2-ghost.text:disabled { background: transparent; box-shadow: none; }
 
-/* ── UI primitives (src/components/ui) on top of the classes above: hover, focus ring, selected, dimmed.
-   data-force="hover|pressed|focus" shows a state without the pointer (the /dev/ui gallery). ── */
+/* focus ring, hover, selected, dimmed */
 .ui-ring:focus-visible,
 .ui-ring[data-force="focus"],
 .force-ring .ui-ring[aria-checked="true"],
 .force-ring > .ui-ring { outline: 3px solid var(--ring, var(--color-ink)); outline-offset: 3px; }
 @media (hover: hover) {
   .v2-main.ui-hover:hover:not(:disabled),
-  .v2-block.ui-hover:hover:not(:disabled) { filter: brightness(1.12); }
-  .v2-ghost.ui-hover:hover:not(:disabled),
+  .v2-block.ui-hover:hover:not(:disabled) { filter: brightness(1.06); }
+  .v2-ghost.ui-hover:hover:not(:disabled):not(.text),
   .v2-card.ui-hover:hover:not(:disabled):not([aria-pressed="true"]):not([data-state]),
-  .v2-exit.ui-hover:hover { background: var(--color-paper); }
+  .v2-exit.ui-hover:hover:not([aria-pressed="true"]) { background: var(--color-ground-2); }
 }
 .v2-main.ui-hover[data-force="hover"],
-.v2-block.ui-hover[data-force="hover"] { filter: brightness(1.12); }
-.v2-ghost.ui-hover[data-force="hover"],
+.v2-block.ui-hover[data-force="hover"] { filter: brightness(1.06); }
+.v2-ghost.ui-hover[data-force="hover"]:not(.text),
 .v2-card.ui-hover[data-force="hover"],
-.v2-exit.ui-hover[data-force="hover"] { background: var(--color-paper); }
+.v2-exit.ui-hover[data-force="hover"] { background: var(--color-ground-2); }
 .choice-tile.v2-block { min-height: var(--spacing-tile); }
-/* a selected block (select-then-check games): held down + an ink ring */
-.choice-tile.v2-block[aria-pressed="true"] { transform: translateY(var(--press-md)); box-shadow: 0 1px 0 var(--edge); outline: 3px solid var(--color-ink); outline-offset: 3px; }
-.choice-tile.v2-card:active:not(:disabled),
-.choice-tile.v2-card[data-force="pressed"] { box-shadow: 0 2px 0 var(--sel, var(--color-line)); }
-.choice-tile.v2-card[data-dim] { opacity: 0.6; }
-/* v2 ProgressBar: flat fill on a warm track */
-.bar.bar-flat { background: var(--color-line); box-shadow: none; }
-.bar.bar-flat > b::after { display: none; }
-/* Card tones (ui/Card): a white card with a line edge (v2 lists), and the navy games card */
-.card-line { border: 2px solid var(--color-line); box-shadow: var(--shadow-press-line); }
-.card-navy { background: var(--color-navy-2); color: var(--color-white); box-shadow: none; }
+/* a selected block (select-then-check games): v4 tower — a 4 px ink border */
+.choice-tile.v2-block[aria-pressed="true"] { box-shadow: inset 0 0 0 4px var(--color-ink), 0 var(--press-md) 0 var(--edge); }
+/* dim = after the answer, the tiles that were neither picked nor right (v4 choice "dim") */
+.choice-tile.v2-card[data-dim] { background: var(--color-card); border-color: var(--color-line); color: var(--color-faint); box-shadow: 0 var(--press-md) 0 var(--color-line); }
+.choice-tile.v2-block[data-dim] { opacity: 0.45; }
 .choice-tile:disabled { cursor: default; }
-/* RoundButton toggle that is on (e.g. sound) */
-.v2-exit[aria-pressed="true"] { background: var(--color-tan-soft); box-shadow: inset 0 0 0 2px var(--color-tan); }
-/* SegmentedControl (ui/Segmented): tan pill track; the selected segment is an ink pill with white text (mockup 13, 16:1) */
-/* many options (grades 5–9 at 360 px) wrap onto a second row instead of shrinking under 44 px; a wrapped track keeps
-   the panel radius so it never turns into a squashed pill */
-.segmented { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: var(--radius-tabbar); background: var(--color-tan-soft); }
-.segment { flex: 1 0 var(--spacing-tap); min-width: max-content; /* ≥ 44 px (no shrink below the basis), never narrower than its label */ min-height: var(--spacing-tap); padding: 0 12px; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--color-mut); font-family: var(--font-body); font-weight: 900; font-size: var(--text-small); cursor: pointer; transition: background var(--dur-fast), color var(--dur-fast); }
-.segment[aria-checked="true"] { background: var(--color-ink); color: var(--color-white); box-shadow: none; }
+.choice-tile:disabled:active { transform: none; }
+/* ProgressBar: flat fill on the line track (+ the v4 stripe) */
+.bar.bar-flat { background: var(--color-line); }
+.bar.bar-scene { background: rgba(255, 255, 255, 0.75); }
+.bar.bar-dark { background: rgba(255, 255, 255, 0.25); }
+/* Card tones (ui/Card): white = line card (v4), navy = the games card */
+.card-line { border: 2px solid var(--color-line); box-shadow: var(--shadow-1); }
+.card-navy { background: var(--color-navy-2); color: var(--color-white); border: 2px solid var(--color-navy-line); box-shadow: 0 var(--press-md) 0 var(--color-navy-edge); }
+/* SegmentedControl (ui/Segmented): a ground-2 track; the selected segment is a brand-soft pill (blue = selection) */
+/* many options (grades 5–9 at 360 px) wrap onto a second row instead of shrinking under 44 px */
+.segmented { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: var(--radius-md); background: var(--color-ground-2); border: 2px solid var(--color-line); }
+.segment { flex: 1 0 var(--spacing-tap); min-width: max-content; min-height: var(--spacing-tap); padding: 0 12px; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--color-mut); font-family: var(--font-body); font-weight: 900; font-size: var(--text-small); cursor: pointer; transition: background var(--dur-fast), color var(--dur-fast); }
+.segment[aria-checked="true"] { background: var(--color-brand-soft); color: var(--color-brand); box-shadow: inset 0 0 0 2px var(--color-brand-line); }
 @media (hover: hover) { .segment:hover:not([aria-checked="true"]) { color: var(--color-ink); } }
 .segment[data-force="hover"]:not([aria-checked="true"]) { color: var(--color-ink); }
 /* a scope where nothing moves (the /dev/ui reduced-motion demo; real users get it from html[data-calm] / the OS) */
 .motion-off *,
 .motion-off *::before,
 .motion-off *::after { animation: none !important; transition: none !important; }
-/* calm mode / reduced motion: a press still shows, but as a small 2 px step instead of an instant 4–5 px jump */
+/* calm mode / reduced motion: a press still shows, but as a small 2 px step instead of a 4 px jump */
 @media (prefers-reduced-motion: reduce) {
   .v2-main:active, .v2-main[data-force="pressed"], .v2-ghost:active, .v2-ghost[data-force="pressed"],
   .v2-block:active, .v2-block[data-force="pressed"], .v2-card:active, .v2-card[data-force="pressed"],
-  .v2-exit:active, .v2-exit[data-force="pressed"], .press-in:active, .choice-tile.v2-block[aria-pressed="true"],
+  .v2-exit:active, .v2-exit[data-force="pressed"], .press-in:active, .v4-press:active, .v4-press[data-force="pressed"],
   .btn:active:not(:disabled), .btn-primary:active:not(:disabled) { transform: translateY(2px); }
 }
-html[data-calm] :is(.v2-main, .v2-ghost, .v2-block, .v2-card, .v2-exit, .press-in):is(:active, [data-force="pressed"]),
-html[data-calm] .choice-tile.v2-block[aria-pressed="true"],
+html[data-calm] :is(.v2-main, .v2-ghost, .v2-block, .v2-card, .v2-exit, .press-in, .v4-press):is(:active, [data-force="pressed"]),
 html[data-calm] :is(.btn, .btn-primary):active:not(:disabled),
-.motion-off :is(.v2-main, .v2-ghost, .v2-block, .v2-card, .v2-exit, .press-in):is(:active, [data-force="pressed"]) { transform: translateY(2px); }
+.motion-off :is(.v2-main, .v2-ghost, .v2-block, .v2-card, .v2-exit, .press-in, .v4-press):is(:active, [data-force="pressed"]) { transform: translateY(2px); }
+
+/* ───────── v4 shared components (src/components/ui/v4 — docs/interfaces-v4.md §1b) ───────── */
+/* anything pressable that sinks into its --edge (VoxelBlock, OptionRow, StatTile links, ListRow links…) */
+.v4-press { transition: transform var(--dur-press) ease, box-shadow var(--dur-press) ease; cursor: pointer; }
+.v4-press:active, .v4-press[data-force="pressed"] { transform: translateY(var(--press, var(--press-md))); box-shadow: 0 0 0 transparent !important; }
+/* the top HUD: 64 px white bar with a 2 px bottom line (scene = no bar, chips float over the art) */
+.v4-hud { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: var(--spacing-header); padding: env(safe-area-inset-top) 14px 0; box-sizing: border-box; background: var(--color-card); border-bottom: 2px solid var(--color-line); }
+.v4-hud.scene { background: transparent; border-bottom: 0; padding-top: calc(14px + env(safe-area-inset-top)); }
+.v4-hud.navy { background: var(--color-navy); border-bottom-color: var(--color-navy-3); color: var(--color-white); }
+.v4-stat { display: inline-flex; align-items: center; gap: 5px; min-height: 40px; padding: 0 6px; font-weight: 900; font-size: var(--text-pill); border-radius: var(--radius-sm); white-space: nowrap; }
+.v4-stat[data-kind="streak"] { color: var(--color-streak-ink); }
+.v4-stat[data-kind="streak"] svg { color: var(--color-streak); }
+.v4-stat[data-kind="xp"] { color: var(--color-xp-ink); }
+.v4-stat[data-kind="xp"] svg { color: var(--color-xp-icon); }
+.v4-stat[data-kind="hearts"] { color: var(--color-wrong-ink); }
+.v4-hud.navy .v4-stat[data-kind="xp"] { color: var(--color-xp); }
+.v4-flag { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 10px 0 6px; border-radius: 12px; border: 2px solid var(--color-line); background: var(--color-card); box-shadow: 0 var(--press-sm) 0 var(--color-line); color: var(--color-ink); font-weight: 900; font-size: var(--text-small); --press: var(--press-sm); }
+.v4-flag-glyph { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; background: var(--subj, var(--color-brand)); color: var(--color-white); font-weight: 900; font-size: 13px; }
+/* screen header: back · title · right slot */
+.v4-header { display: flex; align-items: center; gap: 6px; min-height: var(--spacing-header); padding: env(safe-area-inset-top) 12px 0; box-sizing: border-box; border-bottom: 2px solid var(--color-line); background: inherit; }
+/* lesson / practice header: ✕ · progress · right slot */
+.v4-lesson-head { display: flex; align-items: center; gap: 10px; padding: calc(12px + env(safe-area-inset-top)) 16px 0 10px; }
+.v4-lesson-head.scene { gap: 12px; padding-left: 14px; padding-right: 14px; }
+.v4-combo { display: inline-flex; align-items: center; gap: 4px; color: var(--color-streak-ink); font-weight: 900; font-size: 15px; }
+.v4-combo svg { color: var(--color-streak); }
+/* answer feedback sheet: right = green, wrong / hint = amber; slides up from the bottom */
+.v4-feedback { padding: 18px var(--spacing-gutter-lg) max(28px, calc(16px + env(safe-area-inset-bottom))); }
+.v4-feedback[data-kind="right"] { background: var(--color-success-soft); color: var(--color-success-ink); }
+.v4-feedback[data-kind="wrong"], .v4-feedback[data-kind="hint"] { background: var(--color-wrong-soft); color: var(--color-wrong-ink); }
+.v4-feedback-badge { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: var(--radius-pill); background: var(--color-white); overflow: hidden; }
+.v4-feedback[data-kind="right"] .v4-feedback-badge { color: var(--color-success); }
+.v4-feedback[data-kind="hint"] .v4-feedback-badge { color: var(--color-wrong); }
+.v4-feedback-report { display: grid; place-items: center; flex: none; width: var(--spacing-tap); height: var(--spacing-tap); margin: -8px -8px 0 0; border: 0; border-radius: var(--radius-sm); background: transparent; color: inherit; cursor: pointer; }
+.sheet-up { animation: sheet-in var(--dur-sheet) var(--ease-sheet) both; }
+.pop-in { animation: v4-pop var(--dur-pop) var(--ease-pop) both; }
+@keyframes v4-pop { from { transform: scale(0.6); opacity: 0; } to { transform: none; opacity: 1; } }
+/* voxel block (path nodes, subject tiles): flat top face, a thick side edge, optional grass lip */
+.v4-block { position: relative; display: grid; place-items: center; box-sizing: border-box; border: 0; padding: 0; background: var(--top); color: var(--icon, var(--color-white)); box-shadow: 0 var(--press) 0 var(--side), 0 calc(var(--press) + 4px) 0 rgba(0, 0, 0, 0.13); }
+.v4-block[data-grass] { border-top: var(--grass-h) solid var(--grass); }
+.v4-node-wrap { position: relative; display: inline-flex; flex-direction: column; align-items: center; }
+.v4-node-now-ring { position: absolute; inset: -8px; border-radius: 24px; box-shadow: 0 0 0 4px var(--color-white); pointer-events: none; }
+.v4-chest { position: relative; display: block; width: 64px; height: 56px; box-sizing: border-box; border: 0; padding: 0; border-radius: 10px; background: var(--color-chest); border-top: 16px solid var(--color-chest-lid); box-shadow: 0 8px 0 var(--color-chest-edge); --press: 8px; }
+.v4-chest::after { content: ""; position: absolute; left: 24px; top: -6px; width: 16px; height: 20px; border-radius: 4px; background: var(--color-xp); box-shadow: 0 0 0 3px var(--color-chest-edge); }
+.v4-chest[data-open] { border-top-width: 8px; }
+.v4-chest[data-open]::after { background: var(--color-success-line); }
+.v4-trail { display: block; width: 26px; height: 18px; border-radius: 4px; background: var(--color-world-dirt); box-shadow: 0 4px 0 var(--color-world-dirt-edge); }
+/* speech bubble with a tail on the left */
+.v4-bubble { position: relative; padding: 12px 14px; border: 2px solid var(--color-line); border-radius: var(--radius-tile); background: var(--color-card); font-weight: 800; font-size: 15px; line-height: 1.4; color: var(--color-ink); }
+.v4-bubble::before { content: ""; position: absolute; left: -9px; bottom: 14px; width: 14px; height: 14px; background: var(--color-card); border-left: 2px solid var(--color-line); border-bottom: 2px solid var(--color-line); transform: rotate(45deg); }
+.v4-avatar { flex: none; border-radius: var(--radius-pill); background: var(--color-ground-2); overflow: hidden; object-fit: cover; }
+/* eyebrow: UPPERCASE 12/900 .06em */
+.v4-eyebrow { font-weight: 900; font-size: var(--text-label); letter-spacing: 0.06em; text-transform: uppercase; }
+/* settings-style list group: a label, then rows inside a bordered card */
+.v4-group-label { margin: 18px 4px 8px; font-weight: 900; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-mut); }
+.v4-group { border: 2px solid var(--color-line); border-radius: var(--radius-md); background: var(--color-card); overflow: hidden; }
+.v4-row { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 14px; box-sizing: border-box; width: 100%; border: 0; background: transparent; text-align: left; color: var(--color-ink); font-family: var(--font-body); }
+.v4-group > * + * { border-top: 2px solid var(--color-line); }
+.v4-row-icon { flex: none; color: var(--color-ink-2); display: grid; place-items: center; }
+a.v4-row, button.v4-row { cursor: pointer; }
+a.v4-row:active, button.v4-row:active { background: var(--color-ground-2); }
+/* selectable option row (grade, goal, report reasons): aria-pressed → brand */
+.v4-option { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 0 16px; box-sizing: border-box; border-radius: var(--radius-tile); border: 2px solid var(--color-edge); background: var(--color-card); box-shadow: 0 var(--press-md) 0 var(--color-edge); color: var(--color-ink); font-family: var(--font-body); text-align: left; }
+.v4-option[aria-pressed="true"], .v4-option[aria-checked="true"] { border-color: var(--color-brand-line); background: var(--color-brand-soft); color: var(--color-brand); box-shadow: var(--shadow-press-sel); }
+.v4-option-meta { font-weight: 800; font-size: 13px; color: var(--color-mut); }
+.v4-option:is([aria-pressed="true"], [aria-checked="true"]) .v4-option-meta { color: var(--color-ink-2); } /* mut on brand-soft is 4.4:1 */
+.v4-option.tall { min-height: 92px; flex-direction: column; justify-content: center; gap: 6px; text-align: center; }
+/* stepper (− 120% +) */
+.v4-step-btn { display: grid; place-items: center; width: var(--spacing-tap); height: var(--spacing-tap); border-radius: 12px; border: 2px solid var(--color-edge); background: var(--color-card); color: var(--color-ink); box-shadow: 0 var(--press-sm) 0 var(--color-edge); --press: var(--press-sm); }
+.v4-step-btn:disabled { color: var(--color-faint); border-color: var(--color-line); box-shadow: none; cursor: not-allowed; }
+/* stat tile: "banner" (Done: coloured label strip + white value) and "card" (Profil: icon + value + label) */
+.v4-stat-banner { flex: 1; min-width: 0; border-radius: var(--radius-tile); border: 2px solid var(--tone); background: var(--tone); overflow: hidden; }
+.v4-stat-banner-label { padding: 5px 0; text-align: center; font-weight: 900; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-white); }
+.v4-stat-banner-value { display: flex; align-items: center; justify-content: center; gap: 5px; height: 58px; border-radius: 13px; background: var(--color-card); color: var(--tone-ink, var(--tone)); font-weight: 900; font-size: 20px; }
+/* progress ring (daily goal) */
+.v4-ring-track { stroke: var(--color-line); }
+.v4-ring-fill { stroke: var(--tone, var(--color-streak)); transition: stroke-dashoffset 600ms var(--ease-out); }
+/* hex medal */
+.v4-medal-shine { fill: var(--color-white); opacity: 0.22; }
+/* topic glyph tile */
+.v4-glyph { display: block; flex: none; }
+@media (prefers-reduced-motion: reduce) {
+  .sheet-up, .pop-in { animation: none !important; }
+  .v4-press, .v4-ring-fill { transition: none !important; }
+}
+html[data-calm] :is(.sheet-up, .pop-in) { animation: none !important; }
+
 
 /* Blok minorasi v2: the crane drops the tapped block onto the painted tower (or it falls off) */
 .tw-drop { animation: tw-drop 0.6s cubic-bezier(0.35, 0, 0.6, 1) both; }

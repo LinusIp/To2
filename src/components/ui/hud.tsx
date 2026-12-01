@@ -1,11 +1,11 @@
-// Small HUD pieces in the light design: streak chip, progress bar, step pips, voice wave.
+// Small HUD pieces (v4): streak chip, progress bar, step pips, voice wave. New screens use ui/v4 HudStat / TopHud.
 import { t } from "@/i18n/uz";
-import { FlameIcon } from "./icons";
+import { Icon } from "./icons";
 
 export function StreakChip({ days }: { days: number }) {
   return (
-    <div className="chip" title={t.profile.streakDays(days)} aria-label={t.profile.streakDays(days)}>
-      <FlameIcon />
+    <div className="v4-stat" data-kind="streak" title={t.profile.streakDays(days)} aria-label={t.profile.streakDays(days)}>
+      <Icon name="flame" size={24} />
       {days}
     </div>
   );
@@ -25,14 +25,14 @@ export function StepPips({ i, n }: { i: number; n: number }) {
   return (
     <div role="img" aria-label={t.common.step(i, n)} className="flex items-center gap-1.5">
       {Array.from({ length: shown }, (_, k) => (
-        <div key={k} className="h-1.5 rounded-full" style={{ width: shown > 8 ? 18 : 30, background: k < i - 1 ? "#22b45a" : k === i - 1 ? "#2f6bff" : "#dfe6fa" }} />
+        <div key={k} className="h-1.5 rounded-full" style={{ width: shown > 8 ? 18 : 30, background: k < i - 1 ? "var(--color-success)" : k === i - 1 ? "var(--color-brand)" : "var(--color-line)" }} />
       ))}
-      <span className="ml-1.5 text-[13px] font-extrabold whitespace-nowrap text-mut">{t.common.step(i, n)}</span>
+      <span className="ml-1.5 text-caption font-black whitespace-nowrap text-mut">{t.common.step(i, n)}</span>
     </div>
   );
 }
 
-export function Wave({ color = "#2f6bff", h = 14 }: { color?: string; h?: number }) {
+export function Wave({ color = "var(--color-success)", h = 14 }: { color?: string; h?: number }) {
   return (
     <div aria-label={t.lesson.speaking} role="img" className="flex items-end gap-0.5" style={{ height: h }}>
       {[0, 1, 2, 3].map((i) => (

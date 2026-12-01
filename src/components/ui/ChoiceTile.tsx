@@ -1,10 +1,11 @@
 "use client";
-// Answer tiles (docs/mockups/v2: 8 Blok minorasi, 9b Tezkor hisob = coloured blocks; 9 Qizil avtobus, 10 Kasb sinovi =
-// white cards). Look = globals.css .v2-block / .v2-card (+ .choice-tile, .ui-ring, .ui-hover).
+// Answer tiles, design v4 (v3ds choice() + the Tower blocks). Look = globals.css .v2-block / .v2-card (+ .choice-tile,
+// .ui-ring, .ui-hover). Card = white tile, r16, edge border + 4 px edge: selected = blue, right = green, wrong = amber,
+// dim (disabled, after the answer) = faint. Block = coloured (blue / orange / green / purple), selected = 4 px ink border.
 //   <ChoiceTiles>   the 2-column group, number keys 1–4 pick (unless typing in a field)
 //   <ChoiceTile>    one tile: variant "block" (index 0–3 → blue / orange / green / red, ≥ 64 px) or "card" (white)
-// States: idle · selected (select-then-check games) · right · wrong · disabled. Wrong is soft (faded block / tan card) —
-// never a red error. The state is also said in words for screen readers.
+// States: idle · selected (select-then-check games) · right · wrong · disabled. Wrong is amber — never a red error.
+// The state is also said in words for screen readers.
 import { useEffect, useRef, type ComponentProps, type ReactNode } from "react";
 import { ui } from "@/i18n/uz-ui";
 import type { AnswerIndex } from "@/config/tokens";

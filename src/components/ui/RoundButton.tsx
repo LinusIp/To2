@@ -1,9 +1,14 @@
-// The 48 px round white button (globals.css .v2-exit look) with any icon: back, search, replay, sound…
+// The 44 px icon button (globals.css .v2-exit) with any icon: back, ✕, search, replay, sound, more…
+//   tone "scene" (default): a white circle with a 3 px shadow edge — over a painted scene / game panel (v4 rbtn)
+//   tone "plain": no box, muted icon — in a white header or next to a progress bar (v4 ibtn)
+//   tone "boxed": a white rounded square with an edge border, brand icon — "hear the voice" next to a tutor row
 // A link with `href` (client navigation), otherwise a button with `onClick`. `pressed` makes it a toggle (aria-pressed,
-// e.g. sound on/off). `label` is the accessible name + tooltip. Focus ring: ink, or `ring="gold"` on dark panels.
+// e.g. sound on/off → brand-soft). `label` is the accessible name + tooltip. Focus ring: ink, or `ring="gold"` on dark panels.
 // ExitButton is this with a ✕.
 import Link from "next/link";
 import type { CSSProperties, MouseEventHandler, ReactNode } from "react";
+
+export type RoundTone = "scene" | "plain" | "boxed";
 
 export type RoundButtonProps = {
   icon: ReactNode;
@@ -13,14 +18,15 @@ export type RoundButtonProps = {
   /** a toggle's state → aria-pressed (buttons only) */
   pressed?: boolean;
   ring?: "ink" | "gold";
+  tone?: RoundTone;
   className?: string;
   testId?: string;
   [dataAttr: `data-${string}`]: string | undefined;
 };
 
-export function RoundButton({ icon, label, href, onClick, pressed, ring = "ink", className = "", testId, ...data }: RoundButtonProps) {
-  const c = `v2-exit ui-ring ui-hover no-underline ${className}`;
-  const style = ring === "gold" ? ({ ["--ring" as string]: "var(--color-gold)" } as CSSProperties) : undefined;
+export function RoundButton({ icon, label, href, onClick, pressed, ring = "ink", tone = "scene", className = "", testId, ...data }: RoundButtonProps) {
+  const c = `v2-exit ${tone === "scene" ? "" : tone} ui-ring ui-hover no-underline ${className}`;
+  const style = ring === "gold" ? ({ ["--ring" as string]: "var(--color-xp)" } as CSSProperties) : undefined;
   if (href)
     return (
       <Link href={href} onClick={onClick} aria-label={label} title={label} className={c} style={style} data-testid={testId} {...data}>
