@@ -1,5 +1,5 @@
 {
- "at": "2026-11-17T22:35:55.681Z",
+ "at": "2026-12-01T03:57:35.380Z",
  "base": "https://to2.locallabs-io.workers.dev",
  "logs": [
   {
@@ -21,469 +21,145 @@
     {
      "step": "greeting",
      "kind": "cached-v2",
-     "ms": 612,
+     "ms": 494,
      "text": "Salom! Men Blokbek. Matematikani blokma-blok quram"
     },
     {
      "step": "diagnostic",
-     "kind": "skipped-not-cached",
-     "ms": 0,
-     "text": "1/2 + 1/4 nechaga teng?"
+     "kind": "cached-v2",
+     "ms": 327,
+     "text": "ikkidan bir qo'shuv to'rtdan bir nechaga teng?"
     },
     {
      "step": "diagnostic",
      "kind": "skipped-not-cached",
      "ms": 0,
-     "text": "10/20 kasrini qisqartiring."
+     "text": "yigirma beshdan o'n kasrini qisqartiring."
     },
     {
      "step": "diagnostic",
-     "kind": "skipped-not-cached",
-     "ms": 0,
-     "text": "EKUB(6; 8) nechaga teng?"
+     "kind": "cached-v2",
+     "ms": 392,
+     "text": "olti va sakkizning EKUBi nechaga teng?"
     },
     {
      "step": "diagnostic",
-     "kind": "skipped-not-cached",
-     "ms": 0,
-     "text": "8x = 56. x nechaga teng?"
+     "kind": "cached-v2",
+     "ms": 246,
+     "text": "sakkiz iks teng ellik olti. iks nechaga teng?"
     },
     {
      "step": "diagnostic",
-     "kind": "skipped-not-cached",
-     "ms": 0,
-     "text": "448 + 642 nechaga teng?"
+     "kind": "cached-v2",
+     "ms": 198,
+     "text": "to'rt yuz qirq sakkiz qo'shuv olti yuz qirq ikki n"
     },
     {
      "step": "diagnostic",
-     "kind": "skipped-not-cached",
-     "ms": 0,
-     "text": "8 ta ming, 0 ta yuz va 1 ta birlikdan iborat sonni"
+     "kind": "cached-v2",
+     "ms": 235,
+     "text": "sakkiz ta ming, nol ta yuz va bir ta birlikdan ibo"
     },
     {
      "step": "diagnostic",
-     "kind": "skipped-not-cached",
-     "ms": 0,
-     "text": "80 ning 20% i nechaga teng?"
+     "kind": "cached-v2",
+     "ms": 222,
+     "text": "saksonning yigirma foizi nechaga teng?"
     },
     {
      "step": "diagnostic",
-     "kind": "skipped-not-cached",
-     "ms": 0,
-     "text": "20% ni oddiy kasr ko'rinishida yozing (qisqartirib"
-    },
-    {
-     "step": "lesson",
      "kind": "cached-v2",
-     "ms": 407,
-     "text": "Salom! Bugun maxrajlari har xil kasrlarni qo'shami"
-    },
-    {
-     "step": "lesson",
-     "kind": "cached-v2",
-     "ms": 379,
-     "text": "Keling, bloklar bilan ko'ramiz. Ko'k chiziq, bu ya"
-    },
-    {
-     "step": "lesson",
-     "kind": "cached-v2",
-     "ms": 339,
-     "text": "Hmm… bo'laklar har xil o'lchamda. Ularni darrov qo"
-    },
-    {
-     "step": "filler",
-     "kind": "cached-v2",
-     "ms": 295,
-     "text": "Qiziq savol! Qani, o'ylab ko'raylik…"
-    },
-    {
-     "step": "question",
-     "kind": "skipped-not-cached",
-     "ms": 0,
-     "text": "Hmm… zo'r savol! Ikki va uchning umumiy bo'luvchis"
-    },
-    {
-     "step": "question",
-     "kind": "skipped-not-cached",
-     "ms": 0,
-     "text": "Shunda EKUK ularning ko'paytmasi bo'ladi. Ikki kar"
-    },
-    {
-     "step": "question",
-     "kind": "cached-v2",
-     "ms": 303,
-     "text": "Tushunarli bo'ldimi? Davom etamizmi?"
-    },
-    {
-     "step": "lesson",
-     "kind": "cached-v2",
-     "ms": 336,
-     "text": "Qani, o'ylab ko'raylik. Ikkiga ham, uchga ham bo'l"
-    },
-    {
-     "step": "lesson",
-     "kind": "cached-v2",
-     "ms": 307,
-     "text": "Voy, to'g'ri, olti! Endi har bir chiziqni olti bo'"
-    },
-    {
-     "step": "lesson",
-     "kind": "cached-v2",
-     "ms": 344,
-     "text": "Ko'k bloklarni sanaymiz. Bir, ikki, uch. Demak, bi"
-    },
-    {
-     "step": "lesson",
-     "kind": "cached-v2",
-     "ms": 420,
-     "text": "Endi sen ayt. Bir uchdan bir nechta oltidan birga "
-    },
-    {
-     "step": "lesson",
-     "kind": "cached-v2",
-     "ms": 296,
-     "text": "Barakalla! Ikkita oltidan bir. Pushti bloklar ham "
-    },
-    {
-     "step": "lesson",
-     "kind": "cached-v2",
-     "ms": 344,
-     "text": "Endi bloklar bir xil! Uchta qo'shuv ikkita, beshta"
-    },
-    {
-     "step": "lesson",
-     "kind": "cached-v2",
-     "ms": 430,
-     "text": "O'zing sinab ko'r! Bir to'rtdan bir qo'shuv bir ik"
-    },
-    {
-     "step": "lesson",
-     "kind": "cached-v2",
-     "ms": 360,
-     "text": "Zo'r! Uchta to'rtdan bir. Sen kasrlarni blokma-blo"
-    }
-   ]
-  },
-  {
-   "tutor": "blokbek",
-   "run": 2,
-   "segments": [
-    {
-     "step": "lesson",
-     "source": "demo",
-     "n": 11
-    },
-    {
-     "step": "question",
-     "source": "pinned",
-     "n": 3
-    }
-   ],
-   "audio": [
-    {
-     "step": "greeting",
-     "kind": "cached-v2",
-     "ms": 211,
-     "text": "Salom! Men Blokbek. Matematikani blokma-blok quram"
-    },
-    {
-     "step": "diagnostic",
-     "kind": "skipped-not-cached",
-     "ms": 0,
-     "text": "1/2 + 1/4 nechaga teng?"
-    },
-    {
-     "step": "diagnostic",
-     "kind": "skipped-not-cached",
-     "ms": 0,
-     "text": "10/20 kasrini qisqartiring."
-    },
-    {
-     "step": "diagnostic",
-     "kind": "skipped-not-cached",
-     "ms": 0,
-     "text": "EKUB(6; 8) nechaga teng?"
-    },
-    {
-     "step": "diagnostic",
-     "kind": "skipped-not-cached",
-     "ms": 0,
-     "text": "8x = 56. x nechaga teng?"
-    },
-    {
-     "step": "diagnostic",
-     "kind": "skipped-not-cached",
-     "ms": 0,
-     "text": "448 + 642 nechaga teng?"
-    },
-    {
-     "step": "diagnostic",
-     "kind": "skipped-not-cached",
-     "ms": 0,
-     "text": "8 ta ming, 0 ta yuz va 1 ta birlikdan iborat sonni"
-    },
-    {
-     "step": "diagnostic",
-     "kind": "skipped-not-cached",
-     "ms": 0,
-     "text": "80 ning 20% i nechaga teng?"
-    },
-    {
-     "step": "diagnostic",
-     "kind": "skipped-not-cached",
-     "ms": 0,
-     "text": "20% ni oddiy kasr ko'rinishida yozing (qisqartirib"
-    },
-    {
-     "step": "lesson",
-     "kind": "cached-v2",
-     "ms": 259,
-     "text": "Salom! Bugun maxrajlari har xil kasrlarni qo'shami"
-    },
-    {
-     "step": "lesson",
-     "kind": "cached-v2",
-     "ms": 244,
-     "text": "Keling, bloklar bilan ko'ramiz. Ko'k chiziq, bu ya"
-    },
-    {
-     "step": "lesson",
-     "kind": "cached-v2",
-     "ms": 269,
-     "text": "Hmm… bo'laklar har xil o'lchamda. Ularni darrov qo"
-    },
-    {
-     "step": "filler",
-     "kind": "cached-v2",
-     "ms": 305,
-     "text": "Hmm… yaxshi savol! Hozir ko'rsataman."
-    },
-    {
-     "step": "question",
-     "kind": "skipped-not-cached",
-     "ms": 0,
-     "text": "Hmm… zo'r savol! Ikki va uchning umumiy bo'luvchis"
-    },
-    {
-     "step": "question",
-     "kind": "skipped-not-cached",
-     "ms": 0,
-     "text": "Shunda EKUK ularning ko'paytmasi bo'ladi. Ikki kar"
-    },
-    {
-     "step": "question",
-     "kind": "cached-v2",
-     "ms": 216,
-     "text": "Tushunarli bo'ldimi? Davom etamizmi?"
-    },
-    {
-     "step": "lesson",
-     "kind": "cached-v2",
-     "ms": 242,
-     "text": "Qani, o'ylab ko'raylik. Ikkiga ham, uchga ham bo'l"
-    },
-    {
-     "step": "lesson",
-     "kind": "cached-v2",
-     "ms": 230,
-     "text": "Voy, to'g'ri, olti! Endi har bir chiziqni olti bo'"
-    },
-    {
-     "step": "lesson",
-     "kind": "cached-v2",
-     "ms": 294,
-     "text": "Ko'k bloklarni sanaymiz. Bir, ikki, uch. Demak, bi"
-    },
-    {
-     "step": "lesson",
-     "kind": "cached-v2",
-     "ms": 236,
-     "text": "Endi sen ayt. Bir uchdan bir nechta oltidan birga "
+     "ms": 213,
+     "text": "yigirma foizni oddiy kasr ko'rinishida yozing, qis"
     },
     {
      "step": "lesson",
      "kind": "cached-v2",
      "ms": 255,
-     "text": "Barakalla! Ikkita oltidan bir. Pushti bloklar ham "
-    },
-    {
-     "step": "lesson",
-     "kind": "cached-v2",
-     "ms": 244,
-     "text": "Endi bloklar bir xil! Uchta qo'shuv ikkita, beshta"
-    },
-    {
-     "step": "lesson",
-     "kind": "cached-v2",
-     "ms": 206,
-     "text": "O'zing sinab ko'r! Bir to'rtdan bir qo'shuv bir ik"
-    },
-    {
-     "step": "lesson",
-     "kind": "cached-v2",
-     "ms": 248,
-     "text": "Zo'r! Uchta to'rtdan bir. Sen kasrlarni blokma-blo"
-    }
-   ]
-  },
-  {
-   "tutor": "blokbek",
-   "run": 3,
-   "segments": [
-    {
-     "step": "lesson",
-     "source": "demo",
-     "n": 11
-    },
-    {
-     "step": "question",
-     "source": "pinned",
-     "n": 3
-    }
-   ],
-   "audio": [
-    {
-     "step": "greeting",
-     "kind": "cached-v2",
-     "ms": 294,
-     "text": "Salom! Men Blokbek. Matematikani blokma-blok quram"
-    },
-    {
-     "step": "diagnostic",
-     "kind": "skipped-not-cached",
-     "ms": 0,
-     "text": "1/2 + 1/4 nechaga teng?"
-    },
-    {
-     "step": "diagnostic",
-     "kind": "skipped-not-cached",
-     "ms": 0,
-     "text": "10/20 kasrini qisqartiring."
-    },
-    {
-     "step": "diagnostic",
-     "kind": "skipped-not-cached",
-     "ms": 0,
-     "text": "EKUB(6; 8) nechaga teng?"
-    },
-    {
-     "step": "diagnostic",
-     "kind": "skipped-not-cached",
-     "ms": 0,
-     "text": "8x = 56. x nechaga teng?"
-    },
-    {
-     "step": "diagnostic",
-     "kind": "skipped-not-cached",
-     "ms": 0,
-     "text": "448 + 642 nechaga teng?"
-    },
-    {
-     "step": "diagnostic",
-     "kind": "skipped-not-cached",
-     "ms": 0,
-     "text": "8 ta ming, 0 ta yuz va 1 ta birlikdan iborat sonni"
-    },
-    {
-     "step": "diagnostic",
-     "kind": "skipped-not-cached",
-     "ms": 0,
-     "text": "80 ning 20% i nechaga teng?"
-    },
-    {
-     "step": "diagnostic",
-     "kind": "skipped-not-cached",
-     "ms": 0,
-     "text": "20% ni oddiy kasr ko'rinishida yozing (qisqartirib"
-    },
-    {
-     "step": "lesson",
-     "kind": "cached-v2",
-     "ms": 302,
      "text": "Salom! Bugun maxrajlari har xil kasrlarni qo'shami"
     },
     {
      "step": "lesson",
      "kind": "cached-v2",
-     "ms": 294,
+     "ms": 278,
      "text": "Keling, bloklar bilan ko'ramiz. Ko'k chiziq, bu ya"
     },
     {
      "step": "lesson",
      "kind": "cached-v2",
-     "ms": 253,
+     "ms": 340,
      "text": "Hmm… bo'laklar har xil o'lchamda. Ularni darrov qo"
     },
     {
      "step": "filler",
      "kind": "cached-v2",
-     "ms": 245,
+     "ms": 229,
      "text": "Qiziq savol! Qani, o'ylab ko'raylik…"
     },
     {
      "step": "question",
-     "kind": "skipped-not-cached",
-     "ms": 0,
+     "kind": "cached-v2",
+     "ms": 239,
      "text": "Hmm… zo'r savol! Ikki va uchning umumiy bo'luvchis"
     },
     {
      "step": "question",
-     "kind": "skipped-not-cached",
-     "ms": 0,
+     "kind": "cached-v2",
+     "ms": 356,
      "text": "Shunda EKUK ularning ko'paytmasi bo'ladi. Ikki kar"
     },
     {
      "step": "question",
      "kind": "cached-v2",
-     "ms": 192,
+     "ms": 213,
      "text": "Tushunarli bo'ldimi? Davom etamizmi?"
     },
     {
      "step": "lesson",
      "kind": "cached-v2",
-     "ms": 231,
+     "ms": 642,
      "text": "Qani, o'ylab ko'raylik. Ikkiga ham, uchga ham bo'l"
     },
     {
      "step": "lesson",
      "kind": "cached-v2",
-     "ms": 225,
+     "ms": 605,
      "text": "Voy, to'g'ri, olti! Endi har bir chiziqni olti bo'"
     },
     {
      "step": "lesson",
      "kind": "cached-v2",
-     "ms": 249,
+     "ms": 649,
      "text": "Ko'k bloklarni sanaymiz. Bir, ikki, uch. Demak, bi"
     },
     {
      "step": "lesson",
      "kind": "cached-v2",
-     "ms": 234,
+     "ms": 235,
      "text": "Endi sen ayt. Bir uchdan bir nechta oltidan birga "
     },
     {
      "step": "lesson",
      "kind": "cached-v2",
-     "ms": 244,
+     "ms": 265,
      "text": "Barakalla! Ikkita oltidan bir. Pushti bloklar ham "
     },
     {
      "step": "lesson",
      "kind": "cached-v2",
-     "ms": 272,
+     "ms": 559,
      "text": "Endi bloklar bir xil! Uchta qo'shuv ikkita, beshta"
     },
     {
      "step": "lesson",
      "kind": "cached-v2",
-     "ms": 215,
+     "ms": 223,
      "text": "O'zing sinab ko'r! Bir to'rtdan bir qo'shuv bir ik"
     },
     {
      "step": "lesson",
      "kind": "cached-v2",
-     "ms": 222,
+     "ms": 225,
      "text": "Zo'r! Uchta to'rtdan bir. Sen kasrlarni blokma-blo"
     }
    ]
@@ -507,73 +183,73 @@
     {
      "step": "greeting",
      "kind": "cached-v2",
-     "ms": 245,
+     "ms": 274,
      "text": "Salom, men Lola. Xato qilsang ham qo'rqma — birga "
     },
     {
      "step": "diagnostic",
-     "kind": "cap-v1",
-     "ms": 1366,
-     "text": "1/2 + 1/4 nechaga teng?"
+     "kind": "cached-v2",
+     "ms": 278,
+     "text": "ikkidan bir qo'shuv to'rtdan bir nechaga teng?"
     },
     {
      "step": "diagnostic",
-     "kind": "cap-v1",
-     "ms": 1129,
-     "text": "10/20 kasrini qisqartiring."
+     "kind": "skipped-not-cached",
+     "ms": 0,
+     "text": "yigirma beshdan o'n kasrini qisqartiring."
     },
     {
      "step": "diagnostic",
-     "kind": "cap-v1",
-     "ms": 1142,
-     "text": "EKUB(6; 8) nechaga teng?"
+     "kind": "cached-v2",
+     "ms": 193,
+     "text": "olti va sakkizning EKUBi nechaga teng?"
     },
     {
      "step": "diagnostic",
-     "kind": "cap-v1",
-     "ms": 1221,
-     "text": "8x = 56. x nechaga teng?"
+     "kind": "cached-v2",
+     "ms": 348,
+     "text": "sakkiz iks teng ellik olti. iks nechaga teng?"
     },
     {
      "step": "diagnostic",
-     "kind": "cap-v1",
-     "ms": 1152,
-     "text": "448 + 642 nechaga teng?"
+     "kind": "cached-v2",
+     "ms": 273,
+     "text": "to'rt yuz qirq sakkiz qo'shuv olti yuz qirq ikki n"
     },
     {
      "step": "diagnostic",
-     "kind": "cap-v1",
-     "ms": 1207,
-     "text": "8 ta ming, 0 ta yuz va 1 ta birlikdan iborat sonni"
+     "kind": "cached-v2",
+     "ms": 428,
+     "text": "sakkiz ta ming, nol ta yuz va bir ta birlikdan ibo"
     },
     {
      "step": "diagnostic",
-     "kind": "cap-v1",
-     "ms": 1109,
-     "text": "80 ning 20% i nechaga teng?"
+     "kind": "cached-v2",
+     "ms": 271,
+     "text": "saksonning yigirma foizi nechaga teng?"
     },
     {
      "step": "diagnostic",
-     "kind": "cap-v1",
-     "ms": 1198,
-     "text": "20% ni oddiy kasr ko'rinishida yozing (qisqartirib"
+     "kind": "cached-v2",
+     "ms": 236,
+     "text": "yigirma foizni oddiy kasr ko'rinishida yozing, qis"
     },
     {
      "step": "lesson",
      "kind": "cached-v2",
-     "ms": 807,
+     "ms": 245,
      "text": "Salom! Bugun maxrajlari har xil kasrlarni qo'shami"
     },
     {
      "step": "lesson",
      "kind": "cached-v2",
-     "ms": 619,
+     "ms": 416,
      "text": "Keling, bloklar bilan ko'ramiz. Ko'k chiziq, bu ya"
     },
     {
      "step": "lesson",
      "kind": "cached-v2",
-     "ms": 390,
+     "ms": 302,
      "text": "Hmm… bo'laklar har xil o'lchamda. Ularni darrov qo"
     },
     {
@@ -585,7 +261,7 @@
     {
      "step": "question",
      "kind": "cached-v2",
-     "ms": 353,
+     "ms": 336,
      "text": "Juda yaxshi savol! Ikki va uch hech qanday umumiy "
     },
     {
@@ -597,379 +273,55 @@
     {
      "step": "question",
      "kind": "cached-v2",
-     "ms": 201,
+     "ms": 194,
      "text": "Tushunarli bo'ldimi? Davom etamizmi?"
     },
     {
      "step": "lesson",
      "kind": "cached-v2",
-     "ms": 326,
+     "ms": 260,
      "text": "Qani, o'ylab ko'raylik. Ikkiga ham, uchga ham bo'l"
     },
     {
      "step": "lesson",
      "kind": "cached-v2",
-     "ms": 325,
+     "ms": 277,
      "text": "Voy, to'g'ri, olti! Endi har bir chiziqni olti bo'"
-    },
-    {
-     "step": "lesson",
-     "kind": "cached-v2",
-     "ms": 302,
-     "text": "Ko'k bloklarni sanaymiz. Bir, ikki, uch. Demak, bi"
-    },
-    {
-     "step": "lesson",
-     "kind": "cached-v2",
-     "ms": 285,
-     "text": "Endi sen ayt. Bir uchdan bir nechta oltidan birga "
-    },
-    {
-     "step": "lesson",
-     "kind": "cached-v2",
-     "ms": 276,
-     "text": "Barakalla! Ikkita oltidan bir. Pushti bloklar ham "
-    },
-    {
-     "step": "lesson",
-     "kind": "cached-v2",
-     "ms": 306,
-     "text": "Endi bloklar bir xil! Uchta qo'shuv ikkita, beshta"
-    },
-    {
-     "step": "lesson",
-     "kind": "cached-v2",
-     "ms": 292,
-     "text": "O'zing sinab ko'r! Bir to'rtdan bir qo'shuv bir ik"
-    },
-    {
-     "step": "lesson",
-     "kind": "cached-v2",
-     "ms": 240,
-     "text": "Zo'r! Uchta to'rtdan bir. Sen kasrlarni blokma-blo"
-    }
-   ]
-  },
-  {
-   "tutor": "lola",
-   "run": 2,
-   "segments": [
-    {
-     "step": "lesson",
-     "source": "demo",
-     "n": 11
-    },
-    {
-     "step": "question",
-     "source": "pinned",
-     "n": 3
-    }
-   ],
-   "audio": [
-    {
-     "step": "greeting",
-     "kind": "cached-v2",
-     "ms": 226,
-     "text": "Salom, men Lola. Xato qilsang ham qo'rqma — birga "
-    },
-    {
-     "step": "diagnostic",
-     "kind": "cap-v1",
-     "ms": 219,
-     "text": "1/2 + 1/4 nechaga teng?"
-    },
-    {
-     "step": "diagnostic",
-     "kind": "cap-v1",
-     "ms": 210,
-     "text": "10/20 kasrini qisqartiring."
-    },
-    {
-     "step": "diagnostic",
-     "kind": "cap-v1",
-     "ms": 214,
-     "text": "EKUB(6; 8) nechaga teng?"
-    },
-    {
-     "step": "diagnostic",
-     "kind": "cap-v1",
-     "ms": 226,
-     "text": "8x = 56. x nechaga teng?"
-    },
-    {
-     "step": "diagnostic",
-     "kind": "cap-v1",
-     "ms": 245,
-     "text": "448 + 642 nechaga teng?"
-    },
-    {
-     "step": "diagnostic",
-     "kind": "cap-v1",
-     "ms": 266,
-     "text": "8 ta ming, 0 ta yuz va 1 ta birlikdan iborat sonni"
-    },
-    {
-     "step": "diagnostic",
-     "kind": "cap-v1",
-     "ms": 225,
-     "text": "80 ning 20% i nechaga teng?"
-    },
-    {
-     "step": "diagnostic",
-     "kind": "cap-v1",
-     "ms": 240,
-     "text": "20% ni oddiy kasr ko'rinishida yozing (qisqartirib"
-    },
-    {
-     "step": "lesson",
-     "kind": "cached-v2",
-     "ms": 793,
-     "text": "Salom! Bugun maxrajlari har xil kasrlarni qo'shami"
-    },
-    {
-     "step": "lesson",
-     "kind": "cached-v2",
-     "ms": 297,
-     "text": "Keling, bloklar bilan ko'ramiz. Ko'k chiziq, bu ya"
-    },
-    {
-     "step": "lesson",
-     "kind": "cached-v2",
-     "ms": 290,
-     "text": "Hmm… bo'laklar har xil o'lchamda. Ularni darrov qo"
-    },
-    {
-     "step": "filler",
-     "kind": "cached-v2",
-     "ms": 262,
-     "text": "Hmm… yaxshi savol! Hozir ko'rsataman."
-    },
-    {
-     "step": "question",
-     "kind": "cached-v2",
-     "ms": 301,
-     "text": "Juda yaxshi savol! Ikki va uch hech qanday umumiy "
-    },
-    {
-     "step": "question",
-     "kind": "cached-v2",
-     "ms": 262,
-     "text": "Shuning uchun EKUK ikki karra uchga teng, ya'ni ol"
-    },
-    {
-     "step": "question",
-     "kind": "cached-v2",
-     "ms": 201,
-     "text": "Tushunarli bo'ldimi? Davom etamizmi?"
-    },
-    {
-     "step": "lesson",
-     "kind": "cached-v2",
-     "ms": 342,
-     "text": "Qani, o'ylab ko'raylik. Ikkiga ham, uchga ham bo'l"
-    },
-    {
-     "step": "lesson",
-     "kind": "cached-v2",
-     "ms": 348,
-     "text": "Voy, to'g'ri, olti! Endi har bir chiziqni olti bo'"
-    },
-    {
-     "step": "lesson",
-     "kind": "cached-v2",
-     "ms": 285,
-     "text": "Ko'k bloklarni sanaymiz. Bir, ikki, uch. Demak, bi"
-    },
-    {
-     "step": "lesson",
-     "kind": "cached-v2",
-     "ms": 276,
-     "text": "Endi sen ayt. Bir uchdan bir nechta oltidan birga "
-    },
-    {
-     "step": "lesson",
-     "kind": "cached-v2",
-     "ms": 267,
-     "text": "Barakalla! Ikkita oltidan bir. Pushti bloklar ham "
-    },
-    {
-     "step": "lesson",
-     "kind": "cached-v2",
-     "ms": 309,
-     "text": "Endi bloklar bir xil! Uchta qo'shuv ikkita, beshta"
-    },
-    {
-     "step": "lesson",
-     "kind": "cached-v2",
-     "ms": 255,
-     "text": "O'zing sinab ko'r! Bir to'rtdan bir qo'shuv bir ik"
-    },
-    {
-     "step": "lesson",
-     "kind": "cached-v2",
-     "ms": 228,
-     "text": "Zo'r! Uchta to'rtdan bir. Sen kasrlarni blokma-blo"
-    }
-   ]
-  },
-  {
-   "tutor": "lola",
-   "run": 3,
-   "segments": [
-    {
-     "step": "lesson",
-     "source": "demo",
-     "n": 11
-    },
-    {
-     "step": "question",
-     "source": "pinned",
-     "n": 3
-    }
-   ],
-   "audio": [
-    {
-     "step": "greeting",
-     "kind": "cached-v2",
-     "ms": 226,
-     "text": "Salom, men Lola. Xato qilsang ham qo'rqma — birga "
-    },
-    {
-     "step": "diagnostic",
-     "kind": "cap-v1",
-     "ms": 250,
-     "text": "1/2 + 1/4 nechaga teng?"
-    },
-    {
-     "step": "diagnostic",
-     "kind": "cap-v1",
-     "ms": 228,
-     "text": "10/20 kasrini qisqartiring."
-    },
-    {
-     "step": "diagnostic",
-     "kind": "cap-v1",
-     "ms": 213,
-     "text": "EKUB(6; 8) nechaga teng?"
-    },
-    {
-     "step": "diagnostic",
-     "kind": "cap-v1",
-     "ms": 226,
-     "text": "8x = 56. x nechaga teng?"
-    },
-    {
-     "step": "diagnostic",
-     "kind": "cap-v1",
-     "ms": 272,
-     "text": "448 + 642 nechaga teng?"
-    },
-    {
-     "step": "diagnostic",
-     "kind": "cap-v1",
-     "ms": 271,
-     "text": "8 ta ming, 0 ta yuz va 1 ta birlikdan iborat sonni"
-    },
-    {
-     "step": "diagnostic",
-     "kind": "cap-v1",
-     "ms": 210,
-     "text": "80 ning 20% i nechaga teng?"
-    },
-    {
-     "step": "diagnostic",
-     "kind": "cap-v1",
-     "ms": 263,
-     "text": "20% ni oddiy kasr ko'rinishida yozing (qisqartirib"
-    },
-    {
-     "step": "lesson",
-     "kind": "cached-v2",
-     "ms": 769,
-     "text": "Salom! Bugun maxrajlari har xil kasrlarni qo'shami"
-    },
-    {
-     "step": "lesson",
-     "kind": "cached-v2",
-     "ms": 327,
-     "text": "Keling, bloklar bilan ko'ramiz. Ko'k chiziq, bu ya"
     },
     {
      "step": "lesson",
      "kind": "cached-v2",
      "ms": 273,
-     "text": "Hmm… bo'laklar har xil o'lchamda. Ularni darrov qo"
-    },
-    {
-     "step": "filler",
-     "kind": "cached-v2",
-     "ms": 225,
-     "text": "Qiziq savol! Qani, o'ylab ko'raylik…"
-    },
-    {
-     "step": "question",
-     "kind": "cached-v2",
-     "ms": 280,
-     "text": "Juda yaxshi savol! Ikki va uch hech qanday umumiy "
-    },
-    {
-     "step": "question",
-     "kind": "cached-v2",
-     "ms": 253,
-     "text": "Shuning uchun EKUK ikki karra uchga teng, ya'ni ol"
-    },
-    {
-     "step": "question",
-     "kind": "cached-v2",
-     "ms": 196,
-     "text": "Tushunarli bo'ldimi? Davom etamizmi?"
-    },
-    {
-     "step": "lesson",
-     "kind": "cached-v2",
-     "ms": 311,
-     "text": "Qani, o'ylab ko'raylik. Ikkiga ham, uchga ham bo'l"
-    },
-    {
-     "step": "lesson",
-     "kind": "cached-v2",
-     "ms": 301,
-     "text": "Voy, to'g'ri, olti! Endi har bir chiziqni olti bo'"
-    },
-    {
-     "step": "lesson",
-     "kind": "cached-v2",
-     "ms": 289,
      "text": "Ko'k bloklarni sanaymiz. Bir, ikki, uch. Demak, bi"
     },
     {
      "step": "lesson",
      "kind": "cached-v2",
-     "ms": 259,
+     "ms": 260,
      "text": "Endi sen ayt. Bir uchdan bir nechta oltidan birga "
     },
     {
      "step": "lesson",
      "kind": "cached-v2",
-     "ms": 247,
+     "ms": 260,
      "text": "Barakalla! Ikkita oltidan bir. Pushti bloklar ham "
     },
     {
      "step": "lesson",
      "kind": "cached-v2",
-     "ms": 291,
+     "ms": 226,
      "text": "Endi bloklar bir xil! Uchta qo'shuv ikkita, beshta"
     },
     {
      "step": "lesson",
      "kind": "cached-v2",
-     "ms": 296,
+     "ms": 222,
      "text": "O'zing sinab ko'r! Bir to'rtdan bir qo'shuv bir ik"
     },
     {
      "step": "lesson",
      "kind": "cached-v2",
-     "ms": 275,
+     "ms": 219,
      "text": "Zo'r! Uchta to'rtdan bir. Sen kasrlarni blokma-blo"
     }
    ]
@@ -993,469 +345,145 @@
     {
      "step": "greeting",
      "kind": "cached-v2",
-     "ms": 296,
-     "text": "Men Ziyo! Doim so'rayman: nega? Keling, birga bili"
-    },
-    {
-     "step": "diagnostic",
-     "kind": "cap-v1",
-     "ms": 1295,
-     "text": "1/2 + 1/4 nechaga teng?"
-    },
-    {
-     "step": "diagnostic",
-     "kind": "cap-v1",
-     "ms": 1092,
-     "text": "10/20 kasrini qisqartiring."
-    },
-    {
-     "step": "diagnostic",
-     "kind": "cap-v1",
-     "ms": 1072,
-     "text": "EKUB(6; 8) nechaga teng?"
-    },
-    {
-     "step": "diagnostic",
-     "kind": "cap-v1",
-     "ms": 1404,
-     "text": "8x = 56. x nechaga teng?"
-    },
-    {
-     "step": "diagnostic",
-     "kind": "cap-v1",
-     "ms": 1195,
-     "text": "448 + 642 nechaga teng?"
-    },
-    {
-     "step": "diagnostic",
-     "kind": "cap-v1",
-     "ms": 1203,
-     "text": "8 ta ming, 0 ta yuz va 1 ta birlikdan iborat sonni"
-    },
-    {
-     "step": "diagnostic",
-     "kind": "cap-v1",
-     "ms": 1061,
-     "text": "80 ning 20% i nechaga teng?"
-    },
-    {
-     "step": "diagnostic",
-     "kind": "cap-v1",
-     "ms": 1188,
-     "text": "20% ni oddiy kasr ko'rinishida yozing (qisqartirib"
-    },
-    {
-     "step": "lesson",
-     "kind": "cached-v2",
-     "ms": 902,
-     "text": "Salom! Bugun maxrajlari har xil kasrlarni qo'shami"
-    },
-    {
-     "step": "lesson",
-     "kind": "cached-v2",
-     "ms": 358,
-     "text": "Keling, bloklar bilan ko'ramiz. Ko'k chiziq, bu ya"
-    },
-    {
-     "step": "lesson",
-     "kind": "cached-v2",
-     "ms": 268,
-     "text": "Hmm… bo'laklar har xil o'lchamda. Ularni darrov qo"
-    },
-    {
-     "step": "filler",
-     "kind": "cached-v2",
-     "ms": 221,
-     "text": "Qiziq savol! Qani, o'ylab ko'raylik…"
-    },
-    {
-     "step": "question",
-     "kind": "cached-v2",
-     "ms": 299,
-     "text": "Nega deysanmi? Qiziq-a! Ikki va uch faqat birga bo"
-    },
-    {
-     "step": "question",
-     "kind": "cached-v2",
-     "ms": 252,
-     "text": "Shunday sonlarda EKUK ularning ko'paytmasi. Ikki k"
-    },
-    {
-     "step": "question",
-     "kind": "cached-v2",
-     "ms": 195,
-     "text": "Tushunarli bo'ldimi? Davom etamizmi?"
-    },
-    {
-     "step": "lesson",
-     "kind": "cached-v2",
-     "ms": 319,
-     "text": "Qani, o'ylab ko'raylik. Ikkiga ham, uchga ham bo'l"
-    },
-    {
-     "step": "lesson",
-     "kind": "cached-v2",
-     "ms": 310,
-     "text": "Voy, to'g'ri, olti! Endi har bir chiziqni olti bo'"
-    },
-    {
-     "step": "lesson",
-     "kind": "cached-v2",
-     "ms": 400,
-     "text": "Ko'k bloklarni sanaymiz. Bir, ikki, uch. Demak, bi"
-    },
-    {
-     "step": "lesson",
-     "kind": "cached-v2",
-     "ms": 262,
-     "text": "Endi sen ayt. Bir uchdan bir nechta oltidan birga "
-    },
-    {
-     "step": "lesson",
-     "kind": "cached-v2",
-     "ms": 273,
-     "text": "Barakalla! Ikkita oltidan bir. Pushti bloklar ham "
-    },
-    {
-     "step": "lesson",
-     "kind": "cached-v2",
-     "ms": 259,
-     "text": "Endi bloklar bir xil! Uchta qo'shuv ikkita, beshta"
-    },
-    {
-     "step": "lesson",
-     "kind": "cached-v2",
-     "ms": 285,
-     "text": "O'zing sinab ko'r! Bir to'rtdan bir qo'shuv bir ik"
-    },
-    {
-     "step": "lesson",
-     "kind": "cached-v2",
-     "ms": 416,
-     "text": "Zo'r! Uchta to'rtdan bir. Sen kasrlarni blokma-blo"
-    }
-   ]
-  },
-  {
-   "tutor": "ziyo",
-   "run": 2,
-   "segments": [
-    {
-     "step": "lesson",
-     "source": "demo",
-     "n": 11
-    },
-    {
-     "step": "question",
-     "source": "pinned",
-     "n": 3
-    }
-   ],
-   "audio": [
-    {
-     "step": "greeting",
-     "kind": "cached-v2",
-     "ms": 394,
-     "text": "Men Ziyo! Doim so'rayman: nega? Keling, birga bili"
-    },
-    {
-     "step": "diagnostic",
-     "kind": "cap-v1",
-     "ms": 371,
-     "text": "1/2 + 1/4 nechaga teng?"
-    },
-    {
-     "step": "diagnostic",
-     "kind": "cap-v1",
-     "ms": 848,
-     "text": "10/20 kasrini qisqartiring."
-    },
-    {
-     "step": "diagnostic",
-     "kind": "cap-v1",
-     "ms": 239,
-     "text": "EKUB(6; 8) nechaga teng?"
-    },
-    {
-     "step": "diagnostic",
-     "kind": "cap-v1",
-     "ms": 289,
-     "text": "8x = 56. x nechaga teng?"
-    },
-    {
-     "step": "diagnostic",
-     "kind": "cap-v1",
-     "ms": 285,
-     "text": "448 + 642 nechaga teng?"
-    },
-    {
-     "step": "diagnostic",
-     "kind": "cap-v1",
-     "ms": 276,
-     "text": "8 ta ming, 0 ta yuz va 1 ta birlikdan iborat sonni"
-    },
-    {
-     "step": "diagnostic",
-     "kind": "cap-v1",
-     "ms": 245,
-     "text": "80 ning 20% i nechaga teng?"
-    },
-    {
-     "step": "diagnostic",
-     "kind": "cap-v1",
-     "ms": 298,
-     "text": "20% ni oddiy kasr ko'rinishida yozing (qisqartirib"
-    },
-    {
-     "step": "lesson",
-     "kind": "cached-v2",
-     "ms": 827,
-     "text": "Salom! Bugun maxrajlari har xil kasrlarni qo'shami"
-    },
-    {
-     "step": "lesson",
-     "kind": "cached-v2",
-     "ms": 325,
-     "text": "Keling, bloklar bilan ko'ramiz. Ko'k chiziq, bu ya"
-    },
-    {
-     "step": "lesson",
-     "kind": "cached-v2",
-     "ms": 266,
-     "text": "Hmm… bo'laklar har xil o'lchamda. Ularni darrov qo"
-    },
-    {
-     "step": "filler",
-     "kind": "cached-v2",
-     "ms": 302,
-     "text": "Hmm… yaxshi savol! Hozir ko'rsataman."
-    },
-    {
-     "step": "question",
-     "kind": "cached-v2",
-     "ms": 286,
-     "text": "Nega deysanmi? Qiziq-a! Ikki va uch faqat birga bo"
-    },
-    {
-     "step": "question",
-     "kind": "cached-v2",
-     "ms": 284,
-     "text": "Shunday sonlarda EKUK ularning ko'paytmasi. Ikki k"
-    },
-    {
-     "step": "question",
-     "kind": "cached-v2",
-     "ms": 272,
-     "text": "Tushunarli bo'ldimi? Davom etamizmi?"
-    },
-    {
-     "step": "lesson",
-     "kind": "cached-v2",
-     "ms": 325,
-     "text": "Qani, o'ylab ko'raylik. Ikkiga ham, uchga ham bo'l"
-    },
-    {
-     "step": "lesson",
-     "kind": "cached-v2",
-     "ms": 298,
-     "text": "Voy, to'g'ri, olti! Endi har bir chiziqni olti bo'"
-    },
-    {
-     "step": "lesson",
-     "kind": "cached-v2",
-     "ms": 321,
-     "text": "Ko'k bloklarni sanaymiz. Bir, ikki, uch. Demak, bi"
-    },
-    {
-     "step": "lesson",
-     "kind": "cached-v2",
-     "ms": 248,
-     "text": "Endi sen ayt. Bir uchdan bir nechta oltidan birga "
-    },
-    {
-     "step": "lesson",
-     "kind": "cached-v2",
-     "ms": 273,
-     "text": "Barakalla! Ikkita oltidan bir. Pushti bloklar ham "
-    },
-    {
-     "step": "lesson",
-     "kind": "cached-v2",
-     "ms": 262,
-     "text": "Endi bloklar bir xil! Uchta qo'shuv ikkita, beshta"
-    },
-    {
-     "step": "lesson",
-     "kind": "cached-v2",
-     "ms": 302,
-     "text": "O'zing sinab ko'r! Bir to'rtdan bir qo'shuv bir ik"
-    },
-    {
-     "step": "lesson",
-     "kind": "cached-v2",
-     "ms": 341,
-     "text": "Zo'r! Uchta to'rtdan bir. Sen kasrlarni blokma-blo"
-    }
-   ]
-  },
-  {
-   "tutor": "ziyo",
-   "run": 3,
-   "segments": [
-    {
-     "step": "lesson",
-     "source": "demo",
-     "n": 11
-    },
-    {
-     "step": "question",
-     "source": "pinned",
-     "n": 3
-    }
-   ],
-   "audio": [
-    {
-     "step": "greeting",
-     "kind": "cached-v2",
-     "ms": 343,
-     "text": "Men Ziyo! Doim so'rayman: nega? Keling, birga bili"
-    },
-    {
-     "step": "diagnostic",
-     "kind": "cap-v1",
      "ms": 250,
-     "text": "1/2 + 1/4 nechaga teng?"
+     "text": "Men Ziyo! Doim so'rayman: nega? Keling, birga bili"
     },
     {
      "step": "diagnostic",
-     "kind": "cap-v1",
-     "ms": 235,
-     "text": "10/20 kasrini qisqartiring."
+     "kind": "cached-v2",
+     "ms": 219,
+     "text": "ikkidan bir qo'shuv to'rtdan bir nechaga teng?"
     },
     {
      "step": "diagnostic",
-     "kind": "cap-v1",
-     "ms": 231,
-     "text": "EKUB(6; 8) nechaga teng?"
+     "kind": "skipped-not-cached",
+     "ms": 0,
+     "text": "yigirma beshdan o'n kasrini qisqartiring."
     },
     {
      "step": "diagnostic",
-     "kind": "cap-v1",
-     "ms": 288,
-     "text": "8x = 56. x nechaga teng?"
+     "kind": "cached-v2",
+     "ms": 214,
+     "text": "olti va sakkizning EKUBi nechaga teng?"
     },
     {
      "step": "diagnostic",
-     "kind": "cap-v1",
-     "ms": 291,
-     "text": "448 + 642 nechaga teng?"
+     "kind": "cached-v2",
+     "ms": 236,
+     "text": "sakkiz iks teng ellik olti. iks nechaga teng?"
     },
     {
      "step": "diagnostic",
-     "kind": "cap-v1",
-     "ms": 268,
-     "text": "8 ta ming, 0 ta yuz va 1 ta birlikdan iborat sonni"
+     "kind": "cached-v2",
+     "ms": 256,
+     "text": "to'rt yuz qirq sakkiz qo'shuv olti yuz qirq ikki n"
     },
     {
      "step": "diagnostic",
-     "kind": "cap-v1",
-     "ms": 245,
-     "text": "80 ning 20% i nechaga teng?"
+     "kind": "cached-v2",
+     "ms": 304,
+     "text": "sakkiz ta ming, nol ta yuz va bir ta birlikdan ibo"
     },
     {
      "step": "diagnostic",
-     "kind": "cap-v1",
-     "ms": 286,
-     "text": "20% ni oddiy kasr ko'rinishida yozing (qisqartirib"
+     "kind": "cached-v2",
+     "ms": 172,
+     "text": "saksonning yigirma foizi nechaga teng?"
+    },
+    {
+     "step": "diagnostic",
+     "kind": "cached-v2",
+     "ms": 445,
+     "text": "yigirma foizni oddiy kasr ko'rinishida yozing, qis"
     },
     {
      "step": "lesson",
      "kind": "cached-v2",
-     "ms": 858,
+     "ms": 415,
      "text": "Salom! Bugun maxrajlari har xil kasrlarni qo'shami"
     },
     {
      "step": "lesson",
      "kind": "cached-v2",
-     "ms": 373,
+     "ms": 371,
      "text": "Keling, bloklar bilan ko'ramiz. Ko'k chiziq, bu ya"
     },
     {
      "step": "lesson",
      "kind": "cached-v2",
-     "ms": 258,
+     "ms": 275,
      "text": "Hmm… bo'laklar har xil o'lchamda. Ularni darrov qo"
     },
     {
      "step": "filler",
      "kind": "cached-v2",
-     "ms": 336,
+     "ms": 347,
      "text": "Qiziq savol! Qani, o'ylab ko'raylik…"
     },
     {
      "step": "question",
      "kind": "cached-v2",
-     "ms": 239,
+     "ms": 425,
      "text": "Nega deysanmi? Qiziq-a! Ikki va uch faqat birga bo"
     },
     {
      "step": "question",
      "kind": "cached-v2",
-     "ms": 263,
+     "ms": 212,
      "text": "Shunday sonlarda EKUK ularning ko'paytmasi. Ikki k"
     },
     {
      "step": "question",
      "kind": "cached-v2",
-     "ms": 285,
+     "ms": 182,
      "text": "Tushunarli bo'ldimi? Davom etamizmi?"
     },
     {
      "step": "lesson",
      "kind": "cached-v2",
-     "ms": 329,
+     "ms": 278,
      "text": "Qani, o'ylab ko'raylik. Ikkiga ham, uchga ham bo'l"
     },
     {
      "step": "lesson",
      "kind": "cached-v2",
-     "ms": 279,
+     "ms": 463,
      "text": "Voy, to'g'ri, olti! Endi har bir chiziqni olti bo'"
     },
     {
      "step": "lesson",
      "kind": "cached-v2",
-     "ms": 324,
+     "ms": 289,
      "text": "Ko'k bloklarni sanaymiz. Bir, ikki, uch. Demak, bi"
     },
     {
      "step": "lesson",
      "kind": "cached-v2",
-     "ms": 247,
+     "ms": 214,
      "text": "Endi sen ayt. Bir uchdan bir nechta oltidan birga "
     },
     {
      "step": "lesson",
      "kind": "cached-v2",
-     "ms": 287,
+     "ms": 188,
      "text": "Barakalla! Ikkita oltidan bir. Pushti bloklar ham "
     },
     {
      "step": "lesson",
      "kind": "cached-v2",
-     "ms": 357,
+     "ms": 251,
      "text": "Endi bloklar bir xil! Uchta qo'shuv ikkita, beshta"
     },
     {
      "step": "lesson",
      "kind": "cached-v2",
-     "ms": 288,
+     "ms": 411,
      "text": "O'zing sinab ko'r! Bir to'rtdan bir qo'shuv bir ik"
     },
     {
      "step": "lesson",
      "kind": "cached-v2",
-     "ms": 337,
+     "ms": 197,
      "text": "Zo'r! Uchta to'rtdan bir. Sen kasrlarni blokma-blo"
     }
    ]

@@ -2040,3 +2040,26 @@ Branch `worktree-agent-aac15f0da3e73f7a3` (base `claude/start-3e8a21`, merged up
   800 ms while the learner leaves → roadmap → back: no page error. On :5193: flow 3× alone 5/5 each · flow + answers + practice
   15/15 · vitest 473/473 · tsc (known env errors only) · build. (One combined run had a pass-path failure while I ran `pnpm build`
   in parallel: the build rewrites `src/config/character*.json`, which full-reloads the dev server mid-navigation. Clean rerun 15/15.)
+
+## 🚀 Release a8fdbf6 (orchestrator, 1 Dec 2026) — Mockup v2 complete (To2- agents)
+- **Live:** https://to2.locallabs-io.workers.dev = `a8fdbf6` (`dirty:false`), via `scripts/release.mjs`. Rollback: `63ccea8`.
+- **D1:** `drizzle/0001_ai_reports.sql` applied to `to2 --remote` before the deploy (table `ai_reports`, IF NOT EXISTS).
+- **What shipped** (integration branch `claude/start-3e8a21`, 96 commits):
+  - To2-tokens: v2 tokens (CSS + `src/config/tokens.ts`), the primitives (`src/components/ui`), the persistent TabShell, `/dev/ui` (dev only).
+  - Five To2-ui-ux runs: screens 1–13 to the v2 mockup.
+  - To2-learning-content: fraction choice templates.
+  - feat/blok-3d (3D Blok minorasi + createTutor) and feat/ai-report ("Xabar berish").
+  - Contracts in `docs/interfaces.md`. QA: `docs/screenshots/v2/QA-phaseA.md`, `QA-final.md`.
+- **Checks:**
+  - Release script: vitest 473/473 + clean build.
+  - Pre-release To2-qa: full e2e green, apart from the blok3d flake, which is fixed (`02950d7`, blok3d 4/4).
+  - axe: 0 violations on 23 screens.
+- **Production checks:**
+  - All key routes return 200; `/dev/reports` and `/dev/ui` return 404.
+  - `/dev/credits` today: 0.
+  - `demo-check 1 --no-gen`: 69/72 cached-v2, median 260 ms. The 3 misses are blokbek, lola and ziyo diagnostic Q1 ("yigirma beshdan o'n kasrini qisqartiring"). The new frac-equivalent templates changed the seeded first question. Voice it after the user approves a credit number (a dry run with `check=1` first), or pin the demo seed.
+- **Not done:**
+  - `DEV_REPORTS_KEY` is not set (a human sets it with `pnpm wrangler secret put DEV_REPORTS_KEY`).
+  - The "Iliq" colour option.
+  - Real-device checks.
+  - One accidental guest user ("Aziz") was created on production by an agent's script on 30 Nov. Left as is pending the user's OK.
