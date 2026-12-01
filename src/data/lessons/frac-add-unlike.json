@@ -3,6 +3,7 @@
   "skillId": "frac-add-unlike",
   "title": "Maxrajlari har xil kasrlarni qo'shish",
   "tutorId": "blokbek",
+  "skills": ["frac-add-unlike", "lcm", "frac-equivalent", "frac-add-like"],
   "steps": [
     {
       "kind": "say",
@@ -61,12 +62,25 @@
       "text": "Ikkiga ham, uchga ham bo'linadigan eng kichik son qaysi?",
       "expect": { "kind": "number", "answer": "6", "choices": ["5", "6", "12"], "prompt": "EKUK(2; 3) =" },
       "answerMode": "choice",
+      "skills": ["lcm"],
       "hints": [
         "Ikki va uchni qo'shma, besh ikkiga bo'linmaydi. O'n ikki bo'linadi, lekin u eng kichigi emas.",
         "Ikkining karralilari: ikki, to'rt, olti. Uchning karralilari: uch, olti, to'qqiz."
       ],
       "right": "To'g'ri, olti! Olti ikkiga ham, uchga ham bo'linadi.",
-      "wrong": "Deyarli! Bu son ikkiga ham, uchga ham qoldiqsiz bo'linishi kerak."
+      "wrong": "Deyarli! Bu son ikkiga ham, uchga ham qoldiqsiz bo'linishi kerak.",
+      "distractors": [
+        {
+          "answer": "5",
+          "misconception": "add-for-common-denominator",
+          "feedback": "Besh, bu ikki qo'shuv uch, lekin besh ikkiga bo'linmaydi. Bizga ikkiga ham, uchga ham bo'linadigan son kerak."
+        },
+        {
+          "answer": "12",
+          "misconception": "common-multiple-not-least",
+          "feedback": "O'n ikki ikkiga ham, uchga ham bo'linadi, lekin u eng kichigi emas. Undan kichigi bor: olti."
+        }
+      ]
     },
     {
       "kind": "write",
@@ -96,12 +110,20 @@
       "text": "Maxraj olti bo'lsa, uchdan birning surati nechaga teng bo'ladi?",
       "expect": { "kind": "number", "answer": "2", "prompt": "1/3 = ?/6" },
       "answerMode": "type",
+      "skills": ["frac-equivalent"],
       "hints": [
         "Faqat maxrajni o'zgartirsak, kasr kichrayib qoladi. Maxraj ikki marta ko'paydi, suratni ham ikki marta ko'paytir.",
         "Yondagi hisobga qara: oltini uchga bo'lsak, ikki chiqadi. Bir karra ikki nechaga teng?"
       ],
       "right": "Barakalla, ikki! Uchdan bir, bu oltidan ikki.",
-      "wrong": "Hechqisi yo'q! Surat ham, maxraj ham bir xil songa ko'payadi."
+      "wrong": "Hechqisi yo'q! Surat ham, maxraj ham bir xil songa ko'payadi.",
+      "distractors": [
+        {
+          "answer": "1",
+          "misconception": "change-denominator-only",
+          "feedback": "Faqat maxrajni oltiga o'zgartirsak, kasr kichrayib qoladi. Maxraj ikki marta ko'paydi, suratni ham ikki marta ko'paytiramiz."
+        }
+      ]
     },
     {
       "kind": "write",
@@ -119,12 +141,20 @@
       "text": "Oltidan uch qo'shuv oltidan ikki nechaga teng?",
       "expect": { "kind": "fraction", "answer": "5/6", "prompt": "3/6 + 2/6 =" },
       "answerMode": "type",
+      "skills": ["frac-add-like", "frac-add-unlike"],
       "hints": [
         "Maxrajlarni qo'shma! Bo'laklar o'lchami o'zgarmaydi, ular hamon oltidan bir.",
         "Ko'k bo'laklar uchta, qizil bo'laklar ikkita. Hammasi nechta oltidan bir bo'ladi?"
       ],
       "right": "Zo'r! Oltidan besh.",
-      "wrong": "Deyarli! Suratlarni qo'sh, maxraj esa olti bo'lib qoladi."
+      "wrong": "Deyarli! Suratlarni qo'sh, maxraj esa olti bo'lib qoladi.",
+      "distractors": [
+        {
+          "answer": "5/12",
+          "misconception": "add-denominators",
+          "feedback": "Maxrajlarni qo'shmaymiz, bo'laklar o'lchami o'zgarmaydi. Suratlarni qo'shamiz, maxraj olti bo'lib qoladi."
+        }
+      ]
     },
     {
       "kind": "write",

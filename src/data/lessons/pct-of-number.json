@@ -3,6 +3,7 @@
   "skillId": "pct-of-number",
   "title": "Sonning foizini topish",
   "tutorId": "lola",
+  "skills": ["pct-of-number", "pct-intro", "frac-equivalent"],
   "steps": [
     {
       "kind": "say",
@@ -36,12 +37,22 @@
       "text": "Yuzdan yigirma beshni qisqartirsak, qaysi kasr chiqadi?",
       "expect": { "kind": "fraction", "answer": "1/4", "choices": ["1/4", "1/25", "1/5"] },
       "answerMode": "choice",
-      "hints": [
-        "Surat ham, maxraj ham yigirma beshga bo'linadi.",
-        "Yuzda nechta yigirma besh bor? Yigirma besh, ellik, yetmish besh, yuz."
-      ],
+      "skills": ["pct-intro", "frac-equivalent"],
+      "hints": ["Surat ham, maxraj ham yigirma beshga bo'linadi.", "Yuzda nechta yigirma besh bor? Yigirma besh, ellik, yetmish besh, yuz."],
       "right": "To'g'ri, to'rtdan bir! Yigirma besh foiz, bu chorak qism.",
-      "wrong": "Deyarli! Suratni ham, maxrajni ham bir xil songa bo'l."
+      "wrong": "Deyarli! Suratni ham, maxrajni ham bir xil songa bo'l.",
+      "distractors": [
+        {
+          "answer": "1/25",
+          "misconception": "divide-by-different-numbers",
+          "feedback": "Surat yigirma beshga, maxraj esa to'rtga bo'lindi. Ikkalasini bir xil songa, yigirma beshga bo'lamiz."
+        },
+        {
+          "answer": "1/5",
+          "misconception": "quarter-as-fifth",
+          "feedback": "Yuzda beshta yigirma bor, yigirma besh esa faqat to'rtta. Shuning uchun bu to'rtdan bir."
+        }
+      ]
     },
     {
       "kind": "write",
@@ -83,12 +94,25 @@
       "text": "Bir yuz yigirmani to'rtga bo'lsak, nechchi chiqadi?",
       "expect": { "kind": "number", "answer": "30", "prompt": "120 : 4 =" },
       "answerMode": "type",
+      "skills": ["pct-of-number"],
       "hints": [
         "Yigirma beshga emas, to'rtga bo'lamiz. Yigirma besh foiz, bu to'rtdan bir.",
         "Avval yuzni to'rtga bo'l, yigirma besh. Keyin yigirmani to'rtga bo'l, besh."
       ],
       "right": "Barakalla, o'ttiz! Kutubxonada o'ttizta ertak kitob bor.",
-      "wrong": "Hechqisi yo'q! Bir yuz yigirmani to'rtta teng guruhga bo'lib ko'r."
+      "wrong": "Hechqisi yo'q! Bir yuz yigirmani to'rtta teng guruhga bo'lib ko'r.",
+      "distractors": [
+        {
+          "answer": "95",
+          "misconception": "subtract-percent",
+          "feedback": "Yigirma besh foiz, bu yigirma beshni ayirish emas. Bu to'rtdan bir qism, shuning uchun to'rtga bo'lamiz."
+        },
+        {
+          "answer": "480",
+          "misconception": "multiply-instead-of-divide",
+          "feedback": "To'rt yuz sakson, bu to'rtga ko'paytirilgan son. Qismini topish uchun to'rtga bo'lamiz."
+        }
+      ]
     },
     {
       "kind": "write",
@@ -112,9 +136,11 @@
       "text": "Bozorda sakson kilo olma bor, uning ellik foizi sotildi. Necha kilo olma sotildi?",
       "expect": { "kind": "number", "answer": "40", "prompt": "80 ning 50% i =" },
       "answerMode": "type",
+      "skills": ["pct-of-number"],
       "hints": ["Saksondan ellikni ayirma. Ellik foiz, bu yarmi degani.", "Saksonni ikkita teng qismga bo'l."],
       "right": "To'g'ri, qirq kilo!",
-      "wrong": "Deyarli! Ellik foiz, bu butunning yarmi."
+      "wrong": "Deyarli! Ellik foiz, bu butunning yarmi.",
+      "distractors": [{ "answer": "30", "misconception": "subtract-percent", "feedback": "Foizni ayirmaymiz. Ellik foiz, bu yarmi, saksonning yarmi esa qirq." }]
     },
     {
       "kind": "say",

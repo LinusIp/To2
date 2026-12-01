@@ -3,6 +3,7 @@
   "skillId": "eq-two-step",
   "title": "Ikki qadamli chiziqli tenglama",
   "tutorId": "ziyo",
+  "skills": ["eq-two-step", "eq-one-step"],
   "steps": [
     {
       "kind": "say",
@@ -44,12 +45,22 @@
         "choices": ["Ikkala tomondan 3 ni ayiramiz", "Faqat chapdan 3 ni ayiramiz", "Ikkala tomonga 3 ni qo'shamiz"]
       },
       "answerMode": "choice",
-      "hints": [
-        "Tarozini esla: bir pallasidan olsang, ikkinchisidan ham shuncha olish kerak.",
-        "Plyus uchdan qutulish uchun uchni qo'shmaymiz, ayiramiz."
-      ],
+      "skills": ["eq-two-step"],
+      "hints": ["Tarozini esla: bir pallasidan olsang, ikkinchisidan ham shuncha olish kerak.", "Plyus uchdan qutulish uchun uchni qo'shmaymiz, ayiramiz."],
       "right": "To'g'ri! Ikkala tomondan uchni ayiramiz, tarozi muvozanatda qoladi.",
-      "wrong": "Deyarli! Bir tomonni o'zgartirsak, ikkinchisini ham xuddi shunday o'zgartiramiz."
+      "wrong": "Deyarli! Bir tomonni o'zgartirsak, ikkinchisini ham xuddi shunday o'zgartiramiz.",
+      "distractors": [
+        {
+          "answer": "Faqat chapdan 3 ni ayiramiz",
+          "misconception": "balance-one-side",
+          "feedback": "Bir tomondan olsak, tarozi qiyshayib qoladi. Ikkala tomondan ham uchni ayiramiz."
+        },
+        {
+          "answer": "Ikkala tomonga 3 ni qo'shamiz",
+          "misconception": "wrong-inverse-operation",
+          "feedback": "Uchni qo'shsak, chapda yana uch qo'shiladi va iks yolg'iz qolmaydi. Plyus uchdan qutulish uchun uchni ayiramiz."
+        }
+      ]
     },
     {
       "kind": "write",
@@ -63,12 +74,11 @@
       "text": "O'n bir ayiruv uch nechaga teng? Demak, ikki iks nechaga teng?",
       "expect": { "kind": "number", "answer": "8", "prompt": "2x =" },
       "answerMode": "type",
-      "hints": [
-        "Ayiramiz, qo'shmaymiz: o'n birdan uchni olib tashla.",
-        "Chapda plyus uch va minus uch bir-birini yo'qotadi, faqat ikki iks qoladi."
-      ],
+      "skills": ["eq-two-step", "eq-one-step"],
+      "hints": ["Ayiramiz, qo'shmaymiz: o'n birdan uchni olib tashla.", "Chapda plyus uch va minus uch bir-birini yo'qotadi, faqat ikki iks qoladi."],
       "right": "To'g'ri, sakkiz! Ikki iks sakkizga teng.",
-      "wrong": "Hechqisi yo'q! O'n birdan uchni ayirib ko'r."
+      "wrong": "Hechqisi yo'q! O'n birdan uchni ayirib ko'r.",
+      "distractors": [{ "answer": "14", "misconception": "add-instead-of-subtract", "feedback": "O'n to'rt chiqdimi? Biz uchni qo'shmaymiz, o'n birdan ayiramiz." }]
     },
     {
       "kind": "write",
@@ -103,12 +113,22 @@
       "text": "Sakkizni ikkiga bo'lsak, iks nechaga teng?",
       "expect": { "kind": "number", "answer": "4", "prompt": "x =" },
       "answerMode": "type",
-      "hints": [
-        "Ayirma, bo'l: ikki iks, bu ikkita bir xil iks.",
-        "Sakkizta toshni ikki qutiga teng bo'l. Har bir qutida nechta tosh bo'ladi?"
-      ],
+      "skills": ["eq-one-step"],
+      "hints": ["Ayirma, bo'l: ikki iks, bu ikkita bir xil iks.", "Sakkizta toshni ikki qutiga teng bo'l. Har bir qutida nechta tosh bo'ladi?"],
       "right": "Barakalla, to'rt! Iks to'rtga teng.",
-      "wrong": "Deyarli! Sakkizni ikkita teng qismga bo'lib ko'r."
+      "wrong": "Deyarli! Sakkizni ikkita teng qismga bo'lib ko'r.",
+      "distractors": [
+        {
+          "answer": "6",
+          "misconception": "subtract-instead-of-divide",
+          "feedback": "Ikki iks, bu iks karra ikki. Shuning uchun ikkini ayirmaymiz, sakkizni ikkiga bo'lamiz."
+        },
+        {
+          "answer": "16",
+          "misconception": "multiply-instead-of-divide",
+          "feedback": "O'n olti, bu sakkiz karra ikki. Ikki iks sakkiz bo'lsa, bitta iks kichikroq: sakkizni ikkiga bo'lamiz."
+        }
+      ]
     },
     {
       "kind": "write",
