@@ -29,8 +29,9 @@ import { Icon } from "@/components/ui/icons";
 import SuccessScreen from "@/components/ui/SuccessScreen";
 import ReportButton, { type ReportTarget } from "@/components/report/ReportButton";
 import { ScriptRunner, initialView, type LessonView } from "./runner";
+import { readTutorStream } from "@/lib/lesson/sse";
 import { voiceAnswer } from "./spoken";
-import { Caption, ChoiceRow, HintSheet, ListenPanel, RightSheet, TalkBar, TutorRow, TypePanel } from "./panels";
+import { Caption, ChoiceRow, HintSheet, ListenPanel, QuestionField, RightSheet, TalkBar, TutorRow, TypePanel } from "./panels";
 
 const ClassroomStage = lazy(() => import("@/components/stage/ClassroomStage"));
 
@@ -85,6 +86,8 @@ export default function StageLesson({ script, backHref = "/roadmap", practiceHre
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [listen, setListen] = useState<{ held: boolean; note?: string } | null>(null);
   const [doneSeen, setDoneSeen] = useState(false);
+  /** typing a question in the middle of the explanation (keyboard button on the talk bar) */
+  const [asking, setAsking] = useState(false);
   const prefs = useRef({ muted, slow });
   prefs.current = { muted, slow };
   const rkey = resumeKey(script.skillId, tutorId);
@@ -112,6 +115,16 @@ export default function StageLesson({ script, backHref = "/roadmap", practiceHre
           const { checkAnswer } = await import("@/lib/learning/checker");
           return { correct: checkAnswer(ask.expect, given).correct, xp: 0 };
         }
+      },
+      answerQuestion: async (question, ctx) => {
+        const res = await fetch("/api/tutor", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ mode: "interrupt", skillId: script.skillId, characterId: tutorId, grade: user?.grade ?? 6, question, simpler: ctx.simpler, segment: ctx.caption.slice(0, 600), step: ctx.step, steps: script.steps.length }),
+        });
+        const lines: string[] = [];
+        await readTutorStream(res, { onSegment: (seg) => void (seg.type !== "check" && lines.push(seg.say)) });
+        return lines.slice(0, 3);
       },
       onStep: (i) => writeResume(rkey, i),
       onDone: () => {
@@ -201,10 +214,10 @@ export default function StageLesson({ script, backHref = "/roadmap", practiceHre
       }
       return;
     }
-    // a question in the middle of the explanation: answering it is the lesson runner's job (interfaces-v4 §5,
-    // To2-ai-tutor). Until it lands, the tutor acknowledges it and carries on from the same spot.
+    // a question in the middle of the explanation (barge-in): the tutor answers, then "Davom et" resumes
     setListen(null);
-    runner.resume();
+    if (text) void runner.interject(text);
+    else runner.resume();
   }, [runner]);
 
   const talkEnd = useCallback(
@@ -316,13 +329,40 @@ export default function StageLesson({ script, backHref = "/roadmap", practiceHre
             <div className="flex-1" />
             <RightSheet xp={view.lastXp} combo={view.combo} onNext={() => runner?.next()} />
           </>
+        ) : panel === "check" ? (
+          <>
+            <div className="flex-1" />
+            <div className="flex flex-col gap-3" data-testid="check">
+              <MainButton onClick={() => runner?.next()}>{L.goOn}</MainButton>
+              <GhostButton block onClick={() => runner?.retry()}>
+                {L.explainAgain}
+              </GhostButton>
+            </div>
+          </>
         ) : panel === "done" ? (
           <div className="flex-1" />
+        ) : asking ? (
+          <QuestionField
+            onSend={(q) => {
+              setAsking(false);
+              void runner?.interject(q);
+            }}
+            onCancel={() => {
+              setAsking(false);
+              runner?.resume();
+            }}
+          />
         ) : (
           <>
             <div className="flex-1" />
             {panel === "ask" && ask?.expect.choices?.length ? <ChoiceRow ask={ask} picked={view.picked} onPick={(c) => runner?.answer(c)} disabled={view.tutorMode === "thinking"} /> : null}
-            <TalkBar onTalkStart={() => void talkStart()} onTalkEnd={talkEnd} onKeyboard={() => (answering && ask ? runner?.setAnswerPanel("type") : undefined)} keyboardPressed={false} disabled={!ready} />
+            <TalkBar onTalkStart={() => void talkStart()} onTalkEnd={talkEnd} onKeyboard={() => {
+                if (answering && ask) runner?.setAnswerPanel("type");
+                else if (runner) {
+                  runner.pause();
+                  setAsking(true);
+                }
+              }} keyboardPressed={false} disabled={!ready} />
             {tip && <p className="lesson-tip">{L.askAnytime}</p>}
           </>
         )}

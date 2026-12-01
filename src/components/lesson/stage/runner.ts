@@ -15,7 +15,7 @@ import type { StageHandle } from "@/components/stage/types";
 /** What the tutor is doing (the label next to the tutor's name). */
 export type TutorMode = "speaking" | "writing" | "listening" | "waiting" | "thinking";
 /** Which bottom panel the lesson shows. */
-export type Panel = "talk" | "ask" | "type" | "listen" | "hint" | "right" | "done";
+export type Panel = "talk" | "ask" | "type" | "listen" | "hint" | "right" | "check" | "done";
 
 export interface LessonView {
   panel: Panel;
@@ -86,6 +86,11 @@ export interface RunnerDeps {
   onDone?(view: LessonView): void;
   /** a step started (resume point) */
   onStep?(index: number): void;
+  /**
+   * Barge-in: answer a learner's question asked mid-explanation (lines to speak, Uzbek). The general runner with
+   * note-layer drawings is To2-ai-tutor's (§5); the screens pass /api/tutor mode "interrupt" here.
+   */
+  answerQuestion?(question: string, ctx: { step: number; caption: string; simpler: boolean }): Promise<string[]>;
   sleep?(ms: number): Promise<void>;
 }
 
@@ -104,6 +109,9 @@ function waiter<T>(): Waiter<T> {
   const promise = new Promise<T>((r) => (resolve = r));
   return { promise, resolve };
 }
+
+export const CHECK_LINE = "Tushunarli bo‘ldimi? Davom etamizmi?";
+export const FALLBACK_ANSWER = "Yaxshi savol! Keling, avval shu qadamni tugatamiz, keyin yana so‘ra.";
 
 /** Is a step's board work actually drawing (vs. erase/highlight only)? */
 const hasChalk = (c?: BoardCommand[]) => !!c && c.length > 0;
@@ -248,6 +256,49 @@ export class ScriptRunner {
   /** "Qayta urinish" (hint sheet) */
   retry() {
     this.tapW?.resolve("retry");
+  }
+  /**
+   * The learner asked something in the middle of the explanation (the lesson is paused): the tutor answers in a few
+   * spoken lines, then asks "Tushunarli bo‘ldimi?" — Davom et resumes from the exact spot, Yana tushuntir explains again.
+   */
+  async interject(question: string): Promise<void> {
+    if (this.stopped || !question.trim()) return this.resume();
+    if (!this.paused) this.pause();
+    const { tutor } = this.deps.stage;
+    const main = this.speech; // the paused line of the lesson, resumed afterwards
+    const before = { panel: this.view.panel, caption: this.view.caption, tutorMode: this.view.tutorMode, clock: { ...this.captionClock } };
+    for (let simpler = false; ; simpler = true) {
+      this.set({ panel: "talk", tutorMode: "thinking", heard: question });
+      tutor.lookAt("learner");
+      void tutor.gesture("think");
+      let lines: string[] = [];
+      try {
+        lines = (await this.deps.answerQuestion?.(question, { step: this.view.step, caption: before.caption, simpler })) ?? [];
+      } catch {
+        lines = [];
+      }
+      if (this.stopped) return;
+      if (!lines.length) lines = [FALLBACK_ANSWER];
+      for (const line of lines) {
+        if (this.stopped) return;
+        await this.beginLine(line, "speaking").done;
+      }
+      if (this.stopped) return;
+      this.set({ panel: "check" });
+      this.tapW = waiter();
+      const asking = this.beginLine(CHECK_LINE, "speaking").done;
+      const tap = await this.tapW.promise;
+      this.tapW = null;
+      this.speech?.stop();
+      await asking;
+      if (this.stopped) return;
+      if (tap !== "retry") break; // "Yana tushuntir" → a simpler explanation, then ask again
+    }
+    // back to the lesson, exactly where it stopped
+    this.speech = main;
+    this.captionClock = before.clock;
+    this.set({ panel: before.panel, caption: before.caption, tutorMode: before.tutorMode, heard: "" });
+    this.resume();
   }
   /** "Javobni ko‘rsat" after 2 misses (hint sheet) */
   showAnswer() {

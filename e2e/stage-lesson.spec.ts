@@ -100,3 +100,21 @@ test("the stage's handle: write / zoom / tutor", async ({ page }) => {
   });
   expect(ok).toBe(true);
 });
+
+test("barge-in: a typed question mid-explanation is answered, then Davom et resumes the same step", async ({ page }) => {
+  await guest(page);
+  await page.goto(URL);
+  await expect(lesson(page)).toHaveAttribute("data-ready", "1", { timeout: 30_000 });
+  await expect(page.getByTestId("caption")).toContainText("Salom!");
+  const step = await lesson(page).getAttribute("data-step");
+  await page.getByTestId("keyboard").click();
+  await page.getByTestId("question-input").fill("Nega maxrajlarni oltiga keltirdik?");
+  await page.getByTestId("question-input").press("Enter");
+  const check = page.getByTestId("check");
+  await expect(check).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByTestId("caption")).toContainText("Tushunarli bo‘ldimi?");
+  await expect(lesson(page)).toHaveAttribute("data-step", step!);
+  await check.getByRole("button", { name: "Davom et" }).click();
+  await expect(check).toHaveCount(0);
+  await expect.poll(async () => Number(await lesson(page).getAttribute("data-step")), { timeout: 60_000 }).toBeGreaterThan(Number(step));
+});

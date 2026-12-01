@@ -81,6 +81,7 @@
   height: 52px; border-radius: 14px; border: 2px solid var(--color-brand-line); background: var(--color-brand-soft); padding: 0 14px;
   font-size: 24px; font-weight: 900; color: var(--color-brand); box-sizing: border-box; outline: none;
 }
+.lesson-input.small { font-size: 17px; font-weight: 800; color: var(--color-ink); }
 .lesson-input::placeholder { color: var(--color-brand-line); }
 .lesson-input:focus-visible { box-shadow: 0 0 0 3px var(--color-brand-ring); }
 .lesson-send { height: 52px; border-radius: 14px; padding: 0 18px; font-size: 15px; }

@@ -243,3 +243,49 @@ describe("replay", () => {
     expect(r.view.panel).toBe("done");
   });
 });
+
+describe("barge-in", () => {
+  it("pauses, answers the question, asks “Tushunarli bo‘ldimi?”, then resumes the same step", async () => {
+    const { r, log } = make();
+    const asked: string[] = [];
+    (r as unknown as { deps: RunnerDeps }).deps.answerQuestion = async (q) => {
+      asked.push(q);
+      return ["Chunki bo‘laklar bir xil bo‘lishi kerak."];
+    };
+    const play = r.play();
+    await until(() => log.includes("say:Salom!"));
+    r.pause();
+    const step = r.view.step;
+    const answering = r.interject("Nega?");
+    await until(() => r.view.panel === "check");
+    expect(asked).toEqual(["Nega?"]);
+    expect(log).toContain("say:Chunki bo‘laklar bir xil bo‘lishi kerak.");
+    expect(log).toContain("say:Tushunarli bo‘ldimi? Davom etamizmi?");
+    expect(r.view.step).toBe(step);
+    // "Yana tushuntir" asks again (simpler), then "Davom et" goes back to the lesson
+    r.retry();
+    await until(() => asked.length === 2 && r.view.panel === "check");
+    r.next();
+    await answering;
+    expect(r.view.paused).toBe(false);
+    await until(() => r.view.panel === "ask");
+    r.stop();
+    await play;
+  });
+
+  it("no answer from the server → a friendly line, never silence", async () => {
+    const { r, log } = make();
+    (r as unknown as { deps: RunnerDeps }).deps.answerQuestion = async () => {
+      throw new Error("offline");
+    };
+    const play = r.play();
+    await until(() => log.includes("say:Salom!"));
+    const answering = r.interject("Nega?");
+    await until(() => r.view.panel === "check");
+    expect(log.some((l) => l.startsWith("say:Yaxshi savol!"))).toBe(true);
+    r.next();
+    await answering;
+    r.stop();
+    await play;
+  });
+});

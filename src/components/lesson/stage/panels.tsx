@@ -81,17 +81,24 @@ export const Caption = memo(function Caption({ text, progress, small }: { text: 
 /** Push to talk: press and hold → listen, release → send; a short tap opens the listening card (tap again to send). */
 export function TalkBar({ onTalkStart, onTalkEnd, onKeyboard, keyboardPressed, disabled }: { onTalkStart: () => void; onTalkEnd: (held: boolean) => void; onKeyboard: () => void; keyboardPressed?: boolean; disabled?: boolean }) {
   const down = useRef(0);
+  // the latest handlers: the release may arrive after this bar is unmounted (the listening card replaces it)
+  const cb = useRef({ onTalkEnd });
+  cb.current = { onTalkEnd };
   const start = (e: ReactPointerEvent<HTMLButtonElement>) => {
     if (disabled || e.button > 0) return;
-    e.currentTarget.setPointerCapture?.(e.pointerId);
+    e.preventDefault();
     down.current = performance.now();
+    const release = () => {
+      window.removeEventListener("pointerup", release);
+      window.removeEventListener("pointercancel", release);
+      if (!down.current) return;
+      const held = performance.now() - down.current > 450;
+      down.current = 0;
+      cb.current.onTalkEnd(held);
+    };
+    window.addEventListener("pointerup", release);
+    window.addEventListener("pointercancel", release);
     onTalkStart();
-  };
-  const end = () => {
-    if (!down.current) return;
-    const held = performance.now() - down.current > 450;
-    down.current = 0;
-    onTalkEnd(held);
   };
   return (
     <div className="flex gap-3">
@@ -100,8 +107,7 @@ export function TalkBar({ onTalkStart, onTalkEnd, onKeyboard, keyboardPressed, d
         aria-label={L.talkAria}
         disabled={disabled}
         onPointerDown={start}
-        onPointerUp={end}
-        onPointerCancel={end}
+        onContextMenu={(e) => e.preventDefault()}
         onKeyDown={(e) => {
           if ((e.key === " " || e.key === "Enter") && !e.repeat) {
             e.preventDefault();
@@ -251,5 +257,42 @@ export function RightSheet({ xp, combo, onNext }: { xp: number; combo: number; o
     <div className="lesson-sheet" data-testid="right-sheet">
       <FeedbackSheet kind="right" title={L.right} detail={L.rightDetail(xp, combo)} action={{ label: L.next, onClick: onNext }} />
     </div>
+  );
+}
+
+/** A typed question in the middle of the explanation (the keyboard button on the talk bar). */
+export function QuestionField({ onSend, onCancel }: { onSend: (q: string) => void; onCancel: () => void }) {
+  const [v, setV] = useState("");
+  const send = () => v.trim() && onSend(v.trim());
+  return (
+    <>
+      <div className="flex-1" />
+      <label htmlFor="lesson-question" className="mb-1.5 text-[13px] font-extrabold text-mut">
+        {L.questionLabel}
+      </label>
+      <div className="flex items-center gap-2.5">
+        <input
+          id="lesson-question"
+          className="lesson-input small min-w-0 flex-1"
+          value={v}
+          autoFocus
+          maxLength={300}
+          enterKeyHint="send"
+          placeholder={L.questionPlaceholder}
+          onChange={(e) => setV(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") send();
+            if (e.key === "Escape") onCancel();
+          }}
+          data-testid="question-input"
+        />
+        <MainButton block={false} className="lesson-send" onClick={send} disabled={!v.trim()}>
+          {L.send}
+        </MainButton>
+      </div>
+      <button type="button" className="mt-2 min-h-tap self-center px-3 text-[13px] font-extrabold text-brand ui-ring" onClick={onCancel}>
+        {L.cancel}
+      </button>
+    </>
   );
 }
