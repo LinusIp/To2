@@ -119,6 +119,9 @@
   min-height: var(--spacing-tap); padding: 14px 20px; border: 0; border-radius: 16px; background: rgb(27 31 42 / 0.82); color: var(--color-white);
   font-size: 16px; font-weight: 900; cursor: pointer;
 }
+/* the v4 AIError screen over the lesson (the tutor heard nothing): full screen, the lesson stays frozen underneath */
+.lesson-overlay { position: fixed; inset: 0; z-index: 40; overflow-y: auto; background: var(--color-ground); }
+
 /* LessonExit "Chiqish": the red text button under "Davom etish" (mockup) */
 .v2-ghost.lesson-leave, .v2-ghost.lesson-leave:hover { color: var(--color-bus-red); }
 
