@@ -1,12 +1,13 @@
-// Buttons.
-//   v2 (docs/mockups/v2) — use these in new / restyled screens:
-//     <MainButton>   the ONE green main button per screen (.v2-main): 60 px, chunky 5 px edge that presses in.
-//                    tone="red" only for Qizil avtobus (mockup 9). `href` renders a next/link.
-//     <GhostButton>  the quiet white button next to it (.v2-ghost), ≥ 56 px.
-//   v1 — <Button variant> / <LinkButton variant> (globals.css .btn*), kept for screens not restyled yet.
+// Buttons (design v4: 52 px, r16, UPPERCASE 16/900 .06em, a 4 px bottom edge that the button sinks into on press).
+//     <MainButton>   the ONE main button per screen (.v2-main). tone: "green" (continue / check — the default),
+//                    "blue" (brand: a sheet's "Davom etish", "Yuborish"), "amber" (after a wrong answer: "Tushundim"),
+//                    "red" only for Qizil avtobus. Disabled = grey (line fill, faint text). `href` renders a next/link.
+//     <GhostButton>  tone "secondary" (white, edge border + edge — "Menda hisob bor") or "text" (no box, brand text —
+//                    "Eslatmani sozlash"). Content width unless `block`.
+//   v1 — <Button variant> / <LinkButton variant> (globals.css .btn*), restyled to v4, kept for screens not rebuilt yet.
 // All of them: ≥ 44 px targets, a visible focus ring (.ui-ring), press-in on :active, no motion under
-// prefers-reduced-motion / calm mode (globals.css kills transitions there). `data-force="hover|pressed|focus"` shows a
-// state without the pointer (only for the /dev/ui gallery).
+// prefers-reduced-motion / calm mode (globals.css). `data-force="hover|pressed|focus"` shows a state without the pointer
+// (only for the /dev/ui gallery).
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 
@@ -23,7 +24,7 @@ export function LinkButton({ variant = "default", block, className, ...rest }: C
   return <Link className={cls(variant, block, className)} {...rest} />;
 }
 
-/* ───────────── v2 ───────────── */
+/* ───────────── v4 ───────────── */
 
 type V2Props = Omit<ComponentProps<"button">, "children"> & {
   children: ReactNode;
@@ -57,12 +58,16 @@ function V2Button({ base, href, icon, children, className = "", type = "button",
   );
 }
 
-/** The ONE green main button of a screen. Full width unless `block={false}`. */
-export function MainButton({ tone = "green", block = true, className = "", ...rest }: V2Props & { tone?: "green" | "red"; block?: boolean }) {
-  return <V2Button base={`v2-main ${tone === "red" ? "red" : ""} ${block ? "" : "w-auto! px-7"}`} className={className} {...rest} />;
+export type MainTone = "green" | "blue" | "amber" | "red";
+
+/** The ONE main button of a screen. Full width unless `block={false}`. */
+export function MainButton({ tone = "green", block = true, className = "", ...rest }: V2Props & { tone?: MainTone; block?: boolean }) {
+  return <V2Button base={`v2-main ${tone === "green" ? "" : tone} ${block ? "" : "w-auto! px-7"}`} className={className} {...rest} />;
 }
 
-/** The quiet secondary button (white, 2 px line, 4 px edge). Content width unless `block`. */
-export function GhostButton({ block = false, className = "", ...rest }: V2Props & { block?: boolean }) {
-  return <V2Button base={`v2-ghost inline-flex items-center justify-center gap-2 px-5 ${block ? "w-full" : ""}`} className={className} {...rest} />;
+export type GhostTone = "secondary" | "text";
+
+/** The quiet button next to it: "secondary" (white, edge border + 4 px edge) or "text" (no box, brand text). */
+export function GhostButton({ block = false, tone = "secondary", className = "", ...rest }: V2Props & { block?: boolean; tone?: GhostTone }) {
+  return <V2Button base={`v2-ghost ${tone === "text" ? "text" : ""} inline-flex items-center justify-center gap-2 px-5 ${block ? "w-full" : ""}`} className={className} {...rest} />;
 }

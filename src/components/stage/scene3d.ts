@@ -1,0 +1,243 @@
+// The classroom stage's three.js part (lazy chunk: imported by ClassroomStage only when the stage is
+// on screen). One transparent canvas over the painting: the live Tripo tutor (src/lib/tutor) under an
+// orthographic camera that shows exactly the image rectangle the DOM shows (geometry.ts), lit to match
+// the painting (warm sun from the left window, warm ambient, cool rim from the right), plus a soft
+// floor shadow. One rAF loop; it stops when the stage is hidden or off-screen.
+import * as THREE from "three";
+import { loadTripoRig, type TripoId } from "@/lib/tutor/load";
+import { createTutorController, type TutorController } from "@/lib/tutor/controller";
+import { newDpr, resetDpr, stepDpr } from "@/lib/anim/pixelRatio";
+import { FLAT, FLOOR_Z, IMG, SPOTS_IMG, TUTOR_HEIGHT, flatToWorldXYZ, frustum, type View } from "./geometry";
+
+export { THREE };
+
+export interface Stage3D {
+  setView(v: View, cw: number, ch: number): void;
+  /** load a tutor (replaces the current one); resolves with its controller, placed at the front spot */
+  setTutor(id: TripoId, calm: boolean): Promise<TutorController>;
+  setRunning(on: boolean): void;
+  /** frame stats since the last call (for the dev page) */
+  stats(): { fps: number; ms: number; calls: number; triangles: number; dpr: number };
+  dispose(): void;
+}
+
+/** A tutor that does nothing visible (no WebGL / model failed): keeps every promise timing honest. */
+export function nullTutor(): TutorController {
+  const root = new THREE.Group();
+  const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+  return {
+    root,
+    update() {},
+    say: (text) => wait(Math.min(5000, 400 + text.split(/\s+/).length * 330)),
+    lookAt() {},
+    gesture: () => wait(600),
+    walkTo: async (s) => void root.position.copy(s),
+    write: (_p, ms) => wait(ms),
+    penUp() {},
+    event() {},
+    setCalm() {},
+    dispose() {},
+  };
+}
+
+/**
+ * A tutor that forwards every call to `current`, swappable: the stage hands this out when the 3D tutor is slow to
+ * arrive (the lesson can start), then swaps the real one in at the same spot. `root` always reads the current one.
+ */
+export function delegatingTutor(initial: TutorController): TutorController & { swap(next: TutorController): void; readonly real: boolean } {
+  let cur = initial;
+  let real = false;
+  return {
+    get root() {
+      return cur.root;
+    },
+    get real() {
+      return real;
+    },
+    swap(next) {
+      next.root.position.copy(cur.root.position);
+      next.root.rotation.copy(cur.root.rotation);
+      cur = next;
+      real = true;
+    },
+    update: (dt) => cur.update(dt),
+    say: (t, a) => cur.say(t, a),
+    lookAt: (t) => cur.lookAt(t),
+    gesture: (g) => cur.gesture(g),
+    walkTo: (s) => cur.walkTo(s),
+    write: (p, ms) => cur.write(p, ms),
+    penUp: () => cur.penUp(),
+    event: (e) => cur.event(e),
+    setCalm: (c) => cur.setCalm(c),
+    dispose: () => cur.dispose(),
+  };
+}
+
+function shadowTexture() {
+  const c = document.createElement("canvas");
+  c.width = c.height = 64;
+  const g = c.getContext("2d")!;
+  const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  grad.addColorStop(0, "rgba(60,30,10,0.42)");
+  grad.addColorStop(1, "rgba(60,30,10,0)");
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 64, 64);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+export function createStage3D(canvas: HTMLCanvasElement): Stage3D {
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "high-performance" });
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
+  renderer.setClearColor(0x000000, 0);
+  const dpr = newDpr(window.devicePixelRatio, 2);
+  renderer.setPixelRatio(dpr.ratio);
+
+  const scene = new THREE.Scene();
+  const cam = new THREE.OrthographicCamera(0, 1, 0, -1, -3000, 3000);
+  cam.position.set(0, 0, 1500);
+
+  const hemi = new THREE.HemisphereLight(0xfff1df, 0xc9a07a, 1.35);
+  const sun = new THREE.DirectionalLight(0xffd29a, 2.4);
+  sun.position.set(-600, 500, 700);
+  const rim = new THREE.DirectionalLight(0xcfe0ff, 0.9);
+  rim.position.set(700, 300, -300);
+  scene.add(hemi, sun, rim);
+
+  const shadowTex = shadowTexture();
+  const shadowGeo = new THREE.PlaneGeometry(1, 1);
+  const shadowMat = new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false, toneMapped: false });
+  const shadow = new THREE.Mesh(shadowGeo, shadowMat);
+  shadow.renderOrder = -1;
+  scene.add(shadow);
+
+  let tutor: TutorController | null = null;
+  let tutorScale = 1;
+  let loadSeq = 0;
+  let cw = 1;
+  let ch = 1;
+  let running = false;
+  let raf = 0;
+  let last = 0;
+  let disposed = false;
+  // stats
+  let frames = 0;
+  let busy = 0;
+  let statT0 = performance.now();
+
+  function resize() {
+    renderer.setPixelRatio(dpr.ratio);
+    renderer.setSize(cw, ch, false);
+  }
+
+  function frame(now: number) {
+    raf = requestAnimationFrame(frame);
+    const t0 = performance.now();
+    const dtMs = last ? now - last : 16.7;
+    last = now;
+    if (stepDpr(dpr, dtMs)) resize();
+    const dt = Math.min(0.05, dtMs / 1000);
+    if (tutor) {
+      tutor.update(dt);
+      const p = tutor.root.position;
+      shadow.visible = tutor.root.visible;
+      shadow.position.set(p.x, p.y - 4, p.z - 60);
+      shadow.scale.set(240 * (tutorScale / 0.85), 52 * (tutorScale / 0.85), 1);
+    } else shadow.visible = false;
+    renderer.render(scene, cam);
+    frames++;
+    busy += performance.now() - t0;
+  }
+
+  function setRunning(on: boolean) {
+    if (disposed || on === running) return;
+    running = on;
+    if (on) {
+      last = 0;
+      resetDpr(dpr);
+      raf = requestAnimationFrame(frame);
+    } else cancelAnimationFrame(raf);
+  }
+
+  return {
+    setView(v, w, h) {
+      if (w !== cw || h !== ch) {
+        cw = Math.max(1, w);
+        ch = Math.max(1, h);
+        resize();
+      }
+      const [l, r, t, b] = frustum(v, cw, ch);
+      cam.left = l;
+      cam.right = r;
+      cam.top = t;
+      cam.bottom = b;
+      cam.updateProjectionMatrix();
+      if (!running && tutor) renderer.render(scene, cam); // keep a paused stage in sync (calm snap, resize)
+    },
+
+    async setTutor(id, calm) {
+      const seq = ++loadSeq;
+      const rig = await loadTripoRig(id);
+      if (disposed || seq !== loadSeq) {
+        rig.dispose();
+        throw new Error("superseded");
+      }
+      const ctl = createTutorController(rig, { calm });
+      tutorScale = TUTOR_HEIGHT / (rig.height || 750);
+      ctl.root.scale.setScalar(tutorScale);
+      ctl.root.position.set(SPOTS_IMG.front.x, -SPOTS_IMG.front.y, FLOOR_Z);
+      // where "learner" / "board" / "answers" are in this scene (the camera looks down −Z)
+      ctl.setAnchors({
+        learner: new THREE.Vector3(IMG.w / 2, -SPOTS_IMG.front.y + TUTOR_HEIGHT * 0.85, 3000),
+        board: new THREE.Vector3(...flatToWorldXYZ(FLAT.w / 2, FLAT.h / 2)),
+        answers: new THREE.Vector3(IMG.w / 2, -IMG.h, 1500),
+      });
+      if (tutor) {
+        scene.remove(tutor.root);
+        tutor.dispose();
+      }
+      tutor = ctl;
+      scene.add(ctl.root);
+      renderer.compile(scene, cam); // no shader hitch on the first frame
+      return ctl;
+    },
+
+    setRunning,
+
+    stats() {
+      const now = performance.now();
+      const secs = Math.max(0.001, (now - statT0) / 1000);
+      const out = {
+        fps: frames / secs,
+        ms: frames ? busy / frames : 0,
+        calls: renderer.info.render.calls,
+        triangles: renderer.info.render.triangles,
+        dpr: dpr.ratio,
+      };
+      frames = 0;
+      busy = 0;
+      statT0 = now;
+      return out;
+    },
+
+    dispose() {
+      disposed = true;
+      setRunning(false);
+      cancelAnimationFrame(raf);
+      if (tutor) {
+        scene.remove(tutor.root);
+        tutor.dispose();
+        tutor = null;
+      }
+      shadowGeo.dispose();
+      shadowMat.dispose();
+      shadowTex.dispose();
+      scene.clear();
+      renderer.dispose();
+      renderer.forceContextLoss();
+    },
+  };
+}

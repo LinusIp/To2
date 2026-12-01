@@ -1,76 +1,136 @@
-// Buddy UI v2 design tokens (docs/mockups/v2) — the typed mirror of the `@theme static` block in src/app/globals.css.
-// The CSS is what the browser uses; this file is for TS code (inline styles, canvas/three.js colours, the /dev/ui page).
-// src/config/tokens.test.ts parses globals.css and fails if a value here and there differ, or one side has a token the
-// other lacks. To change a token: edit BOTH places.
+// Buddy UI v4 design tokens (docs/design/buddy-design-v4/generator/v3ds.py) — the typed mirror of the `@theme static`
+// block in src/app/globals.css. The CSS is what the browser uses; this file is for TS code (inline styles, canvas/three.js
+// colours, the /dev/ui page). src/config/tokens.test.ts parses globals.css and fails if a value here and there differ, or
+// one side has a token the other lacks. To change a token: edit BOTH places.
+//
+// v4 in one line: white ground, 2 px #E5E7EB lines, a 4 px tactile bottom edge on everything you can press, Nunito
+// 700–900, green = continue / correct, blue = brand / selection, amber = wrong (never red), orange = streak, gold = XP.
 //
 // Use in components, in this order of preference:
 //   1. Tailwind utilities generated from the theme:  bg-cta  text-ink  border-line  rounded-pill  shadow-press-cta  text-h2
 //   2. CSS variables in inline styles / CSS:          style={{ background: tokenVar.color.cta }}  →  var(--color-cta)
-//   3. Raw values (canvas, three.js, SVG exports):     color.cta  →  "#2c6b35"
+//   3. Raw values (canvas, three.js, SVG exports):     color.cta  →  "#1d8336"
 // Never hard-code a hex in a screen: if a colour is missing, add a token here + in globals.css.
+//
+// Where v4 differs from v3ds.py on purpose (WCAG AA; see docs/interfaces-v4.md §1b):
+//   green #1f8a3a → cta #1d8336 (white 16 px text: 4.42 → 4.83:1) · text on white uses streak-ink / xp-ink (the
+//   mockup's #ff7a1a / #d99a00 text is 2.6 / 2.5:1) · inactive tab labels #8a93a3 → tab-ink #6b7385 (3.1 → 4.75:1) ·
+//   block-orange keeps #e0721a (white 26 px on #f97316 is 2.7:1, under the 3:1 large-text limit).
 
-/** v2 palette (raw values) */
+/** v4 palette (raw values). v2 names stay as aliases (same value as their v4 twin, see `v2Alias`). */
 export const color = {
-  // surfaces + text
-  paper: "#fbf5ec", // page background
-  "paper-2": "#f6eee1", // desktop page / sunk areas
-  sky: "#d6e8fd", // the sky that continues below the painted map / tower
-  "sky-soft": "#eaf3fd",
-  "sky-hill": "#c4e0f6", // tutor-picker hero hill
+  // ── surfaces + text ──
+  ground: "#ffffff", // screen background (html/body)
+  "ground-2": "#f5f6f8", // sunk areas, settings page, avatar wells
   card: "#ffffff",
-  white: "#ffffff", // text / icons on a coloured fill (same as Tailwind's white)
-  ink: "#1c1a17", // 16:1 on paper
-  mut: "#6b6357", // 5.5:1 on paper, 5.9:1 on white
-  faint: "#8a8174", // decorative only (aria-hidden key numbers) — never for text people must read
-  line: "#efe5d6", // borders + the 3D edge under white cards
-  edge: "#e3d7c3", // the 3D edge under white buttons
-  soft: "#f5ede0",
-  soft2: "#efe5d6", // = line, kept raw: high-contrast mode re-colours line but not soft2
-  scrim: "rgba(28, 26, 23, 0.45)", // backdrop behind a bottom sheet
-  // the ONE green main button per screen
-  cta: "#2c6b35", // white on it 6.4:1
-  "cta-pressed": "#1d4d25", // pressed + its 3D bottom edge — white 9.8:1
-  gold: "#ffc42e",
-  "gold-dark": "#f0a400",
-  tan: "#e7b472", // ink on tan 9.2:1
-  "tan-soft": "#f3e9d8", // active tab pill
-  flame: "#c2410c", // streak / timer text on white pills (5.2:1)
-  // games hub
-  navy: "#101548",
-  "navy-2": "#1e2563", // games cards / navy tab bar
-  "navy-3": "#2a3280", // navy active pill — white 11:1
-  "navy-ink": "#b9bee6", // tab labels on navy 7.7:1
-  "tab-ink": "#6f675b", // tab labels on white 4.8:1
-  "side-ink": "#5d5549", // sidebar links on white
-  streak: "#fff4dc", // sidebar streak chip
-  "streak-ink": "#8a5300",
-  "streak-edge": "#f7dfa8",
-  // the 4 answer blocks (index 0–3) and their 3D bottom edges — lighter, as in the mockup: white 26 px / 900 text ≥ 3:1
-  // (large text); the small 1–4 key sits on a white badge in ink. Also used by Blok minorasi (TowerGame BLOCK colours).
-  "block-blue": "#3b82f6",
-  "block-blue-edge": "#1f5fc9",
+  white: "#ffffff", // text / icons on a coloured fill
+  ink: "#1b1f2a", // 16.4:1 on white
+  "ink-2": "#4b5262", // secondary text 7.8:1
+  mut: "#667085", // muted text 5.0:1 on white, 4.6:1 on ground-2
+  faint: "#9aa1ad", // decorative / disabled only — never for text people must read
+  line: "#e5e7eb", // 2 px borders + the 3 px edge under cards
+  edge: "#d5d9e0", // the border + 4 px edge of white pressables (v3ds LINE2)
+  "line-strong": "#8a93a3", // a UI outline that must reach 3:1 (switch track off)
+  scrim: "rgba(15, 19, 32, 0.45)", // dim behind a bottom sheet
+  // ── green: continue / correct (the ONE main button per screen) ──
+  cta: "#1d8336", // white on it 4.83:1
+  "cta-pressed": "#156a2b", // its 4 px bottom edge
+  success: "#1d8336", // a right answer: check marks, the progress fill
+  "success-soft": "#e7f6ea", // right-answer sheet / tile background
+  "success-ink": "#145a26", // text on success-soft 7.4:1
+  "success-line": "#7cc98d", // right tile border + edge
+  // ── blue: brand / selection / navigation ──
+  brand: "#2563eb", // white on it 5.2:1
+  "brand-pressed": "#1a49b8",
+  "brand-soft": "#eaf1fe", // a selected tile / the active tab (brand text on it 4.6:1)
+  "brand-line": "#84aef7", // a selected tile's border + edge
+  "brand-ring": "#b9d0fb", // the active tab's border
+  // ── amber: wrong (never red) ──
+  wrong: "#b45f06", // the "Tushundim" button — white on it 4.6:1
+  "wrong-pressed": "#8c4903",
+  "wrong-soft": "#fff3e0", // wrong-answer sheet / tile background
+  "wrong-ink": "#7a3f02", // text on wrong-soft 8.4:1
+  "wrong-line": "#f2c27c", // wrong tile border + edge
+  // ── orange: streak · gold: XP ──
+  streak: "#ff7a1a", // flame fill / icon (not for text: 2.6:1)
+  "streak-ink": "#c2410c", // streak numbers on white 5.2:1
+  "streak-soft": "#ffe1c9", // today's ring on the streak week
+  xp: "#ffb800", // XP / done fill, gold progress (not for text)
+  "xp-pressed": "#c98f00", // edge under gold blocks
+  "xp-icon": "#d99a00", // the HUD bolt icon
+  "xp-ink": "#9a6a00", // XP numbers on white 4.75:1
+  purple: "#7c4ddb", // "YANGI MASHQ" eyebrow 5.3:1
+  // ── navy: the games hub ──
+  navy: "#12164a", // games screen ground + tab bar
+  "navy-2": "#1d2266", // games cards
+  "navy-3": "#262d86", // active tab / top border on navy — white 11:1
+  "navy-line": "#2b3290", // games card border
+  "navy-edge": "#0a0d33", // games card bottom edge
+  "navy-ring": "#3a43a8", // active navy tab border
+  "navy-ink": "#8e94c8", // tab labels on navy 5.8:1
+  "navy-sub": "#a9b0e3", // card subtitles on navy-2 6.8:1
+  // ── sky (painted worlds continue in it) ──
+  sky: "#bfe3ff",
+  "sky-soft": "#e6f4ff", // voxel clouds
+  "sky-hill": "#c4e0f6", // tutor-picker hero hill (v2, no v4 twin yet)
+  // ── answer blocks (index 0–3) + their bottom edges; white 26 px / 900 text ≥ 3:1 (large text) on all four ──
+  "block-blue": "#2563eb",
+  "block-blue-edge": "#1a49b8",
   "block-orange": "#e0721a",
   "block-orange-edge": "#a85310",
-  "block-green": "#2e9a4c",
-  "block-green-edge": "#1f7036",
-  "block-red": "#e5533f",
+  "block-green": "#1d8336",
+  "block-green-edge": "#156a2b",
+  "block-purple": "#7c4ddb",
+  "block-purple-edge": "#5b33ad",
+  "block-red": "#e5533f", // v2's 4th block (Qizil avtobus art); v4 uses purple as the 4th answer colour
   "block-red-edge": "#b23a28",
-  // hints: tip = encouragement (green), soft = after a miss (warm) — never red
-  "hint-tip": "#e7f0e3",
-  "hint-tip-ink": "#24502b",
-  "hint-soft": "#fbf1e2",
-  "hint-soft-ink": "#6b4a12",
-  // answer feedback: right = green, wrong = soft tan (no red error states anywhere)
-  success: "#2c6b35",
-  "success-soft": "#eaf4eb",
-  "soft-wrong": "#e7b472",
-  "soft-wrong-bg": "#fbf1e2",
-  // Qizil avtobus (mockup 9) uses its bus red for its main button — a brand colour, not an error
+  // Qizil avtobus: its bus red is a brand colour, not an error
   "bus-red": "#d63a2f",
   "bus-red-edge": "#9c2a21",
+
+  // ── v2 names, kept until Phase 2 removes their last use (values = their v4 twin in v2Alias) ──
+  paper: "#ffffff",
+  "paper-2": "#f5f6f8",
+  soft: "#f5f6f8",
+  soft2: "#e5e7eb",
+  gold: "#ffb800",
+  "gold-dark": "#c98f00",
+  tan: "#84aef7",
+  "tan-soft": "#eaf1fe",
+  flame: "#c2410c",
+  "tab-ink": "#6b7385", // inactive tab labels 4.75:1 (the mockup's #8a93a3 is 3.1:1)
+  "side-ink": "#4b5262",
+  "streak-edge": "#ffe1c9",
+  "hint-tip": "#e7f6ea",
+  "hint-tip-ink": "#145a26",
+  "hint-soft": "#fff3e0",
+  "hint-soft-ink": "#7a3f02",
+  "soft-wrong": "#f2c27c",
+  "soft-wrong-bg": "#fff3e0",
 } as const;
 
-/** v1 names kept working (pages not restyled yet). Aliases point at a v2 token; the rest keep their raw value. */
+/** v2 name → the v4 token it now mirrors (tokens.test.ts checks the values are equal). Phase 2 replaces the v2 names. */
+export const v2Alias = {
+  paper: "ground",
+  "paper-2": "ground-2",
+  soft: "ground-2",
+  soft2: "line",
+  gold: "xp",
+  "gold-dark": "xp-pressed",
+  tan: "brand-line",
+  "tan-soft": "brand-soft",
+  flame: "streak-ink",
+  "side-ink": "ink-2",
+  "streak-edge": "streak-soft",
+  "hint-tip": "success-soft",
+  "hint-tip-ink": "success-ink",
+  "hint-soft": "wrong-soft",
+  "hint-soft-ink": "wrong-ink",
+  "soft-wrong": "wrong-line",
+  "soft-wrong-bg": "wrong-soft",
+} as const satisfies Record<string, keyof typeof color>;
+
+/** v1 names kept working (pages not restyled yet). Aliases point at a token; the rest keep their raw value. */
 export const legacyColor = {
   bg: "var(--color-paper-2)",
   ph: "var(--color-paper)",
@@ -84,27 +144,27 @@ export const legacyColor = {
   "blue-700": "#1d4ed8",
   "blue-800": "#1e40af",
   "blue-900": "#1e3a8a",
-  blue: "#2a5ce8",
+  blue: "#2563eb", // = brand
   blue2: "#3b74f6",
+  // subject colours (v4 SUBJ: fill · dark edge; the -ink ones are text-safe on white)
   "subj-math": "#2563eb",
-  "subj-math-dark": "#1a46b8",
+  "subj-math-dark": "#1a49b8",
   "subj-physics": "#f97316",
-  "subj-physics-dark": "#c2560c",
+  "subj-physics-dark": "#c2550a",
   "subj-physics-ink": "#b4470a",
-  "subj-chemistry": "#8b5cf6",
-  "subj-chemistry-dark": "#6431d6",
+  "subj-chemistry": "#7c4ddb",
+  "subj-chemistry-dark": "#5b33ad",
   "subj-chemistry-ink": "#6d28d9",
   "subj-biology": "#22c55e",
   "subj-biology-dark": "#15913f",
   "subj-biology-ink": "#15803d",
-  "subj-english": "#ef4444",
-  "subj-english-dark": "#b91c1c",
+  "subj-english": "#e5484d",
+  "subj-english-dark": "#b4262b",
   "subj-english-ink": "#b91c1c",
   green: "#22b45a",
   "green-btn": "#127a37",
   "green-dark": "#0f6b30",
   orange: "#ff8a1f",
-  purple: "#8a5cf6",
   red: "#ff6b6b",
   chalkboard: "#253a30",
   chalk: "#f3f0e6",
@@ -112,30 +172,31 @@ export const legacyColor = {
   note: "#ff9f43",
 } as const;
 
-/** font families (self-hosted in public/fonts, SIL OFL) */
+/** font families (self-hosted in public/fonts, SIL OFL). v4 is Nunito only; `head` stays as a name. */
 export const font = {
   body: "Nunito, system-ui, sans-serif",
-  head: "Outfit, Nunito, system-ui, sans-serif",
+  head: "Nunito, system-ui, sans-serif",
   chalk: 'Kalam, "Chalkboard SE", "Segoe Print", "Comic Sans MS", cursive',
 } as const;
 
 /** font-size scale → Tailwind `text-<name>`. Every size is multiplied by the inclusive text scale (--ts) at build time
  *  (scripts/postcss/text-scale.mjs), so these grow with "Yozuv o'lchami" automatically. */
 export const text = {
-  display: "40px",
-  h1: "28px",
-  h2: "22px",
-  h3: "18px",
+  display: "30px", // "Dars tugadi!"
+  h1: "26px", // a question / screen title
+  h2: "22px", // sheet titles, Profil
+  h3: "18px", // section headings, card titles
   body: "16px",
   small: "14px",
   caption: "12px",
-  label: "13px", // UPPERCASE section labels
-  hint: "14.5px",
-  pill: "15px",
+  label: "12px", // UPPERCASE eyebrows / section labels (letter-spacing .06em)
+  hint: "14px",
+  pill: "16px", // HUD stats + chips
   nav: "15px", // sidebar links + name
-  btn: "17px", // ghost / secondary buttons
-  main: "19px", // the green main button
-  "choice-card": "24px", // white answer cards
+  btn: "16px", // every button (UPPERCASE 900)
+  main: "16px", // the green main button
+  tab: "11px", // tab-bar labels (mockup 10 px, +1 for readability)
+  "choice-card": "28px", // white answer tiles
   choice: "26px", // coloured answer blocks
 } as const;
 
@@ -149,8 +210,8 @@ export const weight = {
 /** The t-* type utilities (globals.css `@utility t-*`): size token + line height + weight. Line heights are literal px
  *  in the CSS so the text-scale PostCSS plugin scales them with the text (the test checks they match). */
 export const typeScale = {
-  display: { size: "display", lineHeight: "48px", weight: "900", head: true },
-  h1: { size: "h1", lineHeight: "36px", weight: "900", head: true },
+  display: { size: "display", lineHeight: "36px", weight: "900", head: true },
+  h1: { size: "h1", lineHeight: "32px", weight: "900", head: true },
   h2: { size: "h2", lineHeight: "28px", weight: "900", head: true },
   h3: { size: "h3", lineHeight: "24px", weight: "900", head: true },
   body: { size: "body", lineHeight: "24px", weight: "700", head: false },
@@ -160,70 +221,81 @@ export const typeScale = {
 
 /** named spacing → Tailwind `p-gutter`, `gap-stack`, `min-h-tap`… (the 4-px Tailwind scale still works: p-4 = 16px) */
 export const space = {
-  gutter: "16px", // page side padding on phones
+  gutter: "16px", // page side padding (lists)
+  "gutter-lg": "20px", // page side padding (questions, footers, sheets)
   stack: "12px", // gap between stacked cards / choices
   section: "24px", // gap between sections
-  tap: "44px", // minimum tap target
+  tap: "44px", // minimum tap target (icon buttons)
   "tap-lg": "56px", // big tap targets (inclusive "big targets" mode)
-  cta: "56px", // main button height
-  tile: "64px", // answer block height
-  header: "64px", // inner-page header row (ScreenTop)
+  cta: "52px", // every button's height
+  tile: "64px", // answer tile height
+  "tile-lg": "80px", // the big practice answer tiles
+  header: "64px", // top HUD / screen header row
+  tab: "52px", // one tab in the tab bar
+  tabbar: "76px", // the tab bar (without the safe area)
 } as const;
 
-/** radii → Tailwind `rounded-<name>` (sm/md/lg are the v2 20/24/30; note: these replace Tailwind's tiny sm/md/lg) */
+/** radii → Tailwind `rounded-<name>` (note: sm/md/lg replace Tailwind's tiny sm/md/lg) */
 export const radius = {
-  sm: "20px",
-  md: "24px",
-  lg: "30px",
-  tile: "18px", // answer blocks
-  main: "22px", // the green main button
-  panel: "34px", // the bottom corners of a game scene panel
+  sm: "14px", // icon buttons, tabs, inputs
+  md: "18px", // cards, list groups
+  lg: "24px", // big cards, sheet tops
+  tile: "16px", // answer tiles + blocks
+  main: "16px", // buttons
+  panel: "28px", // the white panel over a scene / sheet top
   pill: "999px",
-  tabbar: "26px", // the floating tab bar
+  tabbar: "14px", // one tab's highlight (the bar itself is square)
 } as const;
 
-/** depth of the chunky 3D bottom edge; pressing moves the element down by the same amount */
+/** depth of the tactile bottom edge; pressing moves the element down by the same amount */
 export const press = {
-  sm: "3px",
-  md: "4px",
-  lg: "5px",
+  sm: "3px", // cards, chips, keys
+  md: "4px", // buttons, tiles — the v4 default
+  lg: "6px", // big blocks (subject tiles, path nodes)
 } as const;
 
-/** shadows → Tailwind `shadow-<name>` */
+/** shadows → Tailwind `shadow-<name>`. v4 is flat: solid edges only, no blur, no glow (one exception: `float`). */
 export const shadow = {
-  "1": "0 2px 0 rgba(70, 52, 25, 0.06), 0 6px 18px rgba(70, 52, 25, 0.08)", // resting card
-  "2": "0 4px 0 rgba(70, 52, 25, 0.07), 0 16px 36px rgba(70, 52, 25, 0.14)", // raised / hovered / hero
+  "1": "0 3px 0 var(--color-line)", // resting card edge
+  "2": "0 4px 0 var(--color-edge)", // raised / pressable white
   card: "var(--shadow-1)",
-  float: "var(--shadow-2)",
-  blue: "0 5px 0 var(--color-blue-800), 0 10px 22px rgba(37, 99, 235, 0.3)",
-  // chunky "press" edges (4–5 px solid, no blur)
-  "press-cta": "0 5px 0 var(--color-cta-pressed)",
-  "press-line": "0 5px 0 var(--color-line)",
+  float: "0 -6px 20px rgba(60, 30, 10, 0.12)", // the white panel over a painted scene
+  blue: "0 4px 0 var(--color-brand-pressed)",
+  "press-cta": "0 4px 0 var(--color-cta-pressed)",
+  "press-brand": "0 4px 0 var(--color-brand-pressed)",
+  "press-wrong-btn": "0 4px 0 var(--color-wrong-pressed)",
+  "press-line": "0 4px 0 var(--color-line)",
   "press-edge": "0 4px 0 var(--color-edge)",
-  "press-success": "0 5px 0 var(--color-success)", // a right answer field / key
-  "press-success-sm": "0 4px 0 var(--color-success)",
-  "press-wrong": "0 5px 0 var(--color-soft-wrong)", // a wrong answer field / key (soft, never red)
-  "press-wrong-sm": "0 4px 0 var(--color-soft-wrong)",
-  "press-focus": "0 4px 0 var(--color-cta)", // a focused answer field
-  "press-gold": "0 5px 0 var(--color-gold-dark)", // the listening mic
+  "press-sel": "0 4px 0 var(--color-brand-line)", // a selected tile
+  "press-success": "0 4px 0 var(--color-success-line)", // a right answer tile / field
+  "press-success-sm": "0 3px 0 var(--color-success-line)",
+  "press-wrong": "0 4px 0 var(--color-wrong-line)", // a wrong answer tile / field (amber, never red)
+  "press-wrong-sm": "0 3px 0 var(--color-wrong-line)",
+  "press-focus": "0 4px 0 var(--color-brand-line)", // a focused answer field
+  "press-gold": "0 4px 0 var(--color-xp-pressed)",
   "inset-block-blue": "inset 0 -4px 0 var(--color-block-blue-edge)", // small blue number tile
-  pill: "0 3px 0 rgba(0, 0, 0, 0.06)",
-  knob: "0 2px 0 rgba(0, 0, 0, 0.12), 0 2px 6px rgba(0, 0, 0, 0.15)", // the Switch knob
-  segment: "0 3px 0 var(--color-edge)", // the selected segment of a SegmentedControl
-  exit: "0 3px 0 rgba(0, 0, 0, 0.08)",
-  tabbar: "0 2px 0 rgba(70, 52, 25, 0.05), 0 10px 28px rgba(70, 52, 25, 0.14)",
-  "tabbar-navy": "0 10px 28px rgba(0, 0, 0, 0.35)",
-  sidebar: "6px 0 24px rgba(31, 54, 120, 0.05)",
-  streak: "0 3px 0 var(--color-streak-edge)",
+  pill: "0 3px 0 var(--color-line)",
+  scene: "0 3px 0 rgba(0, 0, 0, 0.12)", // white round buttons / chips over a painted scene
+  knob: "0 1px 2px rgba(15, 19, 32, 0.25)", // the Switch knob
+  segment: "0 3px 0 var(--color-brand-line)", // the selected segment of a SegmentedControl
+  exit: "0 3px 0 rgba(0, 0, 0, 0.12)",
+  tabbar: "0 -2px 0 var(--color-line)", // the tab bar's 2 px top line
+  "tabbar-navy": "0 -2px 0 var(--color-navy-3)",
+  sidebar: "2px 0 0 var(--color-line)",
+  streak: "0 3px 0 var(--color-streak-soft)",
 } as const;
 
 /** motion (all of it is switched off by prefers-reduced-motion and calm mode, see globals.css) */
 export const motion = {
   "ease-out": "cubic-bezier(0.22, 1, 0.36, 1)",
   "ease-spring": "cubic-bezier(0.34, 1.56, 0.64, 1)",
+  "ease-sheet": "cubic-bezier(0.2, 0.9, 0.3, 1.1)", // a sheet slides up
+  "ease-pop": "cubic-bezier(0.2, 0.9, 0.3, 1.4)", // a check mark / badge pops in
   "dur-fast": "120ms",
   "dur-page": "200ms",
   "dur-press": "80ms",
+  "dur-sheet": "220ms",
+  "dur-pop": "350ms",
 } as const;
 
 export type ColorToken = keyof typeof color;
@@ -232,12 +304,12 @@ export type SpaceToken = keyof typeof space;
 export type RadiusToken = keyof typeof radius;
 export type ShadowToken = keyof typeof shadow;
 
-/** the 4 answer-block colours in ChoiceTile / `.v2-block[data-i]` order */
+/** the 4 answer-block colours in ChoiceTile / `.v2-block[data-i]` order (v4: blue · orange · green · purple) */
 export const answerBlocks = [
   { name: "blue", fill: color["block-blue"], edge: color["block-blue-edge"] },
   { name: "orange", fill: color["block-orange"], edge: color["block-orange-edge"] },
   { name: "green", fill: color["block-green"], edge: color["block-green-edge"] },
-  { name: "red", fill: color["block-red"], edge: color["block-red-edge"] },
+  { name: "purple", fill: color["block-purple"], edge: color["block-purple-edge"] },
 ] as const;
 export type AnswerIndex = 0 | 1 | 2 | 3;
 
@@ -271,6 +343,33 @@ export const tokenVar = {
   shadow: vars("--shadow-", shadow),
   motion: vars("--", motion),
 };
+
+/* ── worlds — path nodes, chests, the meadow (v4 Path / Subject; mirror: the "worlds" block in @theme) ──
+   Tailwind: bg-world-grass, bg-node-now…; the voxel components (ui/v4/VoxelBlock, PathNode) use the vars. */
+export const worldColor = {
+  "world-grass": "#7fd35f",
+  "world-dirt": "#d9b07c", // the stepping-stone trail
+  "world-dirt-edge": "#b48653",
+  "node-now": "#2f8f2a", // the current lesson block (white star 4.1:1)
+  "node-now-edge": "#1f6a1c",
+  "node-now-grass": "#5bd04a",
+  "node-next": "#c9a27a",
+  "node-next-edge": "#9c7752",
+  "node-next-grass": "#8fdd70",
+  "node-next-icon": "#f6e7d4",
+  "node-lock": "#b9bfca",
+  "node-lock-edge": "#8a93a3",
+  "node-lock-icon": "#eef0f3",
+  "node-boss": "#8a93a3",
+  "node-boss-edge": "#5f6775",
+  "node-boss-icon": "#e5e7eb",
+  chest: "#b8742f",
+  "chest-edge": "#85501d",
+  "chest-lid": "#d18a3d",
+} as const;
+Object.assign(themeVars, prefixed("--color-", worldColor));
+/** `var(--color-…)` for inline styles */
+export const worldVar = vars("--color-", worldColor);
 
 /* ── games scenes — To2-ui-ux/games (mirror: the "games scenes" block at the end of @theme in globals.css) ──
    Tailwind: bg-game-scene-bus, text-game-eyebrow…; SVG drawings use the raw values (gameColor["game-wood"]). */

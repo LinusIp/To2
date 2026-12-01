@@ -23,11 +23,11 @@ export function toast(text: string, tone: Tone = "info", ms = 2600) {
   }, ms);
 }
 
-// WCAG AA: white text on each background ≥ 4.5:1
+// v4: ink / green / amber (never red); white text on each ≥ 4.5:1
 const TONE: Record<Tone, string> = {
-  info: "bg-ink text-white",
-  success: "bg-[#127a37] text-white",
-  error: "bg-[#b4380a] text-white",
+  info: "bg-ink text-white shadow-[0_4px_0_var(--color-ink-2)]",
+  success: "bg-cta text-white shadow-press-cta",
+  error: "bg-wrong text-white shadow-press-wrong-btn",
 };
 
 export function Toaster() {
@@ -47,7 +47,7 @@ export function Toaster() {
         <div
           key={i.id}
           role={i.tone === "error" ? "alert" : "status"}
-          className={`toast-up max-w-full rounded-2xl px-5 py-3 text-[15px] font-extrabold shadow-[0_5px_0_rgba(0,0,0,.18),0_14px_30px_rgba(20,26,58,.25)] ${TONE[i.tone]}`}
+          className={`toast-up max-w-full rounded-tile px-5 py-3 text-small font-black ${TONE[i.tone]}`}
         >
           {i.text}
         </div>

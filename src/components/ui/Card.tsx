@@ -1,5 +1,6 @@
-// Cards: white r24 + shadow-1 (globals.css .card). `press` adds hover-lift / press-sink (.card-press).
-// v2 tones: "line" = white with a 2 px line border + 5 px line edge (v2 lists / answer areas), "navy" = games hub card.
+// Cards (v4 card()): white, r18, 2 px line border + 3 px line edge (globals.css .card). `press` = tappable: it sinks
+// into its edge on press (.card-press). Tones: "white" (default) and "line" are the same v4 card now; "navy" = the
+// games-hub card (navy-2, navy-line border, navy-edge).
 import Link from "next/link";
 import type { ComponentProps, CSSProperties, ReactNode } from "react";
 

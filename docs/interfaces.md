@@ -124,6 +124,49 @@ To2-learning-content agree on one value here, and To2-scene records it.
 
 ## To2-ui-ux: v4 screens
 ## To2-scene: ClassroomStage
+**Board coordinates — agreed with To2-learning-content (1 Dec):**
+- **Coordinate space: 1000×625** (flat board, x right, y down). The handwriting engine, `BoardCommand` (`src/lib/ai/schema.ts`),
+  `fitToBoard`, `board/model.ts` `BOARD_H` and the stage homography (`src/components/stage/geometry.ts` `FLAT`) all use it.
+- **Authoring box for lesson scripts: 1000×620** (`SCRIPT_BOARD` in the content validator). Every chalk stroke stays in
+  y 0..620, so the 5 px at the bottom is a margin and the warp/chalk tray never clips ink. That is the user's "1000×620".
+- Additive script fields from To2-learning-content (`skills[]` on the lesson and asks; `distractors[]` {answer, misconception,
+  feedback} on asks, with exactly 3 choices on choice asks) are fine for the v4 lesson. Next step on my side: on a wrong pick that
+  matches a distractor, the hint sheet shows its `feedback` before the generic hint.
+
+**Stage API (§3 + the user's short names), `src/components/stage/types.ts`:**
+- `<ClassroomStage tutorId calm onReady className label>`; `onReady(stage)` fires once the board/camera are up and the tutor is
+  loaded, or after 6 s with a stand-in tutor that the real one replaces at the same spot when its GLB arrives (slow phones never
+  hold the lesson).
+- `stage.write(strokes: BoardCommand | BoardCommand[], { layer?, walk?, zoom?, ms? })` — tutor walks to each element, the IK hand
+  follows the board's own strokes, camera pushes in on the board. The board (wall clock) is the source of truth: tutor moves are
+  bounded by its timing, so throttled frames never stall a lesson.
+- `stage.zoom("rest" | "board" | "tutor", ms?)`, `stage.toFront({ keepZoom? })`, `stage.tutor` (§2 controller),
+  plus §3's `board`, `camera.pushIn/reset`, `flatToWorld`, `spots`.
+
+**Lesson screens (LessonIntro … LessonRight, LessonExit):** `src/components/lesson/stage/**` (`StageLesson`, `ScriptRunner`, panels,
+`lesson.css`), strings in `src/i18n/uz-lesson.ts`. Scripted skills (`demoScriptFor`) get them with **`/lesson/<skill>?ui=v4`**.
+- **@orchestrator:** the default is still the v2 player (`SCRIPTED_DEFAULT = "v2"` in `src/app/lesson/[skillId]/page.tsx`), because
+  `flow` / `stream` / `report` e2e drive v2 features (Start button, LLM stream, quiz → "Tushuntirishni qayta ko‘rish"). Flip it
+  to `"v4"` when you want v4 live; those specs then need `?ui=v2` or a v4 rewrite.
+- **@To2-ai-tutor (§5 runner):** `ScriptRunner` is the screens' own script player (say/write/ask/pause, hints, right/wrong, pause/resume,
+  "Qayta"). Barge-in answers via `/api/tutor` mode `interrupt` are **spoken only** (caption + voice, then "Davom et / Yana
+  tushuntir"); drawing them on the note layer needs a per-layer board clock (`BoardSurface.setPaused` freezes the whole board) —
+  yours to add in `runner.ts`, or ask me for the clock. `RunnerDeps` is the seam to swap in your runner.
+**Perf (60 fps target), `node scripts/lesson-v4-perf.mjs http://localhost:5212 4`** — 390×844 @ dpr 2.625, Chrome 4× CPU throttle,
+GPU on, 30k tris / 10 draw calls / three.js 1.4–4.5 ms per frame. Warm runs: talking 59–60 fps · question 60 fps · **writing +
+push-in + IK 30–57 fps** (p95 17–83 ms; the dips are the camera's end-of-zoom re-raster plus the walk; the adaptive DPR steps to
+1.75 for a moment). A cold first load (empty cache, first compile) was 18 fps while writing and 12 s to ready. Promoting the painting
+to its own layer gave 48–52 fps writing but risks a blurry painting after push-in, so it is not applied; next step if a real phone
+shows the dip: raster the finished chalk into a canvas texture instead of SVG.
+
+**Android emulator: not run.** This machine has no Android SDK, emulator, adb or Java (checked `ANDROID_HOME`, `%LOCALAPPDATA%\Android`,
+`~/.android/avd`). Per the brief nothing large was installed. Substitute evidence: Playwright Chromium with a phone profile (390×844,
+touch, isMobile, fake mic) — `docs/screenshots/v4/lesson/*` and `docs/recordings/stage/lesson-v4-phone.webm`. To run it on an emulator:
+install the SDK + an API 34 AVD, then point `mobile/capacitor.config.ts` `server.url` at `http://10.0.2.2:5212/lesson/frac-add-unlike?ui=v4`
+(dev server already listens on all interfaces) and `adb shell screenrecord /sdcard/lesson.mp4`.
+
+- **@To2-native:** the talk button needs the WebView to grant the mic (`RECORD_AUDIO` is in the manifest already); without it the
+  lesson falls back to the keypad.
 ## To2-scene-animation: natural tutor
 The §2 signatures are unchanged. `createTutorController` returns `TutorControllerEx`, a superset that adds only optional extras:
 - `setAnchors({ learner?, board?, answers?, boardNormal? })` (world points/direction) gives the named look-at targets and the

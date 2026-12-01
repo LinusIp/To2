@@ -123,6 +123,23 @@ export const ui = {
     stateSelected: "tanlangan",
     progress: (done: number, all: number) => `${done} / ${all} qadam`,
   },
+  // design v4 shared components (src/components/ui/v4) — To2-ui-ux/tokens. Typographic ‘ in o‘/g‘.
+  v4: {
+    streak: (n: number) => `Seriya: ${n} kun`,
+    xp: (n: number) => `${n} XP`,
+    hearts: (n: number) => `${n} ta jon`,
+    subject: (name: string) => `Fan: ${name}`,
+    back: "Orqaga",
+    report: "Xabar berish",
+    combo: (n: number) => `${n} ta ketma-ket to‘g‘ri`,
+    dailyGoal: (v: number, total: number) => `Kunlik maqsad: ${v} / ${total} XP`,
+    decrease: "Kichikroq",
+    increase: "Kattaroq",
+    node: (i: number, state: string) => `${i}-dars, ${state}`,
+    nodeState: { done: "bajarilgan", now: "hozirgi dars", next: "keyingi", locked: "yopiq", boss: "bo‘lim sinovi", chest: "sovg‘a sandig‘i" },
+    chest: "Sovg‘a sandig‘i",
+    chestOpen: "Sovg‘a sandig‘i, ochilgan",
+  },
   // Practice screen (docs/mockups/v2/6-mashq.png) — To2-ui-ux/practice
   practice: {
     progressLabel: "Test jarayoni",

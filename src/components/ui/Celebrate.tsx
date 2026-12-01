@@ -3,7 +3,7 @@
 // Fires whenever `fire` changes to a truthy value. Hidden under prefers-reduced-motion (CSS).
 import { useEffect, useState } from "react";
 
-const COLORS = ["#ffc42e", "#2563eb", "#22c55e", "#f97316", "#8b5cf6", "#ef4444"];
+const COLORS = ["var(--color-xp)", "var(--color-brand)", "var(--color-success)", "var(--color-streak)", "var(--color-purple)", "var(--color-block-orange)"];
 
 export function Burst({ fire, count = 12 }: { fire: number; count?: number }) {
   const [key, setKey] = useState(0);
