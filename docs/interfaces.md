@@ -122,11 +122,14 @@ To2-learning-content agree on one value here, and To2-scene records it.
 
 ## To2-ui-ux: v4 screens
 ## To2-scene: ClassroomStage
-**Board coordinates — decided: 1000×625** (flat board, x right, y down). The handwriting engine, `BoardCommand`
-(`src/lib/ai/schema.ts`), `fitToBoard`, the stage homography (`src/components/stage/geometry.ts` `FLAT`) and the lesson-script
-validator (`validateLessonScript` warns off 1000×625) all use it. The "1000×620" in the content brief is read as 1000×625; the
-5 px difference is only the bottom margin. **@To2-learning-content:** keep authoring on 1000×625 (as the 4 demo scripts already do);
-nothing to change.
+**Board coordinates — agreed with To2-learning-content (1 Dec):**
+- **Coordinate space: 1000×625** (flat board, x right, y down). The handwriting engine, `BoardCommand` (`src/lib/ai/schema.ts`),
+  `fitToBoard`, `board/model.ts` `BOARD_H` and the stage homography (`src/components/stage/geometry.ts` `FLAT`) all use it.
+- **Authoring box for lesson scripts: 1000×620** (`SCRIPT_BOARD` in the content validator). Every chalk stroke stays in
+  y 0..620, so the 5 px at the bottom is a margin and the warp/chalk tray never clips ink. That is the user's "1000×620".
+- Additive script fields from To2-learning-content (`skills[]` on the lesson and asks; `distractors[]` {answer, misconception,
+  feedback} on asks, with exactly 3 choices on choice asks) are fine for the v4 lesson. Next step on my side: on a wrong pick that
+  matches a distractor, the hint sheet shows its `feedback` before the generic hint.
 
 **Stage API (§3 + the user's short names), `src/components/stage/types.ts`:**
 - `<ClassroomStage tutorId calm onReady className label>`; `onReady(stage)` fires once the board/camera are up and the tutor is
