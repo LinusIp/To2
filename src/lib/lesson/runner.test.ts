@@ -366,6 +366,26 @@ describe("ask", () => {
     expect(f.log).toContain("gesture:thumbsUp");
   });
 
+  it("a named distractor gets its own feedback line and reports its misconception (script v4.1)", async () => {
+    const f = fake();
+    const ask: Step = {
+      ...(ASK as Extract<Step, { kind: "ask" }>),
+      distractors: [{ answer: "2/5", misconception: "add-denominators", feedback: "Surat va maxrajni alohida qo'shib bo'lmaydi." }],
+    };
+    const run = runLesson(script([ask]), f.stage, f.io);
+    await until(run, (s) => s.status === "awaiting");
+    run.answer("2/5");
+    await until(run, (s) => s.ask?.misses === 1 && s.activity === "waiting");
+    expect(f.log).toContain("say:main:Surat va maxrajni alohida qo'shib bo'lmaydi.");
+    expect(f.log).not.toContain("say:main:Hechqisi yo'q.");
+    expect(f.events.find((e) => e.type === "answer")).toMatchObject({ correct: false, misconception: "add-denominators" });
+    run.answer("1/6"); // not a named distractor → the generic `wrong`
+    await until(run, (s) => s.ask?.misses === 2);
+    await until(run, () => f.log.includes("say:main:Hechqisi yo'q."));
+    run.answer("5/6");
+    expect((await run.done).right).toBe(1);
+  });
+
   it("'Ko'rsatib ber' after 2 misses says the answer, no XP, and the lesson goes on", async () => {
     const f = fake();
     const run = runLesson(script([ASK, { kind: "say", id: "end", text: "Davom etamiz." }]), f.stage, f.io);

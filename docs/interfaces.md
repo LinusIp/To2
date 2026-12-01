@@ -188,18 +188,22 @@ checking · done) · `activity` (speaking · writing · waiting · listening · 
 `words` against `speech.position()`) · `ask {step, mode, misses, hint, canShowAnswer}` · `awaitingNext` · `depth` · `held` ·
 `calm` · `xp` · `combo` · `right` · `asked`.
 
-**Events** (`io.emit`): `step` · `caption` · `ask {mode, choices, prompt}` · `answer {correct, xp, misses}` ·
+**Events** (`io.emit`): `step` · `caption` · `ask {mode, choices, prompt}` · `answer {correct, xp, misses, misconception?}` ·
 `hint {text, misses, canShowAnswer}` · `reveal` · `listening` · `thinking` · `check` (show [Davom et] / [Yana tushuntir]) ·
 `noteCleared` · `restart` · `done` · `error` (a step that fails is skipped, never a dead end).
+Script v4.1: on a miss the runner says `feedbackFor(step, given)` (the named distractor's feedback, else `wrong`), then
+the hint; `answer.misconception` is the matched distractor's id, for To2-plans.
 
 **Screen mapping (v4):** LessonIntro/LessonWrite = `activity` speaking/writing · LessonAsk/LessonType/LessonListen =
 `status "awaiting"` + `ask.mode` · LessonHint = `ask.hint` after a miss · LessonRight = `awaitingNext` · barge-in sheet =
 `status` listening/thinking/answering/checking · LessonExit = `pause()` + `resume()`/`stop()`.
 
 **`/api/tutor` `format: "steps"`** (default stays `"segments"` for the v1 player): SSE `meta` + one `step` event per
-Step + `done`. Lesson: demo script (`meta.source "demo"`, `scriptId`, `title`) → cached generated steps → canned (mock /
-rate limit) → LLM `Step[]` (each object zod-validated with `parseSteps`, lenient chalk, safe, auto-laid-out, retried once
-with the error, canned fallback). Interrupt: pinned / mock / cache / LLM answers as `say` steps (no check step — the
+Step + `done`. Lesson, **demo-first**: a bundled script (`scriptFor`: the 4 demos + the grade-5 path lessons;
+`meta.source "demo"`, `scriptId`, `title`) unless `fresh` → cached generated steps → canned (mock / rate limit) → LLM
+`Step[]` (each object zod-validated with `parseSteps`, lenient chalk, safe, auto-laid-out, retried once with the error,
+canned fallback). Generated, canned and converted asks are fitted to script v4.1 (`fitChoices` in `llmSteps.ts`):
+exactly 3 choices with catalogued misconceptions; fewer named + a numeric answer → an open typed ask. Interrupt: pinned / mock / cache / LLM answers as `say` steps (no check step — the
 runner asks "Tushunarli bo'ldimi?" itself). `resume.prior` = steps the client already has.
 
 **Safety** (both formats): unsafe / self-harm / personal-data / off-topic questions get a fixed line before any LLM

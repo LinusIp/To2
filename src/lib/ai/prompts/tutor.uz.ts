@@ -2,7 +2,8 @@
 // Subject-aware: the subject (src/config/subjects.ts) gives the tutor's role, flavour, terms and the
 // board commands it may use. Matematika is the default.
 import type { Msg } from "../types";
-import { demoScriptFor } from "@/data/lessons";
+import { scriptFor } from "@/data/lessons";
+import { MISCONCEPTIONS } from "@/data/lessons/misconceptions";
 import type { CharacterConfig } from "@/config/characters";
 import type { Skill } from "@/data/skills";
 import { subjectOfSkill, getSubject, type SubjectConfig } from "@/config/subjects";
@@ -176,11 +177,14 @@ const STEP_SPEC = `Qadam turlari (JSON massiv, har element bitta qadam):
 {"kind":"write","id","text"?,"chalk":[...]} — ustoz doskaga borib yozadi (text = yozayotganda aytadigan gap, ixtiyoriy).
 {"kind":"ask","id","text","expect":{"kind":"number|fraction|expression|choice","answer","choices"?:[..]},"hints":["...","..."],"right","wrong"} — savol. hints: avval eng ko'p uchraydigan xato uchun, keyin aniqroq. right — to'g'ri javobga maqtov, wrong — xatoda dalda (javobni aytma!).
 {"kind":"pause","ms":600}
-"chalk" — doska buyruqlari ro'yxati.`;
+"chalk" — doska buyruqlari ro'yxati.
+Tanlovli savol ("choices"): AYNAN 3 ta javob — to'g'risi + 2 ta xato. Har xato javob "distractors" ichida bo'lsin:
+"distractors":[{"answer":"2/5","misconception":"add-denominators","feedback":"nega jozibali + qanday tuzatish (≤ 2 gap)"}].
+"misconception" — FAQAT shu ro'yxatdan: ${Object.keys(MISCONCEPTIONS).join(", ")}. Mos xato topilmasa, "choices" berma (o'quvchi javobni yozadi).`;
 
 /** two hand-written demo scripts as few-shot (kept in sync with src/data/lessons automatically) */
 function scriptExample(skillId: string, max = 9): string {
-  const s = demoScriptFor(skillId);
+  const s = scriptFor(skillId);
   return s ? JSON.stringify(s.steps.slice(0, max)) : "[]";
 }
 
