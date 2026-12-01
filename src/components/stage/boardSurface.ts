@@ -37,6 +37,8 @@ export interface BoardSurface {
   strokes(cmd: BoardCommand, layer?: Layer): Stroke[];
   /** Freeze / continue the writing clock (barge-in: the chalk stops mid-stroke). */
   setPaused(paused: boolean): void;
+  /** Resolves at once, or when the clock is running again (nothing new starts on a paused board). */
+  whenRunning(): Promise<void>;
   /** Current board (for describeBoard() on an interruption). */
   getState(): BoardState;
   /** Replace the board state (e.g. clearNotes() after "Davom et"). */
@@ -82,6 +84,8 @@ export function createBoardSurface(deps: { now?: () => number; frame?: Frame } =
   const clock = () => (pausedAt ?? now()) - offset;
 
   const cancels = new Set<() => void>();
+  /** run()s / writes waiting for the paused clock to run again */
+  const resumeWaiters: (() => void)[] = [];
   /** finish the element being written now (a new run started, or clear()) */
   let finishActive: (() => void) | null = null;
 
@@ -182,13 +186,21 @@ export function createBoardSurface(deps: { now?: () => number; frame?: Frame } =
       else if (!paused && pausedAt !== null) {
         offset += now() - pausedAt;
         pausedAt = null;
+        const ws = resumeWaiters.splice(0);
+        ws.forEach((w) => w());
       }
+    },
+
+    whenRunning() {
+      if (pausedAt === null) return Promise.resolve();
+      return new Promise<void>((r) => resumeWaiters.push(r));
     },
 
     /** Resolve every pending run/wait now (unmount). The store stays usable (React strict mode remounts). */
     dispose() {
       finishActive?.();
       [...cancels].forEach((c) => c());
+      resumeWaiters.splice(0).forEach((w) => w());
     },
   };
   return surface;

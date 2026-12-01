@@ -18,6 +18,10 @@ export interface Stage3D {
   setRunning(on: boolean): void;
   /** frame stats since the last call (for the dev page) */
   stats(): { fps: number; ms: number; calls: number; triangles: number; dpr: number };
+  /** the tutor's current 3D bounds as an image-px rect (tests: the tutor must never cover chalk) */
+  tutorBox(): { x: number; y: number; w: number; h: number } | null;
+  /** the tutor's x extent (image px) in each horizontal band [edges[i], edges[i+1]) of image y; null where empty */
+  tutorBands(edges: number[]): ({ x0: number; x1: number } | null)[];
   dispose(): void;
 }
 
@@ -221,6 +225,52 @@ export function createStage3D(canvas: HTMLCanvasElement): Stage3D {
       busy = 0;
       statT0 = now;
       return out;
+    },
+
+    tutorBands(edges) {
+      const out: ({ x0: number; x1: number } | null)[] = edges.slice(1).map(() => null);
+      if (!tutor) return out;
+      tutor.root.updateMatrixWorld(true);
+      const v = new THREE.Vector3();
+      const visible = (o: THREE.Object3D): boolean => o.visible && (!o.parent || o === tutor!.root || visible(o.parent));
+      tutor.root.traverse((o) => {
+        const m = o as THREE.Mesh;
+        if (!m.isMesh || !visible(m)) return;
+        const pos = m.geometry.getAttribute("position");
+        if (!pos) return;
+        for (let i = 0; i < pos.count; i++) {
+          v.fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld);
+          const y = -v.y;
+          for (let k = 0; k < out.length; k++)
+            if (y >= edges[k] && y < edges[k + 1]) {
+              const b = out[k];
+              out[k] = b ? { x0: Math.min(b.x0, v.x), x1: Math.max(b.x1, v.x) } : { x0: v.x, x1: v.x };
+              break;
+            }
+        }
+      });
+      return out;
+    },
+
+    tutorBox() {
+      if (!tutor) return null;
+      tutor.root.updateMatrixWorld(true);
+      // visible meshes only (hidden mouth frames / lids don't count)
+      const b = new THREE.Box3();
+      const visible = (o: THREE.Object3D): boolean => o.visible && (!o.parent || o === tutor!.root || visible(o.parent));
+      const v = new THREE.Vector3();
+      tutor.root.traverse((o) => {
+        const m = o as THREE.Mesh;
+        if (!m.isMesh || !visible(m)) return;
+        // this mesh's own vertices, exact (a rotated bounding box would be far too loose; expandByObject would
+        // also take its hidden children)
+        const pos = m.geometry.getAttribute("position");
+        if (!pos) return;
+        for (let i = 0; i < pos.count; i++) b.expandByPoint(v.fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld));
+      });
+      if (b.isEmpty()) return null;
+      // world = image px with y flipped (geometry.ts imageToWorldXYZ)
+      return { x: b.min.x, y: -b.max.y, w: b.max.x - b.min.x, h: b.max.y - b.min.y };
     },
 
     dispose() {

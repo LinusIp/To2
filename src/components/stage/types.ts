@@ -52,6 +52,10 @@ export interface StageHandle {
   // ── extras beyond §3 (additive) ──
   /** true if the 3D tutor is a stand-in (no WebGL or the model failed to load) */
   tutorFallback: boolean;
+  /** the tutor's current bounds in image px (null without a 3D tutor) — dev / tests */
+  tutorBox(): { x: number; y: number; w: number; h: number } | null;
+  /** the tutor's x extent in horizontal bands of image y (dev / tests: the chalk-overlap check) */
+  tutorBands(edges: number[]): ({ x0: number; x1: number } | null)[];
   /** render stats since the last call (dev page) */
   stats(): { fps: number; ms: number; calls: number; triangles: number; dpr: number };
 }

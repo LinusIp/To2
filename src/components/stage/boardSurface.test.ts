@@ -101,6 +101,25 @@ describe("BoardSurface", () => {
     await c;
   });
 
+  it("whenRunning waits while the board is held (nothing new starts mid barge-in), then resumes", async () => {
+    const b = createBoardSurface();
+    await b.whenRunning(); // running: at once
+    b.setPaused(true);
+    let resumed = false;
+    const w = b.whenRunning().then(() => (resumed = true));
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(resumed).toBe(false);
+    b.setPaused(false);
+    await w;
+    expect(resumed).toBe(true);
+    // dispose releases anyone still waiting (unmount mid-hold)
+    b.setPaused(true);
+    const w2 = b.whenRunning();
+    b.dispose();
+    await w2;
+  });
+
   it("a note-layer write goes to the side slate", () => {
     const b = createBoardSurface();
     void b.run({ op: "write", id: "n1", x: 0, y: 0, text: "maxraj", size: "m" }, { layer: "note" });

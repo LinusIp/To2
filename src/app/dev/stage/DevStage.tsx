@@ -6,7 +6,8 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react"
 import type { BoardCommand } from "@/lib/ai/schema";
 import type { StageHandle, TripoId } from "@/components/stage/types";
 import { backToFront, writeOnBoard } from "@/components/stage/write";
-import { DEMO_SCRIPTS } from "@/data/lessons";
+import { DEMO_SCRIPTS, LESSON_SCRIPTS } from "@/data/lessons";
+import { applyCommand, emptyBoard } from "@/lib/board/model";
 
 const ClassroomStage = lazy(() => import("@/components/stage/ClassroomStage"));
 
@@ -37,6 +38,8 @@ export default function DevStage() {
     setStage(h);
     setPhase("rest");
     (window as unknown as { __stage?: StageHandle }).__stage = h;
+    // scripts/tutor-chalk-check.mjs: the lessons + the board model, to put each lesson's boards on the stage
+    Object.assign(window, { __lessonScripts: LESSON_SCRIPTS, __boardModel: { applyCommand, emptyBoard } });
   }, []);
 
   // fps / frame time / draw calls, once a second

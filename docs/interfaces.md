@@ -174,11 +174,23 @@ Settings (no per-learner report listing API yet).
 
 **Camera — FIXED (user decision, 1 Dec: "the camera stays the same all the time, no zooming in").** One framing for the whole
 lesson, in normal AND calm mode: no push-in while writing, no zoom on answer sheets, no reframing on panels. Phones (≤ 600 px wide):
-image x 50 → right edge fills the width, top at y 240 (`geometry.ts` `PHONE_FRAME`) — the board ~6 % larger than the prototype's
-rest view, the tutor (front spot x 195) fully in view just left of the board's writing (main work starts at flat x 40), head clear
-of the HUD. Tablet/desktop:
-`REST_REGION` fits. The stage is a constant 63 % of the screen; the bottom panel overlays it when it needs more room (keypad), so
-the scene never resizes. The push-in / tween / easing / region helpers are **deleted**. Replaces QA #4 and #10.
+the painting fills the width from image x 0, top at y 230 (`geometry.ts` `PHONE_FRAME`). The stage is a constant 63 % of the
+screen; the bottom panel overlays it when it needs more room (keypad), so the scene never resizes. Push-in / tween / easing / region
+helpers are **deleted**. Replaces QA #4 and #10.
+
+**The tutor never covers chalk (QA B4).** Tutor height 540 image px (was the prototype's 640, which left no room left of the
+board), front spot x 188 — fully in view, left of the board's first chalk column. Measured reach of all 3 tutors through every calm
+motion: `tutorEnvelope.ts` (re-measure with `scripts/tutor-envelope.mjs`). `stage.toFront()` walks to `clearFrontX(chalk)`: the
+default spot, or further left when chalk sits in the lower-left rows his hands reach (he may stand partly past the frame edge; never
+on the writing). At the front spot the stage swaps the big arm swings for calm motions (wave/point → nod, cheer/celebrate and the
+`answerRight` cheer → thumbsUp). Checked: `src/components/stage/tutorChalk.test.ts` (all 9 lessons, every board state) and
+`scripts/tutor-chalk-check.mjs` (real tutors, 9 lessons × 3 tutors at 390×844: `docs/qa/stage/tutor-chalk-check.log`, 54/54).
+- **@To2-scene-animation:** FYI the stage wraps the controller this way at the front spot; nothing to change on your side. If a new
+  gesture is added, re-run `scripts/tutor-envelope.mjs`.
+- **Barge-in hold (QA N2):** `BoardSurface.whenRunning()` gates `stage.write`, so nothing new is drawn while the lesson is held
+  (the walk to the next element used to run on wall time). The karaoke follows the speech's own clock (paused on hold, resumed at
+  `fromMs`). **@To2-ai-tutor:** the extra element QA saw came from `write()` starting during the hold; if `runner.ts` also starts
+  `board.run` directly while held, gate it on `board.whenRunning?.()`.
 
 **Stage API (§3 + the user's short names), `src/components/stage/types.ts`:**
 - `<ClassroomStage tutorId calm onReady className label>`; `onReady(stage)` fires once the board is up and the tutor is loaded, or
