@@ -13,7 +13,7 @@ import { OptionRow } from "@/components/ui/v4";
 import { StepFrame, TutorSays } from "./Frame";
 import PlacementQuiz from "./PlacementQuiz";
 import { useGreeting } from "./useGreeting";
-import { tutorArt, v4Tutor, type TripoTutor } from "./art";
+import { AVATAR_BG, tutorArt, v4Tutor, type TripoTutor } from "./art";
 import { brand, GUEST_NAME } from "@/config/brand";
 import { getCharacter } from "@/config/characters";
 import { useMe } from "@/lib/client/me";
@@ -27,13 +27,6 @@ type Step = (typeof STEPS)[number];
 /** progress per step (the mockup's bar: 25 · 40 · 55 · — · 70 · 85 · 95 %) */
 const PCT: Record<Step, number> = { tutor: 25, grade: 40, placement: 55, test: 55, goal: 70, reminder: 85, profile: 95, ready: 100 };
 const ORDER: TripoTutor[] = ["lola", "blokbek", "ziyo"];
-export const AVATAR_BG: Record<AvatarColor, string> = {
-  brand: "var(--color-brand)",
-  success: "var(--color-success)",
-  purple: "var(--color-purple)",
-  orange: "var(--color-streak-ink)",
-  teal: "var(--color-teal-edge)",
-};
 
 async function saveUser(body: { nickname: string; grade: number; characterId: string }): Promise<PublicUser> {
   const r = await fetch("/api/user", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });

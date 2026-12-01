@@ -1,6 +1,7 @@
 // Real v4 art (public/ui, docs/interfaces-v4.md): the three Tripo tutors have every pose, the others a face only.
 // Screens ask for a pose; a tutor without that pose falls back to Ziyo's (same composition, so layouts hold).
 import type { CharacterId } from "@/config/characters";
+import type { AvatarColor } from "@/lib/client/progress";
 
 export type ArtPose = "idle_face" | "idle_half" | "wave_half" | "cheer_half" | "thumbs_half" | "point_full" | "think1" | "think2" | "board";
 export const TRIPO = ["ziyo", "lola", "blokbek"] as const;
@@ -19,3 +20,12 @@ export const v4Tutor = (id: string | null | undefined): TripoTutor => (isTripo(i
 
 export const WORLD_MAP = "/ui/world-map.webp";
 export const ISLAND = "/ui/island.webp";
+
+/** the learner's avatar colour (OnbProfile "Rasm rangi") → a token var with white text ≥ 4.5:1 */
+export const AVATAR_BG: Record<AvatarColor, string> = {
+  brand: "var(--color-brand)",
+  success: "var(--color-success)",
+  purple: "var(--color-purple)",
+  orange: "var(--color-streak-ink)",
+  teal: "var(--color-teal-edge)",
+};

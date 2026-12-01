@@ -51,7 +51,7 @@ export const SCREENS = [
   { id: "Streak", route: "/practice/frac-add-like?demo=streak" },
   { id: "Review", route: "/review", before: local({ review: JSON.stringify([{ skillId: "frac-add-like", q: "2/7 + 3/7", given: "5/14", answer: "5/7", at: 1 }, { skillId: "mult-basic", q: "3 × 5", given: "8", answer: "15", at: 2 }, { skillId: "pct-of-number", q: "25% 80 dan", given: "25", answer: "20", at: 3 }]) }) },
   { id: "Tutors", route: "/tutors" },
-  { id: "AskTutor", route: "/tutors/ask" },
+  { id: "AskTutor", route: "/tutors/ask?q=6%2F8%20ni%20qanday%20qisqartiraman%3F", wait: 4000 },
   { id: "Profile", route: "/profile" },
   { id: "Achievements", route: "/rewards" },
   { id: "Settings", route: "/settings" },

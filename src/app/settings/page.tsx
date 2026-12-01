@@ -1,162 +1,142 @@
 "use client";
-// "Sozlamalar" (behind the Profil gear; Buddy UI v2 look like docs/mockups/v2/12–13): the tutor card, sound /
-// notifications, grade, Qulaylik (the one-screen /qulaylik page + every option on its own + the Namuna card), and the
-// entries to Progress, Mukofotlar, re-check, privacy. Tokens only — no raw hex / px font sizes in this file.
+// "Sozlamalar" (design v4 Settings), on the grey ground: grouped lists.
+//   QULAYLIK          text size (stepper 100 / 125 / 150 %), high contrast, calm mode, untimed games, all the other
+//                     options (→ /qulaylik)
+//   OVOZ VA ESLATMA   sound effects, the tutor's voice speed (cycles slow → normal → fast), the daily reminder
+//   OTA-ONALAR UCHUN  the parent panel (PIN), reported answers
+//   + grade, change tutor, re-check, privacy, start over.
+// Settings live in the a11y store (src/lib/a11y) and prefs; the reminder is a typed stub (src/lib/client/progress.ts).
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { t } from "@/i18n/uz";
-import { ScreenTop } from "@/components/ui/AppShell";
-import { Card, LinkCard } from "@/components/ui/Card";
-import { GhostButton } from "@/components/ui/Button";
-import TutorPortrait from "@/components/characters/TutorPortrait";
-import { ChevronIcon } from "@/components/ui/icons";
+import { ListGroup, ListRow, ScreenHeader, Stepper, SwitchRow } from "@/components/ui/v4";
+import { SegmentedControl } from "@/components/ui/Segmented";
+import { BottomSheet } from "@/components/ui/Sheet";
+import { MainButton, GhostButton } from "@/components/ui/Button";
+import { toast } from "@/components/ui/Toast";
 import { getCharacter } from "@/config/characters";
+import { useA11y, clampRate } from "@/lib/a11y/settings";
 import { useMe } from "@/lib/client/me";
 import { readPref, writePref } from "@/lib/client/prefs";
-import { toast } from "@/components/ui/Toast";
-import { SkeletonPage } from "@/components/ui/Skeleton";
+import { getReminder, setReminder, type Reminder } from "@/lib/client/progress";
+import { v4Tutor } from "@/components/screens/art";
+import { t } from "@/i18n/uz";
 import { ui } from "@/i18n/uz-ui";
-import { DeviceOnlyNote, OptionList, SampleTest } from "@/components/a11y/QulaylikPanel";
-import { Switch } from "@/components/ui/Switch";
-import { SegmentedControl } from "@/components/ui/Segmented";
+import { sx } from "@/i18n/uz-screens";
 
-// one icon style (as the Qulaylik profile cards): a soft rounded tile with an ink line icon
-const Ico = ({ d }: { d: string }) => (
-  <span className="grid size-10 flex-none place-items-center rounded-xl bg-soft text-ink" aria-hidden>
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-      <path d={d} />
-    </svg>
-  </span>
-);
-
-const LINKS = [
-  { href: "/progress", label: t.tabs.progress, d: "M5 20V11M12 20V5M19 20v-6" },
-  { href: "/rewards", label: t.tabs.rewards, d: "M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8M10 17h4" },
-  { href: "/tutors", label: t.settings.changeTutor, d: "M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" },
-  { href: "/diagnostic", label: ui.profile.recheck, d: "M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9" },
-  { href: "/maxfiylik", label: t.privacy.title, d: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" },
-  { href: "/", label: t.settings.about, d: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v6M12 7h.01" },
-];
-const ROW = "ui-ring flex min-h-14 w-full items-center gap-3.5 px-4 py-2 text-body font-extrabold text-ink no-underline [&+&]:border-t-2 [&+&]:border-line";
+const SCALES = [1, 1.25, 1.5] as const;
+const RATES = [0.85, 1, 1.15];
+const TIMES = ["07:00", "16:00", "19:00", "20:30"];
 
 export default function SettingsPage() {
   const router = useRouter();
   const { user, load, setUser } = useMe();
+  const a = useA11y();
   const [sound, setSound] = useState(true);
-  const [notif, setNotif] = useState(true);
+  const [rem, setRem] = useState<Reminder>({ on: false, time: "19:00" });
+  const [remOpen, setRemOpen] = useState(false);
+  const [restart, setRestart] = useState(false);
   useEffect(() => {
-    void load().then((u) => {
-      if (!u) router.replace("/onboarding");
-    });
+    void load();
+    useA11y.getState().hydrate();
     setSound(readPref("sound", "1") === "1");
-    setNotif(readPref("notif", "1") === "1");
-  }, [load, router]);
+    setRem(getReminder());
+  }, [load]);
 
+  const scaleIx = Math.max(0, SCALES.indexOf(a.textScale));
+  const saveRem = (r: Reminder) => {
+    setRem(r);
+    setReminder(r);
+  };
   const setGrade = async (g: number) => {
-    if (!user) return;
+    if (!user || g === user.grade) return;
     const r = await fetch("/api/user", { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ grade: g }) });
     if (r.ok) {
       setUser({ ...user, grade: g });
       toast(ui.gradeSaved(g), "success");
-    } else toast(ui.error, "error");
-    void load(true);
+    } else toast(t.common.error);
   };
-
-  const reset = async () => {
-    if (!window.confirm(t.profile.reset + "?")) return;
+  const startOver = async () => {
     await fetch("/api/user", { method: "DELETE" });
     await load(true);
     router.replace("/");
   };
-
-  const ch = getCharacter(user?.characterId);
-
-  if (!user)
-    return (
-      <>
-        <ScreenTop title={t.settings.title} back="/profile" />
-        <SkeletonPage rows={3} />
-      </>
-    );
+  const nextRate = () => {
+    const i = RATES.findIndex((r) => Math.abs(r - a.speechRate) < 0.05);
+    a.set({ speechRate: clampRate(RATES[(i + 1) % RATES.length]) });
+  };
 
   return (
-    <>
-      <ScreenTop title={t.settings.title} back="/profile" />
-      <div className="stagger mt-2 flex flex-col gap-4 px-gutter pb-section md:px-2">
-        {/* the learner + tutor (tap = change tutor) */}
-        <LinkCard href="/tutors" className="flex items-center gap-4 bg-tan! p-4 shadow-none!">
-          <span className="size-16 flex-none overflow-hidden rounded-pill border-4 border-card bg-tan-soft">
-            <TutorPortrait id={ch.id} pose="idle" frame="face" className="h-full w-full" alt="" />
-          </span>
-          <span className="min-w-0 flex-1 text-ink">
-            <span className="block truncate font-head text-h2 font-black">{user.nickname}</span>
-            <span className="text-small font-extrabold">
-              {t.common.grade(user.grade)} · {ch.name}
-            </span>
-          </span>
-          <ChevronIcon size={20} className="text-ink" />
-        </LinkCard>
+    <div className="min-h-dvh bg-ground-2 pb-8">
+      <ScreenHeader title={sx.settings.title} back={() => (history.length > 1 ? router.back() : router.push("/profile"))} className="sticky top-0 z-20 bg-ground" />
+      <div className="px-4">
+        <ListGroup label={sx.settings.access}>
+          <ListRow icon="eye" title={sx.settings.textSize} right={<Stepper label={sx.settings.textSize} value={`${Math.round(SCALES[scaleIx] * 100)}%`} canDecrease={scaleIx > 0} canIncrease={scaleIx < SCALES.length - 1} onDecrease={() => a.set({ textScale: SCALES[scaleIx - 1] })} onIncrease={() => a.set({ textScale: SCALES[scaleIx + 1] })} />} />
+          <SwitchRow icon="eye" title={sx.settings.contrast} checked={a.highContrast} onChange={(v) => a.set({ highContrast: v })} />
+          <SwitchRow icon="brain" title={sx.settings.calm} subtitle={sx.settings.calmSub} checked={a.calm} onChange={(v) => a.set({ calm: v })} />
+          <SwitchRow icon="hand" title={sx.settings.noTimer} subtitle={sx.settings.noTimerSub} checked={a.untimed} onChange={(v) => a.set({ untimed: v })} />
+          <ListRow icon="ear" title={sx.settings.more} subtitle={sx.settings.moreSub} href="/qulaylik?next=/settings" />
+        </ListGroup>
 
-        <Card tone="line" className="divide-y-2 divide-line px-3 shadow-none!">
-          <div className="flex min-h-tap-lg items-center gap-stack px-1 py-2 text-body font-extrabold text-ink">
-            <span className="flex-1">{t.settings.language}</span>
-            <span className="font-bold text-mut">{t.settings.languageVal}</span>
-          </div>
-          <Switch
+        <ListGroup label={sx.settings.sound}>
+          <SwitchRow
+            icon="speaker"
+            title={sx.settings.sfx}
             checked={sound}
-            label={t.settings.sound}
             onChange={(v) => {
-              writePref("sound", v ? "1" : "0");
               setSound(v);
+              writePref("sound", v ? "1" : "0");
             }}
           />
-          <Switch
-            checked={notif}
-            label={t.settings.notifications}
-            onChange={(v) => {
-              writePref("notif", v ? "1" : "0");
-              setNotif(v);
-            }}
-          />
-        </Card>
+          <ListRow icon="ear" title={sx.settings.voice} subtitle={sx.settings.voiceSub(sx.settings.rate(a.speechRate))} onClick={nextRate} />
+          <ListRow icon="bell" title={sx.settings.daily} subtitle={rem.on ? sx.settings.dailySub(rem.time) : sx.settings.dailyOff} onClick={() => setRemOpen(true)} />
+        </ListGroup>
 
-        <Card tone="line" className="flex flex-wrap items-center justify-between gap-stack px-4 py-3.5 shadow-none!">
-          <span className="text-body font-extrabold">{t.settings.grade}</span>
-          <SegmentedControl label={t.settings.grade} options={[5, 6, 7, 8, 9].map((g) => ({ value: String(g), label: String(g) }))} value={String(user.grade)} onChange={(v) => void setGrade(Number(v))} />
-        </Card>
+        {user && (
+          <ListGroup label={t.settings.grade}>
+            <div className="px-3 py-3">
+              <SegmentedControl label={t.settings.grade} options={[5, 6, 7, 8, 9].map((g) => ({ value: String(g), label: String(g) }))} value={String(user.grade)} onChange={(v) => void setGrade(Number(v))} />
+            </div>
+            <ListRow icon="hero" title={sx.settings.tutor} subtitle={getCharacter(v4Tutor(user.characterId)).name} href="/tutors" />
+            <ListRow icon="target" title={ui.profile.recheck} href="/diagnostic" />
+          </ListGroup>
+        )}
 
-        {/* Qulaylik: the quick page (text size, colours, profiles) + every option on its own + the Namuna */}
-        <section aria-labelledby="qulaylik" className="flex flex-col gap-stack">
-          <h2 id="qulaylik" className="m-0 mt-2 font-head text-h2 font-black">
-            {t.a11y.title}
-          </h2>
-          <LinkCard href="/qulaylik?next=/settings" tone="line" className={`${ROW} rounded-md shadow-none!`} data-testid="settings-qulaylik">
-            <span className="min-w-0 flex-1">
-              <span className="block">{ui.profile.qulaylikRow}</span>
-              <span className="block text-small font-bold text-mut">{ui.profile.qulaylikSub}</span>
-            </span>
-            <ChevronIcon className="text-mut" />
-          </LinkCard>
-          <OptionList />
-          <SampleTest />
-          <DeviceOnlyNote />
-        </section>
-
-        <Card tone="line" className="overflow-hidden shadow-none!">
-          {LINKS.map((l) => (
-            <Link key={l.href} href={l.href} className={ROW}>
-              <Ico d={l.d} />
-              {l.label}
-              <ChevronIcon className="ml-auto text-mut" />
-            </Link>
-          ))}
-        </Card>
-
-        <GhostButton block onClick={() => void reset()}>
-          {t.profile.reset}
-        </GhostButton>
+        <ListGroup label={sx.settings.parents}>
+          <ListRow icon="shield" title={sx.settings.parentPanel} subtitle={sx.settings.parentSub} href="/parent" />
+          <ListRow icon="shield" title={sx.settings.privacy} href="/maxfiylik" />
+          <ListRow icon="x" title={sx.settings.restart} subtitle={sx.settings.restartSub} onClick={() => setRestart(true)} />
+        </ListGroup>
       </div>
-    </>
+
+      <BottomSheet open={remOpen} onClose={() => setRemOpen(false)} title={sx.settings.reminderTime}>
+        <div role="radiogroup" aria-label={sx.settings.reminderTime} className="grid grid-cols-2 gap-3">
+          {TIMES.map((tm) => (
+            <button key={tm} type="button" role="radio" aria-checked={rem.on && rem.time === tm} onClick={() => saveRem({ on: true, time: tm })} className="v4-option v4-press ui-ring justify-center text-[18px] font-black">
+              {tm}
+            </button>
+          ))}
+        </div>
+        <GhostButton tone="text" block className="mt-3" onClick={() => saveRem({ ...rem, on: false })}>
+          {sx.onb.remindNo}
+        </GhostButton>
+      </BottomSheet>
+
+      <BottomSheet
+        open={restart}
+        onClose={() => setRestart(false)}
+        title={sx.settings.restart}
+        description={sx.settings.restartSub}
+        footer={
+          <>
+            <MainButton tone="blue" onClick={() => setRestart(false)}>
+              {t.report.cancel}
+            </MainButton>
+            <GhostButton tone="text" block className="text-subj-english-ink!" onClick={() => void startOver()}>
+              {sx.settings.restart}
+            </GhostButton>
+          </>
+        }
+      />
+    </div>
   );
 }
