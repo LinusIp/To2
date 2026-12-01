@@ -62,7 +62,18 @@ const shot = (page, name) => page.screenshot({ path: `${shots}/${name}.png` });
   await page.mouse.down();
   await page.waitForTimeout(900);
   await shot(page, "phone-7-listen");
-  await page.mouse.up(); // → mock STT → a wrong answer → hint
+  await page.mouse.up(); // → mock STT: a transcript (→ a wrong answer → hint) or nothing heard (→ AIError)
+  const after = await Promise.race([
+    page.waitForSelector('[data-testid="stage-lesson"][data-panel="hint"]', { timeout: 30000 }).then(() => "hint"),
+    page.waitForSelector('[data-testid="lesson-ai-error"]', { timeout: 30000 }).then(() => "ai-error"),
+  ]);
+  if (after === "ai-error") {
+    await page.waitForTimeout(500);
+    await shot(page, "phone-9-aierror");
+    await page.getByRole("button", { name: "Yozib javob berish" }).click(); // the keypad
+    await page.getByTestId("key-5").click();
+    await page.getByTestId("send").click();
+  }
   await panel(page, "hint");
   await page.waitForTimeout(800);
   await shot(page, "phone-4-hint");
