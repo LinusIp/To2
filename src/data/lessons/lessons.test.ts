@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { create, all } from "mathjs";
 import { DEMO_SCRIPTS, LESSON_SCRIPTS, PATH_SCRIPTS, demoScriptFor, scriptFor } from "./index";
 import { MISCONCEPTIONS, MISCONCEPTION_IDS } from "./misconceptions";
-import { CHOICE_COUNT, SCRIPT_BOARD, answerModeOf, feedbackFor, parseLessonScript, validateLessonScript, type AskStep, type LessonScript } from "@/lib/lesson/script";
+import { CHOICE_COUNT, SCRIPT_BOARD, speechText, answerModeOf, feedbackFor, parseLessonScript, validateLessonScript, type AskStep, type LessonScript } from "@/lib/lesson/script";
 import { checkAnswer } from "@/lib/learning/checker";
 import { buildPath } from "@/lib/learning/path";
 import { SKILLS, SKILL_BY_ID } from "@/data/skills";
@@ -136,14 +136,25 @@ describe("lesson scripts", () => {
         }
       });
 
-      it("spoken lines are Uzbek Latin (no Cyrillic, no typographic apostrophes mixed in)", () => {
-        const text = JSON.stringify(
-          s.steps
-            .map((x) => ("text" in x ? x.text : ""))
-            .concat(asks(s).flatMap((a) => [...a.hints, a.right, a.wrong, ...(a.distractors ?? []).map((d) => d.feedback)])),
-        );
-        expect(text).not.toMatch(/[Ѐ-ӿ]/);
-        expect(text).not.toMatch(/[ʻʼ‘’`]/);
+      it("visible/spoken text is Uzbek Latin with o‘/g‘ written as ‘ (like the UI); TTS gets the ASCII form", () => {
+        const lines = [
+          s.title,
+          ...s.steps.map((x) => ("text" in x && x.text ? x.text : "")),
+          ...chalkOf(s).map((c) => (c.op === "write" ? c.text : "")),
+          ...asks(s).flatMap((a) => [
+            ...a.hints, a.right, a.wrong, a.expect.answer, ...(a.expect.choices ?? []),
+            ...(a.distractors ?? []).flatMap((d) => [d.feedback, d.answer]),
+          ]),
+        ].filter(Boolean);
+        for (const l of lines) {
+          expect(l).not.toMatch(/[Ѐ-ӿ]/);
+          expect(l, "o'/g' with an ASCII or look-alike apostrophe").not.toMatch(/[oOgG]['’ʻʼ`]/);
+          expect(l, "only ‘ (o‘/g‘) and ASCII ' (tutuq: ya'ni) are used").not.toMatch(/[’ʻʼ`]/);
+          // what the voice gets: the same ASCII text as before the switch to ‘ (same pronunciation, same cached audio)
+          expect(speechText(l)).toBe(l.replace(/‘/g, "'"));
+          expect(speechText(l)).not.toMatch(/‘/);
+        }
+        expect(lines.join(" ")).toMatch(/[oOgG]‘/);
       });
     });
   }
@@ -268,16 +279,16 @@ describe("lesson maths", () => {
     });
   }
 
-  it("place value: the digit 5 of 2507 is in the hundreds (o'ngdan 3-xona), and the side table matches the digits", () => {
+  it("place value: the digit 5 of 2507 is in the hundreds (o‘ngdan 3-xona), and the side table matches the digits", () => {
     const pv = LESSON_SCRIPTS["nat-place-value"];
     const ask5 = asks(pv).find((a) => a.id === "pv-ask-5")!;
-    const PLACES = ["birlar", "o'nlar", "yuzlar", "minglar"];
+    const PLACES = ["birlar", "o‘nlar", "yuzlar", "minglar"];
     const digits = "2507".split("").reverse();
     expect(ask5.expect.answer).toBe(PLACES[digits.indexOf("5")]);
     // the distractors: face value (5 read as five ones) and counting places from the left
     expect(ask5.distractors!.map((d) => d.answer).sort()).toEqual(["birlar", PLACES["2507".indexOf("5")]].sort());
     for (const c of chalkOf(pv)) {
-      if (c.op !== "write" || !/^[a-z']+: \d$/.test(c.text)) continue;
+      if (c.op !== "write" || !/^[a-z‘]+: \d$/.test(c.text)) continue;
       const [place, d] = c.text.split(": ");
       expect(digits[PLACES.indexOf(place)], c.text).toBe(d);
     }

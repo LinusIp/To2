@@ -8,7 +8,7 @@
     {
       "kind": "say",
       "id": "o-hello",
-      "text": "Salom! Bugun qaysi amal birinchi bajarilishini o'rganamiz.",
+      "text": "Salom! Bugun qaysi amal birinchi bajarilishini o‘rganamiz.",
       "emotion": "happy",
       "gesture": "wave",
       "look": "learner"
@@ -16,19 +16,19 @@
     {
       "kind": "write",
       "id": "o-task",
-      "text": "Masala: ikki qo'shuv uch karra to'rt.",
+      "text": "Masala: ikki qo‘shuv uch karra to‘rt.",
       "chalk": [{ "op": "write", "id": "q", "x": 40, "y": 30, "text": "2 + 3 · 4 = ?", "size": "m" }]
     },
     {
       "kind": "write",
       "id": "o-trap",
-      "text": "Chapdan boshlaymiz: ikki qo'shuv uch, besh, karra to'rt, yigirma.",
+      "text": "Chapdan boshlaymiz: ikki qo‘shuv uch, besh, karra to‘rt, yigirma.",
       "chalk": [{ "op": "write", "id": "wrong", "x": 40, "y": 110, "text": "2 + 3 · 4 = 20", "size": "m" }]
     },
     {
       "kind": "say",
       "id": "o-fix",
-      "text": "To'xta, tekshiramiz! Ko'paytirish va bo'lish qo'shish va ayirishdan oldin bajariladi.",
+      "text": "To‘xta, tekshiramiz! Ko‘paytirish va bo‘lish qo‘shish va ayirishdan oldin bajariladi.",
       "emotion": "thinking",
       "gesture": "think",
       "look": "board",
@@ -43,7 +43,7 @@
     {
       "kind": "write",
       "id": "o-mul",
-      "text": "Avval uch karra to'rt, o'n ikki. Keyin ikki qo'shuv o'n ikki, o'n to'rt.",
+      "text": "Avval uch karra to‘rt, o‘n ikki. Keyin ikki qo‘shuv o‘n ikki, o‘n to‘rt.",
       "chalk": [
         { "op": "write", "id": "c1", "x": 670, "y": 220, "text": "3 · 4 = 12", "size": "s", "color": "yellow" },
         { "op": "write", "id": "l2", "x": 40, "y": 190, "text": "2 + 12 =", "size": "m" },
@@ -55,29 +55,29 @@
     {
       "kind": "write",
       "id": "o-brackets",
-      "text": "Qavs bo'lsa-chi? Qavs ichidagi amal hammasidan oldin bajariladi.",
+      "text": "Qavs bo‘lsa-chi? Qavs ichidagi amal hammasidan oldin bajariladi.",
       "chalk": [{ "op": "write", "id": "b", "x": 40, "y": 290, "text": "(2 + 3) · 4 = ?", "size": "m" }]
     },
     {
       "kind": "ask",
       "id": "o-ask-br",
-      "text": "Ikki qo'shuv uch qavs ichida, keyin to'rtga ko'paytiramiz. Natija nechchi?",
+      "text": "Ikki qo‘shuv uch qavs ichida, keyin to‘rtga ko‘paytiramiz. Natija nechchi?",
       "expect": { "kind": "number", "answer": "20", "choices": ["11", "14", "20"], "prompt": "(2 + 3) · 4 =" },
       "answerMode": "choice",
       "skills": ["nat-order-ops"],
-      "hints": ["Qavsni unutma: avval qavs ichini hisobla.", "Ikki qo'shuv uch, besh. Endi beshni to'rtga ko'paytir."],
-      "right": "To'g'ri, yigirma! Qavs tartibni o'zgartirdi.",
-      "wrong": "Deyarli! Avval qavs ichidagi qo'shishni bajar.",
+      "hints": ["Qavsni unutma: avval qavs ichini hisobla.", "Ikki qo‘shuv uch, besh. Endi beshni to‘rtga ko‘paytir."],
+      "right": "To‘g‘ri, yigirma! Qavs tartibni o‘zgartirdi.",
+      "wrong": "Deyarli! Avval qavs ichidagi qo‘shishni bajar.",
       "distractors": [
         {
           "answer": "14",
           "misconception": "ignore-brackets",
-          "feedback": "O'n to'rt qavssiz misolning javobi edi. Qavs bo'lsa, avval qavs ichini hisoblaymiz."
+          "feedback": "O‘n to‘rt qavssiz misolning javobi edi. Qavs bo‘lsa, avval qavs ichini hisoblaymiz."
         },
         {
           "answer": "11",
           "misconception": "bracket-distribute-one-term",
-          "feedback": "To'rtga faqat ikkini emas, qavs ichidagi butun yig'indini ko'paytiramiz. Ikki qo'shuv uch, besh, besh karra to'rt."
+          "feedback": "To‘rtga faqat ikkini emas, qavs ichidagi butun yig‘indini ko‘paytiramiz. Ikki qo‘shuv uch, besh, besh karra to‘rt."
         }
       ]
     },
@@ -92,29 +92,29 @@
     {
       "kind": "write",
       "id": "o-lr",
-      "text": "Qo'shish va ayirish yonma-yon kelsa, chapdan o'ngga qarab bajaramiz.",
+      "text": "Qo‘shish va ayirish yonma-yon kelsa, chapdan o‘ngga qarab bajaramiz.",
       "chalk": [{ "op": "write", "id": "lr", "x": 40, "y": 380, "text": "10 − 3 + 2 = ?", "size": "m" }]
     },
     {
       "kind": "ask",
       "id": "o-ask-lr",
-      "text": "O'n ayiruv uch qo'shuv ikki nechaga teng?",
+      "text": "O‘n ayiruv uch qo‘shuv ikki nechaga teng?",
       "expect": { "kind": "number", "answer": "9", "choices": ["5", "9", "15"], "prompt": "10 − 3 + 2 =" },
       "answerMode": "choice",
       "skills": ["nat-order-ops", "nat-add-sub"],
-      "hints": ["Qo'shish ayirishdan oldin kelmaydi, ular teng: chapdan o'ngga ketamiz.", "Avval o'ndan uchni ayir, yetti. Keyin ikkini qo'sh."],
-      "right": "Barakalla, to'qqiz!",
-      "wrong": "Deyarli! Chapdan o'ngga qarab, bittadan amal bajar.",
+      "hints": ["Qo‘shish ayirishdan oldin kelmaydi, ular teng: chapdan o‘ngga ketamiz.", "Avval o‘ndan uchni ayir, yetti. Keyin ikkini qo‘sh."],
+      "right": "Barakalla, to‘qqiz!",
+      "wrong": "Deyarli! Chapdan o‘ngga qarab, bittadan amal bajar.",
       "distractors": [
         {
           "answer": "5",
           "misconception": "add-before-subtract",
-          "feedback": "Besh chiqdi, chunki avval uch qo'shuv ikki bajarildi. Qo'shish va ayirish teng, chapdan o'ngga ketamiz."
+          "feedback": "Besh chiqdi, chunki avval uch qo‘shuv ikki bajarildi. Qo‘shish va ayirish teng, chapdan o‘ngga ketamiz."
         },
         {
           "answer": "15",
           "misconception": "ignore-minus-sign",
-          "feedback": "O'n besh, bu hamma sonlarni qo'shganda chiqadi. Uchning oldida ayiruv belgisi bor, uni ayiramiz."
+          "feedback": "O‘n besh, bu hamma sonlarni qo‘shganda chiqadi. Uchning oldida ayiruv belgisi bor, uni ayiramiz."
         }
       ]
     },
@@ -134,14 +134,14 @@
       "expect": { "kind": "number", "answer": "15", "prompt": "18 − 6 : 2 =" },
       "answerMode": "type",
       "skills": ["nat-order-ops", "nat-div"],
-      "hints": ["Bo'lish ayirishdan oldin bajariladi.", "Avval olti bo'lingan ikki, uch. Keyin o'n sakkizdan uchni ayir."],
-      "right": "Zo'r, o'n besh! Sen amallar tartibini o'zlashtirding.",
-      "wrong": "Hechqisi yo'q! Avval bo'lishni bajar, keyin ayirishni.",
+      "hints": ["Bo‘lish ayirishdan oldin bajariladi.", "Avval olti bo‘lingan ikki, uch. Keyin o‘n sakkizdan uchni ayir."],
+      "right": "Zo‘r, o‘n besh! Sen amallar tartibini o‘zlashtirding.",
+      "wrong": "Hechqisi yo‘q! Avval bo‘lishni bajar, keyin ayirishni.",
       "distractors": [
         {
           "answer": "6",
           "misconception": "left-to-right-precedence",
-          "feedback": "Olti chiqdi, chunki avval ayirish bajarildi. Bo'lish ayirishdan oldin keladi: olti bo'lingan ikki, uch."
+          "feedback": "Olti chiqdi, chunki avval ayirish bajarildi. Bo‘lish ayirishdan oldin keladi: olti bo‘lingan ikki, uch."
         }
       ]
     },
@@ -156,7 +156,7 @@
     {
       "kind": "say",
       "id": "o-bye",
-      "text": "Avval qavs, keyin ko'paytirish va bo'lish, oxirida qo'shish va ayirish! Sen amallar tartibini o'rganding.",
+      "text": "Avval qavs, keyin ko‘paytirish va bo‘lish, oxirida qo‘shish va ayirish! Sen amallar tartibini o‘rganding.",
       "emotion": "excited",
       "gesture": "celebrate",
       "look": "learner"
