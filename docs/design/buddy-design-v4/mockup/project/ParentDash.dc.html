@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<title>Buddy — Ota-ona paneli</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1b1f2a;text-decoration:none}a:hover{color:#2563eb}
+button{font-family:Nunito,system-ui,sans-serif}
+.t{transition:transform .08s ease,box-shadow .08s ease}
+.t:active{transform:translateY(4px);box-shadow:0 0 0 transparent!important}
+.float{animation:float 5s ease-in-out infinite}
+.nudge{animation:nudge 1.6s ease-in-out infinite}
+.sheet{animation:sheet .22s cubic-bezier(.2,.9,.3,1.1) both}
+.pop{animation:pop .35s cubic-bezier(.2,.9,.3,1.4) both}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes nudge{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-5px)}}
+@keyframes sheet{from{transform:translateY(100%)}to{transform:none}}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.float,.nudge,.sheet,.pop{animation:none}.t:active{transform:none}}
+</style>
+</helmet>
+<div style="width:390px;height:844px;position:relative;overflow:hidden;box-sizing:border-box;font-family:Nunito,system-ui,sans-serif;color:#1b1f2a;background:#f5f6f8">
+
+<header style="position:absolute;left:0;right:0;top:0;height:64px;padding:0 12px;box-sizing:border-box;display:flex;align-items:center;gap:6px;border-bottom:2px solid #e5e7eb;background:#fff"><a href="Settings.dc.html" aria-label="Orqaga" class="t" style="width:44px;height:44px;flex:none;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#667085;background:transparent;border:none"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1 style="margin:0;font:900 20px Nunito,system-ui,sans-serif">Azizning haftasi</h1></header>
+<div style="position:absolute;left:16px;right:16px;top:80px;display:flex;flex-direction:column;gap:14px">
+<div style="border:2px solid #e5e7eb;border-radius:18px;background:#fff;padding:16px;box-shadow:0 3px 0 #e5e7eb;"><div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font:900 16px Nunito,system-ui,sans-serif">Har kuni, daqiqa</span><span style="font:800 13px Nunito,system-ui,sans-serif;color:#667085">jami 97 daq</span></div><div style="display:flex;gap:8px;margin-top:12px"><div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px"><div style="width:100%;height:90px;display:flex;align-items:flex-end"><div style="width:100%;height:49px;border-radius:8px 8px 4px 4px;background:#9fd8ab"></div></div><span style="font:900 12px Nunito,system-ui,sans-serif;color:#667085">Du</span></div><div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px"><div style="width:100%;height:90px;display:flex;align-items:flex-end"><div style="width:100%;height:81px;border-radius:8px 8px 4px 4px;background:#1f8a3a"></div></div><span style="font:900 12px Nunito,system-ui,sans-serif;color:#667085">Se</span></div><div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px"><div style="width:100%;height:90px;display:flex;align-items:flex-end"><div style="width:100%;height:32px;border-radius:8px 8px 4px 4px;background:#9fd8ab"></div></div><span style="font:900 12px Nunito,system-ui,sans-serif;color:#667085">Ch</span></div><div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px"><div style="width:100%;height:90px;display:flex;align-items:flex-end"><div style="width:100%;height:81px;border-radius:8px 8px 4px 4px;background:#1f8a3a"></div></div><span style="font:900 12px Nunito,system-ui,sans-serif;color:#667085">Pa</span></div><div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px"><div style="width:100%;height:90px;display:flex;align-items:flex-end"><div style="width:100%;height:61px;border-radius:8px 8px 4px 4px;background:#9fd8ab"></div></div><span style="font:900 12px Nunito,system-ui,sans-serif;color:#667085">Ju</span></div><div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px"><div style="width:100%;height:90px;display:flex;align-items:flex-end"><div style="width:100%;height:90px;border-radius:8px 8px 4px 4px;background:#1f8a3a"></div></div><span style="font:900 12px Nunito,system-ui,sans-serif;color:#667085">Sh</span></div><div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px"><div style="width:100%;height:90px;display:flex;align-items:flex-end"><div style="width:100%;height:0px;border-radius:8px 8px 4px 4px;background:#9fd8ab"></div></div><span style="font:900 12px Nunito,system-ui,sans-serif;color:#667085">Ya</span></div></div></div>
+<div style="border:2px solid #e5e7eb;border-radius:18px;background:#fff;padding:16px;box-shadow:0 3px 0 #e5e7eb;"><div style="font:900 16px Nunito,system-ui,sans-serif">Mavzular bo‘yicha</div><div style="margin-top:10px"><div style="display:flex;justify-content:space-between;font:800 14px Nunito,system-ui,sans-serif"><span>Kasrlar</span><span style="color:#1f8a3a">82%</span></div><div style="margin-top:4px"><div role="progressbar" aria-valuenow="82" aria-valuemin="0" aria-valuemax="100" style="flex:1;height:10px;border-radius:10px;background:#e5e7eb;overflow:hidden"><div style="position:relative;width:82%;height:100%;border-radius:10px;background:#1f8a3a"><span style="position:absolute;left:8px;right:8px;top:4px;height:4px;border-radius:2px;background:#ffffff59"></span></div></div></div></div><div style="margin-top:10px"><div style="display:flex;justify-content:space-between;font:800 14px Nunito,system-ui,sans-serif"><span>Foizlar</span><span style="color:#2563eb">45%</span></div><div style="margin-top:4px"><div role="progressbar" aria-valuenow="45" aria-valuemin="0" aria-valuemax="100" style="flex:1;height:10px;border-radius:10px;background:#e5e7eb;overflow:hidden"><div style="position:relative;width:45%;height:100%;border-radius:10px;background:#2563eb"><span style="position:absolute;left:8px;right:8px;top:4px;height:4px;border-radius:2px;background:#ffffff59"></span></div></div></div></div><div style="margin-top:10px"><div style="display:flex;justify-content:space-between;font:800 14px Nunito,system-ui,sans-serif"><span>Tezlik (fizika)</span><span style="color:#ff7a1a">30%</span></div><div style="margin-top:4px"><div role="progressbar" aria-valuenow="30" aria-valuemin="0" aria-valuemax="100" style="flex:1;height:10px;border-radius:10px;background:#e5e7eb;overflow:hidden"><div style="position:relative;width:30%;height:100%;border-radius:10px;background:#ff7a1a"><span style="position:absolute;left:8px;right:8px;top:4px;height:4px;border-radius:2px;background:#ffffff59"></span></div></div></div></div><div style="margin-top:10px"><div style="display:flex;justify-content:space-between;font:800 14px Nunito,system-ui,sans-serif"><span>Ingliz tili: am/is/are</span><span style="color:#e5484d">12%</span></div><div style="margin-top:4px"><div role="progressbar" aria-valuenow="12" aria-valuemin="0" aria-valuemax="100" style="flex:1;height:10px;border-radius:10px;background:#e5e7eb;overflow:hidden"><div style="position:relative;width:12%;height:100%;border-radius:10px;background:#e5484d"><span style="position:absolute;left:8px;right:8px;top:4px;height:4px;border-radius:2px;background:#ffffff59"></span></div></div></div></div></div>
+<div style="border:2px solid #e5e7eb;border-radius:18px;background:#fff;padding:16px;box-shadow:0 3px 0 #e5e7eb;"><div style="display:flex;gap:12px;align-items:flex-start"><span style="color:#b45f06;flex:none"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V5.5A2 2 0 0 0 9 4zM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1"/></svg></span><div><div style="font:900 15px Nunito,system-ui,sans-serif">Ziyoning tavsiyasi</div><div style="font:700 14px/1.45 Nunito,system-ui,sans-serif;color:#4b5262">Foizlarda qiynalyapti. Kechqurun 10 daqiqa birga “do‘konda chegirma” o‘yinini o‘ynab ko‘ring.</div></div></div></div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

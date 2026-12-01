@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#d9b48f">
+<title>Buddy — sinfxona prototipi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@800;900&family=Patrick+Hand&display=block" rel="stylesheet">
+<style>
+:root{--ink:#1b1f2a;--mut:#667085;--line:#e5e7eb;--green:#1f8a3a;--green-d:#156a2b;--amber:#b45f06;--amber-l:#fff3e0;--blue:#2563eb}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#2a2320;font-family:Nunito,system-ui,sans-serif;color:var(--ink);overscroll-behavior:none}
+body{display:flex;justify-content:center;user-select:none;-webkit-user-select:none}
+#app{position:relative;width:100%;max-width:430px;height:100dvh;overflow:hidden;background:#f6efe6}
+/* ---------- scene ---------- */
+#scene{position:absolute;inset:0 0 auto 0;height:63%;overflow:hidden;background:#e9c9a5}
+#world{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;transition:transform .7s cubic-bezier(.45,.05,.2,1)}
+#bg{display:block;width:100%;height:auto;pointer-events:none}
+#chalk{position:absolute;left:0;top:0;transform-origin:0 0;overflow:visible;pointer-events:none}
+#ziyo{position:absolute;left:0;top:0;pointer-events:none}
+#shadow{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(60,30,10,.38),rgba(60,30,10,0));pointer-events:none}
+.calm #world{transition:none}
+/* ---------- top bar ---------- */
+#top{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 12px) 14px 0;display:flex;align-items:center;gap:12px;z-index:5}
+.rbtn{width:44px;height:44px;flex:none;border-radius:50%;border:none;background:rgba(255,255,255,.92);color:var(--ink);display:flex;align-items:center;justify-content:center;box-shadow:0 3px 0 rgba(0,0,0,.12);cursor:pointer}
+.rbtn:active{transform:translateY(2px);box-shadow:none}
+#prog{flex:1;height:14px;border-radius:8px;background:rgba(255,255,255,.75);overflow:hidden;box-shadow:inset 0 0 0 2px rgba(255,255,255,.4)}
+#prog i{display:block;height:100%;width:0;border-radius:8px;background:var(--green);transition:width .5s ease}
+#menu{position:absolute;right:14px;top:calc(env(safe-area-inset-top) + 64px);background:#fff;border-radius:16px;border:2px solid var(--line);box-shadow:0 4px 0 var(--line);padding:6px;z-index:9;display:none;min-width:210px}
+#menu.on{display:block}
+#menu button{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;padding:12px;border:none;background:none;font:800 15px Nunito;color:var(--ink);border-radius:10px;cursor:pointer}
+#menu button:active{background:#f5f6f8}
+#menu .tbtn{flex:1;justify-content:center;padding:10px 6px;border:2px solid var(--line);border-radius:12px;font-size:14px}
+#menu .tbtn.on{border-color:#84aef7;background:#eaf1fe;color:var(--blue)}
+.sw{width:38px;height:22px;border-radius:11px;background:#d5d9e0;position:relative;transition:background .2s}
+.sw:after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .2s}
+.sw.on{background:var(--blue)}.sw.on:after{left:19px}
+/* ---------- sheet ---------- */
+#sheet{position:absolute;left:0;right:0;bottom:0;top:calc(63% - 26px);background:#fff;border-radius:26px 26px 0 0;padding:20px 16px calc(env(safe-area-inset-bottom) + 14px);display:flex;flex-direction:column;z-index:4;box-shadow:0 -6px 20px rgba(60,30,10,.12)}
+#who{display:flex;align-items:center;gap:8px;font:900 14px Nunito;color:var(--green)}
+#who .st{font-weight:800;color:var(--mut);font-size:13px}
+#wave{display:inline-flex;gap:2px;align-items:flex-end;height:12px}
+#wave b{width:3px;border-radius:2px;background:var(--green);height:4px}
+.speaking #wave b{animation:wv .6s ease-in-out infinite}
+#wave b:nth-child(2){animation-delay:.15s}#wave b:nth-child(3){animation-delay:.3s}
+@keyframes wv{50%{height:12px}}
+#line{margin-top:8px;font:800 21px/1.38 Nunito;min-height:88px}
+#line span{color:#c3c8d1;transition:color .15s}
+#line span.on{color:var(--ink)}
+#replay{margin-left:auto;border:none;background:#f5f6f8;color:var(--mut);font:800 13px Nunito;border-radius:10px;padding:6px 10px;display:flex;gap:5px;align-items:center;cursor:pointer}
+#answers{display:flex;gap:10px;margin-top:auto;margin-bottom:12px;opacity:0;transform:translateY(8px);pointer-events:none;transition:.25s}
+#answers.on{opacity:1;transform:none;pointer-events:auto}
+#answers button{flex:1;height:58px;border-radius:16px;border:2px solid #d5d9e0;background:#fff;box-shadow:0 4px 0 #d5d9e0;font:900 24px Nunito;color:var(--ink);cursor:pointer}
+#answers button:active{transform:translateY(4px);box-shadow:none}
+#answers button.right{background:#e7f6ea;border-color:#7cc98d;box-shadow:0 4px 0 #7cc98d;color:#145a26}
+#answers button.wrong{background:var(--amber-l);border-color:#f2c27c;box-shadow:0 4px 0 #f2c27c;color:#7a3f02}
+#bottom{display:flex;gap:12px;margin-top:auto}
+#answers.on + #bottom{margin-top:0}
+#mic{flex:1;height:56px;border-radius:18px;border:none;background:var(--green);box-shadow:0 4px 0 var(--green-d);color:#fff;font:900 16px Nunito;letter-spacing:.06em;text-transform:uppercase;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer}
+#mic:active{transform:translateY(4px);box-shadow:none}
+#kb{width:56px;height:56px;border-radius:18px;border:2px solid #d5d9e0;background:#fff;box-shadow:0 4px 0 #d5d9e0;display:flex;align-items:center;justify-content:center;color:var(--ink);cursor:pointer}
+#hint{text-align:center;font:800 12px Nunito;color:var(--mut);margin-top:10px}
+#tapnote{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);background:rgba(27,31,42,.82);color:#fff;font:900 16px Nunito;padding:14px 20px;border-radius:16px;z-index:8;display:flex;gap:8px;align-items:center;cursor:pointer}
+@media (prefers-reduced-motion:reduce){#world{transition:none}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="app">
+  <div id="scene">
+    <div id="world">
+      <img id="bg" src="classroom.webp" alt="Sinfxona: doska, kitob javoni va deraza">
+      <div id="shadow"></div>
+      <svg id="chalk" aria-label="Doska">
+        <defs>
+          <filter id="dust" x="-5%" y="-5%" width="110%" height="110%">
+            <feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="2" seed="4" result="n"/>
+            <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -3.2 2.35" result="m"/>
+            <feComposite in="SourceGraphic" in2="m" operator="in" result="c"/>
+            <feGaussianBlur in="c" stdDeviation="0.55"/>
+          </filter>
+        </defs>
+        <g id="board" filter="url(#dust)"></g>
+      </svg>
+      <canvas id="ziyo"></canvas>
+    </div>
+  </div>
+
+  <div id="top">
+    <button class="rbtn" id="close" aria-label="Darsni yopish"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div id="prog" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+    <button class="rbtn" id="more" aria-label="Sozlamalar"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
+  </div>
+  <div id="menu" role="menu">
+    <button id="calmBtn" role="menuitemcheckbox" aria-checked="false">Sokin rejim <span class="sw" id="calmSw"></span></button>
+    <button id="restart" role="menuitem">Darsni boshidan</button>
+    <div style="padding:8px 12px 4px;font:800 12px Nunito;color:var(--mut)">Ustoz</div>
+    <div id="tutors" style="display:flex;gap:6px;padding:0 6px 6px"><button data-t="ziyo" class="tbtn on">Ziyo</button><button data-t="lola" class="tbtn">Lola</button><button data-t="blokbek" class="tbtn">Blokbek</button></div>
+  </div>
+
+  <div id="sheet">
+    <div id="who">Ziyo <span id="wave"><b></b><b></b><b></b></span><span class="st" id="status">gapirmoqda</span>
+      <button id="replay" aria-label="Qadamni qaytarish"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v5h5"/></svg>Qayta</button>
+    </div>
+    <div id="line" aria-live="polite"></div>
+    <div id="answers"></div>
+    <div id="bottom">
+      <button id="mic"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>Bosib gapir</button>
+      <button id="kb" aria-label="Yozib javob berish"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="2.5" y="6" width="19" height="12" rx="3"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"/></svg></button>
+    </div>
+    <div id="hint">Tushunmasang, istalgan payt bosib so‘ra</div>
+  </div>
+  <div id="tapnote"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10.5-6.5z"/></svg>Darsni boshlash</div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+
+/* ---------- constants: source image + board corners (px in classroom image 941x1672) ---------- */
+const IMG = { w: 941, h: 1672 };
+const BOARD = { tl:[318,466], tr:[897,409], br:[898,820], bl:[318,812] };
+const FLAT = { w: 1000, h: 620 };            // flat board coordinate system used for drawing
+const ZIYO = { x: 214, feet: 1150, height: 640 }; // where Ziyo stands, in image px
+// Tutor models come from To2/public/models (same rig: root, head, shP, shW, elP, elW; 16px face texture)
+
+const $ = s => document.querySelector(s);
+const app = $('#app'), scene = $('#scene'), world = $('#world'), bg = $('#bg'), svg = $('#chalk'), boardG = $('#board');
+let calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (calm) app.classList.add('calm');
+
+/* ---------- layout: world = image scaled to app width; chalk layer warped onto board ---------- */
+let k = 1, sceneW = 0, sceneH = 0;
+function homography(src, dst) {           // 4 point pairs -> 3x3 matrix (as array of 9)
+  const A = [], B = [];
+  for (let i = 0; i < 4; i++) {
+    const [x, y] = src[i], [u, v] = dst[i];
+    A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]); B.push(u);
+    A.push([0, 0, 0, x, y, 1, -v * x, -v * y]); B.push(v);
+  }
+  // gaussian elimination
+  for (let c = 0; c < 8; c++) {
+    let p = c; for (let r = c + 1; r < 8; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r;
+    [A[c], A[p]] = [A[p], A[c]]; [B[c], B[p]] = [B[p], B[c]];
+    for (let r = 0; r < 8; r++) if (r !== c) { const f = A[r][c] / A[c][c]; for (let j = c; j < 8; j++) A[r][j] -= f * A[c][j]; B[r] -= f * B[c]; }
+  }
+  const h = B.map((b, i) => b / A[i][i]); return [...h, 1];
+}
+function layout() {
+  sceneW = scene.clientWidth; sceneH = scene.clientHeight;
+  k = sceneW / IMG.w;
+  world.style.width = sceneW + 'px';
+  // chalk svg: flat FLAT.w x FLAT.h, warped to the board quad (in world px)
+  svg.setAttribute('width', FLAT.w); svg.setAttribute('height', FLAT.h);
+  svg.setAttribute('viewBox', `0 0 ${FLAT.w} ${FLAT.h}`);
+  const q = ['tl','tr','br','bl'].map(n => [BOARD[n][0] * k, BOARD[n][1] * k]);
+  const h = homography([[0,0],[FLAT.w,0],[FLAT.w,FLAT.h],[0,FLAT.h]], q);
+  svg.style.transform = `matrix3d(${h[0]},${h[3]},0,${h[6]},${h[1]},${h[4]},0,${h[7]},0,0,1,0,${h[2]},${h[5]},0,1)`;
+  // ziyo canvas covers the whole world
+  const wh = IMG.h * k;
+  canvas.style.width = sceneW + 'px'; canvas.style.height = wh + 'px';
+  renderer.setSize(sceneW, wh, false);
+  cam.left = 0; cam.right = IMG.w; cam.top = 0; cam.bottom = -IMG.h; cam.updateProjectionMatrix();
+  const sh = $('#shadow'); sh.style.left = (ZIYO.x - 120) * k + 'px'; sh.style.top = (ZIYO.feet - 26) * k + 'px';
+  sh.style.width = 240 * k + 'px'; sh.style.height = 52 * k + 'px';
+  setZoom(zoomed, true);
+}
+
+/* ---------- camera push-in on the board ---------- */
+let zoomed = false;
+function setZoom(on, instant) {
+  zoomed = on;
+  if (!on) { world.style.transform = 'translate(0,0) scale(1)'; return; }
+  const bx0 = (on === 'write' ? 150 : 300) * k, bx1 = 915 * k, by0 = (on === 'write' ? 360 : 392) * k;
+  const s = Math.min(1.6, (sceneW * 0.97) / (bx1 - bx0));
+  const tx = -(bx0 * s) + sceneW * 0.015 + 10, ty = -(by0 * s) + 70;
+  world.style.transform = `translate(${Math.min(0, tx)}px,${Math.min(0, ty)}px) scale(${s})`;
+}
+
+/* ---------- three.js: live blocky Ziyo ---------- */
+const canvas = $('#ziyo');
+const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+const s3 = new THREE.Scene();
+const cam = new THREE.OrthographicCamera(0, IMG.w, 0, -IMG.h, -2000, 2000);
+cam.position.set(0, 0, 1000);
+// match the painting: warm sun from the left window, soft warm ambient, cool rim from the right
+s3.add(new THREE.HemisphereLight(0xfff1df, 0xc9a07a, 1.35));
+const sun = new THREE.DirectionalLight(0xffd29a, 2.4); sun.position.set(-600, 500, 700); s3.add(sun);
+const rim = new THREE.DirectionalLight(0xcfe0ff, 0.9); rim.position.set(700, 300, -300); s3.add(rim);
+
+let Z = null; let parts = {}; let face = null;
+const TUTORS = { ziyo: { name: 'Ziyo', file: 'tutor-ziyo.glb.txt' }, lola: { name: 'Lola', file: 'tutor-lola.glb.txt' }, blokbek: { name: 'Blokbek', file: 'tutor-blokbek.glb.txt' } };
+let tutorId = 'ziyo';
+const pose = { x: 0, armL: 0, armLx: 0, armR: 0, wave: 0, head: 0, nod: 0, jump: 0, talk: 0 };
+const target = { x: 0, armL: 0.06, armLx: 0, armR: -0.06, wave: 0, head: 0 };
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+
+// 16x16 pixel faces: build talking + blinking variants by editing pixels of the model's own face texture
+function buildFaces(tex) {
+  const img = tex.image, W = img.width, H = img.height;
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+  g.drawImage(img, 0, 0); const base = g.getImageData(0, 0, W, H);
+  const px = (d, x, y) => { const i = (y * W + x) * 4; return [d.data[i], d.data[i + 1], d.data[i + 2]]; };
+  const set = (d, x, y, col) => { const i = (y * W + x) * 4; d.data[i] = col[0]; d.data[i + 1] = col[1]; d.data[i + 2] = col[2]; };
+  const S = W / 16, skin = px(base, 1 * S, 5 * S);
+  const same = (p, q) => Math.abs(p[0] - q[0]) + Math.abs(p[1] - q[1]) + Math.abs(p[2] - q[2]) < 40;
+  let dark = [90, 35, 24];
+  for (let y = 11 * S; y < 14 * S; y++) for (let x = 4 * S; x < 12 * S; x++) { const p = px(base, x, y); if (p[0] + p[1] + p[2] < dark[0] + dark[1] + dark[2]) dark = p; }
+  const variant = fn => { const d = new ImageData(new Uint8ClampedArray(base.data), W, H); fn(d); const cc = document.createElement('canvas'); cc.width = W; cc.height = H; cc.getContext('2d').putImageData(d, 0, 0);
+    const t = new THREE.CanvasTexture(cc); t.flipY = tex.flipY; t.colorSpace = THREE.SRGBColorSpace; t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; return t; };
+  const mouthRect = (d, fill) => { for (let y = 11 * S; y < 14 * S; y++) for (let x = 4 * S; x < 12 * S; x++) if (!same(px(d, x, y), skin)) set(d, x, y, fill); };
+  const closed = d => { mouthRect(d, skin); for (let x = 6 * S; x < 10 * S; x++) for (let y = 12 * S; y < 12 * S + S; y++) set(d, x, y, dark);
+                        for (let y = 11 * S; y < 12 * S; y++) { for (let x = 5 * S; x < 6 * S; x++) set(d, x, y, dark); for (let x = 10 * S; x < 11 * S; x++) set(d, x, y, dark); } };
+  const half = d => { for (let y = 13 * S; y < 14 * S; y++) for (let x = 4 * S; x < 12 * S; x++) if (!same(px(d, x, y), skin)) set(d, x, y, skin); };
+  const blinkOn = d => { for (let y = 6 * S; y < 9 * S; y++) for (let x = 3 * S; x < 13 * S; x++) if (!same(px(d, x, y), skin)) set(d, x, y, skin);
+                         for (let y = 8 * S; y < 8 * S + S; y++) for (const [x0, x1] of [[4, 6], [10, 12]]) for (let x = x0 * S; x < x1 * S; x++) set(d, x, y, [30, 22, 26]); };
+  return { open: tex, half: variant(half), closed: variant(closed), blink: variant(d => { closed(d); blinkOn(d); }), blinkOpen: variant(blinkOn) };
+}
+
+function loadTutor(id) {
+  tutorId = id; $('#who').firstChild.textContent = TUTORS[id].name + ' ';
+  const fail = err => { console.error(err); $('#status').textContent = 'model yuklanmadi'; };
+  fetch(TUTORS[id].file).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); }).then(b64 => {
+    const bin = atob(b64.trim()), buf = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+    loader.parse(buf.buffer, '', onModel, fail);
+  }).catch(fail);
+  function onModel(g) {
+    if (Z) s3.remove(Z);
+    Z = new THREE.Group(); const model = g.scene; Z.add(model); s3.add(Z);
+    parts = {}; model.traverse(o => { if (o.name && !parts[o.name]) parts[o.name] = o; });
+    ['shP','shW','legL','legR','elP','elW','head'].forEach(n => parts[n] && parts[n].quaternion.identity());
+    face = null;
+    // Tripo hinged tutors: mouth frames + eyelids are separate meshes (see To2/public/models/tripo/README.md)
+    if (parts.mouth_rest) {
+      face = { frames: ['mouth_rest','mouth_0','mouth_1','mouth_2','mouth_3'].map(n => parts[n]).filter(Boolean), lids: [parts.lid_L, parts.lid_R].filter(Boolean) };
+      face.frames.forEach((m, i) => m.visible = i === 0); face.lids.forEach(l => l.visible = false);
+      model.traverse(o => { if (o.isMesh && o.material.map) { o.material.map.colorSpace = THREE.SRGBColorSpace; if (/mouth|lid/.test(o.name) || /mouth|lid/.test(o.parent?.name || '')) { o.material.map.magFilter = THREE.NearestFilter; } } });
+    }
+    model.traverse(o => {
+      if (!o.isMesh) return;
+      o.material.metalness = 0; o.material.roughness = Math.max(0.75, o.material.roughness ?? 0.8);
+      if (!face && o.material.map && /_face$/.test(o.material.name)) face = { mat: o.material, v: buildFaces(o.material.map) };
+      o.material.roughness = 0.85;
+    });
+    // scale + stand on the floor spot
+    const box = new THREE.Box3().setFromObject(model), size = new THREE.Vector3(); box.getSize(size);
+    model.position.y = -box.min.y; model.position.x = -(box.min.x + box.max.x) / 2;
+    Z.scale.setScalar(ZIYO.height / size.y);
+    Z.position.set(ZIYO.x, -ZIYO.feet, 0); Z.userData.baseX = ZIYO.x; Z.userData.baseY = -ZIYO.feet;
+    layout();
+  }
+}
+loadTutor('ziyo');
+
+/* ---------- writing: the chalk tip (pen) drives the tutor's writing arm with 2-bone IK ---------- */
+const pen = { on: false, x: 0, y: 0 };
+const HF = homography([[0,0],[FLAT.w,0],[FLAT.w,FLAT.h],[0,FLAT.h]], ['tl','tr','br','bl'].map(n => BOARD[n]));
+function flatToImg(x, y) { const h = HF, w = h[6] * x + h[7] * y + 1; return [(h[0] * x + h[1] * y + h[2]) / w, (h[3] * x + h[4] * y + h[5]) / w]; }
+function penAt(fx, fy) { const [x, y] = flatToImg(fx, fy); pen.x = x; pen.y = y; }
+const WALL_FEET = 1015;                       // feet line right under the board
+const body = { x: ZIYO.x, y: ZIYO.feet, ry: 0.38, tx: ZIYO.x, legs: 0 };
+const v1 = new THREE.Vector3();
+function writeIK() {
+  const sc = Z.scale.x, L1 = parts.elW.position.length() * sc, L2 = parts.chalkW.position.length() * sc;
+  parts.shW.getWorldPosition(v1);
+  const dx = pen.x - v1.x, dy = -pen.y - v1.y;
+  const D = Math.min(Math.max(Math.hypot(dx, dy), 1e-3), (L1 + L2) * 0.999);
+  const a = Math.atan2(dy, dx);
+  const b = Math.acos(Math.min(1, Math.max(-1, (L1 * L1 + D * D - L2 * L2) / (2 * L1 * D))));
+  const c = Math.acos(Math.min(1, Math.max(-1, (L1 * L1 + L2 * L2 - D * D) / (2 * L1 * L2))));
+  const phi = a - b;                           // elbow hangs below the chalk line
+  // body faces the board (rotated PI), so screen x is mirrored relative to the arm's local x
+  parts.shW.rotation.set(0, 0, Math.atan2(-Math.cos(phi), -Math.sin(phi)));
+  parts.elW.rotation.set(0, 0, c - Math.PI);
+}
+
+let last = performance.now(), nextBlink = 2.5;
+function tick(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now; const t = now / 1000;
+  if (Z && parts.head) {
+    const ease = calm ? 1 : 1 - Math.pow(0.0015, dt);
+    for (const key in target) pose[key] += (target[key] - pose[key]) * ease;
+    const idle = calm ? 0 : Math.sin(t * 2.1);
+    const writing = pen.on && parts.chalkW;
+    // where the body wants to be: at the board next to the chalk, or front-left facing the learner
+    const reach = parts.elW ? (parts.elW.position.length() + parts.chalkW.position.length()) * Z.scale.x : 170;
+    if (writing) { const want = pen.x - 161.7 * Z.scale.x - reach * 0.62; if (Math.abs(want - body.tx) > 55) body.tx = want; }
+    else body.tx = ZIYO.x + pose.x;
+    const walk = calm ? 1 : 1 - Math.pow(0.04, dt);
+    const px = body.x; body.x += (body.tx - body.x) * walk;
+    body.y += ((writing ? WALL_FEET : ZIYO.feet) - body.y) * walk;
+    const wantRy = writing ? Math.PI : 0.38 + pose.head * 0.12 + (calm ? 0 : Math.sin(t * 0.7) * 0.04);
+    body.ry += (wantRy - body.ry) * (calm ? 1 : 1 - Math.pow(0.01, dt));
+    const speed = Math.abs(body.x - px) / Math.max(dt, 1e-3) + Math.abs(body.y - (writing ? WALL_FEET : ZIYO.feet)) * 2;
+    body.legs += (Math.min(1, speed / 160) - body.legs) * 0.2;
+    Z.rotation.y = body.ry;
+    Z.position.x = body.x;
+    Z.position.y = -body.y + (calm || writing ? 0 : idle * 2.5) + pose.jump;
+    const stride = calm ? 0 : Math.sin(t * 11) * 0.45 * body.legs;
+    if (parts.legL) parts.legL.rotation.set(stride, 0, 0);
+    if (parts.legR) parts.legR.rotation.set(-stride, 0, 0);
+    const sh = $('#shadow'); sh.style.left = (body.x - 120) * k + 'px'; sh.style.top = (body.y - 26) * k + 'px';
+    const talkNod = pose.talk && !calm ? Math.sin(t * 7) * 0.035 : 0;
+    parts.head.rotation.set(0.02 + pose.nod + talkNod + (calm ? 0 : Math.sin(t * 1.3) * 0.025), pose.head * 0.45, calm ? 0 : Math.sin(t * 0.9) * 0.03);
+    parts.shP.rotation.set(pose.armLx, 0, 0.06 + pose.armL + (calm ? 0 : Math.sin(t * 2.1 + 1) * 0.02));
+    if (parts.elP) parts.elP.rotation.set(-pose.armL * 0.12, 0, 0);
+    const w = pose.wave > 0.01 && !calm ? Math.sin(t * 9) * 0.35 * pose.wave : 0;
+    if (writing && Math.abs(body.ry - Math.PI) < 0.35) { Z.updateMatrixWorld(true); writeIK(); parts.shP.rotation.set(0, 0, 0.08); parts.head.rotation.y = pose.talk ? 0.55 : 0.15; }
+    else {
+      parts.shW.rotation.set(0, 0, -0.06 + pose.armR + w);
+      if (parts.elW) parts.elW.rotation.set(0, 0, pose.wave * -0.5);
+    }
+    // face: talking mouth + blink, by swapping pixel textures
+    if (face && face.frames) {
+      nextBlink -= dt; const blinking = nextBlink < 0; if (nextBlink < -0.11) nextBlink = 2.5 + Math.random() * 2.5;
+      let k = 0;
+      if (pose.talk) { const q = Math.abs(Math.sin(t * 13) * Math.sin(t * 4.1)); k = 1 + (q > 0.75 ? 3 : q > 0.45 ? 2 : q > 0.15 ? 1 : 0); }
+      face.frames.forEach((m, i) => m.visible = i === k);
+      face.lids.forEach(l => l.visible = blinking);
+    } else if (face) {
+      nextBlink -= dt; const blinking = nextBlink < 0; if (nextBlink < -0.13) nextBlink = 2.4 + Math.random() * 2.6;
+      let m = 'closed';
+      if (pose.talk) { const q = Math.abs(Math.sin(t * 13) * Math.sin(t * 4.1)); m = q > 0.55 ? 'open' : q > 0.2 ? 'half' : 'closed'; }
+      const map = blinking ? (m === 'closed' ? face.v.blink : face.v.blinkOpen) : face.v[m];
+      if (face.mat.map !== map) { face.mat.map = map; face.mat.needsUpdate = true; }
+    }
+    renderer.render(s3, cam);
+  }
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+function gesture(name) {
+  Object.assign(target, { x: 0, armL: 0.06, armLx: 0, armR: -0.06, wave: 0, head: 0 });
+  if (name === 'point') Object.assign(target, { x: zoomed ? -125 : 0, armL: 1.95, armLx: 0.35, head: 0.6 });
+  if (name === 'wave') Object.assign(target, { armR: -2.6, wave: 1 });
+  if (name === 'look') Object.assign(target, { head: 0.8 });
+}
+function jump() {
+  if (calm) return; const t0 = performance.now();
+  (function f() { const p = (performance.now() - t0) / 700; pose.jump = p < 1 ? Math.sin(p * Math.PI) * 40 : 0; if (p < 1) requestAnimationFrame(f); })();
+}
+
+/* ---------- chalk drawing (in flat board coords 1000x620) ---------- */
+const NS = 'http://www.w3.org/2000/svg';
+const WHITE = '#f4f1e8', YELLOW = '#ffd45c', GREEN = '#9be39f';
+function el(tag, attrs, parent = boardG) { const e = document.createElementNS(NS, tag); for (const a in attrs) e.setAttribute(a, attrs[a]); parent.appendChild(e); return e; }
+let clipId = 0;
+function writeText(str, x, y, size, color, dur) {            // reveal left->right like handwriting
+  return new Promise(res => {
+    const id = 'c' + (clipId++);
+    const cp = el('clipPath', { id }, svg.querySelector('defs'));
+    const r = el('rect', { x: x - 10, y: y - size, width: 0, height: size * 1.4 }, cp);
+    const t = el('text', { x, y, 'font-family': 'Patrick Hand', 'font-size': size, fill: color, 'clip-path': `url(#${id})` });
+    t.textContent = str;
+    const w = t.getComputedTextLength() + 30;
+    if (calm) { r.setAttribute('width', w); return res(); }
+    const t0 = performance.now(), D = dur || Math.max(500, str.length * 75);
+    (function f() { const p = Math.min(1, (performance.now() - t0) / D); r.setAttribute('width', w * p);
+      penAt(x - 6 + (w - 30) * p, y - size * 0.32 + Math.sin(p * 40) * size * 0.12); p < 1 ? requestAnimationFrame(f) : res(); })();
+  });
+}
+function drawPath(d, color, width, dur) {
+  return new Promise(res => {
+    const p = el('path', { d, fill: 'none', stroke: color, 'stroke-width': width, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+    const L = p.getTotalLength(); p.style.strokeDasharray = L; p.style.strokeDashoffset = calm ? 0 : L;
+    if (calm) return res();
+    const t0 = performance.now();
+    (function f() { const q = Math.min(1, (performance.now() - t0) / dur); p.style.strokeDashoffset = L * (1 - q);
+      const pt = p.getPointAtLength(L * q); penAt(pt.x, pt.y); q < 1 ? requestAnimationFrame(f) : res(); })();
+  });
+}
+const wobble = (x0, y0, x1, y1) => { const mx = (x0 + x1) / 2 + (Math.random() - .5) * 3, my = (y0 + y1) / 2 + (Math.random() - .5) * 3; return `M${x0},${y0} Q${mx},${my} ${x1},${y1}`; };
+async function drawGroups() {
+  const sq = (x, y, n) => `${wobble(x, y, x + n, y)} L${x + n},${y + n} L${x},${y + n} Z`;
+  for (let g = 0; g < 3; g++) {
+    const gx = 255 + g * 245, gy = 110, n = 40, gap = 52;
+    const cells = [[0,0],[1,0],[2,0],[0.5,1],[1.5,1]];
+    for (const [cx, cy] of cells) await drawPath(sq(gx + cx * gap, gy + cy * gap, n), WHITE, 6, 150);
+    await writeText('5', gx + 54, gy + 165, 60, YELLOW, 250);
+  }
+}
+
+/* ---------- lesson script ---------- */
+const STEPS = [
+  { say: () => `Salom! Men ${TUTORS[tutorId].name}. Bugun ko‘paytirishni o‘rganamiz.`, gesture: 'wave' },
+  { say: "Doskaga qara: uchta guruh, har birida beshtadan kubik bor.", zoom: true, gesture: 'write', pen: [260, 120], draw: drawGroups },
+  { say: "Hammasini sanash uchun qo‘shamiz: besh, qo‘shuv besh, qo‘shuv besh.", zoom: true, gesture: 'write', pen: [260, 330], draw: () => writeText('5 + 5 + 5 = 15', 255, 360, 80, WHITE) },
+  { say: "Buni qisqaroq yozsa bo‘ladi: uch karra besh. Ko‘paytirish — bir xil sonlarni tez qo‘shish.", zoom: true, gesture: 'write', pen: [260, 430], draw: () => writeText('3 × 5 = 15', 255, 460, 80, YELLOW) },
+  { say: "Endi sen ayt: to‘rt karra besh nechaga teng?", gesture: 'look', ask: { opts: [15, 20, 25], right: 20 } },
+];
+const TOTAL = STEPS.length + 1;
+const line = $('#line'), status = $('#status'), answers = $('#answers');
+let step = -1, running = 0;
+
+function setProgress(i) { $('#prog i').style.width = Math.round((i / TOTAL) * 100) + '%'; }
+function speak(text) {                                // karaoke subtitles while the mouth moves
+  return new Promise(res => {
+    const words = text.split(' ');
+    line.innerHTML = words.map(w => `<span>${w}</span>`).join(' ');
+    const spans = [...line.children];
+    app.classList.add('speaking'); status.textContent = 'gapirmoqda'; pose.talk = 1;
+    const per = calm ? 0 : 330; let i = 0; const run = running;
+    (function next() {
+      if (run !== running) return res();
+      if (i < spans.length) { spans[i++].classList.add('on'); setTimeout(next, per + (words[i - 1].length > 7 ? 90 : 0)); }
+      else { pose.talk = 0; app.classList.remove('speaking'); status.textContent = 'tinglayapti'; setTimeout(res, calm ? 0 : 450); }
+    })();
+  });
+}
+async function play(i) {
+  const run = ++running; step = i; setProgress(i);
+  const s = STEPS[i]; answers.className = ''; answers.innerHTML = '';
+  setZoom(s.zoom ? (s.draw ? 'write' : true) : false); gesture(s.gesture);
+  const jobs = [speak(typeof s.say === 'function' ? s.say() : s.say)];
+  if (s.draw) { pen.on = true; penAt(...s.pen); jobs.push(new Promise(r => setTimeout(r, calm ? 0 : 1100)).then(() => run === running && s.draw()).then(() => { if (run === running) pen.on = false; })); }
+  else pen.on = false;
+  await Promise.all(jobs);
+  if (run !== running) return;
+  if (s.ask) return ask(s.ask);
+  gesture('idle');
+  setTimeout(() => run === running && play(i + 1), calm ? 600 : 700);
+}
+function ask(q) {
+  answers.innerHTML = q.opts.map(o => `<button>${o}</button>`).join('');
+  answers.className = 'on';
+  [...answers.children].forEach(b => b.onclick = async () => {
+    const v = +b.textContent; const run = ++running;
+    if (v === q.right) {
+      b.className = 'right'; [...answers.children].forEach(x => x.disabled = true);
+      jump(); setZoom('write'); gesture('idle'); setProgress(TOTAL);
+      await Promise.all([speak("Barakalla! To‘g‘ri, yigirma! To‘rtta beshlik — yigirma."), (pen.on = true, penAt(260, 530), new Promise(r => setTimeout(r, calm ? 0 : 900)).then(() => writeText('4 × 5 = 20 ✓', 255, 560, 80, GREEN)).then(() => { pen.on = false; }))]);
+      if (run !== running) return;
+      gesture('wave'); setZoom(false);
+      await speak("Dars tugadi. Zo‘r ishlading!");
+      gesture('idle');
+    } else {
+      b.className = 'wrong'; b.disabled = true; gesture('look');
+      await speak(`Deyarli! To‘rtta beshlikni qo‘shib ko‘r: besh, o‘n, o‘n besh...`);
+      if (run === running) gesture('idle');
+    }
+  });
+}
+function restart() { running++; pen.on = false; boardG.innerHTML = ''; svg.querySelectorAll('clipPath').forEach(c => c.remove()); play(0); }
+
+/* ---------- controls ---------- */
+$('#tapnote').onclick = () => { $('#tapnote').remove(); play(0); };
+$('#replay').onclick = () => { if (step >= 0) { if (step === 0) restart(); else play(step); } };
+$('#more').onclick = e => { e.stopPropagation(); $('#menu').classList.toggle('on'); };
+document.addEventListener('click', e => { if (!$('#menu').contains(e.target)) $('#menu').classList.remove('on'); });
+$('#calmBtn').onclick = () => { calm = !calm; app.classList.toggle('calm', calm); $('#calmSw').classList.toggle('on', calm);
+document.querySelectorAll('#tutors .tbtn').forEach(b => b.onclick = e => { e.stopPropagation(); document.querySelectorAll('#tutors .tbtn').forEach(x => x.classList.toggle('on', x === b)); loadTutor(b.dataset.t); }); $('#calmBtn').setAttribute('aria-checked', calm); };
+$('#calmSw').classList.toggle('on', calm);
+document.querySelectorAll('#tutors .tbtn').forEach(b => b.onclick = e => { e.stopPropagation(); document.querySelectorAll('#tutors .tbtn').forEach(x => x.classList.toggle('on', x === b)); loadTutor(b.dataset.t); });
+$('#restart').onclick = () => { $('#menu').classList.remove('on'); $('#tapnote')?.remove(); restart(); };
+$('#close').onclick = () => { running++; setZoom(false); gesture('wave'); speak('Xayr! Keyingi safar davom etamiz.'); };
+$('#mic').onclick = () => { const h = $('#hint'), o = h.textContent; h.textContent = 'Prototipda ovoz hali ulanmagan — javob tugmalarini bos'; setTimeout(() => h.textContent = o, 2600); };
+addEventListener('resize', layout);
+bg.complete ? layout() : bg.addEventListener('load', layout);
+document.fonts.load("40px 'Patrick Hand'");
+</script>
+</body>
+</html>

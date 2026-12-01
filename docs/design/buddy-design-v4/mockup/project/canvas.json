@@ -1,0 +1,641 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "AIError.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "system",
+      "title": "Ustoz eshitmadi",
+      "w": 390,
+      "x": 470,
+      "y": 0
+    },
+    "Achievements.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "me",
+      "title": "Yutuqlar",
+      "w": 390,
+      "x": 470,
+      "y": 0
+    },
+    "AllDone.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "system",
+      "title": "Bugungi reja tugadi",
+      "w": 390,
+      "x": 940,
+      "y": 0
+    },
+    "AskTutor.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "tutor",
+      "title": "Ustozdan so‘rash",
+      "w": 390,
+      "x": 470,
+      "y": 0
+    },
+    "Bus.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "games",
+      "title": "Qizil avtobus",
+      "w": 390,
+      "x": 940,
+      "y": 0
+    },
+    "Cards.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "games",
+      "title": "▶ Juftini top",
+      "w": 390,
+      "x": 1410,
+      "y": 0
+    },
+    "Done.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "practice",
+      "title": "Dars tugadi",
+      "w": 390,
+      "x": 2820,
+      "y": 0
+    },
+    "Exit.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "practice",
+      "title": "Chiqish",
+      "w": 390,
+      "x": 2350,
+      "y": 0
+    },
+    "Flow.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "practice",
+      "title": "▶ O‘ynab ko‘ring: mashq oqimi",
+      "w": 390,
+      "x": 0,
+      "y": 0
+    },
+    "GameWin.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "games",
+      "title": "O‘yin natijasi",
+      "w": 390,
+      "x": 2350,
+      "y": 0
+    },
+    "Games.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "games",
+      "title": "O‘yinlar",
+      "w": 390,
+      "x": 0,
+      "y": 0
+    },
+    "GoalDone.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "practice",
+      "title": "Kunlik maqsad bajarildi",
+      "w": 390,
+      "x": 0,
+      "y": 1084
+    },
+    "LessonAsk.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "learn",
+      "title": "Dars 3 · savol",
+      "w": 390,
+      "x": 0,
+      "y": 1084
+    },
+    "LessonExit.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "learn",
+      "title": "Darsdan chiqish",
+      "w": 390,
+      "x": 2350,
+      "y": 1084
+    },
+    "LessonHint.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "learn",
+      "title": "Dars 5a · maslahat",
+      "w": 390,
+      "x": 1410,
+      "y": 1084
+    },
+    "LessonIntro.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "learn",
+      "title": "Dars 1 · salom",
+      "w": 390,
+      "x": 2350,
+      "y": 0
+    },
+    "LessonListen.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "learn",
+      "title": "Dars 4 · ovozli javob",
+      "w": 390,
+      "x": 470,
+      "y": 1084
+    },
+    "LessonRight.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "learn",
+      "title": "Dars 5b · to‘g‘ri",
+      "w": 390,
+      "x": 1880,
+      "y": 1084
+    },
+    "LessonType.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "learn",
+      "title": "Dars 4b · yozib javob",
+      "w": 390,
+      "x": 940,
+      "y": 1084
+    },
+    "LessonWrite.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "learn",
+      "title": "Dars 2 · ustoz yozadi",
+      "w": 390,
+      "x": 2820,
+      "y": 0
+    },
+    "Loading.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "learn",
+      "title": "Dars yuklanmoqda",
+      "w": 390,
+      "x": 1880,
+      "y": 0
+    },
+    "Main.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "learn",
+      "title": "Bosh sahifa (Dunyo)",
+      "w": 390,
+      "x": 0,
+      "y": 0
+    },
+    "Offline.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "system",
+      "title": "Internet yo‘q",
+      "w": 390,
+      "x": 0,
+      "y": 0
+    },
+    "OnbGoal.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "onboard",
+      "title": "Kunlik maqsad",
+      "w": 390,
+      "x": 2820,
+      "y": 0
+    },
+    "OnbGrade.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "onboard",
+      "title": "Sinf",
+      "w": 390,
+      "x": 1410,
+      "y": 0
+    },
+    "OnbPlacement.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "onboard",
+      "title": "Qisqa test: kirish",
+      "w": 390,
+      "x": 1880,
+      "y": 0
+    },
+    "OnbPlacementQ.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "onboard",
+      "title": "Qisqa test: savol",
+      "w": 390,
+      "x": 2350,
+      "y": 0
+    },
+    "OnbProfile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "onboard",
+      "title": "Profil yaratish",
+      "w": 390,
+      "x": 470,
+      "y": 1084
+    },
+    "OnbReady.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "onboard",
+      "title": "Yo‘l tayyor",
+      "w": 390,
+      "x": 940,
+      "y": 1084
+    },
+    "OnbReminder.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "onboard",
+      "title": "Eslatma ruxsati",
+      "w": 390,
+      "x": 0,
+      "y": 1084
+    },
+    "OnbTutor.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "onboard",
+      "title": "Ustoz tanlash",
+      "w": 390,
+      "x": 940,
+      "y": 0
+    },
+    "ParentDash.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "me",
+      "title": "Ota-ona paneli",
+      "w": 390,
+      "x": 1880,
+      "y": 0
+    },
+    "ParentPin.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "me",
+      "title": "Ota-ona PIN",
+      "w": 390,
+      "x": 1410,
+      "y": 0
+    },
+    "Profile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "me",
+      "title": "Profil",
+      "w": 390,
+      "x": 0,
+      "y": 0
+    },
+    "Q.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "practice",
+      "title": "Savol",
+      "w": 390,
+      "x": 470,
+      "y": 0
+    },
+    "QRight.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "practice",
+      "title": "To‘g‘ri",
+      "w": 390,
+      "x": 1410,
+      "y": 0
+    },
+    "QSel.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "practice",
+      "title": "Javob tanlandi",
+      "w": 390,
+      "x": 940,
+      "y": 0
+    },
+    "QWrong.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "practice",
+      "title": "Xato",
+      "w": 390,
+      "x": 1880,
+      "y": 0
+    },
+    "Race.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "games",
+      "title": "▶ Tezkor hisob",
+      "w": 390,
+      "x": 1880,
+      "y": 0
+    },
+    "Review.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "practice",
+      "title": "Xatolarni takrorlash",
+      "w": 390,
+      "x": 940,
+      "y": 1084
+    },
+    "Settings.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "me",
+      "title": "Sozlamalar",
+      "w": 390,
+      "x": 940,
+      "y": 0
+    },
+    "Splash.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "onboard",
+      "title": "Ochilish",
+      "w": 390,
+      "x": 0,
+      "y": 0
+    },
+    "Streak.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "practice",
+      "title": "Seriya",
+      "w": 390,
+      "x": 470,
+      "y": 1084
+    },
+    "Tower.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "games",
+      "title": "Blok minorasi",
+      "w": 390,
+      "x": 470,
+      "y": 0
+    },
+    "Tutors.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "tutor",
+      "title": "Ustoz",
+      "w": 390,
+      "x": 0,
+      "y": 0
+    },
+    "Update.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "system",
+      "title": "Yangilash kerak",
+      "w": 390,
+      "x": 1410,
+      "y": 0
+    },
+    "Welcome.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "onboard",
+      "title": "Xush kelibsiz",
+      "w": 390,
+      "x": 470,
+      "y": 0
+    },
+    "Subject.dc.html": {
+      "x": 470,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Fan bo‘limlari",
+      "page": "learn",
+      "is_interactive": true
+    },
+    "Locked.dc.html": {
+      "x": 940,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Yopiq bo‘lim",
+      "page": "learn",
+      "is_interactive": true
+    },
+    "Path.dc.html": {
+      "x": 1410,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Bo‘lim yo‘li",
+      "page": "learn",
+      "is_interactive": true
+    },
+    "Report.dc.html": {
+      "x": 2820,
+      "y": 1084,
+      "w": 390,
+      "h": 844,
+      "title": "AI javobini xabar qilish",
+      "page": "learn",
+      "is_interactive": true
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-11-30T18:40:00Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "page": "learn",
+    "view": "canvas"
+  },
+  "noteOrder": [
+    "t_onboard",
+    "t_learn",
+    "t_practice",
+    "t_games",
+    "t_tutor",
+    "t_me",
+    "t_system",
+    "sys"
+  ],
+  "notes": {
+    "sys": {
+      "fill": "blue",
+      "page": "learn",
+      "text": "Dizayn tizimi\n\n• Oq fon, 2px #E5E7EB chiziq, har bosiladigan narsada 4px pastki qirra. Gradient yo‘q.\n• Faqat Nunito 700–900. Tugmalar KATTA HARF 16/900, 52px.\n• Yashil = tekshirish/davom/to‘g‘ri. Ko‘k = brend, tanlov. Amber = xato (hech qachon qizil). Olov rang = seriya. Oltin = XP.\n• Dars — voksel sinfxona: haqiqiy 3D ustoz doskaga o‘zi yozadi, kamera doskaga yaqinlashadi.\n• Bitta asosiy tugma; dars va o‘yinlar to‘liq ekran, ✕ + progress.",
+      "w": 560,
+      "x": 0,
+      "y": 2168
+    },
+    "t_games": {
+      "kind": "title1",
+      "maxW": 2740,
+      "page": "games",
+      "text": "Buddy — O‘yinlar",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "t_learn": {
+      "kind": "title1",
+      "maxW": 3210,
+      "page": "learn",
+      "text": "Buddy — O‘rganish va dars",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "t_me": {
+      "kind": "title1",
+      "maxW": 2270,
+      "page": "me",
+      "text": "Buddy — Profil va ota-ona",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "t_onboard": {
+      "kind": "title1",
+      "maxW": 3210,
+      "page": "onboard",
+      "text": "Buddy — Kirish",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "t_practice": {
+      "kind": "title1",
+      "maxW": 3210,
+      "page": "practice",
+      "text": "Buddy — Mashq va mukofot",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "t_system": {
+      "kind": "title1",
+      "maxW": 1800,
+      "page": "system",
+      "text": "Buddy — Holatlar",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "t_tutor": {
+      "kind": "title1",
+      "maxW": 860,
+      "page": "tutor",
+      "text": "Buddy — Ustoz",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    }
+  },
+  "order": [
+    "Splash.dc.html",
+    "Welcome.dc.html",
+    "OnbTutor.dc.html",
+    "OnbGrade.dc.html",
+    "OnbPlacement.dc.html",
+    "OnbPlacementQ.dc.html",
+    "OnbGoal.dc.html",
+    "OnbReminder.dc.html",
+    "OnbProfile.dc.html",
+    "OnbReady.dc.html",
+    "Main.dc.html",
+    "Subject.dc.html",
+    "Locked.dc.html",
+    "Path.dc.html",
+    "Loading.dc.html",
+    "LessonIntro.dc.html",
+    "LessonWrite.dc.html",
+    "LessonAsk.dc.html",
+    "LessonListen.dc.html",
+    "LessonType.dc.html",
+    "LessonHint.dc.html",
+    "LessonRight.dc.html",
+    "LessonExit.dc.html",
+    "Report.dc.html",
+    "Flow.dc.html",
+    "Q.dc.html",
+    "QSel.dc.html",
+    "QRight.dc.html",
+    "QWrong.dc.html",
+    "Exit.dc.html",
+    "Done.dc.html",
+    "GoalDone.dc.html",
+    "Streak.dc.html",
+    "Review.dc.html",
+    "Games.dc.html",
+    "Tower.dc.html",
+    "Bus.dc.html",
+    "Cards.dc.html",
+    "Race.dc.html",
+    "GameWin.dc.html",
+    "Tutors.dc.html",
+    "AskTutor.dc.html",
+    "Profile.dc.html",
+    "Achievements.dc.html",
+    "Settings.dc.html",
+    "ParentPin.dc.html",
+    "ParentDash.dc.html",
+    "Offline.dc.html",
+    "AIError.dc.html",
+    "AllDone.dc.html",
+    "Update.dc.html"
+  ],
+  "pages": [
+    {
+      "id": "onboard",
+      "name": "1 · Kirish"
+    },
+    {
+      "id": "learn",
+      "name": "2 · O‘rganish va dars"
+    },
+    {
+      "id": "practice",
+      "name": "3 · Mashq va mukofot"
+    },
+    {
+      "id": "games",
+      "name": "4 · O‘yinlar"
+    },
+    {
+      "id": "tutor",
+      "name": "5 · Ustoz"
+    },
+    {
+      "id": "me",
+      "name": "6 · Profil va ota-ona"
+    },
+    {
+      "id": "system",
+      "name": "7 · Holatlar"
+    }
+  ],
+  "title": "Buddy — to‘liq ilova mockupi"
+}

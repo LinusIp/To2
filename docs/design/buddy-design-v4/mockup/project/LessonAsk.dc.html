@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<title>Buddy — Dars — savol</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1b1f2a;text-decoration:none}a:hover{color:#2563eb}
+button{font-family:Nunito,system-ui,sans-serif}
+.t{transition:transform .08s ease,box-shadow .08s ease}
+.t:active{transform:translateY(4px);box-shadow:0 0 0 transparent!important}
+.float{animation:float 5s ease-in-out infinite}
+.nudge{animation:nudge 1.6s ease-in-out infinite}
+.sheet{animation:sheet .22s cubic-bezier(.2,.9,.3,1.1) both}
+.pop{animation:pop .35s cubic-bezier(.2,.9,.3,1.4) both}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes nudge{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-5px)}}
+@keyframes sheet{from{transform:translateY(100%)}to{transform:none}}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.float,.nudge,.sheet,.pop{animation:none}.t:active{transform:none}}
+</style>
+</helmet>
+<div style="width:390px;height:844px;position:relative;overflow:hidden;box-sizing:border-box;font-family:Nunito,system-ui,sans-serif;color:#1b1f2a;background:#e9c9a5">
+
+<img src="/_blob/bb4cffc5aa216a74cd13530aafa443a8" alt="Ziyo o‘quvchiga qarab turibdi; doskada 5+5+5=15 va 3×5=15" style="position:absolute;left:0;top:0;width:390px;height:504px;object-fit:cover;object-position:top">
+<header style="position:absolute;left:14px;right:14px;top:14px;display:flex;align-items:center;gap:12px;z-index:5"><a href="LessonExit.dc.html" aria-label="Darsni yopish" class="t" style="width:44px;height:44px;flex:none;border-radius:50%;background:#ffffffeb;color:#1b1f2a;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 0 #0000001f"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a>
+<div role="progressbar" aria-valuenow="70" aria-valuemin="0" aria-valuemax="100" style="flex:1;height:14px;border-radius:8px;background:#ffffffc0;overflow:hidden"><div style="width:70%;height:100%;border-radius:8px;background:#1f8a3a"></div></div>
+<a href="#" aria-label="Dars sozlamalari" class="t" style="width:44px;height:44px;flex:none;border-radius:50%;background:#ffffffeb;color:#1b1f2a;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 0 #0000001f"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/></svg></a></header>
+<section style="position:absolute;left:0;right:0;top:478px;bottom:0;padding:18px 16px 24px;box-sizing:border-box;background:#fff;border-radius:26px 26px 0 0;display:flex;flex-direction:column;box-shadow:0 -6px 20px #3c1e0a1f">
+<div style="display:flex;align-items:center;gap:8px"><img src="/_blob/962c1deb93c4457f8ffbb9e090bfaf44" alt="" style="width:30px;height:30px;border-radius:50%;background:#f5f6f8">
+<span style="font:900 15px Nunito,system-ui,sans-serif;color:#1f8a3a">Ziyo</span><span style="display:inline-flex;gap:2px;align-items:flex-end;height:12px"><span style="width:3px;height:4px;border-radius:2px;background:#1f8a3a"></span><span style="width:3px;height:4px;border-radius:2px;background:#1f8a3a"></span><span style="width:3px;height:4px;border-radius:2px;background:#1f8a3a"></span></span><span style="font:800 13px Nunito,system-ui,sans-serif;color:#667085">tinglayapti</span>
+<span style="flex:1"></span><a href="Report.dc.html" aria-label="Bu javob haqida xabar berish" style="display:flex;align-items:center;gap:4px;color:#667085;font:800 12px Nunito,system-ui,sans-serif;padding:6px 4px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>Xabar</a>
+<a href="#" aria-label="Qadamni qaytarish" style="display:flex;align-items:center;gap:4px;padding:6px 10px;border-radius:10px;background:#f5f6f8;color:#667085;font:800 13px Nunito,system-ui,sans-serif"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Qayta</a></div>
+<p style="margin:10px 0 0;font:800 21px/1.38 Nunito,system-ui,sans-serif">Endi sen ayt: to‘rt karra besh nechaga teng?</p>
+<div style="flex:1"></div><div style="display:flex;gap:10px;margin-bottom:12px"><a href="LessonHint.dc.html" class="t" style="flex:1;height:58px;border-radius:16px;border:2px solid #d5d9e0;background:#fff;box-shadow:0 4px 0 #d5d9e0;display:flex;align-items:center;justify-content:center;font:900 24px Nunito,system-ui,sans-serif;color:#1b1f2a">15</a><a href="LessonRight.dc.html" class="t" style="flex:1;height:58px;border-radius:16px;border:2px solid #d5d9e0;background:#fff;box-shadow:0 4px 0 #d5d9e0;display:flex;align-items:center;justify-content:center;font:900 24px Nunito,system-ui,sans-serif;color:#1b1f2a">20</a><a href="LessonHint.dc.html" class="t" style="flex:1;height:58px;border-radius:16px;border:2px solid #d5d9e0;background:#fff;box-shadow:0 4px 0 #d5d9e0;display:flex;align-items:center;justify-content:center;font:900 24px Nunito,system-ui,sans-serif;color:#1b1f2a">25</a></div><div style="display:flex;gap:12px">
+<a href="LessonListen.dc.html" class="t" style="flex:1;height:56px;display:flex;align-items:center;justify-content:center;gap:10px;border-radius:18px;background:#1f8a3a;color:#fff;box-shadow:0 4px 0 #156a2b;font:900 16px Nunito,system-ui,sans-serif;letter-spacing:.06em"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor" stroke="none"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>BOSIB GAPIR</a>
+<a href="LessonType.dc.html" aria-label="Yozib javob berish" class="t" style="width:56px;height:56px;border-radius:18px;border:2px solid #d5d9e0;box-shadow:0 4px 0 #d5d9e0;background:#fff;display:flex;align-items:center;justify-content:center;color:#1b1f2a"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="3"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"/></svg></a></div>
+<p style="margin:10px 0 0;text-align:center;font:800 12px Nunito,system-ui,sans-serif;color:#667085">Tushunmasang, istalgan payt bosib so‘ra</p></section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

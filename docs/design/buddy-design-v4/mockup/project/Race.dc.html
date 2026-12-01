@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<title>Buddy — Tezkor hisob (o‘ynab ko‘ring)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1b1f2a;text-decoration:none}a:hover{color:#2563eb}
+button{font-family:Nunito,system-ui,sans-serif}
+.t{transition:transform .08s ease,box-shadow .08s ease}
+.t:active{transform:translateY(4px);box-shadow:0 0 0 transparent!important}
+.float{animation:float 5s ease-in-out infinite}
+.nudge{animation:nudge 1.6s ease-in-out infinite}
+.sheet{animation:sheet .22s cubic-bezier(.2,.9,.3,1.1) both}
+.pop{animation:pop .35s cubic-bezier(.2,.9,.3,1.4) both}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes nudge{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-5px)}}
+@keyframes sheet{from{transform:translateY(100%)}to{transform:none}}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.float,.nudge,.sheet,.pop{animation:none}.t:active{transform:none}}
+</style>
+</helmet>
+<div style="width:390px;height:844px;position:relative;overflow:hidden;box-sizing:border-box;font-family:Nunito,system-ui,sans-serif;color:#1b1f2a;background:#ffffff">
+
+<div style="position:absolute;left:0;top:0;width:390px;height:290px;background:#e3f3d8"></div>
+<header style="position:absolute;left:10px;right:16px;top:12px;display:flex;align-items:center;gap:10px"><a href="Games.dc.html" aria-label="O‘yindan chiqish" class="t" style="width:44px;height:44px;flex:none;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#667085;background:#ffffffcc;border:none"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a><div style="flex:1"></div><span style="display:flex;align-items:center;gap:5px;height:40px;padding:0 12px;border-radius:12px;background:#fff;color:#b45f06;font:900 15px Nunito,system-ui,sans-serif"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>0:42</span></header>
+<img src="/_blob/f8418f72fbdcd1e97e6d33e75288f0cc" alt="Poyga yo‘li" class="float" style="position:absolute;left:50%;top:58px;height:150px;transform:translateX(-50%)">
+<section aria-label="Poyga holati" style="position:absolute;left:16px;right:16px;top:206px;padding:12px 14px 2px;border-radius:18px;background:#fff;border:2px solid #e5e7eb;box-shadow:0 3px 0 #e5e7eb">
+<div style="display:flex;justify-content:space-between;font:900 12px Nunito,system-ui,sans-serif;color:#667085;margin-bottom:4px"><span>Sen · {{done}}/5</span></div><div style="position:relative;height:40px;border-radius:12px;background:#4b5262;margin-bottom:10px"><div style="position:absolute;left:8px;right:22px;top:19px;border-top:2px dashed #ffffff73"></div><div style="position:absolute;right:6px;top:4px;width:10px;height:32px;border-radius:2px;background:repeating-linear-gradient(#fff 0 8px,#1b1f2a 8px 16px)"></div><div style="position:absolute;left:{{youLeft}};top:7px;transition:left .5s cubic-bezier(.2,.9,.3,1.2)"><svg viewBox="0 0 60 30" width="52" height="26" aria-hidden="true"><rect x="4" y="9" width="52" height="14" rx="7" fill="#e5484d"/><path d="M16 10 Q22 2 34 2 Q42 2 46 10Z" fill="#e5484d"/><path d="M20 10 Q24 5 31 5 L31 10Z M34 10 L34 5 Q40 5 42 10Z" fill="#d7ebff"/><circle cx="16" cy="24" r="5" fill="#1b1f2a"/><circle cx="44" cy="24" r="5" fill="#1b1f2a"/></svg></div></div><div style="display:flex;justify-content:space-between;font:900 12px Nunito,system-ui,sans-serif;color:#667085;margin-bottom:4px"><span>Blokbek · 3/5</span></div><div style="position:relative;height:40px;border-radius:12px;background:#4b5262;margin-bottom:10px"><div style="position:absolute;left:8px;right:22px;top:19px;border-top:2px dashed #ffffff73"></div><div style="position:absolute;right:6px;top:4px;width:10px;height:32px;border-radius:2px;background:repeating-linear-gradient(#fff 0 8px,#1b1f2a 8px 16px)"></div><div style="position:absolute;left:52%;top:7px;transition:left .5s cubic-bezier(.2,.9,.3,1.2)"><svg viewBox="0 0 60 30" width="52" height="26" aria-hidden="true"><rect x="4" y="9" width="52" height="14" rx="7" fill="#2563eb"/><path d="M16 10 Q22 2 34 2 Q42 2 46 10Z" fill="#2563eb"/><path d="M20 10 Q24 5 31 5 L31 10Z M34 10 L34 5 Q40 5 42 10Z" fill="#d7ebff"/><circle cx="16" cy="24" r="5" fill="#1b1f2a"/><circle cx="44" cy="24" r="5" fill="#1b1f2a"/></svg></div></div></section>
+<sc-if value="{{playing}}" hint-placeholder-val="{{true}}"><div style="position:absolute;left:20px;right:20px;top:408px">
+<div style="font:900 13px Nunito,system-ui,sans-serif;color:#1f8a3a;letter-spacing:.06em">TEZ JAVOB — MASHINANG OLDINGA</div>
+<h1 style="margin:6px 0 16px;font:900 32px Nunito,system-ui,sans-serif">{{q}}</h1>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px"><sc-for list="{{opts}}" as="o" hint-placeholder-count="3"><button onClick="{{o.pick}}" class="t" style="height:72px;border-radius:16px;border:2px solid {{o.bd}};background:{{o.bg}};box-shadow:0 4px 0 {{o.bd}};color:{{o.col}};font:900 26px Nunito,system-ui,sans-serif;cursor:pointer">{{o.t}}</button></sc-for></div>
+<p style="margin:14px 0 0;font:900 15px Nunito,system-ui,sans-serif;color:{{fbCol}}">{{fb}}</p></div></sc-if>
+<sc-if value="{{finished}}" hint-placeholder-val="{{false}}"><div class="pop" style="position:absolute;left:20px;right:20px;top:420px;text-align:center"><div style="font:900 28px Nunito,system-ui,sans-serif;color:#d99a00">Birinchi bo‘lding!</div><p style="margin:6px 0 0;font:800 15px Nunito,system-ui,sans-serif;color:#4b5262">5 ta to‘g‘ri javob · +25 XP</p></div>
+<footer style="position:absolute;left:0;right:0;bottom:0;padding:16px 20px 28px"><button onClick="{{reset}}" class="t" style="width:100%;height:52px;border:0;border-radius:16px;background:#1f8a3a;color:#fff;box-shadow:0 4px 0 #156a2b;font:900 16px Nunito,system-ui,sans-serif;letter-spacing:.06em;cursor:pointer">YANA POYGA</button></footer></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { q: 0, fb: '', bad: -1 }; }
+  qs() { return [['3 × 4', ['7', '12', '14'], 1], ['1/2 + 1/4', ['3/4', '2/6', '1/6'], 0], ['15 − 7', ['9', '8', '6'], 1], ['0,5 + 0,25', ['0,7', '0,3', '0,75'], 2], ['6 × 7', ['42', '36', '48'], 0]]; }
+  pick(i) { const Q = this.qs(), s = this.state; if (s.q >= Q.length) return;
+    if (i === Q[s.q][2]) this.setState({ q: s.q + 1, fb: 'ok', bad: -1 }); else this.setState({ fb: 'no', bad: i }); }
+  renderVals() { const Q = this.qs(), s = this.state, cur = Q[Math.min(s.q, Q.length - 1)];
+    return { q: cur[0] + ' = ?', done: s.q, playing: s.q < Q.length, finished: s.q >= Q.length, youLeft: (2 + s.q * 15.6) + '%',
+      opts: cur[1].map((t, i) => ({ t, bg: s.bad === i ? '#fff3e0' : '#ffffff', bd: s.bad === i ? '#f2c27c' : '#d5d9e0', col: s.bad === i ? '#7a3f02' : '#1b1f2a', pick: () => this.pick(i) })),
+      fb: s.fb === 'ok' ? 'To‘g‘ri! Mashinang oldinga yurdi.' : s.fb === 'no' ? 'Yana bir urin — vaqt ketmoqda!' : '', fbCol: s.fb === 'ok' ? '#145a26' : '#7a3f02',
+      reset: () => this.setState({ q: 0, fb: '', bad: -1 }) }; }
+}
+</script>
+</body>
+</html>

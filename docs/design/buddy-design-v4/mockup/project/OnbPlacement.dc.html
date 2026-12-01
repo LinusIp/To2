@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<title>Buddy — Qisqa test</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1b1f2a;text-decoration:none}a:hover{color:#2563eb}
+button{font-family:Nunito,system-ui,sans-serif}
+.t{transition:transform .08s ease,box-shadow .08s ease}
+.t:active{transform:translateY(4px);box-shadow:0 0 0 transparent!important}
+.float{animation:float 5s ease-in-out infinite}
+.nudge{animation:nudge 1.6s ease-in-out infinite}
+.sheet{animation:sheet .22s cubic-bezier(.2,.9,.3,1.1) both}
+.pop{animation:pop .35s cubic-bezier(.2,.9,.3,1.4) both}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes nudge{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-5px)}}
+@keyframes sheet{from{transform:translateY(100%)}to{transform:none}}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.float,.nudge,.sheet,.pop{animation:none}.t:active{transform:none}}
+</style>
+</helmet>
+<div style="width:390px;height:844px;position:relative;overflow:hidden;box-sizing:border-box;font-family:Nunito,system-ui,sans-serif;color:#1b1f2a;background:#ffffff">
+
+<header style="position:absolute;left:12px;right:16px;top:12px;display:flex;align-items:center;gap:10px"><a href="OnbGrade.dc.html" aria-label="Orqaga" class="t" style="width:44px;height:44px;flex:none;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#667085;background:transparent;border:none"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><div role="progressbar" aria-valuenow="55" aria-valuemin="0" aria-valuemax="100" style="flex:1;height:16px;border-radius:16px;background:#e5e7eb;overflow:hidden"><div style="position:relative;width:55%;height:100%;border-radius:16px;background:#1f8a3a"><span style="position:absolute;left:8px;right:8px;top:4px;height:4px;border-radius:2px;background:#ffffff59"></span></div></div></header>
+<div style="position:absolute;left:20px;right:20px;top:84px"><div style="display:flex;align-items:flex-end;gap:10px;"><img src="/_blob/962c1deb93c4457f8ffbb9e090bfaf44" alt="Lola" style="width:72px;height:72px;border-radius:50%;flex:none;background:#f5f6f8"><div style="position:relative;padding:12px 14px;border:2px solid #e5e7eb;border-radius:16px;background:#fff;font:800 15px/1.4 Nunito,system-ui,sans-serif;color:#1b1f2a"><span style="position:absolute;left:-9px;bottom:14px;width:14px;height:14px;background:#fff;border-left:2px solid #e5e7eb;border-bottom:2px solid #e5e7eb;transform:rotate(45deg)"></span>Keling, bilimingni tekshirib olaylik. Bu imtihon emas!</div></div></div>
+<div style="position:absolute;left:20px;right:20px;top:196px"><div style="border:2px solid #e5e7eb;border-radius:18px;background:#fff;padding:16px;box-shadow:0 3px 0 #e5e7eb;"><div style="display:flex;flex-direction:column;gap:12px"><div style="display:flex;align-items:center;gap:12px;font:800 15px Nunito,system-ui,sans-serif;color:#4b5262"><span style="width:36px;height:36px;border-radius:12px;background:#eaf1fe;color:#2563eb;display:flex;align-items:center;justify-content:center;flex:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span>5 daqiqa, 8 ta savol</div><div style="display:flex;align-items:center;gap:12px;font:800 15px Nunito,system-ui,sans-serif;color:#4b5262"><span style="width:36px;height:36px;border-radius:12px;background:#eaf1fe;color:#2563eb;display:flex;align-items:center;justify-content:center;flex:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg></span>Bilmasang — “bilmayman” bos, xato emas</div><div style="display:flex;align-items:center;gap:12px;font:800 15px Nunito,system-ui,sans-serif;color:#4b5262"><span style="width:36px;height:36px;border-radius:12px;background:#eaf1fe;color:#2563eb;display:flex;align-items:center;justify-content:center;flex:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4L3.5 6v14L9 18l6 2 5.5-2V4L15 6z"/><path d="M9 4v14M15 6v14"/></svg></span>Natijaga qarab yo‘ling tuziladi</div></div></div></div>
+<footer style="position:absolute;left:0;right:0;bottom:0;padding:16px 20px 28px;border-top:2px solid #e5e7eb;background:#fff"><a href="OnbPlacementQ.dc.html" class="t" style="width:100%;box-sizing:border-box;height:52px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:16px;background:#1f8a3a;color:#fff;border:none;box-shadow:0 4px 0 #156a2b;font:900 16px Nunito,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;">Davom etish</a></footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

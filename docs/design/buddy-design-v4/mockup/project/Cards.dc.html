@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<title>Buddy — Juftini top (o‘ynab ko‘ring)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1b1f2a;text-decoration:none}a:hover{color:#2563eb}
+button{font-family:Nunito,system-ui,sans-serif}
+.t{transition:transform .08s ease,box-shadow .08s ease}
+.t:active{transform:translateY(4px);box-shadow:0 0 0 transparent!important}
+.float{animation:float 5s ease-in-out infinite}
+.nudge{animation:nudge 1.6s ease-in-out infinite}
+.sheet{animation:sheet .22s cubic-bezier(.2,.9,.3,1.1) both}
+.pop{animation:pop .35s cubic-bezier(.2,.9,.3,1.4) both}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes nudge{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-5px)}}
+@keyframes sheet{from{transform:translateY(100%)}to{transform:none}}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.float,.nudge,.sheet,.pop{animation:none}.t:active{transform:none}}
+</style>
+</helmet>
+<div style="width:390px;height:844px;position:relative;overflow:hidden;box-sizing:border-box;font-family:Nunito,system-ui,sans-serif;color:#1b1f2a;background:#ffffff">
+
+<div style="position:absolute;left:0;top:0;width:390px;height:170px;background:#fbf0de"></div>
+<header style="position:absolute;left:10px;right:16px;top:12px;display:flex;align-items:center;gap:10px"><a href="Games.dc.html" aria-label="O‘yindan chiqish" class="t" style="width:44px;height:44px;flex:none;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#667085;background:#ffffffcc;border:none"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a>
+<div role="progressbar" style="flex:1;height:16px;border-radius:16px;background:#ffffffaa;overflow:hidden"><div style="height:100%;width:{{pct}};border-radius:16px;background:#1f8a3a;transition:width .4s"></div></div></header>
+<img src="/_blob/8c2c1a248240e2820c3afe3bc9ed9147" alt="" class="float" style="position:absolute;right:14px;top:58px;height:104px">
+<div style="position:absolute;left:20px;top:76px;width:220px"><div style="font:900 13px Nunito,system-ui,sans-serif;color:#b45f06;letter-spacing:.06em">JUFTINI TOP</div><h1 style="margin:4px 0 0;font:900 22px/1.2 Nunito,system-ui,sans-serif">Kasrni uning rasmi bilan jufla</h1></div>
+<div style="position:absolute;left:16px;right:16px;top:186px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px"><sc-for list="{{cards}}" as="c" hint-placeholder-count="12"><button onClick="{{c.flip}}" aria-label="{{c.aria}}" class="t" style="height:78px;border-radius:14px;border:2px solid {{c.bd}};background:{{c.bg}};box-shadow:0 4px 0 {{c.sh}};display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0">
+<sc-if value="{{c.showBack}}" hint-placeholder-val="{{true}}"><span style="width:26px;height:26px;border-radius:8px;border:3px solid #ffffff80;display:block"></span></sc-if>
+<sc-if value="{{c.showText}}" hint-placeholder-val="{{false}}"><span style="font:900 24px Nunito,system-ui,sans-serif;color:#1b1f2a">{{c.label}}</span></sc-if>
+<sc-if value="{{c.showPie}}" hint-placeholder-val="{{false}}"><span style="width:46px;height:46px;border-radius:50%;border:3px solid #1b1f2a;box-sizing:border-box;background:{{c.pie}};display:block"></span></sc-if></button></sc-for></div>
+<footer style="position:absolute;left:0;right:0;bottom:0;padding:16px 20px 28px;background:{{fBg}};border-top:2px solid {{fBd}}">
+<div style="display:flex;align-items:center;gap:12px;margin-bottom:14px"><img src="/_blob/962c1deb93c4457f8ffbb9e090bfaf44" alt="" style="width:44px;height:44px;border-radius:50%;background:#fff;flex:none"><div><div style="font:900 18px Nunito,system-ui,sans-serif;color:{{fCol}}">{{msg}}</div><div style="font:800 13px Nunito,system-ui,sans-serif;color:#667085">{{found}} / 6 juft · {{moves}} urinish</div></div></div>
+<button onClick="{{reset}}" class="t" style="width:100%;height:52px;border-radius:16px;border:2px solid #d5d9e0;background:#fff;color:#1b1f2a;box-shadow:0 4px 0 #d5d9e0;font:900 16px Nunito,system-ui,sans-serif;letter-spacing:.06em;cursor:pointer">QAYTADAN</button></footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { open: [], matched: [], moves: 0, last: '' }; }
+  deck() { return [['1/2','pie',180,0],['3/4','text',0,2],['1/4','pie',90,1],['1','text',0,5],['2/3','pie',240,4],['1/3','text',0,3],
+                   ['1/2','text',0,0],['1','pie',360,5],['3/4','pie',270,2],['1/3','pie',120,3],['1/4','text',0,1],['2/3','text',0,4]]; }
+  flip(i) { const s = this.state, D = this.deck();
+    if (s.matched.indexOf(i) >= 0 || s.open.indexOf(i) >= 0) return;
+    if (s.open.length >= 2) { this.setState({ open: [i], last: '' }); return; }
+    const o = s.open.concat([i]);
+    if (o.length === 2) { if (D[o[0]][3] === D[o[1]][3]) { this.setState({ open: [], matched: s.matched.concat(o), moves: s.moves + 1, last: 'ok' }); return; }
+      this.setState({ open: o, moves: s.moves + 1, last: 'no' }); return; }
+    this.setState({ open: o, last: '' }); }
+  renderVals() { const s = this.state, D = this.deck();
+    const cards = D.map((d, i) => { const m = s.matched.indexOf(i) >= 0, op = s.open.indexOf(i) >= 0, face = m || op;
+      return { flip: () => this.flip(i), showBack: !face, showText: face && d[1] === 'text', showPie: face && d[1] === 'pie', label: d[0],
+        pie: 'conic-gradient(#2563eb 0 ' + d[2] + 'deg, #ffffff 0)', aria: face ? d[0] + (d[1] === 'pie' ? ' doira' : '') : 'Yopiq karta',
+        bg: m ? '#e7f6ea' : (face ? '#ffffff' : '#b45f06'), bd: m ? '#7cc98d' : (face ? '#d5d9e0' : '#8c4903'), sh: m ? '#7cc98d' : (face ? '#d5d9e0' : '#8c4903') }; });
+    const found = s.matched.length / 2, win = found === 6;
+    return { cards, found, moves: s.moves, pct: Math.round(found / 6 * 100) + '%',
+      msg: win ? 'Barakalla! Hammasi topildi' : s.last === 'ok' ? 'Topildi! Zo‘r.' : s.last === 'no' ? 'Juft emas — yana och' : 'Ikki kartani och',
+      fBg: win || s.last === 'ok' ? '#e7f6ea' : (s.last === 'no' ? '#fff3e0' : '#ffffff'), fBd: win || s.last === 'ok' ? '#e7f6ea' : (s.last === 'no' ? '#fff3e0' : '#e5e7eb'),
+      fCol: win || s.last === 'ok' ? '#145a26' : (s.last === 'no' ? '#7a3f02' : '#1b1f2a'), reset: () => this.setState({ open: [], matched: [], moves: 0, last: '' }) }; }
+}
+</script>
+</body>
+</html>
