@@ -321,6 +321,8 @@ checking · done) · `activity` (speaking · writing · waiting · listening · 
   resumes the lesson (like "Davom et"), for a mic failure it resumes exactly where it froze. A typed `answer()` /
   `question()` also clears the error. Lesson loading (`fetchLessonScript` throwing) happens before the runner exists:
   show the same screen with `classifyError(e)` and call `fetchLessonScript` again on retry.
+- **To2-scene: please wire this in `StageLesson.tsx`** (sent to your session on 1 Dec 2026). `RunnerState.error` is
+  optional, so your current `RunnerState` literal still compiles.
 
 Script v4.1: on a miss the runner says `feedbackFor(step, given)` (the named distractor's feedback, else `wrong`), then
 the hint; `answer.misconception` is the matched distractor's id, for To2-plans.
