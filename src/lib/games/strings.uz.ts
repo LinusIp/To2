@@ -2,6 +2,12 @@
 // edit src/i18n/uz.ts while the v4 sessions run in parallel; the orchestrator can fold it into t.games later
 // (docs/interfaces.md, "To2-games: hub + race").
 export const g4 = {
+  kit: {
+    best: "Rekord",
+    floors: "qavat",
+    passengers: "yo'lovchi",
+    pairs: "juft",
+  },
   hub: {
     title: "O'yinlar",
     daily: "Kun o'yini · ×2 XP",
