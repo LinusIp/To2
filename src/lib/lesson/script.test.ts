@@ -8,6 +8,11 @@ import {
   scriptToSegments,
   segmentsToScript,
   validateLessonScript,
+  distractorFor,
+  feedbackFor,
+  skillsOf,
+  SCRIPT_BOARD,
+  type AskStep,
   type LessonScript as Script,
   type Step,
 } from "./script";
@@ -15,13 +20,14 @@ import { DEMO_LESSONS } from "@/lib/ai/mock/lessons";
 import { DEMO_SCRIPTS } from "@/data/lessons";
 import { LessonSegment, type BoardCommand } from "@/lib/ai/schema";
 
-const base = (steps: unknown[]) => ({ id: "t", skillId: "frac-add-unlike", title: "Test", steps });
+const base = (steps: unknown[]) => ({ id: "t", skillId: "frac-add-unlike", title: "Test", skills: ["frac-add-unlike"], steps });
 const ask = (over: Record<string, unknown> = {}) => ({
   kind: "ask",
   id: "q1",
   text: "Ikki qo'shuv ikki nechaga teng?",
   expect: { kind: "number", answer: "4" },
   hints: ["Barmoqlaringda sana."],
+  skills: ["frac-add-unlike"],
   right: "To'g'ri!",
   wrong: "Yana urinib ko'r.",
   ...over,
@@ -98,10 +104,91 @@ describe("validateLessonScript", () => {
 
   it("asks need a hint; choice asks need the answer among distinct choices", () => {
     expect(issuesOf([ask({ hints: [] })]).map((i) => i.rule)).toContain("ask-hints");
-    const notIn = issuesOf([ask({ expect: { kind: "number", answer: "4", choices: ["3", "5"] } })]);
-    expect(notIn.find((i) => i.rule === "ask-choices")?.message).toMatch(/not one of the choices/);
-    const dup = issuesOf([ask({ expect: { kind: "choice", answer: "a", choices: ["a", "A "] } })]);
-    expect(dup.find((i) => i.rule === "ask-choices")?.message).toMatch(/same/);
+    const notIn = issuesOf([ask({ expect: { kind: "number", answer: "4", choices: ["3", "5", "6"] } })]);
+    expect(notIn.map((i) => i.message)).toContainEqual(expect.stringMatching(/not one of the choices/));
+    const dup = issuesOf([ask({ expect: { kind: "choice", answer: "a", choices: ["a", "A ", "b"] } })]);
+    expect(dup.map((i) => i.message)).toContainEqual(expect.stringMatching(/same/));
+  });
+
+  const three = (over: Record<string, unknown> = {}) =>
+    ask({
+      expect: { kind: "number", answer: "4", choices: ["3", "4", "22"] },
+      distractors: [
+        { answer: "3", misconception: "miscount", feedback: "Bittasini sanamading." },
+        { answer: "22", misconception: "concat-digits", feedback: "Ikki va ikkini yonma-yon yozmaymiz, qo'shamiz." },
+      ],
+      ...over,
+    });
+
+  it("a question shows exactly 3 answers, each wrong one with a named misconception", () => {
+    expect(issuesOf([three()])).toEqual([]);
+    const two = issuesOf([three({ expect: { kind: "number", answer: "4", choices: ["3", "4"] } })]);
+    expect(two.map((i) => i.message)).toContainEqual(expect.stringMatching(/exactly 3 answers, this one has 2/));
+    const four = issuesOf([three({ expect: { kind: "number", answer: "4", choices: ["3", "4", "22", "5"] } })]);
+    expect(four.find((i) => i.rule === "ask-choices")?.level).toBe("error");
+    expect(four.map((i) => i.message)).toContainEqual(expect.stringMatching(/choice "5" has no distractor/));
+    const unnamed = issuesOf([three({ distractors: [{ answer: "3", misconception: "miscount", feedback: "Sana." }] })]);
+    expect(unnamed.find((i) => i.rule === "distractors")).toMatchObject({ level: "error", message: expect.stringMatching(/"22" has no distractor/) });
+  });
+
+  it("distractors: kebab-case misconception, not the answer, no duplicates, among the choices", () => {
+    const bad = parseLessonScript(base([three({ distractors: [{ answer: "3", misconception: "Miscount Groups", feedback: "Sana." }] })]));
+    expect(!bad.ok && bad.errors[0]).toMatch(/misconception must be a kebab-case id/);
+    const iss = issuesOf([
+      three({
+        distractors: [
+          { answer: "3", misconception: "a", feedback: "Sana." },
+          { answer: "3 ", misconception: "b", feedback: "Sana." },
+          { answer: "4", misconception: "c", feedback: "Sana." },
+          { answer: "7", misconception: "d", feedback: "Sana." },
+        ],
+      }),
+    ]).filter((i) => i.rule === "distractors");
+    const msgs = iss.map((i) => i.message).join(" | ");
+    expect(msgs).toMatch(/two distractors have the same answer/);
+    expect(msgs).toMatch(/equals the right answer/);
+    expect(msgs).toMatch(/distractor "7" is not one of the choices/);
+    // an open ask may list common typed mistakes without choices
+    expect(issuesOf([ask({ distractors: [{ answer: "22", misconception: "concat-digits", feedback: "Qo'shamiz." }] })])).toEqual([]);
+  });
+
+  it("skill tags: warned when missing, errors for unknown ids or a script that leaves out its own skill", () => {
+    const { skills: _s, ...noSkills } = ask();
+    void _s;
+    const s = mustParse({ id: "t", skillId: "nat-mul", title: "T", steps: [noSkills] });
+    expect(validateLessonScript(s).issues.filter((i) => i.rule === "skill-tags").map((i) => i.level)).toEqual(["warn", "warn"]);
+    const known = { skillIds: ["nat-mul", "nat-add-sub"] };
+    const bad = mustParse({ id: "t", skillId: "nat-mul", title: "T", skills: ["nat-add-sub", "nope"], steps: [ask({ skills: ["ghost"] })] });
+    const msgs = validateLessonScript(bad, known).issues.filter((i) => i.level === "error").map((i) => i.message);
+    expect(msgs).toEqual(
+      expect.arrayContaining([
+        expect.stringMatching(/unknown skill "nope"/),
+        expect.stringMatching(/skills does not include skillId "nat-mul"/),
+        expect.stringMatching(/unknown skill "ghost"/),
+      ]),
+    );
+    expect(skillsOf(s)).toEqual(["nat-mul"]);
+    expect(skillsOf(bad, bad.steps[0])).toEqual(["ghost"]);
+  });
+
+  it("misconception ids can be checked against a catalogue", () => {
+    const s = mustParse(base([three()]));
+    const v = validateLessonScript(s, { misconceptionIds: ["miscount"] });
+    expect(v.issues.map((i) => i.message)).toEqual(['unknown misconception "concat-digits"']);
+  });
+
+  it("feedbackFor: the named distractor's line, else the generic wrong line", () => {
+    const a = mustParse(base([three()])).steps[0] as AskStep;
+    expect(feedbackFor(a, " 22 ")).toMatch(/yonma-yon/);
+    expect(distractorFor(a, "3")?.misconception).toBe("miscount");
+    expect(feedbackFor(a, "9")).toBe(a.wrong);
+  });
+
+  it("chalk must stay inside the 1000×620 authoring box", () => {
+    expect(SCRIPT_BOARD).toEqual({ w: 1000, h: 620 });
+    const low = issuesOf([{ kind: "write", id: "w", chalk: [{ op: "rect", id: "r", x: 10, y: 560, w: 100, h: 62 }] }, ask()]);
+    expect(low.find((i) => i.rule === "chalk-bounds")?.message).toMatch(/1000×620/);
+    expect(issuesOf([{ kind: "write", id: "w", chalk: [{ op: "rect", id: "r", x: 10, y: 560, w: 100, h: 60 }] }, ask()])).toEqual([]);
   });
 
   it("chalk targets must already be on the board; erase removes them", () => {

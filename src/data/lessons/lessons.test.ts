@@ -1,35 +1,71 @@
-// The 4 demo lesson scripts: shape, content rules, maths (mathjs + the real answer checker) and board layout.
+// The bundled lesson scripts: inventory, content rules, maths (mathjs + the real answer checker) and board layout.
 import { describe, expect, it } from "vitest";
 import { create, all } from "mathjs";
-import { DEMO_SCRIPTS, demoScriptFor } from "./index";
-import { parseLessonScript, validateLessonScript, type AskStep, type LessonScript } from "@/lib/lesson/script";
+import { DEMO_SCRIPTS, LESSON_SCRIPTS, PATH_SCRIPTS, demoScriptFor, scriptFor } from "./index";
+import { MISCONCEPTIONS, MISCONCEPTION_IDS } from "./misconceptions";
+import { CHOICE_COUNT, SCRIPT_BOARD, answerModeOf, feedbackFor, parseLessonScript, validateLessonScript, type AskStep, type LessonScript } from "@/lib/lesson/script";
 import { checkAnswer } from "@/lib/learning/checker";
-import { applyCommand, emptyBoard, isDraw, SIDE_BOARD, type BoardState } from "@/lib/board/model";
+import { buildPath } from "@/lib/learning/path";
+import { SKILLS, SKILL_BY_ID } from "@/data/skills";
+import { BOARD_H, BOARD_W, applyCommand, emptyBoard, isDraw, SIDE_BOARD, type BoardState } from "@/lib/board/model";
 import { rngFrom, strokesFor } from "@/components/board/handwriting";
 import type { BoardCommand, DrawCommand } from "@/lib/ai/schema";
 import fracJson from "./frac-add-unlike.json";
+import mulJson from "./nat-mul.json";
 
 const math = create(all, { number: "number" });
-const scripts = Object.values(DEMO_SCRIPTS);
+const scripts = Object.values(LESSON_SCRIPTS);
 const asks = (s: LessonScript) => s.steps.filter((x): x is AskStep => x.kind === "ask");
 const chalkOf = (s: LessonScript): BoardCommand[] => s.steps.flatMap((x) => (x.kind === "say" || x.kind === "write" ? x.chalk ?? [] : []));
+const SKILL_IDS = SKILLS.map((s) => s.id);
 
-describe("demo lesson scripts", () => {
-  it("has the 4 demo lessons", () => {
+describe("lesson inventory", () => {
+  it("has the 5 path lessons in path order and the 4 demo lessons", () => {
+    expect(PATH_SCRIPTS.map((s) => s.skillId)).toEqual(["nat-place-value", "nat-add-sub", "nat-mul", "nat-div", "nat-order-ops"]);
     expect(Object.keys(DEMO_SCRIPTS).sort()).toEqual(["eq-two-step", "frac-add-unlike", "geo-area-rect", "pct-of-number"]);
+    expect(Object.keys(LESSON_SCRIPTS)).toHaveLength(9);
+    expect(scriptFor("nat-mul")?.id).toBe("path-nat-mul");
     expect(demoScriptFor("frac-add-unlike")?.id).toBe("demo-frac-add-unlike");
-    expect(demoScriptFor("nope")).toBeUndefined();
+    expect(scriptFor("nope")).toBeUndefined();
+  });
+
+  it("the path lessons are what a fresh grade-5 learner meets first", () => {
+    const path = buildPath({ id: "matematika", title: "Matematika", skills: SKILLS }, {}, 5);
+    const ids = PATH_SCRIPTS.map((s) => s.skillId);
+    // the path engine seeds 4 targets for a fresh learner; the 5th lesson is the next grade-5 skill whose prereqs they cover
+    expect(path.order.slice(0, 4)).toEqual(ids.slice(0, 4));
+    const grade5 = SKILLS.filter((s) => s.grade === 5).map((s) => s.id);
+    expect(grade5.slice(0, 5)).toEqual(ids);
+    for (const p of SKILL_BY_ID["nat-order-ops"].prereqs) expect(ids.slice(0, 4)).toContain(p);
   });
 
   it("the raw JSON parses (strict chalk)", () => {
-    const r = parseLessonScript(fracJson);
-    expect(r.ok ? [] : r.errors).toEqual([]);
+    for (const json of [fracJson, mulJson]) {
+      const r = parseLessonScript(json);
+      expect(r.ok ? [] : r.errors).toEqual([]);
+    }
   });
 
+  it("the board authoring box fits the board engine (agreed 1000×620 inside 1000×625)", () => {
+    expect(SCRIPT_BOARD.w).toBeLessThanOrEqual(BOARD_W);
+    expect(SCRIPT_BOARD.h).toBeLessThanOrEqual(BOARD_H);
+    expect(SCRIPT_BOARD).toEqual({ w: 1000, h: 620 });
+  });
+
+  it("every misconception has a known skill and is used by some distractor", () => {
+    const used = new Set(scripts.flatMap(asks).flatMap((a) => (a.distractors ?? []).map((d) => d.misconception)));
+    for (const id of MISCONCEPTION_IDS) {
+      expect(SKILL_IDS, id).toContain(MISCONCEPTIONS[id].skill);
+      expect(used.has(id), `${id} is never used`).toBe(true);
+    }
+  });
+});
+
+describe("lesson scripts", () => {
   for (const s of scripts) {
     describe(s.skillId, () => {
-      it("validates with no errors and no warnings", () => {
-        const v = validateLessonScript(s);
+      it("validates with no errors and no warnings (known skills and misconceptions)", () => {
+        const v = validateLessonScript(s, { skillIds: SKILL_IDS, misconceptionIds: MISCONCEPTION_IDS });
         expect(v.issues.map((i) => `${i.level} ${i.stepId ?? ""} ${i.rule}: ${i.message}`)).toEqual([]);
         expect(v.ok).toBe(true);
       });
@@ -41,11 +77,25 @@ describe("demo lesson scripts", () => {
         expect(chalkOf(s).filter((c) => c.op === "strike").length).toBeLessThanOrEqual(1);
       });
 
-      it("every ask has hints, a right and a wrong line", () => {
+      it("skill tags: the lesson lists its own skill first, and every ask's skills are lesson skills", () => {
+        expect(s.skills?.[0]).toBe(s.skillId);
+        for (const a of asks(s)) for (const t of a.skills ?? []) expect(s.skills, `${a.id} ${t}`).toContain(t);
+      });
+
+      it("every ask: hints, right/wrong, 3 answers when shown as choices, a named misconception per distractor", () => {
         for (const a of asks(s)) {
           expect(a.hints.length, a.id).toBeGreaterThanOrEqual(1);
           expect(a.right.length).toBeGreaterThan(0);
           expect(a.wrong.length).toBeGreaterThan(0);
+          expect(a.distractors?.length ?? 0, `${a.id} has no distractor`).toBeGreaterThanOrEqual(1);
+          if (answerModeOf(a) === "choice") {
+            expect(a.expect.choices, a.id).toHaveLength(CHOICE_COUNT);
+            expect(a.distractors, a.id).toHaveLength(CHOICE_COUNT - 1);
+          } else {
+            expect(["type", "voice"]).toContain(answerModeOf(a));
+          }
+          for (const d of a.distractors ?? []) expect(feedbackFor(a, d.answer)).toBe(d.feedback);
+          expect(feedbackFor(a, "nimadir")).toBe(a.wrong);
         }
       });
 
@@ -87,7 +137,11 @@ describe("demo lesson scripts", () => {
       });
 
       it("spoken lines are Uzbek Latin (no Cyrillic, no typographic apostrophes mixed in)", () => {
-        const text = JSON.stringify(s.steps.map((x) => ("text" in x ? x.text : "")).concat(asks(s).flatMap((a) => [...a.hints, a.right, a.wrong])));
+        const text = JSON.stringify(
+          s.steps
+            .map((x) => ("text" in x ? x.text : ""))
+            .concat(asks(s).flatMap((a) => [...a.hints, a.right, a.wrong, ...(a.distractors ?? []).map((d) => d.feedback)])),
+        );
         expect(text).not.toMatch(/[Ѐ-ӿ]/);
         expect(text).not.toMatch(/[ʻʼ‘’`]/);
       });
@@ -97,8 +151,27 @@ describe("demo lesson scripts", () => {
 
 // ── maths ───────────────────────────────────────────────────────────────────
 
-/** Each ask, recomputed independently with mathjs. */
+/** Each numeric ask, recomputed independently with mathjs. */
 const TRUTH: Record<string, string> = {
+  // nat-place-value
+  "pv-ask-3046": "3*1000 + 0*100 + 4*10 + 6",
+  // nat-add-sub
+  "as-ask-ones": "mod(7 + 5, 10)",
+  "as-ask-sum": "347 + 285",
+  "as-ask-sub": "632 - 285",
+  // nat-mul
+  "m-ask-20": "4 * 5",
+  "m-ask-92": "23 * 4",
+  "m-ask-42": "14 * 3",
+  // nat-div
+  "d-ask-4": "12 / 3",
+  "d-ask-16": "16 / 4",
+  "d-ask-24": "96 / 4",
+  // nat-order-ops
+  "o-ask-br": "(2 + 3) * 4",
+  "o-ask-lr": "(10 - 3) + 2",
+  "o-ask-div": "18 - (6 / 2)",
+  // demo lessons
   "f-ask-lcm": "lcm(2, 3)",
   "f-ask-third": "1 * (6 / 3)", // 1/3 = ?/6
   "f-ask-sum": "3/6 + 2/6",
@@ -112,46 +185,115 @@ const TRUTH: Record<string, string> = {
   "a-ask-32": "8 * 4",
 };
 
-describe("demo lesson maths", () => {
-  const all = scripts.flatMap(asks);
+/** Each numeric distractor, reproduced by doing exactly the mistake its misconception names. */
+const MISTAKES: Record<string, string> = {
+  "pv-ask-3046=346": "3*100 + 4*10 + 6", // drop-zero-placeholder
+  "pv-ask-3046=300046": "3000*100 + 46", // concat-place-names: "3000" then "46"
+  "as-ask-ones=12": "7 + 5", // write-whole-column-sum
+  "as-ask-ones=1": "floor((7 + 5) / 10)", // write-tens-digit
+  "as-ask-sum=522": "mod(3+2, 10)*100 + mod(4+8, 10)*10 + mod(7+5, 10)", // forget-carry
+  "as-ask-sum=51212": "(3+2)*10000 + (4+8)*100 + (7+5)", // write-whole-column-sum: 5 | 12 | 12
+  "as-ask-sub=453": "abs(6-2)*100 + abs(3-8)*10 + abs(2-5)", // smaller-from-larger
+  "as-ask-sub=457": "(6-2)*100 + (13-8)*10 + (12-5)", // borrow-not-subtracted
+  "m-ask-20=15": "3 * 5", // miscount-groups
+  "m-ask-20=25": "5 * 5", // extra-group
+  "m-ask-92=812": "(2*4)*100 + 3*4", // concat-partial-products: 8 | 12
+  "m-ask-92=83": "20*4 + 3", // multiply-one-part-only
+  "m-ask-42=17": "14 + 3", // add-instead-of-multiply
+  "m-ask-42=312": "(1*3)*100 + 4*3", // concat-partial-products: 3 | 12
+  "d-ask-4=9": "12 - 3",
+  "d-ask-4=36": "12 * 3",
+  "d-ask-16=12": "16 - 4",
+  "d-ask-16=64": "16 * 4",
+  "d-ask-24=21": "floor(9/4)*10 + floor(6/4)", // divide-digits-separately, remainders dropped
+  "d-ask-24=92": "96 - 4",
+  "o-ask-br=14": "2 + 3*4", // ignore-brackets
+  "o-ask-br=11": "2*4 + 3", // bracket-distribute-one-term
+  "o-ask-lr=5": "10 - (3 + 2)", // add-before-subtract
+  "o-ask-lr=15": "10 + 3 + 2", // ignore-minus-sign
+  "o-ask-div=6": "(18 - 6) / 2", // left-to-right-precedence
+  "f-ask-lcm=5": "2 + 3",
+  "f-ask-lcm=12": "lcm(2, 3) * 2", // a common multiple, not the least
+  "f-ask-third=1": "1", // numerator left as it was
+  "f-ask-sum=5/12": "(3 + 2) / (6 + 6)",
+  "e-ask-8=14": "11 + 3",
+  "e-ask-x=6": "8 - 2",
+  "e-ask-x=16": "8 * 2",
+  "p-ask-quarter=1/25": "(25/25) / (100/4)", // numerator ÷ 25, denominator ÷ 4
+  "p-ask-quarter=1/5": "1 / (100/20)", // as if 25 fit into 100 five times, like 20
+  "p-ask-30=95": "120 - 25",
+  "p-ask-30=480": "120 * 4",
+  "p-ask-40=30": "80 - 50",
+  "a-ask-row=4": "5 - 1", // the inner grid lines
+  "a-ask-row=6": "5 + 1", // all grid lines incl. both edges
+  "a-ask-area=8": "5 + 3",
+  "a-ask-area=16": "2 * (5 + 3)", // perimeter
+  "a-ask-32=12": "8 + 4",
+  "a-ask-32=24": "2 * (8 + 4)", // perimeter
+};
 
-  it("every numeric ask has an independent truth value", () => {
-    const numeric = all.filter((a) => a.expect.kind !== "choice").map((a) => a.id);
-    expect(numeric.sort()).toEqual(Object.keys(TRUTH).sort());
+/** Asks whose answers are words, checked by their own tests below. */
+const WORD_ASKS = ["pv-ask-5", "e-ask-step"];
+
+const num = (s: string) => math.evaluate(s.replace(/:/g, "/").replace(/−/g, "-")) as number;
+
+describe("lesson maths", () => {
+  const allAsks = scripts.flatMap(asks);
+
+  it("every ask has an independent truth value (or is a word ask)", () => {
+    expect(allAsks.map((a) => a.id).sort()).toEqual([...Object.keys(TRUTH), ...WORD_ASKS].sort());
   });
 
-  for (const a of all) {
-    it(`${a.id}: the answer is correct and accepted by the checker`, () => {
+  it("every distractor has a recomputed mistake (or belongs to a word ask)", () => {
+    const keys = allAsks.filter((a) => !WORD_ASKS.includes(a.id)).flatMap((a) => (a.distractors ?? []).map((d) => `${a.id}=${d.answer}`));
+    expect(keys.sort()).toEqual(Object.keys(MISTAKES).sort());
+  });
+
+  for (const a of allAsks.filter((x) => !WORD_ASKS.includes(x.id))) {
+    it(`${a.id}: the answer is correct, every distractor is the named mistake and is rejected`, () => {
+      const truth = math.evaluate(TRUTH[a.id]) as number;
       expect(checkAnswer(a.expect, a.expect.answer).correct).toBe(true);
-      if (a.expect.kind !== "choice") {
-        const v = math.evaluate(TRUTH[a.id]) as number;
-        expect(checkAnswer(a.expect, String(v)).correct).toBe(true);
-        expect(Math.abs((math.evaluate(a.expect.answer.replace(/:/g, "/")) as number) - v)).toBeLessThan(1e-9);
+      expect(checkAnswer(a.expect, String(truth)).correct).toBe(true);
+      expect(Math.abs(num(a.expect.answer) - truth)).toBeLessThan(1e-9);
+      for (const d of a.distractors ?? []) {
+        const v = math.evaluate(MISTAKES[`${a.id}=${d.answer}`]) as number;
+        expect(Math.abs(num(d.answer) - v), `${a.id} distractor ${d.answer}`).toBeLessThan(1e-9);
+        expect(Math.abs(v - truth), `${a.id} distractor ${d.answer} equals the truth`).toBeGreaterThan(1e-9);
+        expect(checkAnswer(a.expect, d.answer).correct, `${a.id} checker accepts ${d.answer}`).toBe(false);
       }
-      // every distractor is really wrong, and no two choices are equal
       for (const c of a.expect.choices ?? []) {
-        if (c === a.expect.answer) continue;
-        expect(checkAnswer(a.expect, c).correct, `${a.id} choice ${c}`).toBe(false);
+        const right = checkAnswer(a.expect, c).correct;
+        expect(right, `${a.id} choice ${c}`).toBe(c === a.expect.answer);
       }
-      const ch = a.expect.choices ?? [];
-      expect(new Set(ch).size).toBe(ch.length);
     });
   }
 
-  it("the equation's choice answer is the step that keeps the balance", () => {
-    // 2x + 3 = 11 → subtract 3 on BOTH sides → 2x = 8 → x = 4; check by substitution
-    const x = (11 - 3) / 2;
-    expect(2 * x + 3).toBe(11);
+  it("place value: the digit 5 of 2507 is in the hundreds (o'ngdan 3-xona), and the side table matches the digits", () => {
+    const pv = LESSON_SCRIPTS["nat-place-value"];
+    const ask5 = asks(pv).find((a) => a.id === "pv-ask-5")!;
+    const PLACES = ["birlar", "o'nlar", "yuzlar", "minglar"];
+    const digits = "2507".split("").reverse();
+    expect(ask5.expect.answer).toBe(PLACES[digits.indexOf("5")]);
+    // the distractors: face value (5 read as five ones) and counting places from the left
+    expect(ask5.distractors!.map((d) => d.answer).sort()).toEqual(["birlar", PLACES["2507".indexOf("5")]].sort());
+    for (const c of chalkOf(pv)) {
+      if (c.op !== "write" || !/^[a-z']+: \d$/.test(c.text)) continue;
+      const [place, d] = c.text.split(": ");
+      expect(digits[PLACES.indexOf(place)], c.text).toBe(d);
+    }
   });
 
-  it("the deliberate self-corrections are real mistakes", () => {
-    expect(math.evaluate("1/2 + 1/3")).not.toBeCloseTo(math.evaluate("2/5") as number); // fractions: 2/5 is wrong
-    expect(math.evaluate("2/5") as number).toBeLessThan(math.evaluate("1/2") as number); // …and smaller than 1/2
-    expect(2 * 6 + 3).not.toBe(11); // equation: x = 6 does not satisfy 2x + 3 = 11
-    expect(120 - 25).not.toBe((120 * 25) / 100); // percentages: 95 is not 25 % of 120
+  it("equation: the right step keeps the balance, the distractor steps do not isolate x", () => {
+    // 2x + 3 = 11
+    const solve = (left: (x: number) => number, right: number) => (right - left(0)) / (left(1) - left(0));
+    expect(solve((x) => 2 * x + 3 - 3, 11 - 3)).toBe(4); // both sides − 3 → x = 4
+    expect(2 * 4 + 3).toBe(11);
+    expect(solve((x) => 2 * x + 3 - 3, 11)).not.toBe(4); // only the left side − 3 → wrong x
+    expect(solve((x) => 2 * x + 3 + 3, 11 + 3)).toBe(4); // + 3 keeps the balance but leaves 2x + 6: x is not alone
+    expect(2 * 0 + 3 + 3).not.toBe(0);
   });
 
-  /** Turn board chalk text into mathjs, or null when it is not pure arithmetic (has variables, "?" …). */
+  /** Board chalk text → mathjs, or null when it is not pure arithmetic (variables, "?", words…). */
   function arith(raw: string): string | null {
     let s = raw
       .replace(/\\frac\{([^}]*)\}\{([^}]*)\}/g, "(($1)/($2))")
@@ -165,29 +307,58 @@ describe("demo lesson maths", () => {
       .replace(/−/g, "-");
     if (s.includes("?")) return null;
     s = s.replace(/^\s*[a-zA-Z]\s*=/, ""); // "S = …", "x = …"
-    if (/[a-zA-Z](?!cm\()/.test(s.replace(/lcm\(/g, ""))) return null;
+    if (/[a-zA-Z]/.test(s.replace(/lcm\(/g, ""))) return null;
     return s;
   }
+  /** Evaluate each side of "a = b = c" (and ≠ / <); null when not arithmetic. */
+  function sides(raw: string): { vals: number[]; notEq?: number; lt?: number } | null {
+    if (!raw.includes("=") && !raw.includes("≠")) return null;
+    const [eqPart, notEq] = raw.split("≠");
+    const [main, lt] = eqPart.split("<");
+    const e = arith(main);
+    if (e === null) return null;
+    const vals = e.split("=").map((x) => x.trim()).filter(Boolean).map((x) => math.evaluate(x) as number);
+    return {
+      vals,
+      notEq: notEq !== undefined ? (math.evaluate(arith(notEq)!) as number) : undefined,
+      lt: lt !== undefined ? (math.evaluate(arith(lt)!) as number) : undefined,
+    };
+  }
+  const isStruck = (s: LessonScript, id: string) => chalkOf(s).some((c) => c.op === "strike" && c.target === id);
+  /**
+   * Struck lines whose arithmetic holds but which answer the wrong question: what the line should have been.
+   * Every other struck line must be arithmetically false.
+   */
+  const STRUCK_CLAIMS: Record<string, string> = {
+    "eq-two-step/wrong": "(11 - 3) / 2", // "x = 8 − 2 = 6": x is really 4
+    "pct-of-number/wrong": "120 * 25 / 100", // "120 − 25 = 95": 25 % of 120 is really 30
+  };
 
-  it("every finished equality written on the board is true (except the struck mistakes)", () => {
+  it("every finished equality on the board is true; every struck one is really false", () => {
     let checked = 0;
+    let struck = 0;
     for (const s of scripts) {
       for (const c of chalkOf(s)) {
-        if ((c.op !== "write" && c.op !== "latex") || c.id === "wrong") continue;
+        if (c.op !== "write" && c.op !== "latex") continue;
         const raw = c.op === "write" ? c.text : c.tex;
-        const [eqPart, notEq] = raw.split("≠");
-        const ltParts = eqPart.split("<");
-        const e = arith(ltParts[0]);
-        if (e === null) continue;
-        const sides = e.split("=").map((x) => x.trim()).filter(Boolean);
-        const vals = sides.map((x) => math.evaluate(x) as number);
-        for (const v of vals) expect(v, `${s.skillId} ${c.id}: ${raw}`).toBeCloseTo(vals[0], 9);
-        if (notEq !== undefined) expect(math.evaluate(arith(notEq)!) as number).not.toBeCloseTo(vals[0]);
-        if (ltParts[1] !== undefined) expect(vals[0]).toBeLessThan(math.evaluate(arith(ltParts[1])!) as number);
+        const r = sides(raw);
+        if (!r) continue;
+        if (isStruck(s, c.id)) {
+          // the deliberate self-correction: a real, typical mistake
+          const claim = STRUCK_CLAIMS[`${s.skillId}/${c.id}`];
+          if (claim) expect(Math.abs(r.vals[r.vals.length - 1] - (math.evaluate(claim) as number)), `${s.skillId} ${c.id}: ${raw}`).toBeGreaterThan(1e-9);
+          else expect(r.vals.some((x) => Math.abs(x - r.vals[0]) > 1e-9), `${s.skillId} ${c.id} is struck but true: ${raw}`).toBe(true);
+          struck++;
+          continue;
+        }
+        for (const v of r.vals) expect(v, `${s.skillId} ${c.id}: ${raw}`).toBeCloseTo(r.vals[0], 9);
+        if (r.notEq !== undefined) expect(r.notEq).not.toBeCloseTo(r.vals[0]);
+        if (r.lt !== undefined) expect(r.vals[0]).toBeLessThan(r.lt);
         checked++;
       }
     }
-    expect(checked).toBeGreaterThanOrEqual(15);
+    expect(checked).toBeGreaterThanOrEqual(40);
+    expect(struck).toBeGreaterThanOrEqual(3);
   });
 
   it("fraction bars match their labels", () => {
@@ -199,6 +370,21 @@ describe("demo lesson maths", () => {
         expect(c.parts, `${c.id} drawn in its own denominator`).toBe(d);
       }
     }
+  });
+
+  it("the block pictures show the multiplication and the sharing", () => {
+    const bars = (s: LessonScript) => chalkOf(s).filter((c): c is Extract<BoardCommand, { op: "fractionbar" }> => c.op === "fractionbar");
+    const mul = bars(LESSON_SCRIPTS["nat-mul"]);
+    expect(mul.length).toBe(4); // 4 rows …
+    for (const b of mul) expect([b.parts, b.filled]).toEqual([5, 5]); // … of 5 cubes = 4 · 5
+    expect(mul.reduce((n, b) => n + b.filled, 0)).toBe(4 * 5);
+    const div = bars(LESSON_SCRIPTS["nat-div"]);
+    const pile = div.find((b) => b.id === "pile")!;
+    const shares = div.filter((b) => b.id !== "pile");
+    expect(pile.filled).toBe(12);
+    expect(shares.length).toBe(3); // 3 friends …
+    expect(shares.reduce((n, b) => n + b.filled, 0)).toBe(pile.filled); // … share all 12
+    for (const b of shares) expect(b.filled).toBe(12 / 3);
   });
 });
 
@@ -216,9 +402,9 @@ const overlaps = (a: Box, b: Box, pad = 2) => a.x1 + pad < b.x2 && b.x1 + pad < 
 /** Elements that carry content and must not touch each other (lines/rings/ticks/arrows/strikes are drawn over things on purpose). */
 const SOLID = new Set(["write", "latex", "fractionbar", "rect", "numberline", "plot"]);
 
-describe("demo lesson board layout", () => {
+describe("lesson board layout", () => {
   for (const s of scripts) {
-    it(`${s.skillId}: every stroke stays on the board, nothing overlaps, the interruption slate stays free`, () => {
+    it(`${s.skillId}: every stroke stays in the ${SCRIPT_BOARD.w}×${SCRIPT_BOARD.h} box, nothing overlaps, the interruption slate stays free`, () => {
       let board: BoardState = emptyBoard();
       for (const step of s.steps) {
         if (step.kind !== "say" && step.kind !== "write") continue;
@@ -229,8 +415,8 @@ describe("demo lesson board layout", () => {
           for (const { id, b } of boxes) {
             expect(b.x1, `${step.id}/${id} left`).toBeGreaterThanOrEqual(4);
             expect(b.y1, `${step.id}/${id} top`).toBeGreaterThanOrEqual(4);
-            expect(b.x2, `${step.id}/${id} right`).toBeLessThanOrEqual(996);
-            expect(b.y2, `${step.id}/${id} bottom`).toBeLessThanOrEqual(621);
+            expect(b.x2, `${step.id}/${id} right`).toBeLessThanOrEqual(SCRIPT_BOARD.w - 4);
+            expect(b.y2, `${step.id}/${id} bottom`).toBeLessThanOrEqual(SCRIPT_BOARD.h);
           }
           const solid = boxes.filter((x) => SOLID.has(x.op));
           for (let i = 0; i < solid.length; i++)
