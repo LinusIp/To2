@@ -327,14 +327,24 @@
   :root {
     color-scheme: light;
   }
+  /* v4: the white ground is painted on html + body, so nothing flashes white or shows a different colour under
+     overscroll. A route with another ground (the navy games hub) sets html[data-ground] from TabShell. */
   html,
   body {
-    background: var(--color-ph);
+    background: var(--color-ground);
     color: var(--color-ink);
     font-family: var(--font-body);
     font-weight: 700;
     margin: 0;
     -webkit-tap-highlight-color: transparent;
+  }
+  html[data-ground="navy"],
+  html[data-ground="navy"] body {
+    background: var(--color-navy);
+  }
+  html[data-ground="soft"],
+  html[data-ground="soft"] body {
+    background: var(--color-ground-2);
   }
   a {
     color: inherit;
@@ -345,111 +355,98 @@
     font-family: var(--font-head);
   }
   :focus-visible {
-    outline: 3px solid var(--color-gold);
+    outline: 3px solid var(--color-brand);
     outline-offset: 2px;
   }
 }
 
 @layer components {
-  /* ── cards: white, r24, shadow-1; .card-press = tappable (lift on hover, sink on press) ── */
+  /* ── cards (v4): white, 2 px line border, 3 px line edge, r18; .card-press = tappable (sinks into its edge) ── */
   .card {
-    background: #fff;
+    background: var(--color-card);
+    border: 2px solid var(--color-line);
     border-radius: var(--radius-md);
     box-shadow: var(--shadow-1);
   }
   .card-press {
-    transition: transform var(--dur-fast) var(--ease-out), box-shadow 160ms var(--ease-out);
+    transition: transform var(--dur-press) ease, box-shadow var(--dur-press) ease;
     cursor: pointer;
   }
-  @media (hover: hover) {
-    .card-press:hover {
-      transform: translateY(-2px);
-      box-shadow: var(--shadow-2);
-    }
-  }
   .card-press:active {
-    transform: translateY(2px) scale(0.99);
-    box-shadow: 0 1px 0 rgba(31, 54, 120, 0.06), 0 2px 8px rgba(31, 54, 120, 0.08);
+    transform: translateY(var(--press-sm));
+    box-shadow: 0 0 0 transparent;
   }
-  /* flat header strip for a card (set --hd to the accent colour) — no gradient washes (CLAUDE.md §10, U3) */
+  /* flat header strip for a card (set --hd to the accent colour) — no gradient washes */
   .card-head {
-    --hd: var(--color-blue);
+    --hd: var(--color-brand);
     background: var(--hd);
-    color: #fff;
+    color: var(--color-white);
   }
-  /* consistent icon tile: rounded square, accent fill, 3D bottom edge */
+  /* consistent icon tile: rounded square, accent fill, a darker bottom edge */
   .icon-tile {
-    --tile: var(--color-blue);
+    --tile: var(--color-brand);
     display: grid;
     place-items: center;
     flex: none;
     width: 48px;
     height: 48px;
     border-radius: var(--radius-sm);
-    color: #fff;
+    color: var(--color-white);
     font-weight: 900;
     background: var(--tile);
-    box-shadow: 0 3px 0 color-mix(in srgb, var(--tile) 70%, #000), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    box-shadow: 0 3px 0 color-mix(in srgb, var(--tile) 70%, black);
   }
 
-  /* ── buttons: chunky 3D (solid bottom edge), press = sink into the edge; ≥ 48 px ── */
+  /* ── buttons (v4): 52 px, r16, UPPERCASE 16/900, a 4 px edge that the button sinks into on press ── */
   .btn {
-    --edge: #e3d7c3;
+    --edge: var(--color-edge);
     position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 10px;
-    min-height: 52px;
-    padding: 0 24px;
-    border: 2px solid var(--color-line);
-    border-radius: var(--radius-sm);
+    gap: 8px;
+    min-height: var(--spacing-cta);
+    padding: 0 22px;
+    border: 2px solid var(--color-edge);
+    border-radius: var(--radius-main);
     font-family: var(--font-body);
     font-weight: 900;
-    font-size: 17px;
+    font-size: var(--text-btn);
     line-height: 1.2;
-    letter-spacing: 0.2px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
     color: var(--color-ink);
-    background: #fff;
-    box-shadow: 0 4px 0 var(--edge);
+    background: var(--color-card);
+    box-shadow: 0 var(--press-md) 0 var(--edge);
     cursor: pointer;
     text-decoration: none;
-    transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out), background 150ms ease, filter 150ms ease;
+    transition: transform var(--dur-press) ease, box-shadow var(--dur-press) ease;
     user-select: none;
   }
-  @media (hover: hover) {
-    .btn:hover:not(:disabled) {
-      filter: brightness(1.04);
-    }
-  }
   .btn:active:not(:disabled) {
-    transform: translateY(4px);
-    box-shadow: 0 0 0 var(--edge);
+    transform: translateY(var(--press-md));
+    box-shadow: 0 0 0 transparent;
   }
   .btn:disabled {
-    opacity: 0.55;
+    --edge: var(--color-line);
+    border-color: transparent;
+    background: var(--color-line);
+    color: var(--color-faint);
     cursor: not-allowed;
-    filter: saturate(0.6);
   }
-  /* v2: the ONE green primary per screen (white 6.4:1); 5 px bottom edge that presses in */
-  .btn-primary {
+  /* the ONE green primary per screen (white 4.8:1) */
+  .btn-primary,
+  .btn-green {
     --edge: var(--color-cta-pressed);
     border-color: transparent;
     background: var(--color-cta);
-    color: var(--color-card);
-    min-height: 58px;
-    font-size: 18px;
-    box-shadow: 0 var(--press-lg) 0 var(--edge); /* the chunky edge only, no glow (mockup) */
+    color: var(--color-white);
   }
-  .btn-primary:active:not(:disabled) {
-    transform: translateY(var(--press-lg));
-    background: var(--color-cta-pressed);
-    box-shadow: 0 0 0 var(--edge);
-  }
-  .btn-secondary {
-    --edge: #e3d7c3;
-    border-color: var(--color-line);
-    background: #fff;
+  .btn-secondary,
+  .btn-white {
+    --edge: var(--color-edge);
+    border-color: var(--color-edge);
+    background: var(--color-card);
     color: var(--color-ink);
   }
   .btn-ghost {
@@ -457,59 +454,35 @@
     border-color: transparent;
     background: transparent;
     box-shadow: none;
-    color: var(--color-ink);
-  }
-  @media (hover: hover) {
-    .btn-ghost:hover:not(:disabled) {
-      background: var(--color-blue-50);
-    }
+    color: var(--color-brand);
   }
   .btn-ghost:active:not(:disabled) {
     transform: scale(0.97);
   }
+  /* "Chiqish" in a leave sheet: amber text, never red */
   .btn-danger {
-    --edge: #f3c3a8;
-    border-color: #f6d5c2;
-    color: #b4380a;
-  }
-  .btn-green {
-    --edge: var(--color-cta-pressed);
-    border-color: transparent;
-    background: var(--color-cta);
-    color: var(--color-card);
-    box-shadow: 0 var(--press-lg) 0 var(--edge); /* the chunky edge only, no glow (mockup) */
-  }
-  .btn-white {
-    --edge: #e3d7c3;
-    border-color: transparent;
-    background: #fff;
-    color: var(--color-ink);
-    min-height: 58px;
-    box-shadow: 0 5px 0 var(--edge), 0 12px 24px rgba(0, 0, 0, 0.16);
+    --edge: var(--color-wrong-line);
+    border-color: var(--color-wrong-line);
+    color: var(--color-wrong-ink);
   }
   .btn-soft {
-    --edge: var(--color-soft2);
+    --edge: var(--color-line);
     border-color: transparent;
-    background: var(--color-soft);
+    background: var(--color-ground-2);
     color: var(--color-ink);
   }
   .icon-btn {
     display: grid;
     place-items: center;
-    width: 48px;
-    height: 48px;
+    width: var(--spacing-tap);
+    height: var(--spacing-tap);
     border: 0;
     border-radius: var(--radius-sm);
     background: transparent;
-    color: var(--color-ink);
+    color: var(--color-mut);
     cursor: pointer;
     text-decoration: none;
-    transition: background 150ms ease, transform var(--dur-fast) var(--ease-out);
-  }
-  @media (hover: hover) {
-    .icon-btn:hover {
-      background: rgba(37, 99, 235, 0.08);
-    }
+    transition: transform var(--dur-press) ease;
   }
   .icon-btn:active {
     transform: scale(0.92);
@@ -520,54 +493,55 @@
     gap: 6px;
     height: 40px;
     padding: 0 14px;
-    border-radius: 999px;
-    background: #fff;
-    box-shadow: 0 3px 0 #dfe5f5, 0 6px 14px rgba(31, 54, 120, 0.07);
+    border-radius: var(--radius-pill);
+    background: var(--color-card);
+    border: 2px solid var(--color-line);
+    box-shadow: var(--shadow-pill);
     font-weight: 900;
-    font-size: 17px;
+    font-size: var(--text-pill);
   }
   .chip-soft {
     height: 32px;
     padding: 0 12px;
-    font-size: 14px;
+    font-size: var(--text-small);
+    border-color: transparent;
     box-shadow: none;
-    background: var(--color-blue-50);
-    color: var(--color-blue-800);
+    background: var(--color-brand-soft);
+    color: var(--color-brand-pressed);
   }
+  /* progress track (v4): line track, green fill, a light stripe on the fill */
   .bar {
-    height: 12px;
-    border-radius: 999px;
-    background: #e3e9f8;
-    box-shadow: inset 0 2px 0 rgba(20, 26, 58, 0.06);
+    height: 16px;
+    border-radius: var(--radius-pill);
+    background: var(--color-line);
     overflow: hidden;
   }
   .bar > b {
     position: relative;
     display: block;
     height: 100%;
-    border-radius: 999px;
-    background: var(--color-blue);
-    transition: width 700ms var(--ease-out);
+    border-radius: var(--radius-pill);
+    background: var(--color-success);
+    transition: width 400ms var(--ease-sheet);
   }
-  /* glossy highlight stripe on the fill (game-HUD look) */
   .bar > b::after {
     content: "";
     position: absolute;
-    left: 6px;
-    right: 6px;
-    top: 2px;
-    height: 3px;
+    left: 8px;
+    right: 8px;
+    top: 22%;
+    height: 25%;
+    max-height: 4px;
     border-radius: 2px;
-    background: rgba(255, 255, 255, 0.4);
+    background: rgba(255, 255, 255, 0.35);
   }
-  /* skeleton loader (shimmer) instead of blank screens */
+  /* skeleton loader (flat pulse, no gradient) instead of blank screens */
   .skeleton {
     border-radius: var(--radius-sm);
-    background: linear-gradient(90deg, #e6ebf8 0%, #f3f6fe 40%, #e6ebf8 80%);
-    background-size: 220% 100%;
-    animation: shimmer 1.3s linear infinite;
+    background: var(--color-line);
+    animation: skeleton-pulse 1.3s ease-in-out infinite;
   }
-  /* toggle switch track (v2, ui/Switch + settings): off = light tan track with a 2 px faint ring (3.6:1), on = cta green;
+  /* toggle switch track (v4 Settings): off = edge grey with a 2 px line-strong ring (3:1), on = brand blue;
      the white knob slides (no motion in calm / reduced motion — the global rules kill the transition) */
   .switch {
     position: relative;
@@ -576,40 +550,41 @@
     height: 32px;
     border-radius: var(--radius-pill);
     background: var(--color-edge);
-    box-shadow: inset 0 0 0 2px var(--color-faint);
+    box-shadow: inset 0 0 0 2px var(--color-line-strong);
     transition: background 180ms ease, box-shadow 180ms ease;
   }
   .switch::after {
     content: "";
     position: absolute;
-    top: 3px;
-    left: 3px;
-    width: 26px;
-    height: 26px;
+    top: 4px;
+    left: 4px;
+    width: 24px;
+    height: 24px;
     border-radius: var(--radius-pill);
     background: var(--color-white);
     box-shadow: var(--shadow-knob);
     transition: transform 220ms var(--ease-spring);
   }
   .switch[data-on="true"] {
-    background: var(--color-cta);
-    box-shadow: inset 0 0 0 2px var(--color-cta-pressed);
+    background: var(--color-brand);
+    box-shadow: inset 0 0 0 2px var(--color-brand);
   }
   .switch[data-on="true"]::after {
     transform: translateX(20px);
   }
+  /* v1 option row → v4 choice look (white, edge border + edge, selected = brand) */
   .opt {
     display: flex;
     align-items: center;
-    gap: 16px;
-    min-height: 62px;
+    gap: 14px;
+    min-height: 60px;
     padding: 0 14px;
-    border-radius: 18px;
-    background: #fff;
-    box-shadow: 0 4px 14px rgba(31, 54, 120, 0.06);
-    font-weight: 800;
-    font-size: 18px;
-    border: 2px solid transparent;
+    border-radius: var(--radius-tile);
+    background: var(--color-card);
+    box-shadow: var(--shadow-press-edge);
+    font-weight: 900;
+    font-size: 17px;
+    border: 2px solid var(--color-edge);
     cursor: pointer;
     text-align: left;
     width: 100%;
@@ -618,42 +593,52 @@
   }
   .opt i {
     font-style: normal;
-    width: 36px;
-    height: 36px;
-    border-radius: 12px;
-    background: var(--color-soft);
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    border: 2px solid var(--color-edge);
     display: grid;
     place-items: center;
     font-weight: 900;
     flex: none;
   }
   .opt[aria-checked="true"] {
-    border-color: var(--color-blue);
-    background: #f0f5ff;
+    border-color: var(--color-brand-line);
+    background: var(--color-brand-soft);
+    color: var(--color-brand);
+    box-shadow: var(--shadow-press-sel);
   }
   .opt[aria-checked="true"] i {
-    background: var(--color-blue);
-    color: #fff;
+    border-color: var(--color-brand-line);
+    color: var(--color-brand);
   }
   .opt.bad {
-    border-color: var(--color-red);
+    border-color: var(--color-wrong-line);
+    background: var(--color-wrong-soft);
+    color: var(--color-wrong-ink);
     animation: shake 0.35s;
   }
   .field {
-    height: 54px;
-    border-radius: 16px;
-    border: 2px solid var(--color-line);
-    background: #fff;
-    padding: 0 16px;
+    height: var(--spacing-cta);
+    border-radius: var(--radius-sm);
+    border: 2px solid var(--color-edge);
+    background: var(--color-card);
+    padding: 0 14px;
     font-family: var(--font-body);
-    font-weight: 800;
+    font-weight: 900;
     font-size: 18px;
     color: var(--color-ink);
   }
   .field:focus {
-    border-color: var(--color-blue);
+    border-color: var(--color-brand-line);
+    background: var(--color-brand-soft);
+    color: var(--color-brand);
     outline: none;
   }
+}
+@keyframes skeleton-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
 }
 
 /* ── animations ───────────────────────────────────────── */
@@ -765,7 +750,7 @@
 .float-y { animation: float-y 3.2s ease-in-out infinite; }
 .burst-dot { position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; border-radius: 3px; pointer-events: none; animation: burst 700ms var(--ease-out) forwards; }
 .toast-up { animation: toast-in 220ms var(--ease-out) both; }
-.sheet { animation: sheet-in 260ms var(--ease-out) both; }
+.sheet { animation: sheet-in var(--dur-sheet) var(--ease-sheet) both; }
 .backdrop { animation: fade-in 200ms ease both; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -944,6 +929,14 @@ html[data-contrast] {
   --color-ink: #000;
   --color-blue: #0039c6;
   --color-green: #0b6b2f;
+  /* v4 names */
+  --color-ink-2: #1b1f2a;
+  --color-edge: #4b5262;
+  --color-tab-ink: #2b3150;
+  --color-brand: #0039c6;
+  --color-cta: #0b6b2f;
+  --color-success: #0b6b2f;
+  --color-line-strong: #1b1f2a;
 }
 html[data-contrast] .card { box-shadow: none; outline: 2px solid #141a3a; }
 html[data-contrast] .btn { outline: 2px solid #141a3a; }
@@ -1120,137 +1113,237 @@ html[data-calm] .float-img,
 html[data-calm] .float-img-slow,
 html[data-calm] .pulse-current { animation: none !important; }
 
-/* ── v2 tab bar: a floating card on paper; navy on the games hub (TabShell in the root layout) ── */
-/* S1 (baseline 30 Nov): unselected labels are muted like the mockup, but no lighter than AA allows: the mockup's
-   own greys (≈ #a0978a on white, ≈ #868cc2 on navy) are below 4.5:1, so we stop at the AA limit. Unselected tabs are
-   one weight lighter than the selected one. High-contrast mode keeps the full-strength tokens. */
-.tabbar { background: var(--color-card); box-shadow: var(--shadow-tabbar); }
-.tabbar a { color: color-mix(in srgb, var(--color-tab-ink) 92%, var(--color-card)); } /* ≈ #7a7368, 4.7:1 on white */
-.tabbar a .tab-pill { font-weight: 700; }
-.tabbar a[aria-current="page"] { color: var(--color-ink); }
-.tabbar a[aria-current="page"] .tab-pill { background: var(--color-tan-soft); font-weight: 800; }
-.tabbar.navy { background: var(--color-navy-2); box-shadow: var(--shadow-tabbar-navy); }
-.tabbar.navy a { color: color-mix(in srgb, var(--color-navy-ink) 76%, var(--color-navy-2)); } /* ≈ #959ac7, 5.1:1 on navy-2 */
+/* ── v4 tab bar (TabShell in the root layout): a full-width white bar with a 2 px top line; navy on the games hub.
+   The active tab is a brand-soft pill with a brand-ring border and brand text. Unselected labels use tab-ink (4.75:1 —
+   the mockup's #8a93a3 is 3.1:1). The bottom padding includes the safe area. ── */
+.tabbar { background: var(--color-card); box-shadow: var(--shadow-tabbar); padding: 8px 10px max(16px, calc(8px + env(safe-area-inset-bottom))); padding-left: max(10px, env(safe-area-inset-left)); padding-right: max(10px, env(safe-area-inset-right)); }
+.tabbar a { color: var(--color-tab-ink); }
+.tabbar a .tab-pill { border: 2px solid transparent; border-radius: var(--radius-tabbar); font-weight: 900; font-size: var(--text-tab); letter-spacing: 0.03em; }
+.tabbar a[aria-current="page"] { color: var(--color-brand); }
+.tabbar a[aria-current="page"] .tab-pill { background: var(--color-brand-soft); border-color: var(--color-brand-ring); }
+.tabbar a:active .tab-pill { transform: scale(0.95); }
+.tabbar.navy { background: var(--color-navy); box-shadow: var(--shadow-tabbar-navy); }
+.tabbar.navy a { color: var(--color-navy-ink); }
 .tabbar.navy a[aria-current="page"] { color: var(--color-white); }
-/* a dimmer slate-navy pill, as in mockup 7 (≈ #343a75; white on it 11:1) */
-.tabbar.navy a[aria-current="page"] .tab-pill { background: color-mix(in srgb, var(--color-navy-ink) 14%, var(--color-navy-2)); }
-html[data-contrast] .tabbar a { color: var(--color-tab-ink); }
-html[data-contrast] .tabbar.navy a { color: var(--color-navy-ink); }
-html[data-contrast] .tabbar a[aria-current="page"] { color: var(--color-ink); }
-html[data-contrast] .tabbar.navy a[aria-current="page"] { color: var(--color-white); }
+.tabbar.navy a[aria-current="page"] .tab-pill { background: var(--color-navy-3); border-color: var(--color-navy-ring); }
+html[data-contrast] .tabbar a { color: var(--color-ink-2); }
+html[data-contrast] .tabbar.navy a { color: var(--color-white); }
+html[data-contrast] .tabbar a[aria-current="page"] .tab-pill { border-color: var(--color-brand); }
+/* sidebar links (tablet / desktop) */
+.side-link { color: var(--color-ink-2); border: 2px solid transparent; }
+.side-link[aria-current="page"] { color: var(--color-brand); background: var(--color-brand-soft); border-color: var(--color-brand-ring); }
 
-/* ───────── O'yinlar v2 (Buddy mockups 7–10, 9a, 9b) ─────────
-   These classes are also the look of the UI primitives (src/components/ui: MainButton, GhostButton, ChoiceTile, Pill,
-   Hint, ExitButton). Tokens only — no raw colours (src/config/tokens.test.ts checks). */
+/* ───────── O'yinlar scenes (games-owned helpers kept here) ───────── */
 .art-float { animation: art-float 4.5s ease-in-out infinite; }
 @keyframes art-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
 .hub-row, .hub-big { transition: transform 0.1s; }
 .hub-row:active, .hub-big:active { transform: scale(0.98); }
-/* game screens: a painted scene panel on top, the paper play area below */
-.v2-game { background: var(--color-paper); }
+/* game screens: a painted scene panel on top, the white play area below */
+.v2-game { background: var(--color-ground); }
 .v2-panel { position: relative; border-radius: 0 0 var(--radius-panel) var(--radius-panel); overflow: hidden; }
-.v2-exit { width: 48px; height: 48px; border-radius: var(--radius-pill); background: var(--color-card); display: grid; place-items: center; color: var(--color-ink); box-shadow: var(--shadow-exit); transition: transform var(--dur-press), box-shadow var(--dur-press); }
+
+/* ───────── UI primitives v4 (src/components/ui) — tokens only, no raw colours (src/config/tokens.test.ts checks).
+   Everything you can press has a 4 px solid bottom edge and sinks into it on :active (.08 s); data-force="hover|pressed|focus"
+   shows a state without the pointer (the /dev/ui gallery). ───────── */
+/* round icon button (RoundButton / ExitButton): 44 px; "scene" = white circle over a painted scene, "plain" = header icon */
+.v2-exit { width: var(--spacing-tap); height: var(--spacing-tap); flex: none; border-radius: var(--radius-pill); background: var(--color-card); display: grid; place-items: center; color: var(--color-ink); box-shadow: var(--shadow-scene); transition: transform var(--dur-press) ease, box-shadow var(--dur-press) ease; }
 .v2-exit:active, .v2-exit[data-force="pressed"] { transform: translateY(var(--press-sm)); box-shadow: none; }
-/* status pill — in the components layer, so Tailwind utilities (text-*, absolute…) on the element win; colour it with
-   ui/Pill tone (warm / red / green) rather than raw text-[#…] */
+.v2-exit.plain { border-radius: var(--radius-sm); background: transparent; color: var(--color-mut); box-shadow: none; }
+.v2-exit.plain:active, .v2-exit.plain[data-force="pressed"] { transform: scale(0.92); }
+.v2-exit.boxed { border-radius: var(--radius-sm); border: 2px solid var(--color-edge); box-shadow: 0 var(--press-sm) 0 var(--color-edge); color: var(--color-brand); }
+.v2-exit[aria-pressed="true"] { background: var(--color-brand-soft); color: var(--color-brand); box-shadow: inset 0 0 0 2px var(--color-brand-line); }
+/* status pill / chip — in the components layer, so Tailwind utilities on the element win; colour it with ui/Pill tone */
 @layer components {
-  .v2-pill { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px; border-radius: var(--radius-pill); background: var(--color-card); font-weight: 900; font-size: var(--text-pill); color: var(--color-ink); box-shadow: var(--shadow-pill); white-space: nowrap; }
-  .v2-pill.warm { color: var(--color-flame); }
+  .v2-pill { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px; border-radius: var(--radius-pill); background: var(--color-card); border: 2px solid var(--color-line); font-weight: 900; font-size: var(--text-pill); color: var(--color-ink); box-shadow: var(--shadow-pill); white-space: nowrap; }
+  .v2-pill.scene { height: var(--spacing-tap); padding: 0 14px 0 10px; border: 0; background: rgba(255, 255, 255, 0.92); box-shadow: none; }
+  .v2-pill.warm { color: var(--color-streak-ink); }
   .v2-pill.red { color: var(--color-bus-red); } /* 4.7:1 on white */
-  .v2-pill.green { color: var(--color-success); } /* 6.4:1 on white */
+  .v2-pill.green { color: var(--color-success-ink); }
+  .v2-pill.xp { color: var(--color-xp-ink); }
+  .v2-pill.brand { color: var(--color-brand); }
 }
 .v2-label { font-weight: 900; font-size: var(--text-label); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-mut); }
-/* chunky coloured answer blocks (Blok minorasi, Tezkor hisob) */
-.v2-block { position: relative; min-height: var(--spacing-tile); border-radius: var(--radius-tile); border: none; color: var(--color-white); font-family: var(--font-head); font-weight: 900; font-size: var(--text-choice); box-shadow: 0 var(--press-lg) 0 var(--edge); transition: transform var(--dur-press), box-shadow var(--dur-press); }
-.v2-block:active, .v2-block[data-force="pressed"] { transform: translateY(var(--press-md)); box-shadow: 0 1px 0 var(--edge); }
+/* coloured answer blocks (Blok minorasi, Tezkor hisob): v4 tower blocks */
+.v2-block { position: relative; min-height: var(--spacing-tile); border-radius: var(--radius-tile); border: none; color: var(--color-white); font-family: var(--font-head); font-weight: 900; font-size: var(--text-choice); box-shadow: 0 var(--press-md) 0 var(--edge); transition: transform var(--dur-press) ease, box-shadow var(--dur-press) ease; }
+.v2-block:active, .v2-block[data-force="pressed"] { transform: translateY(var(--press-md)); box-shadow: 0 0 0 var(--edge); }
 .v2-block[data-i="0"] { background: var(--color-block-blue); --edge: var(--color-block-blue-edge); }
 .v2-block[data-i="1"] { background: var(--color-block-orange); --edge: var(--color-block-orange-edge); }
 .v2-block[data-i="2"] { background: var(--color-block-green); --edge: var(--color-block-green-edge); }
-.v2-block[data-i="3"] { background: var(--color-block-red); --edge: var(--color-block-red-edge); }
-.v2-block[data-state] { color: var(--color-white); border: none; }
-.v2-block[data-state="right"] { outline: 4px solid var(--color-gold); outline-offset: 3px; }
-/* wrong = soft tan tile, muted ink text 5.3:1 (a faded colour block was 2.1:1 and failed axe) — never red */
-.v2-block[data-state="wrong"] { background: var(--color-soft-wrong-bg); color: var(--color-mut); --edge: var(--color-soft-wrong); }
+.v2-block[data-i="3"] { background: var(--color-block-purple); --edge: var(--color-block-purple-edge); }
+.v2-block[data-state] { border: none; }
+.v2-block[data-state="right"] { background: var(--color-success-soft); color: var(--color-success-ink); --edge: var(--color-success-line); box-shadow: inset 0 0 0 2px var(--color-success-line), 0 var(--press-md) 0 var(--edge); }
+/* wrong = the amber tile (never red) */
+.v2-block[data-state="wrong"] { background: var(--color-wrong-soft); color: var(--color-wrong-ink); --edge: var(--color-wrong-line); box-shadow: inset 0 0 0 2px var(--color-wrong-line), 0 var(--press-md) 0 var(--edge); }
 .v2-block:disabled:not([data-state]) { opacity: 0.6; }
-/* the small 1–4 key: ink on a white badge (≥ 4.5:1 on every block colour and state) */
-.v2-block .choice-key, .v2-card .choice-key { left: 8px; top: 8px; display: grid; place-items: center; min-width: 22px; padding: 1px 6px; border-radius: var(--radius-pill); font-size: var(--text-label); line-height: 1.4; opacity: 1; color: var(--color-ink); background: var(--color-white); }
-.v2-card .choice-key, .v2-block[data-state="wrong"] .choice-key { background: var(--color-line); }
-/* white selectable answer cards (Kasb sinovi, Qizil avtobus): select, then the main button checks */
-.v2-card { position: relative; min-height: 60px; border-radius: var(--radius-sm); border: 2px solid var(--color-line); background: var(--color-card); color: var(--color-ink); font-family: var(--font-head); font-weight: 900; font-size: var(--text-choice-card); box-shadow: var(--shadow-press-line); transition: transform var(--dur-press); }
-.v2-card:active, .v2-card[data-force="pressed"] { transform: translateY(var(--press-sm)); }
-.v2-card[aria-pressed="true"] { border-color: var(--sel, var(--color-success)); background: var(--sel-bg, var(--color-success-soft)); box-shadow: 0 var(--press-lg) 0 var(--sel, var(--color-success)); }
-.v2-card[data-state="right"] { border-color: var(--color-success); background: var(--color-success-soft); box-shadow: 0 var(--press-lg) 0 var(--color-success); }
-.v2-card[data-state="wrong"] { border-color: var(--color-soft-wrong); background: var(--color-soft-wrong-bg); box-shadow: 0 var(--press-lg) 0 var(--color-soft-wrong); color: var(--color-mut); }
-.v2-hint { display: flex; align-items: flex-start; gap: 10px; border-radius: var(--radius-tile); padding: 12px 14px; font-weight: 800; font-size: var(--text-hint); line-height: 1.35; }
-.v2-hint.tip { background: var(--color-hint-tip); color: var(--color-hint-tip-ink); }
-.v2-hint.soft { background: var(--color-hint-soft); color: var(--color-hint-soft-ink); }
+/* the small 1–4 key: ink on a white badge */
+.v2-block .choice-key, .v2-card .choice-key { position: absolute; left: 8px; top: 8px; display: grid; place-items: center; min-width: 22px; padding: 1px 6px; border-radius: var(--radius-pill); font-size: var(--text-caption); line-height: 1.4; font-weight: 900; opacity: 1; text-shadow: none; color: var(--color-ink); background: var(--color-white); }
+.v2-card .choice-key, .v2-block[data-state] .choice-key { background: var(--color-ground-2); color: var(--color-mut); }
+/* white answer tiles (v4 choice): idle · selected (blue) · right (green) · wrong (amber) · dim */
+.v2-card { position: relative; min-height: var(--spacing-tile); border-radius: var(--radius-tile); border: 2px solid var(--color-edge); background: var(--color-card); color: var(--color-ink); font-family: var(--font-head); font-weight: 900; font-size: var(--text-choice-card); box-shadow: var(--shadow-press-edge); transition: transform var(--dur-press) ease, box-shadow var(--dur-press) ease; }
+.v2-card:active:not(:disabled), .v2-card[data-force="pressed"] { transform: translateY(var(--press-md)); box-shadow: 0 0 0 transparent; }
+.v2-card[aria-pressed="true"] { border-color: var(--sel, var(--color-brand-line)); background: var(--sel-bg, var(--color-brand-soft)); color: var(--sel-ink, var(--color-brand)); box-shadow: 0 var(--press-md) 0 var(--sel, var(--color-brand-line)); }
+.v2-card[data-state="right"] { border-color: var(--color-success-line); background: var(--color-success-soft); color: var(--color-success-ink); box-shadow: var(--shadow-press-success); }
+.v2-card[data-state="wrong"] { border-color: var(--color-wrong-line); background: var(--color-wrong-soft); color: var(--color-wrong-ink); box-shadow: var(--shadow-press-wrong); }
+.v2-hint { display: flex; align-items: flex-start; gap: 10px; border-radius: var(--radius-sm); padding: 12px 14px; font-weight: 800; font-size: var(--text-hint); line-height: 1.4; }
+.v2-hint.tip { background: var(--color-success-soft); color: var(--color-success-ink); }
+.v2-hint.soft { background: var(--color-wrong-soft); color: var(--color-wrong-ink); }
+.v2-hint.note { background: var(--color-ground-2); color: var(--color-ink-2); font-weight: 700; }
+.v2-hint.note > span:first-child { color: var(--color-brand); }
 .v2-hint.plain { background: transparent; padding-left: 0; padding-right: 0; color: var(--color-mut); }
-/* the one main button of a game screen (green; Qizil avtobus uses its red, mockup 9) */
-.v2-main { width: 100%; min-height: var(--spacing-cta); border-radius: var(--radius-main); border: none; color: var(--color-white); font-family: var(--font-head); font-weight: 900; font-size: var(--text-main); background: var(--color-cta); box-shadow: var(--shadow-press-cta); display: flex; align-items: center; justify-content: center; gap: 10px; transition: transform var(--dur-press), box-shadow var(--dur-press), filter var(--dur-fast); }
-.v2-main:active, .v2-main[data-force="pressed"] { transform: translateY(var(--press-md)); box-shadow: 0 1px 0 var(--color-cta-pressed); }
-.v2-main.red { background: var(--color-bus-red); box-shadow: 0 var(--press-lg) 0 var(--color-bus-red-edge); }
-.v2-main.red:active, .v2-main.red[data-force="pressed"] { box-shadow: 0 1px 0 var(--color-bus-red-edge); }
-.v2-main:disabled { opacity: 0.55; cursor: not-allowed; }
-.v2-ghost { min-height: 56px; border-radius: var(--radius-sm); border: 2px solid var(--color-line); background: var(--color-card); font-family: var(--font-head); font-weight: 900; font-size: var(--text-btn); color: var(--color-ink); box-shadow: 0 var(--press-md) 0 var(--color-line); transition: transform var(--dur-press), box-shadow var(--dur-press), background var(--dur-fast); }
-.v2-ghost:active, .v2-ghost[data-force="pressed"] { transform: translateY(var(--press-md)); box-shadow: 0 0 0 var(--color-line); }
-.v2-ghost:disabled { opacity: 0.55; cursor: not-allowed; }
+/* the one main button (v4 btn primary): 52 px, r16, UPPERCASE 16/900 .06em; tones: blue (brand), amber (wrong), red (bus) */
+.v2-main { width: 100%; min-height: var(--spacing-cta); border-radius: var(--radius-main); border: none; color: var(--color-white); font-family: var(--font-body); font-weight: 900; font-size: var(--text-main); letter-spacing: 0.06em; text-transform: uppercase; background: var(--color-cta); box-shadow: var(--shadow-press-cta); display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 22px; cursor: pointer; transition: transform var(--dur-press) ease, box-shadow var(--dur-press) ease; }
+.v2-main:active:not(:disabled), .v2-main[data-force="pressed"] { transform: translateY(var(--press-md)); box-shadow: 0 0 0 transparent; }
+.v2-main.blue { background: var(--color-brand); box-shadow: var(--shadow-press-brand); }
+.v2-main.amber { background: var(--color-wrong); box-shadow: var(--shadow-press-wrong-btn); }
+.v2-main.red { background: var(--color-bus-red); box-shadow: 0 var(--press-md) 0 var(--color-bus-red-edge); }
+.v2-main.blue:active:not(:disabled), .v2-main.amber:active:not(:disabled), .v2-main.red:active:not(:disabled),
+.v2-main.blue[data-force="pressed"], .v2-main.amber[data-force="pressed"], .v2-main.red[data-force="pressed"] { box-shadow: 0 0 0 transparent; }
+.v2-main:disabled, .v2-ghost:disabled { background: var(--color-line); color: var(--color-faint); border-color: transparent; box-shadow: 0 var(--press-md) 0 var(--color-line); cursor: not-allowed; }
+/* secondary (white, edge border + edge) and text (no box, brand text) */
+.v2-ghost { min-height: var(--spacing-cta); border-radius: var(--radius-main); border: 2px solid var(--color-edge); background: var(--color-card); font-family: var(--font-body); font-weight: 900; font-size: var(--text-btn); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-ink); box-shadow: var(--shadow-press-edge); cursor: pointer; transition: transform var(--dur-press) ease, box-shadow var(--dur-press) ease; }
+.v2-ghost:active:not(:disabled), .v2-ghost[data-force="pressed"] { transform: translateY(var(--press-md)); box-shadow: 0 0 0 transparent; }
+.v2-ghost.text { min-height: var(--spacing-tap); border-color: transparent; background: transparent; box-shadow: none; color: var(--color-brand); }
+.v2-ghost.text:active:not(:disabled), .v2-ghost.text[data-force="pressed"] { transform: scale(0.97); }
+.v2-ghost.text:disabled { background: transparent; box-shadow: none; }
 
-/* ── UI primitives (src/components/ui) on top of the classes above: hover, focus ring, selected, dimmed.
-   data-force="hover|pressed|focus" shows a state without the pointer (the /dev/ui gallery). ── */
+/* focus ring, hover, selected, dimmed */
 .ui-ring:focus-visible,
 .ui-ring[data-force="focus"],
 .force-ring .ui-ring[aria-checked="true"],
 .force-ring > .ui-ring { outline: 3px solid var(--ring, var(--color-ink)); outline-offset: 3px; }
 @media (hover: hover) {
   .v2-main.ui-hover:hover:not(:disabled),
-  .v2-block.ui-hover:hover:not(:disabled) { filter: brightness(1.12); }
-  .v2-ghost.ui-hover:hover:not(:disabled),
+  .v2-block.ui-hover:hover:not(:disabled) { filter: brightness(1.06); }
+  .v2-ghost.ui-hover:hover:not(:disabled):not(.text),
   .v2-card.ui-hover:hover:not(:disabled):not([aria-pressed="true"]):not([data-state]),
-  .v2-exit.ui-hover:hover { background: var(--color-paper); }
+  .v2-exit.ui-hover:hover:not([aria-pressed="true"]) { background: var(--color-ground-2); }
 }
 .v2-main.ui-hover[data-force="hover"],
-.v2-block.ui-hover[data-force="hover"] { filter: brightness(1.12); }
-.v2-ghost.ui-hover[data-force="hover"],
+.v2-block.ui-hover[data-force="hover"] { filter: brightness(1.06); }
+.v2-ghost.ui-hover[data-force="hover"]:not(.text),
 .v2-card.ui-hover[data-force="hover"],
-.v2-exit.ui-hover[data-force="hover"] { background: var(--color-paper); }
+.v2-exit.ui-hover[data-force="hover"] { background: var(--color-ground-2); }
 .choice-tile.v2-block { min-height: var(--spacing-tile); }
-/* a selected block (select-then-check games): held down + an ink ring */
-.choice-tile.v2-block[aria-pressed="true"] { transform: translateY(var(--press-md)); box-shadow: 0 1px 0 var(--edge); outline: 3px solid var(--color-ink); outline-offset: 3px; }
-.choice-tile.v2-card:active:not(:disabled),
-.choice-tile.v2-card[data-force="pressed"] { box-shadow: 0 2px 0 var(--sel, var(--color-line)); }
-.choice-tile.v2-card[data-dim] { opacity: 0.6; }
-/* v2 ProgressBar: flat fill on a warm track */
-.bar.bar-flat { background: var(--color-line); box-shadow: none; }
-.bar.bar-flat > b::after { display: none; }
-/* Card tones (ui/Card): a white card with a line edge (v2 lists), and the navy games card */
-.card-line { border: 2px solid var(--color-line); box-shadow: var(--shadow-press-line); }
-.card-navy { background: var(--color-navy-2); color: var(--color-white); box-shadow: none; }
+/* a selected block (select-then-check games): v4 tower — a 4 px ink border */
+.choice-tile.v2-block[aria-pressed="true"] { box-shadow: inset 0 0 0 4px var(--color-ink), 0 var(--press-md) 0 var(--edge); }
+/* dim = after the answer, the tiles that were neither picked nor right (v4 choice "dim") */
+.choice-tile.v2-card[data-dim] { background: var(--color-card); border-color: var(--color-line); color: var(--color-faint); box-shadow: 0 var(--press-md) 0 var(--color-line); }
+.choice-tile.v2-block[data-dim] { opacity: 0.45; }
 .choice-tile:disabled { cursor: default; }
-/* RoundButton toggle that is on (e.g. sound) */
-.v2-exit[aria-pressed="true"] { background: var(--color-tan-soft); box-shadow: inset 0 0 0 2px var(--color-tan); }
-/* SegmentedControl (ui/Segmented): tan pill track; the selected segment is an ink pill with white text (mockup 13, 16:1) */
-/* many options (grades 5–9 at 360 px) wrap onto a second row instead of shrinking under 44 px; a wrapped track keeps
-   the panel radius so it never turns into a squashed pill */
-.segmented { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: var(--radius-tabbar); background: var(--color-tan-soft); }
-.segment { flex: 1 0 var(--spacing-tap); min-width: max-content; /* ≥ 44 px (no shrink below the basis), never narrower than its label */ min-height: var(--spacing-tap); padding: 0 12px; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--color-mut); font-family: var(--font-body); font-weight: 900; font-size: var(--text-small); cursor: pointer; transition: background var(--dur-fast), color var(--dur-fast); }
-.segment[aria-checked="true"] { background: var(--color-ink); color: var(--color-white); box-shadow: none; }
+.choice-tile:disabled:active { transform: none; }
+/* ProgressBar: flat fill on the line track (+ the v4 stripe) */
+.bar.bar-flat { background: var(--color-line); }
+.bar.bar-scene { background: rgba(255, 255, 255, 0.75); }
+.bar.bar-dark { background: rgba(255, 255, 255, 0.25); }
+/* Card tones (ui/Card): white = line card (v4), navy = the games card */
+.card-line { border: 2px solid var(--color-line); box-shadow: var(--shadow-1); }
+.card-navy { background: var(--color-navy-2); color: var(--color-white); border: 2px solid var(--color-navy-line); box-shadow: 0 var(--press-md) 0 var(--color-navy-edge); }
+/* SegmentedControl (ui/Segmented): a ground-2 track; the selected segment is a brand-soft pill (blue = selection) */
+/* many options (grades 5–9 at 360 px) wrap onto a second row instead of shrinking under 44 px */
+.segmented { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: var(--radius-md); background: var(--color-ground-2); border: 2px solid var(--color-line); }
+.segment { flex: 1 0 var(--spacing-tap); min-width: max-content; min-height: var(--spacing-tap); padding: 0 12px; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--color-mut); font-family: var(--font-body); font-weight: 900; font-size: var(--text-small); cursor: pointer; transition: background var(--dur-fast), color var(--dur-fast); }
+.segment[aria-checked="true"] { background: var(--color-brand-soft); color: var(--color-brand); box-shadow: inset 0 0 0 2px var(--color-brand-line); }
 @media (hover: hover) { .segment:hover:not([aria-checked="true"]) { color: var(--color-ink); } }
 .segment[data-force="hover"]:not([aria-checked="true"]) { color: var(--color-ink); }
 /* a scope where nothing moves (the /dev/ui reduced-motion demo; real users get it from html[data-calm] / the OS) */
 .motion-off *,
 .motion-off *::before,
 .motion-off *::after { animation: none !important; transition: none !important; }
-/* calm mode / reduced motion: a press still shows, but as a small 2 px step instead of an instant 4–5 px jump */
+/* calm mode / reduced motion: a press still shows, but as a small 2 px step instead of a 4 px jump */
 @media (prefers-reduced-motion: reduce) {
   .v2-main:active, .v2-main[data-force="pressed"], .v2-ghost:active, .v2-ghost[data-force="pressed"],
   .v2-block:active, .v2-block[data-force="pressed"], .v2-card:active, .v2-card[data-force="pressed"],
-  .v2-exit:active, .v2-exit[data-force="pressed"], .press-in:active, .choice-tile.v2-block[aria-pressed="true"],
+  .v2-exit:active, .v2-exit[data-force="pressed"], .press-in:active, .v4-press:active, .v4-press[data-force="pressed"],
   .btn:active:not(:disabled), .btn-primary:active:not(:disabled) { transform: translateY(2px); }
 }
-html[data-calm] :is(.v2-main, .v2-ghost, .v2-block, .v2-card, .v2-exit, .press-in):is(:active, [data-force="pressed"]),
-html[data-calm] .choice-tile.v2-block[aria-pressed="true"],
+html[data-calm] :is(.v2-main, .v2-ghost, .v2-block, .v2-card, .v2-exit, .press-in, .v4-press):is(:active, [data-force="pressed"]),
 html[data-calm] :is(.btn, .btn-primary):active:not(:disabled),
-.motion-off :is(.v2-main, .v2-ghost, .v2-block, .v2-card, .v2-exit, .press-in):is(:active, [data-force="pressed"]) { transform: translateY(2px); }
+.motion-off :is(.v2-main, .v2-ghost, .v2-block, .v2-card, .v2-exit, .press-in, .v4-press):is(:active, [data-force="pressed"]) { transform: translateY(2px); }
+
+/* ───────── v4 shared components (src/components/ui/v4 — docs/interfaces-v4.md §1b) ───────── */
+/* anything pressable that sinks into its --edge (VoxelBlock, OptionRow, StatTile links, ListRow links…) */
+.v4-press { transition: transform var(--dur-press) ease, box-shadow var(--dur-press) ease; cursor: pointer; }
+.v4-press:active, .v4-press[data-force="pressed"] { transform: translateY(var(--press, var(--press-md))); box-shadow: 0 0 0 transparent !important; }
+/* the top HUD: 64 px white bar with a 2 px bottom line (scene = no bar, chips float over the art) */
+.v4-hud { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: var(--spacing-header); padding: env(safe-area-inset-top) 14px 0; box-sizing: border-box; background: var(--color-card); border-bottom: 2px solid var(--color-line); }
+.v4-hud.scene { background: transparent; border-bottom: 0; padding-top: calc(14px + env(safe-area-inset-top)); }
+.v4-hud.navy { background: var(--color-navy); border-bottom-color: var(--color-navy-3); color: var(--color-white); }
+.v4-stat { display: inline-flex; align-items: center; gap: 5px; min-height: 40px; padding: 0 6px; font-weight: 900; font-size: var(--text-pill); border-radius: var(--radius-sm); white-space: nowrap; }
+.v4-stat[data-kind="streak"] { color: var(--color-streak-ink); }
+.v4-stat[data-kind="streak"] svg { color: var(--color-streak); }
+.v4-stat[data-kind="xp"] { color: var(--color-xp-ink); }
+.v4-stat[data-kind="xp"] svg { color: var(--color-xp-icon); }
+.v4-stat[data-kind="hearts"] { color: var(--color-wrong-ink); }
+.v4-hud.navy .v4-stat[data-kind="xp"] { color: var(--color-xp); }
+.v4-flag { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 10px 0 6px; border-radius: 12px; border: 2px solid var(--color-line); background: var(--color-card); box-shadow: 0 var(--press-sm) 0 var(--color-line); color: var(--color-ink); font-weight: 900; font-size: var(--text-small); --press: var(--press-sm); }
+.v4-flag-glyph { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; background: var(--subj, var(--color-brand)); color: var(--color-white); font-weight: 900; font-size: 13px; }
+/* screen header: back · title · right slot */
+.v4-header { display: flex; align-items: center; gap: 6px; min-height: var(--spacing-header); padding: env(safe-area-inset-top) 12px 0; box-sizing: border-box; border-bottom: 2px solid var(--color-line); background: inherit; }
+/* lesson / practice header: ✕ · progress · right slot */
+.v4-lesson-head { display: flex; align-items: center; gap: 10px; padding: calc(12px + env(safe-area-inset-top)) 16px 0 10px; }
+.v4-lesson-head.scene { gap: 12px; padding-left: 14px; padding-right: 14px; }
+.v4-combo { display: inline-flex; align-items: center; gap: 4px; color: var(--color-streak-ink); font-weight: 900; font-size: 15px; }
+.v4-combo svg { color: var(--color-streak); }
+/* answer feedback sheet: right = green, wrong / hint = amber; slides up from the bottom */
+.v4-feedback { padding: 18px var(--spacing-gutter-lg) max(28px, calc(16px + env(safe-area-inset-bottom))); }
+.v4-feedback[data-kind="right"] { background: var(--color-success-soft); color: var(--color-success-ink); }
+.v4-feedback[data-kind="wrong"], .v4-feedback[data-kind="hint"] { background: var(--color-wrong-soft); color: var(--color-wrong-ink); }
+.v4-feedback-badge { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: var(--radius-pill); background: var(--color-white); overflow: hidden; }
+.v4-feedback[data-kind="right"] .v4-feedback-badge { color: var(--color-success); }
+.v4-feedback[data-kind="hint"] .v4-feedback-badge { color: var(--color-wrong); }
+.v4-feedback-report { display: grid; place-items: center; flex: none; width: var(--spacing-tap); height: var(--spacing-tap); margin: -8px -8px 0 0; border: 0; border-radius: var(--radius-sm); background: transparent; color: inherit; cursor: pointer; }
+.sheet-up { animation: sheet-in var(--dur-sheet) var(--ease-sheet) both; }
+.pop-in { animation: v4-pop var(--dur-pop) var(--ease-pop) both; }
+@keyframes v4-pop { from { transform: scale(0.6); opacity: 0; } to { transform: none; opacity: 1; } }
+/* voxel block (path nodes, subject tiles): flat top face, a thick side edge, optional grass lip */
+.v4-block { position: relative; display: grid; place-items: center; box-sizing: border-box; border: 0; padding: 0; background: var(--top); color: var(--icon, var(--color-white)); box-shadow: 0 var(--press) 0 var(--side), 0 calc(var(--press) + 4px) 0 rgba(0, 0, 0, 0.13); }
+.v4-block[data-grass] { border-top: var(--grass-h) solid var(--grass); }
+.v4-node-wrap { position: relative; display: inline-flex; flex-direction: column; align-items: center; }
+.v4-node-now-ring { position: absolute; inset: -8px; border-radius: 24px; box-shadow: 0 0 0 4px var(--color-white); pointer-events: none; }
+.v4-chest { position: relative; display: block; width: 64px; height: 56px; box-sizing: border-box; border: 0; padding: 0; border-radius: 10px; background: var(--color-chest); border-top: 16px solid var(--color-chest-lid); box-shadow: 0 8px 0 var(--color-chest-edge); --press: 8px; }
+.v4-chest::after { content: ""; position: absolute; left: 24px; top: -6px; width: 16px; height: 20px; border-radius: 4px; background: var(--color-xp); box-shadow: 0 0 0 3px var(--color-chest-edge); }
+.v4-chest[data-open] { border-top-width: 8px; }
+.v4-chest[data-open]::after { background: var(--color-success-line); }
+.v4-trail { display: block; width: 26px; height: 18px; border-radius: 4px; background: var(--color-world-dirt); box-shadow: 0 4px 0 var(--color-world-dirt-edge); }
+/* speech bubble with a tail on the left */
+.v4-bubble { position: relative; padding: 12px 14px; border: 2px solid var(--color-line); border-radius: var(--radius-tile); background: var(--color-card); font-weight: 800; font-size: 15px; line-height: 1.4; color: var(--color-ink); }
+.v4-bubble::before { content: ""; position: absolute; left: -9px; bottom: 14px; width: 14px; height: 14px; background: var(--color-card); border-left: 2px solid var(--color-line); border-bottom: 2px solid var(--color-line); transform: rotate(45deg); }
+.v4-avatar { flex: none; border-radius: var(--radius-pill); background: var(--color-ground-2); overflow: hidden; object-fit: cover; }
+/* eyebrow: UPPERCASE 12/900 .06em */
+.v4-eyebrow { font-weight: 900; font-size: var(--text-label); letter-spacing: 0.06em; text-transform: uppercase; }
+/* settings-style list group: a label, then rows inside a bordered card */
+.v4-group-label { margin: 18px 4px 8px; font-weight: 900; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-mut); }
+.v4-group { border: 2px solid var(--color-line); border-radius: var(--radius-md); background: var(--color-card); overflow: hidden; }
+.v4-row { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 14px; box-sizing: border-box; width: 100%; border: 0; background: transparent; text-align: left; color: var(--color-ink); font-family: var(--font-body); }
+.v4-group > * + * { border-top: 2px solid var(--color-line); }
+.v4-row-icon { flex: none; color: var(--color-ink-2); display: grid; place-items: center; }
+a.v4-row, button.v4-row { cursor: pointer; }
+a.v4-row:active, button.v4-row:active { background: var(--color-ground-2); }
+/* selectable option row (grade, goal, report reasons): aria-pressed → brand */
+.v4-option { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 0 16px; box-sizing: border-box; border-radius: var(--radius-tile); border: 2px solid var(--color-edge); background: var(--color-card); box-shadow: 0 var(--press-md) 0 var(--color-edge); color: var(--color-ink); font-family: var(--font-body); text-align: left; }
+.v4-option[aria-pressed="true"], .v4-option[aria-checked="true"] { border-color: var(--color-brand-line); background: var(--color-brand-soft); color: var(--color-brand); box-shadow: var(--shadow-press-sel); }
+.v4-option-meta { font-weight: 800; font-size: 13px; color: var(--color-mut); }
+.v4-option.tall { min-height: 92px; flex-direction: column; justify-content: center; gap: 6px; text-align: center; }
+/* stepper (− 120% +) */
+.v4-step-btn { display: grid; place-items: center; width: var(--spacing-tap); height: var(--spacing-tap); border-radius: 12px; border: 2px solid var(--color-edge); background: var(--color-card); color: var(--color-ink); box-shadow: 0 var(--press-sm) 0 var(--color-edge); --press: var(--press-sm); }
+.v4-step-btn:disabled { color: var(--color-faint); border-color: var(--color-line); box-shadow: none; cursor: not-allowed; }
+/* stat tile: "banner" (Done: coloured label strip + white value) and "card" (Profil: icon + value + label) */
+.v4-stat-banner { flex: 1; min-width: 0; border-radius: var(--radius-tile); border: 2px solid var(--tone); background: var(--tone); overflow: hidden; }
+.v4-stat-banner-label { padding: 5px 0; text-align: center; font-weight: 900; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-white); }
+.v4-stat-banner-value { display: flex; align-items: center; justify-content: center; gap: 5px; height: 58px; border-radius: 13px; background: var(--color-card); color: var(--tone-ink, var(--tone)); font-weight: 900; font-size: 20px; }
+/* progress ring (daily goal) */
+.v4-ring-track { stroke: var(--color-line); }
+.v4-ring-fill { stroke: var(--tone, var(--color-streak)); transition: stroke-dashoffset 600ms var(--ease-out); }
+/* hex medal */
+.v4-medal-shine { fill: var(--color-white); opacity: 0.22; }
+/* topic glyph tile */
+.v4-glyph { display: block; flex: none; }
+@media (prefers-reduced-motion: reduce) {
+  .sheet-up, .pop-in { animation: none !important; }
+  .v4-press, .v4-ring-fill { transition: none !important; }
+}
+html[data-calm] :is(.sheet-up, .pop-in) { animation: none !important; }
+
 
 /* Blok minorasi v2: the crane drops the tapped block onto the painted tower (or it falls off) */
 .tw-drop { animation: tw-drop 0.6s cubic-bezier(0.35, 0, 0.6, 1) both; }

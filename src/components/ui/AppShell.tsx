@@ -9,18 +9,19 @@ export default function AppShell({ children }: { children: React.ReactNode; wide
   return <>{children}</>;
 }
 
-/** Screen header used on inner pages (v2): a round white back button · the title, left-aligned · right slot. */
+/** Screen header used on inner pages (v4 Settings / Subject): a plain back icon · the title, left-aligned · right slot,
+ *  2 px bottom line. New screens can use ui/v4 ScreenHeader (same look, plus a subtitle). */
 export function ScreenTop({ title, back = "/home", right }: { title: string; back?: string | null; right?: React.ReactNode }) {
   return (
-    <div className="flex min-h-header items-center gap-3 px-4 pt-4 md:px-2 md:pt-6">
+    <div className="v4-header">
       {back && (
-        <Link href={back} aria-label={t.nav.back} title={t.nav.back} className="icon-btn flex-none rounded-full bg-white shadow-[var(--shadow-1)]">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <Link href={back} aria-label={t.nav.back} title={t.nav.back} className="v2-exit plain ui-ring flex-none no-underline">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
             <path d="M15 5l-7 7 7 7" />
           </svg>
         </Link>
       )}
-      <h1 className="m-0 min-w-0 flex-1 text-h1 leading-tight font-extrabold">{title}</h1>
+      <h1 className={`m-0 min-w-0 flex-1 text-[20px] leading-tight font-black ${back ? "" : "pl-1.5"}`}>{title}</h1>
       {right && <div className="flex flex-none justify-end">{right}</div>}
     </div>
   );

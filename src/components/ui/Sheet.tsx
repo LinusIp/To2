@@ -1,5 +1,7 @@
 "use client";
-// Bottom sheet (phones) / centred dialog (≥ 768 px). Esc, the backdrop or the ✕ closes it.
+// Bottom sheet (phones) / centred dialog (≥ 768 px) — design v4: white, r28 top corners, a 44×5 handle, the scrim dims
+// the screen, slides up in .22 s. Esc, the backdrop or the ✕ closes it. `hero` (a face / picture) switches to the centred
+// v4 confirm layout (mockup Exit / LessonExit): hero → title → description → footer buttons.
 // Focus moves into the sheet when it OPENS (false → true only — a parent re-render or a new inline `onClose` never moves
 // it again), Tab stays inside it, and focus returns to the opener when it closes. Rules: keys.ts (openEdge, trapTab).
 // Slide-in / fade are off under reduced motion and calm mode (globals.css .sheet / .backdrop).
@@ -11,7 +13,7 @@ import { openEdge, trapTab } from "./keys";
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-export function BottomSheet({ open, onClose, title, description, footer, children }: { open: boolean; onClose: () => void; title: string; description?: ReactNode; footer?: ReactNode; children?: ReactNode }) {
+export function BottomSheet({ open, onClose, title, description, footer, hero, children }: { open: boolean; onClose: () => void; title: string; description?: ReactNode; footer?: ReactNode; hero?: ReactNode; children?: ReactNode }) {
   const panel = useRef<HTMLDivElement>(null);
   // latest onClose without re-running effects (callers usually pass an inline arrow)
   const closeRef = useRef(onClose);
@@ -60,15 +62,24 @@ export function BottomSheet({ open, onClose, title, description, footer, childre
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center md:items-center" role="dialog" aria-modal="true" aria-label={title}>
       <button type="button" aria-label={ui.close} tabIndex={-1} className="backdrop absolute inset-0 border-0 bg-scrim" onClick={() => closeRef.current()} />
-      <div ref={panel} className="sheet relative w-full max-w-[520px] rounded-t-lg bg-card px-gutter pt-3 pb-[max(20px,env(safe-area-inset-bottom))] shadow-float md:rounded-lg md:pb-6">
-        <div className="mx-auto mb-2 h-1.5 w-12 rounded-pill bg-edge md:hidden" aria-hidden />
-        <div className="mb-3 flex items-start gap-3">
-          <div className="min-w-0 flex-1 pt-2">
-            <h2 className="t-h2 m-0">{title}</h2>
-            {description && <p className="t-small m-0 mt-1 text-mut">{description}</p>}
+      <div ref={panel} className={`sheet relative w-full max-w-[520px] rounded-t-panel bg-card px-gutter-lg pt-3.5 pb-[max(28px,calc(16px+env(safe-area-inset-bottom)))] md:rounded-panel md:pb-6 ${hero ? "text-center" : ""}`}>
+        <div className="mx-auto mb-3 h-[5px] w-11 rounded-[3px] bg-edge md:hidden" aria-hidden />
+        {hero ? (
+          <>
+            <ExitButton tone="plain" onClick={() => closeRef.current()} label={ui.close} className="absolute top-3 right-3" />
+            <div className="mx-auto mt-2 flex justify-center">{hero}</div>
+            <h2 className="t-h2 m-0 mt-3">{title}</h2>
+            {description && <p className="m-0 mt-1.5 text-[15px] leading-snug font-bold text-mut">{description}</p>}
+          </>
+        ) : (
+          <div className="mb-3 flex items-start gap-3">
+            <div className="min-w-0 flex-1 pt-2">
+              <h2 className="t-h2 m-0">{title}</h2>
+              {description && <p className="t-small m-0 mt-1 text-mut">{description}</p>}
+            </div>
+            <ExitButton tone="plain" onClick={() => closeRef.current()} label={ui.close} className="-mr-2 flex-none" />
           </div>
-          <ExitButton onClick={() => closeRef.current()} label={ui.close} className="flex-none" />
-        </div>
+        )}
         {children}
         {footer && <div className="mt-section flex flex-col gap-stack">{footer}</div>}
       </div>
