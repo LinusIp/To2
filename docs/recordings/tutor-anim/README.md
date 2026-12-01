@@ -32,6 +32,26 @@ Chrome 4× CPU throttle, 390×844 at DPR 2, scripted walk + write + talk + cheer
 18–19 draw calls, ≈ 30k triangles per tutor. With software GL the rasteriser is the bottleneck; the controller stays
 under 1 ms per frame even at 4× throttle. Not measured on a real Android phone yet.
 
+### Writing in the v4 lesson (QA #11, 1 Dec 2026)
+
+`/lesson/frac-add-unlike?ui=v4`, 390×844 at DPR 2.625, 4× CPU, GPU GL, **fixed camera** (no push-in, per the user's
+decision). 4 s from the moment the tutor starts writing, 3 fresh-browser runs each:
+
+| | fps | frame p95 | worst frame | frames > 50 ms |
+|---|---|---|---|---|
+| before (`feat/tutor-animation` @ integration/v4) | 54.7–56.8 | 16.8 ms | 117–150 ms | 2–3 |
+| after (chalk pre-compiled, cached board yaw) | 55.6–57.3 | 16.8 ms | 117–133 ms | 2 |
+
+- **Fixed (tutor):** the chalk piece used to be `visible = false` until `writeStart`, so its shader compiled synchronously
+  on the first writing frame (an 850 ms `(program)` frame in the CPU profile with the push-in). It now stays in the render list
+  from load, hidden by scale, and grows in with the writing arm. `boardYaw()` (parent-chain world quaternion) runs once per frame.
+  `writeStart` also resets the idle-pen timer, so a `writeStart` without an immediate `write()` no longer leaves the board.
+- **Controller cost while writing:** `update()` ≈ 0.5 ms/frame at 4× CPU (CPU profile: 152 ms over 286 frames). GC 27 ms in 5 s.
+- **Not the tutor:** the remaining 2 hitches per run (≈ 1 per second, 117–193 ms) are GPU-process raster tasks
+  (`RasterDecoderImpl::DoEndRasterCHROMIUM`): the DOM/SVG chalk board re-rasterising while strokes land, not WebGL and not
+  main-thread JS. The CPU profile also shows React dev-mode re-renders of `BoardInk` / `ChalkPrims` / `Strokes` in those frames.
+  Handed to To2-scene (stage side).
+
 **Allocations:** `update()` creates no objects, arrays or closures (fixed `Float32Array` pose buffers, scratch vectors,
 module-level IK temporaries). The CDP sampling heap profiler still shows ≈ 0.3–0.6 KB per frame of V8 *number boxing*:
 doubles returned from calls that are not inlined (`noise1`, `lookAngles`, `Math.hypot`). That is ≈ 36 KB/s at 60 fps,

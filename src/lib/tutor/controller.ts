@@ -19,7 +19,7 @@
 // hidden tab that stops calling update() simply freezes the tutor. Every promise also has a
 // wall-clock safety timeout, so an awaiting lesson never hangs if update() stops for good.
 import * as THREE from "three";
-import type { TripoId, TripoRig } from "./load";
+import { CHALK_HIDDEN, type TripoId, type TripoRig } from "./load";
 import { forceBlink, newBlink, stepBlink } from "./blink";
 import { C, CLIPS, N_CH, sampleClip, type Clip } from "./gestures";
 import { solveTwoBone, newIKResult } from "./ik";
@@ -251,6 +251,7 @@ class Controller implements TutorControllerEx {
 
   // ── public API ─────────────────────────────────────────────────────────────────────────
   setAnchors(a: TutorAnchors) {
+    this.byawAt = -1;
     if (a.boardNormal && a.boardNormal.lengthSq() > 1e-9) {
       this.boardNormal.copy(a.boardNormal).normalize();
       this.hasBoardNormal = true;
@@ -463,9 +464,9 @@ class Controller implements TutorControllerEx {
         break;
       case "writeStart":
         this.mode = "board";
+        this.lastPenAt = now; // the idle-pen safety (6 s) counts from here, not from the last lesson
         fadeTo(this.fWrite, 1, now, FADE_MS);
         fadeTo(this.fArmIK, 1, now, 250);
-        this.rig.chalk.visible = true;
         fadeTo(this.fAsk, 0, now, FADE_MS);
         break;
       case "writeEnd":
@@ -650,6 +651,9 @@ class Controller implements TutorControllerEx {
 
     // ── writing arm IK over the FK pose ──
     const wIK = fadeValue(this.fArmIK, now);
+    // chalk in hand: grows in/out with the writing arm's weight (never visible=false, see load.ts)
+    const cs = wIK > CHALK_HIDDEN ? wIK : CHALK_HIDDEN;
+    if (rig.chalk.scale.x !== cs) rig.chalk.scale.setScalar(cs);
     if (wIK > 0.001) this.solveArm(wIK, t, dt);
     else {
       this.tipValid = false;
@@ -708,11 +712,16 @@ class Controller implements TutorControllerEx {
 
   /** yaw that faces the board squarely (against its normal), in the wrapper's frame */
   private boardYaw(): number {
-    if (!this.hasBoardNormal) return this.learnerYaw() + Math.PI;
+    // once per frame: getWorldQuaternion walks (and updates) the whole parent chain
+    if (this.byawAt === this.now) return this.byaw;
+    this.byawAt = this.now;
+    if (!this.hasBoardNormal) return (this.byaw = this.learnerYaw() + Math.PI);
     this.root.getWorldQuaternion(this.q1).invert();
     this.v3.copy(this.boardNormal).applyQuaternion(this.q1);
-    return Math.atan2(-this.v3.x, -this.v3.z);
+    return (this.byaw = Math.atan2(-this.v3.x, -this.v3.z));
   }
+  private byaw = 0;
+  private byawAt = -1;
 
   private desiredYaw(): number {
     if (this.facingOverride !== null) return this.facingOverride;
@@ -864,7 +873,6 @@ class Controller implements TutorControllerEx {
     this.finish(this.writeDone);
     fadeTo(this.fWrite, 0, this.now, 250);
     fadeTo(this.fArmIK, 0, this.now, 250);
-    this.rig.chalk.visible = false;
   }
 
   private stepLook(now: number) {

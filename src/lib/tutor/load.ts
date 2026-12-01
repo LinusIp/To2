@@ -9,6 +9,8 @@ import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 
 export type TripoId = "ziyo" | "lola" | "blokbek";
+/** scale of the chalk piece while it is "hidden" (kept drawable so its shader is compiled up front) */
+export const CHALK_HIDDEN = 1e-3;
 export const TRIPO_IDS: readonly TripoId[] = ["ziyo", "lola", "blokbek"];
 
 /** Named hinge nodes of one tutor instance (all children of `root`). Units: rig px (height ≈ 750). */
@@ -124,7 +126,11 @@ export function rigFromScene(id: TripoId, template: THREE.Object3D): TripoRig {
   const chalk = new THREE.Mesh(chalkGeo, chalkMat);
   chalk.name = "chalk_piece";
   chalk.position.copy(chalkW.position);
-  chalk.visible = false;
+  // Never `visible = false`: a hidden mesh isn't drawn, so its shader would compile synchronously on the first
+  // writing frame (a 100–850 ms hitch at 4× CPU). It stays in the render list (compiled with the tutor at load)
+  // and the controller hides it by scale (CHALK_HIDDEN) until he writes.
+  chalk.scale.setScalar(CHALK_HIDDEN);
+  chalk.frustumCulled = false;
   elW.add(chalk);
 
   const mouthRest = g("mouth_rest");
