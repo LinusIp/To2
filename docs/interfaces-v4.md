@@ -1,0 +1,138 @@
+# Interfaces v4: contracts between To2- agents (design v4, from 1 Dec 2026)
+
+The orchestrator owns this file. Agents build against it. To change a contract, an agent asks the orchestrator, who edits
+this file; agents don't change contracts on their own. `docs/interfaces.md` (v2) still applies wherever this file doesn't override it: shell/nav,
+strings, test rules, ports, 0 credits, no deploy, no push to main.
+
+**Source of truth:** `docs/design/buddy-design-v4/`. It replaces the v2 mockup.
+- `mockup/project/*.dc.html` + `canvas.json`: 51 screens at 390×844.
+- `prototype/index.html`: the lesson.
+- `generator/v3ds.py`: exact tokens and components.
+- `/_blob/...` URLs only resolve on claude.ai. Use the real art instead: `public/ui/*` (tutor poses and faces,
+  classroom, towns, island), `public/models/tripo/*` (3D tutors), and `docs/design/buddy-design-v4/renders/*`.
+
+**Integration branch:** `claude/start-3e8a21`. Every agent first runs `git merge claude/start-3e8a21`, because worktrees may be
+cut from an older main.
+
+## 0. Screen groups → owners (Phase 2)
+| Group (canvas page) | Screens | Run |
+|---|---|---|
+| onboard (10) | Splash, Welcome, OnbTutor, OnbGrade, OnbPlacement, OnbPlacementQ, OnbGoal, OnbReminder, OnbProfile, OnbReady | To2-ui-ux/onboard |
+| learn (14) | Main, Subject, Locked, Path, Loading, LessonIntro, LessonWrite, LessonAsk, LessonListen, LessonType, LessonHint, LessonRight, LessonExit, Report | To2-ui-ux/learn (world screens) + To2-ui-ux/lesson (lesson chrome around the stage) |
+| practice (10) | Flow, Q, QSel, QRight, QWrong, Exit, Done, GoalDone, Streak, Review | To2-ui-ux/practice |
+| games (6) | Games, Tower, Bus, Cards, Race, GameWin | To2-ui-ux/games |
+| tutor + me (7) | Tutors, AskTutor, Profile, Achievements, Settings, ParentPin, ParentDash | To2-ui-ux/me |
+| system (4) | Offline, AIError, AllDone, Update | To2-ui-ux/onboard (small) |
+
+## 1. Design tokens + primitives v4 (To2-ui-ux/tokens, Phase 1)
+- **Same infrastructure as v2:** `@theme static` in `src/app/globals.css`, the typed `src/config/tokens.ts`, and the parity test
+  `tokens.test.ts`. The values come from `generator/v3ds.py`:
+  - white ground, 2 px `#E5E7EB` lines;
+  - a 4 px tactile bottom edge on everything you can press;
+  - Nunito 700–900;
+  - colours: **green** = continue/correct, **blue** = brand/selection, **amber** = wrong (never red), **orange** = streak, **gold** = XP;
+  - one primary button per screen.
+- Keep semantic token names (`cta`, `cta-pressed`, `line`, `ink`, `card`, `soft-wrong`…) and change their values. Add
+  `brand`, `brand-pressed`, `wrong` / `wrong-soft` (amber), `streak`, `xp`, `ground`. Keep old v2 names as aliases until
+  Phase 2 removes their last use, so nothing breaks in between.
+- **Primitives:** keep the APIs of `src/components/ui/*` (MainButton, GhostButton, ChoiceTile(s), Card, Pill, Hint,
+  ExitButton, RoundButton, ProgressBar, BottomSheet, Switch, SegmentedControl, icons) and restyle them to v4. Add the v4 components
+  that `v3ds.py` defines and several screens need, for example the top HUD (streak, gems/XP, hearts if any), the lesson progress bar,
+  answer feedback sheets (right = green, wrong = amber), the voxel block tile, the path node, and the chest/castle node.
+  List every new component with its props in §1b of this file when you land it.
+- Restyle the tab bar (still mounted once in `TabShell`) to v4.
+- Respect safe areas (`env(safe-area-inset-*)`). There must be no white flash: the screen background is set on `html`/`body` and per route.
+- `/dev/ui` shows every token and primitive in every state.
+
+## 2. Tutor runtime (To2-scene-animation, Phase 1): owns `src/lib/tutor/**` and `/dev/tutor`
+Tripo GLBs (`public/models/tripo/{ziyo,lola,blokbek}.glb`) are hinged rigid parts with no skinning. Node names are in
+`public/models/tripo/README.md`.
+```ts
+// src/lib/tutor/load.ts — the ONE loader (Draco + meshopt, decoders in public/, cached per id, lazy)
+export type TripoId = "ziyo" | "lola" | "blokbek";
+export function loadTripoRig(id: TripoId): Promise<TripoRig>;   // clones from the cache
+// src/lib/tutor/controller.ts
+export function createTutorController(rig: TripoRig, opts: { calm: boolean; seed?: number }): TutorController;
+export interface TutorController {
+  root: THREE.Object3D;                 // feet at y = 0, faces +Z, no lights of its own
+  update(dt: number): void;             // call once per frame; no per-frame allocations
+  say(text: string, audio?: HTMLAudioElement | null): Promise<void>; // lip-sync from audio amplitude; resolves at the end
+  lookAt(target: THREE.Vector3 | "learner" | "board" | "chalk" | "answers" | null): void;
+  gesture(name: GestureName): Promise<void>;
+  walkTo(spot: THREE.Vector3): Promise<void>;
+  write(path: THREE.Vector3[], durationMs: number): Promise<void>; // world points of one chalk stroke, in order; IK follows
+  penUp(): void;                        // pause between strokes / lines
+  event(e: LessonEvent): void;          // "speakStart"|"speakEnd"|"writeStart"|"writeEnd"|"askQuestion"|"answerRight"|"answerWrong"|"idle"
+  setCalm(calm: boolean): void;
+  dispose(): void;
+}
+export type GestureName = "wave" | "point" | "thumbsUp" | "cheer" | "think" | "nod" | "shake" | "shrug" | "celebrate" | "encourage";
+```
+- Layers: base idle → locomotion → gesture → look-at → face. Weights are blended, crossfades are 150–250 ms, and all motion is eased.
+- **Calm mode:** no jumps, no camera moves, gestures at 30 % amplitude; look-at still works.
+- **Performance:** 60 fps on a mid-range Android, no per-frame allocations.
+- Pause rendering when hidden. That's the host's job, but the controller must tolerate `update` not being called.
+- **Ship order:** push `load.ts` + a `TutorController` stub with the final signatures EARLY (first commit), so To2-scene can build on it.
+- Existing `src/components/characters/tutor3d.ts` (`createTutor`, used by Blok minorasi) stays as it is. The tower moves to the new
+  runtime later.
+
+## 3. Classroom stage (To2-scene, Phase 1): owns `src/components/stage/**`, `src/components/board/**`
+A port of `prototype/index.html`. Don't copy its hacks: no base64 model text files, no CDN imports. three.js comes from the repo.
+```tsx
+<ClassroomStage tutorId={TripoId} calm={boolean} onReady={(h: StageHandle) => void} className? />
+interface StageHandle {
+  tutor: TutorController;                       // from §2
+  board: BoardSurface;                          // the existing board command language + handwriting engine on a flat SVG
+  camera: { pushIn(target: "board" | "tutor", ms?: number): Promise<void>; reset(ms?: number): Promise<void> };
+  flatToWorld(x: number, y: number): THREE.Vector3; // flat board coords → world (for tutor.write)
+  spots: { board: THREE.Vector3; front: THREE.Vector3 };
+}
+interface BoardSurface {
+  run(cmd: BoardCommand): Promise<void>;        // CLAUDE.md §5/§5b commands, handwritten
+  clear(): Promise<void>;
+  strokePath(cmd: BoardCommand): { x: number; y: number }[][]; // flat-space strokes, so the tutor can follow them
+}
+```
+- **Board:** the voxel classroom background image (`public/ui/classroom.webp` or the prototype's `classroom.webp`). The board's 4 corners
+  (image px 941×1672: tl 318,466 · tr 897,409 · br 898,820 · bl 318,812) are warped with `matrix3d` from the flat SVG.
+- **Tutor:** the live Tripo tutor in three.js in front of the background, lazy-loaded.
+- **Camera:** push-in while writing.
+- **Calm mode:** no camera moves.
+- **Dev page:** `/dev/stage`.
+
+## 4. Lesson script (To2-learning-content, Phase 1): owns `src/lib/lesson/script.ts` + `src/data/lessons/**`
+A lesson is data, not code. It's validated with zod.
+```ts
+LessonScript = { id: string; skillId: string; title: string; tutorId?: TripoId; steps: Step[] }
+Step =
+ | { kind: "say";   id: string; text: string; emotion?: Emotion; gesture?: GestureName; look?: LookTarget; chalk?: BoardCommand[] }
+ | { kind: "write"; id: string; text?: string; chalk: BoardCommand[] }            // tutor walks to the board and writes
+ | { kind: "ask";   id: string; text: string; expect: Expect; hints: string[]; right: string; wrong: string;
+     answerMode?: "choice" | "voice" | "type" }
+ | { kind: "pause"; ms: number }
+```
+- Spoken text is Uzbek (Latin script), at most 2 sentences.
+- `BoardCommand` and `Expect` are the existing types (`src/lib/ai/schema.ts`).
+- Provide a converter from the existing `LessonSegment[]`.
+- Convert the 4 demo lessons (fractions, linear equation, percentages, rectangle area) to scripts, with unit tests.
+
+## 5. Lesson runner (To2-ai-tutor, Phase 2): owns `src/lib/lesson/runner.ts` + the `/api/tutor` script output
+`runLesson(script, stage, io)` drives the stage:
+- events → `tutor.event`;
+- `say` → TTS + `tutor.say` + chalk spread over the audio (§3 sync rules);
+- `write` → `walkTo(board)` + `write`;
+- `ask` → the answer UI (via `io`) + hints + right/wrong reactions;
+- barge-in (pause → listen → answer on the note layer → resume).
+
+The LLM returns `Step[]` JSON (zod-validated, retried once, canned fallback), with 0 credits in tests (mock mode).
+
+## 6. Ownership (Phase 1)
+| Agent | Owns |
+|---|---|
+| To2-ui-ux/tokens | `globals.css` (tokens, primitive CSS, tab bar), `src/config/tokens.ts`, `src/components/ui/**`, `/dev/ui` |
+| To2-scene | `src/components/stage/**`, `src/components/board/**`, `/dev/stage`, `public/draco` (+ meshopt decoder if needed) |
+| To2-scene-animation | `src/lib/tutor/**`, `/dev/tutor` (replaces the old dev page), recordings in `docs/recordings/tutor-anim/` |
+| To2-learning-content | `src/lib/lesson/script.ts`, `src/data/lessons/**` |
+
+No Phase 1 agent edits screens or routes outside its own. Ports: tokens 5201 · scene 5202 · animation 5203 · content 5204 ·
+qa 5206. Never use 5173. 0 VoiceLab credits; use the mock or `speechSynthesis` for audio in dev pages.
