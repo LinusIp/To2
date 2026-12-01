@@ -426,6 +426,24 @@ describe("IK", () => {
     ctl.dispose();
   });
 
+  it("the chalk is always drawable (shader compiled at load): hidden by scale, grows in when writing", () => {
+    const rig = fakeRig();
+    const ctl = createTutorController(rig, { calm: false, seed: 3 });
+    const scene = new THREE.Scene();
+    scene.add(ctl.root);
+    expect(rig.chalk.visible).toBe(true);
+    expect(rig.chalk.frustumCulled).toBe(false);
+    expect(rig.chalk.scale.x).toBeLessThan(0.01);
+    ctl.event("writeStart");
+    for (let i = 0; i < 30; i++) ctl.update(1 / 60);
+    expect(rig.chalk.scale.x).toBeCloseTo(1);
+    ctl.event("writeEnd");
+    for (let i = 0; i < 30; i++) ctl.update(1 / 60);
+    expect(rig.chalk.visible).toBe(true);
+    expect(rig.chalk.scale.x).toBeLessThan(0.01);
+    ctl.dispose();
+  });
+
   it("low rows: a hip bend (planned per stroke) with the feet planted", async () => {
     expect(bendFor(470, 204, 600)).toBe(0);
     expect(bendFor(470, 204, 470 - 0.55 * 204)).toBe(0);
