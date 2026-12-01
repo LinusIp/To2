@@ -23,7 +23,7 @@ export const FLOOR_Z = 0;
 /** Tutor height in image px (head top to feet), as in the prototype. */
 export const TUTOR_HEIGHT = 640;
 /** Where the tutor stands (image px; y = feet). front = facing the learner, board = at the wall under the board. */
-export const SPOTS_IMG = { front: { x: 240, y: 1150 }, board: { x: 250, y: 1015 } } as const;
+export const SPOTS_IMG = { front: { x: 195, y: 1150 }, board: { x: 250, y: 1015 } } as const;
 /** While writing, the tutor stands this far (image px) left of the stroke he writes (prototype: 161.7·s + 0.62·reach ≈ 295): his body, head and hanging arm (≈ 215 px half-width) stay clear of the writing. */
 export const WRITE_OFFSET = 290;
 /** Walkable x range along the wall (image px). */
@@ -132,7 +132,7 @@ function centred(cx: number, cy: number, k: number, cw: number, ch: number): Vie
  * tutor's head clear of it, his feet + shadow in view). It depends on the width only, so a panel that changes height
  * never moves the camera. Wider boxes (tablet / desktop): REST_REGION fits.
  */
-export const PHONE_FRAME = { x: 90, y: 250, maxW: 600 } as const;
+export const PHONE_FRAME = { x: 50, y: 240, maxW: 600 } as const;
 export function restView(cw: number, ch: number, region: Rect = REST_REGION): View {
   if (!(cw > 0 && ch > 0)) return { x: 0, y: 0, k: 1 };
   if (cw <= PHONE_FRAME.maxW) {

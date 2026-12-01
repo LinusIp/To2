@@ -32,35 +32,45 @@ const DEFAULT_LABEL = "Sinfxona: doska va ustoz";
 /** how long the stage waits for the 3D tutor before it is ready with a stand-in (swapped when the model arrives) */
 const TUTOR_WAIT_MS = 6000;
 
-const SVG_STYLE = {
-  position: "absolute",
-  left: 0,
-  top: 0,
-  width: FLAT.w,
-  height: FLAT.h,
-  transformOrigin: "0 0",
-  transform: BOARD_MATRIX3D,
-  overflow: "visible",
-  pointerEvents: "none",
-} as const;
+/**
+ * The chalk SVGs are warped with a 3D matrix3d, and Chrome rasterizes such a layer at its LAYOUT size × DPR, then
+ * runs the chalk filter over that whole texture whenever the ink changes. Laid out at 1000×625 that is ~2600×1640 px
+ * on a phone, although the board shows ~270 css px wide — the 100+ ms GPU hitches while writing (QA #11). So the SVG is
+ * laid out at `r` × 1000×625 (the shown size × 1.25, for crisp chalk) and the matrix gets a matching scale(1/r): the
+ * vector chalk and its user-space filter look the same, the texture is up to ~9× smaller.
+ */
+const BOARD_IMG_W = 580; // the painted board's width in image px (BOARD_QUAD tl→tr)
+export const chalkRasterScale = (viewK: number) => Math.min(1, Math.max(0.3, (BOARD_IMG_W * viewK * 1.25) / FLAT.w));
+const svgStyle = (r: number) =>
+  ({
+    position: "absolute",
+    left: 0,
+    top: 0,
+    width: FLAT.w * r,
+    height: FLAT.h * r,
+    transformOrigin: "0 0",
+    transform: `${BOARD_MATRIX3D} scale(${(1 / r).toFixed(5)})`,
+    overflow: "visible",
+    pointerEvents: "none",
+  }) as const;
 
 /** Finished writing: re-renders only when the board changes or an element starts/finishes. */
-const InkDone = memo(function InkDone({ board, exclude }: { board: BoardState; exclude: string | null }) {
+const InkDone = memo(function InkDone({ board, exclude, r }: { board: BoardState; exclude: string | null; r: number }) {
   return (
-    <svg viewBox={`0 0 ${FLAT.w} ${FLAT.h}`} style={SVG_STYLE} aria-hidden>
+    <svg viewBox={`0 0 ${FLAT.w} ${FLAT.h}`} style={svgStyle(r)} aria-hidden>
       <BoardInk state={board} part="done" exclude={exclude} />
     </svg>
   );
 });
 
 /** The board's ink layers, subscribed to the BoardSurface store (the rest of the stage never re-renders). */
-function BoardLayers({ store }: { store: BoardStore }) {
+function BoardLayers({ store, r }: { store: BoardStore; r: number }) {
   const snap = useSyncExternalStore(store.subscribe, store.snapshot, store.snapshot);
   const exclude = snap.active && snap.active.p < 1 ? snap.active.key : null;
   return (
     <>
-      <InkDone board={snap.board} exclude={exclude} />
-      <svg viewBox={`0 0 ${FLAT.w} ${FLAT.h}`} style={SVG_STYLE} aria-hidden>
+      <InkDone board={snap.board} exclude={exclude} r={r} />
+      <svg viewBox={`0 0 ${FLAT.w} ${FLAT.h}`} style={svgStyle(r)} aria-hidden>
         <BoardInk state={snap.board} active={snap.active} part="live" />
       </svg>
     </>
@@ -322,7 +332,7 @@ export default function ClassroomStage({ tutorId, calm, onReady, className, labe
           }}
           style={{ display: "block", width: IMG.w, height: IMG.h, opacity: imgLoaded ? 1 : 0, transition: "opacity 250ms ease-out", userSelect: "none" }}
         />
-        <BoardLayers store={store} />
+        <BoardLayers store={store} r={chalkRasterScale(restK)} />
       </div>
       <canvas ref={canvasRef} aria-hidden style={{ position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none" }} />
     </div>
