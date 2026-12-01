@@ -115,6 +115,10 @@ export default function DevTutor() {
   const bench = useRef<Bench | null>(null);
   const [tutor, setTutor] = useState<TripoId>("ziyo");
   const [calm, setCalm] = useState(false);
+  // ?bare=1: stage only (for the recordings in docs/recordings/tutor-anim, driven through window.__dev)
+  const [bare, setBare] = useState(false);
+  const [caption, setCaption] = useState("");
+  useEffect(() => setBare(new URLSearchParams(window.location.search).has("bare")), []);
   const [status, setStatus] = useState("yuklanmoqda…");
   const [dbg, setDbg] = useState<TutorDebug | null>(null);
   const [perf, setPerf] = useState({ fps: 0, ms: 0, calls: 0, tris: 0 });
@@ -387,9 +391,27 @@ export default function DevTutor() {
   const btn = "min-h-11 rounded-xl border-2 border-[#e5e7eb] bg-white px-3 py-2 text-sm font-extrabold text-[#1b1f2a] shadow-[0_3px_0_#e5e7eb] active:translate-y-[2px] active:shadow-none";
   const on = "border-[#84aef7] bg-[#eaf1fe] text-[#2563eb]";
 
+  useEffect(() => {
+    (window as unknown as { __dev?: unknown }).__dev = {
+      setTutor,
+      setCalm,
+      setCaption,
+      write: (rows: 1 | 2 = 2) => writeRows(rows === 1 ? [ROW1] : [ROW1, ROW2]),
+      clearInk,
+      sayTest,
+      saySynth,
+      spots: SPOTS,
+    };
+  });
+
   return (
     <div className="flex min-h-dvh flex-col bg-[#f6efe6] text-[#1b1f2a] lg:flex-row" data-testid="dev-tutor">
-      <div ref={mount} className="relative h-[58dvh] w-full lg:h-dvh lg:flex-1">
+      <div ref={mount} className={`relative w-full ${bare ? "h-dvh" : "h-[58dvh] lg:h-dvh lg:flex-1"}`}>
+        {bare && caption && (
+          <div className="pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2 rounded-2xl border-2 border-[#e5e7eb] bg-white px-4 py-2 text-lg font-black shadow-[0_4px_0_#e5e7eb]">
+            {caption}
+          </div>
+        )}
         <div className="pointer-events-none absolute left-3 top-3 rounded-xl bg-black/60 px-3 py-2 font-mono text-xs leading-5 text-white" data-testid="fps">
           {perf.fps} fps · worst {perf.ms} ms · {perf.calls} calls · {Math.round(perf.tris / 1000)}k tris
           <br />
@@ -403,7 +425,7 @@ export default function DevTutor() {
           )}
         </div>
       </div>
-      <div className="flex w-full flex-col gap-3 overflow-y-auto p-3 lg:h-dvh lg:w-[420px]">
+      <div className={`flex w-full flex-col gap-3 overflow-y-auto p-3 lg:h-dvh lg:w-[420px] ${bare ? "hidden" : ""}`}>
         <Group title="Tutor">
           {TRIPO_IDS.map((id) => (
             <button key={id} className={`${btn} ${tutor === id ? on : ""}`} onClick={() => setTutor(id)} aria-pressed={tutor === id}>

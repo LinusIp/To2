@@ -123,5 +123,15 @@ To2-learning-content agree on one value here, and To2-scene records it.
 ## To2-ui-ux: v4 screens
 ## To2-scene: ClassroomStage
 ## To2-scene-animation: natural tutor
+The §2 signatures are unchanged. `createTutorController` returns `TutorControllerEx`, a superset that adds only optional extras:
+- `setAnchors({ learner?, board?, answers?, boardNormal? })` (world points/direction) gives the named look-at targets and the
+  facing while writing. Without anchors: learner = +Z far away, board = behind the tutor.
+- `writeBand(): { low, high }` gives the heights above the tutor's feet (world units) that the chalk can reach. **To2-scene:** the
+  hinged arms are short (Ziyo ≈ 276–643 rig units of a 750-unit body, ×root scale). Keep written rows inside the band, or
+  the chalk stops short of the line. Lower rows make the tutor bend at the hips (up to ≈ 23°).
+- `debug` is a read-only state snapshot (mode, look target, mouth frame, penDown, ikErr…) for dev overlays.
+- `write(path, ms)`: the tutor sidesteps along the board first if the stroke is out of reach, moves the hand in the air, then
+  writes. The promise resolves when the stroke ends, including the step. Call `penUp()` between strokes. The pen is
+  on the board (draw ink) only while `debug.penDown`.
 ## To2-games: hub + race
 ## To2-learning-content: lesson scripts
