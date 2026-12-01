@@ -349,7 +349,8 @@ export default function StageLesson({
   // ── voice: push to talk ────────────────────────────────────────────────────────────────
   const level = useRef(0);
   const levelFn = useCallback(() => level.current, []);
-  const answeringNow = !!st.ask && st.status === "awaiting" && !st.awaitingNext;
+  // an open question (even while the tutor is still saying it) takes the voice as its answer
+  const answeringNow = !!st.ask && !st.awaitingNext && st.depth === 0;
   const talkStart = useCallback(async () => {
     if (!run) return;
     unlockAudio();
@@ -370,7 +371,12 @@ export default function StageLesson({
     }
   }, [run, answeringNow]);
 
+  // the release can come from a handler created before the listening card replaced the talk bar: read the
+  // current listening state from a ref, never from that stale closure
+  const listenRef = useRef(listen);
+  listenRef.current = listen;
   const finishTalk = useCallback(async () => {
+    const listen = listenRef.current;
     if (!run || !listen) return;
     level.current = 0;
     const rec = isRecording() ? await stopRecording() : null;
@@ -407,7 +413,7 @@ export default function StageLesson({
       return;
     }
     void run.question(text);
-  }, [run, listen]);
+  }, [run]);
 
   const talkEnd = useCallback(
     (held: boolean) => {
