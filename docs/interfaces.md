@@ -174,8 +174,9 @@ Settings (no per-learner report listing API yet).
 
 **Camera — FIXED (user decision, 1 Dec: "the camera stays the same all the time, no zooming in").** One framing for the whole
 lesson, in normal AND calm mode: no push-in while writing, no zoom on answer sheets, no reframing on panels. Phones (≤ 600 px wide):
-image x 90 → right edge fills the width, top at y 250 (`geometry.ts` `PHONE_FRAME`) — the board ~10 % larger than the prototype's
-rest view, the tutor (front spot x 240) fully in view in front of the board's left edge, head clear of the HUD. Tablet/desktop:
+image x 50 → right edge fills the width, top at y 240 (`geometry.ts` `PHONE_FRAME`) — the board ~6 % larger than the prototype's
+rest view, the tutor (front spot x 195) fully in view just left of the board's writing (main work starts at flat x 40), head clear
+of the HUD. Tablet/desktop:
 `REST_REGION` fits. The stage is a constant 63 % of the screen; the bottom panel overlays it when it needs more room (keypad), so
 the scene never resizes. The push-in / tween / easing / region helpers are **deleted**. Replaces QA #4 and #10.
 
@@ -212,8 +213,11 @@ the scene never resizes. The push-in / tween / easing / region helpers are **del
 lesson-script layouts (19 tests: overlaps, overflow, answer rings, note slate) — **waiting on the orchestrator / To2-learning-content**
 for a re-layout; one line in `src/lib/board/model.ts` once the scripts are ready.
 
-**Perf (60 fps target), `node scripts/lesson-v4-perf.mjs http://localhost:5212 4`** — see the PR for the run after the fixed camera
-(QA #11). Before it: talking 59–60 fps · question 60 fps · writing + push-in + IK 30–57 fps.
+**Perf (60 fps target), `node scripts/lesson-v4-perf.mjs http://localhost:5212 4`** — 390×844 @ dpr 2.625, Chrome 4× CPU, GPU on,
+30k tris / 10–12 draw calls / three.js 1–1.6 ms a frame: talking 59.7–60 fps · **writing + IK 59 fps, worst frame 50 ms** · question
+60 fps (QA #11 measured 38–57 fps with 117–467 ms hitches). The hitches were GPU raster: the matrix3d-warped chalk SVGs were laid out
+at 1000×625 css px, so Chrome rasterized ~2600×1640 px textures and re-ran the chalk filter on every change; they are now laid out at
+their shown scale ×1.25 (`chalkRasterScale`), the vector chalk looks the same. The fixed camera removed the end-of-zoom re-raster.
 
 **Android emulator: not run.** This machine has no Android SDK, emulator, adb or Java (checked `ANDROID_HOME`, `%LOCALAPPDATA%\Android`,
 `~/.android/avd`). Per the brief nothing large was installed. Substitute evidence: Playwright Chromium with a phone profile (390×844,

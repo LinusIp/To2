@@ -17,6 +17,8 @@ import { checkpointStore, resumeIndex, runLesson, type LessonRun, type RunnerIO,
 import { fetchLessonScript, interruptVia } from "@/lib/lesson/tutorClient";
 import type { StageHandle } from "@/components/stage/types";
 import { lessonUz as L } from "@/i18n/uz-lesson";
+import { emptyBoard, type BoardState } from "@/lib/board/model";
+import { boardLines } from "@/lib/a11y/narrator";
 import { t } from "@/i18n/uz";
 import { getCharacter } from "@/config/characters";
 import { useMe } from "@/lib/client/me";
@@ -62,6 +64,7 @@ const NO_STATE: RunnerState = {
   asked: 0,
 };
 const noState = () => NO_STATE;
+const EMPTY_BOARD: BoardState = emptyBoard();
 const noopSub = () => () => {};
 
 type Panel = "talk" | "ask" | "type" | "listen" | "hint" | "right" | "check" | "broken" | "done";
@@ -90,6 +93,8 @@ export default function StageLesson({
   const a11yHear = useA11y((a) => a.bigCaptions || a.voiceFirst || a.handsFree);
   const bigCaptions = useA11y((a) => a.bigCaptions);
   const vibrate = useA11y((a) => a.vibrate);
+  // typed board (dyslexia / low vision / text 125–150 %): the board's writing again as large typed text
+  const typedOn = useA11y((a) => a.typedBoard || a.textScale > 1);
   useEffect(() => void load(), [load]);
 
   const [script, setScript] = useState<LessonScript | null>(given ?? null);
@@ -281,6 +286,16 @@ export default function StageLesson({
   }, [stage, script, tutorId, needTap, runKey]);
 
   useEffect(() => run?.setCalm(calm), [run, calm]);
+
+  // the board's state for the typed board (the stage's BoardStore is subscribable)
+  const boardStore = stage?.board as unknown as { subscribe(fn: () => void): () => void; getState(): BoardState } | undefined;
+  const boardSub = useMemo(() => (typedOn && boardStore ? boardStore.subscribe : noopSub), [typedOn, boardStore]);
+  const board = useSyncExternalStore(
+    boardSub,
+    () => (typedOn && boardStore ? boardStore.getState() : EMPTY_BOARD),
+    () => EMPTY_BOARD,
+  );
+  const typedLines = useMemo(() => (typedOn ? boardLines(board.els) : { main: [], note: [] }), [typedOn, board]);
 
   // a vibration cue on each new step (hearing mode)
   const lastStep = useRef<number | null>(null);
@@ -487,7 +502,7 @@ export default function StageLesson({
 
   return (
     <div className="lesson-v4" data-panel={panel} data-testid="stage-lesson" data-step={st.index} data-ready={ready ? "1" : "0"} data-start={startAt} data-status={st.status}>
-      <div className="lesson-stage-box">
+      <div className="lesson-stage-box" data-a11y-stage>
         <div className="lesson-stage-wrap">
           <Suspense fallback={<div className="lesson-stage" />}>
             <ClassroomStage className="lesson-stage" tutorId={tutorId} calm={calm} onReady={onReady} label={L.stage(tutor.name, title)} />
@@ -529,6 +544,22 @@ export default function StageLesson({
           ) : (
             <Caption text={captionText} progress={progress} small={panel === "type"} />
           ))}
+
+        {typedOn && (typedLines.main.length > 0 || typedLines.note.length > 0) && (
+          <div className="lesson-typed" data-testid="typed-board" aria-label={t.a11y.typedBoardTitle}>
+            <div className="mb-1 text-[13px] font-black text-mut">{t.a11y.typedBoardTitle}</div>
+            <div className="typed-board">
+              {typedLines.main.map((l, i) => (
+                <div key={i}>{l}</div>
+              ))}
+              {typedLines.note.map((l, i) => (
+                <div key={`n${i}`} className="text-wrong-ink">
+                  {l}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
 
         {panel === "listen" ? (
           <ListenPanel heard={heard} level={levelFn} held={!!listen?.held || !!listen?.sending} note={listen?.note} onStop={() => void finishTalk()} />
