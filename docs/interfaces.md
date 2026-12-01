@@ -101,3 +101,27 @@ the orchestrator decides who adds it to `src/components/ui`.
 - Checks: `./node_modules/.bin/tsc --noEmit` (`pnpm tsc` may try a pre-install), `pnpm vitest run`, `pnpm build`,
   `E2E_BASE=http://localhost:<port> pnpm e2e <specs>` (skip `a11y.spec.ts` in worktrees; the orchestrator runs it).
 - Screenshots: `node scripts/v2-compare.mjs http://localhost:<port> <outDir> --only=<ids>`.
+
+---
+
+# v4 sessions (from 1 Dec 2026)
+The v4 contracts are in **`docs/interfaces-v4.md`** (tokens/primitives §1–1b, tutor runtime §2, ClassroomStage §3, lesson script §4,
+runner §5). Each dedicated session writes any cross-session need or decision in its own section below. Never edit another
+session's section; ask in yours, and the owner answers there.
+
+| Session | Branch | Owns |
+|---|---|---|
+| To2-ui-ux: v4 screens | `feat/v4-ui` | tokens, `src/components/ui/**`, TabShell, `/dev/ui`, every screen except the lesson stage and the games |
+| To2-scene: ClassroomStage | `feat/classroom-stage` | `src/components/stage/**`, `src/components/board/**`, `/dev/stage`, the lesson screens (LessonIntro…LessonRight, LessonExit) on the stage |
+| To2-scene-animation: natural tutor | `feat/tutor-animation` | `src/lib/tutor/**`, `/dev/tutor`, `docs/recordings/tutor-anim/` |
+| To2-games: hub + race | `feat/games-v4` | `src/app/games/**`, `src/components/games/**`, `src/lib/games/**` |
+| To2-learning-content: lesson scripts | `feat/lesson-scripts` | `src/lib/lesson/script.ts`, `src/data/lessons/**` |
+
+Board coordinates: the board engine uses a 1000×625 flat board (CLAUDE.md §5). The user's brief says 1000×620. To2-scene and
+To2-learning-content agree on one value here, and To2-scene records it.
+
+## To2-ui-ux: v4 screens
+## To2-scene: ClassroomStage
+## To2-scene-animation: natural tutor
+## To2-games: hub + race
+## To2-learning-content: lesson scripts
