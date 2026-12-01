@@ -1,0 +1,1065 @@
+// Lesson runner (docs/interfaces-v4.md §5): plays a lesson SCRIPT (src/lib/lesson/script.ts) on the classroom stage.
+//
+//   const run = runLesson(script, stage, io, { calm, from });
+//   run.subscribe(() => render(run.state()));   // the lesson screens read the snapshot
+//   run.answer("5/6"); run.bargeIn(); run.question("Nega?"); run.continue(); run.skip(); run.replay(); run.stop();
+//
+// - say   → io.speak (TTS) + tutor.say (lip-sync); any chalk is spread over the audio (CLAUDE.md §3: chalk starts
+//           ~300 ms after the voice, writing time ≈ speaking time, each command gets a slot by its weight).
+//           Karaoke word timings go out as a `caption` event (TTS word timestamps if the speech has them, else
+//           proportional to word length).
+// - write → the tutor walks to the board and writes (stage.write when the stage has it, else walkTo + board.run
+//           with tutor.write following the stroke tips via strokePath/flatToWorld + camera push-in); back to the
+//           front when a later step faces the learner.
+// - ask   → the answer UI gets an `ask` event; run.answer() checks it via io.check; `wrong` + hints[min(n-1, last)]
+//           after the n-th miss, "Ko'rsatib ber" after 2 misses, `right` + tutor reaction on success.
+// - pause → waits.
+// - barge-in (CLAUDE.md §3): bargeIn() freezes voice + chalk mid-word/mid-stroke and turns the tutor to the learner.
+//           cancel() resumes exactly there. question(text) asks io.interrupt for Step[] and plays them on the NOTE
+//           layer, then asks "Tushunarli bo'ldimi?" → continue() clears the note and resumes the main lesson at the
+//           step it stopped in, from the first chalk command not yet on the board; explainAgain() asks for a simpler
+//           answer. A question during the answer replaces the answer (nesting max 1, player.ts).
+// - calm mode: no camera moves, no big gestures (tutor.setCalm also damps motion).
+// - resume after refresh: io.save(checkpoint) at every step; runLesson(…, { from }) rebuilds the board instantly
+//   (stateBeforeStep) and continues there.
+// - skip / replay: skip() finishes the current step instantly (an ask is revealed, no XP); replay() plays the
+//   current step again from its first word.
+//
+// Pure: no React, no three.js, no fetch. The stage, the voice, the answer check and the LLM are injected, so vitest
+// plays whole lessons with fakes (runner.test.ts). The status machine for barge-in is player.ts.
+import type { AskStep, LessonScript, Step } from "./script";
+import { answerModeOf, type AnswerMode, type GestureName, type LookTarget } from "./script";
+import type { BoardCommand, Emotion } from "@/lib/ai/schema";
+import { applyCommand, clearNotes, commandWeight, describeBoard, emptyBoard, isDraw, LEAD_MS, type BoardState, type Layer } from "@/lib/board/model";
+import { canBargeIn, initialPlayer, transition, type PlayerEvent, type PlayerState, type PlayerStatus } from "./player";
+import { isRestartRequest } from "./intents";
+
+// ── the stage, as the runner needs it (structural: StageHandle from To2-scene is assignable) ─────────────────────
+
+export type LessonEvent = "speakStart" | "speakEnd" | "writeStart" | "writeEnd" | "askQuestion" | "answerRight" | "answerWrong" | "idle";
+
+/** The part of TutorController (§2) the runner uses. `P` = the world point type (THREE.Vector3 on the real stage). */
+export interface RunnerTutor<P> {
+  say(text: string, audio?: HTMLAudioElement | null): Promise<void>;
+  lookAt(target: P | LookTarget | null): void;
+  gesture(name: GestureName): Promise<void>;
+  walkTo(spot: P): Promise<void>;
+  write(path: P[], durationMs: number): Promise<void>;
+  penUp(): void;
+  event(e: LessonEvent): void;
+  setCalm(calm: boolean): void;
+}
+
+/** BoardSurface (§3). The optional extras are used when present (To2-scene's board has them all). */
+export interface RunnerBoard {
+  run(cmd: BoardCommand, opts?: { layer?: Layer; ms?: number }): Promise<void>;
+  clear(): Promise<void>;
+  strokePath(cmd: BoardCommand, layer?: Layer): { x: number; y: number }[][];
+  durationMs?(cmd: BoardCommand, layer?: Layer): number;
+  setPaused?(paused: boolean): void;
+  getState?(): BoardState;
+  setState?(s: BoardState): void;
+}
+
+export interface RunnerStage<P = unknown> {
+  tutor: RunnerTutor<P>;
+  board: RunnerBoard;
+  camera: { pushIn(target: "board" | "tutor", ms?: number): Promise<void>; reset(ms?: number): Promise<void> };
+  flatToWorld(x: number, y: number): P;
+  spots: { board: P; front: P };
+  /** To2-scene's short API: walk + IK write + push-in for a list of commands. Used instead of the primitives when present. */
+  write?(cmds: BoardCommand | readonly BoardCommand[], opts?: { layer?: Layer; walk?: boolean; zoom?: boolean; ms?: number }): Promise<void>;
+  /** Walk back to the front spot facing the learner, camera to rest. */
+  toFront?(opts?: { keepZoom?: boolean; ms?: number }): Promise<void>;
+}
+
+// ── io ───────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+/** One word of a caption, in ms from the start of the line (karaoke). */
+export interface WordTiming {
+  word: string;
+  start: number;
+  end: number;
+}
+
+/** One spoken line (src/lib/audio/player.ts `Speech` fits, plus the optional extras). */
+export interface RunnerSpeech {
+  /** resolves when the voice has started, with the line's duration in ms */
+  started: Promise<number>;
+  /** resolves when the line has been said (or was stopped) */
+  ended: Promise<void>;
+  pause(): void;
+  resume(): void;
+  stop(): void;
+  /** ms into the line */
+  position(): number;
+  /** the audio element, for the tutor's lip-sync (null = captions-only / speechSynthesis) */
+  audio?: HTMLAudioElement | null;
+  /** TTS word timestamps if the provider returns them */
+  words?: WordTiming[] | Promise<WordTiming[] | null> | null;
+}
+
+export interface InterruptRequest {
+  question: string;
+  /** "Yana tushuntir": a simpler answer to the same question */
+  simpler: boolean;
+  scriptId: string;
+  skillId: string;
+  /** the main step the learner stopped at (0-based) and how many there are */
+  step: number;
+  steps: number;
+  stepId?: string;
+  /** what the tutor was saying when interrupted */
+  segment: string;
+  /** what is on the board (ids + text), CLAUDE.md §3 */
+  board: { id: string; op: string; text?: string; x: number; y: number }[];
+  /** the last 6 turns */
+  history: { role: "tutor" | "learner"; text: string }[];
+}
+
+export interface Checkpoint {
+  scriptId: string;
+  skillId: string;
+  /** the step to start at after a refresh */
+  index: number;
+  xp: number;
+  at: number;
+}
+
+export interface RunnerIO {
+  /** Start saying a line now (TTS, or captions-only). */
+  speak(text: string, opts: { layer: Layer; emotion?: Emotion; stepId?: string; fromMs?: number }): RunnerSpeech;
+  /** Check an answer (mathjs locally / POST /api/answer). XP for the right sheet. */
+  check(step: AskStep, given: string, ctx: { misses: number; hintUsed: boolean }): Promise<{ correct: boolean; xp?: number }>;
+  /** Barge-in answer: POST /api/tutor { mode: "interrupt", format: "steps" } → Step[]. Missing → a polite line. */
+  interrupt?(req: InterruptRequest): Promise<Step[]>;
+  /** One-shot events for the screens (captions, ask, answer result, hint, check, done…). */
+  emit?(ev: RunnerEvent): void;
+  /** Resume point after a refresh (null = lesson finished, forget it). */
+  save?(cp: Checkpoint | null): void;
+  /** Answer → spoken form ("5/6" → "oltidan besh"), for "To'g'ri javob: …". Default: as written. */
+  spokenAnswer?(answer: string): string;
+  sleep?(ms: number): Promise<void>;
+}
+
+export type RunnerEvent =
+  | { type: "step"; index: number; step: Step }
+  | { type: "caption"; text: string; layer: Layer; words: WordTiming[]; durationMs: number; fromMs: number }
+  | { type: "ask"; stepId: string; text: string; mode: AnswerMode; choices?: string[]; prompt?: string }
+  | { type: "answer"; stepId: string; given: string; correct: boolean; xp: number; misses: number }
+  | { type: "hint"; stepId: string; text: string | null; misses: number; canShowAnswer: boolean }
+  | { type: "reveal"; stepId: string; answer: string }
+  | { type: "listening" }
+  | { type: "thinking"; question: string }
+  | { type: "check"; text: string }
+  | { type: "noteCleared" }
+  | { type: "restart" }
+  | { type: "done"; xp: number; right: number; asked: number }
+  | { type: "error"; where: string; message: string };
+
+// ── state ────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+export type Activity = "idle" | "speaking" | "writing" | "waiting" | "listening" | "thinking";
+
+export interface RunnerState {
+  /** player.ts status: idle · speaking · awaiting · paused · listening · thinking · answering · checking · done */
+  status: PlayerStatus;
+  /** what the tutor is doing right now (label next to the tutor) */
+  activity: Activity;
+  index: number;
+  total: number;
+  /** the line being said; `fromMs` > 0 when it resumed mid-line after a barge-in (karaoke starts there) */
+  caption: { text: string; layer: Layer; words: WordTiming[]; durationMs: number; fromMs: number } | null;
+  ask: { step: AskStep; mode: AnswerMode; misses: number; hint: string | null; canShowAnswer: boolean } | null;
+  /** waiting for run.next() after a right answer (opts.confirmRight) */
+  awaitingNext: boolean;
+  /** 1 = an interruption answer is playing / being asked about */
+  depth: 0 | 1;
+  /** soft pause (exit dialog, app hidden) */
+  held: boolean;
+  calm: boolean;
+  xp: number;
+  combo: number;
+  right: number;
+  asked: number;
+}
+
+export interface RunnerOptions {
+  /** start at this step (resume after refresh) */
+  from?: number;
+  calm?: boolean;
+  /** wait for run.next() ("Davom etish") after a right answer (default false: move on after `right` is said) */
+  confirmRight?: boolean;
+  /** misses before "Ko'rsatib ber" is offered (CLAUDE.md §10 rule 6: 2) */
+  showAnswerAfter?: number;
+  /** voice first, chalk this much later (CLAUDE.md §5b rule 6) */
+  chalkLeadMs?: number;
+}
+
+export interface RunResult {
+  finished: boolean;
+  xp: number;
+  right: number;
+  asked: number;
+}
+
+export interface LessonRun {
+  /** resolves when the lesson finishes or is stopped */
+  done: Promise<RunResult>;
+  state(): RunnerState;
+  subscribe(fn: () => void): () => void;
+  /** a choice tile / typed answer / voice transcript for the open question */
+  answer(given: string): void;
+  /** "Ko'rsatib ber" (after 2 misses): the tutor says the answer, no XP */
+  showAnswer(): void;
+  /** "Davom etish" after a right answer (confirmRight) */
+  next(): void;
+  /** mic pressed / typing started: freeze voice + chalk, tutor turns to the learner. false = not now. */
+  bargeIn(): boolean;
+  /** mic released without a question: resume exactly where it froze */
+  cancel(): void;
+  /** the learner's question (STT text or typed) */
+  question(text: string): Promise<void>;
+  /** [Davom et] */
+  continue(): void;
+  /** [Yana tushuntir] */
+  explainAgain(): Promise<void>;
+  pause(): void;
+  resume(): void;
+  skip(): void;
+  replay(): void;
+  setCalm(calm: boolean): void;
+  stop(): void;
+}
+
+export const CHECK_LINE = "Tushunarli bo'ldimi? Davom etamizmi?";
+export const NO_ANSWER_LINE = "Kechirasan, hozir javob bera olmadim. Savolingni yana bir bor ber.";
+export const REVEAL_PREFIX = "To'g'ri javob:";
+const BIG_GESTURES = new Set<GestureName>(["cheer", "celebrate", "wave"]);
+
+// ── pure helpers (tested) ────────────────────────────────────────────────────────────────────────────────────────
+
+/** Karaoke word timings proportional to word length; punctuation adds a short pause. Fills 95 % of the line. */
+export function wordTimings(text: string, durationMs: number): WordTiming[] {
+  const words = text.split(/\s+/).filter(Boolean);
+  if (!words.length || durationMs <= 0) return words.map((w) => ({ word: w, start: 0, end: 0 }));
+  const weight = (w: string) => w.replace(/[^\p{L}\p{N}']/gu, "").length + 2 + (/[,;:]$/.test(w) ? 2 : /[.!?…]$/.test(w) ? 4 : 0);
+  const ws = words.map(weight);
+  const total = ws.reduce((a, b) => a + b, 0);
+  const unit = (durationMs * 0.95) / total;
+  let t = 0;
+  return words.map((w, i) => {
+    const start = t;
+    t += ws[i] * unit;
+    return { word: w, start: Math.round(start), end: Math.round(t) };
+  });
+}
+
+/**
+ * Per-command writing time for chalk drawn while a line is spoken (CLAUDE.md §3): commands share the audio in
+ * proportion to their weight (natural hand time if known), never faster than the hand; `pause` keeps its ms.
+ */
+export function chalkSchedule(cmds: readonly BoardCommand[], audioMs: number, natural?: (c: BoardCommand) => number, leadMs = LEAD_MS): number[] {
+  const w = cmds.map((c) => (c.op === "pause" ? 0 : natural ? natural(c) : commandWeight(c)));
+  const pauses = cmds.reduce((a, c) => a + (c.op === "pause" ? c.ms : 0), 0);
+  const W = w.reduce((a, b) => a + b, 0);
+  const budget = Math.max(0, audioMs * 0.95 - leadMs - pauses);
+  return cmds.map((c, i) => {
+    if (c.op === "pause") return c.ms;
+    if (W <= 0) return 0;
+    const share = (budget * w[i]) / W;
+    return natural ? Math.max(natural(c), share) : Math.max(250, share);
+  });
+}
+
+/** Chalk of a step on the main layer (say/write). */
+export function chalkOf(step: Step): BoardCommand[] {
+  return step.kind === "say" ? (step.chalk ?? []) : step.kind === "write" ? step.chalk : [];
+}
+
+/** The main board as it is before `index` (resume after refresh, replay). */
+export function stateBeforeStep(script: LessonScript, index: number, base: BoardState = emptyBoard()): BoardState {
+  let s = base;
+  for (const step of script.steps.slice(0, Math.max(0, index))) for (const c of chalkOf(step)) s = applyCommand(s, c, "main");
+  return s;
+}
+
+/** Where to start after a refresh: a saved index for the same script, clamped; anything else → 0. */
+export function resumeIndex(script: LessonScript, cp: Checkpoint | null | undefined, now = Date.now(), maxAgeMs = 6 * 3600_000): number {
+  if (!cp || cp.scriptId !== script.id || now - cp.at > maxAgeMs) return 0;
+  return Math.max(0, Math.min(Math.floor(cp.index), script.steps.length - 1));
+}
+
+/** localStorage-backed checkpoints (inject any Storage-like object). */
+export function checkpointStore(storage: Pick<Storage, "getItem" | "setItem" | "removeItem">, prefix = "to2:lesson:") {
+  return {
+    load(scriptId: string): Checkpoint | null {
+      try {
+        const raw = storage.getItem(prefix + scriptId);
+        const cp = raw ? (JSON.parse(raw) as Checkpoint) : null;
+        return cp && typeof cp.index === "number" ? cp : null;
+      } catch {
+        return null;
+      }
+    },
+    save(scriptId: string, cp: Checkpoint | null) {
+      try {
+        if (cp) storage.setItem(prefix + scriptId, JSON.stringify(cp));
+        else storage.removeItem(prefix + scriptId);
+      } catch {
+        /* storage full / private mode: no resume, never a crash */
+      }
+    },
+  };
+}
+
+// ── control flow ─────────────────────────────────────────────────────────────────────────────────────────────────
+
+/** The step was taken away (barge-in question, skip, replay, restart): the loop decides what runs next. */
+class Aborted extends Error {
+  constructor() {
+    super("aborted");
+  }
+}
+class Stopped extends Error {
+  constructor() {
+    super("stopped");
+  }
+}
+
+interface Waiter<T> {
+  promise: Promise<T>;
+  resolve(v: T): void;
+}
+function waiter<T>(): Waiter<T> {
+  let resolve!: (v: T) => void;
+  const promise = new Promise<T>((r) => (resolve = r));
+  return { promise, resolve };
+}
+
+type AnswerInput = { kind: "answer"; text: string } | { kind: "show" } | { kind: "abort" };
+
+const MAIN_STATUSES: PlayerStatus[] = ["speaking", "awaiting", "idle"];
+
+class Runner<P> implements LessonRun {
+  readonly done: Promise<RunResult>;
+  private s: RunnerState;
+  private player: PlayerState = initialPlayer;
+  private subs = new Set<() => void>();
+  private stopped = false;
+  /** main-step generation: bumping it aborts the step that is running */
+  private gen = 0;
+  /** interruption-answer generation */
+  private agen = 0;
+  private idx: number;
+  /** chalk commands of a main step already on the board (exact resume) */
+  private chalkDone = new Map<number, number>();
+  private misses = new Map<number, number>();
+  /** the chalk command being drawn (awaited before a step is re-entered) */
+  private inflight: Promise<unknown> = Promise.resolve();
+  private speech: RunnerSpeech | null = null;
+  private atBoard = false;
+  private answerW: Waiter<AnswerInput> | null = null;
+  /** an answer given while the question was being (re)opened: used as soon as it is */
+  private pendingAnswer: AnswerInput | null = null;
+  /** bumped by skip / replay / restart: chalk finishing after that doesn't move the step's cursor */
+  private chalkEpoch = 0;
+  private nextW: Waiter<void> | null = null;
+  private checkW: Waiter<"continue" | "abort"> | null = null;
+  /** wakes the loop when the lesson may go on (barge-in over, resumed) */
+  private wake: Waiter<void> = waiter();
+  private history: { role: "tutor" | "learner"; text: string }[] = [];
+  private lastQuestion = "";
+  /** the main line that was interrupted (sent as context) */
+  private mainLine = "";
+  /** the main line being said, and where to pick it up after an interruption (exact resume) */
+  private mainSpeech: { sp: RunnerSpeech; i: number; text: string } | null = null;
+  private resumeAt: { i: number; text: string; ms: number } | null = null;
+  /** status before a barge-in that happened inside an interruption answer */
+  private preBarge: PlayerStatus = "idle";
+  private readonly sleep: (ms: number) => Promise<void>;
+  private readonly lead: number;
+
+  constructor(
+    private script: LessonScript,
+    private stage: RunnerStage<P>,
+    private io: RunnerIO,
+    private opts: RunnerOptions,
+  ) {
+    this.idx = Math.max(0, Math.min(opts.from ?? 0, script.steps.length));
+    this.sleep = io.sleep ?? ((ms) => new Promise((r) => setTimeout(r, ms)));
+    this.lead = opts.chalkLeadMs ?? LEAD_MS;
+    this.s = {
+      status: "idle",
+      activity: "idle",
+      index: this.idx,
+      total: script.steps.length,
+      caption: null,
+      ask: null,
+      awaitingNext: false,
+      depth: 0,
+      held: false,
+      calm: !!opts.calm,
+      xp: 0,
+      combo: 0,
+      right: 0,
+      asked: 0,
+    };
+    stage.tutor.setCalm(!!opts.calm);
+    this.done = this.loop();
+  }
+
+  // ── store ──
+  state = () => this.s;
+  subscribe = (fn: () => void) => {
+    this.subs.add(fn);
+    return () => void this.subs.delete(fn);
+  };
+  private set(p: Partial<RunnerState>) {
+    this.s = { ...this.s, ...p };
+    this.subs.forEach((f) => f());
+  }
+  private fire(e: PlayerEvent) {
+    this.player = transition(this.player, e);
+    this.set({ status: this.player.status, depth: this.player.depth });
+  }
+  private emit(ev: RunnerEvent) {
+    try {
+      this.io.emit?.(ev);
+    } catch (e) {
+      console.warn("[runner] emit failed", e);
+    }
+  }
+  private remember(role: "tutor" | "learner", text: string) {
+    this.history.push({ role, text });
+    if (this.history.length > 6) this.history.splice(0, this.history.length - 6);
+  }
+
+  // ── gates ──
+  private inMain() {
+    return MAIN_STATUSES.includes(this.player.status) && !this.s.held;
+  }
+  /** throws if the main step was taken away; waits while held / during a barge-in */
+  private async gate(g: number) {
+    for (;;) {
+      if (this.stopped) throw new Stopped();
+      if (g !== this.gen) throw new Aborted();
+      if (this.inMain()) return;
+      await this.wake.promise;
+    }
+  }
+  /** gate for the interruption answer */
+  private async agate(a: number) {
+    for (;;) {
+      if (this.stopped) throw new Stopped();
+      if (a !== this.agen) throw new Aborted();
+      if (!this.s.held && (this.player.status === "answering" || this.player.status === "checking")) return;
+      if (this.player.status !== "paused" && this.player.status !== "listening" && !this.s.held) throw new Aborted();
+      await this.wake.promise;
+    }
+  }
+  private poke() {
+    const w = this.wake;
+    this.wake = waiter();
+    w.resolve();
+  }
+  /** abort the running main step (its in-flight chalk still finishes, so the board stays consistent) */
+  private abortMain() {
+    this.gen++;
+    this.answerW?.resolve({ kind: "abort" });
+    this.answerW = null;
+    this.pendingAnswer = null;
+    this.nextW?.resolve();
+    this.nextW = null;
+    this.poke();
+  }
+  private freeze() {
+    this.speech?.pause();
+    this.stage.board.setPaused?.(true);
+  }
+  private thaw() {
+    this.speech?.resume();
+    this.stage.board.setPaused?.(false);
+  }
+  private hush() {
+    this.speech?.stop();
+    this.speech = null;
+    this.stage.board.setPaused?.(false);
+  }
+
+  // ── loop ──
+  private async loop(): Promise<RunResult> {
+    const steps = this.script.steps;
+    try {
+      await this.restoreBoard(this.idx);
+      this.fire({ type: "START" });
+      while (this.idx < steps.length) {
+        const g = this.gen;
+        try {
+          await this.gate(g);
+          await this.inflight;
+          await this.gate(g);
+          const i = this.idx;
+          this.set({ index: i, ask: null, awaitingNext: false });
+          this.emit({ type: "step", index: i, step: steps[i] });
+          this.io.save?.({ scriptId: this.script.id, skillId: this.script.skillId, index: i, xp: this.s.xp, at: Date.now() });
+          await this.runStep(i, g);
+          if (g === this.gen) {
+            this.idx = i + 1;
+            this.chalkDone.delete(i);
+            this.misses.delete(i);
+          }
+        } catch (e) {
+          if (e instanceof Stopped) throw e;
+          if (e instanceof Aborted) continue; // whoever aborted set idx / chalk; the gate waits for the barge-in to end
+          // a broken step never dead-ends the lesson
+          console.warn("[runner] step failed", e);
+          this.emit({ type: "error", where: `step ${this.idx}`, message: (e as Error).message });
+          if (g === this.gen) this.idx++;
+        }
+      }
+      await this.toFront();
+      this.stage.tutor.event("idle");
+      void this.stage.tutor.gesture(this.s.calm ? "nod" : "celebrate").catch(() => {});
+      this.fire({ type: "FINISH" });
+      this.set({ index: steps.length, activity: "idle", ask: null, caption: null });
+      this.io.save?.(null);
+      this.emit({ type: "done", xp: this.s.xp, right: this.s.right, asked: this.s.asked });
+      return { finished: true, xp: this.s.xp, right: this.s.right, asked: this.s.asked };
+    } catch (e) {
+      if (!(e instanceof Stopped)) throw e;
+      return { finished: false, xp: this.s.xp, right: this.s.right, asked: this.s.asked };
+    }
+  }
+
+  /** rebuild the board up to step `index` instantly (resume after refresh / replay) */
+  private async restoreBoard(index: number) {
+    const { board } = this.stage;
+    if (index <= 0) return;
+    if (board.setState) {
+      board.setState(stateBeforeStep(this.script, index));
+      return;
+    }
+    for (const step of this.script.steps.slice(0, index)) for (const c of chalkOf(step)) if (c.op !== "pause") await board.run(c, { ms: 0 });
+  }
+
+  private async runStep(i: number, g: number) {
+    const step = this.script.steps[i];
+    switch (step.kind) {
+      case "say": {
+        const chalk = step.chalk ?? [];
+        if (!chalk.length) {
+          await this.toFront();
+          this.stage.tutor.lookAt(step.look ?? "learner");
+        }
+        if (step.gesture) this.gesture(step.gesture);
+        await this.speakWithChalk(step.text, chalk, "main", g, i, step.emotion, step.id);
+        return;
+      }
+      case "write":
+        await this.speakWithChalk(step.text, step.chalk, "main", g, i, undefined, step.id);
+        return;
+      case "pause":
+        await this.sleep(step.ms);
+        await this.gate(g);
+        return;
+      case "ask":
+        return this.ask(step, i, g);
+    }
+  }
+
+  private gesture(name: GestureName) {
+    if (this.s.calm && BIG_GESTURES.has(name)) name = "nod";
+    void this.stage.tutor.gesture(name).catch(() => {});
+  }
+
+  // ── speaking + chalk ──
+
+  /** Start a line; resolves with its duration once the voice has started (or 0 if it ended first). */
+  private beginLine(text: string, layer: Layer, emotion?: Emotion, stepId?: string, fromMs = 0): { sp: RunnerSpeech; started: Promise<number> } {
+    const { tutor } = this.stage;
+    const sp = this.io.speak(text, fromMs > 0 ? { layer, emotion, stepId, fromMs } : { layer, emotion, stepId });
+    this.speech = sp;
+    if (layer === "main") this.mainLine = text;
+    if (!fromMs) this.remember("tutor", text);
+    this.set({ caption: { text, layer, words: [], durationMs: 0, fromMs } });
+    tutor.event("speakStart");
+    void tutor.say(text, sp.audio ?? null).catch(() => {});
+    const started = (async () => {
+      const dur = await Promise.race([sp.started, sp.ended.then(() => 0)]);
+      let words: WordTiming[] | null = null;
+      try {
+        words = (await sp.words) ?? null;
+      } catch {
+        words = null;
+      }
+      const w = words?.length ? words : wordTimings(text, dur);
+      if (this.speech === sp) {
+        this.set({ caption: { text, layer, words: w, durationMs: dur, fromMs } });
+        this.emit({ type: "caption", text, layer, words: w, durationMs: dur, fromMs });
+      }
+      return dur;
+    })();
+    void sp.ended.then(() => {
+      tutor.event("speakEnd");
+      if (this.speech === sp) this.speech = null;
+    });
+    return { sp, started };
+  }
+
+  /**
+   * Say `text` (optional) while drawing `chalk` from the first command not yet on the board. Used for main say/write
+   * steps (g = main generation, i = step index) and for note answers (layer "note", i = -1).
+   */
+  private async speakWithChalk(
+    text: string | undefined,
+    chalk: readonly BoardCommand[],
+    layer: Layer,
+    g: number,
+    i: number,
+    emotion?: Emotion,
+    stepId?: string,
+    gate: (g: number) => Promise<void> = (x) => this.gate(x),
+  ) {
+    const from = i >= 0 ? (this.chalkDone.get(i) ?? 0) : 0;
+    const todo = chalk.slice(from);
+    await gate(g);
+    if (!text) {
+      if (!todo.length) return;
+      this.set({ activity: "writing" });
+      const ms = todo.map((c) => (c.op === "pause" ? c.ms : (this.stage.board.durationMs?.(c, layer) ?? 0)));
+      await this.drawAll(todo, ms, layer, g, i, from, gate);
+      return;
+    }
+    this.set({ activity: todo.length ? "writing" : "speaking" });
+    if (todo.length) this.stage.tutor.lookAt("board");
+    // after an interruption the same line picks up at the word where it stopped
+    const r = i >= 0 ? this.resumeAt : null;
+    if (i >= 0) this.resumeAt = null;
+    const fromMs = r && r.i === i && r.text === text ? r.ms : 0;
+    const { sp, started } = this.beginLine(text, layer, emotion, stepId, fromMs);
+    if (i >= 0 && layer === "main") this.mainSpeech = { sp, i, text };
+    if (!todo.length) {
+      await sp.ended;
+      await gate(g);
+      return;
+    }
+    // voice first; writing time ≈ speaking time; don't wait long for a slow TTS start
+    const natural = this.stage.board.durationMs ? (c: BoardCommand) => this.stage.board.durationMs!(c, layer) : undefined;
+    const fallbackMs = todo.reduce((a, c) => a + (natural ? natural(c) : commandWeight(c) * 600), 0) + this.lead;
+    const dur = await Promise.race([started, this.sleep(1500).then(() => fallbackMs + fromMs)]);
+    await this.sleep(this.lead);
+    await gate(g);
+    const ms = chalkSchedule(todo, Math.max(0, dur - fromMs), natural, this.lead);
+    await Promise.all([sp.ended, this.drawAll(todo, ms, layer, g, i, from, gate)]);
+    await gate(g);
+  }
+
+  private async drawAll(cmds: readonly BoardCommand[], ms: number[], layer: Layer, g: number, i: number, from: number, gate: (g: number) => Promise<void>) {
+    const { tutor } = this.stage;
+    const epoch = this.chalkEpoch;
+    tutor.event("writeStart");
+    try {
+      for (let k = 0; k < cmds.length; k++) {
+        await gate(g);
+        const c = cmds[k];
+        if (c.op === "pause") {
+          await this.sleep(c.ms);
+          continue;
+        }
+        const p = this.drawOne(c, layer, ms[k]).then(() => {
+          if (i >= 0 && epoch === this.chalkEpoch) this.chalkDone.set(i, Math.max(this.chalkDone.get(i) ?? 0, from + k + 1));
+        });
+        this.inflight = p.catch(() => {});
+        await p;
+      }
+    } finally {
+      tutor.event("writeEnd");
+    }
+  }
+
+  /** One chalk command: the stage's own write (walk + IK + push-in) or the §3 primitives. */
+  private async drawOne(c: BoardCommand, layer: Layer, ms: number) {
+    const st = this.stage;
+    const calm = this.s.calm;
+    if (st.write) {
+      this.atBoard = this.atBoard || isDraw(c);
+      await st.write(c, { layer, ms: ms > 0 ? ms : undefined, zoom: !calm });
+      return;
+    }
+    if (!isDraw(c)) {
+      await st.board.run(c, { layer });
+      return;
+    }
+    if (!this.atBoard) {
+      this.atBoard = true;
+      await Promise.all([st.tutor.walkTo(st.spots.board), calm ? null : st.camera.pushIn("board")]);
+    }
+    const strokes = st.board.strokePath(c, layer).filter((s) => s.length > 1);
+    const len = (s: { x: number; y: number }[]) => s.reduce((a, p, k) => (k ? a + Math.hypot(p.x - s[k - 1].x, p.y - s[k - 1].y) : 0), 0);
+    const lens = strokes.map(len);
+    const total = lens.reduce((a, b) => a + b, 0) || 1;
+    const dur = ms > 0 ? ms : (st.board.durationMs?.(c, layer) ?? 600);
+    const follow = (async () => {
+      for (let k = 0; k < strokes.length; k++) {
+        await st.tutor.write(
+          strokes[k].map((p) => st.flatToWorld(p.x, p.y)),
+          (dur * lens[k]) / total,
+        );
+        st.tutor.penUp();
+      }
+    })();
+    await Promise.all([st.board.run(c, { layer, ms: ms > 0 ? ms : undefined }), follow]);
+  }
+
+  private async toFront() {
+    const st = this.stage;
+    if (!this.atBoard) return;
+    this.atBoard = false;
+    if (st.toFront) return st.toFront(this.s.calm ? { keepZoom: true } : undefined);
+    await Promise.all([st.tutor.walkTo(st.spots.front), this.s.calm ? null : st.camera.reset()]);
+  }
+
+  // ── ask ──
+
+  private async ask(step: AskStep, i: number, g: number) {
+    const { tutor } = this.stage;
+    const mode = answerModeOf(step);
+    await this.toFront();
+    await this.gate(g);
+    tutor.lookAt("learner");
+    tutor.event("askQuestion");
+    let misses = this.misses.get(i) ?? 0;
+    const canShow = () => misses >= (this.opts.showAnswerAfter ?? 2);
+    this.fire({ type: "ASK_REACHED" });
+    this.set({ activity: "speaking", ask: { step, mode, misses, hint: null, canShowAnswer: canShow() } });
+    this.emit({ type: "ask", stepId: step.id, text: step.text, mode, choices: step.expect.choices, prompt: step.expect.prompt });
+    // the question is said with the answer UI already up: a quick learner may answer during it
+    let talk = this.talk([step.text], g, "encouraging", step.id);
+    for (;;) {
+      this.answerW = waiter<AnswerInput>();
+      if (this.pendingAnswer) this.answerW.resolve(this.pendingAnswer);
+      this.pendingAnswer = null;
+      const input = await this.answerW.promise;
+      this.answerW = null;
+      await this.gate(g);
+      this.speech?.stop();
+      await talk;
+      if (input.kind === "abort") throw new Aborted();
+      if (input.kind === "show") {
+        const ans = this.io.spokenAnswer?.(step.expect.answer) ?? step.expect.answer;
+        this.emit({ type: "reveal", stepId: step.id, answer: step.expect.answer });
+        this.set({ ask: null, combo: 0 });
+        this.fire({ type: "ANSWER_CORRECT" }); // back to "speaking": the lesson goes on
+        this.set({ asked: this.s.asked + 1 });
+        await this.speakWithChalk(`${REVEAL_PREFIX} ${ans}.`, [], "main", g, -1, "encouraging", step.id);
+        return;
+      }
+      this.remember("learner", input.text);
+      this.set({ activity: "thinking" });
+      let res: { correct: boolean; xp?: number };
+      try {
+        res = await this.io.check(step, input.text, { misses, hintUsed: misses > 0 });
+      } catch (e) {
+        this.emit({ type: "error", where: "check", message: (e as Error).message });
+        this.set({ activity: "waiting" });
+        talk = Promise.resolve();
+        continue;
+      }
+      await this.gate(g);
+      if (res.correct) {
+        const xp = res.xp ?? 0;
+        tutor.event("answerRight");
+        this.gesture(misses ? "thumbsUp" : "cheer");
+        this.fire({ type: "ANSWER_CORRECT" });
+        this.set({ ask: null, xp: this.s.xp + xp, combo: this.s.combo + 1, right: this.s.right + 1, asked: this.s.asked + 1 });
+        this.emit({ type: "answer", stepId: step.id, given: input.text, correct: true, xp, misses });
+        if (this.opts.confirmRight) {
+          this.nextW = waiter();
+          this.set({ awaitingNext: true });
+          const said = this.talk([step.right], g, "excited", step.id);
+          await this.nextW.promise;
+          this.nextW = null;
+          this.set({ awaitingNext: false });
+          this.speech?.stop();
+          await said;
+          await this.gate(g);
+        } else {
+          await this.speakWithChalk(step.right, [], "main", g, -1, "excited", step.id);
+        }
+        return;
+      }
+      misses++;
+      this.misses.set(i, misses);
+      tutor.event("answerWrong");
+      this.gesture("encourage");
+      const hint = step.hints.length ? step.hints[Math.min(misses - 1, step.hints.length - 1)] : null;
+      this.set({ combo: 0, activity: "speaking", ask: { step, mode, misses, hint, canShowAnswer: canShow() } });
+      this.emit({ type: "answer", stepId: step.id, given: input.text, correct: false, xp: 0, misses });
+      this.emit({ type: "hint", stepId: step.id, text: hint, misses, canShowAnswer: canShow() });
+      talk = this.talk(hint ? [step.wrong, hint] : [step.wrong], g, "encouraging", step.id);
+    }
+  }
+
+  /** Say lines one after another in the background (an answer may cut them short). Never throws. */
+  private talk(lines: string[], g: number, emotion: Emotion, stepId: string): Promise<void> {
+    return (async () => {
+      for (const line of lines) {
+        await this.gate(g);
+        const { sp } = this.beginLine(line, "main", emotion, stepId);
+        await sp.ended;
+      }
+      if (g === this.gen && this.inMain()) this.set({ activity: "waiting" });
+    })().catch(() => {});
+  }
+
+  // ── controls ──
+
+  answer(given: string) {
+    const t = given.trim();
+    if (!t || !this.s.ask || !this.inMain()) return;
+    if (this.answerW) this.answerW.resolve({ kind: "answer", text: t });
+    else this.pendingAnswer = { kind: "answer", text: t };
+  }
+  showAnswer() {
+    if (!this.s.ask?.canShowAnswer || !this.inMain()) return;
+    if (this.answerW) this.answerW.resolve({ kind: "show" });
+    else this.pendingAnswer = { kind: "show" };
+  }
+  next() {
+    this.nextW?.resolve();
+  }
+
+  bargeIn(): boolean {
+    if (this.stopped || this.s.held || !canBargeIn(this.player)) return false;
+    this.preBarge = this.player.status;
+    this.freeze();
+    this.fire({ type: "BARGE_IN" });
+    this.fire({ type: "LISTEN" });
+    this.stage.tutor.event("idle");
+    this.stage.tutor.lookAt("learner");
+    this.set({ activity: "listening" });
+    this.emit({ type: "listening" });
+    return true;
+  }
+
+  cancel() {
+    if (this.player.status !== "paused" && this.player.status !== "listening") return;
+    if (this.player.depth === 1) {
+      // the mic closed during an interruption answer: back to that answer (or its check), same resume point
+      this.player = { status: this.preBarge, resumeTo: this.player.resumeTo, depth: 0 };
+      this.set({ status: this.player.status, depth: 0 });
+    } else this.fire({ type: "CANCEL" });
+    this.thaw();
+    this.set({ activity: this.s.ask ? "waiting" : "speaking" });
+    this.poke();
+  }
+
+  async question(text: string) {
+    const q = text.trim();
+    if (this.stopped) return;
+    if (this.player.status !== "paused" && this.player.status !== "listening" && this.player.status !== "checking") {
+      if (!this.bargeIn()) return;
+    }
+    if (!q) return this.cancel();
+    this.remember("learner", q);
+    if (isRestartRequest(q)) return this.restart();
+    this.lastQuestion = q;
+    await this.answerQuestion(q, false);
+  }
+
+  async explainAgain() {
+    if (this.player.status !== "checking" || !this.lastQuestion) return;
+    this.fire({ type: "EXPLAIN_AGAIN" });
+    await this.answerQuestion(this.lastQuestion, true, true);
+  }
+
+  /** the interruption: main step aborted (resumes at its chalk cursor), answer played on the note layer, then the check */
+  private async answerQuestion(q: string, simpler: boolean, already = false) {
+    // the main line stops here; its in-flight chalk command finishes so nothing is half-drawn
+    this.agen++;
+    const a = this.agen;
+    this.checkW?.resolve("abort");
+    const ms = this.mainSpeech && this.speech === this.mainSpeech.sp ? this.mainSpeech.sp.position() : -1;
+    if (ms >= 0 && this.mainSpeech) {
+      // back to the start of the word it stopped in
+      const words = this.s.caption?.text === this.mainSpeech.text ? this.s.caption.words : [];
+      const w = [...words].reverse().find((x) => x.start <= ms);
+      this.resumeAt = { i: this.mainSpeech.i, text: this.mainSpeech.text, ms: Math.max(0, w ? w.start : ms - 300) };
+    }
+    this.hush();
+    this.abortMain();
+    if (!already) this.fire({ type: "QUESTION_SENT" });
+    this.set({ activity: "thinking", ask: this.s.ask, caption: null });
+    this.emit({ type: "thinking", question: q });
+    this.stage.tutor.lookAt("learner");
+    void this.stage.tutor.gesture("think").catch(() => {});
+    const i = Math.min(this.idx, this.script.steps.length - 1);
+    const st = this.script.steps[i];
+    let steps: Step[] = [];
+    try {
+      if (this.io.interrupt) {
+        steps = await this.io.interrupt({
+          question: q,
+          simpler,
+          scriptId: this.script.id,
+          skillId: this.script.skillId,
+          step: i,
+          steps: this.script.steps.length,
+          stepId: st && "id" in st ? st.id : undefined,
+          segment: this.mainLine,
+          board: describeBoard(this.stage.board.getState?.() ?? stateBeforeStep(this.script, i)),
+          history: [...this.history],
+        });
+      }
+    } catch (e) {
+      this.emit({ type: "error", where: "interrupt", message: (e as Error).message });
+    }
+    if (this.stopped || a !== this.agen) return;
+    if (!steps.length) steps = [{ kind: "say", id: "no-answer", text: NO_ANSWER_LINE, emotion: "encouraging" }];
+    this.fire({ type: "REPLY_READY" });
+    try {
+      await this.playAnswer(steps, a);
+      await this.agate(a);
+      this.fire({ type: "REPLY_END" });
+      this.set({ activity: "speaking" });
+      this.emit({ type: "check", text: CHECK_LINE });
+      this.checkW = waiter();
+      const { sp } = this.beginLine(CHECK_LINE, "note", "encouraging", "check");
+      await sp.ended;
+      if (a === this.agen && this.player.status === "checking") this.set({ activity: "waiting" });
+    } catch (e) {
+      if (!(e instanceof Aborted) && !(e instanceof Stopped)) throw e;
+    }
+  }
+
+  private async playAnswer(steps: Step[], a: number) {
+    const gate = (x: number) => this.agate(x);
+    for (const step of steps) {
+      await this.agate(a);
+      if (step.kind === "pause") {
+        await this.sleep(step.ms);
+        continue;
+      }
+      if (step.kind === "ask") {
+        // a question inside an answer is just said (the answer UI belongs to the main lesson)
+        await this.speakWithChalk(step.text, [], "note", a, -1, "encouraging", step.id, gate);
+        continue;
+      }
+      const chalk = step.kind === "say" ? (step.chalk ?? []) : step.chalk;
+      if (!chalk.length) {
+        await this.toFront();
+        this.stage.tutor.lookAt("learner");
+      }
+      await this.speakWithChalk(step.text, chalk, "note", a, -1, step.kind === "say" ? step.emotion : undefined, step.id, gate);
+    }
+  }
+
+  continue() {
+    if (this.player.status !== "checking" && this.player.status !== "answering") return;
+    this.agen++;
+    this.hush();
+    this.checkW?.resolve("continue");
+    this.checkW = null;
+    const b = this.stage.board;
+    if (b.getState && b.setState) b.setState(clearNotes(b.getState()));
+    this.emit({ type: "noteCleared" });
+    this.fire({ type: "CONTINUE" });
+    this.set({ activity: "speaking", caption: null });
+    this.poke(); // the loop re-enters the interrupted step at its chalk cursor
+  }
+
+  /** "boshidan" / "doskani o'chir": the lesson starts over (never a note answer) */
+  private async restart() {
+    this.agen++;
+    this.hush();
+    this.idx = 0;
+    this.chalkEpoch++;
+    this.chalkDone.clear();
+    this.misses.clear();
+    this.abortMain();
+    await this.inflight;
+    this.resumeAt = null;
+    await this.stage.board.clear();
+    this.player = { status: "speaking", resumeTo: null, depth: 0 };
+    this.set({ status: "speaking", depth: 0, ask: null, caption: null, combo: 0, activity: "speaking" });
+    this.emit({ type: "restart" });
+    this.poke();
+  }
+
+  pause() {
+    if (this.s.held || this.stopped) return;
+    this.freeze();
+    this.set({ held: true });
+  }
+  resume() {
+    if (!this.s.held || this.stopped) return;
+    this.set({ held: false });
+    if (this.player.status !== "paused" && this.player.status !== "listening") this.thaw();
+    this.poke();
+  }
+
+  skip() {
+    if (this.stopped || !this.inMain() || this.idx >= this.script.steps.length) return;
+    const i = this.idx;
+    const step = this.script.steps[i];
+    if (step.kind === "ask") {
+      // skipping a question reveals the answer (no XP), never a silent pass
+      if (this.answerW) this.answerW.resolve({ kind: "show" });
+      else this.pendingAnswer = { kind: "show" };
+      return;
+    }
+    this.hush();
+    this.resumeAt = null;
+    const b = this.stage.board;
+    const rest = chalkOf(step).slice(this.chalkDone.get(i) ?? 0);
+    this.idx = i + 1;
+    this.chalkEpoch++;
+    this.chalkDone.delete(i);
+    this.abortMain();
+    const finish = async () => {
+      await this.inflight;
+      if (b.getState && b.setState) b.setState(rest.reduce((s, c) => applyCommand(s, c, "main"), b.getState()));
+      else for (const c of rest) if (c.op !== "pause") await b.run(c, { ms: 0 });
+    };
+    this.inflight = finish().catch(() => {});
+  }
+
+  replay() {
+    if (this.stopped || !this.inMain() || this.idx >= this.script.steps.length) return;
+    const i = this.idx;
+    this.hush();
+    this.resumeAt = null;
+    this.chalkEpoch++;
+    this.chalkDone.delete(i);
+    this.abortMain();
+    const b = this.stage.board;
+    const restore = async () => {
+      await this.inflight;
+      if (b.setState) b.setState(stateBeforeStep(this.script, i));
+    };
+    this.inflight = restore().catch(() => {});
+  }
+
+  setCalm(calm: boolean) {
+    this.stage.tutor.setCalm(calm);
+    this.set({ calm });
+    if (calm) void this.stage.camera.reset(0).catch(() => {});
+  }
+
+  stop() {
+    if (this.stopped) return;
+    this.stopped = true;
+    this.agen++;
+    this.hush();
+    this.answerW?.resolve({ kind: "abort" });
+    this.nextW?.resolve();
+    this.checkW?.resolve("abort");
+    this.poke();
+  }
+}
+
+/** Play a lesson script on the stage. See the header for the API. */
+export function runLesson<P>(script: LessonScript, stage: RunnerStage<P>, io: RunnerIO, opts: RunnerOptions = {}): LessonRun {
+  return new Runner(script, stage, io, opts);
+}

@@ -2,6 +2,15 @@
 //   mode "lesson":    demo lesson (instant, pre-cached audio) or LLM-generated lesson (cached in KV)
 //   mode "interrupt": answer a learner question on the orange "note" layer, ending with a check
 // Every LLM segment is zod-validated; invalid output → retry once with the error → canned fallback.
+//
+// format "steps" (design v4, docs/interfaces-v4.md §5): the same stream, but `step` events carrying lesson-script
+// Steps (src/lib/lesson/script.ts) for the lesson runner (src/lib/lesson/runner.ts):
+//   lesson    → the demo SCRIPT, the cached generated steps, or the LLM writing Step[] (stepsLessonMessages),
+//               each object zod-validated with parseSteps, made safe, laid out; retry once; canned fallback.
+//   interrupt → the same answer sources as segments (pinned, mock, cache, LLM); each laid-out answer segment goes out
+//               as a `say` step (the runner asks "Tushunarli bo'ldimi?" itself, so the check is not sent).
+// Safety (both formats): unsafe / personal / off-topic questions get a fixed redirect line before any LLM call, and
+// every LLM line is sanitised (no links, no personal data, no markdown) before it is sent — and so before TTS.
 import { z } from "zod";
 import { getEnv } from "@/lib/env";
 import { getAI } from "@/lib/ai";
@@ -16,6 +25,11 @@ import { demoLessonFor, mockInterrupt } from "@/lib/ai/mock/lessons";
 import { cannedLesson } from "@/lib/ai/canned";
 import { TOPIC_EXAMPLE_SEGMENTS } from "@/lib/ai/prompts/examples";
 import { getSkill } from "@/data/skills";
+import { demoScriptFor } from "@/data/lessons";
+import { Step, parseSteps, type Step as ScriptStep } from "@/lib/lesson/script";
+import { newStepState, segmentToAnswerStep, segmentsToSteps, stepContinuationMessages, stepFromLLM, stepsFromText } from "@/lib/ai/llmSteps";
+import { stepsLessonMessages } from "@/lib/ai/prompts/tutor.uz";
+import { classifyQuestion, redirectLine, sanitizeSpoken } from "@/lib/ai/safety";
 import { getCharacter } from "@/config/characters";
 import { CANONICAL, matchPinned, normalizeQuestion, pinnedAnswer } from "@/lib/ai/pinned";
 import { storeGetJson, storeGetText, storePut } from "@/lib/server/store";
@@ -27,6 +41,8 @@ import type { Msg } from "@/lib/ai/types";
 
 const Body = z.object({
   mode: z.enum(["lesson", "interrupt"]),
+  /** "steps" = lesson-script Steps for the v4 lesson runner; "segments" (default) = the v1 segment player */
+  format: z.enum(["segments", "steps"]).default("segments"),
   skillId: z.string().max(128),
   characterId: z.string().max(32).default("blokbek"),
   grade: z.coerce.number().int().min(5).max(9).default(6),
@@ -98,7 +114,31 @@ async function streamLLM(
         continue;
       }
       count++;
-      await emit(r.seg);
+      await emit({ ...r.seg, say: sanitizeSpoken(r.seg.say).text });
+    }
+  }
+  return { count, raw, error: lastErr };
+}
+
+/** Stream an LLM lesson in the script format: each complete object → a valid, safe step (bad ones are dropped). */
+async function streamStepsLLM(messages: Msg[], emit: (s: ScriptStep) => Promise<void>, opts: { maxTokens: number; prior?: ScriptStep[] }) {
+  const { llm } = getAI();
+  const split = createObjectSplitter();
+  const st = newStepState(opts.prior);
+  let raw = "";
+  let count = 0;
+  let lastErr: string | undefined;
+  for await (const delta of llm.stream(messages, { maxTokens: opts.maxTokens })) {
+    raw += delta;
+    for (const obj of split(delta)) {
+      const r = stepFromLLM(obj, st);
+      if (!r.ok) {
+        lastErr = r.error;
+        console.warn("[tutor] dropped an invalid step:", r.error);
+        continue;
+      }
+      count++;
+      await emit(r.step);
     }
   }
   return { count, raw, error: lastErr };
@@ -124,8 +164,10 @@ export async function POST(req: Request) {
   // Retry after a broken stream: the client already has the first `skip` segments. They still go
   // through the layouter (so the board state matches what the client shows) but aren't re-sent.
   const prior = (b.resume?.prior ?? []).map((p) => LessonSegment.safeParse(p)).flatMap((r) => (r.success ? [r.data] : []));
-  const skip = prior.length;
-  const llmResume = b.resume?.source === "llm" && skip > 0;
+  // format "steps": the client has Steps, not segments (an LLM step lesson resumes in lessonSteps; an LLM interrupt
+  // answer in steps is simply asked again)
+  const skip = b.format === "steps" ? (b.resume?.prior ?? []).filter((p) => Step.safeParse(p).success).length : prior.length;
+  const llmResume = b.resume?.source === "llm" && skip > 0 && b.format !== "steps";
   let segIndex = 0;
   // the lesson opens by writing its topic in chalk, top-left ("Mavzu: …"); it goes through the
   // layouter with the first segment, so nothing else is written on top of it
@@ -139,12 +181,105 @@ export async function POST(req: Request) {
     s.board.some((c) => "id" in c && c.id === "_title")
       ? s
       : { ...s, board: [{ op: "write", id: "_title", x: PHONE_BACK.x + PHONE_BACK.w + 10, y: 12, size: "s", color: "ink", text: `Mavzu: ${topic}` }, ...s.board] };
+  const steps = b.format === "steps";
+  // v4 stage: no phone toolbar over the board, and scripts write their own heading
+  const layStep = mainLayouter();
   const send = (ev: string, data: unknown) => {
+    if (ev === "step") {
+      // generated lesson steps: chalk through the auto-layout (main layer), validated once more on the way out
+      const st = data as ScriptStep;
+      const laid: ScriptStep =
+        st.kind === "say" && st.chalk?.length
+          ? { ...st, chalk: layStep({ board: st.chalk }).board }
+          : st.kind === "write"
+            ? { ...st, chalk: layStep({ board: st.chalk }).board }
+            : st;
+      const ok = Step.safeParse(laid);
+      if (!ok.success || segIndex++ < skip) return Promise.resolve();
+      return sendRaw("step", ok.data);
+    }
     if (ev !== "segment") return sendRaw(ev, data);
+    if (steps) {
+      // interrupt answers in the script format: the laid-out answer segment → a say step (the check is the runner's)
+      const step = segmentToAnswerStep(data as Seg);
+      if (segIndex++ < skip || !step) return Promise.resolve();
+      return sendRaw("step", step);
+    }
     const first = segIndex === 0;
     const out = b.mode === "lesson" ? layMain(first ? withTitle(data as Seg) : (data as Seg)) : data;
     if (segIndex++ < skip) return Promise.resolve();
     return sendRaw(ev, out);
+  };
+
+  /** format "steps", mode "lesson": demo script → cached steps → canned (mock / rate limit) → LLM (retry once) → canned */
+  const lessonSteps = async () => {
+    const script = demoScriptFor(skill.id);
+    const cacheKey = `lesson-steps:v1:${skill.id}:${ch.id}`;
+    const priorSteps = (b.resume?.prior ?? []).flatMap((p) => {
+      const r = Step.safeParse(p);
+      return r.success ? [r.data] : [];
+    });
+    const sendAll = async (list: ScriptStep[]) => {
+      for (const s of list) await send("step", s);
+    };
+    const canned = () => segmentsToSteps(cannedLesson(skill), skill.id);
+    if (b.resume?.source === "llm" && priorSteps.length) {
+      // continue the SAME generated lesson; the client already has `priorSteps` (they only rebuild the layout state)
+      await send("meta", { source: "llm", format: "steps", resumedAt: priorSteps.length });
+      for (const s of priorSteps) if (s.kind === "say" || s.kind === "write") layStep({ board: s.chalk ?? [] });
+      segIndex = skip; // only the new steps are sent (none of them is skipped)
+      const mastery = userId ? ((await getMastery(userId))[skill.id] ?? 0.3) : 0.3;
+      const msgs = stepContinuationMessages(stepsLessonMessages({ ch, skill, grade: b.grade, mastery, mistakes: [] }), priorSteps);
+      await streamStepsLLM(msgs, (s) => send("step", s), { maxTokens: 4000, prior: priorSteps }).catch((e) =>
+        console.warn("[tutor] steps continuation failed", (e as Error).message),
+      );
+      return;
+    }
+    if (script && !b.fresh) {
+      await send("meta", { source: "demo", format: "steps", scriptId: script.id, title: script.title, tutorId: script.tutorId ?? null });
+      // hand-laid-out by the content team: sent as is (no auto-layout)
+      for (const s of script.steps) if (segIndex++ >= skip) await sendRaw("step", s);
+      return;
+    }
+    const cached = !b.fresh ? await storeGetJson<unknown[]>(cacheKey) : null;
+    const cachedOk = cached?.length ? parseSteps(cached) : null;
+    if (cachedOk?.ok) {
+      await send("meta", { source: "cache", format: "steps", scriptId: `gen-${skill.id}` });
+      for (const s of cachedOk.value) if (segIndex++ >= skip) await sendRaw("step", s);
+      return;
+    }
+    if (ai.mock || !(await rateLimit(`llm:${clientKey(req, userId)}`, 20))) {
+      await send("meta", { source: "canned", format: "steps", scriptId: `gen-${skill.id}`, reason: ai.mock ? "mock" : "rate-limited" });
+      await sendAll(canned());
+      return;
+    }
+    const mastery = userId ? ((await getMastery(userId))[skill.id] ?? 0.3) : 0.3;
+    const mistakes = userId ? await recentMistakes(userId, skill.id).catch(() => []) : [];
+    const msgs = stepsLessonMessages({ ch, skill, grade: b.grade, mastery, mistakes });
+    const got: ScriptStep[] = [];
+    await send("meta", { source: "llm", format: "steps", scriptId: `gen-${skill.id}` });
+    const emit = async (s: ScriptStep) => {
+      got.push(s);
+      await send("step", s);
+    };
+    const r = await streamStepsLLM(msgs, emit, { maxTokens: 4000 }).catch((e) => ({ count: 0, raw: "", error: (e as Error).message }));
+    if (!got.length) {
+      // retry once with the validation error appended
+      const retry = [
+        ...msgs,
+        { role: "assistant" as const, content: r.raw.slice(0, 2000) },
+        { role: "user" as const, content: `Xato: ${r.error ?? "JSON emas"}. Faqat to'g'ri JSON massiv (qadamlar) qaytar.` },
+      ];
+      const text = await ai.llm.complete(retry, { maxTokens: 4000 }).catch(() => "");
+      for (const s of stepsFromText(text).steps) await emit(s);
+    }
+    if (!got.some((s) => s.kind === "say" || s.kind === "ask")) {
+      console.warn("[tutor] LLM steps failed, canned fallback", r.error);
+      await send("meta", { source: "canned", format: "steps", scriptId: `gen-${skill.id}`, reason: "llm-failed" });
+      await sendAll(canned());
+      return;
+    }
+    if (got.some((s) => s.kind === "ask")) await storePut(cacheKey, JSON.stringify(got), { ttlSec: 60 * 60 * 24 * 7 });
   };
 
   const t0 = Date.now();
@@ -152,6 +287,11 @@ export async function POST(req: Request) {
   const ans = { source: "", reason: "", question: "", key: "", display: "note" as AnswerDisplay, segments: 0 };
   const run = async () => {
     try {
+      if (b.mode === "lesson" && steps) {
+        if (userId) await startLessonRow(userId, skill.id).catch(() => {});
+        await lessonSteps();
+        return;
+      }
       if (b.mode === "lesson") {
         if (userId) await startLessonRow(userId, skill.id).catch(() => {});
         const demo = demoLessonFor(skill.id);
@@ -255,6 +395,12 @@ export async function POST(req: Request) {
         await emitAnswer({ id: "sys1", type: "explain", layer: "note", emotion: "encouraging", say: line, board: [] }, "note");
         await emitAnswer(CHECK, "note");
       };
+      // Kid safety first: unsafe / personal-data / off-topic questions get a fixed friendly line, no LLM call.
+      const cls = classifyQuestion(question);
+      const line = redirectLine(cls);
+      // log nothing identifying: personal data / self-harm questions are not stored in the answer log
+      if (cls === "personal" || cls === "selfharm") ans.question = `(${cls}: not logged)`;
+      if (line) return say("safety", line, cls);
       // Demo questions (and close variants, full phrase) → the pinned, reviewed answer for this tutor.
       // It stays on the side slate: it circles the lesson's own fraction bars, which a wipe would remove.
       const pin = b.simpler ? null : matchPinned(skill.id, question);
