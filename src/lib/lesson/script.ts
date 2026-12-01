@@ -2,16 +2,23 @@
 //
 // Format
 // ------
-//   LessonScript = { id, skillId, title, tutorId?, steps: Step[] }
+//   LessonScript = { id, skillId, title, tutorId?, skills?, steps: Step[] }
 //   Step =
 //    | { kind: "say";   id, text, emotion?, gesture?, look?, chalk? }   // tutor speaks; chalk (if any) is drawn WHILE speaking
 //    | { kind: "write"; id, text?, chalk }                              // tutor walks to the board and writes; text = optional line said while writing
-//    | { kind: "ask";   id, text, expect, hints, right, wrong, answerMode? }
+//    | { kind: "ask";   id, text, expect, hints, right, wrong, answerMode?, skills?, distractors? }
 //    | { kind: "pause"; ms }
 //
 // - Every spoken line (say/write text, ask text, hints, right, wrong) is Uzbek (Latin script), at most 2 sentences,
 //   numbers spelled as words so TTS reads them well ("oltidan besh", not "5/6").
-// - `chalk` uses the existing board command language (`BoardCommand`, src/lib/ai/schema.ts) on the 1000×625 board.
+// - `chalk` uses the existing board command language (`BoardCommand`, src/lib/ai/schema.ts). Coordinates are the flat
+//   1000×625 board (BOARD_W × BOARD_H); scripts keep every stroke inside the 1000×620 authoring box (SCRIPT_BOARD),
+//   agreed with To2-scene in docs/interfaces.md.
+// - Skill tags: `skills` on the script and on each ask are ids from src/data/skills.uz.json (To2-plans / mastery use
+//   them). `skillsOf(script, step?)` falls back to [script.skillId].
+// - Choice asks show exactly CHOICE_COUNT (3) answers: the right one + 2 distractors. Every distractor is listed in
+//   `distractors` with a named misconception id and a spoken `feedback` line (why it is tempting + the fix).
+//   Open asks (`type` / `voice`) may list common wrong answers the same way. `feedbackFor(step, given)` picks the line.
 // - `expect` is the existing `Expect`; the server/client checks answers with mathjs (src/lib/learning/checker.ts).
 // - `ask`: the runner shows the answer UI (`answerMode`, default: "choice" when `expect.choices` exist, else "type"),
 //   says `hints[n]` after the n-th miss (the last hint repeats), `wrong` on every miss and `right` on success.
@@ -26,7 +33,7 @@
 //   scriptToSegments(script)       → the reverse, so a script can play on the existing segment player
 import { z } from "zod";
 import { BoardCommand, EMOTIONS, Expect, parseBoard, type LessonSegment } from "@/lib/ai/schema";
-import { BOARD_H, BOARD_W, bbox, isDraw } from "@/lib/board/model";
+import { bbox, isDraw } from "@/lib/board/model";
 
 // Mirrors of the tutor runtime types (§2). src/lib/tutor/** may not exist yet on every branch, so they live here as
 // zod enums; when the runtime lands, these must stay equal to its `TripoId` / `GestureName` / lookAt string targets.
@@ -42,6 +49,23 @@ export type AnswerMode = (typeof ANSWER_MODES)[number];
 const stepId = z.string().trim().min(1, "id is empty").max(64);
 const spoken = z.string().trim().min(1, "text is empty").max(300, "text is longer than 300 characters");
 const chalkList = z.array(BoardCommand).max(40);
+const skillTag = z.string().trim().min(1).max(64);
+const skillTags = z.array(skillTag).min(1, "skills is empty").max(6);
+
+/** Choice questions show exactly this many answers (the right one + 2 distractors). */
+export const CHOICE_COUNT = 3;
+/** The authoring box for lesson chalk (agreed with To2-scene): inside the 1000×625 board, 5 px clear at the bottom. */
+export const SCRIPT_BOARD = { w: 1000, h: 620 } as const;
+
+/** A wrong answer tied to a named misconception. `feedback` is spoken when the learner gives exactly this answer. */
+export const Distractor = z.object({
+  answer: z.coerce.string().trim().min(1).max(60),
+  misconception: z
+    .string()
+    .trim()
+    .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "misconception must be a kebab-case id"),
+  feedback: spoken,
+});
 
 export const SayStep = z.object({
   kind: z.literal("say"),
@@ -67,6 +91,8 @@ export const AskStep = z.object({
   right: spoken,
   wrong: spoken,
   answerMode: z.enum(ANSWER_MODES).optional(),
+  skills: skillTags.optional(),
+  distractors: z.array(Distractor).max(6).optional(),
 });
 export const PauseStep = z.object({ kind: z.literal("pause"), ms: z.number().int().min(0).max(10_000) });
 
@@ -77,6 +103,7 @@ export const LessonScript = z.object({
   skillId: z.string().trim().min(1).max(64),
   title: z.string().trim().min(1).max(120),
   tutorId: z.enum(TRIPO_IDS).optional(),
+  skills: skillTags.optional(),
   steps: Steps,
 });
 
@@ -84,6 +111,7 @@ export type SayStep = z.infer<typeof SayStep>;
 export type WriteStep = z.infer<typeof WriteStep>;
 export type AskStep = z.infer<typeof AskStep>;
 export type PauseStep = z.infer<typeof PauseStep>;
+export type Distractor = z.infer<typeof Distractor>;
 export type Step = z.infer<typeof Step>;
 export type LessonScript = z.infer<typeof LessonScript>;
 
@@ -181,7 +209,9 @@ export interface ScriptIssue {
     | "chalk-bounds"
     | "chalk-target"
     | "self-correction"
-    | "no-ask";
+    | "no-ask"
+    | "skill-tags"
+    | "distractors";
   message: string;
 }
 
@@ -213,6 +243,7 @@ export function spokenLines(step: Step): { label: string; text: string }[] {
         ...step.hints.map((h, i) => ({ label: `hints[${i}]`, text: h })),
         { label: "right", text: step.right },
         { label: "wrong", text: step.wrong },
+        ...(step.distractors ?? []).map((d, i) => ({ label: `distractors[${i}].feedback`, text: d.feedback })),
       ];
     case "pause":
       return [];
@@ -226,18 +257,57 @@ export function answerModeOf(step: AskStep): AnswerMode {
   return step.answerMode ?? (step.expect.choices?.length ? "choice" : "type");
 }
 
+/** Skill tags of an ask (or of the whole script): its own `skills`, else the script's, else [script.skillId]. */
+export function skillsOf(script: Pick<LessonScript, "skillId" | "skills">, step?: Step): string[] {
+  if (step?.kind === "ask" && step.skills?.length) return step.skills;
+  return script.skills?.length ? script.skills : [script.skillId];
+}
+
+/** The distractor the learner's answer matches (same text, ignoring case/spaces/apostrophe style), if any. */
+export function distractorFor(step: AskStep, given: string): Distractor | undefined {
+  const g = normChoice(given);
+  return step.distractors?.find((d) => normChoice(d.answer) === g);
+}
+
+/** What the tutor says after a miss: the matching distractor's feedback, else the generic `wrong` line. */
+export function feedbackFor(step: AskStep, given: string): string {
+  return distractorFor(step, given)?.feedback ?? step.wrong;
+}
+
+export interface ValidateOptions {
+  /** Known skill ids (e.g. from src/data/skills.uz.json); unknown tags become errors. Omit to skip the check. */
+  skillIds?: Iterable<string>;
+  /** Known misconception ids (e.g. src/data/lessons/misconceptions.ts); unknown ids become errors. */
+  misconceptionIds?: Iterable<string>;
+}
+
 /**
  * Content rules for a script (on top of the zod shape):
  * - every spoken line ≤ 2 sentences (error) and TTS-friendly, no digits or math symbols (warn);
  * - every ask has ≥ 1 hint, non-empty right/wrong (zod), choices when shown as choices, the answer among them;
- * - every chalk command is valid against the board command schema; draw commands stay on the 1000×625 board (warn);
+ * - choice asks show exactly 3 answers, each wrong one listed in `distractors` with a named misconception (error);
+ * - skill tags on the script and every ask (warn if missing; error if unknown when `opts.skillIds` is given);
+ * - every chalk command is valid against the board command schema; draw commands stay in the 1000×620 box (warn);
  *   highlight/strike/erase/arrow targets were drawn earlier (error);
  * - at most one self-correction (`strike`) per lesson (warn); at least one ask (warn); unique step ids (error).
  */
-export function validateLessonScript(script: LessonScript): { ok: boolean; issues: ScriptIssue[] } {
+export function validateLessonScript(script: LessonScript, opts: ValidateOptions = {}): { ok: boolean; issues: ScriptIssue[] } {
   const issues: ScriptIssue[] = [];
+  const knownSkills = opts.skillIds ? new Set(opts.skillIds) : null;
+  const knownMis = opts.misconceptionIds ? new Set(opts.misconceptionIds) : null;
   const add = (level: ScriptIssue["level"], index: number, step: Step | undefined, rule: ScriptIssue["rule"], message: string) =>
     issues.push({ level, index, stepId: step && "id" in step ? step.id : undefined, rule, message });
+
+  const checkSkills = (tags: string[], index: number, step: Step | undefined, where: string) => {
+    if (new Set(tags).size !== tags.length) add("error", index, step, "skill-tags", `${where} has a skill tag twice`);
+    if (knownSkills) for (const t of tags) if (!knownSkills.has(t)) add("error", index, step, "skill-tags", `${where}: unknown skill "${t}"`);
+  };
+  if (!script.skills?.length) add("warn", -1, undefined, "skill-tags", "the script has no skill tags (skills)");
+  else {
+    checkSkills(script.skills, -1, undefined, "skills");
+    if (!script.skills.includes(script.skillId)) add("error", -1, undefined, "skill-tags", `skills does not include skillId "${script.skillId}"`);
+  }
+  if (knownSkills && !knownSkills.has(script.skillId)) add("error", -1, undefined, "skill-tags", `unknown skillId "${script.skillId}"`);
 
   const seen = new Set<string>();
   const drawn = new Set<string>();
@@ -259,12 +329,32 @@ export function validateLessonScript(script: LessonScript): { ok: boolean; issue
       if (step.hints.length < 1) add("error", i, step, "ask-hints", "an ask needs at least one hint");
       if (new Set(step.hints.map(normChoice)).size !== step.hints.length) add("warn", i, step, "ask-hints", "two hints are the same");
       const choices = step.expect.choices ?? [];
-      if (answerModeOf(step) === "choice" || step.expect.kind === "choice") {
-        if (choices.length < 2) add("error", i, step, "ask-choices", "a choice question needs at least 2 choices");
-        else if (!choices.some((c) => normChoice(c) === normChoice(step.expect.answer)))
+      const answer = normChoice(step.expect.answer);
+      // an open ask may still carry choices (a fallback the runner can show); then the same rules apply
+      const hasChoices = answerModeOf(step) === "choice" || step.expect.kind === "choice" || choices.length > 0;
+      if (hasChoices) {
+        if (choices.length !== CHOICE_COUNT)
+          add("error", i, step, "ask-choices", `a question shows exactly ${CHOICE_COUNT} answers, this one has ${choices.length}`);
+        if (!choices.some((c) => normChoice(c) === answer))
           add("error", i, step, "ask-choices", `the answer "${step.expect.answer}" is not one of the choices`);
       }
       if (new Set(choices.map(normChoice)).size !== choices.length) add("error", i, step, "ask-choices", "two choices are the same");
+      if (!step.skills?.length) add("warn", i, step, "skill-tags", "the ask has no skill tags (skills)");
+      else checkSkills(step.skills, i, step, "skills");
+      const ds = step.distractors ?? [];
+      const dAnswers = ds.map((d) => normChoice(d.answer));
+      if (new Set(dAnswers).size !== dAnswers.length) add("error", i, step, "distractors", "two distractors have the same answer");
+      if (dAnswers.includes(answer)) add("error", i, step, "distractors", `a distractor equals the right answer "${step.expect.answer}"`);
+      if (hasChoices) {
+        for (const c of choices) {
+          const n = normChoice(c);
+          if (n !== answer && !dAnswers.includes(n)) add("error", i, step, "distractors", `choice "${c}" has no distractor (name its misconception)`);
+        }
+        for (const d of ds)
+          if (!choices.some((c) => normChoice(c) === normChoice(d.answer)))
+            add("error", i, step, "distractors", `distractor "${d.answer}" is not one of the choices`);
+      }
+      if (knownMis) for (const d of ds) if (!knownMis.has(d.misconception)) add("error", i, step, "distractors", `unknown misconception "${d.misconception}"`);
     }
     const chalk = step.kind === "say" || step.kind === "write" ? step.chalk ?? [] : [];
     chalk.forEach((cmd, k) => {
@@ -288,8 +378,8 @@ export function validateLessonScript(script: LessonScript): { ok: boolean; issue
         if (c.op !== "strike") drawn.add(c.id);
         if (c.op !== "divider" && c.op !== "strike" && !(c.op === "arrow" && (typeof c.from === "string" || typeof c.to === "string"))) {
           const b = bbox(c);
-          if (b.x < 0 || b.y < 0 || b.x + b.w > BOARD_W || b.y + b.h > BOARD_H)
-            add("warn", i, step, "chalk-bounds", `chalk[${k}] (${c.op} "${c.id}") leaves the ${BOARD_W}×${BOARD_H} board`);
+          if (b.x < 0 || b.y < 0 || b.x + b.w > SCRIPT_BOARD.w || b.y + b.h > SCRIPT_BOARD.h)
+            add("warn", i, step, "chalk-bounds", `chalk[${k}] (${c.op} "${c.id}") leaves the ${SCRIPT_BOARD.w}×${SCRIPT_BOARD.h} authoring box`);
         }
       }
     });
@@ -306,6 +396,7 @@ export interface ScriptMeta {
   skillId: string;
   title: string;
   tutorId?: TripoId;
+  skills?: string[];
 }
 
 /** Used when a converted `ask` has no following praise / no wrong line in the source. */
