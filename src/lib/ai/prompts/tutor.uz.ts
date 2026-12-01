@@ -2,6 +2,7 @@
 // Subject-aware: the subject (src/config/subjects.ts) gives the tutor's role, flavour, terms and the
 // board commands it may use. Matematika is the default.
 import type { Msg } from "../types";
+import { demoScriptFor } from "@/data/lessons";
 import type { CharacterConfig } from "@/config/characters";
 import type { Skill } from "@/data/skills";
 import { subjectOfSkill, getSubject, type SubjectConfig } from "@/config/subjects";
@@ -164,6 +165,47 @@ Doskada: ${JSON.stringify(board.slice(0, 30))}
 Oxirgi suhbat: ${history.map((h) => `${h.role === "user" ? "O'quvchi" : "Ustoz"}: ${h.text}`).join(" | ")}
 O'quvchining savoli: "${question}"
 Faqat JSON massiv.`,
+    },
+  ];
+}
+
+// ── lesson SCRIPT format (docs/interfaces-v4.md §4/§5): the LLM writes Step[] instead of segments ─────────────────
+
+const STEP_SPEC = `Qadam turlari (JSON massiv, har element bitta qadam):
+{"kind":"say","id","text","emotion"?:"neutral|happy|thinking|excited|encouraging","gesture"?:"wave|point|thumbsUp|think|nod|encourage","look"?:"learner|board","chalk"?:[...]} — ustoz gapiradi; chalk bo'lsa, gapirayotganda doskaga yozadi.
+{"kind":"write","id","text"?,"chalk":[...]} — ustoz doskaga borib yozadi (text = yozayotganda aytadigan gap, ixtiyoriy).
+{"kind":"ask","id","text","expect":{"kind":"number|fraction|expression|choice","answer","choices"?:[..]},"hints":["...","..."],"right","wrong"} — savol. hints: avval eng ko'p uchraydigan xato uchun, keyin aniqroq. right — to'g'ri javobga maqtov, wrong — xatoda dalda (javobni aytma!).
+{"kind":"pause","ms":600}
+"chalk" — doska buyruqlari ro'yxati.`;
+
+/** two hand-written demo scripts as few-shot (kept in sync with src/data/lessons automatically) */
+function scriptExample(skillId: string, max = 9): string {
+  const s = demoScriptFor(skillId);
+  return s ? JSON.stringify(s.steps.slice(0, max)) : "[]";
+}
+
+export function stepsLessonMessages(opts: { ch: CharacterConfig; skill: Skill; grade: number; mastery: number; mistakes: string[] }): Msg[] {
+  const { ch, skill, grade, mastery, mistakes } = opts;
+  const subject = subjectOfSkill(skill);
+  return [
+    {
+      role: "system",
+      content: `${persona(ch, grade, subject)}
+XAVFSIZLIK: faqat dars mavzusi. Havola (link), sayt nomi, telefon, manzil yozma; o'quvchidan shaxsiy ma'lumot so'rama. Bolalar uchun mos bo'lmagan narsani yozma.
+Sokratik usulda o'rgat: bitta kichik qadam tushuntir, doskaga yoz, keyin so'ra. Javobni so'rashdan oldin aytma.
+${STEP_SPEC}
+${boardSpec(subject)}
+Doska tartibi: asosiy ish chapda (x 40–600) yuqoridan pastga; x=640 da "divider"; yon hisob o'ngda (x ≥ 660, y < 430) sariq rangda, size "s". Pastki o'ng burchak (x>560, y>430) savollar uchun bo'sh. Yakuniy javob sariq, "ellipse" bilan o'ralgan, yashil "tick".
+Dars 10–16 qadam: salomlashish, masala doskada, 2–3 tushuntirish, kamida 2 ta "ask" (har biri 2 ta hint bilan), har "ask"dan keyin matnsiz "write" (javobni doskaga yozish), oxirida yakun.
+
+Namuna (Kasrlarni qo'shish): ${scriptExample("frac-add-unlike")}
+Namuna (Tenglama): ${scriptExample("eq-two-step", 7)}`,
+    },
+    {
+      role: "user",
+      content: `Fan: ${subject.name}. Mavzu: ${skill.title_uz} (${skill.section}, ${skill.grade}-sinf). O'quvchining o'zlashtirishi: ${Math.round(mastery * 100)}%.${
+        mistakes.length ? ` Oxirgi xatolari: ${mistakes.slice(0, 3).join("; ")}.` : ""
+      } Darsni qadamlar JSON massivi ko'rinishida yoz.`,
     },
   ];
 }

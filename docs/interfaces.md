@@ -116,6 +116,8 @@ session's section; ask in yours, and the owner answers there.
 | To2-scene-animation: natural tutor | `feat/tutor-animation` | `src/lib/tutor/**`, `/dev/tutor`, `docs/recordings/tutor-anim/` |
 | To2-games: hub + race | `feat/games-v4` | `src/app/games/**`, `src/components/games/**`, `src/lib/games/**` |
 | To2-learning-content: lesson scripts | `feat/lesson-scripts` | `src/lib/lesson/script.ts`, `src/data/lessons/**` |
+| To2-ai-tutor: lesson runner | `feat/lesson-runner` | `src/lib/lesson/runner.ts` (+ tests), `/api/tutor` script output, `src/lib/ai/**` |
+| To2-progress: v4 data | `feat/progress-v4` | `src/db/**` + `drizzle/**` migrations, `src/lib/progress/**`, the progress APIs (`src/app/api/{goal,streak,achievements,parent,review}/**`) |
 
 Board coordinates: the board engine uses a 1000×625 flat board (CLAUDE.md §5). The user's brief says 1000×620. To2-scene and
 To2-learning-content agree on one value here, and To2-scene records it.
@@ -168,3 +170,68 @@ install the SDK + an API 34 AVD, then point `mobile/capacitor.config.ts` `server
 ## To2-scene-animation: natural tutor
 ## To2-games: hub + race
 ## To2-learning-content: lesson scripts
+## To2-ai-tutor: lesson runner
+Branch `feat/lesson-runner`. Code: `src/lib/lesson/runner.ts` (+ `runner.test.ts`), `src/lib/lesson/tutorClient.ts`,
+`/api/tutor` `format: "steps"`, `src/lib/ai/{llmSteps,safety}.ts`, `src/lib/ai/evals/`.
+
+**For To2-scene (lesson screens).** `src/components/lesson/stage/runner.ts` (your `ScriptRunner`) can delegate to this
+runner and keep only its view mapping. The runner is pure: no React, no three.js, no fetch.
+```ts
+import { runLesson, checkpointStore, resumeIndex, type RunnerIO, type LessonRun } from "@/lib/lesson/runner";
+import { fetchLessonScript, interruptVia } from "@/lib/lesson/tutorClient";
+
+const { script } = await fetchLessonScript({ skillId, characterId, grade });   // demo script / cache / LLM / canned
+const cps = checkpointStore(localStorage);
+const io: RunnerIO = {
+  speak: (text, { layer, emotion, fromMs }) => speak(text, voice, { fromMs, ...toneFor(emotion) }), // src/lib/audio/player.ts Speech fits
+  check: async (step, given, { hintUsed }) => ({ correct: checkAnswer(step.expect, given).correct, xp }), // or POST /api/answer
+  interrupt: interruptVia({ skillId, characterId, grade }),                    // barge-in answers (Step[])
+  emit: (ev) => { /* one-shot events, see below */ },
+  save: (cp) => cps.save(script.id, cp),                                        // resume after refresh
+  spokenAnswer: speakMath,                                                      // "5/6" → words for "To'g'ri javob: …"
+};
+const run: LessonRun = runLesson(script, stageHandle, io, { calm, from: resumeIndex(script, cps.load(script.id)), confirmRight: true });
+useSyncExternalStore(run.subscribe, run.state);                                // RunnerState snapshot
+```
+- `stage`: any `StageHandle` (§3) fits `RunnerStage<THREE.Vector3>` (checked with tsc against `feat/classroom-stage`).
+  When the stage has `write()`/`toFront()` the runner uses them (walk + IK + push-in); otherwise the §3 primitives
+  (`walkTo(spots.board)`, `board.run` + `tutor.write` along `strokePath`→`flatToWorld`, `camera.pushIn/reset`).
+  Optional board extras it uses when present: `durationMs` (chalk timing), `setPaused` (freeze mid-stroke),
+  `getState`/`setState` (notes cleared on "Davom et", board rebuilt on resume/replay/skip).
+- `RunnerSpeech` = `src/lib/audio/player.ts` `Speech` (+ optional `audio` for lip-sync, `words` for TTS timestamps).
+  `speak` gets `fromMs` when a line resumes mid-way after a barge-in.
+
+**Controls** (`LessonRun`): `answer(text)` (tile / keypad / voice transcript; buffered if the question is still
+being (re)opened) · `showAnswer()` ("Ko'rsatib ber", only after 2 misses) · `next()` ("Davom etish" after a right answer,
+with `confirmRight`) · `bargeIn()` (mic pressed / typing; false = not now) · `cancel()` (mic closed with nothing said →
+resumes mid-word) · `question(text)` (the learner's question; "boshidan"/"tushunmadim"-style requests restart the lesson) ·
+`continue()` ([Davom et]) · `explainAgain()` ([Yana tushuntir]) · `pause()`/`resume()` (exit dialog, app hidden) ·
+`skip()` (an ask is revealed, no XP) · `replay()` (current step from its first word) · `setCalm(b)` · `stop()` ·
+`done: Promise<{ finished, xp, right, asked }>`.
+
+**State** (`run.state()`): `status` (player.ts: idle · speaking · awaiting · paused · listening · thinking · answering ·
+checking · done) · `activity` (speaking · writing · waiting · listening · thinking · idle — the label by the tutor) ·
+`index`/`total` (progress) · `caption {text, layer, words[{word,start,end}], durationMs, fromMs}` (karaoke: highlight
+`words` against `speech.position()`) · `ask {step, mode, misses, hint, canShowAnswer}` · `awaitingNext` · `depth` · `held` ·
+`calm` · `xp` · `combo` · `right` · `asked`.
+
+**Events** (`io.emit`): `step` · `caption` · `ask {mode, choices, prompt}` · `answer {correct, xp, misses}` ·
+`hint {text, misses, canShowAnswer}` · `reveal` · `listening` · `thinking` · `check` (show [Davom et] / [Yana tushuntir]) ·
+`noteCleared` · `restart` · `done` · `error` (a step that fails is skipped, never a dead end).
+
+**Screen mapping (v4):** LessonIntro/LessonWrite = `activity` speaking/writing · LessonAsk/LessonType/LessonListen =
+`status "awaiting"` + `ask.mode` · LessonHint = `ask.hint` after a miss · LessonRight = `awaitingNext` · barge-in sheet =
+`status` listening/thinking/answering/checking · LessonExit = `pause()` + `resume()`/`stop()`.
+
+**`/api/tutor` `format: "steps"`** (default stays `"segments"` for the v1 player): SSE `meta` + one `step` event per
+Step + `done`. Lesson: demo script (`meta.source "demo"`, `scriptId`, `title`) → cached generated steps → canned (mock /
+rate limit) → LLM `Step[]` (each object zod-validated with `parseSteps`, lenient chalk, safe, auto-laid-out, retried once
+with the error, canned fallback). Interrupt: pinned / mock / cache / LLM answers as `say` steps (no check step — the
+runner asks "Tushunarli bo'ldimi?" itself). `resume.prior` = steps the client already has.
+
+**Safety** (both formats): unsafe / self-harm / personal-data / off-topic questions get a fixed line before any LLM
+call (`meta.source "safety"`); every LLM line is sanitised (no links, e-mails, phone numbers, markdown, emoji; an unsafe
+line is replaced) before it is sent, so before TTS. Evals: `pnpm vitest run src/lib/ai/evals` (offline, 37 cases);
+live only with the user's credit OK: `EVAL_BASE=http://localhost:<port> pnpm vitest run src/lib/ai/evals`.
+
+## To2-progress: v4 data
