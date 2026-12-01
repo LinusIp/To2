@@ -160,7 +160,10 @@ export default function StageLesson({ script, backHref = "/roadmap", practiceHre
     return () => window.removeEventListener("pointerdown", u);
   }, []);
 
-  const onReady = useCallback((h: StageHandle) => setStage(h), []);
+  const onReady = useCallback((h: StageHandle) => {
+    setStage(h);
+    (window as unknown as { __stage?: StageHandle }).__stage = h; // e2e / perf scripts (same as /dev/stage)
+  }, []);
   const progress = useCallback(() => runner?.captionProgress() ?? 1, [runner]);
 
   // ── voice: push to talk ────────────────────────────────────────────────────────────────
