@@ -30,14 +30,14 @@ export const FRONT_ENVELOPE: readonly (readonly [number, number, number, number]
   [1140, 1180, 165, 129],
 ];
 
-/** The envelope for a tutor `height` px tall standing at image x `fx` (feet at ENVELOPE_FEET_Y): image-px rects. */
-export function frontEnvelope(fx: number, height: number, margin = 6): { x0: number; x1: number; y0: number; y1: number }[] {
+/** The envelope for a tutor `height` px tall (real model height) standing at image x `fx`, feet at image y `feetY`. */
+export function frontEnvelope(fx: number, height: number, margin = 6, feetY = ENVELOPE_FEET_Y): { x0: number; x1: number; y0: number; y1: number }[] {
   const s = height / ENVELOPE_HEIGHT;
   return FRONT_ENVELOPE.map(([y0, y1, r, l]) => ({
     x0: fx - l * s - margin,
     x1: fx + r * s + margin,
     // a point d px above the feet sits d·s above them on a scaled tutor
-    y0: ENVELOPE_FEET_Y - (ENVELOPE_FEET_Y - y0) * s,
-    y1: ENVELOPE_FEET_Y - (ENVELOPE_FEET_Y - y1) * s,
+    y0: feetY - (ENVELOPE_FEET_Y - y0) * s,
+    y1: feetY - (ENVELOPE_FEET_Y - y1) * s,
   }));
 }

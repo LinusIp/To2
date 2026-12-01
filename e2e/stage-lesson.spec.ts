@@ -25,6 +25,9 @@ async function guest(page: Page) {
 }
 
 const lesson = (page: Page) => page.getByTestId("stage-lesson");
+// the board waits for the tutor's hand before each stroke (the chalk never draws where the hand isn't): writing takes
+// longer than the captions-only voice at speed=4, so the lesson-flow tests get more time
+test.setTimeout(300_000);
 /** a fresh page has had no tap: the prototype's "Darsni boshlash" starts the lesson (and unlocks audio) */
 async function start(page: Page) {
   const b = page.getByTestId("start");
@@ -47,7 +50,7 @@ test("intro → write → ask → hint → retry → right → type → right", 
 
   // LessonAsk: choice tiles (EKUK(2; 3) = 5 / 6 / 12)
   const tiles = page.getByRole("group", { name: "Javob variantlari" });
-  await expect(tiles).toBeVisible({ timeout: 90_000 });
+  await expect(tiles).toBeVisible({ timeout: 180_000 });
   await expect(lesson(page)).toHaveAttribute("data-panel", "ask");
   // a wrong pick → LessonHint (amber sheet, never red), then "Qayta urinish"
   await tiles.getByRole("button", { name: "5", exact: true }).click();
@@ -64,7 +67,7 @@ test("intro → write → ask → hint → retry → right → type → right", 
   await right.getByRole("button", { name: "Davom etish" }).click();
 
   // LessonType: 1/3 = ?/6 on the keypad
-  await expect(lesson(page)).toHaveAttribute("data-panel", "type", { timeout: 90_000 });
+  await expect(lesson(page)).toHaveAttribute("data-panel", "type", { timeout: 240_000 });
   await page.getByTestId("key-2").click();
   await expect(page.getByTestId("answer-input")).toHaveValue("2");
   await page.getByTestId("send").click();
@@ -132,13 +135,13 @@ test("the camera stays fixed through the lesson: rest, writing, question, answer
   await expect(page.getByTestId("tutor-mode")).toHaveText("doskaga yozmoqda", { timeout: 30_000 });
   expect(await frame()).toBe(rest);
   const tiles = page.getByRole("group", { name: "Javob variantlari" });
-  await expect(tiles).toBeVisible({ timeout: 90_000 });
+  await expect(tiles).toBeVisible({ timeout: 180_000 });
   expect(await frame()).toBe(rest);
   await tiles.getByRole("button", { name: "6", exact: true }).click();
   await expect(page.getByTestId("right-sheet")).toBeVisible();
   expect(await frame()).toBe(rest);
   await page.getByTestId("right-sheet").getByRole("button", { name: "Davom etish" }).click();
-  await expect(lesson(page)).toHaveAttribute("data-panel", "type", { timeout: 90_000 });
+  await expect(lesson(page)).toHaveAttribute("data-panel", "type", { timeout: 240_000 });
   expect(await frame()).toBe(rest); // the keypad panel overlays the stage; the scene keeps its size
 });
 
@@ -155,7 +158,7 @@ test("barge-in: a typed question mid-explanation is answered, then Davom et resu
   await page.getByTestId("question-input").fill("Nega maxrajlarni oltiga keltirdik?");
   await page.getByTestId("question-input").press("Enter");
   const check = page.getByTestId("check");
-  await expect(check).toBeVisible({ timeout: 30_000 });
+  await expect(check).toBeVisible({ timeout: 90_000 });
   await expect(page.getByTestId("caption")).toContainText(/Tushunarli bo.ldimi/);
   await expect(lesson(page)).toHaveAttribute("data-step", step!);
   await check.getByRole("button", { name: "Davom et" }).click();

@@ -23,16 +23,21 @@ export const BOARD_QUAD: { tl: P2; tr: P2; br: P2; bl: P2 } = { tl: [318, 466], 
 export const BOARD_Z = -40;
 export const FLOOR_Z = 0;
 /**
- * Tutor height in image px (head top to feet). The prototype's 640 left too little room left of the board: the tutor
- * covered the first chalk column (QA B4). At 540 he stands fully in view left of the writing (tutorEnvelope.ts).
+ * Tutor height in image px (head top to feet), as in the prototype: tall enough that, standing at the wall, his chalk hand
+ * reaches every row of the board (a 540 px tutor could not reach the top rows). While he talks / waits he steps forward
+ * and aside so he covers no chalk (frontSpot, clearFrontX — QA B4).
  */
-export const TUTOR_HEIGHT = 540;
+export const TUTOR_HEIGHT = 640;
 /** Where the tutor stands (image px; y = feet). front = facing the learner, board = at the wall under the board. */
-export const SPOTS_IMG = { front: { x: 188, y: 1150 }, board: { x: 250, y: 1015 } } as const;
+export const SPOTS_IMG = { front: { x: 214, y: 1150 }, board: { x: 250, y: 1015 } } as const;
 /** While writing, the tutor stands this far (image px) left of the stroke he writes (prototype: 161.7·s + 0.62·reach ≈ 295): his body, head and hanging arm (≈ 215 px half-width) stay clear of the writing. */
-export const WRITE_OFFSET = Math.round((290 * TUTOR_HEIGHT) / 640); // the prototype's reach at 640 px, scaled
+// where he stands for a stroke: its start ~100 px right of his root at 640 px — comfortably inside his reach (~150 px
+// right of the root is his arm fully stretched, measured with scripts/chalk-tip-check.mjs).
+export const WRITE_OFFSET = Math.round((100 * TUTOR_HEIGHT) / 640);
+/** the chalk point's comfortable range, right of the tutor's root while writing (image px at 640 px) */
+export const WRITE_REACH = { min: Math.round((45 * TUTOR_HEIGHT) / 640), max: Math.round((135 * TUTOR_HEIGHT) / 640) } as const;
 /** Walkable x range along the wall (image px). */
-export const WALL_X = { min: 120, max: 700 } as const;
+export const WALL_X = { min: 90, max: 780 } as const;
 
 /** Part of the painting that must stay visible at rest: the board and the tutor's front spot. */
 export const REST_REGION = { x: 20, y: 330, w: 921, h: 900 } as const;
@@ -99,9 +104,9 @@ export function flatToWorldXYZ(x: number, y: number): [number, number, number] {
 }
 export const imageToWorldXYZ = (x: number, y: number, z = FLOOR_Z): [number, number, number] => [x, -y, z];
 
-/** Where to stand (image px x) to write something whose left edge is at flat x / y. */
-export function writeSpotX(flatX: number, flatY: number): number {
-  const [ix] = flatToImage(flatX, flatY);
+/** Where to stand (image px x) to write something whose left edge is at flat x / y (or, `image`, at image x `flatX`). */
+export function writeSpotX(flatX: number, flatY: number, image = false): number {
+  const ix = image ? flatX : flatToImage(flatX, flatY)[0];
   return Math.min(WALL_X.max, Math.max(WALL_X.min, ix - WRITE_OFFSET));
 }
 
@@ -175,10 +180,29 @@ export const imageToScreen = (v: View, x: number, y: number): [number, number] =
  * hanging hands. He may then stand partly past the frame's left edge; he never stands on the writing.
  * `boxes` = image-px boxes of the chalk on the board.
  */
-export function clearFrontX(boxes: readonly { x0: number; x1: number; y0: number; y1: number }[], height = TUTOR_HEIGHT, base: number = SPOTS_IMG.front.x): number {
+export function clearFrontX(
+  boxes: readonly { x0: number; x1: number; y0: number; y1: number }[],
+  height = TUTOR_HEIGHT,
+  base: number = SPOTS_IMG.front.x,
+  feetY: number = SPOTS_IMG.front.y,
+): number {
   let fx = base;
-  for (const r of frontEnvelope(0, (height * ENVELOPE_HEIGHT) / ENVELOPE_AT_TUTOR_HEIGHT))
+  for (const r of frontEnvelope(0, (height * ENVELOPE_HEIGHT) / ENVELOPE_AT_TUTOR_HEIGHT, 6, feetY))
     for (const b of boxes)
       if (b.y0 < r.y1 && r.y0 < b.y1) fx = Math.min(fx, b.x0 - r.x1); // r.x1 = reach right (+ margin) at fx 0
   return fx;
+}
+
+/** How far forward (down the screen) the tutor may step when he talks to the class: image y of his feet. */
+export const FRONT_FEET = { min: 1150, max: 1300 } as const;
+/**
+ * Where the tutor stands while the learner reads (talking, a question, a hint, right/wrong): one step towards the class
+ * — feet as low as the visible stage allows (≤ 1300), so his hands are below the board — and then as far right as he
+ * can without covering any chalk (clearFrontX). `view` / box size give what the stage shows; `boxes` = chalk (image px).
+ */
+export function frontSpot(boxes: readonly { x0: number; x1: number; y0: number; y1: number }[], view: View, cw: number, ch: number): { x: number; y: number } {
+  void cw;
+  const visibleBottom = view.y + (ch * 0.94) / view.k; // keep feet + shadow above the panel's rounded top
+  const y = Math.max(FRONT_FEET.min, Math.min(FRONT_FEET.max, visibleBottom - 40));
+  return { x: clearFrontX(boxes, TUTOR_HEIGHT, SPOTS_IMG.front.x, y), y };
 }

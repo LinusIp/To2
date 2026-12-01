@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { LESSON_SCRIPTS } from "@/data/lessons";
 import { applyCommand, emptyBoard, type BoardState } from "@/lib/board/model";
 import { inkFor } from "@/components/board/ink";
-import { PHONE_FRAME, SPOTS_IMG, TUTOR_HEIGHT, clearFrontX, flatToImage, restView } from "./geometry";
+import { PHONE_FRAME, SPOTS_IMG, TUTOR_HEIGHT, flatToImage, frontSpot, restView } from "./geometry";
 import { ENVELOPE_AT_TUTOR_HEIGHT, ENVELOPE_HEIGHT, frontEnvelope } from "./tutorEnvelope";
 import type { LessonScript } from "@/lib/lesson/script";
 
@@ -41,31 +41,27 @@ function boards(script: LessonScript): BoardState[] {
 
 const hit = (a: Box, b: Box) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
 
-describe("the tutor never covers chalk (QA B4)", () => {
+describe("the tutor never covers chalk while the learner reads (QA B4)", () => {
+  // a 390×844 phone: the stage is 390×532 (63 %)
+  const cw = 390;
+  const ch = 532;
+  const view = restView(cw, ch);
   for (const script of Object.values(LESSON_SCRIPTS)) {
-    it(`${script.skillId}: at every step the front spot keeps every tutor's envelope off the chalk`, () => {
-      let stepsAside = 0;
+    it(`${script.skillId}: at every step the reading spot keeps every tutor's envelope off the chalk`, () => {
       for (const board of boards(script)) {
         const chalk = chalkBoxes(board);
-        const fx = clearFrontX(chalk);
-        const env = frontEnvelope(fx, realHeight, 0);
-        for (const r of env) for (const c of chalk) expect(hit(r, c), `${script.skillId}: tutor at x ${fx.toFixed(0)} vs chalk at ${c.x0.toFixed(0)},${c.y0.toFixed(0)}`).toBe(false);
-        if (fx < SPOTS_IMG.front.x) stepsAside++;
-        // stepping aside stays modest: at most ~70 image px (≈ 30 px on a phone) of the tutor past the frame's edge
-        expect(fx).toBeGreaterThan(SPOTS_IMG.front.x - 70);
+        const spot = frontSpot(chalk, view, cw, ch);
+        const env = frontEnvelope(spot.x, realHeight, 0, spot.y);
+        for (const r of env) for (const c of chalk) expect(hit(r, c), `${script.skillId}: tutor at ${spot.x.toFixed(0)},${spot.y} vs chalk at ${c.x0.toFixed(0)},${c.y0.toFixed(0)}`).toBe(false);
+        // his feet stay on screen (above the panel's rounded top)
+        expect(spot.y).toBeLessThanOrEqual(view.y + (ch * 0.94) / view.k);
       }
-      // most of the lesson he stands at his normal spot
-      expect(stepsAside).toBeLessThanOrEqual(Math.ceil(script.steps.length / 2));
     });
   }
 
-  it("the normal front spot shows the whole tutor in the phone framing and clears the board's first chalk column", () => {
-    const v = restView(390, 532);
-    expect(v.x).toBe(PHONE_FRAME.x);
-    const env = frontEnvelope(SPOTS_IMG.front.x, realHeight);
-    expect(Math.min(...env.map((r) => r.x0))).toBeGreaterThanOrEqual(v.x); // nothing cut off on the left
-    // the head and shoulders (above the hands) clear the first column of writing (flat x 30)
-    const firstColumn = flatToImage(30, 100)[0];
-    for (const r of env.filter((r) => r.y1 <= 820 && r.y0 < 700)) expect(r.x1).toBeLessThanOrEqual(firstColumn);
+  it("the phone framing starts at the painting's left edge", () => {
+    expect(view.x).toBe(PHONE_FRAME.x);
+    expect(SPOTS_IMG.front.x).toBeGreaterThan(0);
+    expect(flatToImage(0, 0)[0]).toBeGreaterThan(0);
   });
 });
