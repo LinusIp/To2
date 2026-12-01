@@ -1,0 +1,651 @@
+// Runner state-machine tests with a fake stage, fake voice and fake board (no three.js, no audio, 0 credits).
+import { describe, expect, it } from "vitest";
+import type { BoardCommand } from "@/lib/ai/schema";
+import { applyCommand, emptyBoard, type BoardState, type Layer } from "@/lib/board/model";
+import { checkAnswer } from "@/lib/learning/checker";
+import { DEMO_SCRIPTS } from "@/data/lessons";
+import type { LessonScript, Step } from "./script";
+import {
+  CHECK_LINE,
+  chalkSchedule,
+  checkpointStore,
+  REVEAL_PREFIX,
+  resumeIndex,
+  runLesson,
+  stateBeforeStep,
+  wordTimings,
+  type Checkpoint,
+  type RunnerEvent,
+  type RunnerIO,
+  type RunnerSpeech,
+  type RunnerStage,
+  type RunnerState,
+} from "./runner";
+
+const tick = () => new Promise<void>((r) => setTimeout(r, 0));
+
+// ── fakes ─────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+interface FakeSpeech extends RunnerSpeech {
+  text: string;
+  fromMs: number;
+  paused: boolean;
+  stopped: boolean;
+  finished: boolean;
+}
+
+/** A voice line: "plays" for `ticks` macrotasks unless paused; stop() ends it at once. */
+function fakeSpeech(text: string, fromMs: number, ticks: number): FakeSpeech {
+  let endR!: () => void;
+  const ended = new Promise<void>((r) => (endR = r));
+  let left = ticks;
+  let pos = fromMs;
+  const sp: FakeSpeech = {
+    text,
+    fromMs,
+    paused: false,
+    stopped: false,
+    finished: false,
+    started: Promise.resolve(text.length * 50),
+    ended,
+    pause: () => void (sp.paused = true),
+    resume: () => {
+      sp.paused = false;
+      run();
+    },
+    stop: () => {
+      sp.stopped = true;
+      finish();
+    },
+    position: () => pos,
+    audio: null,
+  };
+  const finish = () => {
+    if (sp.finished) return;
+    sp.finished = true;
+    endR();
+  };
+  const run = () => {
+    setTimeout(() => {
+      if (sp.finished || sp.paused) return;
+      pos += 100;
+      if (--left <= 0) finish();
+      else run();
+    }, 0);
+  };
+  run();
+  return sp;
+}
+
+interface Fake {
+  stage: RunnerStage<{ x: number; y: number }>;
+  io: RunnerIO;
+  log: string[];
+  spoken: FakeSpeech[];
+  drawn: { id: string; layer: Layer }[];
+  events: RunnerEvent[];
+  board: () => BoardState;
+  interrupts: { question: string; step: number; simpler: boolean; segment: string }[];
+  saved: (Checkpoint | null)[];
+  calm: boolean[];
+  camera: string[];
+}
+
+function fake(opts: { speechTicks?: number; drawTicks?: number; withStageWrite?: boolean; answer?: Step[] } = {}): Fake {
+  const log: string[] = [];
+  const spoken: FakeSpeech[] = [];
+  const drawn: { id: string; layer: Layer }[] = [];
+  const events: RunnerEvent[] = [];
+  const interrupts: Fake["interrupts"] = [];
+  const saved: (Checkpoint | null)[] = [];
+  const calm: boolean[] = [];
+  const camera: string[] = [];
+  let state = emptyBoard();
+  let boardPaused = false;
+  const waiting: (() => void)[] = [];
+  const run = (cmd: BoardCommand, o?: { layer?: Layer; ms?: number }) =>
+    new Promise<void>((resolve) => {
+      let left = o?.ms === 0 ? 0 : (opts.drawTicks ?? 2);
+      const layer = o?.layer ?? "main";
+      const done = () => {
+        state = applyCommand(state, cmd, layer);
+        drawn.push({ id: "id" in cmd ? cmd.id : cmd.op, layer });
+        log.push(`draw:${layer}:${"id" in cmd ? cmd.id : cmd.op}`);
+        resolve();
+      };
+      const step = () => {
+        if (boardPaused) return void waiting.push(step);
+        if (left-- <= 0) return done();
+        setTimeout(step, 0);
+      };
+      step();
+    });
+  const tutor = {
+    say: async () => {},
+    lookAt: (t: unknown) => void log.push(`look:${typeof t === "string" ? t : "pt"}`),
+    gesture: async (g: string) => void log.push(`gesture:${g}`),
+    walkTo: async () => void log.push("walk"),
+    write: async () => void log.push("tutor.write"),
+    penUp: () => {},
+    event: (e: string) => void log.push(`event:${e}`),
+    setCalm: (c: boolean) => void calm.push(c),
+  };
+  const stage: Fake["stage"] = {
+    tutor,
+    board: {
+      run,
+      clear: async () => {
+        state = emptyBoard();
+        log.push("board.clear");
+      },
+      strokePath: (cmd) => ("x" in cmd && "y" in cmd ? [[{ x: cmd.x, y: cmd.y }, { x: cmd.x + 50, y: cmd.y }]] : []),
+      durationMs: () => 400,
+      setPaused: (p) => {
+        boardPaused = p;
+        log.push(`board.paused:${p}`);
+        if (!p) waiting.splice(0).forEach((f) => setTimeout(f, 0));
+      },
+      getState: () => state,
+      setState: (s) => void (state = s),
+    },
+    camera: {
+      pushIn: async (t) => void camera.push(`pushIn:${t}`),
+      reset: async () => void camera.push("reset"),
+    },
+    flatToWorld: (x, y) => ({ x, y }),
+    spots: { board: { x: 0, y: 0 }, front: { x: 1, y: 1 } },
+  };
+  if (opts.withStageWrite) {
+    stage.write = async (cmds, o) => {
+      log.push("stage.write");
+      for (const c of Array.isArray(cmds) ? cmds : [cmds]) await run(c as BoardCommand, o);
+    };
+    stage.toFront = async () => void log.push("stage.toFront");
+  }
+  const io: RunnerIO = {
+    speak: (text, o) => {
+      const sp = fakeSpeech(text, o.fromMs ?? 0, opts.speechTicks ?? 3);
+      spoken.push(sp);
+      log.push(`say:${o.layer}:${text}`);
+      return sp;
+    },
+    check: async (step, given) => ({ correct: checkAnswer(step.expect, given).correct, xp: 10 }),
+    interrupt: async (req) => {
+      interrupts.push({ question: req.question, step: req.step, simpler: req.simpler, segment: req.segment });
+      return (
+        opts.answer ?? [
+          { kind: "say", id: "n1", text: "Chunki maxrajlar teng bo'lishi kerak.", chalk: [{ op: "write", id: "n-a", x: 600, y: 480, text: "6", size: "s", color: "orange" }] },
+        ]
+      );
+    },
+    emit: (e) => void events.push(e),
+    save: (cp) => void saved.push(cp),
+    spokenAnswer: (a) => a.replace("/", " dan "),
+    sleep: () => tick(),
+  };
+  return { stage, io, log, spoken, drawn, events, board: () => state, interrupts, saved, calm, camera };
+}
+
+async function until(run: { state(): RunnerState }, pred: (s: RunnerState) => boolean, max = 1500) {
+  for (let i = 0; i < max; i++) {
+    if (pred(run.state())) return;
+    await tick();
+  }
+  throw new Error(`timeout; state = ${JSON.stringify({ ...run.state(), ask: run.state().ask?.step.id })}`);
+}
+
+const W = (id: string, x = 40, y = 40, text = "1/2"): BoardCommand => ({ op: "write", id, x, y, text, size: "m" });
+
+const script = (steps: Step[]): LessonScript => ({ id: "t", skillId: "frac-add-unlike", title: "Test", steps });
+
+const ASK: Step = {
+  kind: "ask",
+  id: "q",
+  text: "Ikkidan bir qo'shuv uchdan bir nechchi?",
+  expect: { kind: "fraction", answer: "5/6", choices: ["5/6", "2/5", "1/6"] },
+  hints: ["Avval umumiy maxraj top.", "Umumiy maxraj oltiga teng."],
+  right: "Barakalla!",
+  wrong: "Hechqisi yo'q.",
+};
+
+// ── pure helpers ──────────────────────────────────────────────────────────────────────────────────────────────────
+
+describe("pure helpers", () => {
+  it("word timings are proportional, ordered and fill ~95% of the line", () => {
+    const w = wordTimings("Salom! Bugun kasrlarni qo'shamiz.", 2000);
+    expect(w.map((x) => x.word)).toEqual(["Salom!", "Bugun", "kasrlarni", "qo'shamiz."]);
+    for (let i = 1; i < w.length; i++) expect(w[i].start).toBe(w[i - 1].end);
+    expect(w.at(-1)!.end).toBeGreaterThan(1850);
+    expect(w.at(-1)!.end).toBeLessThanOrEqual(1900);
+    expect(w[2].end - w[2].start).toBeGreaterThan(w[1].end - w[1].start); // longer word → longer slot
+  });
+
+  it("chalk is spread over the audio by weight, never faster than the hand, pauses keep their ms", () => {
+    const cmds: BoardCommand[] = [W("a", 40, 40, "1/2 + 1/3"), { op: "pause", ms: 200 }, { op: "tick", id: "t", x: 10, y: 10 }];
+    const ms = chalkSchedule(cmds, 4000, undefined, 300);
+    expect(ms[1]).toBe(200);
+    expect(ms[0]).toBeGreaterThan(ms[2]);
+    expect(ms[0] + ms[2]).toBeCloseTo(4000 * 0.95 - 300 - 200, 0);
+    const handMs = chalkSchedule(cmds, 100, () => 700, 300); // audio too short → hand speed
+    expect(handMs).toEqual([700, 200, 700]);
+  });
+
+  it("board before a step = all earlier main chalk (resume after refresh)", () => {
+    const s = DEMO_SCRIPTS["frac-add-unlike"];
+    const b = stateBeforeStep(s, 3);
+    expect(b.els.map((e) => e.id)).toEqual(["q", "div", "fb1", "fb2"]);
+    expect(stateBeforeStep(s, 0).els).toEqual([]);
+  });
+
+  it("resume index: same script & fresh only, clamped", () => {
+    const s = script([{ kind: "say", id: "a", text: "Salom." }, { kind: "say", id: "b", text: "Xayr." }]);
+    const cp = { scriptId: "t", skillId: "x", index: 9, xp: 0, at: 1000 };
+    expect(resumeIndex(s, cp, 2000)).toBe(1);
+    expect(resumeIndex(s, { ...cp, scriptId: "other" }, 2000)).toBe(0);
+    expect(resumeIndex(s, cp, 1000 + 7 * 3600_000)).toBe(0);
+    expect(resumeIndex(s, null)).toBe(0);
+  });
+
+  it("checkpoint store survives bad storage", () => {
+    const m = new Map<string, string>();
+    const st = checkpointStore({ getItem: (k) => m.get(k) ?? null, setItem: (k, v) => void m.set(k, v), removeItem: (k) => void m.delete(k) });
+    st.save("t", { scriptId: "t", skillId: "x", index: 3, xp: 5, at: 1 });
+    expect(st.load("t")?.index).toBe(3);
+    st.save("t", null);
+    expect(st.load("t")).toBeNull();
+    m.set("to2:lesson:t", "{not json");
+    expect(st.load("t")).toBeNull();
+    const broken = checkpointStore({ getItem: () => { throw new Error("x"); }, setItem: () => { throw new Error("full"); }, removeItem: () => {} });
+    expect(() => broken.save("t", { scriptId: "t", skillId: "x", index: 1, xp: 0, at: 1 })).not.toThrow();
+    expect(broken.load("t")).toBeNull();
+  });
+});
+
+// ── flows ─────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+describe("say / write / pause", () => {
+  it("say with chalk: voice first, chalk drawn while speaking, karaoke caption, events", async () => {
+    const f = fake();
+    const run = runLesson(script([{ kind: "say", id: "a", text: "Mana ikkidan bir.", chalk: [W("x"), W("y", 40, 120)] }]), f.stage, f.io);
+    const r = await run.done;
+    expect(r.finished).toBe(true);
+    const iSay = f.log.indexOf("say:main:Mana ikkidan bir.");
+    const iDraw = f.log.indexOf("draw:main:x");
+    expect(iSay).toBeGreaterThanOrEqual(0);
+    expect(iDraw).toBeGreaterThan(iSay);
+    expect(f.drawn.map((d) => d.id)).toEqual(["x", "y"]);
+    expect(f.log).toContain("event:speakStart");
+    expect(f.log).toContain("event:writeStart");
+    expect(f.log).toContain("event:writeEnd");
+    const cap = f.events.find((e) => e.type === "caption");
+    expect(cap && cap.type === "caption" && cap.words.length).toBe(3);
+    expect(f.events.at(-1)).toMatchObject({ type: "done" });
+    expect(run.state().status).toBe("done");
+  });
+
+  it("write: walks to the board, the tutor's hand follows the strokes, camera pushes in, then back to the front", async () => {
+    const f = fake();
+    const run = runLesson(
+      script([
+        { kind: "write", id: "w", chalk: [W("x")] },
+        { kind: "say", id: "s", text: "Endi senga savol." },
+      ]),
+      f.stage,
+      f.io,
+    );
+    await run.done;
+    const iWalk = f.log.indexOf("walk");
+    expect(iWalk).toBeGreaterThanOrEqual(0);
+    expect(f.log.indexOf("tutor.write")).toBeGreaterThan(iWalk);
+    expect(f.camera).toEqual(["pushIn:board", "reset"]);
+    expect(f.log.filter((l) => l === "walk")).toHaveLength(2); // to the board, back to the front
+    expect(f.log.indexOf("say:main:Endi senga savol.")).toBeGreaterThan(f.log.indexOf("draw:main:x"));
+  });
+
+  it("uses the stage's own write (walk + IK + push-in) when it has one", async () => {
+    const f = fake({ withStageWrite: true });
+    await runLesson(script([{ kind: "write", id: "w", text: "Yozamiz.", chalk: [W("x")] }, { kind: "say", id: "s", text: "Tayyor." }]), f.stage, f.io).done;
+    expect(f.log).toContain("stage.write");
+    expect(f.log).toContain("stage.toFront");
+    expect(f.log).not.toContain("tutor.write");
+  });
+
+  it("plays a whole demo lesson (answers every question right)", async () => {
+    const f = fake({ speechTicks: 1, drawTicks: 0 });
+    const s = DEMO_SCRIPTS["frac-add-unlike"];
+    const run = runLesson(s, f.stage, f.io);
+    const stop = run.subscribe(() => {
+      const st = run.state();
+      if (st.status === "awaiting" && st.ask && st.ask.misses === 0) queueMicrotask(() => run.answer(st.ask!.step.expect.answer));
+    });
+    const r = await run.done;
+    stop();
+    expect(r).toMatchObject({ finished: true });
+    expect(r.right).toBe(s.steps.filter((x) => x.kind === "ask").length);
+    expect(r.xp).toBe(r.right * 10);
+    expect(f.saved.at(-1)).toBeNull(); // finished → resume point forgotten
+  });
+});
+
+describe("ask", () => {
+  it("right answer: answerRight event, cheer, XP, `right` line", async () => {
+    const f = fake();
+    const run = runLesson(script([ASK]), f.stage, f.io);
+    await until(run, (s) => s.status === "awaiting");
+    expect(f.events.find((e) => e.type === "ask")).toMatchObject({ mode: "choice", choices: ["5/6", "2/5", "1/6"] });
+    expect(f.log).toContain("event:askQuestion");
+    run.answer("5/6");
+    const r = await run.done;
+    expect(r).toMatchObject({ xp: 10, right: 1, asked: 1 });
+    expect(f.log).toContain("event:answerRight");
+    expect(f.log).toContain("gesture:cheer");
+    expect(f.log).toContain("say:main:Barakalla!");
+  });
+
+  it("hints after misses: wrong + hints[0], then hints[1], then the last hint repeats; show answer after 2", async () => {
+    const f = fake();
+    const run = runLesson(script([ASK]), f.stage, f.io);
+    await until(run, (s) => s.status === "awaiting");
+    run.answer("2/5");
+    await until(run, (s) => s.ask?.misses === 1 && s.activity === "waiting");
+    expect(run.state().ask).toMatchObject({ hint: ASK.hints[0], canShowAnswer: false });
+    expect(f.log).toContain("say:main:Hechqisi yo'q.");
+    expect(f.log).toContain(`say:main:${ASK.hints[0]}`);
+    expect(f.log).toContain("event:answerWrong");
+    run.showAnswer(); // not offered yet → ignored
+    run.answer("1/6");
+    await until(run, (s) => s.ask?.misses === 2);
+    expect(run.state().ask).toMatchObject({ hint: ASK.hints[1], canShowAnswer: true });
+    run.answer("7");
+    await until(run, (s) => s.ask?.misses === 3);
+    expect(run.state().ask?.hint).toBe(ASK.hints[1]);
+    expect(run.state().combo).toBe(0);
+    run.answer("5/6");
+    const r = await run.done;
+    expect(r).toMatchObject({ right: 1, xp: 10 });
+    expect(f.log).toContain("gesture:thumbsUp");
+  });
+
+  it("'Ko'rsatib ber' after 2 misses says the answer, no XP, and the lesson goes on", async () => {
+    const f = fake();
+    const run = runLesson(script([ASK, { kind: "say", id: "end", text: "Davom etamiz." }]), f.stage, f.io);
+    await until(run, (s) => s.status === "awaiting");
+    run.answer("1");
+    await until(run, (s) => s.ask?.misses === 1);
+    run.answer("2");
+    await until(run, (s) => !!s.ask?.canShowAnswer);
+    run.showAnswer();
+    const r = await run.done;
+    expect(r).toMatchObject({ xp: 0, right: 0, asked: 1 });
+    expect(f.events).toContainEqual({ type: "reveal", stepId: "q", answer: "5/6" });
+    expect(f.log).toContain(`say:main:${REVEAL_PREFIX} 5 dan 6.`);
+    expect(f.log).toContain("say:main:Davom etamiz.");
+  });
+
+  it("confirmRight waits for 'Davom etish'", async () => {
+    const f = fake();
+    const run = runLesson(script([ASK, { kind: "say", id: "end", text: "Keyingisi." }]), f.stage, f.io, { confirmRight: true });
+    await until(run, (s) => s.status === "awaiting");
+    run.answer("5/6");
+    await until(run, (s) => s.awaitingNext);
+    for (let i = 0; i < 20; i++) await tick();
+    expect(f.log).not.toContain("say:main:Keyingisi.");
+    run.next();
+    await run.done;
+    expect(f.log).toContain("say:main:Keyingisi.");
+  });
+
+  it("answers outside an open question are ignored", async () => {
+    const f = fake();
+    const run = runLesson(script([{ kind: "say", id: "a", text: "Salom." }]), f.stage, f.io);
+    run.answer("5");
+    await run.done;
+    expect(f.events.some((e) => e.type === "answer")).toBe(false);
+  });
+});
+
+describe("barge-in", () => {
+  const LESSON = () =>
+    script([
+      { kind: "say", id: "s0", text: "Salom!" },
+      { kind: "say", id: "s1", text: "Mana uchta yozuv bor endi doskada.", chalk: [W("a", 40, 40), W("b", 40, 120), W("c", 40, 200)] },
+      { kind: "say", id: "s2", text: "Tamom." },
+    ]);
+
+  it("cancel (no question) resumes exactly where it froze: same speech, no redraw", async () => {
+    const f = fake({ speechTicks: 30, drawTicks: 4 });
+    const run = runLesson(LESSON(), f.stage, f.io);
+    await until(run, (s) => s.index === 1 && f.drawn.length >= 1);
+    expect(run.bargeIn()).toBe(true);
+    expect(run.state().status).toBe("listening");
+    const sp = f.spoken.at(-1)!;
+    expect(sp.paused).toBe(true);
+    expect(f.log).toContain("board.paused:true");
+    const before = f.drawn.length;
+    for (let i = 0; i < 30; i++) await tick();
+    expect(f.drawn.length).toBe(before); // frozen
+    run.cancel();
+    expect(run.state().status).toBe("speaking");
+    await run.done;
+    expect(sp.stopped).toBe(false);
+    expect(f.drawn.map((d) => d.id)).toEqual(["a", "b", "c"]);
+    expect(f.spoken.filter((s) => s.text.startsWith("Mana"))).toHaveLength(1);
+  });
+
+  it("question → note-layer answer → check → Davom et: resumes at the same step, mid-line, from the next chalk", async () => {
+    const f = fake({ speechTicks: 30, drawTicks: 4 });
+    const run = runLesson(LESSON(), f.stage, f.io);
+    await until(run, (s) => s.index === 1 && f.drawn.length === 1);
+    run.bargeIn();
+    const p = run.question("Nega maxrajlarni ko'paytirdik?");
+    await until(run, (s) => s.status === "checking");
+    await p;
+    expect(f.interrupts).toEqual([{ question: "Nega maxrajlarni ko'paytirdik?", step: 1, simpler: false, segment: "Mana uchta yozuv bor endi doskada." }]);
+    expect(f.drawn.filter((d) => d.layer === "note").map((d) => d.id)).toEqual(["n-a"]);
+    expect(f.log).toContain(`say:note:${CHECK_LINE}`);
+    expect(f.events.some((e) => e.type === "check")).toBe(true);
+    // the main step is on hold while the answer plays
+    expect(f.drawn.filter((d) => d.layer === "main").length).toBeLessThanOrEqual(2);
+    run.continue();
+    await run.done;
+    // note cleared, main chalk each drawn ONCE, line picked up mid-way (fromMs > 0), lesson finished
+    expect(f.board().els.some((e) => e.layer === "note")).toBe(false);
+    expect(f.drawn.filter((d) => d.layer === "main").map((d) => d.id)).toEqual(["a", "b", "c"]);
+    const lines = f.spoken.filter((s) => s.text.startsWith("Mana"));
+    expect(lines).toHaveLength(2);
+    expect(lines[1].fromMs).toBeGreaterThan(0);
+    expect(f.log).toContain("say:main:Tamom.");
+    expect(run.state().status).toBe("done");
+  });
+
+  it("barge-in during an ask comes back to the same question (misses kept)", async () => {
+    const f = fake({ speechTicks: 2 });
+    const run = runLesson(script([ASK]), f.stage, f.io);
+    await until(run, (s) => s.status === "awaiting");
+    run.answer("1");
+    await until(run, (s) => s.ask?.misses === 1);
+    run.bargeIn();
+    void run.question("Maxraj nima?");
+    await until(run, (s) => s.status === "checking");
+    run.answer("5/6"); // the answer UI is not live during the interruption
+    expect(run.state().right).toBe(0);
+    run.continue();
+    await until(run, (s) => s.status === "awaiting" && s.ask?.misses === 1);
+    run.answer("5/6");
+    expect((await run.done).right).toBe(1);
+  });
+
+  it("Yana tushuntir asks for a simpler answer; a question during the answer replaces it (nesting 1)", async () => {
+    const f = fake({ speechTicks: 6 });
+    const run = runLesson(LESSON(), f.stage, f.io);
+    await until(run, (s) => s.index === 1);
+    run.bargeIn();
+    void run.question("Nega?");
+    await until(run, (s) => s.status === "checking");
+    void run.explainAgain();
+    await until(run, (s) => f.interrupts.length === 2 && s.status === "answering");
+    expect(f.interrupts[1]).toMatchObject({ question: "Nega?", simpler: true });
+    // interrupt the answer itself
+    expect(run.bargeIn()).toBe(true);
+    expect(run.state().depth).toBe(1);
+    void run.question("Yana bitta savol");
+    await until(run, (s) => s.status === "checking" && f.interrupts.length === 3);
+    run.continue();
+    await run.done;
+    expect(run.state().status).toBe("done");
+    expect(f.drawn.filter((d) => d.layer === "main").map((d) => d.id)).toEqual(["a", "b", "c"]);
+  });
+
+  it("cancel during the answer goes back to the answer, not the lesson", async () => {
+    const f = fake({ speechTicks: 8 });
+    const run = runLesson(LESSON(), f.stage, f.io);
+    await until(run, (s) => s.index === 1);
+    run.bargeIn();
+    void run.question("Nega?");
+    await until(run, (s) => s.status === "answering");
+    run.bargeIn();
+    run.cancel();
+    expect(run.state().status).toBe("answering");
+    await until(run, (s) => s.status === "checking");
+    run.continue();
+    await run.done;
+  });
+
+  it("interrupt failure → a polite line + the check, never a dead end", async () => {
+    const f = fake();
+    f.io.interrupt = async () => {
+      throw new Error("network");
+    };
+    const run = runLesson(LESSON(), f.stage, f.io);
+    await until(run, (s) => s.index === 1);
+    run.bargeIn();
+    await run.question("Nega?");
+    await until(run, (s) => s.status === "checking");
+    expect(f.log.some((l) => l.startsWith("say:note:Kechirasan"))).toBe(true);
+    expect(f.events.some((e) => e.type === "error" && e.where === "interrupt")).toBe(true);
+    run.continue();
+    expect((await run.done).finished).toBe(true);
+  });
+
+  it("'boshidan' restarts the lesson from step 1 with a clean board (no LLM call)", async () => {
+    const f = fake({ speechTicks: 4 });
+    const run = runLesson(LESSON(), f.stage, f.io);
+    await until(run, (s) => s.index === 2);
+    run.bargeIn();
+    await run.question("Boshidan tushuntir");
+    expect(f.interrupts).toHaveLength(0);
+    expect(f.log).toContain("board.clear");
+    await run.done;
+    expect(f.spoken.filter((s) => s.text === "Salom!")).toHaveLength(2);
+  });
+
+  it("no barge-in when idle, held or done", async () => {
+    const f = fake();
+    const run = runLesson(script([{ kind: "say", id: "a", text: "Salom." }]), f.stage, f.io);
+    await run.done;
+    expect(run.bargeIn()).toBe(false);
+  });
+});
+
+describe("calm mode, skip / replay, pause, resume after refresh", () => {
+  it("calm: no camera moves and no big gestures", async () => {
+    const f = fake();
+    const run = runLesson(
+      script([{ kind: "say", id: "h", text: "Salom!", gesture: "wave" }, { kind: "write", id: "w", chalk: [W("x")] }, ASK]),
+      f.stage,
+      f.io,
+      { calm: true },
+    );
+    await until(run, (s) => s.status === "awaiting");
+    run.answer("5/6");
+    await run.done;
+    expect(f.calm).toEqual([true]);
+    expect(f.camera).toEqual([]);
+    expect(f.log).not.toContain("gesture:wave");
+    expect(f.log).not.toContain("gesture:cheer");
+    expect(f.log).not.toContain("gesture:celebrate");
+    expect(f.log).toContain("gesture:nod");
+  });
+
+  it("setCalm at runtime reaches the tutor", async () => {
+    const f = fake();
+    const run = runLesson(script([{ kind: "say", id: "a", text: "Salom." }]), f.stage, f.io);
+    run.setCalm(true);
+    await run.done;
+    expect(f.calm).toEqual([false, true]);
+    expect(run.state().calm).toBe(true);
+  });
+
+  it("skip finishes the current step's chalk instantly and moves on; skipping an ask reveals it", async () => {
+    const f = fake({ speechTicks: 40, drawTicks: 6 });
+    const run = runLesson(
+      script([{ kind: "say", id: "s", text: "Uzun gap.", chalk: [W("a"), W("b", 40, 120)] }, ASK, { kind: "say", id: "e", text: "Oxiri." }]),
+      f.stage,
+      f.io,
+    );
+    await until(run, (s) => s.index === 0 && s.activity === "writing");
+    run.skip();
+    await until(run, (s) => s.status === "awaiting");
+    expect(f.board().els.map((e) => e.id).sort()).toEqual(["a", "b"]);
+    run.skip();
+    const r = await run.done;
+    expect(r.xp).toBe(0);
+    expect(f.events.some((e) => e.type === "reveal")).toBe(true);
+    expect(f.log).toContain("say:main:Oxiri.");
+  });
+
+  it("replay plays the current step again from its first word, board restored first", async () => {
+    const f = fake({ speechTicks: 20, drawTicks: 3 });
+    const run = runLesson(script([{ kind: "say", id: "s", text: "Qayta eshit.", chalk: [W("a"), W("b", 40, 120)] }]), f.stage, f.io);
+    await until(run, () => f.drawn.length === 1);
+    run.replay();
+    await run.done;
+    const lines = f.spoken.filter((s) => s.text === "Qayta eshit.");
+    expect(lines).toHaveLength(2);
+    expect(lines[0].stopped).toBe(true);
+    expect(lines[1].fromMs).toBe(0);
+    expect(f.board().els.map((e) => e.id)).toEqual(["a", "b"]);
+  });
+
+  it("pause() holds everything until resume()", async () => {
+    const f = fake({ speechTicks: 10 });
+    const run = runLesson(script([{ kind: "say", id: "a", text: "Bir." }, { kind: "say", id: "b", text: "Ikki." }]), f.stage, f.io);
+    await until(run, (s) => s.activity === "speaking");
+    run.pause();
+    expect(run.state().held).toBe(true);
+    expect(run.bargeIn()).toBe(false);
+    for (let i = 0; i < 40; i++) await tick();
+    expect(f.log).not.toContain("say:main:Ikki.");
+    run.resume();
+    await run.done;
+    expect(f.log).toContain("say:main:Ikki.");
+  });
+
+  it("saves a checkpoint per step and resumes after a refresh with the board rebuilt", async () => {
+    const s = DEMO_SCRIPTS["frac-add-unlike"];
+    const f1 = fake({ speechTicks: 1, drawTicks: 0 });
+    const run1 = runLesson(s, f1.stage, f1.io);
+    await until(run1, (st) => st.index === 3);
+    run1.stop();
+    expect((await run1.done).finished).toBe(false);
+    const cp = f1.saved.filter(Boolean).at(-1)!;
+    expect(cp).toMatchObject({ scriptId: s.id, index: 3 });
+
+    // "refresh": a new stage, a new runner from the checkpoint
+    const f2 = fake({ speechTicks: 1, drawTicks: 0 });
+    const run2 = runLesson(s, f2.stage, f2.io, { from: resumeIndex(s, cp, cp.at) });
+    await until(run2, (st) => st.index === 3);
+    expect(f2.board().els.map((e) => e.id)).toEqual(["q", "div", "fb1", "fb2"]);
+    expect(f2.spoken.some((x) => x.text === (s.steps[0] as { text: string }).text)).toBe(false); // step 0 not replayed
+    run2.stop();
+  });
+
+  it("stop() ends the lesson at once", async () => {
+    const f = fake({ speechTicks: 1000 });
+    const run = runLesson(script([{ kind: "say", id: "a", text: "Juda uzun." }, ASK]), f.stage, f.io);
+    await until(run, (s) => s.activity === "speaking");
+    run.stop();
+    expect(await run.done).toMatchObject({ finished: false });
+    expect(f.spoken[0].stopped).toBe(true);
+  });
+});
