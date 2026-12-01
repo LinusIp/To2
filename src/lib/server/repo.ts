@@ -3,6 +3,10 @@ import { and, desc, eq } from "drizzle-orm";
 import { getDb, schema } from "@/db/client";
 import { levelFromXp, nextStreak, updateMastery, xpInLevel, XP_PER_LEVEL, P_START } from "@/lib/learning/mastery";
 import { buildRoadmap, type Roadmap } from "@/lib/learning/roadmap";
+import type { Expect } from "@/lib/ai/schema";
+import { safely } from "@/lib/progress/d1";
+import { deleteProgress, noteActivity, reviewOnAnswer } from "@/lib/progress/server";
+import type { ActivityOutcome } from "@/lib/progress/types";
 
 export type UserRow = typeof schema.users.$inferSelect;
 
@@ -28,6 +32,7 @@ export async function updateUser(id: string, patch: Partial<Pick<UserRow, "nickn
 
 export async function deleteUser(id: string) {
   const db = await getDb();
+  await safely("delete", (d) => deleteProgress(d, id)); // v4 progress tables (goal, streak, badges, PIN, review)
   await db.batch([
     db.delete(schema.attempts).where(eq(schema.attempts.userId, id)),
     db.delete(schema.skillMastery).where(eq(schema.skillMastery.userId, id)),
@@ -70,9 +75,16 @@ export async function recordAnswer(opts: {
   msTaken?: number;
   /** games: mastery may rise only up to this (never lowered by it) — mastering needs a lesson/quiz */
   maxP?: number;
-}) {
+  /** client idempotency key: the same attemptId twice (double tap, retry) is recorded once */
+  attemptId?: string;
+}): Promise<{ p: number; before: number; xp: number; streak: number; duplicate?: boolean; progress?: ActivityOutcome | null }> {
   const db = await getDb();
   const now = Date.now();
+  const attemptId = opts.attemptId ? `c:${opts.userId.slice(0, 8)}:${opts.attemptId}` : crypto.randomUUID();
+  if (opts.attemptId) {
+    const [dup] = await db.select({ id: schema.attempts.id }).from(schema.attempts).where(eq(schema.attempts.id, attemptId)).limit(1);
+    if (dup) return duplicateAnswer(opts.userId, opts.skillId);
+  }
   const [cur] = await db
     .select()
     .from(schema.skillMastery)
@@ -83,6 +95,7 @@ export async function recordAnswer(opts: {
   const p = opts.maxP == null ? raw : Math.min(raw, Math.max(before, opts.maxP));
   const user = await getUser(opts.userId);
   const streak = user ? nextStreak(user.streakDays, user.lastActiveAt, now) : 1;
+  try {
   await db.batch([
     db
       .insert(schema.skillMastery)
@@ -92,7 +105,7 @@ export async function recordAnswer(opts: {
         set: { pMastery: p, attempts: (cur?.attempts ?? 0) + 1, correct: (cur?.correct ?? 0) + (opts.correct ? 1 : 0), updatedAt: now },
       }),
     db.insert(schema.attempts).values({
-      id: crypto.randomUUID(),
+      id: attemptId,
       userId: opts.userId,
       skillId: opts.skillId,
       problemJson: JSON.stringify(opts.problem).slice(0, 2000),
@@ -107,10 +120,33 @@ export async function recordAnswer(opts: {
       .set({ xp: (user?.xp ?? 0) + opts.xp, streakDays: streak, lastActiveAt: now })
       .where(eq(schema.users.id, opts.userId)),
   ]);
-  return { p, before, xp: (user?.xp ?? 0) + opts.xp, streak };
+  } catch (e) {
+    // the batch is one transaction: a parallel request with the same attemptId hit the primary key → nothing was written
+    if (opts.attemptId) return duplicateAnswer(opts.userId, opts.skillId);
+    throw e;
+  }
+  // v4 progress: today's XP + goal, streak (+ best), combo, badges, review queue. Secondary: never fails the answer.
+  const progress = await safely("answer", (d) => noteActivity(d, opts.userId, { key: attemptId, xp: opts.xp, answer: { correct: opts.correct } }, now));
+  const pr = (opts.problem ?? {}) as { q?: unknown; expect?: Expect; review?: boolean };
+  // (answers given ON the Review screen are scheduled by /api/review/answer itself)
+  if (typeof pr.q === "string" && pr.expect?.answer != null && !pr.review) {
+    const q = pr.q;
+    const expect = pr.expect;
+    await safely("review", (d) => reviewOnAnswer(d, opts.userId, { skillId: opts.skillId, question: q, expect, given: opts.answer, correct: opts.correct }, now));
+  }
+  return { p, before, xp: (user?.xp ?? 0) + opts.xp, streak: progress?.streak ?? streak, progress };
 }
 
-export async function addXp(userId: string, xp: number) {
+/** A repeated attemptId: report the current state, change nothing. */
+async function duplicateAnswer(userId: string, skillId: string) {
+  const db = await getDb();
+  const [cur] = await db.select().from(schema.skillMastery).where(and(eq(schema.skillMastery.userId, userId), eq(schema.skillMastery.skillId, skillId))).limit(1);
+  const user = await getUser(userId);
+  const p = cur?.pMastery ?? P_START;
+  return { p, before: p, xp: user?.xp ?? 0, streak: user?.streakDays ?? 0, duplicate: true, progress: null };
+}
+
+export async function addXp(userId: string, xp: number, opts: { key?: string } = {}) {
   const user = await getUser(userId);
   if (!user) return;
   const db = await getDb();
@@ -119,6 +155,7 @@ export async function addXp(userId: string, xp: number) {
     .update(schema.users)
     .set({ xp: user.xp + xp, streakDays: nextStreak(user.streakDays, user.lastActiveAt, now), lastActiveAt: now })
     .where(eq(schema.users.id, userId));
+  return safely("xp", (d) => noteActivity(d, userId, { xp, key: opts.key }, now));
 }
 
 export async function recentMistakes(userId: string, skillId: string): Promise<string[]> {
@@ -173,7 +210,11 @@ export async function finishLessonRow(userId: string, skillId: string) {
     .where(and(eq(schema.lessons.userId, userId), eq(schema.lessons.skillId, skillId)))
     .orderBy(desc(schema.lessons.startedAt))
     .limit(1);
-  if (row && !row.finishedAt) await db.update(schema.lessons).set({ finishedAt: Date.now() }).where(eq(schema.lessons.id, row.id));
+  if (row && !row.finishedAt) {
+    const now = Date.now();
+    await db.update(schema.lessons).set({ finishedAt: now }).where(eq(schema.lessons.id, row.id));
+    await safely("lesson", (d) => noteActivity(d, userId, { lesson: true, key: `lesson:${row.id}` }, now)); // daily lessons + badges
+  }
   return !!row && !row.finishedAt;
 }
 
