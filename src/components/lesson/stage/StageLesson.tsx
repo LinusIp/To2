@@ -195,6 +195,8 @@ export default function StageLesson({
   const prefs = useRef({ muted, slow });
   prefs.current = { muted, slow };
   const speechRef = useRef<Speech | null>(null);
+  /** the current line's duration as its speech reports it (captions-only: the estimated length) */
+  const speechDurRef = useRef(0);
   /** for "Xabar" on an answer to the learner's question: the question, the answer's last line, its source */
   const lastQuestion = useRef("");
   const lastNoteLine = useRef("");
@@ -211,6 +213,10 @@ export default function StageLesson({
       speak: (text, o) => {
         const sp = speak(text, tutorId, { muted: prefs.current.muted, rate: (prefs.current.slow ? 0.85 : 1) * speed, fromMs: o.fromMs, emotion: o.emotion });
         speechRef.current = sp;
+        speechDurRef.current = 0;
+        void sp.started.then((d) => {
+          if (speechRef.current === sp) speechDurRef.current = d;
+        });
         return sp;
       },
       check: async (step, answer, ctx) => {
@@ -329,22 +335,19 @@ export default function StageLesson({
     setStage(h);
     (window as unknown as { __stage?: StageHandle }).__stage = h; // e2e / perf scripts (same as /dev/stage)
   }, []);
-  // karaoke: how far into the caption the voice is. With a known duration (TTS audio) it follows the voice;
-  // captions-only (no audio, mock TTS) runs the prototype's word timer: 330 ms a word, +90 ms for long words.
-  const captionDur = st.caption?.durationMs ?? 0;
-  const captionKey = `${st.caption?.text ?? ""}|${st.caption?.fromMs ?? 0}`;
-  const captionT0 = useRef(0);
-  useEffect(() => {
-    captionT0.current = performance.now();
-  }, [captionKey]);
+  // karaoke: how far into the caption the voice is — always the speech's own clock (TTS audio, or the captions-only
+  // timer in src/lib/audio/player.ts). That clock stops while the lesson is held (barge-in, exit sheet, app hidden) and
+  // a resumed line starts at `fromMs`, so the highlight freezes and carries on mid-line (QA N2). Read through refs: the
+  // caption's frame loop keeps the function it got for the line.
+  const captionDurRef = useRef(0);
+  captionDurRef.current = st.caption?.durationMs ?? 0;
   const progress = useCallback(() => {
     const sp = speechRef.current;
-    if (sp && captionDur > 0) return Math.max(0, Math.min(1, sp.position() / captionDur));
-    const words = (captionKey.split("|")[0] || "").split(/\s+/).filter(Boolean);
-    if (!words.length) return 1;
-    const total = words.reduce((a, w) => a + 330 + (w.length > 7 ? 90 : 0), 0);
-    return Math.max(0, Math.min(1, (performance.now() - captionT0.current) / total));
-  }, [captionDur, captionKey]);
+    if (!sp) return 1;
+    const dur = captionDurRef.current > 0 ? captionDurRef.current : speechDurRef.current;
+    if (!(dur > 0)) return 0; // the line hasn't started yet
+    return Math.max(0, Math.min(1, sp.position() / dur));
+  }, []);
 
   // ── voice: push to talk ────────────────────────────────────────────────────────────────
   const level = useRef(0);

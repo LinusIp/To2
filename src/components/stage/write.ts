@@ -45,6 +45,7 @@ export async function writeOnBoard(stage: StageHandle, cmd: BoardCommand, opts: 
   const { board, tutor } = stage;
   const layer = opts.layer ?? "main";
   const strokes = board.strokes(cmd, layer);
+  await board.whenRunning(); // held (barge-in, exit sheet): nothing new starts until it resumes
   if (!strokes.length) return board.run(cmd, { layer, ms: opts.ms });
   let standX = tutor.root.position.x;
   if (opts.walk !== false) {
@@ -54,6 +55,7 @@ export async function writeOnBoard(stage: StageHandle, cmd: BoardCommand, opts: 
       standX = spot.x;
     }
   }
+  await board.whenRunning(); // the walk runs on wall time: if the lesson was held meanwhile, wait before the chalk starts
   const total = opts.ms ?? board.durationMs(cmd, layer);
   const unit = total / strokes.reduce((a, s) => a + s.len + PEN_GAP, 0);
   tutor.event("writeStart");
@@ -108,9 +110,10 @@ export async function writeAll(stage: StageHandle, cmds: readonly BoardCommand[]
 }
 
 /** Walk back to the front spot, facing the learner. */
-export async function backToFront(stage: StageHandle) {
+export async function backToFront(stage: StageHandle, x?: number) {
   stage.tutor.lookAt("learner");
   const spot = stage.spots.front.clone();
+  if (x != null) spot.setX(x);
   await within(stage.tutor.walkTo(spot), walkBudget(stage.tutor.root.position, spot));
 }
 

@@ -162,3 +162,32 @@ test("barge-in: a typed question mid-explanation is answered, then Davom et resu
   await expect(check).toHaveCount(0);
   await expect.poll(async () => Number(await lesson(page).getAttribute("data-step")), { timeout: 60_000 }).toBeGreaterThan(Number(step));
 });
+
+test("barge-in freeze: with the question box open the karaoke and the chalk stop; the line then resumes mid-line (QA N2)", async ({ page }) => {
+  await guest(page);
+  await page.goto(`/lesson/${SKILL}`); // normal speed: lines last long enough to catch one mid-way
+  await start(page);
+  await expect(lesson(page)).toHaveAttribute("data-ready", "1", { timeout: 30_000 });
+  const said = () =>
+    page.evaluate(() => {
+      const spans = [...document.querySelectorAll('[data-testid="caption"] span[data-w]')];
+      return { n: spans.filter((s) => s.classList.contains("said")).length, total: spans.length, text: document.querySelector('[data-testid="caption"]')?.textContent ?? "" };
+    });
+  // a line that is partly said
+  await expect.poll(async () => { const s = await said(); return s.n > 0 && s.n < s.total - 1; }, { timeout: 60_000, intervals: [50] }).toBe(true);
+  await page.getByTestId("keyboard").click();
+  await expect(page.getByTestId("question-input")).toBeVisible();
+  const before = await said();
+  const els = () => page.evaluate(() => (window as unknown as { __stage: { board: { getState(): { els: unknown[] } } } }).__stage.board.getState().els.length);
+  const elsBefore = await els();
+  await page.waitForTimeout(2000);
+  const during = await said();
+  expect(during.n, "karaoke frozen while the question box is open").toBe(before.n);
+  expect(await els(), "no new chalk while held").toBe(elsBefore);
+  // close the box without asking: the same line carries on from where it stopped, not from its first word
+  await page.getByRole("button", { name: "Bekor qilish" }).click();
+  await page.waitForTimeout(300);
+  const after = await said();
+  expect(after.text).toBe(before.text);
+  expect(after.n).toBeGreaterThanOrEqual(before.n);
+});

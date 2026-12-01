@@ -10,6 +10,8 @@
 // A "view" says which part of the image fills the stage box: (x, y) = the image px at the box's
 // top-left corner, k = screen px per image px. The DOM world layer and the ortho camera both follow it.
 
+import { ENVELOPE_AT_TUTOR_HEIGHT, ENVELOPE_HEIGHT, frontEnvelope } from "./tutorEnvelope";
+
 export const IMG = { w: 941, h: 1672 } as const;
 export const FLAT = { w: 1000, h: 625 } as const;
 export type P2 = readonly [number, number];
@@ -20,14 +22,17 @@ export const BOARD_QUAD: { tl: P2; tr: P2; br: P2; bl: P2 } = { tl: [318, 466], 
 /** Depth (world z) of the board plane, and of the floor spots the tutor stands on. */
 export const BOARD_Z = -40;
 export const FLOOR_Z = 0;
-/** Tutor height in image px (head top to feet), as in the prototype. */
-export const TUTOR_HEIGHT = 640;
+/**
+ * Tutor height in image px (head top to feet). The prototype's 640 left too little room left of the board: the tutor
+ * covered the first chalk column (QA B4). At 540 he stands fully in view left of the writing (tutorEnvelope.ts).
+ */
+export const TUTOR_HEIGHT = 540;
 /** Where the tutor stands (image px; y = feet). front = facing the learner, board = at the wall under the board. */
-export const SPOTS_IMG = { front: { x: 195, y: 1150 }, board: { x: 250, y: 1015 } } as const;
+export const SPOTS_IMG = { front: { x: 188, y: 1150 }, board: { x: 250, y: 1015 } } as const;
 /** While writing, the tutor stands this far (image px) left of the stroke he writes (prototype: 161.7·s + 0.62·reach ≈ 295): his body, head and hanging arm (≈ 215 px half-width) stay clear of the writing. */
-export const WRITE_OFFSET = 290;
+export const WRITE_OFFSET = Math.round((290 * TUTOR_HEIGHT) / 640); // the prototype's reach at 640 px, scaled
 /** Walkable x range along the wall (image px). */
-export const WALL_X = { min: 150, max: 700 } as const;
+export const WALL_X = { min: 120, max: 700 } as const;
 
 /** Part of the painting that must stay visible at rest: the board and the tutor's front spot. */
 export const REST_REGION = { x: 20, y: 330, w: 921, h: 900 } as const;
@@ -132,7 +137,7 @@ function centred(cx: number, cy: number, k: number, cw: number, ch: number): Vie
  * tutor's head clear of it, his feet + shadow in view). It depends on the width only, so a panel that changes height
  * never moves the camera. Wider boxes (tablet / desktop): REST_REGION fits.
  */
-export const PHONE_FRAME = { x: 50, y: 240, maxW: 600 } as const;
+export const PHONE_FRAME = { x: 0, y: 230, maxW: 600 } as const;
 export function restView(cw: number, ch: number, region: Rect = REST_REGION): View {
   if (!(cw > 0 && ch > 0)) return { x: 0, y: 0, k: 1 };
   if (cw <= PHONE_FRAME.maxW) {
@@ -163,3 +168,17 @@ export function frustum(v: View, cw: number, ch: number): [number, number, numbe
 
 /** image px → screen px inside the stage box (for tests and DOM overlays). */
 export const imageToScreen = (v: View, x: number, y: number): [number, number] => [(x - v.x) * v.k, (y - v.y) * v.k];
+
+/**
+ * Where the tutor may stand at the front without covering any chalk (QA B4): the default front spot, or further left
+ * when chalk sits where his envelope (tutorEnvelope.ts, every calm motion) would reach it — the lower-left rows meet his
+ * hanging hands. He may then stand partly past the frame's left edge; he never stands on the writing.
+ * `boxes` = image-px boxes of the chalk on the board.
+ */
+export function clearFrontX(boxes: readonly { x0: number; x1: number; y0: number; y1: number }[], height = TUTOR_HEIGHT, base: number = SPOTS_IMG.front.x): number {
+  let fx = base;
+  for (const r of frontEnvelope(0, (height * ENVELOPE_HEIGHT) / ENVELOPE_AT_TUTOR_HEIGHT))
+    for (const b of boxes)
+      if (b.y0 < r.y1 && r.y0 < b.y1) fx = Math.min(fx, b.x0 - r.x1); // r.x1 = reach right (+ margin) at fx 0
+  return fx;
+}
