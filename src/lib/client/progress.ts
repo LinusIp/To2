@@ -2,7 +2,8 @@
 // Typed STUBS for the progress data the v4 screens need but the backend doesn't store yet (daily goal, reminder,
 // avatar colour, parent PIN, achievements, review queue, weekly minutes, app version). Every function here is small
 // and pure-ish over localStorage, so a later To2-progress session can swap the body for D1/KV sync without touching
-// screens. Listed in docs/interfaces.md → "To2-ui-ux: v4 screens".
+// screens. Listed (with signatures) in docs/interfaces.md → "To2-ui-ux: v4 screens"; To2-progress (feat/progress-v4,
+// src/lib/progress/client.ts) replaces the bodies. No server tables or APIs here.
 import { readPref, writePref } from "./prefs";
 
 // ── daily goal ───────────────────────────────────────────────────────────────────────────────────────────────────

@@ -135,20 +135,54 @@ All in `src/components/screens/`. The practice + Path pages link into `/lesson/<
 
 **For To2-games:** `/all-done` and the Main card send the learner to `/games` when today's plan is done.
 
-**Stubs for a later To2-progress session** — `src/lib/client/progress.ts`, device-local (localStorage `to2-pref:*`),
-typed so the bodies can move to D1/KV without touching screens:
-| Function(s) | What the screens need | Today |
-|---|---|---|
-| `getDailyGoal` / `setDailyGoal` / `GOALS` / `goalOf` | the learner's daily goal (OnbGoal, Main ring, GoalDone) | device-local |
-| `getTodayXp` / `addTodayXp` / `goalJustReached` | XP earned today (the server only has the total) | practice adds its XP on this device |
-| `addTodayMinutes` / `getTodayMinutes` / `getWeekMinutes` / `activeDays` | minutes per day (ParentDash, Streak week) | practice time on this device |
-| `getReminder` / `setReminder` | daily reminder on/off + time (OnbReminder, Settings) | stores the wish; **To2-native** must schedule the local notification |
-| `getAvatarColor` / `setAvatarColor`, `getWithParent` / `setWithParent`, `joinedAt` | OnbProfile colour + "with a parent", Profile "since" | device-local |
-| `hasParentPin` / `checkParentPin` | the parent PIN (first entry sets it) | device-local, **not a real lock** — needs a parent account server-side |
-| `achievements` / `noteCombo` / `getBestCombo` | Yutuqlar progress | streak + lessons are real; tower floors, race wins, best combo are device-local (games could write `to2-pref:tower-floors`, `to2-pref:race-wins`) |
-| `getReviewQueue` / `pushReview` / `clearReview` | Takrorlash (missed questions) | practice pushes on a 2nd miss, clears on a right answer; device-local |
-| `dailyPlanDone` | AllDone | goal reached && review queue empty |
-| `checkForUpdate` | the Update screen | always `null`; **To2-native** fills it (store / version endpoint) |
+**Stubs for To2-progress: v4 data (`feat/progress-v4`)** — all in `src/lib/client/progress.ts`, device-local
+(localStorage `to2-pref:*`), no server tables or APIs. Screens import only these names; To2-progress says below (in its
+section) which `src/lib/progress/client.ts` function replaces each one, and the bodies here then forward to it.
+```ts
+// types
+type GoalId = "light" | "medium" | "serious" | "intense";
+const GOALS: { id: GoalId; minutes: number; xp: number }[];           // 5/10 · 10/20 · 15/30 · 20/50
+interface Reminder { on: boolean; time: string /* "19:00" */ }
+const AVATAR_COLORS: readonly ["brand", "success", "purple", "orange", "teal"]; type AvatarColor = (typeof AVATAR_COLORS)[number];
+type AchievementId = "fiery" | "scholar" | "builder" | "sharp" | "fast" | "traveller";
+interface Achievement { id: AchievementId; value: number; goal: number }
+interface ReviewItem { skillId: string; q: string; given: string; answer: string; at: number }
+
+// daily goal                                    used by: OnbGoal, Main ring, practice end, GoalDone, AllDone
+goalOf(id: string): { id: GoalId; minutes: number; xp: number };
+getDailyGoal(): GoalId;
+setDailyGoal(id: GoalId): void;
+getTodayXp(): number;                                    // XP earned today
+addTodayXp(xp: number): { before: number; after: number };   // practice end
+goalJustReached(before: number, after: number): boolean;     // true once a day, when the goal is crossed
+// time                                          used by: practice end, GoalDone, Streak week, ParentDash
+addTodayMinutes(ms: number): void;
+getTodayMinutes(): number;
+getWeekMinutes(): number[];                              // Mon..Sun, this week
+activeDays(): boolean[];                                 // Mon..Sun practised (the Streak screen's week)
+// reminder                                      used by: OnbReminder, Settings (To2-native schedules the notification)
+getReminder(): Reminder;
+setReminder(r: Reminder): void;
+// profile extras                                used by: OnbProfile, Profile
+getAvatarColor(): AvatarColor;  setAvatarColor(c: AvatarColor): void;
+getWithParent(): boolean;       setWithParent(v: boolean): void;
+joinedAt(): Date;                                        // "Noyabr 2026 dan beri"
+// parent PIN                                    used by: ParentPin
+hasParentPin(): boolean;
+checkParentPin(pin: string): "ok" | "set" | "wrong";     // first PIN entered sets it
+// achievements                                  used by: Profile, Achievements, GoalDone ("Yangi yutuq")
+achievements(s: { streak: number; lessonsFinished: number; bestCombo?: number; worldsVisited?: number; towerFloors?: number; raceWins?: number }): Achievement[];
+getBestCombo(): number;  noteCombo(n: number): void;     // practice reports each first-try streak
+// review queue                                  used by: practice (2nd miss → push, right → clear), Review, AllDone
+getReviewQueue(): ReviewItem[];                          // newest first, max 12
+pushReview(item: ReviewItem): void;
+clearReview(q: string): void;
+// all done / update                             used by: Main card, practice end (→ /all-done), SystemOverlay
+dailyPlanDone(): boolean;                                // goal reached && review queue empty
+checkForUpdate(): Promise<{ version: string; url?: string } | null>;   // To2-native fills it; null today
+```
+Streak and best streak: screens read `user.streak` from `/api/user` (no best-streak stub; Streak shows the current one).
+Data the parent dashboard reads besides `getWeekMinutes`: per-topic mastery from `useMe().mastery` (real).
 
 **Not built, on purpose:** Welcome's "Menda hisob bor" (guest-only app, no accounts yet); the Report sheet's "Ovozli izoh"
 is a written comment (recording a child's voice would spend STT credits and store voice); the list of reported answers in
