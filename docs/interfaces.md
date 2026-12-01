@@ -116,6 +116,8 @@ session's section; ask in yours, and the owner answers there.
 | To2-scene-animation: natural tutor | `feat/tutor-animation` | `src/lib/tutor/**`, `/dev/tutor`, `docs/recordings/tutor-anim/` |
 | To2-games: hub + race | `feat/games-v4` | `src/app/games/**`, `src/components/games/**`, `src/lib/games/**` |
 | To2-learning-content: lesson scripts | `feat/lesson-scripts` | `src/lib/lesson/script.ts`, `src/data/lessons/**` |
+| To2-ai-tutor: lesson runner | `feat/lesson-runner` | `src/lib/lesson/runner.ts` (+ tests), `/api/tutor` script output, `src/lib/ai/**` |
+| To2-progress: v4 data | `feat/progress-v4` | `src/db/**` + `drizzle/**` migrations, `src/lib/progress/**`, the progress APIs (`src/app/api/{goal,streak,achievements,parent,review}/**`) |
 
 Board coordinates: the board engine uses a 1000×625 flat board (CLAUDE.md §5). The user's brief says 1000×620. To2-scene and
 To2-learning-content agree on one value here, and To2-scene records it.
@@ -125,3 +127,5 @@ To2-learning-content agree on one value here, and To2-scene records it.
 ## To2-scene-animation: natural tutor
 ## To2-games: hub + race
 ## To2-learning-content: lesson scripts
+## To2-ai-tutor: lesson runner
+## To2-progress: v4 data
