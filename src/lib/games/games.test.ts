@@ -5,7 +5,7 @@ import { checkAnswer } from "@/lib/learning/checker";
 import { pickQuestions, toChoiceQuestion } from "./questions";
 import { comboMultiplier, raceGoal, racePos, memoryScore, speedAnswer, speedStart, towerAnswer, towerStart, betterScore } from "./scoring";
 import { deal, fbBar, flip, memoryDone, memoryStart, PAIRS } from "./memory";
-import { LAP, threeChoices } from "./race";
+import { CHECKPOINTS, LAPS, threeChoices } from "./race";
 import { gameAnswer, GAME_MAX_P, type GameAnswerDeps } from "./answer";
 import { MASTERED } from "@/lib/learning/mastery";
 
@@ -110,7 +110,7 @@ describe("G5: Uzbek decimal comma in the games", () => {
   });
 });
 
-describe("race (Tezkor hisob v2)", () => {
+describe("race (Tezkor hisob v4) — answer blocks", () => {
   it("three answer blocks: the right one stays, one wrong one is dropped, order kept", () => {
     const qs = pickQuestions({ skillIds: ["nat-mul", "frac-add-like"], n: 20, rng: seeded(4) });
     for (const q of qs) {
@@ -122,7 +122,7 @@ describe("race (Tezkor hisob v2)", () => {
       const idx = t3.choices.map((c) => q.choices.indexOf(c));
       expect([...idx].sort((a, b) => a - b)).toEqual(idx);
     }
-    expect(LAP).toBe(5);
+    expect(LAPS * 4).toBe(CHECKPOINTS);
   });
 });
 
