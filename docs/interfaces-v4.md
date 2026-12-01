@@ -97,7 +97,7 @@ interface BoardSurface {
   (image px 941×1672: tl 318,466 · tr 897,409 · br 898,820 · bl 318,812) are warped with `matrix3d` from the flat SVG.
 - **Tutor:** the live Tripo tutor in three.js in front of the background, lazy-loaded.
 - **Camera:** push-in while writing.
-- **Calm mode:** no camera moves.
+- **Calm mode:** no animated camera moves. The framing changes as an instant cut, as in the prototype (updated 1 Dec at To2-scene's request).
 - **Dev page:** `/dev/stage`.
 
 ## 4. Lesson script (To2-learning-content, Phase 1): owns `src/lib/lesson/script.ts` + `src/data/lessons/**`
