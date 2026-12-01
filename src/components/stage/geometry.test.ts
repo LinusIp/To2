@@ -9,6 +9,7 @@ import {
   IMG,
   MAX_PUSH,
   REST_REGION,
+  SPOTS_IMG,
   WALL_X,
   flatToImage,
   flatToWorldXYZ,
@@ -18,6 +19,7 @@ import {
   lerpView,
   project,
   pushView,
+  protoPushView,
   restView,
   writeSpotX,
   type View,
@@ -161,13 +163,22 @@ describe("flatToWorld", () => {
 });
 
 describe("views", () => {
-  it("phone (390×532): the rest region's width fits and the painting covers the box", () => {
+  it("phone (390×532, the prototype's 63 % scene): the painting fills the width, top-aligned, feet in view", () => {
     const v = restView(390, 532);
-    close(v.k, 390 / REST_REGION.w, 1e-9);
-    expect(v.x).toBeGreaterThanOrEqual(0);
-    expect(v.y).toBeGreaterThanOrEqual(0);
-    expect(v.x + 390 / v.k).toBeLessThanOrEqual(IMG.w + 1e-9);
-    expect(v.y + 532 / v.k).toBeLessThanOrEqual(IMG.h + 1e-9);
+    close(v.k, 390 / IMG.w, 1e-9);
+    expect(v.x).toBe(0);
+    expect(v.y).toBe(0);
+    expect(532 / v.k).toBeGreaterThan(SPOTS_IMG.front.y + 60); // the floor under the tutor shows
+  });
+
+  it("phone push-in = the prototype's setZoom('write') numbers", () => {
+    const cw = 390;
+    const k0 = cw / IMG.w;
+    const s = Math.min(1.6, (cw * 0.97) / ((915 - 150) * k0));
+    const p = protoPushView("write", cw, 532);
+    close(p.k, k0 * s, 1e-9);
+    close(-p.x * p.k, Math.min(0, -(150 * k0 * s) + cw * 0.015 + 10), 1e-6);
+    close(-p.y * p.k, Math.min(0, -(360 * k0 * s) + 70), 1e-6);
   });
 
   it("tall phone (390×844): zooms until the painting covers the height (no empty band)", () => {

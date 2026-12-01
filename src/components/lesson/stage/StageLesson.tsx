@@ -79,6 +79,8 @@ export default function StageLesson({
   const router = useRouter();
   const { user, load, loaded } = useMe();
   const calm = useA11y(isCalm);
+  const userCalm = useA11y((a) => a.calm);
+  const setA11y = useA11y((a) => a.set);
   useEffect(() => void load(), [load]);
 
   const [script, setScript] = useState<LessonScript | null>(given ?? null);
@@ -122,6 +124,16 @@ export default function StageLesson({
   const [hintOpen, setHintOpen] = useState(false);
   const [lastXp, setLastXp] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
+  /** the prototype's tile states: the right tile turns green, a wrong one amber and disabled */
+  const [tiles, setTiles] = useState<{ right: string | null; wrong: string[] }>({ right: null, wrong: [] });
+  /** "Darsni boshlash" (the prototype's #tapnote): only when the page has had no tap yet, so audio can't start */
+  const [needTap, setNeedTap] = useState(() => {
+    if (typeof navigator === "undefined") return false;
+    const ua = (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation;
+    return !!ua && !ua.hasBeenActive;
+  });
+  /** "Darsni boshidan" restarts the run from step 1 */
+  const [runKey, setRunKey] = useState(0);
   const [doneSeen, setDoneSeen] = useState(false);
   const prefs = useRef({ muted, slow });
   prefs.current = { muted, slow };
@@ -131,7 +143,7 @@ export default function StageLesson({
 
   // one run per (stage, script, tutor); it starts as soon as the stage is ready
   useEffect(() => {
-    if (!stage || !script) return;
+    if (!stage || !script || needTap) return;
     const cps = checkpointStore(localStorage, CHECKPOINT_PREFIX);
     const target = { skillId: script.skillId, characterId: tutorId, grade };
     const io: RunnerIO = {
@@ -163,10 +175,14 @@ export default function StageLesson({
           setTypeOpen(false);
           setHintOpen(false);
           setPicked(null);
+          setTiles({ right: null, wrong: [] });
         } else if (ev.type === "hint") setHintOpen(true);
-        else if (ev.type === "answer" && ev.correct) {
-          setLastXp(ev.xp);
-          setHintOpen(false);
+        else if (ev.type === "answer") {
+          if (ev.correct) {
+            setLastXp(ev.xp);
+            setHintOpen(false);
+            setTiles((t) => ({ ...t, right: ev.given }));
+          } else setTiles((t) => ({ ...t, wrong: [...t.wrong, ev.given] }));
         } else if (ev.type === "done") void load(true);
       },
     };
@@ -178,7 +194,7 @@ export default function StageLesson({
       setRun(null);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [stage, script, tutorId]);
+  }, [stage, script, tutorId, needTap, runKey]);
 
   useEffect(() => run?.setCalm(calm), [run, calm]);
 
@@ -293,6 +309,13 @@ export default function StageLesson({
   const closeSettings = () => {
     setSettingsOpen(false);
     if (!exitOpen) run?.resume();
+  };
+  const restart = () => {
+    setSettingsOpen(false);
+    if (script) checkpointStore(localStorage, CHECKPOINT_PREFIX).save(script.id, null);
+    run?.stop();
+    void stage?.board.clear();
+    setRunKey((k) => k + 1);
   };
   const openExit = () => {
     run?.pause();
@@ -438,6 +461,8 @@ export default function StageLesson({
               <ChoiceRow
                 ask={ask.step}
                 picked={picked}
+                right={tiles.right}
+                wrong={tiles.wrong}
                 onPick={(c) => {
                   setPicked(c);
                   run?.answer(c);
@@ -459,6 +484,21 @@ export default function StageLesson({
           </>
         )}
       </section>
+
+      {needTap && (
+        <button
+          type="button"
+          className="lesson-tapnote ui-ring"
+          onClick={() => {
+            unlockAudio();
+            setNeedTap(false);
+          }}
+          data-testid="start"
+        >
+          <Icon name="play" size={18} />
+          {L.start}
+        </button>
+      )}
 
       <BottomSheet
         open={exitOpen}
@@ -483,6 +523,10 @@ export default function StageLesson({
         <div className="flex flex-col gap-2 pb-2">
           <Switch label={L.sound} checked={!muted} onChange={(on: boolean) => setMuted(!on)} />
           <Switch label={L.slow} checked={slow} onChange={setSlowPref} />
+          <Switch label={L.calm} checked={userCalm} onChange={(on: boolean) => setA11y({ calm: on })} />
+          <GhostButton block className="mt-2" onClick={restart} data-testid="restart">
+            {L.restart}
+          </GhostButton>
         </div>
       </BottomSheet>
 

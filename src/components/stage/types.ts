@@ -10,9 +10,9 @@ import type { BoardSurface } from "./boardSurface";
 export type { BoardSurface, TutorController, TripoId };
 
 export interface StageCamera {
-  /** Push the camera in on the board or the tutor. Calm mode: resolves at once, no move. */
+  /** Push the camera in on the board or the tutor (700 ms, the prototype's bezier). Calm mode: an instant cut. */
   pushIn(target: "board" | "tutor", ms?: number): Promise<void>;
-  /** Back to the rest view (calm mode: instant). */
+  /** Back to the rest view (calm mode: an instant cut). */
   reset(ms?: number): Promise<void>;
 }
 
@@ -45,7 +45,7 @@ export interface StageHandle {
    * the board unless `zoom: false`. The tutor stays at the board: call `toFront()` to step back.
    */
   write(strokes: BoardCommand | readonly BoardCommand[], opts?: StageWriteOpts): Promise<void>;
-  /** Frame the camera: "rest" = whole classroom, "board" / "tutor" = push-in. Calm mode: instant / no move. */
+  /** Frame the camera: "rest" = whole classroom, "board" / "tutor" = push-in. Calm mode: an instant cut. */
   zoom(mode: ZoomMode, ms?: number): Promise<void>;
   /** Tutor walks back to the front spot facing the learner; the camera returns to rest (unless `keepZoom`). */
   toFront(opts?: { keepZoom?: boolean; ms?: number }): Promise<void>;

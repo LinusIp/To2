@@ -23,7 +23,7 @@ export const FLOOR_Z = 0;
 /** Tutor height in image px (head top to feet), as in the prototype. */
 export const TUTOR_HEIGHT = 640;
 /** Where the tutor stands (image px; y = feet). front = facing the learner, board = at the wall under the board. */
-export const SPOTS_IMG = { front: { x: 160, y: 1150 }, board: { x: 250, y: 1015 } } as const;
+export const SPOTS_IMG = { front: { x: 214, y: 1150 }, board: { x: 250, y: 1015 } } as const;
 /** While writing, the tutor stands this far (image px) left of the stroke he writes (prototype: 161.7·s + 0.62·reach ≈ 295): his body, head and hanging arm (≈ 215 px half-width) stay clear of the writing. */
 export const WRITE_OFFSET = 290;
 /** Walkable x range along the wall (image px). */
@@ -136,10 +136,60 @@ function centred(cx: number, cy: number, k: number, cw: number, ch: number): Vie
  */
 export function restView(cw: number, ch: number, region: Rect = REST_REGION): View {
   if (!(cw > 0 && ch > 0)) return { x: 0, y: 0, k: 1 };
+  if (isProtoFraming(cw, ch)) return { x: 0, y: 0, k: cw / IMG.w };
   let k = Math.min(cw / region.w, ch / region.h);
   if (IMG.h * k < ch) k = ch / IMG.h;
   return centred(region.x + region.w / 2, region.y + region.h / 2, k, cw, ch);
 }
+
+/**
+ * Phone framing of the prototype (prototype/index.html layout()): the painting fills the box's width, top-aligned
+ * (ceiling lamp, window, board, tutor). Used whenever that still shows the floor under the tutor (image y ≥ 1250);
+ * wider boxes (tablet / desktop) use REST_REGION.
+ */
+export const PROTO_MIN_SHOWN_Y = 1250;
+export const isProtoFraming = (cw: number, ch: number) => {
+  if (!(cw > 0 && ch > 0)) return false;
+  const shown = (ch * IMG.w) / cw; // image px visible from the top at width fit
+  return shown >= PROTO_MIN_SHOWN_Y && shown <= IMG.h;
+};
+
+/**
+ * The prototype's camera push-in (setZoom): "write" = the board plus the tutor beside it (while writing), "board" =
+ * the board alone. Same numbers as index.html (board x 150|300 → 915, top 360|392, ≤ 1.6×, 1.5 % + 10 px / 70 px
+ * margins), for a width-fit rest view.
+ */
+export function protoPushView(mode: "write" | "board", cw: number, ch: number): View {
+  void ch;
+  const k0 = cw / IMG.w;
+  const bx0 = mode === "write" ? 150 : 300;
+  const by0 = mode === "write" ? 360 : 392;
+  const s = Math.min(MAX_PUSH, (cw * 0.97) / ((915 - bx0) * k0));
+  const k = k0 * s;
+  const tx = Math.min(0, -(bx0 * k) + cw * 0.015 + 10);
+  const ty = Math.min(0, -(by0 * k) + 70);
+  return { x: -tx / k, y: -ty / k, k };
+}
+
+/** CSS cubic-bezier(x1, y1, x2, y2) as an easing function (the prototype's camera: .45,.05,.2,1). */
+export function cubicBezier(x1: number, y1: number, x2: number, y2: number) {
+  const bx = (t: number) => 3 * (1 - t) * (1 - t) * t * x1 + 3 * (1 - t) * t * t * x2 + t * t * t;
+  const by = (t: number) => 3 * (1 - t) * (1 - t) * t * y1 + 3 * (1 - t) * t * t * y2 + t * t * t;
+  return (x: number) => {
+    if (x <= 0) return 0;
+    if (x >= 1) return 1;
+    let lo = 0;
+    let hi = 1;
+    for (let i = 0; i < 24; i++) {
+      const m = (lo + hi) / 2;
+      if (bx(m) < x) lo = m;
+      else hi = m;
+    }
+    return by((lo + hi) / 2);
+  };
+}
+export const CAMERA_MS = 700;
+export const cameraEase = cubicBezier(0.45, 0.05, 0.2, 1);
 
 /** A push-in view onto `target`: fits it, zoomed at least as much as `rest` and at most MAX_PUSH × rest. */
 export function pushView(target: Rect, rest: View, cw: number, ch: number): View {

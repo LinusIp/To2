@@ -9,7 +9,7 @@
 //   └─ canvas — three.js, the live Tripo tutor; its orthographic camera follows the same view
 //
 // three.js + the tutor load lazily (only when the stage is near the screen); rendering stops when the
-// tab is hidden or the stage is off-screen; calm mode = no camera moves; everything is disposed on unmount.
+// tab is hidden or the stage is off-screen; calm mode = camera cuts, no camera motion; everything is disposed on unmount.
 import { memo, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { BoardInk } from "@/components/board/Board";
 import type { BoardCommand } from "@/lib/ai/schema";
@@ -23,7 +23,10 @@ import {
   IMG,
   MAX_PUSH,
   SPOTS_IMG,
-  easeInOut,
+  CAMERA_MS,
+  cameraEase,
+  isProtoFraming,
+  protoPushView,
   flatToWorldXYZ,
   lerpView,
   pushView,
@@ -117,7 +120,8 @@ export default function ClassroomStage({ tutorId, calm, onReady, className, labe
   };
   const viewFor = (t: CamTarget): View => {
     const L = live.current;
-    if (t === "board") return pushView(BOARD_REGION, L.rest, L.cw, L.ch);
+    // phones: the prototype's own push-in (board + the tutor writing beside it); wider boxes: fit the board region
+    if (t === "board") return isProtoFraming(L.cw, L.ch) ? protoPushView("write", L.cw, L.ch) : pushView(BOARD_REGION, L.rest, L.cw, L.ch);
     if (t === "tutor") {
       const p = handleRef.current?.tutor.root.position;
       return pushView(tutorRegion(p ? p.x : SPOTS_IMG.front.x, p ? -p.y : SPOTS_IMG.front.y), L.rest, L.cw, L.ch);
@@ -154,7 +158,7 @@ export default function ClassroomStage({ tutorId, calm, onReady, className, labe
       const step = () => {
         const p = Math.min(1, (performance.now() - t0) / ms);
         if (p >= 1) return finish();
-        apply(lerpView(from, to, easeInOut(p), L.cw, L.ch));
+        apply(lerpView(from, to, cameraEase(p), L.cw, L.ch));
         tw.raf = requestAnimationFrame(step);
       };
       // the timer finishes the move even if rAF is throttled (hidden tab)
@@ -186,9 +190,9 @@ export default function ClassroomStage({ tutorId, calm, onReady, className, labe
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // calm mode switched on while pushed in: snap back, no move
+  // calm mode switched on mid-move: finish the move at once (calm = cuts, never animated camera motion)
   useEffect(() => {
-    if (calm && live.current.target !== "rest") void moveTo("rest", 0);
+    if (calm) stopTween();
     handleRef.current?.tutor.setCalm(calm);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [calm]);
@@ -268,8 +272,9 @@ export default function ClassroomStage({ tutorId, calm, onReady, className, labe
     const V = m.THREE.Vector3;
     const make = (tutor: StageHandle["tutor"], fallback: boolean): StageHandle => {
       const camera: StageHandle["camera"] = {
-        pushIn: (t, ms = 700) => (live.current.calm ? Promise.resolve() : moveTo(t, ms)),
-        reset: (ms = 600) => moveTo("rest", live.current.calm ? 0 : ms),
+        // calm mode: the same framings as an instant cut (the prototype's .calm: no transition), never a move
+        pushIn: (t, ms = CAMERA_MS) => moveTo(t, live.current.calm ? 0 : ms),
+        reset: (ms = CAMERA_MS) => moveTo("rest", live.current.calm ? 0 : ms),
       };
       const h: StageHandle = {
         tutor,

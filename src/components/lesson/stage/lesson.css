@@ -2,7 +2,7 @@
    Tokens only (globals.css @theme): no raw colours below except the painting's wall tone behind the stage. */
 
 .lesson-v4 {
-  --lesson-panel-need: 330px; /* how much the bottom panel needs; the stage gets the rest (≤ 59.7 % = mockup 504/844) */
+  --lesson-panel-need: 300px; /* how much the bottom panel needs; the stage gets the rest (≤ 63 %, as the prototype's #scene) */
   position: relative;
   display: flex;
   flex-direction: column;
@@ -18,8 +18,8 @@
 .lesson-stage-box {
   position: relative;
   flex: none;
-  height: max(200px, min(59.7dvh, calc(100dvh - var(--lesson-panel-need))));
-  background: #d9b48f; /* the painting's wall, until it loads */
+  height: max(200px, min(63dvh, calc(100dvh - var(--lesson-panel-need))));
+  background: #e9c9a5; /* the prototype's #scene colour, until the painting loads */
   transition: height 260ms cubic-bezier(0.2, 0.9, 0.3, 1);
 }
 .lesson-stage-box > .lesson-stage-wrap { position: absolute; inset: 0; }
@@ -51,9 +51,10 @@
 @keyframes lesson-bar { 0%, 100% { transform: scaleY(0.35); } 50% { transform: scaleY(1); } }
 
 /* karaoke caption */
-.lesson-caption { margin-top: 10px; font: 800 21px/1.38 var(--font-body); color: var(--color-faint); }
-.lesson-caption.small { margin: 8px 0 10px; font-size: 17px; line-height: 1.35; }
-.lesson-caption > span { transition: color 120ms linear; }
+/* unspoken words: the prototype's #c3c8d1 (between the faint and edge tokens); spoken: ink */
+.lesson-caption { margin-top: 8px; min-height: 88px; font: 800 21px/1.38 var(--font-body); color: color-mix(in srgb, var(--color-faint) 35%, var(--color-edge)); }
+.lesson-caption.small { margin: 8px 0 10px; min-height: 0; font-size: 17px; line-height: 1.35; }
+.lesson-caption > span { transition: color 150ms; }
 .lesson-caption > span.said { color: var(--color-ink); }
 
 /* talk bar */
@@ -73,6 +74,10 @@
   transition: transform 80ms ease, box-shadow 80ms ease;
 }
 .lesson-choice.long { height: auto; min-height: 52px; padding: 10px 14px; font-size: 17px; line-height: 1.25; text-align: left; }
+.lesson-choices { animation: lesson-in 250ms ease both; }
+@keyframes lesson-in { from { opacity: 0; transform: translateY(8px); } }
+.lesson-choice[data-state="right"] { border-color: var(--color-success-line); box-shadow: 0 4px 0 var(--color-success-line); background: var(--color-success-soft); color: var(--color-success-ink); }
+.lesson-choice[data-state="wrong"] { border-color: var(--color-wrong-line); box-shadow: 0 4px 0 var(--color-wrong-line); background: var(--color-wrong-soft); color: var(--color-wrong-ink); }
 .lesson-choice[data-state="picked"] { border-color: var(--color-brand-line); box-shadow: 0 4px 0 var(--color-brand-line); background: var(--color-brand-soft); color: var(--color-brand); }
 .lesson-choice:disabled { cursor: default; }
 
@@ -107,7 +112,19 @@
   background: var(--color-card); color: var(--color-brand); font-size: 14px; font-weight: 900; cursor: pointer;
 }
 
-.v2-ghost.lesson-leave, .v2-ghost.lesson-leave:hover { color: var(--color-bus-red); }
+/* the prototype's #tapnote: start the lesson with a tap (audio may only start after one) */
+.lesson-tapnote {
+  position: absolute; left: 50%; top: 44%; z-index: 8; transform: translate(-50%, -50%); display: flex; gap: 8px; align-items: center;
+  min-height: var(--spacing-tap); padding: 14px 20px; border: 0; border-radius: 16px; background: rgb(27 31 42 / 0.82); color: var(--color-white);
+  font-size: 16px; font-weight: 900; cursor: pointer;
+}
+.v2-ghost.lesson-leave, /* the prototype's #tapnote: start the lesson with a tap (audio may only start after one) */
+.lesson-tapnote {
+  position: absolute; left: 50%; top: 44%; z-index: 8; transform: translate(-50%, -50%); display: flex; gap: 8px; align-items: center;
+  min-height: var(--spacing-tap); padding: 14px 20px; border: 0; border-radius: 16px; background: rgb(27 31 42 / 0.82); color: var(--color-white);
+  font-size: 16px; font-weight: 900; cursor: pointer;
+}
+.v2-ghost.lesson-leave:hover { color: var(--color-bus-red); }
 
 /* tablet / desktop: the stage left, the panel as a column on the right; the lesson goes full width */
 @media (min-width: 1024px) {
@@ -120,6 +137,7 @@
 @media (prefers-reduced-motion: reduce) {
   .lesson-bars.live > span { animation: none; }
   .lesson-stage-box { transition: none; }
+  .lesson-choices { animation: none; }
   .lesson-square:active, .lesson-choice:active, .lesson-key:active { transform: none; }
 }
 :root[data-calm="1"] .lesson-bars.live > span { animation: none; }

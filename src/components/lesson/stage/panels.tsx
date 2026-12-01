@@ -129,18 +129,18 @@ export function TalkBar({ onTalkStart, onTalkEnd, onKeyboard, keyboardPressed, d
 }
 
 /** 2–4 big answer tiles in one row (LessonAsk). */
-export function ChoiceRow({ ask, picked, onPick, disabled }: { ask: AskStep; picked: string | null; onPick: (c: string) => void; disabled?: boolean }) {
+export function ChoiceRow({ ask, picked, right = null, wrong = [], onPick, disabled }: { ask: AskStep; picked: string | null; /** the right answer once given (green) */ right?: string | null; /** wrong picks (amber, disabled) */ wrong?: readonly string[]; onPick: (c: string) => void; disabled?: boolean }) {
   const choices = ask.expect.choices ?? [];
   const long = choices.some((c) => c.length > 6);
   return (
-    <div role="group" aria-label={L.choices} className={`mb-3 grid gap-2.5 ${long ? "grid-cols-1" : choices.length === 4 ? "grid-cols-4" : choices.length === 2 ? "grid-cols-2" : "grid-cols-3"}`}>
+    <div role="group" aria-label={L.choices} className={`lesson-choices mb-3 grid gap-2.5 ${long ? "grid-cols-1" : choices.length === 4 ? "grid-cols-4" : choices.length === 2 ? "grid-cols-2" : "grid-cols-3"}`}>
       {choices.map((c, i) => (
         <button
           key={c}
           type="button"
           className={`lesson-choice ui-ring ${long ? "long" : ""}`}
-          data-state={picked === c ? "picked" : "idle"}
-          disabled={disabled}
+          data-state={right === c ? "right" : wrong.includes(c) ? "wrong" : picked === c ? "picked" : "idle"}
+          disabled={disabled || wrong.includes(c) || right != null}
           onClick={() => onPick(c)}
           data-testid={`choice-${i}`}
         >

@@ -25,10 +25,17 @@ async function guest(page: Page) {
 }
 
 const lesson = (page: Page) => page.getByTestId("stage-lesson");
+/** a fresh page has had no tap: the prototype's "Darsni boshlash" starts the lesson (and unlocks audio) */
+async function start(page: Page) {
+  const b = page.getByTestId("start");
+  await b.waitFor({ state: "visible", timeout: 30_000 }).catch(() => {});
+  if (await b.isVisible()) await b.click();
+}
 
 test("intro → write → ask → hint → retry → right → type → right", async ({ page }) => {
   await guest(page);
   await page.goto(URL);
+  await start(page);
   // LessonIntro: the stage is up, the tutor greets, the caption is a karaoke line
   await expect(lesson(page)).toHaveAttribute("data-ready", "1", { timeout: 30_000 });
   await expect(page.getByRole("img", { name: /Sinfxona: Ziyo doskada/ })).toBeVisible();
@@ -71,6 +78,7 @@ test("intro → write → ask → hint → retry → right → type → right", 
 test("exit: ✕ pauses and asks; Davom etish carries on; Chiqish goes to the map and keeps the step", async ({ page }) => {
   await guest(page);
   await page.goto(URL);
+  await start(page);
   await expect(lesson(page)).toHaveAttribute("data-ready", "1", { timeout: 30_000 });
   await expect(page.getByTestId("caption")).not.toBeEmpty();
   await page.getByRole("button", { name: "Darsni yopish" }).click();
@@ -111,6 +119,7 @@ test("the stage's handle: write / zoom / tutor", async ({ page }) => {
 test("barge-in: a typed question mid-explanation is answered, then Davom et resumes the same step", async ({ page }) => {
   await guest(page);
   await page.goto(URL);
+  await start(page);
   await expect(lesson(page)).toHaveAttribute("data-ready", "1", { timeout: 30_000 });
   await expect(page.getByTestId("caption")).not.toBeEmpty();
   await page.getByTestId("keyboard").click();

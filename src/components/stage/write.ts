@@ -21,6 +21,8 @@ const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, Math.max(0,
  * throttled (slow phone, hidden pane). Its moves are bounded so a slow tutor never stalls the lesson.
  */
 export const within = <T>(p: Promise<T>, ms: number) => Promise.race([p.then(() => undefined), sleep(ms)]);
+/** hysteresis of the walk along the board while writing (image px, prototype index.html: 55) */
+export const SIDESTEP_PX = 55;
 /** walking time budget: ≈ 1.6 px/ms of world distance + a start/stop margin, max 3 s */
 const walkBudget = (from: { x: number }, to: { x: number }) => Math.min(3000, 600 + Math.abs(to.x - from.x) * 1.6);
 
@@ -44,9 +46,13 @@ export async function writeOnBoard(stage: StageHandle, cmd: BoardCommand, opts: 
   const layer = opts.layer ?? "main";
   const strokes = board.strokes(cmd, layer);
   if (!strokes.length) return board.run(cmd, { layer, ms: opts.ms });
+  let standX = tutor.root.position.x;
   if (opts.walk !== false) {
     const spot = writeSpot(stage, cmd, layer);
-    if (spot) await within(tutor.walkTo(spot), walkBudget(tutor.root.position, spot));
+    if (spot) {
+      await within(tutor.walkTo(spot), walkBudget(tutor.root.position, spot));
+      standX = spot.x;
+    }
   }
   const total = opts.ms ?? board.durationMs(cmd, layer);
   const unit = total / strokes.reduce((a, s) => a + s.len + PEN_GAP, 0);
@@ -59,6 +65,14 @@ export async function writeOnBoard(stage: StageHandle, cmd: BoardCommand, opts: 
       if (boardDone) break;
       await sleep(t0 + at - performance.now()); // catch up with the board's clock
       const dur = s.len * unit;
+      // the prototype's tutor shuffles along a long line: a new spot only when the pen is > 55 px from the old one
+      if (opts.walk !== false && s.pts.length) {
+        const want = writeSpotX(s.pts[0][0], s.pts[0][1]);
+        if (Math.abs(want - standX) > SIDESTEP_PX) {
+          standX = want;
+          void tutor.walkTo(stage.spots.board.clone().setX(want));
+        }
+      }
       // never longer than the board takes for this stroke (+ a little): a throttled tutor skips ahead
       await within(
         tutor.write(
@@ -88,7 +102,7 @@ export async function writeAll(stage: StageHandle, cmds: readonly BoardCommand[]
   const natural = cmds.map((c) => stage.board.durationMs(c, layer));
   const sum = natural.reduce((a, b) => a + b, 0) || 1;
   const draws = cmds.some((c) => stage.board.strokes(c, layer).length > 0);
-  const zoom = draws && opts.zoom !== false ? stage.zoom("board", 800) : Promise.resolve();
+  const zoom = draws && opts.zoom !== false ? stage.zoom("board") : Promise.resolve();
   for (let i = 0; i < cmds.length; i++) {
     const ms = opts.ms != null ? (opts.ms * natural[i]) / sum : undefined;
     await writeOnBoard(stage, cmds[i], { layer, walk: opts.walk, ms });
