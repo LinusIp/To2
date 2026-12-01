@@ -1,107 +1,215 @@
 "use client";
-// "O'yinlar" hub (mockup v2 #7): a navy page, "O'yinlar / Har bir o'yin — kichik dunyo" with the XP pill,
-// two big painted cards (Blok minorasi, Qizil avtobus) in a swipe row, then "Yana o'yinlar" rows (Kasb sinovi,
-// Tezkor hisob, Juftini top, and Vulqon sirri locked). Painted art only on the cards; everything else is flat.
-// Both groups are real lists (ul > li > link). ?skill=<id> (a roadmap node) is passed through to the skill-based games.
-import { useEffect, useState } from "react";
+// "O'yinlar" hub v4 (mockup docs/design/buddy-design-v4/mockup/games-v4/1-oyinlar-hub.html): a voxel meadow playground
+// under a blocky sky. Top: the "O'yinlar" pill, streak and XP. The day's game ("Kun o'yini · ×2 XP", rotating daily,
+// hub.ts) floats big on its island with a white name plate, stars and a green play button. Below, a 3-column grid of
+// the other game islands with name plates and stars, a subject tag (½ maths, ABC English), Blokbek's "Seni kutyapti"
+// challenge on Tezkor hisob, and the locked Vulqon sirri volcano with its progress. Real lists (ul > li > a).
+// ?skill=<id> (a roadmap node) is passed through to the skill-based games.
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { t } from "@/i18n/uz";
 import { useRound } from "@/components/games/useRound";
 import { useMe } from "@/lib/client/me";
-import { getSkill } from "@/data/skills";
-import { courseOf, JOBS } from "@/lib/games/mission";
-import { Pill } from "@/components/ui/Chip";
-import { BoltIcon, LockLineIcon } from "@/components/games/icons";
+import { courseOf, JOBS, type Course } from "@/lib/games/mission";
+import { dailyGame, HUB_GAMES, starsFor, VOLCANO_GOAL, volcanoOpen, type HubGame } from "@/lib/games/hub";
+import { loadBest, loadRace, playedCount } from "@/lib/games/client";
+import { g4 } from "@/lib/games/strings.uz";
+import css from "@/components/games/hub.module.css";
 
-const ART = (name: string) => `/art/game-${name}.webp`;
+const ART: Record<HubGame | "volcano", string> = {
+  tower: "/art/game-blok-minorasi.webp",
+  speed: "/art/game-tezkor-hisob.webp",
+  bus: "/art/game-qizil-avtobus.webp",
+  memory: "/art/game-juftini-top.webp",
+  mission: "/art/game-kasb-sinovi.webp",
+  volcano: "/art/game-vulqon-sirri.webp",
+};
+const TAG: Record<Course, { label: string; bg: string; sr: string }> = {
+  math: { label: "½", bg: "#2563eb", sr: g4.hub.math },
+  physics: { label: "F", bg: "#0e9f8f", sr: "Fizika" },
+  english: { label: "ABC", bg: "#e5484d", sr: g4.hub.english },
+};
 
-function BigCard({ href, art, bg, title, sub, xp, testId }: { href: string; art: string; bg: string; title: string; sub: string; xp: number; testId: string }) {
+function Stars({ n, size = 18 }: { n: number; size?: number }) {
   return (
-    <li className="w-58 flex-none snap-start">
-      <Link href={href} className="hub-big ui-ring block rounded-md no-underline" data-testid={testId} style={{ ["--ring" as string]: "var(--color-gold)" }}>
-        <span className={`relative block aspect-[1.4] overflow-hidden rounded-md ${bg}`}>
-          <span className="absolute top-3 left-3 z-[1] rounded-pill bg-white/20 px-3 py-1 text-label font-black text-white">{t.games.hub.xp(xp)}</span>
-          <img src={art} alt="" width={600} height={600} className="art-float absolute inset-x-0 -bottom-[6%] mx-auto h-[112%] w-auto object-contain" />
-        </span>
-        <span className="mt-2 block font-head text-body leading-tight font-black text-white">{title}</span>
-        <span className="mt-0.5 block truncate text-caption font-bold text-navy-ink">{sub}</span>
-      </Link>
-    </li>
+    <span className="flex justify-center gap-px" role="img" aria-label={g4.hub.stars(n)} data-stars={n}>
+      {[0, 1, 2].map((k) => (
+        <svg key={k} width={size} height={size} viewBox="0 0 24 24" aria-hidden style={{ color: k < n ? "#ffb800" : "#d5d9e0" }}>
+          <path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z" fill="currentColor" />
+        </svg>
+      ))}
+    </span>
   );
 }
 
-function Row({ href, art, title, sub, locked, testId }: { href?: string; art: string; title: string; sub: string; locked?: boolean; testId: string }) {
-  const inner = (
-    <>
-      <img src={art} alt="" width={600} height={600} loading="lazy" className={`h-15 w-15 flex-none object-contain ${locked ? "opacity-45 grayscale" : ""}`} />
-      <span className="min-w-0 flex-1">
-        <span className={`block font-head text-body leading-tight font-black ${locked ? "text-navy-ink" : "text-white"}`}>{title}</span>
-        <span className="mt-0.5 block text-caption font-bold text-navy-ink">{sub}</span>
-      </span>
-      {locked && (
-        <span className="grid h-9 w-9 flex-none place-items-center self-start rounded-pill bg-white/10 text-navy-ink" aria-hidden>
-          <LockLineIcon size={16} />
-        </span>
-      )}
-    </>
-  );
-  const cls = "flex min-h-20 items-center gap-3.5 rounded-md bg-navy-2 px-3.5 py-2 no-underline";
-  return (
-    <li>
-      {locked ? (
-        <div className={cls} data-testid={testId} data-locked="">
-          {inner}
-        </div>
-      ) : (
-        <Link href={href!} className={`${cls} hub-row ui-ring`} style={{ ["--ring" as string]: "var(--color-gold)" }} data-testid={testId}>
-          {inner}
-        </Link>
-      )}
-    </li>
-  );
-}
+const Flame = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden>
+    <path d="M12 2.8c.6 3.6 5.6 5.6 5.6 11a5.6 5.6 0 0 1-11.2 0c0-2.8 1.6-4 2-6.6 1.5 1.1 2.4 2.6 2.4 4.4 1.2-2 1.4-5.6 1.2-8.8z" fill="currentColor" />
+  </svg>
+);
+const Bolt = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden>
+    <path d="M13 2 4 14h7l-1 8 9-12h-7z" fill="currentColor" />
+  </svg>
+);
+const Pad = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden>
+    <rect x="2.5" y="7" width="19" height="11" rx="5.5" />
+    <path d="M7 11v3M5.5 12.5h3" />
+    <circle cx="15.5" cy="11.5" r=".6" fill="currentColor" />
+    <circle cx="17.5" cy="13.5" r=".6" fill="currentColor" />
+  </svg>
+);
+const Lock = () => (
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden>
+    <rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="currentColor" />
+    <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" />
+  </svg>
+);
+
+/** decorative voxel trees and flowers on the meadow (fixed spots, like the mockup) */
+const TREES = [
+  [10, 374, 36],
+  [342, 508, 40],
+  [8, 643, 44],
+] as const;
+const SPECKS = Array.from({ length: 46 }, (_, i) => [(i * 97) % 380, 340 + ((i * 151) % 500), i % 3 === 0] as const);
+const CLOUDS = [
+  [-20, 120, 120, 30],
+  [10, 100, 60, 24],
+  [250, 70, 150, 37],
+  [287, 45, 75, 30],
+] as const;
 
 export default function GamesPage() {
   const { skills } = useRound();
   const { user } = useMe();
   const [skillParam, setSkillParam] = useState<string | null>(null);
+  const [best, setBest] = useState<Partial<Record<HubGame, number>>>({});
+  const [raceStars, setRaceStars] = useState(0);
+  const [played, setPlayed] = useState(0);
+  const [today, setToday] = useState<HubGame>("tower");
   useEffect(() => {
     setSkillParam(new URLSearchParams(window.location.search).get("skill"));
+    setPlayed(playedCount());
+    setToday(dailyGame());
+    void loadBest().then(setBest);
+    void loadRace().then((r) => setRaceStars(r.stars));
   }, []);
   const q = skillParam ? `?skill=${encodeURIComponent(skillParam)}` : "";
-  const skill = getSkill(skillParam ?? skills?.[0] ?? "");
-  const section = skill?.section ?? t.games.hub.defaultSection;
-  // Kasb sinovi row names the job of the learner's course (the game itself rotates jobs on replay)
-  const job = JOBS[courseOf(skillParam ?? skills?.[0])][0];
+  const course = courseOf(skillParam ?? skills?.[0]);
+  const job = JOBS[course][0];
+
+  const games = useMemo(() => {
+    const meta: Record<HubGame, { name: string; href: string; course: Course }> = {
+      tower: { name: t.games.tower.name, href: `/games/tower${q}`, course },
+      speed: { name: g4.race.name, href: `/games/speed${q}`, course: "math" },
+      bus: { name: t.games.bus.name, href: "/games/bus", course: "english" },
+      memory: { name: t.games.memory.name, href: `/games/memory${q}`, course: "math" },
+      mission: { name: job.title, href: `/games/mission${q}`, course },
+    };
+    return HUB_GAMES.map((id) => ({ id, ...meta[id], stars: starsFor(id, best[id], raceStars) }));
+  }, [q, course, job.title, best, raceStars]);
+  const daily = games.find((g) => g.id === today) ?? games[0];
+  const rest = games.filter((g) => g.id !== daily.id);
   const xp = user?.xp ?? 0;
+  const streak = user?.streak ?? 0;
+  const volcanoPct = Math.min(100, Math.round((played / VOLCANO_GOAL) * 100));
 
   return (
     <>
-      {/* the navy page behind everything (the tab bar turns navy itself on /games); md: starts after the sidebar */}
-      <div className="fixed inset-0 z-0 bg-navy md:left-58" aria-hidden />
-      <div className="relative z-[1] min-h-dvh px-gutter pt-5 pb-6 md:px-6" data-testid="games-hub">
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <h1 className="m-0 t-h1 text-white">{t.games.title}</h1>
-            <div className="mt-1 t-small text-navy-ink">{t.games.hub.tagline}</div>
-          </div>
-          <Pill tone="warm" className="mt-1 flex-none" icon={<BoltIcon size={17} />} srLabel={t.games.xpEarned(xp)} data-testid="hub-xp">
-            {xp}
-          </Pill>
+      <div className={css.meadow} aria-hidden>
+        <div className={css.sky}>
+          {CLOUDS.map(([x, y, w, h], i) => (
+            <span key={i} className={css.cloud} style={{ left: x, top: y, width: w, height: h }} />
+          ))}
         </div>
+        {SPECKS.map(([x, y, dark], i) => (
+          <span key={i} className={css.speck} style={{ left: x, top: y, background: dark ? "#71c653" : "#8fdd70" }} />
+        ))}
+        {TREES.map(([x, y, s], i) => (
+          <span key={i} className={css.tree} style={{ left: x, top: y, width: s, height: s }} />
+        ))}
+      </div>
 
-        {/* two big painted cards, swipe for the second */}
-        <ul className="m-0 -mx-gutter mt-4 flex list-none snap-x snap-mandatory scroll-px-gutter gap-3.5 overflow-x-auto px-gutter pb-1 [scrollbar-width:none]" aria-label={t.games.hub.featured}>
-          <BigCard href={`/games/tower${q}`} art={ART("blok-minorasi")} bg="bg-navy-3" title={t.games.tower.name} sub={t.games.hub.towerSub(section)} xp={30} testId="game-card-tower" />
-          <BigCard href="/games/bus" art={ART("qizil-avtobus")} bg="bg-game-hub-bus" title={t.games.bus.name} sub={t.games.bus.sub} xp={30} testId="game-card-bus" />
-        </ul>
+      <div className={css.page} data-testid="games-hub">
+        <header className="relative z-[4] flex items-center gap-2">
+          <h1 className="m-0 flex h-10 items-center gap-2 rounded-[20px] bg-[#12164a] py-0 pr-3.5 pl-1.5 text-[17px] font-black text-white">
+            <span className="grid h-[30px] w-[30px] place-items-center rounded-full bg-[#7c4ddb]">
+              <Pad />
+            </span>
+            {g4.hub.title}
+          </h1>
+          <span className="flex-1" />
+          <span className={css.pill} style={{ color: "#e0640a" }} role="img" aria-label={g4.hub.streak(streak)} data-testid="hub-streak">
+            <Flame />
+            <span aria-hidden>{streak}</span>
+          </span>
+          <span className={css.pill} style={{ color: "#9a6400" }} role="img" aria-label={g4.hub.xp(xp)} data-testid="hub-xp">
+            <Bolt />
+            <span aria-hidden>{xp}</span>
+          </span>
+        </header>
 
-        <h2 className="m-0 mt-4 mb-2.5 t-h3 text-white">{t.games.hub.more}</h2>
-        <ul className="m-0 flex list-none flex-col gap-2.5 p-0" aria-label={t.games.hub.more}>
-          <Row href={`/games/mission${q}`} art={ART("kasb-sinovi")} title={t.games.hub.missionTitle(job.title)} sub={t.games.hub.missionSub(job.finale.sign)} testId="game-card-mission" />
-          <Row href={`/games/speed${q}`} art={ART("tezkor-hisob")} title={t.games.speed.name} sub={t.games.hub.speedSub} testId="game-card-speed" />
-          <Row href={`/games/memory${q}`} art={ART("juftini-top")} title={t.games.memory.name} sub={t.games.hub.memorySub} testId="game-card-memory" />
-          <Row art={ART("vulqon-sirri")} title={t.games.hub.volcano} sub={t.games.hub.volcanoLock} locked testId="game-card-volcano" />
+        {/* the day's game */}
+        <Link href={daily.href} className={`${css.daily} ${css.press}`} aria-label={`${g4.hub.dailyAria(daily.name)}. ${g4.hub.stars(daily.stars)}`} data-testid={`game-card-${daily.id}`} data-daily="1">
+          <img src={ART[daily.id]} alt="" width={600} height={600} className={`${css.float} mx-auto block w-[330px] max-w-full`} />
+          <span className={css.dailyTag} aria-hidden>
+            {g4.hub.daily.toUpperCase()}
+          </span>
+          <span className={css.dailyPlate} aria-hidden>
+            <span>
+              <span className="block text-[18px] leading-tight font-black text-[#1b1f2a]">{daily.name}</span>
+              <Stars n={daily.stars} />
+            </span>
+            <span className="grid h-12 w-12 place-items-center rounded-[14px] bg-[#1f8a3a] text-white shadow-[0_4px_0_#156a2b]">
+              <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden>
+                <path d="M8 5.5v13l10.5-6.5z" fill="currentColor" />
+              </svg>
+            </span>
+          </span>
+        </Link>
+
+        <ul className="m-0 mt-12 grid list-none grid-cols-3 gap-x-2.5 gap-y-3.5 p-0" aria-label={g4.hub.list}>
+          {rest.map((g) => (
+            <li key={g.id} className="min-w-0">
+              <Link href={g.href} className={`${css.island} ${css.press}`} aria-label={`${g.name}. ${g.stars ? g4.hub.stars(g.stars) : ""}${g.id === "speed" ? `. ${g4.hub.waitingAria("Blokbek")}` : ""}`} data-testid={`game-card-${g.id}`}>
+                <img src={ART[g.id]} alt="" width={600} height={600} className="block w-full" />
+                <span className={css.tag} style={{ background: TAG[g.course].bg }} aria-hidden>
+                  {TAG[g.course].label}
+                </span>
+                {g.id === "speed" && (
+                  <span className={css.waiting} aria-hidden data-testid="hub-waiting">
+                    <img src="/ui/blokbek_idle_face.webp" alt="" width={22} height={22} className="h-[22px] w-[22px] rounded-full bg-white object-cover" />
+                    {g4.hub.waiting}
+                  </span>
+                )}
+                <span className={css.plate} aria-hidden>
+                  <span className="block truncate text-[15px] font-black text-[#1b1f2a]">{g.name}</span>
+                  <span className="mt-0.5 block">
+                    <Stars n={g.stars} size={16} />
+                  </span>
+                </span>
+              </Link>
+            </li>
+          ))}
+          <li className="min-w-0">
+            <div className={css.island} data-testid="game-card-volcano" data-locked="" role="img" aria-label={`${t.games.hub.volcano}. ${g4.hub.locked(played, VOLCANO_GOAL)}`}>
+              <img src={ART.volcano} alt="" width={600} height={600} className="block w-full opacity-55 grayscale" />
+              <span className={css.lock} aria-hidden>
+                <Lock />
+              </span>
+              <span className={css.plate} aria-hidden>
+                <span className="block truncate text-[15px] font-black text-[#1b1f2a]">{t.games.hub.volcano}</span>
+                <span className="mt-1 flex items-center justify-center gap-1.5 text-[11px] font-black text-[#667085]">
+                  <span className="h-[7px] w-11 overflow-hidden rounded-[7px] bg-[#e5e7eb]">
+                    <span className="block h-full rounded-[7px] bg-[#ffb800]" style={{ width: `${volcanoOpen(played) ? 100 : volcanoPct}%` }} />
+                  </span>
+                  {Math.min(played, VOLCANO_GOAL)}/{VOLCANO_GOAL}
+                </span>
+              </span>
+            </div>
+          </li>
         </ul>
       </div>
     </>
