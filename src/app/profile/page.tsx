@@ -1,14 +1,14 @@
 "use client";
 // "Profil" (design v4 Profile): the title bar with the settings gear, the learner (avatar letter in their colour,
 // name, grade · since, "Ustozi: Ziyo"), "Statistika" (streak · XP · level · worlds) and the first three achievements
-// with "Hammasi" (→ /rewards). Achievements beyond what the server knows are device-local stubs
-// (src/lib/client/progress.ts).
+// with "Hammasi" (→ /rewards). Streak, badges and the avatar colour come from the server (src/lib/progress); offline
+// the stats fall back to /api/user and the achievements card says so.
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Icon } from "@/components/ui/icons";
 import { RoundButton } from "@/components/ui/RoundButton";
-import { SkeletonPage } from "@/components/ui/Skeleton";
+import { Skeleton, SkeletonPage } from "@/components/ui/Skeleton";
 import { StatTile, TopHud } from "@/components/ui/v4";
 import { AchievementRow } from "@/components/screens/AchievementList";
 import { AVATAR_BG, tutorArt, v4Tutor } from "@/components/screens/art";
@@ -16,21 +16,30 @@ import { GUEST_NAME } from "@/config/brand";
 import { getCharacter } from "@/config/characters";
 import { SUBJECTS, subjectSkills } from "@/config/subjects";
 import { useMe } from "@/lib/client/me";
-import { achievements, getAvatarColor, joinedAt, type AvatarColor } from "@/lib/client/progress";
+import { getProgress, type AvatarColor, type BadgeView } from "@/lib/progress/client";
+import { joinedAt } from "@/lib/client/device";
 import { sx } from "@/i18n/uz-screens";
 
 const MONTHS = ["Yanvar", "Fevral", "Mart", "Aprel", "May", "Iyun", "Iyul", "Avgust", "Sentabr", "Oktabr", "Noyabr", "Dekabr"];
 
 export default function ProfilePage() {
   const router = useRouter();
-  const { user, mastery, lessonsFinished, load, loaded } = useMe();
+  const { user, mastery, load, loaded } = useMe();
   const [color, setColor] = useState<AvatarColor>("brand");
+  const [badges, setBadges] = useState<BadgeView[] | null | undefined>(undefined);
+  const [streak, setStreak] = useState<number | null>(null);
   const [since, setSince] = useState("");
   useEffect(() => {
     void load(true).then((u) => {
       if (!u) router.replace("/onboarding");
     });
-    setColor(getAvatarColor());
+    void getProgress().then((s) => {
+      setBadges(s?.badges ?? null);
+      if (s) {
+        setColor(s.settings.avatarColor);
+        setStreak(s.streak.current);
+      }
+    });
     const d = joinedAt();
     setSince(`${MONTHS[d.getMonth()]} ${d.getFullYear()}`);
   }, [load, router]);
@@ -41,7 +50,6 @@ export default function ProfilePage() {
     const visited = live.filter((s) => subjectSkills(s.id).some((k) => (mastery[k.id] ?? 0) > 0)).length;
     return { visited: Math.max(1, visited), total: live.length + 3 };
   }, [mastery]);
-  const list = useMemo(() => achievements({ streak: user?.streak ?? 0, lessonsFinished, worldsVisited: worlds.visited }), [user?.streak, lessonsFinished, worlds.visited]);
 
   if (!loaded || !user) return <SkeletonPage />;
   const name = user.nickname || GUEST_NAME;
@@ -67,7 +75,7 @@ export default function ProfilePage() {
 
         <h2 className="m-0 mt-6 mb-3 text-[19px] font-black">{sx.profile.stats}</h2>
         <div className="grid grid-cols-2 gap-3">
-          <StatTile variant="card" tone="streak" icon="flame" value={user.streak} label={sx.profile.streak} />
+          <StatTile variant="card" tone="streak" icon="flame" value={streak ?? user.streak} label={sx.profile.streak} />
           <StatTile variant="card" tone="xp" icon="bolt" value={user.xp} label={sx.profile.xp} />
           <StatTile variant="card" tone="brand" icon="trophy" value={user.level} label={sx.profile.level} />
           <StatTile variant="card" tone="success" icon="globe" value={`${worlds.visited} / ${worlds.total}`} label={sx.profile.worlds} />
@@ -80,9 +88,13 @@ export default function ProfilePage() {
           </Link>
         </div>
         <ul className="v4s-card m-0 list-none divide-y-2 divide-line px-4 py-1" data-testid="profile-achievements">
-          {list.slice(0, 3).map((a) => (
-            <AchievementRow key={a.id} a={a} />
-          ))}
+          {badges === undefined ? (
+            [0, 1, 2].map((i) => <li key={i} className="py-3.5"><Skeleton className="h-14 w-full rounded-tile" /></li>)
+          ) : badges === null ? (
+            <li className="py-4 text-[14px] font-bold text-mut">{sx.ach.offline}</li>
+          ) : (
+            badges.slice(0, 3).map((a) => <AchievementRow key={a.id} a={a} />)
+          )}
         </ul>
       </div>
     </div>

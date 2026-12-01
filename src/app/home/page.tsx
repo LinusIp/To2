@@ -17,7 +17,7 @@ import { subjectSkills } from "@/config/subjects";
 import { topoOrder } from "@/data/skills";
 import { MASTERED } from "@/lib/learning/mastery";
 import { useMe } from "@/lib/client/me";
-import { dailyPlanDone, getDailyGoal, getTodayXp, goalOf } from "@/lib/client/progress";
+import { getProgress } from "@/lib/progress/client";
 import { ui } from "@/i18n/uz-ui";
 import { sx } from "@/i18n/uz-screens";
 
@@ -29,7 +29,8 @@ export default function HomePage() {
     void load(true).then((u) => {
       if (!u) router.replace("/onboarding");
     });
-    setToday({ xp: getTodayXp(), goal: goalOf(getDailyGoal()).xp, done: dailyPlanDone() });
+    // today's XP vs the goal + "all done" from the server; offline keeps the defaults (ring at 0, the lesson button)
+    void getProgress().then((s) => s && setToday({ xp: s.today.xp, goal: s.today.goal.xp, done: s.today.planDone }));
   }, [load, router]);
 
   const cur = roadmap?.nodes.find((n) => n.id === roadmap.currentId);

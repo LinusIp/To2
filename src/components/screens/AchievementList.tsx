@@ -3,10 +3,10 @@
 import { Medal } from "@/components/ui/v4";
 import { ProgressBar } from "@/components/ui/Progress";
 import type { IconName } from "@/components/ui/icons";
-import type { Achievement, AchievementId } from "@/lib/client/progress";
+import type { BadgeId, BadgeView } from "@/lib/progress/client";
 import { sx } from "@/i18n/uz-screens";
 
-const LOOK: Record<AchievementId, { color: string; icon: IconName }> = {
+const LOOK: Record<BadgeId, { color: string; icon: IconName }> = {
   fiery: { color: "var(--color-streak)", icon: "flame" },
   scholar: { color: "var(--color-brand)", icon: "star" },
   builder: { color: "var(--color-success)", icon: "trophy" },
@@ -15,11 +15,11 @@ const LOOK: Record<AchievementId, { color: string; icon: IconName }> = {
   traveller: { color: "var(--color-chest)", icon: "map" },
 };
 
-export function AchievementRow({ a }: { a: Achievement }) {
+export function AchievementRow({ a }: { a: BadgeView }) {
   const item = sx.ach.items[a.id];
   return (
     <li className="flex items-center gap-3.5 py-3.5" aria-label={sx.ach.progress(item.name, a.value, a.goal)}>
-      <span className={a.value >= a.goal ? "" : "opacity-90"}>
+      <span className={a.unlocked ? "" : "opacity-90"}>
         <Medal color={LOOK[a.id].color} icon={LOOK[a.id].icon} size={56} />
       </span>
       <div className="min-w-0 flex-1" aria-hidden>

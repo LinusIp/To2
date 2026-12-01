@@ -7,7 +7,7 @@
 //   • right → green "Barakalla!" · "3 ta ketma-ket to‘g‘ri · +10 XP" · [Davom etish]
 //   • 1st miss → amber hint sheet: "Yana bir urinib ko‘r" + the hint · [Qayta urinish] (CLAUDE.md: a friendly hint first)
 //   • 2nd miss → amber answer sheet: the tutor's face, "To‘g‘ri javob: 5/7" + why · [Tushundim]; the question goes to
-//     Takrorlash (src/lib/client/progress.ts); "Darsni qayta ko‘rish" sits above the sheet
+//     Takrorlash (the server queues every missed /api/answer with its question); "Darsni qayta ko‘rish" sits above the sheet
 // The ✕ opens the Exit sheet (stay / leave). The end: Done → GoalDone (when today's goal was just reached) → Streak
 // (once a day) → the next lesson (else Dunyo, or AllDone when today's plan is done). Under 60 %: the Fail screen.
 // ?mode=review = quick review (easier prerequisites); ?from=lesson = came from the lesson (back = a history step).
@@ -30,21 +30,19 @@ import { Eyebrow, FeedbackSheet, LessonHeader } from "@/components/ui/v4";
 import { getSkill } from "@/data/skills";
 import { useMe } from "@/lib/client/me";
 import { QUIZ_LEN, REVIEW_LEN, nextLesson, quizPassed, quizScore, type QuizResult } from "@/lib/learning/access";
-import { achievements, activeDays, addTodayMinutes, addTodayXp, clearReview, dailyPlanDone, getDailyGoal, getTodayMinutes, goalJustReached, goalOf, noteCombo, pushReview } from "@/lib/client/progress";
-import { readPref, writePref } from "@/lib/client/prefs";
+import { addTime, getProgress, markBadgesSeen, markGoalShown, type ActivityOutcome, type BadgeId } from "@/lib/progress/client";
 import { previousPath } from "@/lib/client/history";
 import type { Problem } from "@/data/problems";
 
 type End = "done" | "goal" | "streak";
 type Demo = "q" | "sel" | "right" | "wrong" | "exit" | "done" | "goal" | "streak";
 const DEMO_P: Problem = { skillId: "frac-add-like", q: "2/7 + 3/7 = ?", expect: { kind: "choice", answer: "5/7", choices: ["2/7", "5/7", "5/14", "3/7"] }, hint: "Maxraj o‘zgarmaydi — faqat suratlarni qo‘sh: 2 + 3 = 5.", key: "demo" } as Problem;
-const today = () => new Date().toISOString().slice(0, 10);
 
 export default function QuizPage({ params }: { params: Promise<{ skillId: string }> }) {
   const { skillId } = use(params);
   const skill = getSkill(skillId);
   const router = useRouter();
-  const { user, load, lessonsFinished } = useMe();
+  const { user, load } = useMe();
   const tutor = v4Tutor(user?.characterId);
 
   const [mode, setMode] = useState<"quiz" | "review">("quiz");
@@ -67,7 +65,14 @@ export default function QuizPage({ params }: { params: Promise<{ skillId: string
   const [reporting, setReporting] = useState(false);
   const [next, setNext] = useState<string | null | undefined>(undefined);
   const [end, setEnd] = useState<End>("done");
+  // the end of the run, from the server (src/lib/progress): today's XP vs goal, the streak, a new badge, "all done"
   const [goalInfo, setGoalInfo] = useState({ xp: 0, goal: 20, minutes: 0, reached: false });
+  const [streakInfo, setStreakInfo] = useState<{ current: number; best: number; week: boolean[]; show: boolean }>({ current: 0, best: 0, week: [false, false, false, false, false, false, false], show: false });
+  const [badge, setBadge] = useState<BadgeId | null>(null);
+  const [planDone, setPlanDone] = useState(false);
+  const goalJust = useRef(false); // an answer of this run crossed today's goal
+  const streakExt = useRef(false); // an answer of this run was the first activity of the day (streak +1)
+  const doneAtStart = useRef<boolean | null>(null); // today already counted for the streak when the run began (null = unknown)
   const [demo, setDemo] = useState<Demo | null>(null);
   const startedAt = useRef(0);
   const runStart = useRef(0);
@@ -81,6 +86,7 @@ export default function QuizPage({ params }: { params: Promise<{ skillId: string
     const d = q.get("demo") as Demo | null;
     if (d && process.env.NODE_ENV !== "production") setDemo(d);
     runStart.current = Date.now();
+    void getProgress().then((s) => (doneAtStart.current = s ? s.streak.doneToday : null));
   }, []);
 
   const fetchProblem = useCallback(async () => {
@@ -140,20 +146,32 @@ export default function QuizPage({ params }: { params: Promise<{ skillId: string
       setNext(null);
       setEnd(demo);
       setGoalInfo({ xp: 20, goal: 20, minutes: 11, reached: true });
+      setStreakInfo({ current: 6, best: 9, week: [true, true, true, true, true, true, false], show: true });
       runStart.current = Date.now() - 342_000;
     }
   }, [demo]);
 
-  // the run ended: refresh mastery/roadmap, work out the next lesson, book today's XP + minutes
+  // the run ended: book the time, read today's progress (offline → what the answers said), work out the next lesson
   useEffect(() => {
     if (!done || demo) return;
-    const { before, after } = addTodayXp(xp);
-    addTodayMinutes(Date.now() - runStart.current);
-    setGoalInfo({ xp: after, goal: goalOf(getDailyGoal()).xp, minutes: getTodayMinutes(), reached: goalJustReached(before, after) });
-    void load(true).then(() => {
+    void (async () => {
+      await addTime(Date.now() - runStart.current, `practice:${skillId}:${runStart.current}`);
+      const s = await getProgress();
+      if (s) {
+        setGoalInfo({ xp: s.today.xp, goal: s.today.goal.xp, minutes: s.today.minutes, reached: goalJust.current || (s.today.goalDone && !s.today.goalShown) });
+        // the Streak screen: this run made today a streak day (it wasn't one when the run began)
+        const startedToday = streakExt.current || doneAtStart.current === false;
+        setStreakInfo({ current: s.streak.current, best: s.streak.best, week: s.streak.week, show: startedToday && s.streak.doneToday && s.streak.current > 0 });
+        setBadge(s.newBadges[0] ?? null);
+        setPlanDone(s.today.planDone);
+      } else {
+        setGoalInfo((g) => ({ ...g, reached: goalJust.current }));
+        setStreakInfo((v) => ({ ...v, show: false }));
+      }
+      await load(true);
       const rm = useMe.getState().roadmap;
       setNext(rm ? nextLesson(rm, skillId) : null);
-    });
+    })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [done]);
 
@@ -169,10 +187,14 @@ export default function QuizPage({ params }: { params: Promise<{ skillId: string
       const r = await fetch("/api/answer", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ skillId: p.skillId ?? skillId, expect: p.expect, given, question: p.q, source: "practice", firstTry: tries === 0, hintUsed: tries > 0, msTaken: Date.now() - startedAt.current }),
+        // attemptId: a double tap is recorded once; question: a miss reaches the review queue (src/lib/progress)
+        body: JSON.stringify({ skillId: p.skillId ?? skillId, expect: p.expect, given, question: p.q, source: "practice", firstTry: tries === 0, hintUsed: tries > 0, msTaken: Date.now() - startedAt.current, attemptId: crypto.randomUUID() }),
       });
-      const j = (await r.json()) as { correct: boolean; xp: number; unreadable?: boolean };
+      const j = (await r.json()) as { correct: boolean; xp: number; unreadable?: boolean; progress?: ActivityOutcome | null };
       if (j.unreadable) return;
+      if (j.progress?.goalJustDone) goalJust.current = true;
+      if (j.progress?.streakExtended) streakExt.current = true;
+      if (j.progress) setGoalInfo((g) => ({ ...g, xp: j.progress!.todayXp, goal: j.progress!.goalXp }));
       setXp((x) => x + (j.xp ?? 0));
       if (j.correct) {
         setGain(j.xp ?? 0);
@@ -180,8 +202,6 @@ export default function QuizPage({ params }: { params: Promise<{ skillId: string
         setHintOpen(false);
         const c = tries === 0 ? combo + 1 : 0;
         setCombo(c);
-        noteCombo(c);
-        clearReview(p.q);
       } else {
         setWrongs((w) => (w.includes(given) ? w : [...w, given]));
         setCombo(0);
@@ -189,7 +209,6 @@ export default function QuizPage({ params }: { params: Promise<{ skillId: string
         if (tries + 1 >= 2) {
           setRevealed(true);
           setHintOpen(false);
-          pushReview({ skillId: p.skillId ?? skillId, q: p.q, given, answer: p.expect.answer, at: Date.now() });
         } else setHintOpen(true);
         setTries((x) => x + 1);
         if (p.expect.kind === "choice") setValue("");
@@ -220,14 +239,16 @@ export default function QuizPage({ params }: { params: Promise<{ skillId: string
     const back = previousPath();
     router.replace(back && !back.startsWith("/practice") ? back : "/home");
   };
-  const finish = () => router.replace(next ? `/lesson/${next}` : dailyPlanDone() ? "/all-done" : "/home");
-  /** after Done: the goal screen (if just reached), then the streak (once a day), then finish */
+  const finish = () => router.replace(next ? `/lesson/${next}` : planDone ? "/all-done" : "/home");
+  /** after Done: the goal screen (when today's goal was just reached), then the streak (when this run started today's
+   *  streak day), then finish. The server remembers both, so each shows once a day. */
   const after = (from: End) => {
-    if (from === "done" && goalInfo.reached) return setEnd("goal");
-    if (from !== "streak" && readPref("streak-shown", "") !== today() && (user?.streak ?? 0) > 0) {
-      writePref("streak-shown", today());
-      return setEnd("streak");
+    if (from === "done" && goalInfo.reached) {
+      void markGoalShown();
+      if (badge) void markBadgesSeen([badge]);
+      return setEnd("goal");
     }
+    if (from !== "streak" && streakInfo.show) return setEnd("streak");
     finish();
   };
   const restart = (m: "quiz" | "review") => {
@@ -250,14 +271,13 @@ export default function QuizPage({ params }: { params: Promise<{ skillId: string
   // ── the end ──
   if (done && quizPassed(results) && next !== undefined) {
     if (end === "goal") {
-      const badge = achievements({ streak: user?.streak ?? 0, lessonsFinished }).find((a) => a.value >= a.goal);
       return (
         <GoalDoneScreen
           tutorId={tutor}
           xp={goalInfo.xp}
           goal={goalInfo.goal}
           minutes={goalInfo.minutes}
-          badge={badge ? sx.ach.items[badge.id] : null}
+          badge={badge ? sx.ach.items[badge] : null}
           next={{ label: sx.practice.next, onClick: () => after("goal"), testId: "goal-next" }}
           more={next ? { label: sx.goal.oneMore, onClick: () => router.replace(`/lesson/${next}`) } : undefined}
         />
@@ -266,8 +286,9 @@ export default function QuizPage({ params }: { params: Promise<{ skillId: string
     if (end === "streak")
       return (
         <StreakScreen
-          streak={user?.streak ?? 1}
-          week={activeDays()}
+          streak={streakInfo.current}
+          best={streakInfo.best}
+          week={streakInfo.week}
           next={{ label: sx.practice.next, onClick: () => after("streak"), testId: "streak-next" }}
           remind={{ label: sx.streak.remind, onClick: () => router.push("/settings") }}
         />

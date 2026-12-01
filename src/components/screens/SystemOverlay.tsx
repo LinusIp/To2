@@ -4,7 +4,7 @@
 // newer build. Both are full-screen overlays above the route; neither shows on dev pages.
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { checkForUpdate } from "@/lib/client/progress";
+import { checkForUpdate } from "@/lib/client/device";
 import { useMe } from "@/lib/client/me";
 import { toast } from "@/components/ui/Toast";
 import { OfflineScreen, UpdateScreen } from "./System";
