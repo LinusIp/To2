@@ -8,6 +8,9 @@ import { TOWER_QUESTIONS } from "@/lib/games/scoring";
 import { getSkill } from "@/data/skills";
 import { json, rateLimit, userIdFor } from "@/lib/server/session";
 
+/** the tower shows the question big above 4 tiles: prefer ones that fit 2 lines (long word problems still come
+ * back if a skill has nothing shorter, since maxLen is a preference). To2-qa final, 1 Dec. */
+const TOWER_MAX_LEN = 56;
 const FALLBACK = ["nat-add-sub", "nat-mul", "frac-add-like"];
 /** every course's question bank: maths generators + Fizika questions + English generators */
 const BANK: Bank = { ...GENERATORS, ...(PHYSICS_BANK as Bank), ...EN_GENERATORS };
@@ -19,6 +22,6 @@ export async function GET(req: Request) {
   const uid = (await userIdFor(req)) ?? req.headers.get("cf-connecting-ip") ?? "anon";
   if (!(await rateLimit(`games:${uid}`, 60))) return json({ error: "Biroz kuting" }, { status: 429 });
   const skillIds = ids.length ? ids : FALLBACK;
-  const questions = game === "speed" ? pickQuestions({ skillIds, n: 40, maxLen: 28, bank: BANK }) : pickQuestions({ skillIds, n: TOWER_QUESTIONS, bank: BANK });
+  const questions = game === "speed" ? pickQuestions({ skillIds, n: 40, maxLen: 28, bank: BANK }) : pickQuestions({ skillIds, n: TOWER_QUESTIONS, maxLen: TOWER_MAX_LEN, bank: BANK });
   return json({ game, skillIds, questions });
 }
