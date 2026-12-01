@@ -32,6 +32,7 @@ import { answerModeOf, distractorFor, feedbackFor, type AnswerMode, type Gesture
 import type { BoardCommand, Emotion } from "@/lib/ai/schema";
 import { applyCommand, clearNotes, commandWeight, describeBoard, emptyBoard, isDraw, LEAD_MS, type BoardState, type Layer } from "@/lib/board/model";
 import { canBargeIn, initialPlayer, transition, type PlayerEvent, type PlayerState, type PlayerStatus } from "./player";
+import { ttsText } from "@/lib/ai/ttsText";
 import { isRestartRequest } from "./intents";
 
 // ── the stage, as the runner needs it (structural: StageHandle from To2-scene is assignable) ─────────────────────
@@ -127,7 +128,7 @@ export interface Checkpoint {
 }
 
 export interface RunnerIO {
-  /** Start saying a line now (TTS, or captions-only). */
+  /** Start saying a line now (TTS, or captions-only). `text` is already the TTS text (ttsText: ‘ → '). */
   speak(text: string, opts: { layer: Layer; emotion?: Emotion; stepId?: string; fromMs?: number }): RunnerSpeech;
   /** Check an answer (mathjs locally / POST /api/answer). XP for the right sheet. */
   check(step: AskStep, given: string, ctx: { misses: number; hintUsed: boolean }): Promise<{ correct: boolean; xp?: number }>;
@@ -626,7 +627,9 @@ class Runner<P> implements LessonRun {
   /** Start a line; resolves with its duration once the voice has started (or 0 if it ended first). */
   private beginLine(text: string, layer: Layer, emotion?: Emotion, stepId?: string, fromMs = 0): { sp: RunnerSpeech; started: Promise<number> } {
     const { tutor } = this.stage;
-    const sp = this.io.speak(text, fromMs > 0 ? { layer, emotion, stepId, fromMs } : { layer, emotion, stepId });
+    // the voice gets the TTS text (‘ → ', one cache entry per line); the caption below keeps the original
+    const say = ttsText(text);
+    const sp = this.io.speak(say, fromMs > 0 ? { layer, emotion, stepId, fromMs } : { layer, emotion, stepId });
     this.speech = sp;
     if (layer === "main") this.mainLine = text;
     if (!fromMs) this.remember("tutor", text);

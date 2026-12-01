@@ -1,5 +1,6 @@
 // One shared <audio> element for all tutor speech (so the Web Audio analyser is wired once).
 // Falls back to a silent timer (captions still show) if TTS audio fails.
+import { ttsText } from "@/lib/ai/ttsText";
 import { attachAnalyser, resumeAudioContext, startMouth, startTextMouth, stopMouth } from "./lipsync";
 import { decodeEnvelope } from "./envelope";
 
@@ -45,7 +46,8 @@ export interface Tone {
 
 export function ttsUrl(text: string, voice: string, tone: Tone = {}) {
   const em = tone.emotion && tone.emotion !== "neutral" ? `&emotion=${encodeURIComponent(tone.emotion)}` : "";
-  return `/api/tts?voice=${encodeURIComponent(voice)}&text=${encodeURIComponent(text)}${em}${tone.lead ? "&lead=1" : ""}`;
+  // the TTS text (‘ → '): speak, prefetch and check=1 share one URL (and one browser-cache entry) per line
+  return `/api/tts?voice=${encodeURIComponent(voice)}&text=${encodeURIComponent(ttsText(text))}${em}${tone.lead ? "&lead=1" : ""}`;
 }
 
 /** A line's audio, loaded ahead (blob + its lip-sync envelope). */
