@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { seeded } from "@/data/problems";
 import { SKILLS } from "@/data/skills";
 import { checkAnswer } from "@/lib/learning/checker";
-import { pickQuestions, toChoiceQuestion } from "./questions";
+import { digitDistractors, isDigitQuestion, pickQuestions, toChoiceQuestion } from "./questions";
 import { comboMultiplier, raceGoal, racePos, memoryScore, speedAnswer, speedStart, towerAnswer, towerStart, betterScore } from "./scoring";
 import { deal, fbBar, flip, memoryDone, memoryStart, PAIRS } from "./memory";
 import { CHECKPOINTS, LAPS, threeChoices } from "./race";
@@ -198,5 +198,33 @@ describe("game answer → mastery (same recordAnswer as lessons)", () => {
     expect((await gameAnswer("u1", { game: "memory", kind: "pair", pairId: "zzz" }, d)).ok).toBe(false);
     expect((await gameAnswer(null, { game: "memory", kind: "pair", pairId: "f-pyth" }, d)).ok).toBe(true);
     expect(d.recordAnswer).not.toHaveBeenCalled();
+  });
+});
+
+describe("place-value 'which digit' questions (To2-qa N4)", () => {
+  it("offer only single digits 0–9, distinct, with the right digit among them", () => {
+    const qs = pickQuestions({ skillIds: ["nat-place-value"], n: 60, rng: seeded(11) });
+    const digit = qs.filter((q) => isDigitQuestion(q.q, q.expect.answer));
+    expect(digit.length).toBeGreaterThan(10);
+    for (const q of digit) {
+      expect(q.choices.length).toBe(4);
+      expect(new Set(q.choices).size).toBe(4);
+      for (const c of q.choices) expect(c, `${q.q} → ${q.choices.join(", ")}`).toMatch(/^\d$/);
+      expect(q.choices[q.correct]).toBe(q.expect.answer);
+    }
+  });
+
+  it("the wrong digits come from the number's other places first", () => {
+    const q = "51908 sonida birlar xonasida qaysi raqam turibdi?";
+    expect(isDigitQuestion(q, "8")).toBe(true);
+    expect(isDigitQuestion("2 ta ming, 3 ta yuz va 4 ta birlikdan iborat sonni yozing.", "2304")).toBe(false);
+    const d = digitDistractors(q, "8", seeded(2));
+    expect(d.slice(0, 4).sort()).toEqual(["0", "1", "5", "9"]);
+    expect(d).not.toContain("8");
+    expect(d.every((x) => /^\d$/.test(x))).toBe(true);
+    // a number with repeated digits still gets 3 distinct single-digit distractors
+    const rep = digitDistractors("11111 sonida yuzlar xonasida qaysi raqam turibdi?", "1", seeded(3));
+    expect(new Set(rep.slice(0, 3)).size).toBe(3);
+    expect(rep.slice(0, 3).every((x) => /^\d$/.test(x) && x !== "1")).toBe(true);
   });
 });
