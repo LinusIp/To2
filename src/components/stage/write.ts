@@ -59,12 +59,16 @@ export async function writeOnBoard(stage: StageHandle, cmd: BoardCommand, opts: 
   const total = opts.ms ?? board.durationMs(cmd, layer);
   const unit = total / strokes.reduce((a, s) => a + s.len + PEN_GAP, 0);
   tutor.event("writeStart");
-  const t0 = performance.now();
+  let t0 = performance.now();
   let boardDone = false;
   const follow = async () => {
     let at = 0; // scheduled start of the stroke (ms after t0)
     for (const s of strokes) {
       if (boardDone) break;
+      // a hold (barge-in, exit sheet) freezes the board's clock: the hand waits too, and its schedule shifts by the hold
+      const held0 = performance.now();
+      await board.whenRunning();
+      t0 += performance.now() - held0;
       await sleep(t0 + at - performance.now()); // catch up with the board's clock
       const dur = s.len * unit;
       // the prototype's tutor shuffles along a long line: a new spot only when the pen is > 55 px from the old one
