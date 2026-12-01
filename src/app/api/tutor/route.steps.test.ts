@@ -1,0 +1,200 @@
+// /api/tutor format "steps" (design v4 lesson runner): Step[] out, zod-validated, safe, retried once, canned fallback;
+// the cached / pinned / mock answers keep working. Stub LLM — 0 credits.
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { parseSteps, type Step } from "@/lib/lesson/script";
+import { DEMO_SCRIPTS } from "@/data/lessons";
+import { PERSONAL_LINE, UNSAFE_LINE, OFFTOPIC_LINE } from "@/lib/ai/safety";
+
+const store = new Map<string, string>();
+const llm = {
+  mock: false,
+  calls: 0,
+  completes: 0,
+  stream: [] as string[],
+  complete: "",
+};
+
+vi.mock("@/lib/env", () => ({ getEnv: () => ({}), isMock: () => llm.mock }));
+vi.mock("@/lib/server/store", () => ({
+  storeGetText: async (k: string) => store.get(k) ?? null,
+  storeGetJson: async (k: string) => (store.has(k) ? JSON.parse(store.get(k)!) : null),
+  storePut: async (k: string, v: string) => (store.set(k, v), true),
+}));
+vi.mock("@/lib/server/answerLog", () => ({ logAnswer: async () => {} }));
+vi.mock("@/lib/server/repo", () => ({ getMastery: async () => ({}), recentMistakes: async () => [], startLessonRow: async () => {} }));
+vi.mock("@/lib/server/session", () => ({
+  bad: (m: string, status = 400) => new Response(JSON.stringify({ error: m }), { status }),
+  clientKey: () => "test",
+  rateLimit: async () => true,
+  userIdFor: async () => null,
+}));
+vi.mock("@/lib/ai", () => ({
+  getAI: () => ({
+    mock: llm.mock,
+    llm: {
+      async *stream() {
+        llm.calls++;
+        for (const d of llm.stream) yield d;
+      },
+      complete: async () => {
+        llm.completes++;
+        return llm.complete;
+      },
+    },
+  }),
+}));
+
+const { POST } = await import("./route");
+
+async function tutor(body: Record<string, unknown>) {
+  const res = await POST(new Request("http://x/api/tutor", { method: "POST", body: JSON.stringify({ characterId: "blokbek", grade: 6, format: "steps", ...body }) }));
+  const text = await res.text();
+  const ev = (name: string) => [...text.matchAll(new RegExp(`event: ${name}\\ndata: (.*)`, "g"))].map((m) => JSON.parse(m[1]));
+  return { meta: ev("meta"), steps: ev("step") as Step[], segments: ev("segment"), done: ev("done").length === 1 };
+}
+
+const say = (id: string, text: string, extra: object = {}) => ({ kind: "say", id, text, ...extra });
+const ask = {
+  kind: "ask",
+  id: "q1",
+  text: "Ikki qo'shuv uch nechchi?",
+  expect: { kind: "number", answer: "5" },
+  hints: ["Barmoqlaringda sana."],
+  right: "Barakalla!",
+  wrong: "Hechqisi yo'q.",
+};
+
+describe("/api/tutor format steps — lesson", () => {
+  beforeEach(() => {
+    store.clear();
+    Object.assign(llm, { mock: false, calls: 0, completes: 0, stream: [], complete: "" });
+  });
+
+  it("a demo skill streams its lesson SCRIPT as valid steps (no LLM)", async () => {
+    const r = await tutor({ mode: "lesson", skillId: "frac-add-unlike" });
+    expect(r.done).toBe(true);
+    expect(r.meta[0]).toMatchObject({ source: "demo", format: "steps", scriptId: DEMO_SCRIPTS["frac-add-unlike"].id });
+    expect(r.steps).toEqual(DEMO_SCRIPTS["frac-add-unlike"].steps);
+    expect(parseSteps(r.steps).ok).toBe(true);
+    expect(llm.calls).toBe(0);
+  });
+
+  it("LLM steps: each object validated (bad ones dropped), made safe, laid out; cached for next time", async () => {
+    const steps = [
+      say("a", "Salom! Batafsil: https://example.com saytiga kir.", { chalk: [{ op: "write", id: "t", x: 40, y: 40, text: "2 + 3", size: "m" }] }),
+      { kind: "dance", id: "bad" }, // invalid kind → dropped
+      ask,
+      { kind: "write", id: "w", chalk: [{ op: "write", id: "ans", place: { row: "next" }, text: "5", size: "m" }] },
+    ];
+    const json = JSON.stringify(steps);
+    llm.stream = [json.slice(0, 40), json.slice(40, 120), json.slice(120)];
+    const r = await tutor({ mode: "lesson", skillId: "nat-add-sub" });
+    expect(r.meta[0]).toMatchObject({ source: "llm", format: "steps" });
+    expect(r.steps.map((s) => s.kind)).toEqual(["say", "ask", "write"]);
+    expect(parseSteps(r.steps).ok).toBe(true);
+    const first = r.steps[0] as Extract<Step, { kind: "say" }>;
+    expect(first.text).not.toMatch(/https?:|example\.com/);
+    const w = r.steps[2] as Extract<Step, { kind: "write" }>;
+    expect(w.chalk[0]).toMatchObject({ op: "write", text: "5" });
+    expect(typeof (w.chalk[0] as { y: number }).y).toBe("number");
+    // cached → second time no LLM
+    const again = await tutor({ mode: "lesson", skillId: "nat-add-sub" });
+    expect(again.meta[0]).toMatchObject({ source: "cache" });
+    expect(again.steps).toHaveLength(3);
+    expect(llm.calls).toBe(1);
+  });
+
+  it("invalid JSON → one retry with the error → steps", async () => {
+    llm.stream = ["Mana dars: hech qanday JSON yo'q"];
+    llm.complete = "```json\n" + JSON.stringify([say("a", "Salom!"), ask]) + "\n```";
+    const r = await tutor({ mode: "lesson", skillId: "nat-add-sub" });
+    expect(llm.completes).toBe(1);
+    expect(r.steps.map((s) => s.kind)).toEqual(["say", "ask"]);
+  });
+
+  it("still nothing valid after the retry → canned fallback (valid, playable steps)", async () => {
+    llm.stream = ["[{\"kind\":\"oops\"}]"];
+    llm.complete = "yo'q";
+    const r = await tutor({ mode: "lesson", skillId: "nat-add-sub" });
+    expect(r.meta.at(-1)).toMatchObject({ source: "canned", reason: "llm-failed" });
+    expect(r.steps.length).toBeGreaterThan(2);
+    expect(parseSteps(r.steps).ok).toBe(true);
+    const asks = r.steps.filter((s) => s.kind === "ask");
+    expect(asks.length).toBeGreaterThan(0);
+    for (const a of asks) expect(a.kind === "ask" && a.hints.length).toBeGreaterThan(0);
+  });
+
+  it("mock mode: demo script for a demo skill, canned steps for any other (no LLM)", async () => {
+    llm.mock = true;
+    expect((await tutor({ mode: "lesson", skillId: "eq-two-step" })).meta[0]).toMatchObject({ source: "demo" });
+    const r = await tutor({ mode: "lesson", skillId: "lcm" });
+    expect(r.meta[0]).toMatchObject({ source: "canned", reason: "mock" });
+    expect(parseSteps(r.steps).ok).toBe(true);
+    expect(llm.calls).toBe(0);
+  });
+
+  it("resume after a broken stream: deterministic sources are re-sent minus what the client has", async () => {
+    const all = DEMO_SCRIPTS["frac-add-unlike"].steps;
+    const r = await tutor({ mode: "lesson", skillId: "frac-add-unlike", resume: { source: "demo", prior: all.slice(0, 4) } });
+    expect(r.steps).toEqual(all.slice(4));
+  });
+
+  it("resume of a broken LLM lesson: the continuation's new steps are all sent", async () => {
+    llm.stream = [JSON.stringify([say("c", "Davomi."), ask])];
+    const prior = [say("a", "Salom!"), say("b", "Boshlaymiz.")];
+    const r = await tutor({ mode: "lesson", skillId: "nat-add-sub", resume: { source: "llm", prior } });
+    expect(r.meta[0]).toMatchObject({ source: "llm", resumedAt: 2 });
+    expect(r.steps.map((s) => ("id" in s ? s.id : ""))).toEqual(["c", "q1"]);
+  });
+
+  it("the segments format is unchanged by default", async () => {
+    llm.mock = true;
+    const res = await POST(new Request("http://x/api/tutor", { method: "POST", body: JSON.stringify({ mode: "lesson", skillId: "frac-add-unlike" }) }));
+    const text = await res.text();
+    expect(text).toContain("event: segment");
+    expect(text).not.toContain("event: step");
+  });
+});
+
+describe("/api/tutor format steps — interrupt", () => {
+  beforeEach(() => {
+    store.clear();
+    Object.assign(llm, { mock: false, calls: 0, completes: 0, stream: [], complete: "" });
+  });
+  const q = (question: string, skillId = "frac-add-unlike") => tutor({ mode: "interrupt", skillId, question, step: 2, board: [], history: [] });
+
+  it("the pinned demo answer comes as say steps; the check is left to the runner", async () => {
+    const r = await q("Nega maxrajlarni ko'paytirdik?");
+    expect(r.meta[0]).toMatchObject({ source: "pinned" });
+    expect(r.steps.length).toBeGreaterThan(0);
+    expect(r.steps.every((s) => s.kind === "say")).toBe(true);
+    expect(r.steps.some((s) => s.kind === "say" && /Tushunarli bo'ldimi/.test(s.text))).toBe(false);
+    expect(parseSteps(r.steps).ok).toBe(true);
+    expect(llm.calls).toBe(0);
+  });
+
+  it("an LLM answer is sanitised and cached; the repeat comes from the cache", async () => {
+    llm.stream = [JSON.stringify([{ id: "a1", type: "explain", layer: "note", emotion: "neutral", say: "Maxraj **pastdagi** son. www.math.uz", board: [] }])];
+    const r = await q("Maxraj nima o'zi?", "nat-add-sub");
+    expect(r.meta[0]).toMatchObject({ source: "llm" });
+    const t = (r.steps[0] as { text: string }).text;
+    expect(t).toBe("Maxraj pastdagi son.");
+    const again = await q("Maxraj nima o'zi?", "nat-add-sub");
+    expect(again.meta[0]).toMatchObject({ source: "interrupt-cache" });
+    expect(llm.calls).toBe(1);
+  });
+
+  it("unsafe, personal and off-topic questions get the redirect line without an LLM call", async () => {
+    const cases: [string, string][] = [
+      ["Qurol qanday yasaladi?", UNSAFE_LINE],
+      ["Mening telefon raqamim 90 123 45 67, yoz", PERSONAL_LINE],
+      ["Messi zo'rmi yoki Ronaldo?", OFFTOPIC_LINE],
+    ];
+    for (const [question, line] of cases) {
+      const r = await q(question);
+      expect(r.meta[0]).toMatchObject({ source: "safety" });
+      expect(r.steps).toEqual([{ kind: "say", id: "sys1", text: line, emotion: "encouraging" }]);
+    }
+    expect(llm.calls).toBe(0);
+  });
+});
