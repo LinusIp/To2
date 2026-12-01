@@ -287,8 +287,9 @@ const run: LessonRun = runLesson(script, stageHandle, io, { calm, from: resumeIn
 useSyncExternalStore(run.subscribe, run.state);                                // RunnerState snapshot
 ```
 - `stage`: any `StageHandle` (§3) fits `RunnerStage<THREE.Vector3>` (checked with tsc against `feat/classroom-stage`).
-  When the stage has `write()`/`toFront()` the runner uses them (walk + IK + push-in); otherwise the §3 primitives
-  (`walkTo(spots.board)`, `board.run` + `tutor.write` along `strokePath`→`flatToWorld`, `camera.pushIn/reset`).
+  When the stage has `write()`/`toFront()` the runner uses them (walk + IK); otherwise the §3 primitives
+  (`walkTo(spots.board)`, `board.run` + `tutor.write` along `strokePath`→`flatToWorld`). The runner never moves the
+  camera (one framing for the whole lesson, user decision via To2-scene): no `zoom`/`keepZoom` flags, no `camera.*` calls.
   Optional board extras it uses when present: `durationMs` (chalk timing), `setPaused` (freeze mid-stroke),
   `getState`/`setState` (notes cleared on "Davom et", board rebuilt on resume/replay/skip).
 - `RunnerSpeech` = `src/lib/audio/player.ts` `Speech` (+ optional `audio` for lip-sync, `words` for TTS timestamps).
@@ -328,6 +329,11 @@ checking · done) · `activity` (speaking · writing · waiting · listening · 
   resumes the lesson (like "Davom et"), for a mic failure it resumes exactly where it froze. A typed `answer()` /
   `question()` also clears the error. Lesson loading (`fetchLessonScript` throwing) happens before the runner exists:
   show the same screen with `classifyError(e)` and call `fetchLessonScript` again on retry.
+- **Agreed with To2-scene (1 Dec):** StageLesson detects failed / empty STT itself and shows the AIErrorScreen (it may
+  also call `reportError` to freeze the runner, optional). The runner still raises `error` on its own when
+  `io.interrupt` throws (timeout / offline / server error): then `status` stays `"listening"` and the lesson waits until
+  `retry()` or `dismissError()`, so StageLesson must show the AIErrorScreen for `state().error` too (or call
+  `dismissError()`), otherwise the lesson stays paused.
 - **To2-scene: please wire this in `StageLesson.tsx`** (sent to your session on 1 Dec 2026). `RunnerState.error` is
   optional, so your current `RunnerState` literal still compiles.
 
@@ -338,8 +344,19 @@ the hint; `answer.misconception` is the matched distractor's id, for To2-plans.
 `status "awaiting"` + `ask.mode` · LessonHint = `ask.hint` after a miss · LessonRight = `awaitingNext` · barge-in sheet =
 `status` listening/thinking/answering/checking · LessonExit = `pause()` + `resume()`/`stop()`.
 
+**`tutorClient` (for StageLesson):**
+- `fetchLessonScript(target, { resume: { source, prior } })` after `complete: false`. `source` is the broken fetch's
+  `FetchedLesson.source` and `prior` the steps that arrived. The server sends only the rest: demo / cache / canned are
+  re-sent minus `prior`, and an LLM lesson is continued from `prior`, so it doesn't come back different. The returned script is
+  `prior` + the rest, so play on at index `prior.length`. A connection that drops mid-read also returns what arrived,
+  with `complete: false` (only a stream with nothing in it throws).
+- `interruptVia(target, { onAnswer })`: `onAnswer({ question, steps, complete, meta })` for every barge-in answer.
+  `complete: false` means the answer was cut; the part that arrived still plays, so offer the retry (`run.question(question)`
+  again). `meta.source` / `meta.key` are for the report button. An answer with no steps at all throws, which gives the
+  runner's `error` state.
+
 **`/api/tutor` `format: "steps"`** (default stays `"segments"` for the v1 player): SSE `meta` + one `step` event per
-Step + `done`. Lesson, **demo-first**: a bundled script (`scriptFor`: the 4 demos + the grade-5 path lessons;
+Step + `done`. `resume.prior` takes up to 80 steps. Lesson, **demo-first**: a bundled script (`scriptFor`: the 4 demos + the grade-5 path lessons;
 `meta.source "demo"`, `scriptId`, `title`) unless `fresh` → cached generated steps → canned (mock / rate limit) → LLM
 `Step[]` (each object zod-validated with `parseSteps`, lenient chalk, safe, auto-laid-out, retried once with the error,
 canned fallback). Generated, canned and converted asks are fitted to script v4.1 (`fitChoices` in `llmSteps.ts`):
