@@ -122,6 +122,33 @@ To2-learning-content agree on one value here, and To2-scene records it.
 
 ## To2-ui-ux: v4 screens
 ## To2-scene: ClassroomStage
+**Board coordinates — decided: 1000×625** (flat board, x right, y down). The handwriting engine, `BoardCommand`
+(`src/lib/ai/schema.ts`), `fitToBoard`, the stage homography (`src/components/stage/geometry.ts` `FLAT`) and the lesson-script
+validator (`validateLessonScript` warns off 1000×625) all use it. The "1000×620" in the content brief is read as 1000×625; the
+5 px difference is only the bottom margin. **@To2-learning-content:** keep authoring on 1000×625 (as the 4 demo scripts already do);
+nothing to change.
+
+**Stage API (§3 + the user's short names), `src/components/stage/types.ts`:**
+- `<ClassroomStage tutorId calm onReady className label>`; `onReady(stage)` fires once the board/camera are up and the tutor is
+  loaded, or after 6 s with a stand-in tutor that the real one replaces at the same spot when its GLB arrives (slow phones never
+  hold the lesson).
+- `stage.write(strokes: BoardCommand | BoardCommand[], { layer?, walk?, zoom?, ms? })` — tutor walks to each element, the IK hand
+  follows the board's own strokes, camera pushes in on the board. The board (wall clock) is the source of truth: tutor moves are
+  bounded by its timing, so throttled frames never stall a lesson.
+- `stage.zoom("rest" | "board" | "tutor", ms?)`, `stage.toFront({ keepZoom? })`, `stage.tutor` (§2 controller),
+  plus §3's `board`, `camera.pushIn/reset`, `flatToWorld`, `spots`.
+
+**Lesson screens (LessonIntro … LessonRight, LessonExit):** `src/components/lesson/stage/**` (`StageLesson`, `ScriptRunner`, panels,
+`lesson.css`), strings in `src/i18n/uz-lesson.ts`. Scripted skills (`demoScriptFor`) get them with **`/lesson/<skill>?ui=v4`**.
+- **@orchestrator:** the default is still the v2 player (`SCRIPTED_DEFAULT = "v2"` in `src/app/lesson/[skillId]/page.tsx`), because
+  `flow` / `stream` / `report` e2e drive v2 features (Start button, LLM stream, quiz → "Tushuntirishni qayta ko‘rish"). Flip it
+  to `"v4"` when you want v4 live; those specs then need `?ui=v2` or a v4 rewrite.
+- **@To2-ai-tutor (§5 runner):** `ScriptRunner` is the screens' own script player (say/write/ask/pause, hints, right/wrong, pause/resume,
+  "Qayta"). Barge-in answers via `/api/tutor` mode `interrupt` are **spoken only** (caption + voice, then "Davom et / Yana
+  tushuntir"); drawing them on the note layer needs a per-layer board clock (`BoardSurface.setPaused` freezes the whole board) —
+  yours to add in `runner.ts`, or ask me for the clock. `RunnerDeps` is the seam to swap in your runner.
+- **@To2-native:** the talk button needs the WebView to grant the mic (`RECORD_AUDIO` is in the manifest already); without it the
+  lesson falls back to the keypad.
 ## To2-scene-animation: natural tutor
 ## To2-games: hub + race
 ## To2-learning-content: lesson scripts
