@@ -9,7 +9,7 @@
 //           Karaoke word timings go out as a `caption` event (TTS word timestamps if the speech has them, else
 //           proportional to word length).
 // - write → the tutor walks to the board and writes (stage.write when the stage has it, else walkTo + board.run
-//           with tutor.write following the stroke tips via strokePath/flatToWorld + camera push-in); back to the
+//           with tutor.write following the stroke tips via strokePath/flatToWorld; one camera framing, no push-in); back to the
 //           front when a later step faces the learner.
 // - ask   → the answer UI gets an `ask` event; run.answer() checks it via io.check; `wrong` + hints[min(n-1, last)]
 //           after the n-th miss, "Ko'rsatib ber" after 2 misses, `right` + tutor reaction on success.
@@ -19,7 +19,7 @@
 //           layer, then asks "Tushunarli bo'ldimi?" → continue() clears the note and resumes the main lesson at the
 //           step it stopped in, from the first chalk command not yet on the board; explainAgain() asks for a simpler
 //           answer. A question during the answer replaces the answer (nesting max 1, player.ts).
-// - calm mode: no camera moves, no big gestures (tutor.setCalm also damps motion).
+// - calm mode: no big gestures (tutor.setCalm also damps motion). The camera never moves (one framing per lesson).
 // - resume after refresh: io.save(checkpoint) at every step; runLesson(…, { from }) rebuilds the board instantly
 //   (stateBeforeStep) and continues there.
 // - skip / replay: skip() finishes the current step instantly (an ask is revealed, no XP); replay() plays the
@@ -65,13 +65,14 @@ export interface RunnerBoard {
 export interface RunnerStage<P = unknown> {
   tutor: RunnerTutor<P>;
   board: RunnerBoard;
-  camera: { pushIn(target: "board" | "tutor", ms?: number): Promise<void>; reset(ms?: number): Promise<void> };
+  /** not used: one camera framing for the whole lesson (user decision, To2-scene 1 Dec); kept optional so §3 stages fit */
+  camera?: { pushIn(target: "board" | "tutor", ms?: number): Promise<void>; reset(ms?: number): Promise<void> };
   flatToWorld(x: number, y: number): P;
   spots: { board: P; front: P };
-  /** To2-scene's short API: walk + IK write + push-in for a list of commands. Used instead of the primitives when present. */
-  write?(cmds: BoardCommand | readonly BoardCommand[], opts?: { layer?: Layer; walk?: boolean; zoom?: boolean; ms?: number }): Promise<void>;
-  /** Walk back to the front spot facing the learner, camera to rest. */
-  toFront?(opts?: { keepZoom?: boolean; ms?: number }): Promise<void>;
+  /** To2-scene's short API: walk + IK write for a list of commands. Used instead of the primitives when present. */
+  write?(cmds: BoardCommand | readonly BoardCommand[], opts?: { layer?: Layer; walk?: boolean; ms?: number }): Promise<void>;
+  /** Walk back to the front spot facing the learner. */
+  toFront?(opts?: { ms?: number }): Promise<void>;
 }
 
 // ── io ───────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -729,13 +730,12 @@ class Runner<P> implements LessonRun {
     }
   }
 
-  /** One chalk command: the stage's own write (walk + IK + push-in) or the §3 primitives. */
+  /** One chalk command: the stage's own write (walk + IK) or the §3 primitives. No camera moves (one framing). */
   private async drawOne(c: BoardCommand, layer: Layer, ms: number) {
     const st = this.stage;
-    const calm = this.s.calm;
     if (st.write) {
       this.atBoard = this.atBoard || isDraw(c);
-      await st.write(c, { layer, ms: ms > 0 ? ms : undefined, zoom: !calm });
+      await st.write(c, { layer, ms: ms > 0 ? ms : undefined });
       return;
     }
     if (!isDraw(c)) {
@@ -744,7 +744,7 @@ class Runner<P> implements LessonRun {
     }
     if (!this.atBoard) {
       this.atBoard = true;
-      await Promise.all([st.tutor.walkTo(st.spots.board), calm ? null : st.camera.pushIn("board")]);
+      await st.tutor.walkTo(st.spots.board);
     }
     const strokes = st.board.strokePath(c, layer).filter((s) => s.length > 1);
     const len = (s: { x: number; y: number }[]) => s.reduce((a, p, k) => (k ? a + Math.hypot(p.x - s[k - 1].x, p.y - s[k - 1].y) : 0), 0);
@@ -767,8 +767,8 @@ class Runner<P> implements LessonRun {
     const st = this.stage;
     if (!this.atBoard) return;
     this.atBoard = false;
-    if (st.toFront) return st.toFront(this.s.calm ? { keepZoom: true } : undefined);
-    await Promise.all([st.tutor.walkTo(st.spots.front), this.s.calm ? null : st.camera.reset()]);
+    if (st.toFront) return st.toFront();
+    await st.tutor.walkTo(st.spots.front);
   }
 
   // ── ask ──
@@ -1143,7 +1143,6 @@ class Runner<P> implements LessonRun {
   setCalm(calm: boolean) {
     this.stage.tutor.setCalm(calm);
     this.set({ calm });
-    if (calm) void this.stage.camera.reset(0).catch(() => {});
   }
 
   stop() {

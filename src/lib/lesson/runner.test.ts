@@ -294,7 +294,7 @@ describe("say / write / pause", () => {
     expect(caption).toBe("Bo‘lakni o‘nga bo‘lamiz.");
   });
 
-  it("write: walks to the board, the tutor's hand follows the strokes, camera pushes in, then back to the front", async () => {
+  it("write: walks to the board, the tutor's hand follows the strokes, then back to the front (the camera never moves)", async () => {
     const f = fake();
     const run = runLesson(
       script([
@@ -308,7 +308,7 @@ describe("say / write / pause", () => {
     const iWalk = f.log.indexOf("walk");
     expect(iWalk).toBeGreaterThanOrEqual(0);
     expect(f.log.indexOf("tutor.write")).toBeGreaterThan(iWalk);
-    expect(f.camera).toEqual(["pushIn:board", "reset"]);
+    expect(f.camera).toEqual([]); // one camera framing for the whole lesson
     expect(f.log.filter((l) => l === "walk")).toHaveLength(2); // to the board, back to the front
     expect(f.log.indexOf("say:main:Endi senga savol.")).toBeGreaterThan(f.log.indexOf("draw:main:x"));
   });
@@ -640,7 +640,7 @@ describe("barge-in", () => {
 });
 
 describe("calm mode, skip / replay, pause, resume after refresh", () => {
-  it("calm: no camera moves and no big gestures", async () => {
+  it("calm: no big gestures (and no camera moves)", async () => {
     const f = fake();
     const run = runLesson(
       script([{ kind: "say", id: "h", text: "Salom!", gesture: "wave" }, { kind: "write", id: "w", chalk: [W("x")] }, ASK]),
