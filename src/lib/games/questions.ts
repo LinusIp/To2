@@ -79,6 +79,27 @@ export function distractorCandidates(answer: string, r: Rng): string[] {
   return out;
 }
 
+/** "51908 sonida birlar xonasida qaysi raqam turibdi?" — the answer is one digit, so the wrong choices must be too. */
+export const isDigitQuestion = (q: string, answer: string) => /^\d$/.test(answer.trim()) && /xona\S*\s+qaysi raqam/i.test(q);
+
+/**
+ * Wrong choices for a "which digit" question: the number's OTHER digits first (the typical mix-up: the wrong place),
+ * then the digits next to the answer, then any other digit — always single digits 0–9, distinct, never the answer.
+ */
+export function digitDistractors(q: string, answer: string, r: Rng): string[] {
+  const right = Number(answer.trim());
+  const number = q.match(/\d{2,}/)?.[0] ?? "";
+  const inNumber = shuffle(r, [...new Set(number.split("").map(Number))]);
+  const near = shuffle(r, [right - 1, right + 1, right - 2, right + 2]);
+  const rest = shuffle(r, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  const out: string[] = [];
+  for (const d of [...inNumber, ...near, ...rest]) {
+    if (d < 0 || d > 9 || d === right || out.includes(String(d))) continue;
+    out.push(String(d));
+  }
+  return out;
+}
+
 /** One generated problem → a 4-choice question, or null if we cannot make ≥ 3 honest choices. */
 export function toChoiceQuestion(p: Omit<Problem, "key"> & { key?: string }, r: Rng, id: string): GameQuestion | null {
   const ex = p.expect;
@@ -87,6 +108,9 @@ export function toChoiceQuestion(p: Omit<Problem, "key"> & { key?: string }, r: 
   if (ex.kind === "choice" && ex.choices?.length) {
     right = ex.answer;
     wrong = ex.choices.filter((c) => c !== ex.answer);
+  } else if (isDigitQuestion(p.q, ex.answer)) {
+    right = ex.answer;
+    wrong = digitDistractors(p.q, ex.answer, r); // To2-qa N4: never "16" or "10" for a digit
   } else {
     right = ex.answer;
     wrong = distractorCandidates(ex.answer, r);

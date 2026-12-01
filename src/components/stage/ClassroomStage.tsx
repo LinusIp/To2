@@ -17,9 +17,10 @@ import { BoardInk } from "@/components/board/Board";
 import type { BoardCommand } from "@/lib/ai/schema";
 import type { BoardState } from "@/lib/board/model";
 import { createBoardSurface, type BoardStore } from "./boardSurface";
-import { BOARD_MATRIX3D, FLAT, FLOOR_Z, IMG, SPOTS_IMG, flatToWorldXYZ, restView, worldTransform, type View } from "./geometry";
+import { BOARD_MATRIX3D, FLAT, FLOOR_Z, IMG, SPOTS_IMG, flatToImage, frontSpot, flatToWorldXYZ, restView, worldTransform, type View } from "./geometry";
 import type { Stage3D } from "./scene3d";
-import type { ClassroomStageProps, StageHandle } from "./types";
+import type { ClassroomStageProps, StageHandle, TutorController } from "./types";
+import type { GestureName } from "@/lib/tutor/controller";
 import { backToFront, writeAll } from "./write";
 
 /** 24×43 blurred copy of the painting: paints instantly, same composition. */
@@ -77,6 +78,56 @@ function BoardLayers({ store, r }: { store: BoardStore; r: number }) {
   );
 }
 
+
+/** Image-px boxes of the chalk on the board (the strokes the board draws, warped onto the painting). */
+function chalkBoxes(store: BoardStore) {
+  const out: { x0: number; x1: number; y0: number; y1: number }[] = [];
+  for (const el of store.getState().els) {
+    let x0 = Infinity;
+    let y0 = Infinity;
+    let x1 = -Infinity;
+    let y1 = -Infinity;
+    for (const s of store.strokes(el.cmd, el.layer))
+      for (const [px, py] of s.pts) {
+        const [ix, iy] = flatToImage(px, py);
+        if (ix < x0) x0 = ix;
+        if (ix > x1) x1 = ix;
+        if (iy < y0) y0 = iy;
+        if (iy > y1) y1 = iy;
+      }
+    if (x0 < Infinity) out.push({ x0, x1, y0, y1 });
+  }
+  return out;
+}
+
+/** big arm swings → calm motions, while the tutor stands at the front (his arms would reach over the board) */
+const FRONT_SAFE: Partial<Record<GestureName, GestureName>> = { wave: "nod", point: "nod", cheer: "thumbsUp", celebrate: "thumbsUp" };
+/**
+ * The tutor the lesson gets: the controller itself, except at the front spot, where the arm-swing gestures (and the
+ * answerRight cheer) would reach ~330 px — across the board's first chalk column (QA B4). There they become a nod or
+ * a thumbs-up, which stay inside the measured envelope (tutorEnvelope.ts). At the board, everything passes through.
+ */
+function frontSafeTutor(t: TutorController): TutorController {
+  const atFront = () => -t.root.position.y > (SPOTS_IMG.front.y + SPOTS_IMG.board.y) / 2;
+  return {
+    get root() {
+      return t.root;
+    },
+    update: (dt) => t.update(dt),
+    say: (text, audio) => t.say(text, audio),
+    lookAt: (target) => t.lookAt(target),
+    gesture: (g) => t.gesture(atFront() ? (FRONT_SAFE[g] ?? g) : g),
+    walkTo: (spot) => t.walkTo(spot),
+    write: (path, ms) => t.write(path, ms),
+    penUp: () => t.penUp(),
+    event: (e) => {
+      if (e === "answerRight" && atFront()) return void t.gesture("thumbsUp");
+      t.event(e);
+    },
+    setCalm: (c) => t.setCalm(c),
+    dispose: () => t.dispose(),
+  };
+}
 
 export default function ClassroomStage({ tutorId, calm, onReady, className, label = DEFAULT_LABEL }: ClassroomStageProps) {
   const boxRef = useRef<HTMLDivElement>(null);
@@ -210,7 +261,8 @@ export default function ClassroomStage({ tutorId, calm, onReady, className, labe
     let alive = true;
     const s3d = live.current.s3d;
     const V = m.THREE.Vector3;
-    const make = (tutor: StageHandle["tutor"], fallback: boolean): StageHandle => {
+    const make = (rawTutor: StageHandle["tutor"], fallback: boolean): StageHandle => {
+      const tutor = frontSafeTutor(rawTutor);
       // the camera is fixed: these stay in the §3 handle for callers (the runner) but never move it
       const still = () => Promise.resolve();
       const camera: StageHandle["camera"] = { pushIn: still, reset: still };
@@ -225,9 +277,17 @@ export default function ClassroomStage({ tutorId, calm, onReady, className, labe
         },
         write: (strokes, opts) => writeAll(h, Array.isArray(strokes) ? strokes : [strokes as BoardCommand], opts),
         zoom: still,
-        toFront: () => backToFront(h),
+        // while the learner reads: a step towards the class and aside, covering no chalk (QA B4)
+        toFront: () => {
+          const L = live.current;
+          const spot = frontSpot(chalkBoxes(store), L.view, L.cw, L.ch);
+          return backToFront(h, spot.x, spot.y);
+        },
         tutorFallback: fallback,
         stats: () => s3d?.stats() ?? { fps: 0, ms: 0, calls: 0, triangles: 0, dpr: 0 },
+        tutorBox: () => s3d?.tutorBox() ?? null,
+        moveFloor: (feetY, ms) => (s3d ? s3d.moveFloor(feetY, live.current.calm ? 0 : ms) : Promise.resolve()),
+        tutorBands: (edges) => s3d?.tutorBands(edges) ?? edges.slice(1).map(() => null),
       };
       return h;
     };
@@ -255,7 +315,7 @@ export default function ClassroomStage({ tutorId, calm, onReady, className, labe
         clearTimeout(early);
         if (readied) {
           proxy.swap(ctl);
-          if (handleRef.current?.tutor === proxy) handleRef.current.tutorFallback = false;
+          if (handleRef.current) handleRef.current.tutorFallback = false; // the handle wraps the proxy (frontSafeTutor)
         } else ready(make(ctl, false));
       },
       (err: Error) => {

@@ -443,6 +443,29 @@ describe("barge-in", () => {
       { kind: "say", id: "s2", text: "Tamom." },
     ]);
 
+  it("N2: while held (listening / answering) the runner starts NO chalk command; it resumes at the next element", async () => {
+    for (const viaStage of [false, true]) {
+      const f = fake({ speechTicks: 30, drawTicks: 3, withStageWrite: viaStage });
+      const starts = () => f.log.filter((l) => l === "stage.write").length + f.drawn.length;
+      const run = runLesson(LESSON(), f.stage, f.io);
+      await until(run, (s) => s.index === 1 && f.drawn.length === 1);
+      run.bargeIn();
+      const heldAt = f.drawn.length;
+      const writes = f.log.filter((l) => l === "stage.write").length;
+      for (let i = 0; i < 40; i++) await tick(); // the question box stays open a while
+      expect(f.drawn.length).toBe(heldAt); // nothing more on the board (the in-flight element is frozen by the board)
+      expect(f.log.filter((l) => l === "stage.write").length).toBe(writes); // and no new write started
+      // a question + its answer: the main chalk still doesn't move on
+      void run.question("Nega?");
+      await until(run, (s) => s.status === "checking");
+      expect(f.drawn.filter((d) => d.layer === "main").length).toBeLessThanOrEqual(heldAt + 1); // only the frozen in-flight one may finish
+      run.continue();
+      await run.done;
+      expect(f.drawn.filter((d) => d.layer === "main").map((d) => d.id)).toEqual(["a", "b", "c"]);
+      void starts;
+    }
+  }, 20_000);
+
   it("cancel (no question) resumes exactly where it froze: same speech, no redraw", async () => {
     const f = fake({ speechTicks: 30, drawTicks: 4 });
     const run = runLesson(LESSON(), f.stage, f.io);

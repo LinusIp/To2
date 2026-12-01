@@ -7,6 +7,7 @@
 // Slide-in / fade are off under reduced motion and calm mode (globals.css .sheet / .backdrop).
 // `Sheet` is the old name of the same component.
 import { useEffect, useRef, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { ui } from "@/i18n/uz-ui";
 import { ExitButton } from "./ExitButton";
 import { openEdge, trapTab } from "./keys";
@@ -59,7 +60,9 @@ export function BottomSheet({ open, onClose, title, description, footer, hero, c
   }, [open]);
 
   if (!open) return null;
-  return (
+  // portalled to <body>: a page wrapper with a transform (the page-in animation) would otherwise trap `fixed` and let
+  // the tab bar show through over the sheet (To2-qa, Locked)
+  return createPortal(
     <div className="fixed inset-0 z-50 flex items-end justify-center md:items-center" role="dialog" aria-modal="true" aria-label={title}>
       <button type="button" aria-label={ui.close} tabIndex={-1} className="backdrop absolute inset-0 border-0 bg-scrim" onClick={() => closeRef.current()} />
       <div ref={panel} className={`sheet relative w-full max-w-[520px] rounded-t-panel bg-card px-gutter-lg pt-3.5 pb-[max(28px,calc(16px+env(safe-area-inset-bottom)))] md:rounded-panel md:pb-6 ${hero ? "text-center" : ""}`}>
@@ -83,7 +86,8 @@ export function BottomSheet({ open, onClose, title, description, footer, hero, c
         {children}
         {footer && <div className="mt-section flex flex-col gap-stack">{footer}</div>}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

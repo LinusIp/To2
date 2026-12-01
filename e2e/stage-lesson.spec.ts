@@ -25,6 +25,9 @@ async function guest(page: Page) {
 }
 
 const lesson = (page: Page) => page.getByTestId("stage-lesson");
+// the board waits for the tutor's hand before each stroke (the chalk never draws where the hand isn't): writing takes
+// longer than the captions-only voice at speed=4, so the lesson-flow tests get more time
+test.setTimeout(300_000);
 /** a fresh page has had no tap: the prototype's "Darsni boshlash" starts the lesson (and unlocks audio) */
 async function start(page: Page) {
   const b = page.getByTestId("start");
@@ -47,7 +50,7 @@ test("intro → write → ask → hint → retry → right → type → right", 
 
   // LessonAsk: choice tiles (EKUK(2; 3) = 5 / 6 / 12)
   const tiles = page.getByRole("group", { name: "Javob variantlari" });
-  await expect(tiles).toBeVisible({ timeout: 90_000 });
+  await expect(tiles).toBeVisible({ timeout: 180_000 });
   await expect(lesson(page)).toHaveAttribute("data-panel", "ask");
   // a wrong pick → LessonHint (amber sheet, never red), then "Qayta urinish"
   await tiles.getByRole("button", { name: "5", exact: true }).click();
@@ -64,7 +67,7 @@ test("intro → write → ask → hint → retry → right → type → right", 
   await right.getByRole("button", { name: "Davom etish" }).click();
 
   // LessonType: 1/3 = ?/6 on the keypad
-  await expect(lesson(page)).toHaveAttribute("data-panel", "type", { timeout: 90_000 });
+  await expect(lesson(page)).toHaveAttribute("data-panel", "type", { timeout: 240_000 });
   await page.getByTestId("key-2").click();
   await expect(page.getByTestId("answer-input")).toHaveValue("2");
   await page.getByTestId("send").click();
@@ -132,13 +135,13 @@ test("the camera stays fixed through the lesson: rest, writing, question, answer
   await expect(page.getByTestId("tutor-mode")).toHaveText("doskaga yozmoqda", { timeout: 30_000 });
   expect(await frame()).toBe(rest);
   const tiles = page.getByRole("group", { name: "Javob variantlari" });
-  await expect(tiles).toBeVisible({ timeout: 90_000 });
+  await expect(tiles).toBeVisible({ timeout: 180_000 });
   expect(await frame()).toBe(rest);
   await tiles.getByRole("button", { name: "6", exact: true }).click();
   await expect(page.getByTestId("right-sheet")).toBeVisible();
   expect(await frame()).toBe(rest);
   await page.getByTestId("right-sheet").getByRole("button", { name: "Davom etish" }).click();
-  await expect(lesson(page)).toHaveAttribute("data-panel", "type", { timeout: 90_000 });
+  await expect(lesson(page)).toHaveAttribute("data-panel", "type", { timeout: 240_000 });
   expect(await frame()).toBe(rest); // the keypad panel overlays the stage; the scene keeps its size
 });
 
@@ -155,10 +158,39 @@ test("barge-in: a typed question mid-explanation is answered, then Davom et resu
   await page.getByTestId("question-input").fill("Nega maxrajlarni oltiga keltirdik?");
   await page.getByTestId("question-input").press("Enter");
   const check = page.getByTestId("check");
-  await expect(check).toBeVisible({ timeout: 30_000 });
+  await expect(check).toBeVisible({ timeout: 90_000 });
   await expect(page.getByTestId("caption")).toContainText(/Tushunarli bo.ldimi/);
   await expect(lesson(page)).toHaveAttribute("data-step", step!);
   await check.getByRole("button", { name: "Davom et" }).click();
   await expect(check).toHaveCount(0);
   await expect.poll(async () => Number(await lesson(page).getAttribute("data-step")), { timeout: 60_000 }).toBeGreaterThan(Number(step));
+});
+
+test("barge-in freeze: with the question box open the karaoke and the chalk stop; the line then resumes mid-line (QA N2)", async ({ page }) => {
+  await guest(page);
+  await page.goto(`/lesson/${SKILL}`); // normal speed: lines last long enough to catch one mid-way
+  await start(page);
+  await expect(lesson(page)).toHaveAttribute("data-ready", "1", { timeout: 30_000 });
+  const said = () =>
+    page.evaluate(() => {
+      const spans = [...document.querySelectorAll('[data-testid="caption"] span[data-w]')];
+      return { n: spans.filter((s) => s.classList.contains("said")).length, total: spans.length, text: document.querySelector('[data-testid="caption"]')?.textContent ?? "" };
+    });
+  // a line that is partly said
+  await expect.poll(async () => { const s = await said(); return s.n > 0 && s.n < s.total - 1; }, { timeout: 60_000, intervals: [50] }).toBe(true);
+  await page.getByTestId("keyboard").click();
+  await expect(page.getByTestId("question-input")).toBeVisible();
+  const before = await said();
+  const els = () => page.evaluate(() => (window as unknown as { __stage: { board: { getState(): { els: unknown[] } } } }).__stage.board.getState().els.length);
+  const elsBefore = await els();
+  await page.waitForTimeout(2000);
+  const during = await said();
+  expect(during.n, "karaoke frozen while the question box is open").toBe(before.n);
+  expect(await els(), "no new chalk while held").toBe(elsBefore);
+  // close the box without asking: the same line carries on from where it stopped, not from its first word
+  await page.getByRole("button", { name: "Bekor qilish" }).click();
+  await page.waitForTimeout(300);
+  const after = await said();
+  expect(after.text).toBe(before.text);
+  expect(after.n).toBeGreaterThanOrEqual(before.n);
 });

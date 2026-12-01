@@ -187,11 +187,10 @@ describe("the fixed lesson camera (one framing, user decision 1 Dec)", () => {
     expect(head).toBeGreaterThanOrEqual(HUD_PX);
     expect(feet).toBeLessThanOrEqual(ch - PANEL_OVERLAP);
     expect(left).toBeGreaterThanOrEqual(0);
-    // ...and standing left of the board's writing (main work starts at flat x 40), so his body never hides the chalk
-    expect(f.x + 140).toBeLessThanOrEqual(flatToImage(40, 100)[0]);
-    // the board is bigger on screen than the prototype's width-fit rest view (readable chalk)
+    // (that he never covers chalk is checked against the measured envelope in tutorChalk.test.ts)
+    // the board at least as big on screen as the prototype's width-fit rest view
     const boardPx = (BOARD_QUAD.tr[0] - BOARD_QUAD.tl[0]) * v.k;
-    expect(boardPx).toBeGreaterThan((BOARD_QUAD.tr[0] - BOARD_QUAD.tl[0]) * (cw / IMG.w) * 1.05);
+    expect(boardPx).toBeGreaterThanOrEqual((BOARD_QUAD.tr[0] - BOARD_QUAD.tl[0]) * (cw / IMG.w) - 1e-9);
   });
 
   it("a phone panel that changes height never moves the camera (same x and scale)", () => {

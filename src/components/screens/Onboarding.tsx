@@ -179,7 +179,7 @@ export default function Onboarding() {
             <OptionRow key={g} selected={g === grade} onClick={() => setGrade(g)} label={<b className="text-[18px] font-black">{sx.onb.grade(g)}</b>} meta={sx.onb.age(g)} />
           ))}
         </div>
-        <GhostButton tone="text" block className="mt-4 px-1! text-[14px]! tracking-[0.03em]! whitespace-nowrap" disabled={busy} onClick={() => void ensureGuest("placement")} data-testid="onb-dont-know">
+        <GhostButton tone="text" block className="mt-4 h-auto! px-1! py-2! text-[14px]! leading-snug! tracking-[0.03em]! whitespace-normal [&>span]:text-center" disabled={busy} onClick={() => void ensureGuest("placement")} data-testid="onb-dont-know">
           {sx.onb.dontKnow}
         </GhostButton>
       </StepFrame>
