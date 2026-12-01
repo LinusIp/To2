@@ -13,7 +13,7 @@ import { tutorArt, v4Tutor } from "@/components/screens/art";
 import { sx } from "@/i18n/uz-screens";
 import { t } from "@/i18n/uz";
 
-type Act = { label: string; onClick: () => void; testId?: string };
+type Act = { label: string; onClick: () => void; testId?: string; icon?: ReactNode };
 
 function Shell({ children, primary, secondary, testId }: { children: ReactNode; primary: Act; secondary?: Act; testId: string }) {
   return (
@@ -24,7 +24,7 @@ function Shell({ children, primary, secondary, testId }: { children: ReactNode; 
           {primary.label}
         </MainButton>
         {secondary && (
-          <GhostButton tone="text" block onClick={secondary.onClick} data-testid={secondary.testId}>
+          <GhostButton tone="text" block icon={secondary.icon} onClick={secondary.onClick} data-testid={secondary.testId}>
             {secondary.label}
           </GhostButton>
         )}
@@ -83,10 +83,11 @@ export function GoalDoneScreen({ tutorId, xp, goal, minutes, badge, next, more }
 export function StreakScreen({ streak, best, week, next, remind }: { streak: number; /** the record (server) */ best?: number; /** Mon..Sun: practised */ week: boolean[]; next: Act; remind: Act }) {
   const today = (new Date().getDay() + 6) % 7;
   return (
-    <Shell testId="streak" primary={next} secondary={{ ...remind }}>
-      <span className="mt-8 text-streak" aria-hidden>
-        <Icon name="flame" size={150} strokeWidth={1.6} />
-      </span>
+    <Shell testId="streak" primary={next} secondary={{ ...remind, icon: <Icon name="bell" size={20} /> }}>
+      <svg className="mt-8" width="120" height="150" viewBox="0 0 120 150" aria-hidden>
+        <path d="M60 6c6 26 44 42 44 86a44 44 0 0 1-88 0c0-22 12-32 16-52 12 9 18 21 18 35 9-16 12-44 10-69z" fill="var(--color-streak)" />
+        <path d="M60 64c3 14 24 24 24 46a24 24 0 0 1-48 0c0-11 6-17 8-27 6 5 9 11 9 18 5-8 8-23 7-37z" fill="var(--color-xp)" />
+      </svg>
       <div className="mt-2 text-[72px] leading-none font-black text-streak-ink">{streak}</div>
       <h1 className="m-0 mt-1 text-[24px] font-black text-streak-ink">{sx.streak.days}</h1>
       <ol className="v4s-card m-0 mt-8 grid w-full list-none grid-cols-7 gap-1 px-3 pt-3 pb-4">

@@ -79,7 +79,7 @@ export default function PracticeAnswer({
             showKey={false}
             aria-disabled={locked || undefined}
             onClick={() => !locked && onChange(c)}
-            className={`min-h-18! ${big ? "text-h1!" : "px-3! text-h3!"}`}
+            className={`min-h-18! ${big ? "text-h1!" : "px-3! text-h3!"} ${right != null && stateOf(c) === "idle" ? "opacity-45" : ""}`}
           >
             {uzDecimal(c)}
           </ChoiceTile>

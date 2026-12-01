@@ -143,9 +143,13 @@ export default function QuizPage({ params }: { params: Promise<{ skillId: string
     if (demo === "done" || demo === "goal" || demo === "streak") {
       setResults(["first", "first", "first", "retry", "first"]);
       setXp(40);
-      setNext(null);
+      if (demo !== "goal") setNext(null);
       setEnd(demo);
       setGoalInfo({ xp: 20, goal: 20, minutes: 11, reached: true });
+      if (demo === "goal") {
+        setBadge("scholar");
+        setNext("frac-add-unlike");
+      }
       setStreakInfo({ current: 6, best: 9, week: [true, true, true, true, true, true, false], show: true });
       runStart.current = Date.now() - 342_000;
     }
@@ -393,6 +397,7 @@ export default function QuizPage({ params }: { params: Promise<{ skillId: string
         onClose={closeLeave}
         title={sx.practice.exitTitle}
         description={sx.practice.exitText}
+        closeButton={false}
         hero={<img src={tutorArt(tutor, "idle_face")} alt="" width={80} height={80} className="v4-avatar" style={{ width: 80, height: 80 }} />}
         footer={
           <>

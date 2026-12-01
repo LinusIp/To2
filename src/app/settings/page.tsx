@@ -98,6 +98,10 @@ export default function SettingsPage() {
           <ListRow icon="bell" title={sx.settings.daily} subtitle={rem.on ? sx.settings.dailySub(rem.time) : sx.settings.dailyOff} onClick={() => setRemOpen(true)} />
         </ListGroup>
 
+
+        <ListGroup label={sx.settings.parents}>
+          <ListRow icon="shield" title={sx.settings.parentPanel} subtitle={sx.settings.parentSub} href="/parent" />
+        </ListGroup>
         {user && (
           <ListGroup label={t.settings.grade}>
             <div className="px-3 py-3">
@@ -105,14 +109,10 @@ export default function SettingsPage() {
             </div>
             <ListRow icon="hero" title={sx.settings.tutor} subtitle={getCharacter(v4Tutor(user.characterId)).name} href="/tutors" />
             <ListRow icon="target" title={ui.profile.recheck} href="/diagnostic" />
-          </ListGroup>
-        )}
-
-        <ListGroup label={sx.settings.parents}>
-          <ListRow icon="shield" title={sx.settings.parentPanel} subtitle={sx.settings.parentSub} href="/parent" />
           <ListRow icon="shield" title={sx.settings.privacy} href="/maxfiylik" />
           <ListRow icon="x" title={sx.settings.restart} subtitle={sx.settings.restartSub} onClick={() => setRestart(true)} />
-        </ListGroup>
+          </ListGroup>
+        )}
       </div>
 
       <BottomSheet open={remOpen} onClose={() => setRemOpen(false)} title={sx.settings.reminderTime}>

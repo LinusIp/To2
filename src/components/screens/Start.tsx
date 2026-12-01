@@ -64,6 +64,7 @@ function Welcome() {
     <main className="flex min-h-dvh flex-col bg-sky md:flex-row" data-testid="welcome">
       <div className="relative h-[56dvh] min-h-[340px] overflow-hidden md:h-auto md:min-h-dvh md:flex-1">
         <img src={WORLD_MAP} alt={sx.welcome.art(brand.name)} width={780} height={1170} className="absolute inset-x-0 top-0 h-auto w-full md:h-full md:object-cover" />
+        <img src={tutorArt("ziyo", "cheer_half")} alt="" width={220} height={210} className="v4s-float absolute top-[24%] right-[4%] h-[44%] max-h-[220px] w-auto" />
       </div>
       <section className="relative z-10 -mt-7 flex flex-1 flex-col rounded-t-[28px] bg-ground px-6 pt-7 pb-[max(28px,calc(12px+env(safe-area-inset-bottom)))] md:mt-0 md:max-w-md md:justify-center md:rounded-none md:px-10">
         <div className="text-[40px] leading-none font-black tracking-tight text-brand lowercase">{brand.name}</div>
