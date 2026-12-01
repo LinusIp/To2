@@ -23,14 +23,14 @@ export const FLOOR_Z = 0;
 /** Tutor height in image px (head top to feet), as in the prototype. */
 export const TUTOR_HEIGHT = 640;
 /** Where the tutor stands (image px; y = feet). front = facing the learner, board = at the wall under the board. */
-export const SPOTS_IMG = { front: { x: 214, y: 1150 }, board: { x: 250, y: 1015 } } as const;
+export const SPOTS_IMG = { front: { x: 160, y: 1150 }, board: { x: 250, y: 1015 } } as const;
 /** While writing, the tutor stands this far (image px) left of the stroke he writes (prototype: 161.7·s + 0.62·reach ≈ 295): his body, head and hanging arm (≈ 215 px half-width) stay clear of the writing. */
 export const WRITE_OFFSET = 290;
 /** Walkable x range along the wall (image px). */
 export const WALL_X = { min: 90, max: 700 } as const;
 
 /** Part of the painting that must stay visible at rest: the board and the tutor's front spot. */
-export const REST_REGION = { x: 60, y: 330, w: 881, h: 900 } as const;
+export const REST_REGION = { x: 20, y: 330, w: 921, h: 900 } as const;
 /** Push-in targets (image px). The board one includes the tutor's writing spot on its left. */
 export const BOARD_REGION = { x: 200, y: 380, w: 715, h: 470 } as const;
 /** Push-in never zooms more than this × the rest view. */

@@ -6,6 +6,7 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react"
 import type { BoardCommand } from "@/lib/ai/schema";
 import type { StageHandle, TripoId } from "@/components/stage/types";
 import { backToFront, writeOnBoard } from "@/components/stage/write";
+import { DEMO_SCRIPTS } from "@/data/lessons";
 
 const ClassroomStage = lazy(() => import("@/components/stage/ClassroomStage"));
 
@@ -18,7 +19,7 @@ const TUTORS: { id: TripoId; name: string }[] = [
 const SUM: BoardCommand = { op: "latex", id: "sum", x: 130, y: 60, tex: "\\frac{1}{2} + \\frac{1}{3}", size: "l" };
 const ASK: BoardCommand = { op: "write", id: "ask", x: 540, y: 140, text: "= ?", size: "l", color: "yellow" };
 
-type Phase = "loading" | "rest" | "say" | "walk" | "writing" | "pushed" | "back" | "done";
+type Phase = "loading" | "rest" | "say" | "walk" | "writing" | "pushed" | "back" | "script" | "done";
 
 class Cancelled extends Error {}
 
@@ -110,6 +111,71 @@ export default function DevStage() {
     }
   }, [stage, stop, voice]);
 
+  /**
+   * A lesson script (src/data/lessons, §4) played straight through on the stage — a dev preview, NOT the
+   * lesson runner (§5, To2-ai-tutor): no TTS sync, asks are answered by themselves with the right reply.
+   */
+  const playScript = useCallback(async () => {
+    if (!stage) return;
+    stop();
+    const id = run.current;
+    const alive = () => {
+      if (id !== run.current) throw new Cancelled();
+    };
+    const { tutor, board, camera } = stage;
+    const say = async (text: string) => {
+      alive();
+      setCaption(text);
+      if (voice && typeof speechSynthesis !== "undefined") {
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = "uz-UZ";
+        speechSynthesis.speak(u);
+      }
+      tutor.event("speakStart");
+      await tutor.say(text, null);
+      tutor.event("speakEnd");
+      alive();
+    };
+    const chalk = async (cmds: BoardCommand[]) => {
+      for (const c of cmds) {
+        alive();
+        await writeOnBoard(stage, c);
+      }
+    };
+    const script = DEMO_SCRIPTS["frac-add-unlike"];
+    try {
+      await Promise.all([board.clear(), camera.reset(300), backToFront(stage)]);
+      setPhase("script");
+      for (const s of script.steps) {
+        alive();
+        if (s.kind === "pause") await new Promise((r) => setTimeout(r, s.ms));
+        else if (s.kind === "say") {
+          if (s.look) tutor.lookAt(s.look);
+          if (s.gesture) void tutor.gesture(s.gesture);
+          await Promise.all([say(s.text), s.chalk?.length ? chalk(s.chalk) : null]);
+        } else if (s.kind === "write") {
+          tutor.lookAt("board");
+          await camera.pushIn("board", 700);
+          await Promise.all([s.text ? say(s.text) : null, chalk(s.chalk)]);
+        } else {
+          await camera.reset(500);
+          await backToFront(stage);
+          tutor.event("askQuestion");
+          await say(s.text);
+          await new Promise((r) => setTimeout(r, 900));
+          tutor.event("answerRight");
+          void tutor.gesture("thumbsUp");
+          await say(s.right);
+        }
+      }
+      await Promise.all([camera.reset(600), backToFront(stage)]);
+      setPhase("done");
+      tutor.event("idle");
+    } catch (e) {
+      if (!(e instanceof Cancelled)) throw e;
+    }
+  }, [stage, stop, voice]);
+
   const reset = useCallback(async () => {
     if (!stage) return;
     stop();
@@ -141,6 +207,9 @@ export default function DevStage() {
           <div className="flex flex-wrap gap-2">
             <button className={`${base} flex-1 border-[#156a2b] bg-[#1f8a3a] text-white shadow-[0_4px_0_#156a2b]`} disabled={!stage} onClick={play}>
               Demo
+            </button>
+            <button className={btn} disabled={!stage} onClick={playScript} title="src/data/lessons/frac-add-unlike.json">
+              Dars: kasrlar
             </button>
             <button className={btn} disabled={!stage} onClick={reset}>
               Qaytarish
