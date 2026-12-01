@@ -373,6 +373,8 @@ export const worldColor = {
   "world-speck": "#71c653", // grass specks
   "teal": "#0e9f8f", // Foizlar unit tile, the 5th avatar colour
   "teal-edge": "#0a7a6e",
+  "teal-deep": "#06574f", // the edge under a teal-edge tile
+  "orange-deep": "#8a3507", // the edge under a physics-ink tile
   "success-bar-soft": "#9fd8ab", // a lighter day in the parent week chart
 } as const;
 Object.assign(themeVars, prefixed("--color-", worldColor));

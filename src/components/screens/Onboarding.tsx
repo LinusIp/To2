@@ -141,7 +141,7 @@ export default function Onboarding() {
             const c = getCharacter(id);
             const on = id === tutor;
             return (
-              <div key={id} className="v4s-pick" aria-checked={on} role="none">
+              <div key={id} className="v4s-pick" data-on={on ? "" : undefined}>
                 <span className="v4s-portrait h-[68px] w-[68px]" aria-hidden>
                   <img src={tutorArt(id, "wave_half")} alt="" width={68} height={68} />
                 </span>

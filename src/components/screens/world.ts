@@ -10,12 +10,13 @@ export function unitKind(section: string): TopicKind {
   return "kasr";
 }
 
-/** a unit's tile colour (top + edge, token vars), by position in the subject: blue, teal, purple, orange… */
+/** a unit's tile colour (top + edge, token vars), by position in the subject: blue, teal, purple, orange, green.
+ *  Every top carries white 15 px text at ≥ 4.5:1 (the mockup's lighter teal/orange don't, so they are one step darker). */
 export const UNIT_TONES = [
   { top: "var(--color-brand)", side: "var(--color-brand-pressed)" },
-  { top: "var(--color-teal)", side: "var(--color-teal-edge)" },
+  { top: "var(--color-teal-edge)", side: "var(--color-teal-deep)" },
   { top: "var(--color-purple)", side: "var(--color-block-purple-edge)" },
-  { top: "var(--color-subj-physics)", side: "var(--color-subj-physics-dark)" },
+  { top: "var(--color-subj-physics-ink)", side: "var(--color-orange-deep)" },
   { top: "var(--color-success)", side: "var(--color-cta-pressed)" },
 ] as const;
 export const unitTone = (i: number) => UNIT_TONES[i % UNIT_TONES.length];

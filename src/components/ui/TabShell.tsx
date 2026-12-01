@@ -22,6 +22,7 @@ import SystemOverlay from "@/components/screens/SystemOverlay";
 import { brand } from "@/config/brand";
 import { groundFor, shellFor, tabActive, type ShellSpec } from "./shellRoutes";
 import { applyGround } from "@/lib/client/ground";
+import { notePath } from "@/lib/client/history";
 
 const tabIcon = (name: IconName) => {
   const TabIcon = ({ size = 24 }: { size?: number }) => <Icon name={name} size={size} strokeWidth={2.6} />;
@@ -49,6 +50,8 @@ export default function TabShell({ children }: { children: React.ReactNode }) {
   const spec = shellFor(path);
   // the route's ground on <html> (globals.css html[data-ground]) + the status-bar colour: navy on the games hub,
   // grey on Settings, white everywhere else (shellRoutes.groundFor)
+  // remember the previous screen (with its query) for flows that leave by replacing themselves
+  useEffect(() => notePath(window.location.pathname + window.location.search), [path]);
   const ground = groundFor(path);
   useIsoLayoutEffect(() => applyGround(ground), [ground]);
   return (

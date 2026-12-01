@@ -1,5 +1,6 @@
-// Practice screen v2 (docs/mockups/v2/6-mashq.png + the user's decision of 30 Nov): 2×2 ChoiceTiles when the problem has
-// choices, the big number keypad for free answers; a soft hint on a miss (never red), "Ko‘rsatib ber" after 2 misses.
+// Practice (design v4 Q · QSel · QRight · QWrong · Exit): 2×2 ChoiceTiles when the problem has choices, the big number
+// keypad for free answers. Feedback is a sheet that replaces the footer: right = green, 1st miss = an amber hint (never
+// red), 2nd miss = the answer + why (and the question goes to Takrorlash).
 // /api/practice is answered with fixed problems so every run sees the same screen; /api/answer is the real mathjs check.
 // TTS is stubbed: 0 credits.
 import { expect, test, type Page } from "@playwright/test";
@@ -24,19 +25,26 @@ async function open(page: Page, problems: object[], before?: string) {
   });
   const r = await page.request.post("/api/user", { data: { nickname: "E2E", grade: 6, characterId: "blokbek" } });
   expect(r.ok()).toBeTruthy();
-  if (before) await page.goto(before); // a real page behind the quiz in history (browser back lands there)
+  if (before) {
+    await page.goto(before); // a real page behind the quiz in history (browser back lands there)
+    await page.waitForFunction((p) => (sessionStorage.getItem("to2:nav") ?? "").includes(`"cur":"${p}"`), before); // hydrated + noted
+  }
   await page.goto(`/practice/${SKILL}`);
   await expect(page.getByTestId("quiz-question")).not.toHaveAttribute("data-key", "");
 }
 
 const key = (page: Page, k: string) => page.locator(`[data-key="${k}"]`);
 const display = (page: Page) => page.getByTestId("keypad-display");
-const check = (page: Page) => page.getByRole("button", { name: "Tekshir" });
+const check = (page: Page) => page.getByRole("button", { name: "Tekshirish" });
+const sheet = (page: Page, kind: "right" | "wrong" | "hint") => page.locator(`.v4-feedback[data-kind="${kind}"]`);
+// the amber tokens (globals.css): wrong-line #f2c27c, wrong-soft #fff3e0 — never red
+const AMBER_LINE = "rgb(242, 194, 124)";
+const AMBER_SOFT = "rgb(255, 243, 224)";
 
-test("free answer: the keypad builds the answer; Tekshir is the one main button", async ({ page }) => {
+test("free answer: the keypad builds the answer; Tekshirish is the one main button", async ({ page }) => {
   await open(page, [NUMBER]);
   await expect(page.getByTestId("keypad")).toBeVisible();
-  await expect(page.getByRole("radio")).toHaveCount(0); // no free-text radios, no choice tiles
+  await expect(page.getByRole("radio")).toHaveCount(0);
   await expect(check(page)).toBeDisabled();
 
   // every key is a real ≥ 44 px target with a name
@@ -62,50 +70,58 @@ test("free answer: the keypad builds the answer; Tekshir is the one main button"
   await expect(display(page)).toHaveValue("5,5");
   await display(page).fill("");
 
-  // right answer: green box, "Barakalla", Davom etish → next question
+  // right answer: the green sheet replaces the footer, the box turns green, Davom etish → the next question
   await key(page, "5").click();
   await key(page, "6").click();
   await expect(check(page)).toBeEnabled();
   await check(page).click();
-  await expect(page.getByText("Barakalla! To'g'ri!")).toBeVisible();
+  await expect(sheet(page, "right")).toBeVisible();
+  await expect(sheet(page, "right").getByText(/\+\d+ XP/)).toBeVisible();
   await expect(display(page)).toHaveAttribute("data-state", "right");
+  await expect(check(page)).toHaveCount(0); // one main button: the sheet's
   await expect(page.getByTestId("quiz-progress")).toHaveText("1/5");
-  await page.getByRole("button", { name: "Davom etish" }).click();
+  await sheet(page, "right").getByRole("button", { name: "Davom etish" }).click();
   await expect(page.getByTestId("quiz-progress")).toHaveText("2/5");
   await expect(display(page)).toHaveValue("");
 });
 
-test("a miss gives a soft hint (never red); after 2 misses 'Ko‘rsatib ber' shows the answer", async ({ page }) => {
+test("1st miss: an amber hint sheet (never red); 2nd miss: the answer + why, then Takrorlash", async ({ page }) => {
   await open(page, [NUMBER]);
   await key(page, "4").click();
   await key(page, "2").click();
   await check(page).click();
-  const hint = page.getByText(/Maslahat:/);
-  await expect(hint).toBeVisible();
+  await expect(sheet(page, "hint")).toBeVisible();
+  await expect(sheet(page, "hint").getByText(/Maslahat:/)).toBeVisible();
   await expect(display(page)).toHaveAttribute("data-state", "wrong");
-  // warm tan, not red: the box border is the soft-wrong token
-  const border = await display(page).evaluate((el) => getComputedStyle(el).borderTopColor);
-  expect(border).toBe("rgb(231, 180, 114)");
-  // the AI report button stays mounted next to the hint
-  await expect(page.getByRole("button", { name: /xabar berish/i })).toBeVisible();
-  // the main button stays on screen (the picture makes room)
-  expect((await check(page).boundingBox())!.y + 60).toBeLessThanOrEqual(812);
-  // editing clears the wrong state
+  expect(await display(page).evaluate((el) => getComputedStyle(el).borderTopColor)).toBe(AMBER_LINE);
+  expect(await sheet(page, "hint").evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(AMBER_SOFT);
+  // the AI report flag sits on the sheet and opens the v4 report sheet
+  await sheet(page, "hint").getByRole("button", { name: "Xabar berish" }).click();
+  await expect(page.getByRole("dialog", { name: "Nima noto‘g‘ri?" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  // "Yana urinish" closes the hint; editing clears the wrong state
+  await sheet(page, "hint").getByRole("button", { name: "Yana urinish" }).click();
+  await expect(sheet(page, "hint")).toHaveCount(0);
   await key(page, "back").click();
   await expect(display(page)).toHaveAttribute("data-state", "idle");
   await key(page, "3").click();
   await check(page).click();
-  await expect(page.getByRole("button", { name: /Ko.rsatib ber/ })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Darsni qayta ko'rish" })).toBeVisible();
-  await page.getByRole("button", { name: /Ko.rsatib ber/ }).click();
+  // 2nd miss: the answer is shown (green box) with why; "Darsni qayta ko'rish" above the sheet
+  await expect(sheet(page, "wrong")).toBeVisible();
+  await expect(sheet(page, "wrong").getByText("To‘g‘ri javob: 56")).toBeVisible();
   await expect(display(page)).toHaveValue("56");
   await expect(display(page)).toHaveAttribute("data-state", "right");
-  await expect(page.getByText("To‘g‘ri javob: 56")).toBeVisible();
-  await page.getByRole("button", { name: "Keyingi savol" }).click();
+  await expect(page.getByRole("button", { name: "Darsni qayta ko'rish" })).toBeVisible();
+  const btn = sheet(page, "wrong").getByRole("button", { name: "Tushundim" });
+  expect((await btn.boundingBox())!.y + 52).toBeLessThanOrEqual(812); // stays on screen
+  const queued = await page.evaluate(() => JSON.parse(localStorage.getItem("to2-pref:review") ?? "[]") as { q: string }[]);
+  expect(queued.map((x) => x.q)).toContain("7 · 8 = ?");
+  await btn.click();
   await expect(page.getByTestId("quiz-progress")).toHaveText("2/5");
 });
 
-test("choices: 2×2 tiles, keys 1–4 select, Enter checks, wrong is tan, right is green", async ({ page }) => {
+test("choices: 2×2 tiles, keys 1–4 select, Enter checks, wrong is amber, right is green", async ({ page }) => {
   await open(page, [CHOICE]);
   const group = page.getByRole("group", { name: "Tanla" });
   const tiles = group.getByRole("button");
@@ -121,20 +137,20 @@ test("choices: 2×2 tiles, keys 1–4 select, Enter checks, wrong is tan, right 
   await page.keyboard.press("1"); // "2/7"
   await expect(tiles.nth(0)).toHaveAttribute("aria-pressed", "true");
   await page.keyboard.press("Enter");
-  await expect(page.getByText(/Maslahat:/)).toBeVisible();
+  await expect(sheet(page, "hint")).toBeVisible();
   await expect(tiles.nth(0)).toHaveAttribute("data-state", "wrong");
-  const bg = await tiles.nth(0).evaluate((el) => getComputedStyle(el).backgroundColor);
-  expect(bg).toBe("rgb(251, 241, 226)"); // soft-wrong-bg, not a red error
+  expect(await tiles.nth(0).evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(AMBER_SOFT);
 
-  await group.getByRole("button").filter({ hasText: "5/7" }).click();
+  await group.getByRole("button").filter({ hasText: "5/7" }).click(); // picking again closes the hint
+  await expect(sheet(page, "hint")).toHaveCount(0);
   await check(page).click();
-  await expect(page.getByText("Barakalla! To'g'ri!")).toBeVisible();
+  await expect(sheet(page, "right")).toBeVisible();
   await expect(group.getByRole("button").filter({ hasText: "5/7" })).toHaveAttribute("data-state", "right");
-  await page.getByRole("button", { name: "Davom etish" }).click();
+  await sheet(page, "right").getByRole("button", { name: "Davom etish" }).click();
   await expect(page.getByTestId("quiz-progress")).toHaveText("2/5");
 });
 
-test("regression (To2-qa): after a right answer the ✕ sheet holds the next question; staying resumes it", async ({ page }) => {
+test("regression (To2-qa): after a right answer the ✕ sheet fetches nothing behind it; staying keeps the answer", async ({ page }) => {
   await open(page, [CHOICE]);
   let fetches = 0;
   page.on("request", (r) => {
@@ -142,13 +158,18 @@ test("regression (To2-qa): after a right answer the ✕ sheet holds the next que
   });
   await page.getByRole("group", { name: "Tanla" }).getByRole("button").filter({ hasText: "5/7" }).click();
   await check(page).click();
-  await expect(page.getByText("Barakalla! To'g'ri!")).toBeVisible();
+  await expect(sheet(page, "right")).toBeVisible();
   await page.getByRole("button", { name: "Yopish" }).click();
-  await expect(page.getByRole("dialog", { name: "Testdan chiqasanmi?" })).toBeVisible();
-  await page.waitForTimeout(2500); // well past the 1.2 s auto-advance
+  const exit = page.getByRole("dialog", { name: "Hozir chiqib ketasanmi?" });
+  await expect(exit).toBeVisible();
+  await page.waitForTimeout(2500);
   expect(fetches).toBe(0); // nothing fetched behind the sheet
-  await page.getByRole("button", { name: "Testni davom ettirish" }).click();
-  await expect(page.getByTestId("quiz-progress")).toHaveText("2/5"); // the countdown continued
+  await exit.getByRole("button", { name: "Davom etish" }).click();
+  await expect(exit).toHaveCount(0);
+  await expect(sheet(page, "right")).toBeVisible();
+  await expect(page.getByTestId("quiz-progress")).toHaveText("1/5");
+  await sheet(page, "right").getByRole("button", { name: "Davom etish" }).click();
+  await expect(page.getByTestId("quiz-progress")).toHaveText("2/5");
   expect(fetches).toBe(1);
 });
 
@@ -164,9 +185,9 @@ test("regression (To2-qa): a question still loading when the learner leaves does
   });
   await page.getByRole("group", { name: "Tanla" }).getByRole("button").filter({ hasText: "5/7" }).click();
   await check(page).click();
-  await page.getByRole("button", { name: "Davom etish" }).click(); // starts the slow fetch
+  await sheet(page, "right").getByRole("button", { name: "Davom etish" }).click(); // starts the slow fetch
   await page.getByRole("button", { name: "Yopish" }).click();
-  await page.getByRole("button", { name: "Xaritaga qaytish" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Chiqish" }).click();
   await expect(page).toHaveURL(/\/roadmap/);
   await page.waitForTimeout(1200); // the held answer arrives after the page changed
   await page.goBack();
@@ -174,12 +195,13 @@ test("regression (To2-qa): a question still loading when the learner leaves does
   expect(errors).toEqual([]);
 });
 
-test("× opens the shared bottom sheet; staying keeps the question", async ({ page }) => {
+test("✕ opens the Exit sheet (the tutor asks); Escape keeps the question", async ({ page }) => {
   await open(page, [CHOICE]);
   await page.getByRole("button", { name: "Yopish" }).click();
-  const sheet = page.getByRole("dialog", { name: "Testdan chiqasanmi?" });
-  await expect(sheet).toBeVisible();
+  const exit = page.getByRole("dialog", { name: "Hozir chiqib ketasanmi?" });
+  await expect(exit).toBeVisible();
+  await expect(exit.getByText("Javoblaring saqlanadi. Keyin shu joydan davom ettirasan.")).toBeVisible();
   await page.keyboard.press("Escape");
-  await expect(sheet).toHaveCount(0);
+  await expect(exit).toHaveCount(0);
   await expect(page.getByRole("group", { name: "Tanla" })).toBeVisible();
 });

@@ -302,6 +302,8 @@
   --color-world-speck: #71c653; /* grass specks */
   --color-teal: #0e9f8f; /* Foizlar unit tile, the 5th avatar colour */
   --color-teal-edge: #0a7a6e;
+  --color-teal-deep: #06574f; /* the edge under a teal-edge tile */
+  --color-orange-deep: #8a3507; /* the edge under a physics-ink tile */
   --color-success-bar-soft: #9fd8ab; /* a lighter day in the parent week chart */
 
   /* ── games scenes — To2-ui-ux/games (mirror: gameColor at the end of src/config/tokens.ts) ── */
@@ -1398,7 +1400,9 @@ html[data-calm] .art-float { animation: none !important; }
 .v4s-card { border: 2px solid var(--color-line); border-radius: var(--radius-md); background: var(--color-card); box-shadow: 0 var(--press-md) 0 var(--color-line); }
 .v4s-pick { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; box-sizing: border-box; border: 2px solid var(--color-edge); border-radius: var(--radius-tile); background: var(--color-card); box-shadow: 0 var(--press-md) 0 var(--color-edge); color: var(--color-ink); text-align: left; }
 .v4s-pick[aria-checked="true"], .v4s-pick[aria-pressed="true"] { border-color: var(--color-brand-line); background: var(--color-brand-soft); box-shadow: 0 var(--press-md) 0 var(--color-brand-line); }
-.v4s-pick[aria-checked="true"] .v4s-pick-name, .v4s-pick[aria-pressed="true"] .v4s-pick-name { color: var(--color-brand); }
+.v4s-pick[data-on] { border-color: var(--color-brand-line); background: var(--color-brand-soft); box-shadow: 0 var(--press-md) 0 var(--color-brand-line); }
+.v4s-pick:is([aria-checked="true"], [aria-pressed="true"], [data-on]) .v4s-pick-name { color: var(--color-brand); }
+.v4s-pick:is([aria-checked="true"], [aria-pressed="true"], [data-on]) .text-mut { color: var(--color-ink-2); } /* mut on brand-soft is 4.4:1 */
 .v4s-portrait { flex: none; overflow: hidden; border-radius: 14px; background: var(--color-ground-2); }
 .v4s-portrait img { display: block; width: 100%; height: auto; }
 .v4s-input { width: 100%; height: 56px; box-sizing: border-box; padding: 0 18px; border: 2px solid var(--color-edge); border-radius: var(--radius-tile); background: var(--color-card); color: var(--color-ink); font: 900 20px var(--font-body); }

@@ -37,12 +37,15 @@ async function answer(page: Page, answers: Ans[], right: boolean) {
     // decimals are shown with the Uzbek comma ("0,5"); the API answer keeps the dot
     const shown = pick.replace(/(\d)\.(?=\d)/g, "$1,");
     await page.getByRole("group", { name: "Tanla" }).getByRole("button").filter({ has: page.getByText(shown, { exact: true }) }).first().click();
-    await page.getByRole("button", { name: "Tekshir" }).click();
+    await page.getByRole("button", { name: "Tekshirish" }).click();
   } else {
     await page.getByLabel("Javobing").fill(right ? e.answer : "99999");
     await page.getByLabel("Javobing").press("Enter");
   }
 }
+
+/** design v4: a right answer shows the green sheet; its "Davom etish" moves on */
+const rightSheet = (page: Page) => page.locator('.v4-feedback[data-kind="right"]');
 
 async function passQuiz(page: Page, answers: Ans[]) {
   for (let i = 0; i < 5; i++) {
@@ -50,18 +53,28 @@ async function passQuiz(page: Page, answers: Ans[]) {
     await expect.poll(() => answers.length).toBeGreaterThan(0);
     const n = answers.length;
     await answer(page, answers, true);
+    await rightSheet(page).getByRole("button", { name: "Davom etish" }).click();
     if (i < 4) await expect.poll(() => answers.length).toBeGreaterThan(n);
   }
 }
 
-test("pass path: quiz → success → 'Keyingi dars' opens the next lesson (or the roadmap)", async ({ page }) => {
+/** Done → (Kunlik maqsad) → (Seriya) → the next lesson / Dunyo */
+async function finish(page: Page) {
+  await expect(page.getByText("Dars tugadi!")).toBeVisible();
+  await expect(page.getByText("Aniqlik")).toBeVisible();
+  await page.getByTestId("done-next").click();
+  for (const id of ["goal-next", "streak-next"]) {
+    const b = page.getByTestId(id);
+    if (await b.isVisible().catch(() => false)) await b.click();
+  }
+}
+
+test("pass path: quiz → Dars tugadi → (goal, streak) → the next lesson (or Dunyo)", async ({ page }) => {
   const answers = await setup(page);
   await page.goto(`/practice/${SKILL}`);
   await passQuiz(page, answers);
-  await expect(page.getByText("A'lo!")).toBeVisible();
-  const next = page.getByRole("button", { name: /Keyingi dars|Xaritaga qaytish/ }).first();
-  await next.click();
-  await expect(page).toHaveURL(/\/(lesson\/(?!frac-add-unlike)[\w-]+|roadmap)/);
+  await finish(page);
+  await expect(page).toHaveURL(/\/(lesson\/(?!frac-add-unlike)[\w-]+|home|all-done)/);
   await expect(page.locator("body")).not.toBeEmpty();
 });
 
@@ -73,8 +86,9 @@ test("fail path: 2 misses → 'Darsni qayta ko'rish' → lesson explanation → 
   await page.goto(`/practice/${SKILL}?from=lesson`);
   await answer(page, answers, false);
   await answer(page, answers, false);
+  // 2nd miss: the answer sheet ("Tushundim") + "Darsni qayta ko'rish"
   await expect(page.getByRole("button", { name: "Darsni qayta ko'rish" })).toBeVisible();
-  await expect(page.getByRole("button", { name: /Ko.rsatib ber/ })).toBeVisible();
+  await expect(page.locator('.v4-feedback[data-kind="wrong"]').getByRole("button", { name: "Tushundim" })).toBeVisible();
   await page.getByRole("button", { name: "Darsni qayta ko'rish" }).click();
   // back on the lesson, offered at the explanation step
   await expect(page).toHaveURL(new RegExp(`/lesson/${SKILL}`));
@@ -83,7 +97,7 @@ test("fail path: 2 misses → 'Darsni qayta ko'rish' → lesson explanation → 
   answers.length = 0;
   await page.goto(`/practice/${SKILL}?from=lesson`);
   await passQuiz(page, answers);
-  await expect(page.getByText("A'lo!")).toBeVisible();
+  await expect(page.getByText("Dars tugadi!")).toBeVisible();
 });
 
 test("fail by score (< 60 %): the tutor encourages, offers the lesson or a quick review", async ({ page }) => {
@@ -94,9 +108,8 @@ test("fail by score (< 60 %): the tutor encourages, offers the lesson or a quick
     const n = answers.length;
     await answer(page, answers, false);
     await answer(page, answers, false);
-    // after 2 misses: "Ko‘rsatib ber" shows the right answer, then "Keyingi savol"
-    await page.getByRole("button", { name: /Ko.rsatib ber/ }).click();
-    await page.getByRole("button", { name: "Keyingi savol" }).click();
+    // after 2 misses the sheet shows the right answer; "Tushundim" moves on
+    await page.locator('.v4-feedback[data-kind="wrong"]').getByRole("button", { name: "Tushundim" }).click();
     if (i < 4) await expect.poll(() => answers.length).toBeGreaterThan(n);
   }
   await expect(page.getByTestId("quiz-fail")).toBeVisible();
@@ -106,17 +119,20 @@ test("fail by score (< 60 %): the tutor encourages, offers the lesson or a quick
   await expect(page.getByTestId("quiz-progress")).toHaveText("1/3");
 });
 
-test("quit mid-quiz: × asks first, then goes to the roadmap; browser back works", async ({ page }) => {
+test("quit mid-quiz: × asks first, then goes back to the roadmap; browser back works", async ({ page }) => {
   const answers = await setup(page);
   await page.goto("/roadmap");
+  // the app has hydrated and noted this screen (✕ → Chiqish goes back to it)
+  await page.waitForFunction(() => (sessionStorage.getItem("to2:nav") ?? "").includes('"cur":"/roadmap"'));
   await page.goto(`/practice/${SKILL}`);
   await answer(page, answers, true);
   await page.getByRole("button", { name: "Yopish" }).click();
-  await expect(page.getByRole("dialog", { name: "Testdan chiqasanmi?" })).toBeVisible();
-  await page.getByRole("button", { name: "Testni davom ettirish" }).click();
+  const exit = page.getByRole("dialog", { name: "Hozir chiqib ketasanmi?" });
+  await expect(exit).toBeVisible();
+  await exit.getByRole("button", { name: "Davom etish" }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await page.getByRole("button", { name: "Yopish" }).click();
-  await page.getByRole("button", { name: "Xaritaga qaytish" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Chiqish" }).click();
   await expect(page).toHaveURL(/\/roadmap/);
   // browser back from the roadmap: no loop back into a dead quiz, no blank page
   await page.goBack();

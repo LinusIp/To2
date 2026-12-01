@@ -17,7 +17,7 @@ import { ISLAND, tutorArt, v4Tutor } from "@/components/screens/art";
 import { useMe } from "@/lib/client/me";
 import { towerArtFor } from "@/config/towers";
 import { CURRICULA } from "@/data/curricula";
-import { buildTower, findSection, LESSON_XP, type TowerStop } from "@/lib/learning/tower";
+import { buildTower, findSection, LESSON_XP, skillTitle, type TowerStop } from "@/lib/learning/tower";
 import { t } from "@/i18n/uz";
 import { ui } from "@/i18n/uz-ui";
 import { sx } from "@/i18n/uz-screens";
@@ -91,6 +91,30 @@ export default function PathScreen({ slug, course }: { slug: string; course?: st
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [nowIdx]);
 
+  // inclusive voice bus (docs/INCLUSIVE.md): keyingi / oldingi move along the path, ochish opens, orqaga goes back
+  useEffect(() => {
+    const h = (e: Event) => {
+      const cmd = (e as CustomEvent<{ command?: string }>).detail?.command;
+      const nodes = [...document.querySelectorAll<HTMLElement>('[data-testid^="stop-"] > :is(a, button)')];
+      if (!nodes.length || !cmd) return;
+      const i = nodes.indexOf(document.activeElement as HTMLElement);
+      const now = nodes.findIndex((n) => n.getAttribute("aria-current") === "step");
+      const from = i >= 0 ? i : Math.max(0, now);
+      if (cmd === "next" || cmd === "prev") {
+        nodes[Math.min(nodes.length - 1, Math.max(0, from + (cmd === "next" ? 1 : -1)))]?.focus();
+        e.preventDefault();
+      } else if (cmd === "open") {
+        nodes[from]?.click();
+        e.preventDefault();
+      } else if (cmd === "back") {
+        goBack();
+        e.preventDefault();
+      }
+    };
+    window.addEventListener("a11y:command", h);
+    return () => window.removeEventListener("a11y:command", h);
+  });
+
   const goBack = () => {
     const same = typeof document !== "undefined" && document.referrer.startsWith(window.location.origin);
     if (same && window.history.length > 1) router.back();
@@ -101,7 +125,7 @@ export default function PathScreen({ slug, course }: { slug: string; course?: st
     return (
       <div className="px-gutter pt-6">
         <RoundButton icon={<Icon name="back" size={24} strokeWidth={2.8} />} label={t.nav.back} href="/fan/matematika" />
-        <p className="mt-6 text-small font-bold text-mut">{t.home.soon}</p>
+        <p className="mt-6 text-small font-bold text-mut">{t.tower.notFound}</p>
       </div>
     );
 
@@ -202,8 +226,8 @@ export default function PathScreen({ slug, course }: { slug: string; course?: st
             const href = it.state !== "locked" ? it.stop.href ?? undefined : undefined;
             const label = `${ui.v4.node(it.index, ui.v4.nodeState[it.state])}: ${it.stop.title}`;
             return (
-              <li key={it.stop.id} className="absolute" style={{ left: x - size / 2, top: y - size / 2 }}>
-                <PathNode state={it.state} index={it.index} href={href} label={label} onClick={it.state === "locked" ? () => toast(ui.v4.nodeState.locked) : undefined} />
+              <li key={it.stop.id} className="absolute" style={{ left: x - size / 2, top: y - size / 2 }} data-testid={`stop-${it.index}`} data-state={it.state}>
+                <PathNode state={it.state} index={it.index} href={href} label={label} onClick={it.state === "locked" ? () => toast(it.stop.lockedBy && found ? t.tower.lockedBy(skillTitle(found.curriculum, it.stop.lockedBy)) : t.tower.castleLocked) : undefined} />
               </li>
             );
           })}

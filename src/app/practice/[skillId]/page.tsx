@@ -32,6 +32,7 @@ import { useMe } from "@/lib/client/me";
 import { QUIZ_LEN, REVIEW_LEN, nextLesson, quizPassed, quizScore, type QuizResult } from "@/lib/learning/access";
 import { achievements, activeDays, addTodayMinutes, addTodayXp, clearReview, dailyPlanDone, getDailyGoal, getTodayMinutes, goalJustReached, goalOf, noteCombo, pushReview } from "@/lib/client/progress";
 import { readPref, writePref } from "@/lib/client/prefs";
+import { previousPath } from "@/lib/client/history";
 import type { Problem } from "@/data/problems";
 
 type End = "done" | "goal" | "streak";
@@ -213,12 +214,11 @@ export default function QuizPage({ params }: { params: Promise<{ skillId: string
     if (fromLesson && window.history.length > 1) router.back();
     else router.replace(`/lesson/${skillId}`);
   };
-  /** leave the practice: back to the lesson, else back where we came from (the unit path), else Dunyo */
+  /** leave the practice: back to the lesson, else to the previous screen (the unit path…) by replace, else Dunyo */
   const leave = () => {
     if (fromLesson) return toLesson(false);
-    const same = document.referrer.startsWith(window.location.origin);
-    if (same && window.history.length > 1) router.back();
-    else router.replace("/home");
+    const back = previousPath();
+    router.replace(back && !back.startsWith("/practice") ? back : "/home");
   };
   const finish = () => router.replace(next ? `/lesson/${next}` : dailyPlanDone() ? "/all-done" : "/home");
   /** after Done: the goal screen (if just reached), then the streak (once a day), then finish */

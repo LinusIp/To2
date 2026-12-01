@@ -121,6 +121,39 @@ Board coordinates: the board engine uses a 1000×625 flat board (CLAUDE.md §5).
 To2-learning-content agree on one value here, and To2-scene records it.
 
 ## To2-ui-ux: v4 screens
+Branch `feat/v4-ui`. Built: every canvas screen except the lesson stage (LessonIntro…LessonRight, LessonExit) and the
+games. Components + props: `docs/interfaces-v4.md` §1b.
+
+**Routes.** `/` Splash → Welcome (new) or `/home` (returning) · `/onboarding?s=tutor|grade|placement|test|goal|reminder|profile|ready`
+· `/home` Main · `/fan/<subject>` Subject (+ Locked sheet) · `/tower/<unit>` Path · `/practice/<skill>` Flow/Q…Streak (+ Fail)
+· `/review` · `/tutors` · `/tutors/ask` · `/profile` · `/rewards` Achievements · `/settings` · `/parent` PIN → dashboard ·
+`/all-done` · `/diagnostic` (re-check, same placement test) · `/dev/screens?s=Loading|Report|Offline|AIError|AllDone|Update`.
+
+**For To2-scene (lesson screens):** please show `<LessonLoading tutorId progress?>` while the stage loads (the mockup's
+Loading), open `<ReportSheet>` from the lesson's flag (the mockup's Report), and `<AIErrorScreen>` when STT hears nothing.
+All in `src/components/screens/`. The practice + Path pages link into `/lesson/<skill>` as before.
+
+**For To2-games:** `/all-done` and the Main card send the learner to `/games` when today's plan is done.
+
+**Stubs for a later To2-progress session** — `src/lib/client/progress.ts`, device-local (localStorage `to2-pref:*`),
+typed so the bodies can move to D1/KV without touching screens:
+| Function(s) | What the screens need | Today |
+|---|---|---|
+| `getDailyGoal` / `setDailyGoal` / `GOALS` / `goalOf` | the learner's daily goal (OnbGoal, Main ring, GoalDone) | device-local |
+| `getTodayXp` / `addTodayXp` / `goalJustReached` | XP earned today (the server only has the total) | practice adds its XP on this device |
+| `addTodayMinutes` / `getTodayMinutes` / `getWeekMinutes` / `activeDays` | minutes per day (ParentDash, Streak week) | practice time on this device |
+| `getReminder` / `setReminder` | daily reminder on/off + time (OnbReminder, Settings) | stores the wish; **To2-native** must schedule the local notification |
+| `getAvatarColor` / `setAvatarColor`, `getWithParent` / `setWithParent`, `joinedAt` | OnbProfile colour + "with a parent", Profile "since" | device-local |
+| `hasParentPin` / `checkParentPin` | the parent PIN (first entry sets it) | device-local, **not a real lock** — needs a parent account server-side |
+| `achievements` / `noteCombo` / `getBestCombo` | Yutuqlar progress | streak + lessons are real; tower floors, race wins, best combo are device-local (games could write `to2-pref:tower-floors`, `to2-pref:race-wins`) |
+| `getReviewQueue` / `pushReview` / `clearReview` | Takrorlash (missed questions) | practice pushes on a 2nd miss, clears on a right answer; device-local |
+| `dailyPlanDone` | AllDone | goal reached && review queue empty |
+| `checkForUpdate` | the Update screen | always `null`; **To2-native** fills it (store / version endpoint) |
+
+**Not built, on purpose:** Welcome's "Menda hisob bor" (guest-only app, no accounts yet); the Report sheet's "Ovozli izoh"
+is a written comment (recording a child's voice would spend STT credits and store voice); the list of reported answers in
+Settings (no per-learner report listing API yet).
+
 ## To2-scene: ClassroomStage
 ## To2-scene-animation: natural tutor
 ## To2-games: hub + race

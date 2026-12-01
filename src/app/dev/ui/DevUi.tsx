@@ -18,7 +18,7 @@ import { ProgressBar } from "@/components/ui/Progress";
 import { BottomSheet } from "@/components/ui/Sheet";
 import * as Icons from "@/components/ui/icons";
 import { BackIcon, BackspaceIcon, BusIcon, CheckLineIcon, Icon, ICON_NAMES, PlayIcon, ReplayIcon, SearchIcon, SoundIcon, TrophyLineIcon } from "@/components/ui/icons";
-import { Avatar, ChestNode, Eyebrow, FeedbackSheet, HudStat, LessonHeader, ListGroup, ListRow, Medal, OptionRow, PathNode, ProgressRing, ScreenHeader, SpeechBubble, StatTile, Stepper, SubjectFlag, TopHud, TopicGlyph, TrailStone, VoxelBlock } from "@/components/ui/v4";
+import { Avatar, ChestNode, Eyebrow, FeedbackSheet, HudStat, LessonHeader, ListGroup, ListRow, Medal, OptionRow, PathNode, ProgressRing, ScreenHeader, SpeechBubble, StatTile, Stepper, SubjectFlag, SwitchRow, TopHud, TopicGlyph, TrailStone, VoxelBlock } from "@/components/ui/v4";
 
 // sorted: SSR and the client enumerate a module namespace in different orders
 const ICONS = Object.entries(Icons)
@@ -94,6 +94,7 @@ export default function DevUi() {
   const [sound, setSound] = useState(true);
   const [grade, setGrade] = useState(7);
   const [size, setSize] = useState(120);
+  const [calmDemo, setCalmDemo] = useState(false);
   const [reason, setReason] = useState(0);
   useEffect(() => {
     const q = new URLSearchParams(location.search).get("sheet");
@@ -598,7 +599,7 @@ export default function DevUi() {
         <div className="text-caption text-mut">done · a plain (non-interactive) block · chest (open) · a subject block with a topic glyph</div>
       </Section>
 
-      <Section id="bits" title="Eyebrow · SpeechBubble · ListGroup · OptionRow · Stepper">
+      <Section id="bits" title="Eyebrow · SpeechBubble · ListGroup · SwitchRow · OptionRow · Stepper">
         <div className="flex flex-col gap-1">
           <Eyebrow>Kasrlar · 3-dars</Eyebrow>
           <Eyebrow tone="purple">Yangi mashq</Eyebrow>
@@ -608,7 +609,8 @@ export default function DevUi() {
         <div className="-mx-gutter bg-ground-2 px-gutter pb-4">
           <ListGroup label="Qulaylik">
             <ListRow icon="eye" title="Yozuv o‘lchami" right={<Stepper label="Yozuv o‘lchami" value={`${size}%`} onDecrease={() => setSize((v) => v - 10)} onIncrease={() => setSize((v) => v + 10)} canDecrease={size > 100} canIncrease={size < 150} />} />
-            <ListRow icon="brain" title="Sokin rejim" subtitle="Animatsiya va tebranishsiz" right={<span className="switch" data-on="false" aria-hidden />} />
+            <SwitchRow icon="brain" title="Sokin rejim" subtitle="Animatsiya va tebranishsiz" checked={calmDemo} onChange={setCalmDemo} />
+            <SwitchRow icon="speaker" title="Ovoz effektlari" checked onChange={() => undefined} />
           </ListGroup>
           <ListGroup label="Ovoz va eslatma">
             <ListRow icon="ear" title="Ustoz ovozi" subtitle="Tezlik: odatiy" href="/dev/ui#bits" />

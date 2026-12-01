@@ -95,7 +95,7 @@ export function StreakScreen({ streak, week, next, remind }: { streak: number; /
           const label = i === today ? sx.streak.dayToday(d) : on ? sx.streak.dayDone(d) : sx.streak.dayEmpty(d);
           return (
             <li key={d} className="flex flex-col items-center gap-1.5" aria-label={label}>
-              <span className={`text-[12px] font-black ${on ? "text-streak-ink" : "text-faint"}`} aria-hidden>
+              <span className={`text-[12px] font-black ${on ? "text-streak-ink" : "text-mut"}`} aria-hidden>
                 {d}
               </span>
               <span aria-hidden className={`grid h-9 w-9 place-items-center rounded-pill ${on ? "bg-streak text-white" : "bg-line text-transparent"} ${i === today ? "ring-4 ring-streak-soft" : ""}`}>

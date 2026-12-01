@@ -44,6 +44,59 @@ cut from an older main.
 - Respect safe areas (`env(safe-area-inset-*)`). There must be no white flash: the screen background is set on `html`/`body` and per route.
 - `/dev/ui` shows every token and primitive in every state.
 
+## 1b. v4 components as built (To2-ui-ux: v4 screens, 1 Dec 2026)
+All in `src/components/ui/v4` (import from `@/components/ui/v4`), tokens only, ≥ 44 px targets, motion off under
+reduced motion / calm mode. The restyled v2 primitives (`MainButton` tones `green|blue|amber|red`, `GhostButton` tones
+`secondary|text`, `ChoiceTile(s)`, `Card`, `Pill`, `Hint`, `ExitButton` tone `scene|plain|boxed`, `RoundButton`, `ProgressBar`
+tones `cta|success|brand|gold|navy|ink` + track `line|scene|dark`, `BottomSheet` with `hero`, `Switch`, `SegmentedControl`,
+icons) keep their v2 APIs. Every component is shown in every state on `/dev/ui`.
+
+| Component | Props | Used by |
+|---|---|---|
+| `TopHud` | `left?` (e.g. a `SubjectFlag`) · `title?` (h1 instead of `left`) · `streak?` `xp?` `hearts?` · `streakHref?` `xpHref?` · `right?` · `surface="white"\|"scene"\|"navy"` | Main, Tutors, Profile, Games hub |
+| `HudStat` | `kind="streak"\|"xp"\|"hearts"` · `value` · `label?` (sr text) · `href?` | TopHud, Subject header |
+| `SubjectFlag` | `label` · `glyph?` (½) · `color?` (token var) · `href?` / `onClick?` | Main |
+| `ScreenHeader` | `title` · `subtitle?` · `back?` (href or handler) · `backLabel?` · `right?` | Settings, Achievements, Review, ParentDash, AskTutor (own header) |
+| `LessonHeader` | `value` 0–100 · `label` (bar name) · `exitHref?` / `onExit?` · `exitLabel?` · `surface="ground"\|"scene"` · `combo?` (flame from 2) · `right?` | practice Q…, lesson (To2-scene) |
+| `FeedbackSheet` | `kind="right"\|"wrong"\|"hint"` · `title` · `detail?` · `avatar?` (wrong) · `action {label, onClick?, href?}` · `onReport?` · `reportLabel?` | QRight / QWrong / hint, LessonRight / LessonHint |
+| `VoxelBlock` | `size?` · `top` · `side` · `icon?` · `iconColor?` · `grass?` · `label` · `href?` / `onClick?` · `current?` | PathNode, unit tiles |
+| `PathNode` | `state="done"\|"now"\|"next"\|"locked"\|"boss"\|"chest"` · `index` · `href?` / `onClick?` · `label?` · `open?` (chest) | Path |
+| `ChestNode` | `href?` / `onClick?` · `label?` · `open?` | Path |
+| `TrailStone` | `x` `y` (centre px) | Path (decoration) |
+| `pathNodeSize(state)` | → px | Path layout |
+| `Eyebrow` | `tone="brand"\|"purple"\|"mut"\|"ink"\|"success"\|"wrong"\|"white"` · `as?` | Q, placement, Main card |
+| `Avatar` | `src` · `alt?` · `size?` | bubbles |
+| `SpeechBubble` | `avatar?` · `children` | onboarding, Review |
+| `ListGroup` | `label?` · `children` | Settings |
+| `ListRow` | `icon?` · `title` · `subtitle?` · `right?` · `href?` / `onClick?` · `chevron?` | Settings |
+| `SwitchRow` (new) | `icon?` · `title` · `subtitle?` · `checked` · `onChange` · `disabled?` — the whole row is `role="switch"` | Settings |
+| `OptionRow` | `selected` · `onClick` · `label` · `meta?` · `icon?` · `layout="row"\|"tile"` · `disabled?` | OnbGrade, OnbGoal, Report |
+| `Stepper` | `value` · `label` · `onDecrease` `onIncrease` · `canDecrease?` `canIncrease?` | Settings (text size) |
+| `StatTile` | `variant="banner"\|"card"` · `tone="xp"\|"success"\|"brand"\|"streak"` · `label` · `value` · `icon?` | Done, GameWin, Profile |
+| `ProgressRing` | `value` · `total` · `size?` · `tone?` · `label?` | Main (daily goal) |
+| `Medal` | `color` · `icon` · `size?` · `label?` | Profile, Achievements, GoalDone |
+| `TopicGlyph` | `kind="kasr"\|"foiz"\|"tenglama"\|"geo"` · `color` · `size?` | Main, Subject, Locked |
+
+**Screen-level shared pieces** (`src/components/screens/`, owner To2-ui-ux; other sessions may import them):
+
+| Export | Props | Notes |
+|---|---|---|
+| `StepFrame` (`Frame.tsx`) | `value` · `label` · `back?` · `close? {label, onClick}` · `right?` · `footer?` · `testId?` | back/✕ + bar on top, sticky footer with the ONE button |
+| `TutorSays` (`Frame.tsx`) | `face` · `name` · `size?` · `children` | tutor face + bubble |
+| `StateScreen` (`Frame.tsx`) | `art` · `title` · `text?` · `primary?` · `secondary?` · `testId?` | centred system screens |
+| `LessonLoading` (`System.tsx`) | `tutorId?` · `progress?` 0–100 (omit = slow fake fill) | **for To2-scene**: show while the stage loads |
+| `AIErrorScreen` (`System.tsx`) | `tutorId?` · `speak {label, onClick}` · `type {label, onClick}` | **for the lesson runner** when STT hears nothing |
+| `OfflineScreen` / `AllDoneScreen` / `UpdateScreen` (`System.tsx`) | actions optional (sensible defaults) | Offline + Update are shown globally by `SystemOverlay` (in TabShell) |
+| `ReportSheet` (`ReportSheet.tsx`) | `open` · `onClose` · `target: ReportTarget \| null` | v4 "Nima noto‘g‘ri?" sheet; posts to `/api/report` like `ReportButton` |
+| `PlacementQuiz` (`PlacementQuiz.tsx`) | `onDone(result)` · `onExit()` | /api/diagnostic; onboarding + /diagnostic |
+| `tutorArt(id, pose)`, `v4Tutor(id)`, `AVATAR_BG` (`art.ts`) | | real art in public/ui; non-Tripo tutors fall back to Ziyo's pose |
+
+**Shell:** `shellRoutes.groundFor(path)` → `"white"|"soft"|"navy"|"brand"`; TabShell applies it to `html[data-ground]`, the
+`theme-color` meta and Capacitor `StatusBar` when present (`src/lib/client/ground.ts`). v4 tab routes: `/home`, `/fan/*`,
+`/towns`, `/town/*`, `/map`, `/roadmap`, `/profile`, `/tower/*` (the unit path keeps the bar), `/tutors` (exact). Sidebar only:
+`/settings`, `/rewards`, `/progress`, `/tutors/*`, `/review`, `/parent`. The Darslar tab opens `/fan/matematika`.
+Strings for the v4 screens: `src/i18n/uz-screens.ts` (`sx`).
+
 ## 2. Tutor runtime (To2-scene-animation, Phase 1): owns `src/lib/tutor/**` and `/dev/tutor`
 Tripo GLBs (`public/models/tripo/{ziyo,lola,blokbek}.glb`) are hinged rigid parts with no skinning. Node names are in
 `public/models/tripo/README.md`.

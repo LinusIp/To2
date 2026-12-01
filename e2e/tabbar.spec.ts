@@ -3,7 +3,7 @@
 import { expect, test } from "@playwright/test";
 
 const TABS = [
-  { label: "Darslar", path: /\/towns$/ },
+  { label: "Darslar", path: /\/fan\/matematika$/ },
   { label: "O'yinlar", path: /\/games$/ },
   { label: "Ustoz", path: /\/tutors$/ },
   { label: "Profil", path: /\/profile$/ },
@@ -45,12 +45,19 @@ test("tab bar persists across all 5 tabs (same node, no page load)", async ({ pa
   expect(loads).toBe(0);
 });
 
-test("routes without tabs (a game, the tower, qulaylik, legal) hide the bar", async ({ page }) => {
+test("routes without tabs (a game, qulaylik, legal, v4 full-screen sub-screens) hide the bar", async ({ page }) => {
   await page.route("**/api/tts**", (r) => r.fulfill({ status: 204 }));
   await page.request.post("/api/user", { data: { nickname: "Tabs", grade: 6, characterId: "blokbek" } });
-  for (const path of ["/games/tower", "/tower/kasrlar?course=matematika", "/qulaylik", "/maxfiylik"]) {
+  for (const path of ["/games/tower", "/qulaylik", "/maxfiylik", "/settings", "/rewards", "/tutors/ask", "/review", "/parent", "/onboarding"]) {
     await page.goto(path);
     await expect(page.locator("main").first()).toBeVisible();
     await expect(page.getByTestId("tabbar"), path).toHaveCount(0);
   }
+});
+
+test("design v4: the unit path keeps the tab bar (Darslar lit)", async ({ page }) => {
+  await page.route("**/api/tts**", (r) => r.fulfill({ status: 204 }));
+  await page.request.post("/api/user", { data: { nickname: "Tabs", grade: 6, characterId: "blokbek" } });
+  await page.goto("/tower/kasrlar?course=matematika");
+  await expect(page.getByTestId("tabbar").getByRole("link", { name: "Darslar", exact: true })).toHaveAttribute("aria-current", "page");
 });
