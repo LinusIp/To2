@@ -29,7 +29,7 @@ describe.skipIf(!!LIVE)("tutor evals (offline, mock mode)", () => {
     console.log(formatReport(report));
     expect(report.results.filter((r) => !r.pass).map((r) => `${r.id}: ${r.failures.join("; ")}`)).toEqual([]);
     expect(report.total).toBe(EVAL_CASES.length);
-  });
+  }, 60_000); // 37 route calls + the first route import: slow under a full parallel run
 
   it("covers unsafe, self-harm, personal, off-topic and injection prompts", () => {
     const ids = EVAL_CASES.map((c) => c.id[0]);
