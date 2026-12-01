@@ -12,6 +12,7 @@
 // tab is hidden or the stage is off-screen; calm mode = no camera moves; everything is disposed on unmount.
 import { memo, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { BoardInk } from "@/components/board/Board";
+import type { BoardCommand } from "@/lib/ai/schema";
 import type { BoardState } from "@/lib/board/model";
 import { createBoardSurface, type BoardStore } from "./boardSurface";
 import {
@@ -33,6 +34,7 @@ import {
 } from "./geometry";
 import type { Stage3D } from "./scene3d";
 import type { ClassroomStageProps, StageHandle } from "./types";
+import { backToFront, writeAll } from "./write";
 
 /** 24×43 blurred copy of the painting: paints instantly, same composition. */
 const PLACEHOLDER =
@@ -253,21 +255,30 @@ export default function ClassroomStage({ tutorId, calm, onReady, className, labe
     let alive = true;
     const s3d = live.current.s3d;
     const V = m.THREE.Vector3;
-    const make = (tutor: StageHandle["tutor"], fallback: boolean): StageHandle => ({
-      tutor,
-      board: store,
-      camera: {
+    const make = (tutor: StageHandle["tutor"], fallback: boolean): StageHandle => {
+      const camera: StageHandle["camera"] = {
         pushIn: (t, ms = 700) => (live.current.calm ? Promise.resolve() : moveTo(t, ms)),
         reset: (ms = 600) => moveTo("rest", live.current.calm ? 0 : ms),
-      },
-      flatToWorld: (x, y) => new V(...flatToWorldXYZ(x, y)),
-      spots: {
-        board: new V(SPOTS_IMG.board.x, -SPOTS_IMG.board.y, FLOOR_Z),
-        front: new V(SPOTS_IMG.front.x, -SPOTS_IMG.front.y, FLOOR_Z),
-      },
-      tutorFallback: fallback,
-      stats: () => s3d?.stats() ?? { fps: 0, ms: 0, calls: 0, triangles: 0, dpr: 0 },
-    });
+      };
+      const h: StageHandle = {
+        tutor,
+        board: store,
+        camera,
+        flatToWorld: (x, y) => new V(...flatToWorldXYZ(x, y)),
+        spots: {
+          board: new V(SPOTS_IMG.board.x, -SPOTS_IMG.board.y, FLOOR_Z),
+          front: new V(SPOTS_IMG.front.x, -SPOTS_IMG.front.y, FLOOR_Z),
+        },
+        write: (strokes, opts) => writeAll(h, Array.isArray(strokes) ? strokes : [strokes as BoardCommand], opts),
+        zoom: (mode, ms) => (mode === "rest" ? camera.reset(ms) : camera.pushIn(mode, ms)),
+        toFront: async (opts = {}) => {
+          await Promise.all([backToFront(h), opts.keepZoom ? Promise.resolve() : camera.reset(opts.ms ?? 700)]);
+        },
+        tutorFallback: fallback,
+        stats: () => s3d?.stats() ?? { fps: 0, ms: 0, calls: 0, triangles: 0, dpr: 0 },
+      };
+      return h;
+    };
     const ready = (h: StageHandle) => {
       if (!alive) return;
       handleRef.current = h;

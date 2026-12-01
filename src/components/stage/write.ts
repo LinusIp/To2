@@ -5,7 +5,7 @@ import type { BoardCommand } from "@/lib/ai/schema";
 import type { Layer } from "@/lib/board/model";
 import { PEN_GAP } from "./boardSurface";
 import { SPOTS_IMG, writeSpotX } from "./geometry";
-import type { StageHandle } from "./types";
+import type { StageHandle, StageWriteOpts } from "./types";
 
 export interface WriteOpts {
   layer?: Layer;
@@ -60,6 +60,23 @@ export async function writeOnBoard(stage: StageHandle, cmd: BoardCommand, opts: 
   };
   await Promise.all([board.run(cmd, { layer, ms: total }), follow()]);
   tutor.event("writeEnd");
+}
+
+/**
+ * stage.write(strokes): several commands in order, each walked to + written with the IK hand; the camera pushes
+ * in on the board first (unless opts.zoom === false). `opts.ms` is the total time, shared by stroke length.
+ */
+export async function writeAll(stage: StageHandle, cmds: readonly BoardCommand[], opts: StageWriteOpts = {}): Promise<void> {
+  const layer = opts.layer ?? "main";
+  const natural = cmds.map((c) => stage.board.durationMs(c, layer));
+  const sum = natural.reduce((a, b) => a + b, 0) || 1;
+  const draws = cmds.some((c) => stage.board.strokes(c, layer).length > 0);
+  const zoom = draws && opts.zoom !== false ? stage.zoom("board", 800) : Promise.resolve();
+  for (let i = 0; i < cmds.length; i++) {
+    const ms = opts.ms != null ? (opts.ms * natural[i]) / sum : undefined;
+    await writeOnBoard(stage, cmds[i], { layer, walk: opts.walk, ms });
+  }
+  await zoom;
 }
 
 /** Walk back to the front spot, facing the learner. */
