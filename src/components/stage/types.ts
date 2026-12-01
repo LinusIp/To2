@@ -10,9 +10,9 @@ import type { BoardSurface } from "./boardSurface";
 export type { BoardSurface, TutorController, TripoId };
 
 export interface StageCamera {
-  /** Push the camera in on the board or the tutor (700 ms, the prototype's bezier). Calm mode: an instant cut. */
+  /** No-op: the lesson camera is fixed (user decision, 1 Dec). Kept so §3 callers still type-check. */
   pushIn(target: "board" | "tutor", ms?: number): Promise<void>;
-  /** Back to the rest view (calm mode: an instant cut). */
+  /** No-op (fixed camera). */
   reset(ms?: number): Promise<void>;
 }
 
@@ -24,7 +24,7 @@ export interface StageWriteOpts {
   layer?: Layer;
   /** walk to each element first (default true) */
   walk?: boolean;
-  /** push the camera in on the board while writing (default true; calm mode never moves it) */
+  /** ignored: the camera is fixed (kept so callers that still pass it type-check) */
   zoom?: boolean;
   /** total writing time for ALL the commands (default: hand speed), shared by each one's own length */
   ms?: number;
@@ -41,13 +41,13 @@ export interface StageHandle {
   // ── the user's short API (on top of §3) ──
   /**
    * The tutor writes on the board: walks to each element, the chalk hand follows the strokes (IK) while the
-   * board draws them by hand. Non-drawing commands (erase, highlight, pause…) just run. Pushes the camera in on
-   * the board unless `zoom: false`. The tutor stays at the board: call `toFront()` to step back.
+   * board draws them by hand. Non-drawing commands (erase, highlight, pause…) just run. The camera does not move.
+   * The tutor stays at the board: call `toFront()` to step back.
    */
   write(strokes: BoardCommand | readonly BoardCommand[], opts?: StageWriteOpts): Promise<void>;
-  /** Frame the camera: "rest" = whole classroom, "board" / "tutor" = push-in. Calm mode: an instant cut. */
+  /** No-op: the lesson camera is fixed (one framing; user decision, 1 Dec). Kept for API stability. */
   zoom(mode: ZoomMode, ms?: number): Promise<void>;
-  /** Tutor walks back to the front spot facing the learner; the camera returns to rest (unless `keepZoom`). */
+  /** Tutor walks back to the front spot facing the learner (`keepZoom` is ignored: the camera never moved). */
   toFront(opts?: { keepZoom?: boolean; ms?: number }): Promise<void>;
   // ── extras beyond §3 (additive) ──
   /** true if the 3D tutor is a stand-in (no WebGL or the model failed to load) */

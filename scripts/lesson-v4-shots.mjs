@@ -10,7 +10,7 @@ fs.mkdirSync(videos, { recursive: true });
 const browser = await chromium.launch({
   args: ["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist", "--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"],
 });
-const URL = `${base}/lesson/frac-add-unlike?ui=v4&speed=2`;
+const URL = `${base}/lesson/frac-add-unlike?speed=2`;
 
 async function open(viewport, video) {
   const ctx = await browser.newContext({
@@ -30,6 +30,8 @@ async function open(viewport, video) {
     for (const k of Object.keys(localStorage)) if (k.startsWith("to2:stage-lesson")) localStorage.removeItem(k);
   });
   await page.goto(URL, { waitUntil: "load" });
+  // "Darsni boshlash" only shows when the page has had no gesture yet
+  await Promise.race([page.waitForSelector('[data-testid="start"]', { timeout: 60000 }).then((b) => b.click()), page.waitForSelector('[data-ready="1"]', { timeout: 60000 })]);
   await page.waitForSelector('[data-ready="1"]', { timeout: 60000 });
   return { ctx, page };
 }

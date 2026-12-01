@@ -4,6 +4,8 @@
 // 2. a TTS request hangs AFTER an earlier clip played → the line goes captions-only, the lesson goes on
 // 3. a live answer's stream is cut → the same prompt on the note track → retry completes the answer
 // TTS is stubbed (no VoiceLab credits). Uses the demo fractions lesson (deterministic content).
+// Tests 1–3 drive the classic player (`?ui=v2`, the hidden fallback): its segment stream + note-track retry.
+// Tests 4–5 are the same failures on the default v4 lesson (classroom stage + runner, /api/tutor format "steps").
 import { expect, test, type Page, type Route } from "@playwright/test";
 import { DEMO_LESSONS } from "../src/lib/ai/mock/lessons";
 
@@ -52,7 +54,7 @@ async function guest(page: Page) {
 }
 
 async function startLesson(page: Page) {
-  await page.goto(`/lesson/${SKILL}`);
+  await page.goto(`/lesson/${SKILL}?ui=v2`);
   await page.getByRole("button", { name: "Darsni boshlash" }).click();
 }
 
@@ -135,4 +137,77 @@ test("3. a live answer cut mid-way → 'Davom etamizmi?' on the answer → retry
   expect(bodies[1].resume?.prior).toHaveLength(1);
   // the answer completes and ends with the usual check: [Davom et] / [Yana tushuntir]
   await expect(page.getByRole("button", { name: "Yana tushuntir" })).toBeVisible({ timeout: 60_000 });
+});
+
+// ── v4 lesson ─────────────────────────────────────────────────────────────────────────────────────
+
+/** keep the meta + the first `keep` steps of a format "steps" SSE body, and drop `done` */
+function cutSteps(body: string, keep: number) {
+  const out: string[] = [];
+  let n = 0;
+  for (const block of body.split("\n\n")) {
+    if (!block.trim() || block.startsWith("event: done")) continue;
+    if (block.startsWith("event: step")) {
+      if (n >= keep) continue;
+      n++;
+    }
+    out.push(block + "\n\n");
+  }
+  return out.join("");
+}
+async function v4Ready(page: Page) {
+  const lesson = page.getByTestId("stage-lesson");
+  const start = page.getByTestId("start");
+  await Promise.race([start.waitFor({ state: "visible", timeout: 60_000 }).then(() => start.click()), expect(lesson).toHaveAttribute("data-ready", "1", { timeout: 60_000 })]).catch(() => {});
+  await expect(lesson).toHaveAttribute("data-ready", "1", { timeout: 60_000 });
+}
+
+test("4. v4: a generated lesson whose stream closes early → 'Davom etamizmi?' → retry continues after the last step", async ({ page }) => {
+  await page.route("**/api/tts**", (r) => r.fulfill({ status: 204 }));
+  await guest(page);
+  const GEN = "frac-equivalent"; // no demo script: the lesson comes from /api/tutor (mock: canned steps)
+  let calls = 0;
+  let total = 0;
+  await page.route("**/api/tutor", async (route: Route) => {
+    const req = JSON.parse(route.request().postData() ?? "{}");
+    if (req.mode !== "lesson") return route.continue();
+    calls++;
+    const res = await route.fetch();
+    const text = await res.text();
+    total = text.split("event: step").length - 1;
+    await route.fulfill({ status: 200, headers: { "content-type": "text/event-stream" }, body: calls === 1 ? cutSteps(text, 2) : text });
+  });
+  await page.goto(`/lesson/${GEN}?speed=4`);
+  await v4Ready(page);
+  // the 2 steps play, then the prompt instead of a silent "lesson finished"
+  const retry = page.getByTestId("stream-retry");
+  await expect(retry).toBeVisible({ timeout: 90_000 });
+  await expect(page.getByText("Ustoz gapini tugatmadi. Davom etamizmi?")).toBeVisible();
+  await expect(page.getByText("Dars tugadi!")).toHaveCount(0);
+  expect(total).toBeGreaterThan(2);
+  await retry.click();
+  await expect.poll(() => calls).toBe(2);
+  // the lesson continues at step 3 (index 2), not from the start
+  await expect.poll(async () => Number(await page.getByTestId("stage-lesson").getAttribute("data-step")), { timeout: 30_000 }).toBeGreaterThanOrEqual(2);
+  await expect(retry).toHaveCount(0);
+});
+
+test("5. v4: a line whose voice never comes goes captions-only — the lesson goes on", async ({ page }) => {
+  await guest(page);
+  const lines: string[] = [];
+  let hung = "";
+  await page.route("**/api/tts**", async (r) => {
+    const u = new URL(r.request().url()).searchParams.get("text") ?? "";
+    lines.push(u);
+    // the 2nd distinct line's audio never answers (a hung request on a bad network)
+    if (!hung && new Set(lines).size === 2) hung = u;
+    if (u === hung) return;
+    return r.fulfill({ status: 204 });
+  });
+  await page.goto(`/lesson/${SKILL}`);
+  await v4Ready(page);
+  await expect.poll(() => hung, { timeout: 60_000 }).not.toBe("");
+  const stepAtHang = Number(await page.getByTestId("stage-lesson").getAttribute("data-step"));
+  // after the start timeout the line goes captions-only and the lesson moves on to the next step
+  await expect.poll(async () => Number(await page.getByTestId("stage-lesson").getAttribute("data-step")), { timeout: 60_000 }).toBeGreaterThan(stepAtHang);
 });

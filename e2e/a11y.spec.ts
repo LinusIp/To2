@@ -11,6 +11,14 @@ async function guest(page: Page) {
   expect(r.ok()).toBeTruthy();
 }
 
+/** the v4 lesson: ready once the runner plays ("Darsni boshlash" only on a page with no gesture yet) */
+async function lessonReady(page: Page) {
+  const lesson = page.getByTestId("stage-lesson");
+  const start = page.getByTestId("start");
+  await Promise.race([start.waitFor({ state: "visible", timeout: 60_000 }).then(() => start.click()), expect(lesson).toHaveAttribute("data-ready", "1", { timeout: 60_000 })]).catch(() => {});
+  await expect(lesson).toHaveAttribute("data-ready", "1", { timeout: 60_000 });
+}
+
 async function check(page: Page, name: string) {
   // the 3D canvas / handwriting are decorative and labelled as a whole; skip nothing else
   const res = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
@@ -30,8 +38,17 @@ const SCREENS: { name: string; go: (p: Page) => Promise<void> }[] = [
     name: "lesson",
     go: async (p) => {
       await p.goto(`/lesson/${SKILL}`);
-      await p.getByRole("button", { name: /Darsni boshlash|Davom|Qayta/ }).first().click();
+      await lessonReady(p);
       await p.waitForTimeout(2500);
+    },
+  },
+  {
+    name: "lesson-question",
+    go: async (p) => {
+      await p.goto(`/lesson/${SKILL}?speed=4`);
+      await lessonReady(p);
+      await expect(p.locator('[data-testid="stage-lesson"][data-panel="ask"], [data-testid="stage-lesson"][data-panel="type"]')).toBeVisible({ timeout: 120_000 });
+      await p.waitForTimeout(800);
     },
   },
   {
@@ -86,7 +103,7 @@ test("hearing mode: live captions + indicator in the lesson", async ({ page }) =
   await guest(page);
   await page.addInitScript(() => localStorage.setItem("to2-a11y", JSON.stringify({ bigCaptions: true, vibrate: true, presets: ["hearing"], asked: true })));
   await page.goto(`/lesson/${SKILL}`);
-  await page.getByRole("button", { name: /Darsni boshlash/ }).click();
+  await lessonReady(page);
   await expect(page.getByTestId("a11y-indicator")).toBeVisible();
   await expect(page.getByTestId("a11y-caption")).not.toBeEmpty();
 });

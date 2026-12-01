@@ -1,5 +1,7 @@
 // Phone test on 71da820 (EKUK lesson, Ziyo) → bugs 1, 2 and 4, each covered here on a 375×812 viewport.
 // TTS is stubbed (no VoiceLab credits). Uses the demo fractions lesson (deterministic content).
+// Bugs 1, 2b and 4 are classic-player internals (segment stream, filler lines, the main-board answer, answer-source logs):
+// those tests drive the hidden fallback `?ui=v2`. The restart request (bug 2a) also runs on the default v4 lesson below.
 import { expect, test, type Page, type Route } from "@playwright/test";
 import { DEMO_LESSONS } from "../src/lib/ai/mock/lessons";
 
@@ -21,7 +23,7 @@ async function guest(page: Page) {
   expect(r.ok()).toBeTruthy();
 }
 async function startLesson(page: Page) {
-  await page.goto(`/lesson/${SKILL}`);
+  await page.goto(`/lesson/${SKILL}?ui=v2`);
   await page.getByRole("button", { name: "Darsni boshlash" }).click();
 }
 async function typeQuestion(page: Page, q: string) {
@@ -122,4 +124,27 @@ test("bug 4: every answer reports its source (browser console + /dev/answers)", 
   const j = (await r.json()) as { answers: { source: string; question: string; cache_key: string }[] };
   expect(j.answers[0]).toMatchObject({ source: "pinned", question: "nega maxrajlarni ko'paytirdik" });
   expect(j.answers[0].cache_key).toMatch(/^int:v4:matematika:frac-add-unlike:ziyo:0:\d+:[0-9a-f]{24}$/);
+});
+
+test("v4: 'Boshidan doskani o'chirib tushuntirib ber' restarts the lesson at step 1 — no LLM answer", async ({ page }) => {
+  await page.route("**/api/tts**", (r) => r.fulfill({ status: 204 }));
+  await guest(page);
+  const interrupts: string[] = [];
+  await page.route("**/api/tutor", async (route: Route) => {
+    const req = JSON.parse(route.request().postData() ?? "{}");
+    if (req.mode === "interrupt") interrupts.push(req.question);
+    return route.continue();
+  });
+  await page.goto(`/lesson/${SKILL}?speed=4`);
+  const lesson = page.getByTestId("stage-lesson");
+  const start = page.getByTestId("start");
+  await Promise.race([start.waitFor({ state: "visible", timeout: 60_000 }).then(() => start.click()), expect(lesson).toHaveAttribute("data-ready", "1", { timeout: 60_000 })]).catch(() => {});
+  await expect(lesson).toHaveAttribute("data-ready", "1", { timeout: 60_000 });
+  await expect.poll(async () => Number(await lesson.getAttribute("data-step")), { timeout: 60_000 }).toBeGreaterThanOrEqual(2);
+  await page.getByTestId("keyboard").click();
+  await page.getByTestId("question-input").fill("Boshidan doskani o'chirib tushuntirib ber");
+  await page.getByTestId("question-input").press("Enter");
+  // back at step 1 (index 0), without asking the LLM
+  await expect.poll(async () => Number(await lesson.getAttribute("data-step")), { timeout: 30_000 }).toBe(0);
+  expect(interrupts).toEqual([]);
 });
