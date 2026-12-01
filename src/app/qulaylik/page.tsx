@@ -21,7 +21,7 @@ export default function QulaylikPage() {
   useEffect(() => {
     useA11y.getState().hydrate();
     const n = new URLSearchParams(window.location.search).get("next") ?? "/home";
-    setNext(SAFE_NEXT.has(n) ? n : "/home");
+    setNext(SAFE_NEXT.has(n) || /^\/lesson\/[\w-]+$/.test(n) ? n : "/home");
   }, []);
   const go = () => {
     useA11y.getState().set({ asked: true });
