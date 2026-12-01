@@ -2,39 +2,22 @@
 // <ClassroomStage> (docs/interfaces-v4.md §3): a port of docs/design/buddy-design-v4/prototype/index.html.
 //
 //   box (fills its parent; className sizes it)
-//   ├─ world  — a 941×1672 "image px" layer, moved/zoomed by the camera view (CSS transform only)
+//   ├─ world  — a 941×1672 "image px" layer, placed by the ONE camera view (CSS transform only)
 //   │   ├─ the voxel classroom painting (blurred 300-byte placeholder underneath, then 941/1882 webp)
 //   │   └─ chalk: two flat 1000×625 SVGs (finished ink / the element being written) warped onto the
 //   │      painted board with one constant matrix3d (homography of the board's 4 corners)
-//   └─ canvas — three.js, the live Tripo tutor; its orthographic camera follows the same view
+//   └─ canvas — three.js, the live Tripo tutor; its orthographic camera shows the same view
 //
+// The camera is FIXED (user decision, 1 Dec): one framing for the whole lesson (geometry.ts restView), no push-in,
+// no zoom, no reframing when panels change. camera.pushIn/reset and stage.zoom are kept as no-ops for callers.
 // three.js + the tutor load lazily (only when the stage is near the screen); rendering stops when the
-// tab is hidden or the stage is off-screen; calm mode = camera cuts, no camera motion; everything is disposed on unmount.
+// tab is hidden or the stage is off-screen; everything is disposed on unmount.
 import { memo, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { BoardInk } from "@/components/board/Board";
 import type { BoardCommand } from "@/lib/ai/schema";
 import type { BoardState } from "@/lib/board/model";
 import { createBoardSurface, type BoardStore } from "./boardSurface";
-import {
-  BOARD_MATRIX3D,
-  BOARD_REGION,
-  FLAT,
-  FLOOR_Z,
-  IMG,
-  MAX_PUSH,
-  SPOTS_IMG,
-  CAMERA_MS,
-  cameraEase,
-  isProtoFraming,
-  protoPushView,
-  flatToWorldXYZ,
-  lerpView,
-  pushView,
-  restView,
-  tutorRegion,
-  worldTransform,
-  type View,
-} from "./geometry";
+import { BOARD_MATRIX3D, FLAT, FLOOR_Z, IMG, SPOTS_IMG, flatToWorldXYZ, restView, worldTransform, type View } from "./geometry";
 import type { Stage3D } from "./scene3d";
 import type { ClassroomStageProps, StageHandle } from "./types";
 import { backToFront, writeAll } from "./write";
@@ -84,7 +67,6 @@ function BoardLayers({ store }: { store: BoardStore }) {
   );
 }
 
-type CamTarget = "rest" | "board" | "tutor";
 
 export default function ClassroomStage({ tutorId, calm, onReady, className, label = DEFAULT_LABEL }: ClassroomStageProps) {
   const boxRef = useRef<HTMLDivElement>(null);
@@ -102,10 +84,8 @@ export default function ClassroomStage({ tutorId, calm, onReady, className, labe
     ch: 0,
     view: { x: 0, y: 0, k: 0.45 } as View,
     rest: { x: 0, y: 0, k: 0.45 } as View,
-    target: "rest" as CamTarget,
     calm,
     s3d: null as Stage3D | null,
-    tween: null as null | { raf: number; timer: number; finish: () => void },
     onReady,
   });
   live.current.calm = calm;
@@ -118,53 +98,6 @@ export default function ClassroomStage({ tutorId, calm, onReady, className, labe
     if (worldRef.current) worldRef.current.style.transform = worldTransform(v);
     L.s3d?.setView(v, L.cw, L.ch);
   };
-  const viewFor = (t: CamTarget): View => {
-    const L = live.current;
-    // phones: the prototype's own push-in (board + the tutor writing beside it); wider boxes: fit the board region
-    if (t === "board") return isProtoFraming(L.cw, L.ch) ? protoPushView("write", L.cw, L.ch) : pushView(BOARD_REGION, L.rest, L.cw, L.ch);
-    if (t === "tutor") {
-      const p = handleRef.current?.tutor.root.position;
-      return pushView(tutorRegion(p ? p.x : SPOTS_IMG.front.x, p ? -p.y : SPOTS_IMG.front.y), L.rest, L.cw, L.ch);
-    }
-    return L.rest;
-  };
-  const stopTween = () => live.current.tween?.finish();
-  const moveTo = (t: CamTarget, ms: number) =>
-    new Promise<void>((resolve) => {
-      const L = live.current;
-      stopTween();
-      L.target = t;
-      const to = viewFor(t);
-      const from = L.view;
-      const world = worldRef.current;
-      if (ms <= 0 || L.calm || !world) {
-        apply(to);
-        return resolve();
-      }
-      // will-change only while moving: the browser re-rasterises the chalk crisply at the final zoom
-      world.style.willChange = "transform";
-      const t0 = performance.now();
-      let done = false;
-      const finish = () => {
-        if (done) return;
-        done = true;
-        cancelAnimationFrame(tw.raf);
-        clearTimeout(tw.timer);
-        apply(to);
-        world.style.willChange = "";
-        if (L.tween === tw) L.tween = null;
-        resolve();
-      };
-      const step = () => {
-        const p = Math.min(1, (performance.now() - t0) / ms);
-        if (p >= 1) return finish();
-        apply(lerpView(from, to, cameraEase(p), L.cw, L.ch));
-        tw.raf = requestAnimationFrame(step);
-      };
-      // the timer finishes the move even if rAF is throttled (hidden tab)
-      const tw = { raf: requestAnimationFrame(step), timer: window.setTimeout(finish, ms + 80), finish };
-      L.tween = tw;
-    });
   const handleRef = useRef<StageHandle | null>(null);
 
   // ── layout (before paint, so the first frame is already placed) ─────────────────────
@@ -180,8 +113,7 @@ export default function ClassroomStage({ tutorId, calm, onReady, className, labe
       L.rest = restView(r.width, r.height);
       setRestK(L.rest.k);
       setBands(L.rest.x < 0);
-      stopTween();
-      apply(viewFor(L.target));
+      apply(L.rest);
     };
     measure();
     const ro = new ResizeObserver(measure);
@@ -190,9 +122,7 @@ export default function ClassroomStage({ tutorId, calm, onReady, className, labe
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // calm mode switched on mid-move: finish the move at once (calm = cuts, never animated camera motion)
   useEffect(() => {
-    if (calm) stopTween();
     handleRef.current?.tutor.setCalm(calm);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [calm]);
@@ -271,11 +201,9 @@ export default function ClassroomStage({ tutorId, calm, onReady, className, labe
     const s3d = live.current.s3d;
     const V = m.THREE.Vector3;
     const make = (tutor: StageHandle["tutor"], fallback: boolean): StageHandle => {
-      const camera: StageHandle["camera"] = {
-        // calm mode: the same framings as an instant cut (the prototype's .calm: no transition), never a move
-        pushIn: (t, ms = CAMERA_MS) => moveTo(t, live.current.calm ? 0 : ms),
-        reset: (ms = CAMERA_MS) => moveTo("rest", live.current.calm ? 0 : ms),
-      };
+      // the camera is fixed: these stay in the §3 handle for callers (the runner) but never move it
+      const still = () => Promise.resolve();
+      const camera: StageHandle["camera"] = { pushIn: still, reset: still };
       const h: StageHandle = {
         tutor,
         board: store,
@@ -286,10 +214,8 @@ export default function ClassroomStage({ tutorId, calm, onReady, className, labe
           front: new V(SPOTS_IMG.front.x, -SPOTS_IMG.front.y, FLOOR_Z),
         },
         write: (strokes, opts) => writeAll(h, Array.isArray(strokes) ? strokes : [strokes as BoardCommand], opts),
-        zoom: (mode, ms) => (mode === "rest" ? camera.reset(ms) : camera.pushIn(mode, ms)),
-        toFront: async (opts = {}) => {
-          await Promise.all([backToFront(h), opts.keepZoom ? Promise.resolve() : camera.reset(opts.ms ?? 700)]);
-        },
+        zoom: still,
+        toFront: () => backToFront(h),
         tutorFallback: fallback,
         stats: () => s3d?.stats() ?? { fps: 0, ms: 0, calls: 0, triangles: 0, dpr: 0 },
       };
@@ -336,18 +262,17 @@ export default function ClassroomStage({ tutorId, calm, onReady, className, labe
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [s3dReady, tutorId]);
 
-  // unmount: stop the camera, free the board store
+  // unmount: free the board store
   useEffect(
     () => () => {
-      stopTween();
       store.dispose();
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
   );
 
-  // the 2× painting only where it will be shown bigger than 941 px (push-in included)
-  const sizes = `${Math.round(IMG.w * restK * MAX_PUSH)}px`;
+  // the 2× painting only where it will be shown bigger than 941 px
+  const sizes = `${Math.round(IMG.w * restK)}px`;
   return (
     <div
       ref={boxRef}

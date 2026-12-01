@@ -2,12 +2,12 @@ import { describe, expect, it } from "vitest";
 import {
   BOARD_MATRIX3D,
   BOARD_QUAD,
-  BOARD_REGION,
   BOARD_Z,
   FLAT,
   FLAT_TO_IMG,
   IMG,
-  MAX_PUSH,
+  PHONE_FRAME,
+  TUTOR_HEIGHT,
   REST_REGION,
   SPOTS_IMG,
   WALL_X,
@@ -16,10 +16,7 @@ import {
   frustum,
   homography,
   imageToScreen,
-  lerpView,
   project,
-  pushView,
-  protoPushView,
   restView,
   writeSpotX,
   type View,
@@ -136,7 +133,7 @@ describe("flatToWorld", () => {
   it("a world point lands on the same screen pixel as the painted board pixel, at any view", () => {
     const cw = 390;
     const ch = 532;
-    const views: View[] = [restView(cw, ch), pushView(BOARD_REGION, restView(cw, ch), cw, ch)];
+    const views: View[] = [restView(cw, ch), restView(1280, 720)];
     for (const v of views) {
       const [l, r, t, b] = frustum(v, cw, ch);
       for (const [fx, fy] of [
@@ -162,29 +159,53 @@ describe("flatToWorld", () => {
   });
 });
 
-describe("views", () => {
-  it("phone (390×532, the prototype's 63 % scene): the painting fills the width, top-aligned, feet in view", () => {
-    const v = restView(390, 532);
-    close(v.k, 390 / IMG.w, 1e-9);
-    expect(v.x).toBe(0);
-    expect(v.y).toBe(0);
-    expect(532 / v.k).toBeGreaterThan(SPOTS_IMG.front.y + 60); // the floor under the tutor shows
-  });
+/** the HUD over the stage (✕ · progress · ⋯): 12 px + 44 px buttons + a margin */
+const HUD_PX = 72;
+/** the bottom panel overlaps the stage by this much (its rounded top) */
+const PANEL_OVERLAP = 26;
 
-  it("phone push-in = the prototype's setZoom('write') numbers", () => {
+describe("the fixed lesson camera (one framing, user decision 1 Dec)", () => {
+  it("phone 390×532 (63 % of 844): the board is below the HUD, the tutor stands fully in view", () => {
     const cw = 390;
-    const k0 = cw / IMG.w;
-    const s = Math.min(1.6, (cw * 0.97) / ((915 - 150) * k0));
-    const p = protoPushView("write", cw, 532);
-    close(p.k, k0 * s, 1e-9);
-    close(-p.x * p.k, Math.min(0, -(150 * k0 * s) + cw * 0.015 + 10), 1e-6);
-    close(-p.y * p.k, Math.min(0, -(360 * k0 * s) + 70), 1e-6);
+    const ch = 532;
+    const v = restView(cw, ch);
+    close(v.k, cw / (IMG.w - PHONE_FRAME.x), 1e-9);
+    expect(v.x).toBe(PHONE_FRAME.x);
+    // the whole board on screen, its top under the HUD
+    for (const [x, y] of Object.values(BOARD_QUAD)) {
+      const [sx, sy] = imageToScreen(v, x, y);
+      expect(sx).toBeGreaterThanOrEqual(0);
+      expect(sx).toBeLessThanOrEqual(cw);
+      expect(sy).toBeGreaterThanOrEqual(HUD_PX);
+      expect(sy).toBeLessThanOrEqual(ch - PANEL_OVERLAP);
+    }
+    // the tutor at the front spot: head under the HUD, feet + shadow above the panel, body inside the frame
+    const f = SPOTS_IMG.front;
+    const [, head] = imageToScreen(v, f.x, f.y - TUTOR_HEIGHT);
+    const [, feet] = imageToScreen(v, f.x, f.y + 20);
+    const [left] = imageToScreen(v, f.x - 100, f.y);
+    expect(head).toBeGreaterThanOrEqual(HUD_PX);
+    expect(feet).toBeLessThanOrEqual(ch - PANEL_OVERLAP);
+    expect(left).toBeGreaterThanOrEqual(0);
+    // the board is bigger on screen than the prototype's width-fit rest view (readable chalk)
+    const boardPx = (BOARD_QUAD.tr[0] - BOARD_QUAD.tl[0]) * v.k;
+    expect(boardPx).toBeGreaterThan((BOARD_QUAD.tr[0] - BOARD_QUAD.tl[0]) * (cw / IMG.w) * 1.08);
   });
 
-  it("tall phone (390×844): zooms until the painting covers the height (no empty band)", () => {
+  it("a phone panel that changes height never moves the camera (same x and scale)", () => {
+    const a = restView(390, 532);
+    for (const ch of [420, 480, 500, 560]) {
+      const b = restView(390, ch);
+      expect(b.x).toBe(a.x);
+      close(b.k, a.k, 1e-12);
+      close(b.y, a.y, 1e-12);
+    }
+  });
+
+  it("a box taller than the painting below the frame starts higher (no empty band)", () => {
     const v = restView(390, 844);
-    expect(IMG.h * v.k).toBeGreaterThanOrEqual(844 - 1e-9);
-    expect(v.y).toBeGreaterThanOrEqual(-1e-9);
+    expect(v.y + 844 / v.k).toBeLessThanOrEqual(IMG.h + 1e-9);
+    expect(v.y).toBeGreaterThanOrEqual(0);
   });
 
   it("desktop (1280×720): the whole rest region is visible, painting centred with side bands", () => {
@@ -192,35 +213,5 @@ describe("views", () => {
     expect(v.x).toBeLessThan(0); // side bands
     expect(v.y).toBeLessThanOrEqual(REST_REGION.y);
     expect(v.y + 720 / v.k).toBeGreaterThanOrEqual(REST_REGION.y + REST_REGION.h - 1e-9);
-  });
-
-  it("push-in zooms onto the board, never more than MAX_PUSH, and stays inside the painting", () => {
-    for (const [cw, ch] of [
-      [390, 532],
-      [390, 844],
-      [1280, 720],
-      [768, 1024],
-    ]) {
-      const rest = restView(cw, ch);
-      const p = pushView(BOARD_REGION, rest, cw, ch);
-      expect(p.k).toBeGreaterThanOrEqual(rest.k - 1e-9);
-      expect(p.k).toBeLessThanOrEqual(rest.k * MAX_PUSH + 1e-9);
-      if (cw / p.k <= IMG.w) {
-        expect(p.x).toBeGreaterThanOrEqual(-1e-9);
-        expect(p.x + cw / p.k).toBeLessThanOrEqual(IMG.w + 1e-6);
-      }
-    }
-  });
-
-  it("lerpView hits both ends and zooms geometrically", () => {
-    const a = restView(390, 532);
-    const b = pushView(BOARD_REGION, a, 390, 532);
-    const s = lerpView(a, b, 0, 390, 532);
-    const e = lerpView(a, b, 1, 390, 532);
-    close(s.x, a.x, 1e-6);
-    close(s.y, a.y, 1e-6);
-    close(e.x, b.x, 1e-6);
-    close(e.k, b.k, 1e-9);
-    close(lerpView(a, b, 0.5, 390, 532).k, Math.sqrt(a.k * b.k), 1e-9);
   });
 });

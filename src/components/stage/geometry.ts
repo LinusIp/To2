@@ -23,18 +23,14 @@ export const FLOOR_Z = 0;
 /** Tutor height in image px (head top to feet), as in the prototype. */
 export const TUTOR_HEIGHT = 640;
 /** Where the tutor stands (image px; y = feet). front = facing the learner, board = at the wall under the board. */
-export const SPOTS_IMG = { front: { x: 214, y: 1150 }, board: { x: 250, y: 1015 } } as const;
+export const SPOTS_IMG = { front: { x: 240, y: 1150 }, board: { x: 250, y: 1015 } } as const;
 /** While writing, the tutor stands this far (image px) left of the stroke he writes (prototype: 161.7·s + 0.62·reach ≈ 295): his body, head and hanging arm (≈ 215 px half-width) stay clear of the writing. */
 export const WRITE_OFFSET = 290;
 /** Walkable x range along the wall (image px). */
-export const WALL_X = { min: 90, max: 700 } as const;
+export const WALL_X = { min: 150, max: 700 } as const;
 
 /** Part of the painting that must stay visible at rest: the board and the tutor's front spot. */
 export const REST_REGION = { x: 20, y: 330, w: 921, h: 900 } as const;
-/** Push-in targets (image px). The board one includes the tutor's writing spot on its left. */
-export const BOARD_REGION = { x: 200, y: 380, w: 715, h: 470 } as const;
-/** Push-in never zooms more than this × the rest view. */
-export const MAX_PUSH = 1.6;
 
 export type H = number[]; // 3×3 homography, row-major, h[8] = 1
 
@@ -130,92 +126,32 @@ function centred(cx: number, cy: number, k: number, cw: number, ch: number): Vie
 }
 
 /**
- * The rest view for a stage box of cw×ch screen px: REST_REGION fits ("contain"); if the painting
- * would then leave empty bands above/below, zoom in until it covers the height (tall phones crop the
- * sides instead). Very wide boxes keep side bands (the stage fills them with a blurred backdrop).
+ * The lesson's ONE camera framing (user decision, 1 Dec: "the camera stays the same all the time, no zooming in").
+ * Phone-width boxes (≤ 600 px): image x from PHONE_FRAME.x to the right edge fills the width (the board as large as
+ * it can be with the tutor fully beside it), top at PHONE_FRAME.y (the HUD sits on the wall above the board, the
+ * tutor's head clear of it, his feet + shadow in view). It depends on the width only, so a panel that changes height
+ * never moves the camera. Wider boxes (tablet / desktop): REST_REGION fits.
  */
+export const PHONE_FRAME = { x: 90, y: 250, maxW: 600 } as const;
 export function restView(cw: number, ch: number, region: Rect = REST_REGION): View {
   if (!(cw > 0 && ch > 0)) return { x: 0, y: 0, k: 1 };
-  if (isProtoFraming(cw, ch)) return { x: 0, y: 0, k: cw / IMG.w };
+  if (cw <= PHONE_FRAME.maxW) {
+    let k = cw / (IMG.w - PHONE_FRAME.x);
+    let x: number = PHONE_FRAME.x;
+    // a box taller than the whole painting at this scale (a full-screen /dev page, not the lesson's 63 % stage):
+    // zoom until the painting covers the height, keeping the board side
+    if (IMG.h * k < ch) {
+      k = ch / IMG.h;
+      x = Math.max(0, IMG.w - cw / k);
+    }
+    // a box taller than the painting below y: start higher (never an empty band at the bottom)
+    const y = Math.max(0, Math.min(PHONE_FRAME.y, IMG.h - ch / k));
+    return { x, y, k };
+  }
   let k = Math.min(cw / region.w, ch / region.h);
   if (IMG.h * k < ch) k = ch / IMG.h;
   return centred(region.x + region.w / 2, region.y + region.h / 2, k, cw, ch);
 }
-
-/**
- * Phone framing of the prototype (prototype/index.html layout()): the painting fills the box's width, top-aligned
- * (ceiling lamp, window, board, tutor). Used whenever that still shows the floor under the tutor (image y ≥ 1250);
- * wider boxes (tablet / desktop) use REST_REGION.
- */
-export const PROTO_MIN_SHOWN_Y = 1250;
-export const isProtoFraming = (cw: number, ch: number) => {
-  if (!(cw > 0 && ch > 0)) return false;
-  const shown = (ch * IMG.w) / cw; // image px visible from the top at width fit
-  return shown >= PROTO_MIN_SHOWN_Y && shown <= IMG.h;
-};
-
-/**
- * The prototype's camera push-in (setZoom): "write" = the board plus the tutor beside it (while writing), "board" =
- * the board alone. Same numbers as index.html (board x 150|300 → 915, top 360|392, ≤ 1.6×, 1.5 % + 10 px / 70 px
- * margins), for a width-fit rest view.
- */
-export function protoPushView(mode: "write" | "board", cw: number, ch: number): View {
-  void ch;
-  const k0 = cw / IMG.w;
-  const bx0 = mode === "write" ? 150 : 300;
-  const by0 = mode === "write" ? 360 : 392;
-  const s = Math.min(MAX_PUSH, (cw * 0.97) / ((915 - bx0) * k0));
-  const k = k0 * s;
-  const tx = Math.min(0, -(bx0 * k) + cw * 0.015 + 10);
-  const ty = Math.min(0, -(by0 * k) + 70);
-  return { x: -tx / k, y: -ty / k, k };
-}
-
-/** CSS cubic-bezier(x1, y1, x2, y2) as an easing function (the prototype's camera: .45,.05,.2,1). */
-export function cubicBezier(x1: number, y1: number, x2: number, y2: number) {
-  const bx = (t: number) => 3 * (1 - t) * (1 - t) * t * x1 + 3 * (1 - t) * t * t * x2 + t * t * t;
-  const by = (t: number) => 3 * (1 - t) * (1 - t) * t * y1 + 3 * (1 - t) * t * t * y2 + t * t * t;
-  return (x: number) => {
-    if (x <= 0) return 0;
-    if (x >= 1) return 1;
-    let lo = 0;
-    let hi = 1;
-    for (let i = 0; i < 24; i++) {
-      const m = (lo + hi) / 2;
-      if (bx(m) < x) lo = m;
-      else hi = m;
-    }
-    return by((lo + hi) / 2);
-  };
-}
-export const CAMERA_MS = 700;
-export const cameraEase = cubicBezier(0.45, 0.05, 0.2, 1);
-
-/** A push-in view onto `target`: fits it, zoomed at least as much as `rest` and at most MAX_PUSH × rest. */
-export function pushView(target: Rect, rest: View, cw: number, ch: number): View {
-  const fit = Math.min(cw / target.w, ch / target.h);
-  const k = Math.max(rest.k, Math.min(fit, rest.k * MAX_PUSH));
-  return centred(target.x + target.w / 2, target.y + target.h / 2, k, cw, ch);
-}
-
-/** The region around a tutor standing at image x / feet y (for pushIn("tutor")). */
-export function tutorRegion(x: number, feetY: number): Rect {
-  return { x: x - 260, y: feetY - TUTOR_HEIGHT - 60, w: 520, h: TUTOR_HEIGHT + 120 };
-}
-
-/** Interpolate two views (centre linear, zoom geometric) for a stage box of cw×ch. */
-export function lerpView(a: View, b: View, t: number, cw: number, ch: number): View {
-  const k = a.k * Math.pow(b.k / a.k, t);
-  const acx = a.x + cw / a.k / 2;
-  const acy = a.y + ch / a.k / 2;
-  const bcx = b.x + cw / b.k / 2;
-  const bcy = b.y + ch / b.k / 2;
-  const cx = acx + (bcx - acx) * t;
-  const cy = acy + (bcy - acy) * t;
-  return { x: cx - cw / k / 2, y: cy - ch / k / 2, k };
-}
-
-export const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
 /** CSS transform of the image-px world layer for a view (transform-origin 0 0). */
 export const worldTransform = (v: View) => `translate3d(${(-v.x * v.k).toFixed(2)}px,${(-v.y * v.k).toFixed(2)}px,0) scale(${v.k.toFixed(5)})`;
