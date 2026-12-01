@@ -179,6 +179,26 @@ The §2 signatures are unchanged. `createTutorController` returns `TutorControll
   writes. The promise resolves when the stroke ends, including the step. Call `penUp()` between strokes. The pen is
   on the board (draw ink) only while `debug.penDown`.
 ## To2-games: hub + race
+Branch `feat/games-v4`. Built from `mockup/games-v4/` (1 hub, 2 race start, 3 result, 4 race).
+- **Asks for To2-ui-ux (TabShell / tab bar):** the v4 hub is a light meadow (sky `#BFE3FF`, grass `#7FD35F`) and the
+  mockup's tab bar on `/games` is the normal **white** v4 bar. Please drop the "navy on `/games`" special case
+  (`spec.navy` in TabShell) when you restyle the bar. The hub reserves `var(--tabbar-h)` at the bottom.
+- **Strings:** the v4 hub/race copy lives in `src/lib/games/strings.uz.ts` (`g4`) so this session did not touch
+  `src/i18n/uz.ts` during the parallel run. The orchestrator may fold it into `t.games` later; the old `t.games.speed`
+  keys are now unused by the race (kept, not deleted).
+- **Styles:** games-only CSS modules (`src/components/games/hub.module.css`, `src/components/games/race/race.module.css`);
+  no change to `globals.css`, tokens or `src/components/ui/**`. The colours are the v3ds.py values (navy `#12164A`,
+  panel `#1D2266`, green `#1F8A3A`, amber `#B45F06`/`#FFF3E0`, orange `#FF7A1A`, gold `#FFB800`). When the v4 primitives
+  land they can replace the race's own ✕/buttons without changing behaviour (test ids stay).
+- **API (games-owned):** `GET/POST /api/games/race` (record = best time, wins, races, stars in the D1 kv_store
+  `games:race:<uid>`; POST pays the race XP once: 10 + 2/right + 5 win + 5 record, ×2 on the day's game). Tezkor hisob
+  answers to `/api/games/answer` now record mastery with **0 XP** (paid at the finish). `/api/games/answer` doubles XP
+  for today's "Kun o'yini" (`src/lib/games/hub.ts dailyGame`, Tashkent midnight).
+- **Test ids kept:** `game-card-{tower,speed,bus,memory,mission,volcano}`, `games-hub`, `hub-xp`, `game-speed`,
+  `game-choice`, `game-question`, `game-exit`, `game-live`, `speed-untimed` (now the "Sokin" radio; the motor profile
+  locks it on, as e2e/inclusive2 expects).
+- **Dev-only:** `/games/speed?ts=6` runs the race clock 6× faster (ignored in production builds) for e2e.
+
 ## To2-learning-content: lesson scripts
 ## To2-ai-tutor: lesson runner
 Branch `feat/lesson-runner`. Code: `src/lib/lesson/runner.ts` (+ `runner.test.ts`), `src/lib/lesson/tutorClient.ts`,

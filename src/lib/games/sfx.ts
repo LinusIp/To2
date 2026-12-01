@@ -5,7 +5,7 @@
 // Nothing here throws: no AudioContext (old browser, tests, autoplay block) → silent.
 import { readPref, writePref } from "@/lib/client/prefs";
 
-export type Cue = "tap" | "place" | "fall" | "right" | "wrong" | "combo" | "boost" | "stumble" | "flip" | "match" | "win" | "tick";
+export type Cue = "tap" | "place" | "fall" | "right" | "wrong" | "combo" | "boost" | "stumble" | "flip" | "match" | "win" | "tick" | "count" | "go" | "spin" | "super";
 
 type Note = { f: number; at: number; dur: number; type?: OscillatorType; vol?: number; slide?: number };
 
@@ -23,6 +23,11 @@ export const CUES: Record<Cue, Note[]> = {
   match: [{ f: 784, at: 0, dur: 0.1, type: "triangle", vol: 0.3 }, { f: 1175, at: 0.1, dur: 0.18, type: "triangle", vol: 0.3 }],
   win: [523, 659, 784, 1047, 784, 1047].map((f, i) => ({ f, at: i * 0.11, dur: i === 5 ? 0.4 : 0.12, type: "square" as const, vol: 0.16 })),
   tick: [{ f: 1200, at: 0, dur: 0.03, type: "square", vol: 0.08 }],
+  // Tezkor hisob race (v4)
+  count: [{ f: 440, at: 0, dur: 0.12, type: "square", vol: 0.14 }],
+  go: [{ f: 880, at: 0, dur: 0.3, type: "square", vol: 0.16 }],
+  spin: [{ f: 520, at: 0, dur: 0.5, type: "triangle", vol: 0.3, slide: 160 }, { f: 120, at: 0.05, dur: 0.35, type: "sawtooth", vol: 0.06 }],
+  super: [{ f: 260, at: 0, dur: 0.45, type: "sawtooth", vol: 0.12, slide: 1400 }, ...[784, 1047, 1319].map((f, i) => ({ f, at: 0.12 + i * 0.07, dur: 0.1, type: "square" as const, vol: 0.12 }))],
 };
 
 let ctx: AudioContext | null = null;

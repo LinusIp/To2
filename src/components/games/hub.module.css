@@ -1,0 +1,185 @@
+/* O'yinlar hub v4 — the meadow playground (mockup games-v4/1-oyinlar-hub.html). Games-only styles. */
+.meadow {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background: #7fd35f;
+}
+@media (min-width: 768px) {
+  .meadow {
+    left: 232px; /* the tablet/desktop sidebar */
+  }
+}
+.sky {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 330px;
+  background: #bfe3ff;
+}
+.cloud {
+  position: absolute;
+  border-radius: 4px;
+  background: #e6f4ff;
+}
+.speck {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+}
+.tree {
+  position: absolute;
+  border-radius: 6px;
+  background: #3f9a3a;
+  box-shadow:
+    inset 0 -8px 0 #2f7a2c,
+    inset 10px 0 0 #4fb046;
+}
+.tree::after {
+  content: "";
+  position: absolute;
+  left: 40%;
+  top: 100%;
+  width: 22%;
+  height: 50%;
+  background: #8a5a32;
+}
+.page {
+  position: relative;
+  z-index: 1;
+  max-width: 560px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: max(14px, env(safe-area-inset-top)) 16px calc(var(--tabbar-h, 92px) + 20px);
+  font-family: var(--font-head, Nunito), Nunito, system-ui, sans-serif;
+}
+.pill {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.12);
+  font-weight: 900;
+  font-size: 16px;
+}
+.press {
+  transition: transform 90ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.press:active {
+  transform: translateY(3px);
+}
+.press:focus-visible {
+  outline: 3px solid #12164a;
+  outline-offset: 4px;
+  border-radius: 18px;
+}
+.daily {
+  position: relative;
+  display: block;
+  margin: 10px 14px 0;
+  text-decoration: none;
+}
+.dailyTag {
+  position: absolute;
+  left: 0;
+  top: 14px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: #ffb800;
+  box-shadow: 0 4px 0 #c98f00;
+  color: #4a3300;
+  font-weight: 900;
+  font-size: 13px;
+}
+.dailyPlate {
+  position: absolute;
+  left: 50%;
+  bottom: -18px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 8px 8px 16px;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.165);
+  white-space: nowrap;
+}
+.island {
+  position: relative;
+  display: block;
+  text-decoration: none;
+}
+.tag {
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  padding: 3px 8px;
+  border-radius: 9px;
+  color: #fff;
+  font-weight: 900;
+  font-size: 11px;
+}
+.waiting {
+  position: absolute;
+  right: -4px;
+  top: -8px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px 3px 3px;
+  border-radius: 14px;
+  background: #c4520f; /* streak orange, dark enough for white 11px text (axe) */
+  box-shadow: 0 3px 0 #8f3a0a;
+  color: #fff;
+  font-weight: 900;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.plate {
+  position: relative;
+  display: block;
+  margin-top: -10px;
+  padding: 8px 6px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.165);
+  text-align: center;
+}
+.lock {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.165);
+  color: #8a93a3;
+}
+.float {
+  animation: float 4s ease-in-out infinite;
+}
+@keyframes float {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .float {
+    animation: none;
+  }
+}
+:global(html[data-calm]) .float {
+  animation: none;
+}
