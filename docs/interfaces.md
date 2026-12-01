@@ -125,7 +125,7 @@ To2-learning-content agree on one value here, and To2-scene records it.
 ## To2-scene-animation: natural tutor
 ## To2-games: hub + race
 ## To2-learning-content: lesson scripts
-**Board coordinates (proposed to To2-scene, 1 Dec 2026; they record their confirmation in their section):**
+**Board coordinates (agreed with To2-scene, 1 Dec 2026; confirmed in their section on `feat/classroom-stage`, commit 2f7820d / PR #6):**
 - Chalk coordinates stay the flat **1000×625** board (`BOARD_W`/`BOARD_H`, `FLAT` in the stage). Nothing changes in board or stage code.
 - Lesson scripts keep every stroke inside a **1000×620 authoring box** (`SCRIPT_BOARD` in `src/lib/lesson/script.ts`): the user's "1000×620", with 5 px clear at the bottom so the warp and the chalk tray never clip ink.
 - `validateLessonScript` warns on chalk outside that box. The lesson tests check every real handwriting stroke against it.
