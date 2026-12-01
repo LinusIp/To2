@@ -16,7 +16,7 @@
     {
       "kind": "write",
       "id": "e-task",
-      "text": "Mana tenglama: ikki iks qo'shuv uch teng o'n bir.",
+      "text": "Mana tenglama: ikki iks qo‘shuv uch teng o‘n bir.",
       "chalk": [{ "op": "write", "id": "eq", "x": 40, "y": 30, "text": "2x + 3 = 11", "size": "l" }]
     },
     {
@@ -38,17 +38,17 @@
     {
       "kind": "ask",
       "id": "e-ask-step",
-      "text": "Iksni yolg'iz qoldirish uchun avval nima qilamiz?",
+      "text": "Iksni yolg‘iz qoldirish uchun avval nima qilamiz?",
       "expect": {
         "kind": "choice",
         "answer": "Ikkala tomondan 3 ni ayiramiz",
-        "choices": ["Ikkala tomondan 3 ni ayiramiz", "Faqat chapdan 3 ni ayiramiz", "Ikkala tomonga 3 ni qo'shamiz"]
+        "choices": ["Ikkala tomondan 3 ni ayiramiz", "Faqat chapdan 3 ni ayiramiz", "Ikkala tomonga 3 ni qo‘shamiz"]
       },
       "answerMode": "choice",
       "skills": ["eq-two-step"],
-      "hints": ["Tarozini esla: bir pallasidan olsang, ikkinchisidan ham shuncha olish kerak.", "Plyus uchdan qutulish uchun uchni qo'shmaymiz, ayiramiz."],
-      "right": "To'g'ri! Ikkala tomondan uchni ayiramiz, tarozi muvozanatda qoladi.",
-      "wrong": "Deyarli! Bir tomonni o'zgartirsak, ikkinchisini ham xuddi shunday o'zgartiramiz.",
+      "hints": ["Tarozini esla: bir pallasidan olsang, ikkinchisidan ham shuncha olish kerak.", "Plyus uchdan qutulish uchun uchni qo‘shmaymiz, ayiramiz."],
+      "right": "To‘g‘ri! Ikkala tomondan uchni ayiramiz, tarozi muvozanatda qoladi.",
+      "wrong": "Deyarli! Bir tomonni o‘zgartirsak, ikkinchisini ham xuddi shunday o‘zgartiramiz.",
       "distractors": [
         {
           "answer": "Faqat chapdan 3 ni ayiramiz",
@@ -56,9 +56,9 @@
           "feedback": "Bir tomondan olsak, tarozi qiyshayib qoladi. Ikkala tomondan ham uchni ayiramiz."
         },
         {
-          "answer": "Ikkala tomonga 3 ni qo'shamiz",
+          "answer": "Ikkala tomonga 3 ni qo‘shamiz",
           "misconception": "wrong-inverse-operation",
-          "feedback": "Uchni qo'shsak, chapda yana uch qo'shiladi va iks yolg'iz qolmaydi. Plyus uchdan qutulish uchun uchni ayiramiz."
+          "feedback": "Uchni qo‘shsak, chapda yana uch qo‘shiladi va iks yolg‘iz qolmaydi. Plyus uchdan qutulish uchun uchni ayiramiz."
         }
       ]
     },
@@ -71,19 +71,19 @@
     {
       "kind": "ask",
       "id": "e-ask-8",
-      "text": "O'n bir ayiruv uch nechaga teng? Demak, ikki iks nechaga teng?",
+      "text": "O‘n bir ayiruv uch nechaga teng? Demak, ikki iks nechaga teng?",
       "expect": { "kind": "number", "answer": "8", "prompt": "2x =" },
       "answerMode": "type",
       "skills": ["eq-two-step", "eq-one-step"],
-      "hints": ["Ayiramiz, qo'shmaymiz: o'n birdan uchni olib tashla.", "Chapda plyus uch va minus uch bir-birini yo'qotadi, faqat ikki iks qoladi."],
-      "right": "To'g'ri, sakkiz! Ikki iks sakkizga teng.",
-      "wrong": "Hechqisi yo'q! O'n birdan uchni ayirib ko'r.",
-      "distractors": [{ "answer": "14", "misconception": "add-instead-of-subtract", "feedback": "O'n to'rt chiqdimi? Biz uchni qo'shmaymiz, o'n birdan ayiramiz." }]
+      "hints": ["Ayiramiz, qo‘shmaymiz: o‘n birdan uchni olib tashla.", "Chapda plyus uch va minus uch bir-birini yo‘qotadi, faqat ikki iks qoladi."],
+      "right": "To‘g‘ri, sakkiz! Ikki iks sakkizga teng.",
+      "wrong": "Hechqisi yo‘q! O‘n birdan uchni ayirib ko‘r.",
+      "distractors": [{ "answer": "14", "misconception": "add-instead-of-subtract", "feedback": "O‘n to‘rt chiqdimi? Biz uchni qo‘shmaymiz, o‘n birdan ayiramiz." }]
     },
     {
       "kind": "write",
       "id": "e-trap",
-      "text": "Endi iksni yolg'iz qoldiramiz, sakkizdan ikkini ayiramiz.",
+      "text": "Endi iksni yolg‘iz qoldiramiz, sakkizdan ikkini ayiramiz.",
       "chalk": [
         { "op": "write", "id": "s2", "x": 40, "y": 200, "text": "2x = 8", "size": "m" },
         { "op": "write", "id": "wrong", "x": 40, "y": 280, "text": "x = 8 − 2 = 6", "size": "m" }
@@ -92,7 +92,7 @@
     {
       "kind": "say",
       "id": "e-fix",
-      "text": "To'xta, tekshiramiz! Ikki karra olti o'n ikki bo'ladi, sakkiz emas.",
+      "text": "To‘xta, tekshiramiz! Ikki karra olti o‘n ikki bo‘ladi, sakkiz emas.",
       "emotion": "thinking",
       "gesture": "think",
       "look": "board",
@@ -104,46 +104,46 @@
     {
       "kind": "write",
       "id": "e-divide",
-      "text": "Ikki iks, bu iks karra ikki. Shuning uchun ikkala tomonni ikkiga bo'lamiz.",
+      "text": "Ikki iks, bu iks karra ikki. Shuning uchun ikkala tomonni ikkiga bo‘lamiz.",
       "chalk": [{ "op": "write", "id": "s3", "x": 40, "y": 360, "text": "x = 8 : 2", "size": "m" }]
     },
     {
       "kind": "ask",
       "id": "e-ask-x",
-      "text": "Sakkizni ikkiga bo'lsak, iks nechaga teng?",
+      "text": "Sakkizni ikkiga bo‘lsak, iks nechaga teng?",
       "expect": { "kind": "number", "answer": "4", "prompt": "x =" },
       "answerMode": "type",
       "skills": ["eq-one-step"],
-      "hints": ["Ayirma, bo'l: ikki iks, bu ikkita bir xil iks.", "Sakkizta toshni ikki qutiga teng bo'l. Har bir qutida nechta tosh bo'ladi?"],
-      "right": "Barakalla, to'rt! Iks to'rtga teng.",
-      "wrong": "Deyarli! Sakkizni ikkita teng qismga bo'lib ko'r.",
+      "hints": ["Ayirma, bo‘l: ikki iks, bu ikkita bir xil iks.", "Sakkizta toshni ikki qutiga teng bo‘l. Har bir qutida nechta tosh bo‘ladi?"],
+      "right": "Barakalla, to‘rt! Iks to‘rtga teng.",
+      "wrong": "Deyarli! Sakkizni ikkita teng qismga bo‘lib ko‘r.",
       "distractors": [
         {
           "answer": "6",
           "misconception": "subtract-instead-of-divide",
-          "feedback": "Ikki iks, bu iks karra ikki. Shuning uchun ikkini ayirmaymiz, sakkizni ikkiga bo'lamiz."
+          "feedback": "Ikki iks, bu iks karra ikki. Shuning uchun ikkini ayirmaymiz, sakkizni ikkiga bo‘lamiz."
         },
         {
           "answer": "16",
           "misconception": "multiply-instead-of-divide",
-          "feedback": "O'n olti, bu sakkiz karra ikki. Ikki iks sakkiz bo'lsa, bitta iks kichikroq: sakkizni ikkiga bo'lamiz."
+          "feedback": "O‘n olti, bu sakkiz karra ikki. Ikki iks sakkiz bo‘lsa, bitta iks kichikroq: sakkizni ikkiga bo‘lamiz."
         }
       ]
     },
     {
       "kind": "write",
       "id": "e-answer",
-      "text": "Javob: iks to'rtga teng.",
+      "text": "Javob: iks to‘rtga teng.",
       "chalk": [
         { "op": "write", "id": "ans", "x": 50, "y": 440, "text": "x = 4", "size": "l", "color": "yellow" },
-        { "op": "ellipse", "id": "ring", "x": 26, "y": 424, "w": 196, "h": 96, "color": "yellow" },
-        { "op": "tick", "id": "ok", "x": 244, "y": 476 }
+        { "op": "ellipse", "id": "ring", "x": 35, "y": 425, "w": 240, "h": 96, "color": "yellow" },
+        { "op": "tick", "id": "ok", "x": 292, "y": 470 }
       ]
     },
     {
       "kind": "say",
       "id": "e-check",
-      "text": "Tekshiramiz: ikki karra to'rt qo'shuv uch, o'n bir. Missiya bajarildi!",
+      "text": "Tekshiramiz: ikki karra to‘rt qo‘shuv uch, o‘n bir. Missiya bajarildi!",
       "emotion": "excited",
       "gesture": "celebrate",
       "look": "learner",

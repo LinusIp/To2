@@ -1,14 +1,14 @@
 {
   "id": "demo-frac-add-unlike",
   "skillId": "frac-add-unlike",
-  "title": "Maxrajlari har xil kasrlarni qo'shish",
+  "title": "Maxrajlari har xil kasrlarni qo‘shish",
   "tutorId": "blokbek",
   "skills": ["frac-add-unlike", "lcm", "frac-equivalent", "frac-add-like"],
   "steps": [
     {
       "kind": "say",
       "id": "f-hello",
-      "text": "Salom! Bugun maxrajlari har xil kasrlarni qo'shamiz.",
+      "text": "Salom! Bugun maxrajlari har xil kasrlarni qo‘shamiz.",
       "emotion": "happy",
       "gesture": "wave",
       "look": "learner"
@@ -16,13 +16,13 @@
     {
       "kind": "write",
       "id": "f-task",
-      "text": "Masala: ikkidan bir qo'shuv uchdan bir.",
-      "chalk": [{ "op": "latex", "id": "q", "x": 40, "y": 30, "tex": "\\frac{1}{2} + \\frac{1}{3} = ?", "size": "m" }]
+      "text": "Masala: ikkidan bir qo‘shuv uchdan bir.",
+      "chalk": [{ "op": "latex", "id": "q", "x": 40, "y": 20, "tex": "\\frac{1}{2} + \\frac{1}{3} = ?", "size": "m" }]
     },
     {
       "kind": "say",
       "id": "f-bars",
-      "text": "Keling, bloklarda ko'ramiz. Ko'k chiziq ikkidan bir, qizil chiziq uchdan bir.",
+      "text": "Keling, bloklarda ko‘ramiz. Ko‘k chiziq ikkidan bir, qizil chiziq uchdan bir.",
       "emotion": "neutral",
       "gesture": "point",
       "look": "board",
@@ -35,13 +35,13 @@
     {
       "kind": "write",
       "id": "f-trap",
-      "text": "Ko'pchilik suratni suratga, maxrajni maxrajga qo'shib yuboradi.",
-      "chalk": [{ "op": "latex", "id": "wrong", "x": 40, "y": 150, "tex": "\\frac{1}{2} + \\frac{1}{3} = \\frac{2}{5}", "size": "m" }]
+      "text": "Ko‘pchilik suratni suratga, maxrajni maxrajga qo‘shib yuboradi.",
+      "chalk": [{ "op": "latex", "id": "wrong", "x": 40, "y": 160, "tex": "\\frac{1}{2} + \\frac{1}{3} = \\frac{2}{5}", "size": "m" }]
     },
     {
       "kind": "say",
       "id": "f-fix",
-      "text": "To'xta, tekshiramiz! Qo'shsak son kattalashishi kerak, binafsha beshdan ikki esa ko'k ikkidan birdan ham qisqa.",
+      "text": "To‘xta, tekshiramiz! Qo‘shsak son kattalashishi kerak, binafsha beshdan ikki esa ko‘k ikkidan birdan ham qisqa.",
       "emotion": "thinking",
       "gesture": "think",
       "look": "board",
@@ -53,106 +53,109 @@
     {
       "kind": "write",
       "id": "f-lcm",
-      "text": "Avval bo'laklarni bir xil qilamiz, buning uchun umumiy maxraj kerak.",
-      "chalk": [{ "op": "write", "id": "lcm", "x": 40, "y": 275, "text": "EKUK(2; 3) = ?", "size": "m", "color": "yellow" }]
+      "text": "Avval bo‘laklarni bir xil qilamiz, buning uchun umumiy maxraj kerak.",
+      "chalk": [{ "op": "write", "id": "lcm", "x": 40, "y": 305, "text": "EKUK(2; 3) = ?", "size": "m", "color": "yellow" }]
     },
     {
       "kind": "ask",
       "id": "f-ask-lcm",
-      "text": "Ikkiga ham, uchga ham bo'linadigan eng kichik son qaysi?",
+      "text": "Ikkiga ham, uchga ham bo‘linadigan eng kichik son qaysi?",
       "expect": { "kind": "number", "answer": "6", "choices": ["5", "6", "12"], "prompt": "EKUK(2; 3) =" },
       "answerMode": "choice",
       "skills": ["lcm"],
       "hints": [
-        "Ikki va uchni qo'shma, besh ikkiga bo'linmaydi. O'n ikki bo'linadi, lekin u eng kichigi emas.",
-        "Ikkining karralilari: ikki, to'rt, olti. Uchning karralilari: uch, olti, to'qqiz."
+        "Ikki va uchni qo‘shma, besh ikkiga bo‘linmaydi. O‘n ikki bo‘linadi, lekin u eng kichigi emas.",
+        "Ikkining karralilari: ikki, to‘rt, olti. Uchning karralilari: uch, olti, to‘qqiz."
       ],
-      "right": "To'g'ri, olti! Olti ikkiga ham, uchga ham bo'linadi.",
-      "wrong": "Deyarli! Bu son ikkiga ham, uchga ham qoldiqsiz bo'linishi kerak.",
+      "right": "To‘g‘ri, olti! Olti ikkiga ham, uchga ham bo‘linadi.",
+      "wrong": "Deyarli! Bu son ikkiga ham, uchga ham qoldiqsiz bo‘linishi kerak.",
       "distractors": [
         {
           "answer": "5",
           "misconception": "add-for-common-denominator",
-          "feedback": "Besh, bu ikki qo'shuv uch, lekin besh ikkiga bo'linmaydi. Bizga ikkiga ham, uchga ham bo'linadigan son kerak."
+          "feedback": "Besh, bu ikki qo‘shuv uch, lekin besh ikkiga bo‘linmaydi. Bizga ikkiga ham, uchga ham bo‘linadigan son kerak."
         },
         {
           "answer": "12",
           "misconception": "common-multiple-not-least",
-          "feedback": "O'n ikki ikkiga ham, uchga ham bo'linadi, lekin u eng kichigi emas. Undan kichigi bor: olti."
+          "feedback": "O‘n ikki ikkiga ham, uchga ham bo‘linadi, lekin u eng kichigi emas. Undan kichigi bor: olti."
         }
       ]
     },
     {
       "kind": "write",
       "id": "f-sixths",
-      "text": "Har bir chiziqni olti bo'lakka bo'lamiz. Ikkidan bir, bu oltidan uch.",
+      "text": "Har bir chiziqni olti bo‘lakka bo‘lamiz. Ikkidan bir, bu oltidan uch.",
       "chalk": [
         { "op": "erase", "target": "fb5" },
-        { "op": "write", "id": "lcm", "x": 40, "y": 275, "text": "EKUK(2; 3) = 6", "size": "m" },
+        { "op": "write", "id": "lcm", "x": 40, "y": 305, "text": "EKUK(2; 3) = 6", "size": "m" },
         { "op": "fractionbar", "id": "fb1", "x": 670, "y": 80, "w": 300, "h": 44, "parts": 6, "filled": 3, "color": "blue", "label": "3/6" },
-        { "op": "write", "id": "c1", "x": 670, "y": 318, "text": "6 : 2 = 3", "size": "s", "color": "yellow" },
-        { "op": "latex", "id": "eq1", "x": 40, "y": 345, "tex": "\\frac{1}{2} = \\frac{3}{6}", "size": "m" }
+        { "op": "write", "id": "c1", "x": 670, "y": 270, "text": "6 : 2 = 3", "size": "s", "color": "yellow" },
+        { "op": "latex", "id": "eq1", "x": 40, "y": 385, "tex": "\\frac{1}{2} = \\frac{3}{6}", "size": "m" }
       ]
     },
     {
       "kind": "write",
       "id": "f-third",
-      "text": "Endi uchdan birni ham oltidan bo'laklarga aylantiramiz.",
+      "text": "Endi uchdan birni ham oltidan bo‘laklarga aylantiramiz.",
       "chalk": [
-        { "op": "write", "id": "c2", "x": 670, "y": 366, "text": "6 : 3 = 2", "size": "s", "color": "yellow" },
-        { "op": "latex", "id": "eq2", "x": 300, "y": 345, "tex": "\\frac{1}{3} = \\frac{?}{6}", "size": "m", "color": "yellow" },
-        { "op": "arrow", "id": "a1", "from": [658, 384], "to": [470, 400], "bend": 12, "color": "yellow" }
+        { "op": "write", "id": "c2", "x": 670, "y": 322, "text": "6 : 3 = 2", "size": "s", "color": "yellow" },
+        { "op": "latex", "id": "eq2", "x": 300, "y": 385, "tex": "\\frac{1}{3} = \\frac{?}{6}", "size": "m", "color": "yellow" },
+        { "op": "arrow", "id": "a1", "from": [660, 340], "to": [505, 420], "bend": 12, "color": "yellow" }
       ]
     },
     {
       "kind": "ask",
       "id": "f-ask-third",
-      "text": "Maxraj olti bo'lsa, uchdan birning surati nechaga teng bo'ladi?",
+      "text": "Maxraj olti bo‘lsa, uchdan birning surati nechaga teng bo‘ladi?",
       "expect": { "kind": "number", "answer": "2", "prompt": "1/3 = ?/6" },
       "answerMode": "type",
       "skills": ["frac-equivalent"],
       "hints": [
-        "Faqat maxrajni o'zgartirsak, kasr kichrayib qoladi. Maxraj ikki marta ko'paydi, suratni ham ikki marta ko'paytir.",
-        "Yondagi hisobga qara: oltini uchga bo'lsak, ikki chiqadi. Bir karra ikki nechaga teng?"
+        "Faqat maxrajni o‘zgartirsak, kasr kichrayib qoladi. Maxraj ikki marta ko‘paydi, suratni ham ikki marta ko‘paytir.",
+        "Yondagi hisobga qara: oltini uchga bo‘lsak, ikki chiqadi. Bir karra ikki nechaga teng?"
       ],
       "right": "Barakalla, ikki! Uchdan bir, bu oltidan ikki.",
-      "wrong": "Hechqisi yo'q! Surat ham, maxraj ham bir xil songa ko'payadi.",
+      "wrong": "Hechqisi yo‘q! Surat ham, maxraj ham bir xil songa ko‘payadi.",
       "distractors": [
         {
           "answer": "1",
           "misconception": "change-denominator-only",
-          "feedback": "Faqat maxrajni oltiga o'zgartirsak, kasr kichrayib qoladi. Maxraj ikki marta ko'paydi, suratni ham ikki marta ko'paytiramiz."
+          "feedback": "Faqat maxrajni oltiga o‘zgartirsak, kasr kichrayib qoladi. Maxraj ikki marta ko‘paydi, suratni ham ikki marta ko‘paytiramiz."
         }
       ]
     },
     {
       "kind": "write",
       "id": "f-same",
-      "text": "Endi bo'laklar bir xil, faqat suratlarni qo'shamiz.",
+      "text": "Endi bo‘laklar bir xil, faqat suratlarni qo‘shamiz.",
       "chalk": [
-        { "op": "latex", "id": "eq2", "x": 300, "y": 345, "tex": "\\frac{1}{3} = \\frac{2}{6}", "size": "m" },
+        { "op": "erase", "target": "all" },
+        { "op": "divider", "id": "div", "x": 640 },
+        { "op": "fractionbar", "id": "fb1", "x": 670, "y": 80, "w": 300, "h": 44, "parts": 6, "filled": 3, "color": "blue", "label": "3/6" },
         { "op": "fractionbar", "id": "fb2", "x": 670, "y": 190, "w": 300, "h": 44, "parts": 6, "filled": 2, "color": "red", "label": "2/6" },
-        { "op": "latex", "id": "sum", "x": 40, "y": 465, "tex": "\\frac{3}{6} + \\frac{2}{6} =", "size": "m" }
+        { "op": "latex", "id": "chain", "x": 40, "y": 30, "tex": "\\frac{1}{2} + \\frac{1}{3} =", "size": "m" },
+        { "op": "latex", "id": "sum", "x": 40, "y": 190, "tex": "\\frac{3}{6} + \\frac{2}{6} =", "size": "m" }
       ]
     },
     {
       "kind": "ask",
       "id": "f-ask-sum",
-      "text": "Oltidan uch qo'shuv oltidan ikki nechaga teng?",
+      "text": "Oltidan uch qo‘shuv oltidan ikki nechaga teng?",
       "expect": { "kind": "fraction", "answer": "5/6", "prompt": "3/6 + 2/6 =" },
       "answerMode": "type",
       "skills": ["frac-add-like", "frac-add-unlike"],
       "hints": [
-        "Maxrajlarni qo'shma! Bo'laklar o'lchami o'zgarmaydi, ular hamon oltidan bir.",
-        "Ko'k bo'laklar uchta, qizil bo'laklar ikkita. Hammasi nechta oltidan bir bo'ladi?"
+        "Maxrajlarni qo‘shma! Bo‘laklar o‘lchami o‘zgarmaydi, ular hamon oltidan bir.",
+        "Ko‘k bo‘laklar uchta, qizil bo‘laklar ikkita. Hammasi nechta oltidan bir bo‘ladi?"
       ],
-      "right": "Zo'r! Oltidan besh.",
-      "wrong": "Deyarli! Suratlarni qo'sh, maxraj esa olti bo'lib qoladi.",
+      "right": "Zo‘r! Oltidan besh.",
+      "wrong": "Deyarli! Suratlarni qo‘sh, maxraj esa olti bo‘lib qoladi.",
       "distractors": [
         {
           "answer": "5/12",
           "misconception": "add-denominators",
-          "feedback": "Maxrajlarni qo'shmaymiz, bo'laklar o'lchami o'zgarmaydi. Suratlarni qo'shamiz, maxraj olti bo'lib qoladi."
+          "feedback": "Maxrajlarni qo‘shmaymiz, bo‘laklar o‘lchami o‘zgarmaydi. Suratlarni qo‘shamiz, maxraj olti bo‘lib qoladi."
         }
       ]
     },
@@ -161,15 +164,15 @@
       "id": "f-answer",
       "text": "Javob: oltidan besh.",
       "chalk": [
-        { "op": "latex", "id": "ans", "x": 270, "y": 465, "tex": "\\frac{5}{6}", "size": "m", "color": "yellow" },
-        { "op": "ellipse", "id": "ring", "x": 246, "y": 452, "w": 92, "h": 132, "color": "yellow" },
-        { "op": "tick", "id": "ok", "x": 356, "y": 522 }
+        { "op": "latex", "id": "ans", "x": 340, "y": 190, "tex": "\\frac{5}{6}", "size": "m", "color": "yellow" },
+        { "op": "ellipse", "id": "ring", "x": 318, "y": 176, "w": 112, "h": 150, "color": "yellow" },
+        { "op": "tick", "id": "ok", "x": 445, "y": 262 }
       ]
     },
     {
       "kind": "say",
       "id": "f-bye",
-      "text": "Sen maxrajlari har xil kasrlarni qo'shishni o'rganding! Zo'r ishlading.",
+      "text": "Sen maxrajlari har xil kasrlarni qo‘shishni o‘rganding! Zo‘r ishlading.",
       "emotion": "excited",
       "gesture": "celebrate",
       "look": "learner"

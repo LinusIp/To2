@@ -8,7 +8,7 @@
     {
       "kind": "say",
       "id": "p-hello",
-      "text": "Salom! Bugun sonning foizini topishni o'rganamiz.",
+      "text": "Salom! Bugun sonning foizini topishni o‘rganamiz.",
       "emotion": "happy",
       "gesture": "wave",
       "look": "learner"
@@ -29,7 +29,7 @@
       "kind": "write",
       "id": "p-frac",
       "text": "Yigirma besh foiz, bu yuzdan yigirma besh.",
-      "chalk": [{ "op": "latex", "id": "p1", "x": 40, "y": 170, "tex": "25\\% = \\frac{25}{100} = ?", "size": "m" }]
+      "chalk": [{ "op": "latex", "id": "p1", "x": 40, "y": 190, "tex": "25\\% = \\frac{25}{100} = ?", "size": "m" }]
     },
     {
       "kind": "ask",
@@ -38,45 +38,45 @@
       "expect": { "kind": "fraction", "answer": "1/4", "choices": ["1/4", "1/25", "1/5"] },
       "answerMode": "choice",
       "skills": ["pct-intro", "frac-equivalent"],
-      "hints": ["Surat ham, maxraj ham yigirma beshga bo'linadi.", "Yuzda nechta yigirma besh bor? Yigirma besh, ellik, yetmish besh, yuz."],
-      "right": "To'g'ri, to'rtdan bir! Yigirma besh foiz, bu chorak qism.",
-      "wrong": "Deyarli! Suratni ham, maxrajni ham bir xil songa bo'l.",
+      "hints": ["Surat ham, maxraj ham yigirma beshga bo‘linadi.", "Yuzda nechta yigirma besh bor? Yigirma besh, ellik, yetmish besh, yuz."],
+      "right": "To‘g‘ri, to‘rtdan bir! Yigirma besh foiz, bu chorak qism.",
+      "wrong": "Deyarli! Suratni ham, maxrajni ham bir xil songa bo‘l.",
       "distractors": [
         {
           "answer": "1/25",
           "misconception": "divide-by-different-numbers",
-          "feedback": "Surat yigirma beshga, maxraj esa to'rtga bo'lindi. Ikkalasini bir xil songa, yigirma beshga bo'lamiz."
+          "feedback": "Surat yigirma beshga, maxraj esa to‘rtga bo‘lindi. Ikkalasini bir xil songa, yigirma beshga bo‘lamiz."
         },
         {
           "answer": "1/5",
           "misconception": "quarter-as-fifth",
-          "feedback": "Yuzda beshta yigirma bor, yigirma besh esa faqat to'rtta. Shuning uchun bu to'rtdan bir."
+          "feedback": "Yuzda beshta yigirma bor, yigirma besh esa faqat to‘rtta. Shuning uchun bu to‘rtdan bir."
         }
       ]
     },
     {
       "kind": "write",
       "id": "p-quarter",
-      "text": "Butunni to'rt bo'lakka bo'lamiz va bittasini olamiz.",
+      "text": "Butunni to‘rt bo‘lakka bo‘lamiz va bittasini olamiz.",
       "chalk": [
-        { "op": "latex", "id": "p1", "x": 40, "y": 170, "tex": "25\\% = \\frac{25}{100} = \\frac{1}{4}", "size": "m" },
+        { "op": "latex", "id": "p1", "x": 40, "y": 190, "tex": "25\\% = \\frac{25}{100} = \\frac{1}{4}", "size": "m" },
         { "op": "divider", "id": "div", "x": 640 },
         { "op": "write", "id": "c1", "x": 670, "y": 40, "text": "25 : 25 = 1", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "c2", "x": 670, "y": 86, "text": "100 : 25 = 4", "size": "s", "color": "yellow" },
-        { "op": "arrow", "id": "a1", "from": [658, 110], "to": [420, 215], "bend": 16, "color": "yellow" },
-        { "op": "fractionbar", "id": "bar", "x": 670, "y": 200, "w": 300, "parts": 4, "filled": 1, "color": "green", "label": "1/4" }
+        { "op": "write", "id": "c2", "x": 670, "y": 92, "text": "100 : 25 = 4", "size": "s", "color": "yellow" },
+        { "op": "arrow", "id": "a1", "from": [658, 112], "to": [470, 236], "bend": 10, "color": "yellow" },
+        { "op": "fractionbar", "id": "bar", "x": 670, "y": 200, "w": 300, "h": 44, "parts": 4, "filled": 1, "color": "green", "label": "1/4" }
       ]
     },
     {
       "kind": "write",
       "id": "p-trap",
       "text": "Bir yuz yigirmadan yigirma beshni ayiramiz.",
-      "chalk": [{ "op": "write", "id": "wrong", "x": 40, "y": 292, "text": "120 − 25 = 95", "size": "m" }]
+      "chalk": [{ "op": "write", "id": "wrong", "x": 40, "y": 330, "text": "120 − 25 = 95", "size": "m" }]
     },
     {
       "kind": "say",
       "id": "p-fix",
-      "text": "To'xta, tekshiramiz! Chorak qism kichik bo'lishi kerak, to'qson besh esa deyarli hamma kitob.",
+      "text": "To‘xta, tekshiramiz! Chorak qism kichik bo‘lishi kerak, to‘qson besh esa deyarli hamma kitob.",
       "emotion": "thinking",
       "gesture": "think",
       "look": "board",
@@ -85,50 +85,50 @@
     {
       "kind": "write",
       "id": "p-div",
-      "text": "Chorak qismni topish uchun sonni to'rtga bo'lamiz.",
-      "chalk": [{ "op": "write", "id": "calc", "x": 40, "y": 365, "text": "120 : 4 =", "size": "m" }]
+      "text": "Chorak qismni topish uchun sonni to‘rtga bo‘lamiz.",
+      "chalk": [{ "op": "write", "id": "calc", "x": 40, "y": 405, "text": "120 : 4 =", "size": "m" }]
     },
     {
       "kind": "ask",
       "id": "p-ask-30",
-      "text": "Bir yuz yigirmani to'rtga bo'lsak, nechchi chiqadi?",
+      "text": "Bir yuz yigirmani to‘rtga bo‘lsak, nechchi chiqadi?",
       "expect": { "kind": "number", "answer": "30", "prompt": "120 : 4 =" },
       "answerMode": "type",
       "skills": ["pct-of-number"],
       "hints": [
-        "Yigirma beshga emas, to'rtga bo'lamiz. Yigirma besh foiz, bu to'rtdan bir.",
-        "Avval yuzni to'rtga bo'l, yigirma besh. Keyin yigirmani to'rtga bo'l, besh."
+        "Yigirma beshga emas, to‘rtga bo‘lamiz. Yigirma besh foiz, bu to‘rtdan bir.",
+        "Avval yuzni to‘rtga bo‘l, yigirma besh. Keyin yigirmani to‘rtga bo‘l, besh."
       ],
-      "right": "Barakalla, o'ttiz! Kutubxonada o'ttizta ertak kitob bor.",
-      "wrong": "Hechqisi yo'q! Bir yuz yigirmani to'rtta teng guruhga bo'lib ko'r.",
+      "right": "Barakalla, o‘ttiz! Kutubxonada o‘ttizta ertak kitob bor.",
+      "wrong": "Hechqisi yo‘q! Bir yuz yigirmani to‘rtta teng guruhga bo‘lib ko‘r.",
       "distractors": [
         {
           "answer": "95",
           "misconception": "subtract-percent",
-          "feedback": "Yigirma besh foiz, bu yigirma beshni ayirish emas. Bu to'rtdan bir qism, shuning uchun to'rtga bo'lamiz."
+          "feedback": "Yigirma besh foiz, bu yigirma beshni ayirish emas. Bu to‘rtdan bir qism, shuning uchun to‘rtga bo‘lamiz."
         },
         {
           "answer": "480",
           "misconception": "multiply-instead-of-divide",
-          "feedback": "To'rt yuz sakson, bu to'rtga ko'paytirilgan son. Qismini topish uchun to'rtga bo'lamiz."
+          "feedback": "To‘rt yuz sakson, bu to‘rtga ko‘paytirilgan son. Qismini topish uchun to‘rtga bo‘lamiz."
         }
       ]
     },
     {
       "kind": "write",
       "id": "p-answer",
-      "text": "Javob: o'ttizta ertak kitob.",
+      "text": "Javob: o‘ttizta ertak kitob.",
       "chalk": [
-        { "op": "write", "id": "ans", "x": 262, "y": 365, "text": "30", "size": "m", "color": "yellow" },
-        { "op": "ellipse", "id": "ring", "x": 240, "y": 352, "w": 92, "h": 76, "color": "yellow" },
-        { "op": "tick", "id": "ok", "x": 352, "y": 392 }
+        { "op": "write", "id": "ans", "x": 310, "y": 405, "text": "30", "size": "m", "color": "yellow" },
+        { "op": "ellipse", "id": "ring", "x": 290, "y": 387, "w": 125, "h": 84, "color": "yellow" },
+        { "op": "tick", "id": "ok", "x": 420, "y": 410 }
       ]
     },
     {
       "kind": "write",
       "id": "p-try",
-      "text": "Endi o'zing sinab ko'r.",
-      "chalk": [{ "op": "write", "id": "try", "x": 40, "y": 450, "text": "80 ning 50% i = ?", "size": "m", "color": "yellow" }]
+      "text": "Endi o‘zing sinab ko‘r.",
+      "chalk": [{ "op": "write", "id": "try", "x": 40, "y": 500, "text": "80 ning 50% i = ?", "size": "s" }]
     },
     {
       "kind": "ask",
@@ -137,19 +137,19 @@
       "expect": { "kind": "number", "answer": "40", "prompt": "80 ning 50% i =" },
       "answerMode": "type",
       "skills": ["pct-of-number"],
-      "hints": ["Saksondan ellikni ayirma. Ellik foiz, bu yarmi degani.", "Saksonni ikkita teng qismga bo'l."],
-      "right": "To'g'ri, qirq kilo!",
+      "hints": ["Saksondan ellikni ayirma. Ellik foiz, bu yarmi degani.", "Saksonni ikkita teng qismga bo‘l."],
+      "right": "To‘g‘ri, qirq kilo!",
       "wrong": "Deyarli! Ellik foiz, bu butunning yarmi.",
       "distractors": [{ "answer": "30", "misconception": "subtract-percent", "feedback": "Foizni ayirmaymiz. Ellik foiz, bu yarmi, saksonning yarmi esa qirq." }]
     },
     {
       "kind": "say",
       "id": "p-done",
-      "text": "Qoida: sonni foizga ko'paytirib, yuzga bo'lamiz. Sen foizni topishni o'rganding!",
+      "text": "Qoida: sonni foizga ko‘paytirib, yuzga bo‘lamiz. Sen foizni topishni o‘rganding!",
       "emotion": "excited",
       "gesture": "celebrate",
       "look": "learner",
-      "chalk": [{ "op": "write", "id": "try", "x": 40, "y": 450, "text": "80 ning 50% i = 40", "size": "m", "color": "green" }]
+      "chalk": [{ "op": "write", "id": "try", "x": 40, "y": 500, "text": "80 ning 50% i = 40", "size": "s", "color": "green" }]
     }
   ]
 }

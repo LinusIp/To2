@@ -12,6 +12,7 @@ import {
   feedbackFor,
   skillsOf,
   SCRIPT_BOARD,
+  speechText,
   type AskStep,
   type LessonScript as Script,
   type Step,
@@ -24,12 +25,12 @@ const base = (steps: unknown[]) => ({ id: "t", skillId: "frac-add-unlike", title
 const ask = (over: Record<string, unknown> = {}) => ({
   kind: "ask",
   id: "q1",
-  text: "Ikki qo'shuv ikki nechaga teng?",
+  text: "Ikki q‘shuv ikki nechaga teng?",
   expect: { kind: "number", answer: "4" },
   hints: ["Barmoqlaringda sana."],
   skills: ["frac-add-unlike"],
-  right: "To'g'ri!",
-  wrong: "Yana urinib ko'r.",
+  right: "T‘‘ri!",
+  wrong: "Yana urinib k‘r.",
   ...over,
 });
 const mustParse = (data: unknown): Script => {
@@ -97,7 +98,7 @@ describe("validateLessonScript", () => {
   });
 
   it("spoken lines: max 2 sentences (error), digits/symbols (warn)", () => {
-    const iss = issuesOf([{ kind: "say", id: "s1", text: "Bir. Ikki. Uch." }, ask({ right: "To'g'ri, 4!" })]);
+    const iss = issuesOf([{ kind: "say", id: "s1", text: "Bir. Ikki. Uch." }, ask({ right: "T‘‘ri, 4!" })]);
     expect(iss.find((i) => i.rule === "sentences")).toMatchObject({ level: "error", stepId: "s1" });
     expect(iss.find((i) => i.rule === "tts-symbols")).toMatchObject({ level: "warn", stepId: "q1" });
   });
@@ -115,7 +116,7 @@ describe("validateLessonScript", () => {
       expect: { kind: "number", answer: "4", choices: ["3", "4", "22"] },
       distractors: [
         { answer: "3", misconception: "miscount", feedback: "Bittasini sanamading." },
-        { answer: "22", misconception: "concat-digits", feedback: "Ikki va ikkini yonma-yon yozmaymiz, qo'shamiz." },
+        { answer: "22", misconception: "concat-digits", feedback: "Ikki va ikkini yonma-yon yozmaymiz, q‘shamiz." },
       ],
       ...over,
     });
@@ -149,7 +150,7 @@ describe("validateLessonScript", () => {
     expect(msgs).toMatch(/equals the right answer/);
     expect(msgs).toMatch(/distractor "7" is not one of the choices/);
     // an open ask may list common typed mistakes without choices
-    expect(issuesOf([ask({ distractors: [{ answer: "22", misconception: "concat-digits", feedback: "Qo'shamiz." }] })])).toEqual([]);
+    expect(issuesOf([ask({ distractors: [{ answer: "22", misconception: "concat-digits", feedback: "Q‘shamiz." }] })])).toEqual([]);
   });
 
   it("skill tags: warned when missing, errors for unknown ids or a script that leaves out its own skill", () => {
@@ -182,6 +183,12 @@ describe("validateLessonScript", () => {
     expect(feedbackFor(a, " 22 ")).toMatch(/yonma-yon/);
     expect(distractorFor(a, "3")?.misconception).toBe("miscount");
     expect(feedbackFor(a, "9")).toBe(a.wrong);
+  });
+
+  it("o‘/g‘ in spoken lines use the typographic ‘ (warn); speechText gives TTS the ASCII form", () => {
+    const iss = issuesOf([{ kind: "say", id: "s1", text: "Bugun qo'shamiz." }, { kind: "say", id: "s2", text: "Ya'ni, qo‘shamiz." }, ask()]);
+    expect(iss.map((i) => `${i.level} ${i.stepId} ${i.rule}`)).toEqual(["warn s1 apostrophe"]);
+    expect(speechText("To‘g‘ri, ya'ni o’n ikki, oʻn uch")).toBe("To'g'ri, ya'ni o'n ikki, o'n uch");
   });
 
   it("chalk must stay inside the 1000×620 authoring box", () => {

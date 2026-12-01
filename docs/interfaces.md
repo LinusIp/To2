@@ -277,6 +277,13 @@ Branch `feat/games-v4`. Built from `mockup/games-v4/` (1 hub, 2 race start, 3 re
 - **Runner (To2-ai-tutor / To2-scene):** on a miss, say `feedbackFor(step, given)` (the matching distractor's feedback, else `wrong`), then `hints[n]` as before. Report `distractorFor(step, given)?.misconception` to To2-plans with the attempt.
 - **Data:** `PATH_SCRIPTS` (the first 5 grade-5 path lessons, in order: `nat-place-value`, `nat-add-sub`, `nat-mul`, `nat-div`, `nat-order-ops`), `DEMO_SCRIPTS` (same 4 keys as before), `LESSON_SCRIPTS` (all 9), `scriptFor(skillId)`. `demoScriptFor` is now an alias of `scriptFor`.
 - **Board convention (unchanged):** main work x 40–600, top → down. A `divider` at x 640, with side calculations at x ≥ 660, y < 430, yellow, size `s`. The `SIDE_BOARD` slate (560,430) stays empty. The answer is yellow `ans`, with a yellow ellipse and a `tick`. At most 1 `strike`.
+- **o‘/g‘ (QA #19, 1 Dec):**
+  - Lesson captions and speech now write o‘/g‘ with the typographic `‘` (U+2018), like the UI. The tutuq belgisi stays ASCII (`ya'ni`).
+  - Ids, skill tags and misconception ids stay ASCII. The checker and voice matching (`spoken.ts`) already treat `‘` and `'` as the same.
+  - `validateLessonScript` warns on o'/g' with an ASCII or look-alike apostrophe.
+  - **Need from To2-ai-tutor (`/api/tts`) / the runner:** pass lesson text through `speechText(text)` (`src/lib/lesson/script.ts`) before TTS and its cache key. It maps `‘ ’ ʻ ʼ` back to `'`, so VoiceLab gets exactly the text it got before.
+    - That keeps the same pronunciation and every already-cached clip (0 new credits).
+    - Today `/api/tts` sends the text as it is, so un-normalised `‘` lines would be new cache keys, and VoiceLab's reading of `‘` is unverified.
 ## To2-ai-tutor: lesson runner
 Branch `feat/lesson-runner`. Code: `src/lib/lesson/runner.ts` (+ `runner.test.ts`), `src/lib/lesson/tutorClient.ts`,
 `/api/tutor` `format: "steps"`, `src/lib/ai/{llmSteps,safety}.ts`, `src/lib/ai/evals/`.
@@ -346,23 +353,6 @@ line is replaced) before it is sent, so before TTS. Evals: `pnpm vitest run src/
 live only with the user's credit OK: `EVAL_BASE=http://localhost:<port> pnpm vitest run src/lib/ai/evals`.
 
 ## To2-progress: v4 data
-
-**Board coordinates (agreed with To2-scene, 1 Dec 2026; confirmed in their section on `feat/classroom-stage`, commit 2f7820d / PR #6):**
-- Chalk coordinates stay the flat **1000×625** board (`BOARD_W`/`BOARD_H`, `FLAT` in the stage). Nothing changes in board or stage code.
-- Lesson scripts keep every stroke inside a **1000×620 authoring box** (`SCRIPT_BOARD` in `src/lib/lesson/script.ts`): the user's "1000×620", with 5 px clear at the bottom so the warp and the chalk tray never clip ink.
-- `validateLessonScript` warns on chalk outside that box. The lesson tests check every real handwriting stroke against it.
-
-**Format additions (backward compatible; old scripts still parse):**
-- `LessonScript.skills?: string[]` and `AskStep.skills?: string[]`: skill ids from `src/data/skills.uz.json`. The lesson's own `skillId` comes first. `skillsOf(script, step?)` falls back to `[skillId]`. Validation warns when they're missing, and errors on unknown ids when `{ skillIds }` is passed.
-- **Choice asks show exactly 3 answers** (`CHOICE_COUNT`): the right one + 2 distractors. This is an error otherwise, and it applies to every ask that carries `expect.choices`. Open asks (`answerMode: "type" | "voice"`) need no choices.
-- `AskStep.distractors?: { answer, misconception, feedback }[]`:
-  - every wrong choice must have one;
-  - `misconception` is a kebab-case id from `src/data/lessons/misconceptions.ts` (`MISCONCEPTIONS`, each with its fixing skill);
-  - `feedback` is a spoken line (≤ 2 sentences, why it's tempting + the fix);
-  - open asks may list common typed answers the same way.
-- **Runner (To2-ai-tutor / To2-scene):** on a miss, say `feedbackFor(step, given)` (the matching distractor's feedback, else `wrong`), then `hints[n]` as before. Report `distractorFor(step, given)?.misconception` to To2-plans with the attempt.
-- **Data:** `PATH_SCRIPTS` (the first 5 grade-5 path lessons, in order: `nat-place-value`, `nat-add-sub`, `nat-mul`, `nat-div`, `nat-order-ops`), `DEMO_SCRIPTS` (same 4 keys as before), `LESSON_SCRIPTS` (all 9), `scriptFor(skillId)`. `demoScriptFor` is now an alias of `scriptFor`.
-- **Board convention (unchanged):** main work x 40–600, top → down. A `divider` at x 640, with side calculations at x ≥ 660, y < 430, yellow, size `s`. The `SIDE_BOARD` slate (560,430) stays empty. The answer is yellow `ans`, with a yellow ellipse and a `tick`. At most 1 `strike`.
 
 Branch `feat/progress-v4`. Data for OnbGoal, GoalDone, OnbReminder, Streak, Achievements, ParentPin, ParentDash, Review,
 AllDone, OnbProfile (avatar colour / with parent) and OnbPlacement. **Screens import only `@/lib/progress/client`**

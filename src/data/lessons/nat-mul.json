@@ -1,14 +1,14 @@
 {
   "id": "path-nat-mul",
   "skillId": "nat-mul",
-  "title": "Natural sonlarni ko'paytirish",
+  "title": "Natural sonlarni ko‘paytirish",
   "tutorId": "ziyo",
   "skills": ["nat-mul", "nat-add-sub"],
   "steps": [
     {
       "kind": "say",
       "id": "m-hello",
-      "text": "Salom, men Ziyo! Bugun ko'paytirishni o'rganamiz.",
+      "text": "Salom, men Ziyo! Bugun ko‘paytirishni o‘rganamiz.",
       "emotion": "happy",
       "gesture": "wave",
       "look": "learner"
@@ -16,7 +16,7 @@
     {
       "kind": "write",
       "id": "m-blocks",
-      "text": "Doskaga qara: to'rtta qator, har birida beshtadan kubik.",
+      "text": "Doskaga qara: to‘rtta qator, har birida beshtadan kubik.",
       "chalk": [
         { "op": "write", "id": "sum", "x": 40, "y": 30, "text": "5 + 5 + 5 + 5 = ?", "size": "m" },
         { "op": "divider", "id": "div", "x": 640 },
@@ -29,25 +29,25 @@
     {
       "kind": "say",
       "id": "m-short",
-      "text": "Beshni to'rt marta qo'shish o'rniga qisqa yozamiz. Bu to'rt karra besh deyiladi.",
+      "text": "Beshni to‘rt marta qo‘shish o‘rniga qisqa yozamiz. Bu to‘rt karra besh deyiladi.",
       "emotion": "neutral",
       "gesture": "point",
       "look": "board",
-      "chalk": [{ "op": "write", "id": "mul", "x": 40, "y": 110, "text": "4 · 5 = ?", "size": "m" }]
+      "chalk": [{ "op": "write", "id": "mul", "x": 40, "y": 105, "text": "4 · 5 = ?", "size": "m" }]
     },
     {
       "kind": "ask",
       "id": "m-ask-20",
-      "text": "Endi sen ayt: to'rt karra besh nechaga teng?",
+      "text": "Endi sen ayt: to‘rt karra besh nechaga teng?",
       "expect": { "kind": "number", "answer": "20", "choices": ["15", "20", "25"], "prompt": "4 · 5 =" },
       "answerMode": "choice",
       "skills": ["nat-mul"],
-      "hints": ["To'rtta beshlikni qo'shib ko'r: besh, o'n, o'n besh…", "Har bir qatorda beshta kubik, qatorlar esa to'rtta."],
-      "right": "To'g'ri, yigirma! To'rtta beshlik, yigirma.",
-      "wrong": "Deyarli! Qatorlarni bittadan sanab ko'r.",
+      "hints": ["To‘rtta beshlikni qo‘shib ko‘r: besh, o‘n, o‘n besh…", "Har bir qatorda beshta kubik, qatorlar esa to‘rtta."],
+      "right": "To‘g‘ri, yigirma! To‘rtta beshlik, yigirma.",
+      "wrong": "Deyarli! Qatorlarni bittadan sanab ko‘r.",
       "distractors": [
-        { "answer": "15", "misconception": "miscount-groups", "feedback": "O'n besh, bu uchta beshlik. Bizda esa to'rtta beshlik bor." },
-        { "answer": "25", "misconception": "extra-group", "feedback": "Yigirma besh, bu beshta beshlik. Qatorlarni qayta sana, ular to'rtta." }
+        { "answer": "15", "misconception": "miscount-groups", "feedback": "O‘n besh, bu uchta beshlik. Bizda esa to‘rtta beshlik bor." },
+        { "answer": "25", "misconception": "extra-group", "feedback": "Yigirma besh, bu beshta beshlik. Qatorlarni qayta sana, ular to‘rtta." }
       ]
     },
     {
@@ -55,19 +55,19 @@
       "id": "m-20",
       "chalk": [
         { "op": "write", "id": "sum", "x": 40, "y": 30, "text": "5 + 5 + 5 + 5 = 20", "size": "m" },
-        { "op": "write", "id": "mul", "x": 40, "y": 110, "text": "4 · 5 = 20", "size": "m" }
+        { "op": "write", "id": "mul", "x": 40, "y": 105, "text": "4 · 5 = 20", "size": "m" }
       ]
     },
     {
       "kind": "write",
       "id": "m-task2",
-      "text": "Endi kattaroq son: yigirma uch karra to'rt.",
-      "chalk": [{ "op": "write", "id": "q2", "x": 40, "y": 200, "text": "23 · 4 =", "size": "m" }]
+      "text": "Endi kattaroq son: yigirma uch karra to‘rt.",
+      "chalk": [{ "op": "write", "id": "q2", "x": 40, "y": 195, "text": "23 · 4 =", "size": "m" }]
     },
     {
       "kind": "say",
       "id": "m-split",
-      "text": "Yigirma uchni o'nlik va birlikka ajratamiz: yigirma va uch. Har birini to'rtga ko'paytiramiz.",
+      "text": "Yigirma uchni o‘nlik va birlikka ajratamiz: yigirma va uch. Har birini to‘rtga ko‘paytiramiz.",
       "emotion": "neutral",
       "gesture": "point",
       "look": "board",
@@ -76,7 +76,7 @@
     {
       "kind": "write",
       "id": "m-parts",
-      "text": "Yigirma karra to'rt, sakson. Uch karra to'rt, o'n ikki.",
+      "text": "Yigirma karra to‘rt, sakson. Uch karra to‘rt, o‘n ikki.",
       "chalk": [
         { "op": "write", "id": "c2", "x": 670, "y": 320, "text": "20 · 4 = 80", "size": "s", "color": "yellow" },
         { "op": "write", "id": "c3", "x": 670, "y": 370, "text": "3 · 4 = 12", "size": "s", "color": "yellow" }
@@ -85,62 +85,62 @@
     {
       "kind": "ask",
       "id": "m-ask-92",
-      "text": "Sakson qo'shuv o'n ikki. Demak, yigirma uch karra to'rt nechaga teng?",
+      "text": "Sakson qo‘shuv o‘n ikki. Demak, yigirma uch karra to‘rt nechaga teng?",
       "expect": { "kind": "number", "answer": "92", "choices": ["812", "83", "92"], "prompt": "23 · 4 =" },
       "answerMode": "choice",
       "skills": ["nat-mul", "nat-add-sub"],
-      "hints": ["Bo'laklarni yonma-yon yozmaymiz, ularni qo'shamiz.", "Sakson qo'shuv o'n ikki: sakson, to'qson, to'qson ikki."],
-      "right": "Barakalla, to'qson ikki!",
-      "wrong": "Deyarli! Ikkala bo'lakni ham to'rtga ko'paytir, keyin qo'sh.",
+      "hints": ["Bo‘laklarni yonma-yon yozmaymiz, ularni qo‘shamiz.", "Sakson qo‘shuv o‘n ikki: sakson, to‘qson, to‘qson ikki."],
+      "right": "Barakalla, to‘qson ikki!",
+      "wrong": "Deyarli! Ikkala bo‘lakni ham to‘rtga ko‘paytir, keyin qo‘sh.",
       "distractors": [
         {
           "answer": "812",
           "misconception": "concat-partial-products",
-          "feedback": "Sakkiz va o'n ikki yonma-yon yozilib qoldi. Ikki karra to'rt aslida sakson, unga o'n ikkini qo'shamiz."
+          "feedback": "Sakkiz va o‘n ikki yonma-yon yozilib qoldi. Ikki karra to‘rt aslida sakson, unga o‘n ikkini qo‘shamiz."
         },
         {
           "answer": "83",
           "misconception": "multiply-one-part-only",
-          "feedback": "Faqat yigirma to'rtga ko'paytirildi, uch esa ko'paytirilmay qoldi. Uchni ham to'rtga ko'paytiramiz."
+          "feedback": "Faqat yigirma to‘rtga ko‘paytirildi, uch esa ko‘paytirilmay qoldi. Uchni ham to‘rtga ko‘paytiramiz."
         }
       ]
     },
     {
       "kind": "write",
       "id": "m-answer",
-      "text": "Javob: to'qson ikki.",
+      "text": "Javob: to‘qson ikki.",
       "chalk": [
-        { "op": "write", "id": "ans", "x": 236, "y": 200, "text": "92", "size": "m", "color": "yellow" },
-        { "op": "ellipse", "id": "ring", "x": 216, "y": 186, "w": 110, "h": 80, "color": "yellow" },
-        { "op": "tick", "id": "ok", "x": 342, "y": 214 }
+        { "op": "write", "id": "ans", "x": 285, "y": 195, "text": "92", "size": "m", "color": "yellow" },
+        { "op": "ellipse", "id": "ring", "x": 265, "y": 173, "w": 125, "h": 84, "color": "yellow" },
+        { "op": "tick", "id": "ok", "x": 400, "y": 200 }
       ]
     },
     {
       "kind": "write",
       "id": "m-try",
-      "text": "Endi o'zing: o'n to'rt karra uch.",
+      "text": "Endi o‘zing: o‘n to‘rt karra uch.",
       "chalk": [{ "op": "write", "id": "try", "x": 40, "y": 300, "text": "14 · 3 = ?", "size": "m" }]
     },
     {
       "kind": "ask",
       "id": "m-ask-42",
-      "text": "O'n to'rt karra uch nechaga teng?",
+      "text": "O‘n to‘rt karra uch nechaga teng?",
       "expect": { "kind": "number", "answer": "42", "prompt": "14 · 3 =" },
       "answerMode": "type",
       "skills": ["nat-mul"],
-      "hints": ["O'n to'rtni o'n va to'rtga ajrat, ikkalasini ham uchga ko'paytir.", "O'n karra uch, o'ttiz. To'rt karra uch, o'n ikki."],
-      "right": "Zo'r, qirq ikki!",
-      "wrong": "Hechqisi yo'q! O'n to'rtni o'nlik va birlikka ajratib ko'r.",
+      "hints": ["O‘n to‘rtni o‘n va to‘rtga ajrat, ikkalasini ham uchga ko‘paytir.", "O‘n karra uch, o‘ttiz. To‘rt karra uch, o‘n ikki."],
+      "right": "Zo‘r, qirq ikki!",
+      "wrong": "Hechqisi yo‘q! O‘n to‘rtni o‘nlik va birlikka ajratib ko‘r.",
       "distractors": [
         {
           "answer": "17",
           "misconception": "add-instead-of-multiply",
-          "feedback": "O'n yetti, bu o'n to'rt qo'shuv uch. Bizga esa o'n to'rt karra uch kerak."
+          "feedback": "O‘n yetti, bu o‘n to‘rt qo‘shuv uch. Bizga esa o‘n to‘rt karra uch kerak."
         },
         {
           "answer": "312",
           "misconception": "concat-partial-products",
-          "feedback": "Uch va o'n ikkini yonma-yon yozmaymiz. O'n karra uch aslida o'ttiz, unga o'n ikkini qo'shamiz."
+          "feedback": "Uch va o‘n ikkini yonma-yon yozmaymiz. O‘n karra uch aslida o‘ttiz, unga o‘n ikkini qo‘shamiz."
         }
       ]
     },
@@ -152,7 +152,7 @@
     {
       "kind": "say",
       "id": "m-bye",
-      "text": "Sen ko'paytirishni o'rganding! Endi katta sonlarni ham bo'laklab ko'paytira olasan.",
+      "text": "Sen ko‘paytirishni o‘rganding! Endi katta sonlarni ham bo‘laklab ko‘paytira olasan.",
       "emotion": "excited",
       "gesture": "celebrate",
       "look": "learner"

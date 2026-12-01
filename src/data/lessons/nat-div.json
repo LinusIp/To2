@@ -1,14 +1,14 @@
 {
   "id": "path-nat-div",
   "skillId": "nat-div",
-  "title": "Natural sonlarni bo'lish",
+  "title": "Natural sonlarni bo‘lish",
   "tutorId": "lola",
   "skills": ["nat-div", "nat-mul", "nat-add-sub"],
   "steps": [
     {
       "kind": "say",
       "id": "d-hello",
-      "text": "Salom, men Lola! Bugun bo'lishni o'rganamiz.",
+      "text": "Salom, men Lola! Bugun bo‘lishni o‘rganamiz.",
       "emotion": "happy",
       "gesture": "wave",
       "look": "learner"
@@ -16,7 +16,7 @@
     {
       "kind": "write",
       "id": "d-task",
-      "text": "Masala: o'n ikkita somsani uchta do'stga teng bo'lamiz.",
+      "text": "Masala: o‘n ikkita somsani uchta do‘stga teng bo‘lamiz.",
       "chalk": [
         { "op": "write", "id": "q", "x": 40, "y": 30, "text": "12 : 3 = ?", "size": "m" },
         { "op": "divider", "id": "div", "x": 640 },
@@ -26,33 +26,33 @@
     {
       "kind": "ask",
       "id": "d-ask-4",
-      "text": "Har bir do'stga nechta somsa tegadi?",
+      "text": "Har bir do‘stga nechta somsa tegadi?",
       "expect": { "kind": "number", "answer": "4", "choices": ["4", "9", "36"], "prompt": "12 : 3 =" },
       "answerMode": "choice",
       "skills": ["nat-div"],
       "hints": [
-        "Bo'lish, bu teng ulashish: har biriga bittadan beramiz, somsalar tugaguncha.",
-        "Har biriga uchtadan bersak, to'qqizta ketadi. Yana uchta somsa qoldi-ku!"
+        "Bo‘lish, bu teng ulashish: har biriga bittadan beramiz, somsalar tugaguncha.",
+        "Har biriga uchtadan bersak, to‘qqizta ketadi. Yana uchta somsa qoldi-ku!"
       ],
-      "right": "To'g'ri, to'rtta! O'n ikki bo'lingan uch, to'rt.",
-      "wrong": "Deyarli! Somsalarni uchta teng guruhga bo'lib ko'r.",
+      "right": "To‘g‘ri, to‘rtta! O‘n ikki bo‘lingan uch, to‘rt.",
+      "wrong": "Deyarli! Somsalarni uchta teng guruhga bo‘lib ko‘r.",
       "distractors": [
         {
           "answer": "9",
           "misconception": "subtract-instead-of-divide",
-          "feedback": "To'qqiz, bu o'n ikki ayiruv uch. Biz ayirmaymiz, uchta teng guruhga bo'lamiz."
+          "feedback": "To‘qqiz, bu o‘n ikki ayiruv uch. Biz ayirmaymiz, uchta teng guruhga bo‘lamiz."
         },
         {
           "answer": "36",
           "misconception": "multiply-instead-of-divide",
-          "feedback": "O'ttiz olti, bu o'n ikki karra uch. Bo'lganda son kichrayadi, kattalashmaydi."
+          "feedback": "O‘ttiz olti, bu o‘n ikki karra uch. Bo‘lganda son kichrayadi, kattalashmaydi."
         }
       ]
     },
     {
       "kind": "write",
       "id": "d-share",
-      "text": "Mana: uchta do'st, har biriga to'rttadan.",
+      "text": "Mana: uchta do‘st, har biriga to‘rttadan.",
       "chalk": [
         { "op": "erase", "target": "pile" },
         { "op": "write", "id": "q", "x": 40, "y": 30, "text": "12 : 3 = 4", "size": "m" },
@@ -64,22 +64,22 @@
     {
       "kind": "say",
       "id": "d-check",
-      "text": "Bo'lishni ko'paytirish bilan tekshiramiz. To'rt karra uch, o'n ikki, demak to'g'ri.",
+      "text": "Bo‘lishni ko‘paytirish bilan tekshiramiz. To‘rt karra uch, o‘n ikki, demak to‘g‘ri.",
       "emotion": "neutral",
       "gesture": "point",
       "look": "board",
-      "chalk": [{ "op": "write", "id": "chk", "x": 40, "y": 110, "text": "4 · 3 = 12", "size": "m", "color": "green" }]
+      "chalk": [{ "op": "write", "id": "chk", "x": 40, "y": 105, "text": "4 · 3 = 12", "size": "m", "color": "green" }]
     },
     {
       "kind": "write",
       "id": "d-task2",
-      "text": "Endi kattaroq: to'qson oltini to'rtga bo'lamiz.",
-      "chalk": [{ "op": "write", "id": "q2", "x": 40, "y": 200, "text": "96 : 4 =", "size": "m" }]
+      "text": "Endi kattaroq: to‘qson oltini to‘rtga bo‘lamiz.",
+      "chalk": [{ "op": "write", "id": "q2", "x": 40, "y": 195, "text": "96 : 4 =", "size": "m" }]
     },
     {
       "kind": "say",
       "id": "d-split",
-      "text": "To'qson oltini qulay bo'laklarga ajratamiz: sakson va o'n olti. Sakson bo'lingan to'rt, yigirma.",
+      "text": "To‘qson oltini qulay bo‘laklarga ajratamiz: sakson va o‘n olti. Sakson bo‘lingan to‘rt, yigirma.",
       "emotion": "neutral",
       "gesture": "point",
       "look": "board",
@@ -92,23 +92,23 @@
     {
       "kind": "ask",
       "id": "d-ask-16",
-      "text": "O'n oltini to'rtga bo'lsak, nechchi chiqadi?",
+      "text": "O‘n oltini to‘rtga bo‘lsak, nechchi chiqadi?",
       "expect": { "kind": "number", "answer": "4", "prompt": "16 : 4 =" },
       "answerMode": "type",
       "skills": ["nat-div"],
-      "hints": ["To'rtni necha marta olsak, o'n olti bo'ladi?", "To'rt, sakkiz, o'n ikki, o'n olti: nechta to'rtlik sanading?"],
-      "right": "To'g'ri, to'rt!",
-      "wrong": "Hechqisi yo'q! To'rtni necha marta qo'shsak, o'n olti bo'ladi?",
+      "hints": ["To‘rtni necha marta olsak, o‘n olti bo‘ladi?", "To‘rt, sakkiz, o‘n ikki, o‘n olti: nechta to‘rtlik sanading?"],
+      "right": "To‘g‘ri, to‘rt!",
+      "wrong": "Hechqisi yo‘q! To‘rtni necha marta qo‘shsak, o‘n olti bo‘ladi?",
       "distractors": [
         {
           "answer": "12",
           "misconception": "subtract-instead-of-divide",
-          "feedback": "O'n ikki, bu o'n olti ayiruv to'rt. Bo'lishda o'n oltida nechta to'rtlik borligini sanaymiz."
+          "feedback": "O‘n ikki, bu o‘n olti ayiruv to‘rt. Bo‘lishda o‘n oltida nechta to‘rtlik borligini sanaymiz."
         },
         {
           "answer": "64",
           "misconception": "multiply-instead-of-divide",
-          "feedback": "Oltmish to'rt, bu o'n olti karra to'rt. Bo'lsak, son kichrayadi."
+          "feedback": "Oltmish to‘rt, bu o‘n olti karra to‘rt. Bo‘lsak, son kichrayadi."
         }
       ]
     },
@@ -120,40 +120,40 @@
     {
       "kind": "ask",
       "id": "d-ask-24",
-      "text": "Endi ikkala bo'lakni birlashtir. To'qson olti bo'lingan to'rt nechaga teng?",
+      "text": "Endi ikkala bo‘lakni birlashtir. To‘qson olti bo‘lingan to‘rt nechaga teng?",
       "expect": { "kind": "number", "answer": "24", "choices": ["21", "24", "92"], "prompt": "96 : 4 =" },
       "answerMode": "choice",
       "skills": ["nat-div", "nat-add-sub"],
-      "hints": ["Ikkala bo'lakning javobini qo'shamiz.", "Yondagi hisobga qara: yigirma va to'rt."],
-      "right": "Barakalla, yigirma to'rt!",
-      "wrong": "Deyarli! Ikkala bo'lakning bo'linmasini qo'shib ko'r.",
+      "hints": ["Ikkala bo‘lakning javobini qo‘shamiz.", "Yondagi hisobga qara: yigirma va to‘rt."],
+      "right": "Barakalla, yigirma to‘rt!",
+      "wrong": "Deyarli! Ikkala bo‘lakning bo‘linmasini qo‘shib ko‘r.",
       "distractors": [
         {
           "answer": "21",
           "misconception": "divide-digits-separately",
-          "feedback": "Raqamlarni alohida bo'lib, qoldiqlarni tashlab yuborib bo'lmaydi. To'qson oltini sakson va o'n oltiga ajratib bo'lamiz."
+          "feedback": "Raqamlarni alohida bo‘lib, qoldiqlarni tashlab yuborib bo‘lmaydi. To‘qson oltini sakson va o‘n oltiga ajratib bo‘lamiz."
         },
         {
           "answer": "92",
           "misconception": "subtract-instead-of-divide",
-          "feedback": "To'qson ikki, bu to'qson olti ayiruv to'rt. Bizga ayirish emas, bo'lish kerak."
+          "feedback": "To‘qson ikki, bu to‘qson olti ayiruv to‘rt. Bizga ayirish emas, bo‘lish kerak."
         }
       ]
     },
     {
       "kind": "write",
       "id": "d-answer",
-      "text": "Javob: yigirma to'rt.",
+      "text": "Javob: yigirma to‘rt.",
       "chalk": [
-        { "op": "write", "id": "ans", "x": 236, "y": 200, "text": "24", "size": "m", "color": "yellow" },
-        { "op": "ellipse", "id": "ring", "x": 216, "y": 186, "w": 110, "h": 80, "color": "yellow" },
-        { "op": "tick", "id": "ok", "x": 342, "y": 214 }
+        { "op": "write", "id": "ans", "x": 290, "y": 195, "text": "24", "size": "m", "color": "yellow" },
+        { "op": "ellipse", "id": "ring", "x": 270, "y": 173, "w": 125, "h": 84, "color": "yellow" },
+        { "op": "tick", "id": "ok", "x": 405, "y": 200 }
       ]
     },
     {
       "kind": "say",
       "id": "d-check2",
-      "text": "Tekshiramiz: yigirma to'rt karra to'rt, to'qson olti. Bo'lish to'g'ri chiqdi!",
+      "text": "Tekshiramiz: yigirma to‘rt karra to‘rt, to‘qson olti. Bo‘lish to‘g‘ri chiqdi!",
       "emotion": "happy",
       "gesture": "thumbsUp",
       "look": "board",
@@ -162,7 +162,7 @@
     {
       "kind": "say",
       "id": "d-bye",
-      "text": "Sen bo'lishni o'rganding va uni ko'paytirish bilan tekshirding! Zo'r ishlading.",
+      "text": "Sen bo‘lishni o‘rganding va uni ko‘paytirish bilan tekshirding! Zo‘r ishlading.",
       "emotion": "excited",
       "gesture": "celebrate",
       "look": "learner"
