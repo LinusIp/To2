@@ -106,7 +106,7 @@ export const sx = {
     combo: (n: number, xp: number) => `${n} ta ketma-ket to‘g‘ri · +${xp} XP`,
     plusXp: (xp: number) => `+${xp} XP`,
     rightAnswer: (a: string) => `To‘g‘ri javob: ${a}`,
-    again: "Bu savol dars oxirida yana chiqadi.",
+    again: "Bu savol Takrorlash bo‘limida yana chiqadi.",
     gotIt: "Tushundim",
     next: "Davom etish",
     exitTitle: "Hozir chiqib ketasanmi?",

@@ -18,6 +18,7 @@ import { setAppNavigator } from "@/lib/client/navigate";
 import { Icon, Logo, type IconName } from "./icons";
 import TutorPortrait from "@/components/characters/TutorPortrait";
 import { Toaster } from "./Toast";
+import SystemOverlay from "@/components/screens/SystemOverlay";
 import { brand } from "@/config/brand";
 import { groundFor, shellFor, tabActive, type ShellSpec } from "./shellRoutes";
 import { applyGround } from "@/lib/client/ground";
@@ -53,6 +54,7 @@ export default function TabShell({ children }: { children: React.ReactNode }) {
   return (
     <>
       {spec.mode === "none" ? children : <Chrome spec={spec} path={path}>{children}</Chrome>}
+      <SystemOverlay />
       <Toaster />
     </>
   );
