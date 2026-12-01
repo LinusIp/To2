@@ -5,8 +5,10 @@
 //
 // format "steps" (design v4, docs/interfaces-v4.md §5): the same stream, but `step` events carrying lesson-script
 // Steps (src/lib/lesson/script.ts) for the lesson runner (src/lib/lesson/runner.ts):
-//   lesson    → the demo SCRIPT, the cached generated steps, or the LLM writing Step[] (stepsLessonMessages),
-//               each object zod-validated with parseSteps, made safe, laid out; retry once; canned fallback.
+//   lesson    → demo-first: a bundled lesson SCRIPT (src/data/lessons: the 4 demos + the grade-5 path lessons; meta
+//               source "demo") unless `fresh`; then the cached generated steps, or the LLM writing Step[]
+//               (stepsLessonMessages), each object zod-validated with parseSteps, made safe, fitted to script v4.1
+//               (3 choices, named distractors — else a typed ask), laid out; retry once; canned fallback.
 //   interrupt → the same answer sources as segments (pinned, mock, cache, LLM); each laid-out answer segment goes out
 //               as a `say` step (the runner asks "Tushunarli bo'ldimi?" itself, so the check is not sent).
 // Safety (both formats): unsafe / personal / off-topic questions get a fixed redirect line before any LLM call, and
@@ -25,7 +27,7 @@ import { demoLessonFor, mockInterrupt } from "@/lib/ai/mock/lessons";
 import { cannedLesson } from "@/lib/ai/canned";
 import { TOPIC_EXAMPLE_SEGMENTS } from "@/lib/ai/prompts/examples";
 import { getSkill } from "@/data/skills";
-import { demoScriptFor } from "@/data/lessons";
+import { scriptFor } from "@/data/lessons";
 import { Step, parseSteps, type Step as ScriptStep } from "@/lib/lesson/script";
 import { newStepState, segmentToAnswerStep, segmentsToSteps, stepContinuationMessages, stepFromLLM, stepsFromText } from "@/lib/ai/llmSteps";
 import { stepsLessonMessages } from "@/lib/ai/prompts/tutor.uz";
@@ -213,7 +215,8 @@ export async function POST(req: Request) {
 
   /** format "steps", mode "lesson": demo script → cached steps → canned (mock / rate limit) → LLM (retry once) → canned */
   const lessonSteps = async () => {
-    const script = demoScriptFor(skill.id);
+    // demo-first: a bundled lesson script (the 4 demos + the grade-5 path lessons) always wins, unless `fresh`
+    const script = scriptFor(skill.id);
     const cacheKey = `lesson-steps:v1:${skill.id}:${ch.id}`;
     const priorSteps = (b.resume?.prior ?? []).flatMap((p) => {
       const r = Step.safeParse(p);

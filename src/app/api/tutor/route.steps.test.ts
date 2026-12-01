@@ -2,7 +2,7 @@
 // the cached / pinned / mock answers keep working. Stub LLM — 0 credits.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { parseSteps, type Step } from "@/lib/lesson/script";
-import { DEMO_SCRIPTS } from "@/data/lessons";
+import { DEMO_SCRIPTS, LESSON_SCRIPTS } from "@/data/lessons";
 import { PERSONAL_LINE, UNSAFE_LINE, OFFTOPIC_LINE } from "@/lib/ai/safety";
 
 const store = new Map<string, string>();
@@ -54,6 +54,8 @@ async function tutor(body: Record<string, unknown>) {
   return { meta: ev("meta"), steps: ev("step") as Step[], segments: ev("segment"), done: ev("done").length === 1 };
 }
 
+/** a skill with no bundled lesson script (bundled scripts always come first — see the demo-first tests) */
+const NO_SCRIPT = "lcm";
 const say = (id: string, text: string, extra: object = {}) => ({ kind: "say", id, text, ...extra });
 const ask = {
   kind: "ask",
@@ -80,6 +82,17 @@ describe("/api/tutor format steps — lesson", () => {
     expect(llm.calls).toBe(0);
   });
 
+  it("demo-first: a bundled grade-5 path script (nat-add-sub) is served before cache / LLM", async () => {
+    llm.stream = [JSON.stringify([say("a", "LLM darsi.")])];
+    const r = await tutor({ mode: "lesson", skillId: "nat-add-sub" });
+    expect(r.meta[0]).toMatchObject({ source: "demo", scriptId: LESSON_SCRIPTS["nat-add-sub"].id });
+    expect(r.steps).toEqual(LESSON_SCRIPTS["nat-add-sub"].steps);
+    expect(llm.calls).toBe(0);
+    // fresh: true skips the bundled script and asks the LLM
+    const fresh = await tutor({ mode: "lesson", skillId: "nat-add-sub", fresh: true });
+    expect(fresh.meta[0]).toMatchObject({ source: "llm" });
+  });
+
   it("LLM steps: each object validated (bad ones dropped), made safe, laid out; cached for next time", async () => {
     const steps = [
       say("a", "Salom! Batafsil: https://example.com saytiga kir.", { chalk: [{ op: "write", id: "t", x: 40, y: 40, text: "2 + 3", size: "m" }] }),
@@ -89,7 +102,7 @@ describe("/api/tutor format steps — lesson", () => {
     ];
     const json = JSON.stringify(steps);
     llm.stream = [json.slice(0, 40), json.slice(40, 120), json.slice(120)];
-    const r = await tutor({ mode: "lesson", skillId: "nat-add-sub" });
+    const r = await tutor({ mode: "lesson", skillId: NO_SCRIPT });
     expect(r.meta[0]).toMatchObject({ source: "llm", format: "steps" });
     expect(r.steps.map((s) => s.kind)).toEqual(["say", "ask", "write"]);
     expect(parseSteps(r.steps).ok).toBe(true);
@@ -99,7 +112,7 @@ describe("/api/tutor format steps — lesson", () => {
     expect(w.chalk[0]).toMatchObject({ op: "write", text: "5" });
     expect(typeof (w.chalk[0] as { y: number }).y).toBe("number");
     // cached → second time no LLM
-    const again = await tutor({ mode: "lesson", skillId: "nat-add-sub" });
+    const again = await tutor({ mode: "lesson", skillId: NO_SCRIPT });
     expect(again.meta[0]).toMatchObject({ source: "cache" });
     expect(again.steps).toHaveLength(3);
     expect(llm.calls).toBe(1);
@@ -108,7 +121,7 @@ describe("/api/tutor format steps — lesson", () => {
   it("invalid JSON → one retry with the error → steps", async () => {
     llm.stream = ["Mana dars: hech qanday JSON yo'q"];
     llm.complete = "```json\n" + JSON.stringify([say("a", "Salom!"), ask]) + "\n```";
-    const r = await tutor({ mode: "lesson", skillId: "nat-add-sub" });
+    const r = await tutor({ mode: "lesson", skillId: NO_SCRIPT });
     expect(llm.completes).toBe(1);
     expect(r.steps.map((s) => s.kind)).toEqual(["say", "ask"]);
   });
@@ -116,7 +129,7 @@ describe("/api/tutor format steps — lesson", () => {
   it("still nothing valid after the retry → canned fallback (valid, playable steps)", async () => {
     llm.stream = ["[{\"kind\":\"oops\"}]"];
     llm.complete = "yo'q";
-    const r = await tutor({ mode: "lesson", skillId: "nat-add-sub" });
+    const r = await tutor({ mode: "lesson", skillId: NO_SCRIPT });
     expect(r.meta.at(-1)).toMatchObject({ source: "canned", reason: "llm-failed" });
     expect(r.steps.length).toBeGreaterThan(2);
     expect(parseSteps(r.steps).ok).toBe(true);
@@ -143,7 +156,7 @@ describe("/api/tutor format steps — lesson", () => {
   it("resume of a broken LLM lesson: the continuation's new steps are all sent", async () => {
     llm.stream = [JSON.stringify([say("c", "Davomi."), ask])];
     const prior = [say("a", "Salom!"), say("b", "Boshlaymiz.")];
-    const r = await tutor({ mode: "lesson", skillId: "nat-add-sub", resume: { source: "llm", prior } });
+    const r = await tutor({ mode: "lesson", skillId: NO_SCRIPT, resume: { source: "llm", prior } });
     expect(r.meta[0]).toMatchObject({ source: "llm", resumedAt: 2 });
     expect(r.steps.map((s) => ("id" in s ? s.id : ""))).toEqual(["c", "q1"]);
   });

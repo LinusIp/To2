@@ -4,8 +4,9 @@
 //
 // Every step is: zod-validated (parseSteps, lenient chalk: a bad board command is dropped, not fatal) → made safe
 // (sanitizeSpoken on every spoken line, sanitizeChalk on board text) → repaired where a learner would hit a dead end
-// (an ask with no hint gets a generic one, a choice answer missing from its choices is added) → unique id.
-import { parseSteps, segmentsToScript, type AskStep, type Step } from "@/lib/lesson/script";
+// (an ask with no hint gets a generic one) → fitted to script v4.1 (fitChoices) → unique id.
+import { CHOICE_COUNT, parseSteps, segmentsToScript, type AskStep, type Step } from "@/lib/lesson/script";
+import { MISCONCEPTIONS } from "@/data/lessons/misconceptions";
 import type { BoardCommand, LessonSegment } from "./schema";
 import { sanitizeChalk, sanitizeSpoken } from "./safety";
 import type { Msg } from "./types";
@@ -59,15 +60,65 @@ export function safeStep(step: Step, st?: Pick<StepState, "flagged">): Step {
     }
     case "ask": {
       const hints = step.hints.map(say).filter(Boolean);
-      const choices = step.expect.choices;
-      const expect =
-        choices?.length && !choices.some((c) => norm(c) === norm(step.expect.answer))
-          ? { ...step.expect, choices: [...choices.slice(0, 5), step.expect.answer] }
-          : step.expect;
-      const out: AskStep = { ...step, text: say(step.text), right: say(step.right), wrong: say(step.wrong), hints: hints.length ? hints : [GENERIC_HINT], expect };
-      return out;
+      const distractors = step.distractors?.map((d) => ({ ...d, feedback: say(d.feedback) }));
+      const out: AskStep = {
+        ...step,
+        text: say(step.text),
+        right: say(step.right),
+        wrong: say(step.wrong),
+        hints: hints.length ? hints : [GENERIC_HINT],
+        ...(distractors ? { distractors } : {}),
+      };
+      return fitChoices(out);
     }
   }
+}
+
+const KNOWN_MISCONCEPTIONS = new Set(Object.keys(MISCONCEPTIONS));
+const NUMERIC = /^\s*-?\d+(?:[.,]\d+)?(?:\s*\/\s*\d+)?\s*$/;
+
+/**
+ * Script v4.1 (docs/interfaces.md § To2-learning-content): a choice ask shows exactly CHOICE_COUNT (3) answers — the
+ * right one + 2 distractors, each named with a catalogued misconception (`distractors`).
+ * - distractors with an unknown misconception id (or equal to the answer) are dropped;
+ * - ≥ 2 wrong choices are named → keep the answer + the first 2 named ones (original order; the answer is placed
+ *   by the step id, so it isn't always first when it had to be added);
+ * - fewer named, numeric answer → an open ask (`answerMode: "type"`, kind number/fraction); the named distractors stay
+ *   as "common typed answers" so their feedback is still said;
+ * - fewer named, a word answer (can't be typed reliably) → the answer + the first 2 wrong choices, as is.
+ */
+export function fitChoices(step: AskStep): AskStep {
+  const answer = norm(step.expect.answer);
+  const ds = (step.distractors ?? []).filter((d) => KNOWN_MISCONCEPTIONS.has(d.misconception) && norm(d.answer) !== answer);
+  const uniqDs = ds.filter((d, i) => ds.findIndex((x) => norm(x.answer) === norm(d.answer)) === i);
+  const choices = step.expect.choices ?? [];
+  const withDs = (s: AskStep, list: typeof uniqDs): AskStep => {
+    const { distractors: _drop, ...rest } = s;
+    return list.length ? { ...rest, distractors: list } : rest;
+  };
+  const isChoice = choices.length > 0 || step.expect.kind === "choice" || step.answerMode === "choice";
+  if (!isChoice) return withDs(step, uniqDs);
+  const wrong = choices.filter((c, i) => norm(c) !== answer && choices.findIndex((x) => norm(x) === norm(c)) === i);
+  const named = wrong.filter((c) => uniqDs.some((d) => norm(d.answer) === norm(c)));
+  const place = (two: string[]): string[] => {
+    if (choices.some((c) => norm(c) === answer)) return choices.filter((c) => norm(c) === answer || two.includes(c)).slice(0, CHOICE_COUNT);
+    const at = [...("id" in step ? step.id : "")].reduce((a, ch) => a + ch.charCodeAt(0), 0) % CHOICE_COUNT;
+    const out = [...two];
+    out.splice(at, 0, step.expect.answer);
+    return out;
+  };
+  if (named.length >= CHOICE_COUNT - 1) {
+    const two = named.slice(0, CHOICE_COUNT - 1);
+    const keep = place(two);
+    return withDs({ ...step, expect: { ...step.expect, choices: keep } }, uniqDs.filter((d) => two.some((c) => norm(c) === norm(d.answer))));
+  }
+  if (NUMERIC.test(step.expect.answer)) {
+    const { choices: _c, ...exp } = step.expect;
+    const kind = step.expect.kind === "choice" ? (step.expect.answer.includes("/") ? "fraction" : "number") : step.expect.kind;
+    return withDs({ ...step, answerMode: "type", expect: { ...exp, kind } }, uniqDs);
+  }
+  const two = wrong.slice(0, CHOICE_COUNT - 1);
+  return withDs({ ...step, expect: { ...step.expect, choices: place(two) } }, uniqDs.filter((d) => two.some((c) => norm(c) === norm(d.answer))));
 }
 
 /** One streamed JSON object → a valid, safe step (or an error to log). */

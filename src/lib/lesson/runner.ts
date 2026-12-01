@@ -28,7 +28,7 @@
 // Pure: no React, no three.js, no fetch. The stage, the voice, the answer check and the LLM are injected, so vitest
 // plays whole lessons with fakes (runner.test.ts). The status machine for barge-in is player.ts.
 import type { AskStep, LessonScript, Step } from "./script";
-import { answerModeOf, type AnswerMode, type GestureName, type LookTarget } from "./script";
+import { answerModeOf, distractorFor, feedbackFor, type AnswerMode, type GestureName, type LookTarget } from "./script";
 import type { BoardCommand, Emotion } from "@/lib/ai/schema";
 import { applyCommand, clearNotes, commandWeight, describeBoard, emptyBoard, isDraw, LEAD_MS, type BoardState, type Layer } from "@/lib/board/model";
 import { canBargeIn, initialPlayer, transition, type PlayerEvent, type PlayerState, type PlayerStatus } from "./player";
@@ -146,7 +146,8 @@ export type RunnerEvent =
   | { type: "step"; index: number; step: Step }
   | { type: "caption"; text: string; layer: Layer; words: WordTiming[]; durationMs: number; fromMs: number }
   | { type: "ask"; stepId: string; text: string; mode: AnswerMode; choices?: string[]; prompt?: string }
-  | { type: "answer"; stepId: string; given: string; correct: boolean; xp: number; misses: number }
+  /** `misconception`: the named distractor the wrong answer matched (script v4.1) — report it to To2-plans */
+  | { type: "answer"; stepId: string; given: string; correct: boolean; xp: number; misses: number; misconception?: string }
   | { type: "hint"; stepId: string; text: string | null; misses: number; canShowAnswer: boolean }
   | { type: "reveal"; stepId: string; answer: string }
   | { type: "listening" }
@@ -795,9 +796,12 @@ class Runner<P> implements LessonRun {
       this.gesture("encourage");
       const hint = step.hints.length ? step.hints[Math.min(misses - 1, step.hints.length - 1)] : null;
       this.set({ combo: 0, activity: "speaking", ask: { step, mode, misses, hint, canShowAnswer: canShow() } });
-      this.emit({ type: "answer", stepId: step.id, given: input.text, correct: false, xp: 0, misses });
+      const misconception = distractorFor(step, input.text)?.misconception;
+      this.emit({ type: "answer", stepId: step.id, given: input.text, correct: false, xp: 0, misses, ...(misconception ? { misconception } : {}) });
       this.emit({ type: "hint", stepId: step.id, text: hint, misses, canShowAnswer: canShow() });
-      talk = this.talk(hint ? [step.wrong, hint] : [step.wrong], g, "encouraging", step.id);
+      // script v4.1: the matching distractor's feedback (why it's tempting + the fix), else the generic `wrong`
+      const feedback = feedbackFor(step, input.text);
+      talk = this.talk(hint ? [feedback, hint] : [feedback], g, "encouraging", step.id);
     }
   }
 
