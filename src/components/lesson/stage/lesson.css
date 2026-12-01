@@ -52,8 +52,8 @@
 @keyframes lesson-bar { 0%, 100% { transform: scaleY(0.35); } 50% { transform: scaleY(1); } }
 
 /* karaoke caption */
-/* unspoken words: the prototype's #c3c8d1 (between the faint and edge tokens); spoken: ink */
-.lesson-caption { margin-top: 8px; min-height: 88px; font: 800 21px/1.38 var(--font-body); color: color-mix(in srgb, var(--color-faint) 35%, var(--color-edge)); }
+/* karaoke: spoken words ink, the rest muted — the prototype's #c3c8d1 is 1.7:1, below WCAG AA; `mut` keeps 5.0:1 */
+.lesson-caption { margin-top: 8px; min-height: 88px; font: 800 21px/1.38 var(--font-body); color: var(--color-mut); }
 .lesson-caption.small { margin: 8px 0 10px; min-height: 0; font-size: 17px; line-height: 1.35; }
 .lesson-caption > span { transition: color 150ms; }
 .lesson-caption > span.said { color: var(--color-ink); }
@@ -119,6 +119,13 @@
   min-height: var(--spacing-tap); padding: 14px 20px; border: 0; border-radius: 16px; background: rgb(27 31 42 / 0.82); color: var(--color-white);
   font-size: 16px; font-weight: 900; cursor: pointer;
 }
+/* Qulaylik hearing mode: what the tutor is doing, as a coloured strip; captions bigger and boxed */
+.lesson-a11y-state { margin-top: 8px; padding: 8px 12px; border-radius: 14px; font-size: 16px; font-weight: 900; color: var(--color-white); background: var(--color-brand); }
+.lesson-a11y-state[data-mode="listening"] { background: var(--color-wrong); }
+.lesson-a11y-state[data-mode="thinking"] { background: var(--color-purple); }
+.lesson-a11y-state[data-mode="waiting"] { background: var(--color-cta); }
+.lesson-caption-big .lesson-caption { font-size: 26px; line-height: 1.4; }
+
 /* the v4 AIError screen over the lesson (the tutor heard nothing): full screen, the lesson stays frozen underneath */
 .lesson-overlay { position: fixed; inset: 0; z-index: 40; overflow-y: auto; background: var(--color-ground); }
 

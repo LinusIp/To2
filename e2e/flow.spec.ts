@@ -23,6 +23,15 @@ async function setup(page: Page) {
   return answers;
 }
 
+/** the v4 lesson (classroom stage): ready once the runner plays; "Darsni boshlash" only shows on a page with no gesture yet */
+const lesson = (page: Page) => page.getByTestId("stage-lesson");
+async function lessonReady(page: Page) {
+  const start = page.getByTestId("start");
+  await Promise.race([start.waitFor({ state: "visible", timeout: 60_000 }).then(() => start.click()), expect(lesson(page)).toHaveAttribute("data-ready", "1", { timeout: 60_000 })]).catch(() => {});
+  await expect(lesson(page)).toHaveAttribute("data-ready", "1", { timeout: 60_000 });
+}
+const lessonStep = async (page: Page) => Number(await lesson(page).getAttribute("data-step"));
+
 /** answer the current quiz question right (true) or wrong (false) */
 async function answer(page: Page, answers: Ans[], right: boolean) {
   await expect.poll(() => answers.length).toBeGreaterThan(0);
@@ -82,7 +91,7 @@ test("fail path: 2 misses → 'Darsni qayta ko'rish' → lesson explanation → 
   const answers = await setup(page);
   // came from the lesson: lesson page first, then the quiz (history: lesson → quiz)
   await page.goto(`/lesson/${SKILL}`);
-  await expect(page.getByRole("button", { name: /Darsni boshlash|Davom etish/ }).first()).toBeVisible();
+  await lessonReady(page);
   await page.goto(`/practice/${SKILL}?from=lesson`);
   await answer(page, answers, false);
   await answer(page, answers, false);
@@ -90,9 +99,11 @@ test("fail path: 2 misses → 'Darsni qayta ko'rish' → lesson explanation → 
   await expect(page.getByRole("button", { name: "Darsni qayta ko'rish" })).toBeVisible();
   await expect(page.locator('.v4-feedback[data-kind="wrong"]').getByRole("button", { name: "Tushundim" })).toBeVisible();
   await page.getByRole("button", { name: "Darsni qayta ko'rish" }).click();
-  // back on the lesson, offered at the explanation step
+  // back on the lesson, started at the explanation step (the first step after the greeting that writes on the board)
   await expect(page).toHaveURL(new RegExp(`/lesson/${SKILL}`));
-  await expect(page.getByRole("button", { name: "Tushuntirishni qayta ko'rish" })).toBeVisible();
+  await expect(lesson(page)).toHaveAttribute("data-start", "explain");
+  await lessonReady(page);
+  expect(await lessonStep(page)).toBeGreaterThanOrEqual(1);
   // retry the quiz and pass
   answers.length = 0;
   await page.goto(`/practice/${SKILL}?from=lesson`);
@@ -141,17 +152,15 @@ test("quit mid-quiz: × asks first, then goes back to the roadmap; browser back 
 
 test("refresh mid-lesson resumes at the same step", async ({ page }) => {
   await setup(page);
-  await page.goto(`/lesson/${SKILL}`);
-  await page.getByRole("button", { name: "Darsni boshlash" }).click();
-  // captions-only: each step takes a few seconds; wait until step 3
-  await expect(page.getByRole("img", { name: /Qadam [3-9]\// })).toBeVisible({ timeout: 60_000 });
-  const label = await page.getByRole("img", { name: /Qadam \d+\// }).getAttribute("aria-label");
-  const step = Number(label!.match(/Qadam (\d+)/)![1]);
+  await page.goto(`/lesson/${SKILL}?speed=3`);
+  await lessonReady(page);
+  // captions-only: each step takes a moment; wait until step 3 (0-based index ≥ 2)
+  await expect.poll(() => lessonStep(page), { timeout: 90_000 }).toBeGreaterThanOrEqual(2);
+  const step = await lessonStep(page);
   await page.reload();
-  const resume = page.getByRole("button", { name: /Davom etish · \d+-qadam/ });
-  await expect(resume).toBeVisible();
-  const offered = Number((await resume.textContent())!.match(/(\d+)-qadam/)![1]);
-  expect(Math.abs(offered - step)).toBeLessThanOrEqual(1);
-  await resume.click();
-  await expect(page.getByRole("img", { name: new RegExp(`Qadam ${offered}/`) })).toBeVisible();
+  // the runner's checkpoint: the same step again (± 1: a step may finish during the reload)
+  await lessonReady(page);
+  const resumed = await lessonStep(page);
+  expect(resumed).toBeGreaterThanOrEqual(1);
+  expect(Math.abs(resumed - step)).toBeLessThanOrEqual(1);
 });

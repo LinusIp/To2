@@ -17,6 +17,7 @@ import { checkpointStore, resumeIndex, runLesson, type LessonRun, type RunnerIO,
 import { fetchLessonScript, interruptVia } from "@/lib/lesson/tutorClient";
 import type { StageHandle } from "@/components/stage/types";
 import { lessonUz as L } from "@/i18n/uz-lesson";
+import { t } from "@/i18n/uz";
 import { getCharacter } from "@/config/characters";
 import { useMe } from "@/lib/client/me";
 import { readPref, writePref } from "@/lib/client/prefs";
@@ -85,6 +86,10 @@ export default function StageLesson({
   const calm = useA11y(isCalm);
   const userCalm = useA11y((a) => a.calm);
   const setA11y = useA11y((a) => a.set);
+  // hearing / voice-first / hands-free modes (Qulaylik): a status strip + big captions + a vibration on each new step
+  const a11yHear = useA11y((a) => a.bigCaptions || a.voiceFirst || a.handsFree);
+  const bigCaptions = useA11y((a) => a.bigCaptions);
+  const vibrate = useA11y((a) => a.vibrate);
   useEffect(() => void load(), [load]);
 
   const [script, setScript] = useState<LessonScript | null>(given ?? null);
@@ -174,6 +179,7 @@ export default function StageLesson({
   // null until mounted: the server and the first client render must match (no hydration mismatch), so the
   // browser-only check runs in an effect; the lesson waits for it
   const [needTap, setNeedTap] = useState<boolean | null>(null);
+  const mounted = needTap !== null;
   useEffect(() => {
     const ua = (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation;
     setNeedTap(!!ua && !ua.hasBeenActive);
@@ -184,6 +190,10 @@ export default function StageLesson({
   const prefs = useRef({ muted, slow });
   prefs.current = { muted, slow };
   const speechRef = useRef<Speech | null>(null);
+  /** for "Xabar" on an answer to the learner's question: the question, the answer's last line, its source */
+  const lastQuestion = useRef("");
+  const lastNoteLine = useRef("");
+  const noteSource = useRef("");
   const calmRef = useRef(calm);
   calmRef.current = calm;
 
@@ -213,10 +223,26 @@ export default function StageLesson({
           return { correct: checkAnswer(step.expect, answer).correct, xp: 0 };
         }
       },
-      interrupt: interruptVia(target),
+      // the interrupt's meta.source (pinned / cache / llm / mock…) is read off a copy of the stream for reports
+      interrupt: interruptVia(target, {
+        fetchImpl: async (input, init) => {
+          const res = await fetch(input, init);
+          void res
+            .clone()
+            .text()
+            .then((body) => {
+              const m = /event: meta\ndata: (\{.*\})/.exec(body);
+              if (m) noteSource.current = String((JSON.parse(m[1]) as { source?: unknown }).source ?? "");
+            })
+            .catch(() => {});
+          return res;
+        },
+      }),
       save: (cp) => cps.save(script.id, cp),
       spokenAnswer: speakMath,
       emit: (ev) => {
+        if (ev.type === "thinking") lastQuestion.current = ev.question;
+        else if (ev.type === "caption" && ev.layer === "note" && !/^Tushunarli bo/.test(ev.text)) lastNoteLine.current = ev.text;
         if (ev.type === "ask") {
           setTypeOpen(false);
           setHintOpen(false);
@@ -255,6 +281,14 @@ export default function StageLesson({
   }, [stage, script, tutorId, needTap, runKey]);
 
   useEffect(() => run?.setCalm(calm), [run, calm]);
+
+  // a vibration cue on each new step (hearing mode)
+  const lastStep = useRef<number | null>(null);
+  useEffect(() => {
+    if (!run) return;
+    if (lastStep.current != null && st.index !== lastStep.current && vibrate) navigator.vibrate?.([40, 40, 40]);
+    lastStep.current = st.index;
+  }, [run, st.index, vibrate]);
 
   // the app in the background (tab switch, phone lock) pauses at the same spot
   const exitRef = useRef(exitOpen);
@@ -411,7 +445,14 @@ export default function StageLesson({
   const openReport = () => {
     if (!captionText || !script) return;
     run?.pause();
-    setReport({ kind: st.depth ? "note" : "lesson", skillId: script.skillId, answer: captionText, tutor: tutorId, source: "script" });
+    // an answer to the learner's question: report THE ANSWER (not the closing "Tushunarli bo'ldimi?"), with the
+    // question and where the answer came from; a lesson line: its step id
+    const note = st.depth > 0 || st.status === "checking" || st.status === "answering";
+    setReport(
+      note
+        ? { kind: "note", skillId: script.skillId, answer: lastNoteLine.current || captionText, tutor: tutorId, source: noteSource.current || "unknown", question: lastQuestion.current || undefined }
+        : { kind: "lesson", skillId: script.skillId, answer: captionText, tutor: tutorId, source: "script", segmentId: (() => { const cur = script.steps[st.index]; return cur && "id" in cur ? cur.id : undefined; })() },
+    );
   };
   const closeReport = () => {
     setReport(null);
@@ -475,7 +516,19 @@ export default function StageLesson({
           </button>
         </TutorRow>
 
-        {panel !== "listen" && <Caption text={captionText} progress={progress} small={panel === "type"} />}
+        {a11yHear && ready && (
+          <div role="status" data-testid="a11y-indicator" className="lesson-a11y-state" data-mode={mode}>
+            {mode === "thinking" ? t.a11y.thinking : mode === "listening" ? t.a11y.listening : mode === "waiting" ? t.a11y.waiting : t.a11y.speaking}
+          </div>
+        )}
+        {panel !== "listen" &&
+          (bigCaptions ? (
+            <div data-testid="a11y-caption" className="lesson-caption-big">
+              <Caption text={captionText} progress={progress} small={panel === "type"} />
+            </div>
+          ) : (
+            <Caption text={captionText} progress={progress} small={panel === "type"} />
+          ))}
 
         {panel === "listen" ? (
           <ListenPanel heard={heard} level={levelFn} held={!!listen?.held || !!listen?.sending} note={listen?.note} onStop={() => void finishTalk()} />
@@ -567,7 +620,8 @@ export default function StageLesson({
           <OfflineScreen lessons={{ label: L.toMap, href: backHref }} retry={{ label: L.retry, onClick: () => setFetchKey((k) => k + 1) }} />
         </div>
       ) : (
-        (!stage || !script) && <LessonLoading tutorId={tutorId} />
+        // after mount only: LessonLoading picks a random fact, which must not be part of the server HTML (hydration)
+        mounted && (!stage || !script) && <LessonLoading tutorId={tutorId} />
       )}
       <ReportSheet open={!!report} onClose={closeReport} target={report} />
       {aiError && (

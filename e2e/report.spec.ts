@@ -20,41 +20,51 @@ async function reportsWith(page: Page, comment: string): Promise<Report | undefi
   const j = (await r.json()) as { reports: Report[] };
   return j.reports.find((x) => x.comment === comment);
 }
-/** open the picker under the current line, choose a reason, write a comment, send */
+/** the v4 lesson: ready once the runner plays ("Darsni boshlash" only on a page with no gesture yet) */
+async function lessonReady(page: Page) {
+  const lesson = page.getByTestId("stage-lesson");
+  const start = page.getByTestId("start");
+  await Promise.race([start.waitFor({ state: "visible", timeout: 60_000 }).then(() => start.click()), expect(lesson).toHaveAttribute("data-ready", "1", { timeout: 60_000 })]).catch(() => {});
+  await expect(lesson).toHaveAttribute("data-ready", "1", { timeout: 60_000 });
+}
+/** "Xabar" → the v4 Report sheet: a reason tile, a written comment, "Yuborish" */
 async function report(page: Page, reason: string, comment: string) {
-  await page.getByRole("button", { name: /xabar berish/i }).click();
-  const picker = page.locator('[data-report="picker"]');
-  await expect(picker).toBeVisible();
-  await picker.getByRole("radio", { name: reason }).click();
-  await picker.getByLabel("Izoh (ixtiyoriy)").fill(comment);
-  await picker.getByRole("button", { name: "Yuborish" }).click();
-  await expect(page.getByText(/Rahmat! Xabaring jamoaga yetib bordi/)).toBeVisible();
+  await page.getByTestId("report").click();
+  const sheet = page.getByRole("dialog", { name: "Nima noto‘g‘ri?" });
+  await expect(sheet).toBeVisible();
+  await sheet.getByRole("button", { name: reason }).click();
+  await sheet.getByRole("button", { name: "Ovozli izoh" }).click();
+  await sheet.getByLabel("Izoh (ixtiyoriy)").fill(comment);
+  await sheet.getByTestId("report-send").click();
+  await expect(page.getByText("Rahmat! Tekshirib chiqamiz.")).toBeVisible();
+  await expect(sheet).toHaveCount(0);
 }
 
 test("report a lesson line → it is on /dev/reports, with no personal data", async ({ page }) => {
   await guest(page);
-  await page.goto(`/lesson/${SKILL}`);
-  await page.getByRole("button", { name: "Darsni boshlash" }).click();
-  await expect(page.getByRole("img", { name: /Qadam [2-9]\// })).toBeVisible({ timeout: 60_000 });
+  await page.goto(`/lesson/${SKILL}?speed=3`);
+  await lessonReady(page);
+  await expect.poll(async () => Number(await page.getByTestId("stage-lesson").getAttribute("data-step")), { timeout: 60_000 }).toBeGreaterThanOrEqual(1);
   const btn = page.getByRole("button", { name: /xabar berish/i });
-  await expect(btn).toBeVisible({ timeout: 30_000 });
+  await expect(btn).toBeEnabled({ timeout: 30_000 });
   // low-key but a real target: text label, aria-label and ≥ 44 px tall
-  await expect(btn).toHaveText(/Xabar berish/);
+  await expect(btn).toHaveText(/Xabar/);
   expect((await btn.boundingBox())!.height).toBeGreaterThanOrEqual(44);
-  // the picker is inline (no dialog), and "Yuborish" without a reason only nudges
+  // the v4 sheet; "Yuborish" stays off until a reason is picked
   await btn.click();
-  await expect(page.getByRole("dialog")).toHaveCount(0);
+  const sheet = page.getByRole("dialog", { name: "Nima noto‘g‘ri?" });
+  await expect(sheet).toBeVisible();
+  await expect(sheet.getByTestId("report-send")).toBeDisabled();
   // the comment asks for no name / phone, and is ≥ 16 px so iOS does not zoom into it
-  const input = page.locator('[data-report="picker"]').getByLabel("Izoh (ixtiyoriy)");
-  await expect(page.getByText(/Ismingni yoki telefon raqamingni yozma/)).toBeVisible();
-  await expect(input).toHaveAccessibleDescription(/telefon raqamingni yozma/);
+  await sheet.getByRole("button", { name: "Ovozli izoh" }).click();
+  const input = sheet.getByLabel("Izoh (ixtiyoriy)");
+  await expect(sheet.getByText(/Ismingni yoki telefon raqamingni yozma/)).toBeVisible();
   expect(parseFloat(await input.evaluate((el) => getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(16);
-  await page.locator('[data-report="picker"]').getByRole("button", { name: "Yuborish" }).click();
-  await expect(page.getByText("Avval sababni tanla.")).toBeVisible();
-  await page.locator('[data-report="picker"]').getByRole("button", { name: "Bekor qilish" }).click();
+  await page.keyboard.press("Escape");
+  await expect(sheet).toHaveCount(0);
 
   const comment = tag("lesson");
-  await report(page, "Matematika xato", comment);
+  await report(page, "Noto‘g‘ri", comment);
   const row = await reportsWith(page, comment);
   expect(row).toMatchObject({ kind: "lesson", skillId: SKILL, reason: "math", tutor: "ziyo" });
   expect(row!.segmentId).toBeTruthy();
@@ -65,12 +75,11 @@ test("report a lesson line → it is on /dev/reports, with no personal data", as
 
 test("report an answer to the learner's question → linked to its answer_log row", async ({ page }) => {
   await guest(page);
-  await page.goto(`/lesson/${SKILL}`);
-  await page.getByRole("button", { name: "Darsni boshlash" }).click();
-  await expect(page.getByRole("img", { name: /Qadam [2-9]\// })).toBeVisible({ timeout: 60_000 });
-  await page.getByRole("button", { name: "Klaviatura" }).click();
+  await page.goto(`/lesson/${SKILL}?speed=3`);
+  await lessonReady(page);
+  await page.getByTestId("keyboard").click();
   await page.getByLabel(/Savolingni yoz/).fill("Nega maxrajlarni ko'paytirdik?");
-  await page.getByRole("button", { name: "Yuborish" }).click();
+  await page.getByLabel(/Savolingni yoz/).press("Enter");
   await expect(page.getByRole("button", { name: "Davom et" })).toBeVisible({ timeout: 60_000 });
 
   const comment = tag("note");
@@ -78,7 +87,7 @@ test("report an answer to the learner's question → linked to its answer_log ro
   const row = await reportsWith(page, comment);
   expect(row).toMatchObject({ kind: "note", skillId: SKILL, reason: "unclear", source: "pinned", question: "Nega maxrajlarni ko'paytirdik?" });
   expect(row!.answerLogId).toEqual(expect.any(Number));
-  expect(row!.answer).not.toMatch(/^Tushunarli bo'ldimi/); // the answer itself, not just the closing check
+  expect(row!.answer).not.toMatch(/^Tushunarli bo/); // the answer itself, not just the closing check
   // the lesson still goes on after reporting
   await page.getByRole("button", { name: "Davom et" }).click();
   await expect(page.getByRole("button", { name: "Davom et" })).toHaveCount(0, { timeout: 10_000 });

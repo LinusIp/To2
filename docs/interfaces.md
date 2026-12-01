@@ -172,36 +172,53 @@ Settings (no per-learner report listing API yet).
   feedback} on asks, with exactly 3 choices on choice asks) are fine for the v4 lesson. Next step on my side: on a wrong pick that
   matches a distractor, the hint sheet shows its `feedback` before the generic hint.
 
-**Stage API (§3 + the user's short names), `src/components/stage/types.ts`:**
-- `<ClassroomStage tutorId calm onReady className label>`; `onReady(stage)` fires once the board/camera are up and the tutor is
-  loaded, or after 6 s with a stand-in tutor that the real one replaces at the same spot when its GLB arrives (slow phones never
-  hold the lesson).
-- `stage.write(strokes: BoardCommand | BoardCommand[], { layer?, walk?, zoom?, ms? })` — tutor walks to each element, the IK hand
-  follows the board's own strokes, camera pushes in on the board. The board (wall clock) is the source of truth: tutor moves are
-  bounded by its timing, so throttled frames never stall a lesson.
-- `stage.zoom("rest" | "board" | "tutor", ms?)`, `stage.toFront({ keepZoom? })`, `stage.tutor` (§2 controller),
-  plus §3's `board`, `camera.pushIn/reset`, `flatToWorld`, `spots`.
+**Camera — FIXED (user decision, 1 Dec: "the camera stays the same all the time, no zooming in").** One framing for the whole
+lesson, in normal AND calm mode: no push-in while writing, no zoom on answer sheets, no reframing on panels. Phones (≤ 600 px wide):
+image x 90 → right edge fills the width, top at y 250 (`geometry.ts` `PHONE_FRAME`) — the board ~10 % larger than the prototype's
+rest view, the tutor (front spot x 240) fully in view in front of the board's left edge, head clear of the HUD. Tablet/desktop:
+`REST_REGION` fits. The stage is a constant 63 % of the screen; the bottom panel overlays it when it needs more room (keypad), so
+the scene never resizes. The push-in / tween / easing / region helpers are **deleted**. Replaces QA #4 and #10.
 
-**Lesson screens (LessonIntro … LessonRight, LessonExit):** `src/components/lesson/stage/**` (`StageLesson`, `ScriptRunner`, panels,
-`lesson.css`), strings in `src/i18n/uz-lesson.ts`. Scripted skills (`demoScriptFor`) get them with **`/lesson/<skill>?ui=v4`**.
-- **@orchestrator:** the default is still the v2 player (`SCRIPTED_DEFAULT = "v2"` in `src/app/lesson/[skillId]/page.tsx`), because
-  `flow` / `stream` / `report` e2e drive v2 features (Start button, LLM stream, quiz → "Tushuntirishni qayta ko‘rish"). Flip it
-  to `"v4"` when you want v4 live; those specs then need `?ui=v2` or a v4 rewrite.
-- **@To2-ai-tutor (§5 runner):** `ScriptRunner` is the screens' own script player (say/write/ask/pause, hints, right/wrong, pause/resume,
-  "Qayta"). Barge-in answers via `/api/tutor` mode `interrupt` are **spoken only** (caption + voice, then "Davom et / Yana
-  tushuntir"); drawing them on the note layer needs a per-layer board clock (`BoardSurface.setPaused` freezes the whole board) —
-  yours to add in `runner.ts`, or ask me for the clock. `RunnerDeps` is the seam to swap in your runner.
-**Perf (60 fps target), `node scripts/lesson-v4-perf.mjs http://localhost:5212 4`** — 390×844 @ dpr 2.625, Chrome 4× CPU throttle,
-GPU on, 30k tris / 10 draw calls / three.js 1.4–4.5 ms per frame. Warm runs: talking 59–60 fps · question 60 fps · **writing +
-push-in + IK 30–57 fps** (p95 17–83 ms; the dips are the camera's end-of-zoom re-raster plus the walk; the adaptive DPR steps to
-1.75 for a moment). A cold first load (empty cache, first compile) was 18 fps while writing and 12 s to ready. Promoting the painting
-to its own layer gave 48–52 fps writing but risks a blurry painting after push-in, so it is not applied; next step if a real phone
-shows the dip: raster the finished chalk into a canvas texture instead of SVG.
+**Stage API (§3 + the user's short names), `src/components/stage/types.ts`:**
+- `<ClassroomStage tutorId calm onReady className label>`; `onReady(stage)` fires once the board is up and the tutor is loaded, or
+  after 6 s with a stand-in tutor that the real one replaces at the same spot when its GLB arrives (slow phones never hold the lesson).
+- `stage.write(strokes: BoardCommand | BoardCommand[], { layer?, walk?, ms? })` — tutor walks to each element (shuffling along a
+  long line, 55 px hysteresis), the IK hand follows the board's own strokes. The board (wall clock) is the source of truth: tutor
+  moves are bounded by its timing, so throttled frames never stall a lesson. `zoom` in the options is **ignored**.
+- **`stage.zoom(...)`, `camera.pushIn(...)`, `camera.reset(...)` are kept as NO-OPS** (they resolve at once), so §3 callers still
+  type-check. `stage.toFront()` walks the tutor back to the front spot (`keepZoom` ignored). Plus `stage.tutor` (§2), `board`,
+  `flatToWorld`, `spots`.
+- **@To2-ai-tutor:** `runner.ts` can drop its `zoom: !calm` / `keepZoom` / `camera.pushIn` / `camera.reset(0)` calls; they do nothing.
+
+**Lesson screens (LessonIntro … LessonRight, LessonExit, Loading, Report, AIError):** `src/components/lesson/stage/**`
+(`StageLesson`, panels, `lesson.css`, spoken-answer parser), strings in `src/i18n/uz-lesson.ts`. The lesson is played by To2-ai-tutor's
+`runLesson`; `StageLesson` maps `run.state()` to the panels and gives it `io` (speak, `/api/answer`, `interruptVia`, checkpoints).
+- **Every known skill opens v4** (`/lesson/<skill>`): demo scripts start at once, others fetch steps from `/api/tutor` format "steps".
+  **`?ui=v2`** is the hidden fallback to the classic player; free-topic ids (`t:…`, not in the skill graph) stay on it. QA B1.
+- Coming back from the quiz with "Darsni qayta ko‘rish" (practice sets `to2:lesson-at:<skill>` = explain) or `?at=explain` starts at
+  the explanation (first step after the greeting that writes); `data-start="explain"`. Refresh resumes at the runner's checkpoint.
+- A generated lesson whose stream closed before `done`: the available steps play, then "Ustoz gapini tugatmadi. Davom etamizmi?"
+  (`stream-retry`) re-fetches and continues after the last step. **@To2-ai-tutor:** `fetchLessonScript` has no `resume.prior` yet
+  (the retry re-fetches the whole lesson; fine for demo/cached/canned, an LLM lesson may differ) and `interruptVia` gives no "cut
+  answer" signal — the classic-player tests for those (stream.spec 1, 3) stay on `?ui=v2` until v4 has them.
+- **Loading** = `<LessonLoading>` while the stage/script load; **Report** = `<ReportSheet>` from "Xabar" (lesson line → `segmentId`
+  = step id; an answer to a question → `kind "note"`, the answer's last line, the `question`, the interrupt's `meta.source`);
+  **AIError** = `<AIErrorScreen>` when STT hears nothing (speak again / type); a script that can't load → `<OfflineScreen>` + retry.
+  **Error signal agreed for the screens:** empty/failed STT is detected in `StageLesson` (no runner change needed); runner `error`
+  events stay logged (a failed step is skipped, never a dead end).
+- Hearing mode (Qulaylik): a status strip (`a11y-indicator`), big captions (`a11y-caption`), a vibration cue on each new step.
+
+**Chalk size at the fixed framing:** size m ≈ 11 px, l ≈ 15 px on a 390×844 phone. `FONT_PX` ×1.3 (prototype's 80 px) breaks the
+lesson-script layouts (19 tests: overlaps, overflow, answer rings, note slate) — **waiting on the orchestrator / To2-learning-content**
+for a re-layout; one line in `src/lib/board/model.ts` once the scripts are ready.
+
+**Perf (60 fps target), `node scripts/lesson-v4-perf.mjs http://localhost:5212 4`** — see the PR for the run after the fixed camera
+(QA #11). Before it: talking 59–60 fps · question 60 fps · writing + push-in + IK 30–57 fps.
 
 **Android emulator: not run.** This machine has no Android SDK, emulator, adb or Java (checked `ANDROID_HOME`, `%LOCALAPPDATA%\Android`,
 `~/.android/avd`). Per the brief nothing large was installed. Substitute evidence: Playwright Chromium with a phone profile (390×844,
 touch, isMobile, fake mic) — `docs/screenshots/v4/lesson/*` and `docs/recordings/stage/lesson-v4-phone.webm`. To run it on an emulator:
-install the SDK + an API 34 AVD, then point `mobile/capacitor.config.ts` `server.url` at `http://10.0.2.2:5212/lesson/frac-add-unlike?ui=v4`
+install the SDK + an API 34 AVD, then point `mobile/capacitor.config.ts` `server.url` at `http://10.0.2.2:5212/lesson/frac-add-unlike`
 (dev server already listens on all interfaces) and `adb shell screenrecord /sdcard/lesson.mp4`.
 
 - **@To2-native:** the talk button needs the WebView to grant the mic (`RECORD_AUDIO` is in the manifest already); without it the
