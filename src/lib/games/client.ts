@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import type { GameAnswerBody, GameId } from "./answer";
 import type { GameQuestion } from "./questions";
+import { mergeRecords, type RaceFinishBody, type RaceRecord } from "./raceRecord";
 
 /** Settings a game can be given from outside (the inclusive-mode panel), see useGameSettings. */
 export interface GameSettings {
@@ -90,6 +91,7 @@ export async function loadBest(): Promise<Partial<Record<GameId, number>>> {
 
 /** Save a finished round; returns the best score and whether this round set a new record. */
 export async function saveBest(game: GameId, score: number): Promise<{ best: number; record: boolean }> {
+  countPlayed();
   const prev = lsGet(game);
   if (score > prev) lsSet(game, score);
   let best = Math.max(prev, score);
@@ -115,4 +117,73 @@ export function roundSkills(param: string | null, roadmap: { currentId?: string 
   const cur = roadmap.currentId && open.has(roadmap.currentId) ? [roadmap.currentId] : [];
   const mastered = roadmap.nodes.filter((n) => n.status === "mastered").map((n) => n.id);
   return [...new Set([...cur, ...path, ...mastered])].slice(0, 4);
+}
+
+// ---------- v4: hub counters + Tezkor hisob race ----------
+
+function lsJson<T>(k: string, fallback: T): T {
+  try {
+    const v = localStorage.getItem(k);
+    return v ? (JSON.parse(v) as T) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+function lsPut(k: string, v: unknown) {
+  try {
+    localStorage.setItem(k, JSON.stringify(v));
+  } catch {
+    /* blocked storage */
+  }
+}
+
+const PLAYED = "to2:games:played";
+/** finished game rounds on this device (Vulqon sirri opens at VOLCANO_GOAL) */
+export const playedCount = () => lsJson<number>(PLAYED, 0) || 0;
+export const countPlayed = () => lsPut(PLAYED, playedCount() + 1);
+
+const RACE = "to2:race:record";
+const RACE_HIST = "to2:race:history";
+/** the child's last race answers (timed mode only), for their usual answer time */
+export const raceHistory = () => lsJson<{ ms: number; right: boolean }[]>(RACE_HIST, []);
+export const pushRaceHistory = (xs: { ms: number; right: boolean }[]) => lsPut(RACE_HIST, [...raceHistory(), ...xs].slice(-20));
+
+/** this device's copy (instant, before the server answers) */
+export const localRace = (): RaceRecord => mergeRecords(lsJson<RaceRecord | null>(RACE, null), null);
+
+export async function loadRace(): Promise<RaceRecord> {
+  const local = lsJson<RaceRecord | null>(RACE, null);
+  try {
+    const r = await fetch("/api/games/race", { cache: "no-store" });
+    const j = (await r.json()) as { record: RaceRecord | null };
+    return mergeRecords(local, j.record);
+  } catch {
+    return mergeRecords(local, null);
+  }
+}
+
+/** The finish line: the server settles record + XP; offline, the local copy still keeps the record. */
+export async function finishRace(body: RaceFinishBody, local: { rec: RaceRecord; record: boolean; xp: number; prevBestMs: number | null }) {
+  countPlayed();
+  lsPut(RACE, mergeRecords(lsJson<RaceRecord | null>(RACE, null), local.rec));
+  try {
+    const r = await fetch("/api/games/race", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+    if (!r.ok) return local;
+    const j = (await r.json()) as { rec: RaceRecord; record: boolean; xp: number; prevBestMs: number | null; saved?: boolean };
+    if (j.saved === false) return local; // guest: no server copy
+    return { rec: mergeRecords(local.rec, j.rec), record: j.record || local.record, xp: j.xp, prevBestMs: local.prevBestMs ?? j.prevBestMs };
+  } catch {
+    return local;
+  }
+}
+
+/** Race questions come from the child's weak skills: the current node + path, never mastered ones unless that is all. */
+export function weakSkills(roadmap: { currentId?: string | null; path?: string[]; nodes: { id: string; status: string }[] } | null, param?: string | null): string[] {
+  if (param) return [param];
+  if (!roadmap) return [];
+  const status = new Map(roadmap.nodes.map((n) => [n.id, n.status]));
+  const weak = (id: string) => status.has(id) && status.get(id) !== "locked" && status.get(id) !== "mastered";
+  const ids = [roadmap.currentId ?? "", ...(roadmap.path ?? []), ...roadmap.nodes.map((n) => n.id)].filter((id) => id && weak(id));
+  const out = [...new Set(ids)].slice(0, 4);
+  return out.length ? out : roundSkills(null, roadmap);
 }

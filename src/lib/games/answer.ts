@@ -27,7 +27,12 @@ export type GameAnswerBody = z.infer<typeof GameAnswerBody>;
 export interface GameAnswerDeps {
   skillExists: (id: string) => boolean;
   recordAnswer: (o: { userId: string; skillId: string; problem: unknown; answer: string; correct: boolean; hintUsed: boolean; xp: number; msTaken?: number; maxP?: number }) => Promise<{ p: number; before: number; xp: number; streak: number }>;
+  /** today's "Kun o'yini" doubles XP (hub.ts dailyMultiplier); default ×1 */
+  xpMultiplier?: (game: GameId) => number;
 }
+
+/** Tezkor hisob (v4 race) pays its XP once at the finish line (/api/games/race), so its answers only move mastery. */
+export const XP_AT_FINISH: readonly GameId[] = ["speed"];
 
 export type GameAnswerResult = { ok: false; error: string } | { ok: true; correct: boolean; xp: number; recorded: boolean; skillId: string; p?: number; before?: number; totalXp?: number };
 
@@ -53,7 +58,7 @@ export async function gameAnswer(userId: string | null, body: GameAnswerBody, de
   }
   if (!deps.skillExists(skillId)) return { ok: false, error: "Mavzu topilmadi" };
   if (!correct) return { ok: true, correct: false, xp: 0, recorded: false, skillId };
-  const xp = xpFor(true, true, true);
+  const xp = XP_AT_FINISH.includes(body.game) ? 0 : xpFor(true, true, true) * (deps.xpMultiplier?.(body.game) ?? 1);
   if (!userId) return { ok: true, correct, xp: 0, recorded: false, skillId };
   const r = await deps.recordAnswer({ userId, skillId, problem, answer, correct: true, hintUsed: true, xp, msTaken, maxP: GAME_MAX_P });
   return { ok: true, correct: true, xp, recorded: true, skillId, p: r.p, before: r.before, totalXp: r.xp };
