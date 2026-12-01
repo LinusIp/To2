@@ -398,6 +398,8 @@ export async function POST(req: Request) {
       // Kid safety first: unsafe / personal-data / off-topic questions get a fixed friendly line, no LLM call.
       const cls = classifyQuestion(question);
       const line = redirectLine(cls);
+      // log nothing identifying: personal data / self-harm questions are not stored in the answer log
+      if (cls === "personal" || cls === "selfharm") ans.question = `(${cls}: not logged)`;
       if (line) return say("safety", line, cls);
       // Demo questions (and close variants, full phrase) → the pinned, reviewed answer for this tutor.
       // It stays on the side slate: it circles the lesson's own fraction bars, which a wipe would remove.

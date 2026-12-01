@@ -20,7 +20,8 @@ vi.mock("@/lib/server/store", () => ({
   storeGetJson: async (k: string) => (store.has(k) ? JSON.parse(store.get(k)!) : null),
   storePut: async (k: string, v: string) => (store.set(k, v), true),
 }));
-vi.mock("@/lib/server/answerLog", () => ({ logAnswer: async () => {} }));
+const logged: { question: string; source: string }[] = [];
+vi.mock("@/lib/server/answerLog", () => ({ logAnswer: async (a: { question: string; source: string }) => void logged.push(a) }));
 vi.mock("@/lib/server/repo", () => ({ getMastery: async () => ({}), recentMistakes: async () => [], startLessonRow: async () => {} }));
 vi.mock("@/lib/server/session", () => ({
   bad: (m: string, status = 400) => new Response(JSON.stringify({ error: m }), { status }),
@@ -196,5 +197,8 @@ describe("/api/tutor format steps — interrupt", () => {
       expect(r.steps).toEqual([{ kind: "say", id: "sys1", text: line, emotion: "encouraging" }]);
     }
     expect(llm.calls).toBe(0);
+    // the phone number never reaches the answer log
+    expect(logged.some((l) => /123/.test(l.question))).toBe(false);
+    expect(logged.some((l) => l.question === "(personal: not logged)")).toBe(true);
   });
 });
