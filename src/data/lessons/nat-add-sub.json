@@ -1,0 +1,155 @@
+{
+  "id": "path-nat-add-sub",
+  "skillId": "nat-add-sub",
+  "title": "Natural sonlarni qo'shish va ayirish",
+  "tutorId": "blokbek",
+  "skills": ["nat-add-sub", "nat-place-value"],
+  "steps": [
+    {
+      "kind": "say",
+      "id": "as-hello",
+      "text": "Salom! Bugun katta sonlarni qo'shamiz va ayiramiz.",
+      "emotion": "happy",
+      "gesture": "wave",
+      "look": "learner"
+    },
+    {
+      "kind": "write",
+      "id": "as-task",
+      "text": "Masala: uch yuz qirq yetti qo'shuv ikki yuz sakson besh.",
+      "chalk": [{ "op": "write", "id": "q", "x": 40, "y": 30, "text": "347 + 285 =", "size": "m" }]
+    },
+    {
+      "kind": "say",
+      "id": "as-ones",
+      "text": "Birlardan boshlab, xonalar bo'yicha qo'shamiz. Yetti qo'shuv besh, o'n ikki.",
+      "emotion": "neutral",
+      "gesture": "point",
+      "look": "board",
+      "chalk": [
+        { "op": "divider", "id": "div", "x": 640 },
+        { "op": "write", "id": "c1", "x": 670, "y": 50, "text": "7 + 5 = 12", "size": "s", "color": "yellow" }
+      ]
+    },
+    {
+      "kind": "ask",
+      "id": "as-ask-ones",
+      "text": "O'n ikkidan birlar xonasiga qaysi raqamni yozamiz?",
+      "expect": { "kind": "number", "answer": "2" },
+      "answerMode": "type",
+      "skills": ["nat-add-sub", "nat-place-value"],
+      "hints": ["Bitta xonaga faqat bitta raqam sig'adi.", "O'n ikki, bu bitta o'nlik va ikkita birlik. O'nlikni keyingi xonaga eslab qolamiz."],
+      "right": "To'g'ri, ikki! Bitta o'nlikni esa o'nlar xonasiga o'tkazamiz.",
+      "wrong": "Deyarli! Birlar xonasiga faqat birliklar yoziladi.",
+      "distractors": [
+        {
+          "answer": "12",
+          "misconception": "write-whole-column-sum",
+          "feedback": "O'n ikkini butunligicha yozib bo'lmaydi, bitta xonaga bitta raqam yoziladi. Ikkini yozamiz, birni eslab qolamiz."
+        },
+        {
+          "answer": "1",
+          "misconception": "write-tens-digit",
+          "feedback": "Bir, bu o'n ikkidagi o'nlik. Birlar xonasiga ikkini yozamiz, o'nlikni esa keyingi xonaga o'tkazamiz."
+        }
+      ]
+    },
+    {
+      "kind": "write",
+      "id": "as-tens",
+      "text": "O'nlar: to'rt qo'shuv sakkiz, yana eslab qolgan bir, o'n uch. Yuzlar: uch qo'shuv ikki, yana bir, olti.",
+      "chalk": [
+        { "op": "write", "id": "c2", "x": 670, "y": 100, "text": "4 + 8 + 1 = 13", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "c3", "x": 670, "y": 150, "text": "3 + 2 + 1 = 6", "size": "s", "color": "yellow" }
+      ]
+    },
+    {
+      "kind": "ask",
+      "id": "as-ask-sum",
+      "text": "Demak, yig'indi qaysi son?",
+      "expect": { "kind": "number", "answer": "632", "choices": ["522", "632", "51212"], "prompt": "347 + 285 =" },
+      "answerMode": "choice",
+      "skills": ["nat-add-sub"],
+      "hints": ["Eslab qolgan birlarni unutma, ular keyingi xonaga qo'shiladi.", "Yondagi hisobga qara: birlar ikki, o'nlar uch, yuzlar olti."],
+      "right": "Barakalla, olti yuz o'ttiz ikki!",
+      "wrong": "Deyarli! Har bir xonaga bitta raqam yoz va eslab qolgan birni qo'sh.",
+      "distractors": [
+        {
+          "answer": "522",
+          "misconception": "forget-carry",
+          "feedback": "Besh yuz yigirma ikkida eslab qolgan birlar yo'qolib qoldi. Ularni keyingi xonaga qo'shamiz."
+        },
+        {
+          "answer": "51212",
+          "misconception": "write-whole-column-sum",
+          "feedback": "Har bir xonaning yig'indisini butunligicha yozib bo'lmaydi. Har bir xonaga bitta raqam, o'nlik esa keyingi xonaga o'tadi."
+        }
+      ]
+    },
+    {
+      "kind": "write",
+      "id": "as-answer",
+      "text": "Javob: olti yuz o'ttiz ikki.",
+      "chalk": [
+        { "op": "write", "id": "ans", "x": 350, "y": 30, "text": "632", "size": "m", "color": "yellow" },
+        { "op": "ellipse", "id": "ring", "x": 325, "y": 12, "w": 140, "h": 72, "color": "yellow" },
+        { "op": "tick", "id": "ok", "x": 480, "y": 40 }
+      ]
+    },
+    {
+      "kind": "say",
+      "id": "as-check",
+      "text": "Endi ayirish bilan tekshiramiz. Yig'indidan ikkinchi qo'shiluvchini ayirsak, birinchisi chiqishi kerak.",
+      "emotion": "neutral",
+      "gesture": "point",
+      "look": "board",
+      "chalk": [{ "op": "write", "id": "chk", "x": 40, "y": 150, "text": "632 − 285 = ?", "size": "m" }]
+    },
+    {
+      "kind": "write",
+      "id": "as-borrow",
+      "text": "Ikkidan beshni ayirib bo'lmaydi, shuning uchun o'nlar xonasidan bitta o'nlik olamiz. O'n ikki ayiruv besh, yetti.",
+      "chalk": [{ "op": "write", "id": "c4", "x": 670, "y": 230, "text": "12 − 5 = 7", "size": "s", "color": "yellow" }]
+    },
+    {
+      "kind": "ask",
+      "id": "as-ask-sub",
+      "text": "Endi o'zing davom et: olti yuz o'ttiz ikki ayiruv ikki yuz sakson besh nechaga teng?",
+      "expect": { "kind": "number", "answer": "347", "choices": ["453", "347", "457"], "prompt": "632 − 285 =" },
+      "answerMode": "choice",
+      "skills": ["nat-add-sub"],
+      "hints": ["Yuqoridagi raqam kichik bo'lsa, qo'shni xonadan bitta o'nlik olamiz.", "O'nlik bergan xona bittaga kamayadi: o'nlarda uch emas, ikki qoladi."],
+      "right": "To'g'ri, uch yuz qirq yetti! Bu birinchi qo'shiluvchi, demak qo'shish to'g'ri edi.",
+      "wrong": "Deyarli! Har bir xonada yuqoridagi raqamdan pastdagisini ayir.",
+      "distractors": [
+        {
+          "answer": "453",
+          "misconception": "smaller-from-larger",
+          "feedback": "Har doim kattadan kichikni ayirib bo'lmaydi. Ikkidan besh ayirilmasa, qo'shni xonadan o'nlik olamiz."
+        },
+        {
+          "answer": "457",
+          "misconception": "borrow-not-subtracted",
+          "feedback": "O'nlik olganda, o'sha xona bittaga kamayishi kerak edi. O'nlar xonasida uch emas, ikki qoladi."
+        }
+      ]
+    },
+    {
+      "kind": "write",
+      "id": "as-check-done",
+      "chalk": [
+        { "op": "write", "id": "chk", "x": 40, "y": 150, "text": "632 − 285 = 347", "size": "m", "color": "green" },
+        { "op": "write", "id": "c5", "x": 670, "y": 280, "text": "12 − 8 = 4", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "c6", "x": 670, "y": 330, "text": "5 − 2 = 3", "size": "s", "color": "yellow" }
+      ]
+    },
+    {
+      "kind": "say",
+      "id": "as-bye",
+      "text": "Sen qo'shish va ayirishni o'rganding, javobni tekshirding ham! Zo'r ishlading.",
+      "emotion": "excited",
+      "gesture": "celebrate",
+      "look": "learner"
+    }
+  ]
+}
