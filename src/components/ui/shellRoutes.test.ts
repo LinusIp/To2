@@ -22,13 +22,14 @@ describe("shellFor: which chrome a route gets (keeps each route's behaviour from
   it("v4 full-screen sub-screens: sidebar only, no tab bar", () => {
     for (const p of ["/settings", "/rewards", "/progress", "/tutors/ask", "/review", "/parent"]) expect(shellFor(p), p).toEqual({ mode: "bare", wide: false, navy: false });
   });
-  it("grounds: navy games hub, grey settings, white elsewhere", () => {
-    expect(groundFor("/games")).toBe("navy");
+  it("grounds: the navy race, grey settings, white elsewhere", () => {
+    expect(groundFor("/games/speed")).toBe("navy"); // the race
+    expect(groundFor("/games")).toBe("white"); // the hub (games-v4)
     expect(groundFor("/settings")).toBe("soft");
     for (const p of ["/", "/home", "/games/tower", "/profile", null]) expect(groundFor(p), String(p)).toBe("white");
   });
-  it("the games hub is navy; each game has no chrome", () => {
-    expect(shellFor("/games")).toEqual({ mode: "tabs", wide: false, navy: true });
+  it("the games hub has the white tab bar (games-v4); each game has no chrome", () => {
+    expect(shellFor("/games")).toEqual({ mode: "tabs", wide: false, navy: false });
     for (const g of ["/games/tower", "/games/speed", "/games/memory", "/games/bus", "/games/mission"]) expect(shellFor(g).mode, g).toBe("none");
   });
   it("lesson: sidebar only (no tab bar), wide", () => {
@@ -42,7 +43,7 @@ describe("shellFor: which chrome a route gets (keeps each route's behaviour from
   it("prefixes match whole segments only, query/hash ignored", () => {
     expect(shellFor("/homework").mode).toBe("none");
     expect(shellFor("/towns?x=1").mode).toBe("tabs");
-    expect(shellFor("/games#top").navy).toBe(true);
+    expect(shellFor("/games#top").mode).toBe("tabs");
     expect(shellFor("/townhall").mode).toBe("none");
   });
 });

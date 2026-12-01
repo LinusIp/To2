@@ -17,7 +17,7 @@ import { useRouter } from "next/navigation";
 import { uzDecimal } from "@/lib/format/uzNum";
 import { t } from "@/i18n/uz";
 import { sx } from "@/i18n/uz-screens";
-import PracticePicture from "@/components/practice/PracticePicture";
+import PracticePicture, { hasPicture } from "@/components/practice/PracticePicture";
 import PracticeAnswer, { answerMode } from "@/components/practice/PracticeAnswer";
 import { DoneScreen, FailScreen, GoalDoneScreen, StreakScreen } from "@/components/practice/Finish";
 import { canSubmit } from "@/components/practice/keypad";
@@ -369,7 +369,7 @@ export default function QuizPage({ params }: { params: Promise<{ skillId: string
         <h1 className={inPrompt ? "sr-only" : `m-0 ${isSum ? "text-[26px]" : "text-[20px] leading-snug"} font-black text-ink`} data-testid="quiz-question" data-key={p?.key ?? ""}>
           {p ? uzDecimal(p.q) : t.common.loading}
         </h1>
-        {!(typed && tries > 0) && (
+        {!(typed && tries > 0) && hasPicture(p?.skillId ?? skillId, getSkill(p?.skillId ?? skillId)?.section ?? skill.section, p?.q ?? "") && (
           <div className="v4s-card overflow-hidden p-1.5 shadow-none!">
             <PracticePicture skillId={p?.skillId ?? skillId} section={getSkill(p?.skillId ?? skillId)?.section ?? skill.section} q={p?.q ?? ""} compact />
           </div>

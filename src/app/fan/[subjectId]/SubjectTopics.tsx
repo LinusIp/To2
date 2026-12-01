@@ -17,6 +17,7 @@ import { ProgressBar } from "@/components/ui/Progress";
 import { HudStat, TopicGlyph } from "@/components/ui/v4";
 import { ISLAND, tutorArt, v4Tutor } from "@/components/screens/art";
 import { unitKind, unitTone } from "@/components/screens/world";
+import { useStreak } from "@/components/screens/useStreak";
 import { getSubject, SUBJECT_BY_ID, subjectSkills } from "@/config/subjects";
 import { topoOrder } from "@/data/skills";
 import { MASTERED } from "@/lib/learning/mastery";
@@ -54,6 +55,7 @@ export default function SubjectTopics({ subjectId }: { subjectId: string }) {
   const router = useRouter();
   const { user, mastery, roadmap, load } = useMe();
   const [sheet, setSheet] = useState<Unit | null>(null);
+  const streak = useStreak();
   useEffect(() => {
     void load();
   }, [load]);
@@ -110,7 +112,7 @@ export default function SubjectTopics({ subjectId }: { subjectId: string }) {
             {subject.name}
           </h1>
           <span className="flex-1" />
-          <HudStat kind="streak" value={user?.streak ?? 0} className="h-11 rounded-pill bg-card/95 px-3.5" />
+          <HudStat kind="streak" value={streak} className="h-11 rounded-pill bg-card/95 px-3.5" />
         </header>
       </div>
 
