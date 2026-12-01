@@ -1,0 +1,134 @@
+{
+  "id": "demo-geo-area-rect",
+  "skillId": "geo-area-rect",
+  "title": "To'g'ri to'rtburchakning yuzi",
+  "tutorId": "blokbek",
+  "steps": [
+    {
+      "kind": "say",
+      "id": "a-hello",
+      "text": "Salom! Bugun to'g'ri to'rtburchakning yuzini topamiz.",
+      "emotion": "happy",
+      "gesture": "wave",
+      "look": "learner"
+    },
+    {
+      "kind": "write",
+      "id": "a-room",
+      "text": "Xona poli to'g'ri to'rtburchak: bo'yi besh metr, eni uch metr.",
+      "chalk": [
+        { "op": "divider", "id": "div", "x": 640 },
+        { "op": "rect", "id": "room", "x": 680, "y": 70, "w": 240, "h": 144 },
+        { "op": "write", "id": "lb", "x": 775, "y": 232, "text": "5 m", "size": "s" },
+        { "op": "write", "id": "lh", "x": 934, "y": 126, "text": "3 m", "size": "s" }
+      ]
+    },
+    {
+      "kind": "say",
+      "id": "a-grid",
+      "text": "Yuz, bu shakl ichiga nechta kvadrat sig'ishi. Har bir kvadratning tomoni bir metr.",
+      "emotion": "neutral",
+      "gesture": "point",
+      "look": "board",
+      "chalk": [
+        { "op": "line", "id": "v1", "from": [728, 70], "to": [728, 214], "color": "blue" },
+        { "op": "line", "id": "v2", "from": [776, 70], "to": [776, 214], "color": "blue" },
+        { "op": "line", "id": "v3", "from": [824, 70], "to": [824, 214], "color": "blue" },
+        { "op": "line", "id": "v4", "from": [872, 70], "to": [872, 214], "color": "blue" },
+        { "op": "line", "id": "h1", "from": [680, 118], "to": [920, 118], "color": "blue" },
+        { "op": "line", "id": "h2", "from": [680, 166], "to": [920, 166], "color": "blue" }
+      ]
+    },
+    {
+      "kind": "ask",
+      "id": "a-ask-row",
+      "text": "Pastki qatorda nechta kvadrat bor?",
+      "expect": { "kind": "number", "answer": "5", "choices": ["4", "5", "6"] },
+      "answerMode": "choice",
+      "hints": ["Chiziqlarni emas, kataklarni sana.", "Bo'yi besh metr, har bir katak esa bir metr."],
+      "right": "To'g'ri, beshta!",
+      "wrong": "Deyarli! Bir qatordagi kataklarni chapdan o'ngga sanab ko'r."
+    },
+    {
+      "kind": "write",
+      "id": "a-formula",
+      "text": "Bunday qatorlar uchta. Demak, besh karra uch.",
+      "chalk": [
+        { "op": "write", "id": "f", "x": 40, "y": 30, "text": "S = a · b", "size": "l" },
+        { "op": "write", "id": "calc", "x": 40, "y": 120, "text": "S = 5 · 3 =", "size": "m" }
+      ]
+    },
+    {
+      "kind": "ask",
+      "id": "a-ask-area",
+      "text": "Xonaning yuzi necha kvadrat metr?",
+      "expect": { "kind": "number", "answer": "15", "choices": ["8", "15", "16"], "prompt": "S =" },
+      "answerMode": "choice",
+      "hints": [
+        "Qo'shmaymiz, ko'paytiramiz: uchta qator, har birida beshta katak.",
+        "Atrofini aylanib chiqsak, bu perimetr bo'ladi. Bizga ichidagi kataklar kerak."
+      ],
+      "right": "Voy, to'g'ri! O'n besh kvadrat metr.",
+      "wrong": "Deyarli! Har bir qatorda beshta katak, qatorlar esa uchta."
+    },
+    {
+      "kind": "write",
+      "id": "a-answer",
+      "text": "Javob: o'n besh kvadrat metr.",
+      "chalk": [
+        { "op": "write", "id": "ans", "x": 300, "y": 120, "text": "15 m²", "size": "m", "color": "yellow" },
+        { "op": "ellipse", "id": "ring", "x": 278, "y": 104, "w": 156, "h": 82, "color": "yellow" },
+        { "op": "tick", "id": "ok", "x": 452, "y": 148 }
+      ]
+    },
+    {
+      "kind": "say",
+      "id": "a-unit",
+      "text": "Yuz kvadrat metrda o'lchanadi. Bir metrga bir metr, bu bir kvadrat metr.",
+      "emotion": "neutral",
+      "gesture": "point",
+      "look": "board",
+      "chalk": [{ "op": "write", "id": "u", "x": 680, "y": 290, "text": "1 m · 1 m = 1 m²", "size": "s", "color": "yellow" }]
+    },
+    {
+      "kind": "say",
+      "id": "a-perim",
+      "text": "Adashtirma: perimetr, bu atrofning uzunligi. U o'n olti metr, lekin yuz emas.",
+      "emotion": "thinking",
+      "gesture": "point",
+      "look": "board",
+      "chalk": [{ "op": "write", "id": "per", "x": 680, "y": 345, "text": "P = 5+3+5+3 = 16 m", "size": "s" }]
+    },
+    {
+      "kind": "write",
+      "id": "a-try",
+      "text": "Endi o'zing sinab ko'r.",
+      "chalk": [
+        { "op": "write", "id": "try", "x": 40, "y": 230, "text": "a = 8 m,  b = 4 m", "size": "m", "color": "yellow" },
+        { "op": "write", "id": "try2", "x": 40, "y": 310, "text": "S = 8 · 4 = ?", "size": "m" }
+      ]
+    },
+    {
+      "kind": "ask",
+      "id": "a-ask-32",
+      "text": "Bo'yi sakkiz metr, eni to'rt metr. Yuzi necha kvadrat metr?",
+      "expect": { "kind": "number", "answer": "32", "prompt": "S =" },
+      "answerMode": "type",
+      "hints": [
+        "Sakkiz qo'shuv to'rt emas, sakkiz karra to'rt.",
+        "Atrofini emas, ichini o'lchaymiz: to'rtta qator, har birida sakkizta katak."
+      ],
+      "right": "Zo'r, o'ttiz ikki kvadrat metr!",
+      "wrong": "Hechqisi yo'q! Bo'yini eniga ko'paytir."
+    },
+    {
+      "kind": "say",
+      "id": "a-done",
+      "text": "Barakalla, sen haqiqiy quruvchisan! Endi istalgan xonaning yuzini topa olasan.",
+      "emotion": "excited",
+      "gesture": "celebrate",
+      "look": "learner",
+      "chalk": [{ "op": "write", "id": "try2", "x": 40, "y": 310, "text": "S = 8 · 4 = 32 m²", "size": "m", "color": "green" }]
+    }
+  ]
+}
