@@ -78,11 +78,15 @@ describe("demo lessons", () => {
   });
 });
 
-import { fitToBoard } from "./model";
+import { bbox, fitToBoard } from "./model";
 describe("fitToBoard", () => {
   it("shrinks and shifts overflowing text", () => {
     const c = fitToBoard({ op: "write", id: "t", x: 300, y: 50, text: "EKUK: Eng Kichik Umumiy Karrali", size: "l" });
-    expect(c.op === "write" && c.x).toBeLessThanOrEqual(60); // shifted left to fit
+    // shifted left and/or shrunk (which one depends on FONT_PX): it ends up inside the board
+    expect(c.op === "write" && (c.x < 300 || c.size !== "l")).toBe(true);
+    const b = bbox(c as Parameters<typeof bbox>[0]);
+    expect(b.x).toBeGreaterThanOrEqual(0);
+    expect(b.x + b.w).toBeLessThanOrEqual(1000);
     const long = fitToBoard({ op: "write", id: "u", x: 0, y: 0, text: "Algoritm: tub ko'paytuvchilarga ajratish va darajalar", size: "l" });
     expect(long.op === "write" && long.size).not.toBe("l"); // too wide even at x=16 → shrunk
   });
