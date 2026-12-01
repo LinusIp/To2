@@ -1,0 +1,102 @@
+// The v4 lesson on the classroom stage (To2-scene): LessonIntro → LessonWrite → LessonAsk → LessonHint →
+// LessonRight → LessonType → LessonRight, and LessonExit (stay / leave keeps the step). Mock mode, TTS stubbed
+// (captions-only): 0 VoiceLab credits.
+//   E2E_BASE=http://localhost:5212 pnpm e2e stage-lesson
+import { expect, test, type Page } from "@playwright/test";
+
+const SKILL = "frac-add-unlike";
+const URL = `/lesson/${SKILL}?ui=v4&speed=4`;
+
+async function guest(page: Page) {
+  await page.route("**/api/tts**", (r) => r.fulfill({ status: 204 }));
+  const r = await page.request.post("/api/user", { data: { nickname: "E2E", grade: 6, characterId: "ziyo" } });
+  expect(r.ok()).toBeTruthy();
+  // start from step 1 (no saved resume point)
+  await page.addInitScript(() => {
+    for (const k of Object.keys(localStorage)) if (k.startsWith("to2:stage-lesson")) localStorage.removeItem(k);
+  });
+}
+
+const lesson = (page: Page) => page.getByTestId("stage-lesson");
+
+test("intro → write → ask → hint → retry → right → type → right", async ({ page }) => {
+  await guest(page);
+  await page.goto(URL);
+  // LessonIntro: the stage is up, the tutor greets, the caption is a karaoke line
+  await expect(lesson(page)).toHaveAttribute("data-ready", "1", { timeout: 30_000 });
+  await expect(page.getByRole("img", { name: /Sinfxona: Ziyo doskada/ })).toBeVisible();
+  await expect(page.getByTestId("caption")).toContainText("Salom!");
+  await expect(page.getByRole("progressbar", { name: "Dars" })).toBeVisible();
+  await expect(page.getByTestId("talk")).toBeEnabled();
+  // LessonWrite: the tutor writes on the board
+  await expect(page.getByTestId("tutor-mode")).toHaveText("doskaga yozmoqda", { timeout: 30_000 });
+
+  // LessonAsk: choice tiles (EKUK(2; 3) = 5 / 6 / 12)
+  const tiles = page.getByRole("group", { name: "Javob variantlari" });
+  await expect(tiles).toBeVisible({ timeout: 90_000 });
+  await expect(lesson(page)).toHaveAttribute("data-panel", "ask");
+  // a wrong pick → LessonHint (amber sheet, never red), then "Qayta urinish"
+  await tiles.getByRole("button", { name: "5", exact: true }).click();
+  const hint = page.getByTestId("hint-sheet");
+  await expect(hint).toBeVisible();
+  await expect(hint).toContainText("Yana bir urinib ko‘r");
+  await hint.getByRole("button", { name: "Qayta urinish" }).click();
+  await expect(tiles).toBeVisible();
+  // the right one → LessonRight (+XP), "Davom etish"
+  await tiles.getByRole("button", { name: "6", exact: true }).click();
+  const right = page.getByTestId("right-sheet");
+  await expect(right).toBeVisible();
+  await expect(right).toContainText("To‘g‘ri!");
+  await right.getByRole("button", { name: "Davom etish" }).click();
+
+  // LessonType: 1/3 = ?/6 on the keypad
+  await expect(lesson(page)).toHaveAttribute("data-panel", "type", { timeout: 90_000 });
+  await page.getByTestId("key-2").click();
+  await expect(page.getByTestId("answer-input")).toHaveValue("2");
+  await page.getByTestId("send").click();
+  await expect(page.getByTestId("right-sheet")).toBeVisible();
+  // two right in a row → the combo flame in the HUD
+  await expect(page.getByRole("status").filter({ hasText: /ketma-ket|2/ }).first()).toBeVisible();
+  await page.getByTestId("right-sheet").getByRole("button", { name: "Davom etish" }).click();
+  await expect(page.getByTestId("right-sheet")).toHaveCount(0);
+});
+
+test("exit: ✕ pauses and asks; Davom etish carries on; Chiqish goes to the map and keeps the step", async ({ page }) => {
+  await guest(page);
+  await page.goto(URL);
+  await expect(lesson(page)).toHaveAttribute("data-ready", "1", { timeout: 30_000 });
+  await expect(page.getByTestId("caption")).toContainText("Salom!");
+  await page.getByRole("button", { name: "Darsni yopish" }).click();
+  const dialog = page.getByRole("dialog", { name: "Darsni to‘xtatasanmi?" });
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText("shu joyni eslab qoladi");
+  // paused: the step does not move while the sheet is open
+  const step = await lesson(page).getAttribute("data-step");
+  await page.waitForTimeout(2500);
+  await expect(lesson(page)).toHaveAttribute("data-step", step!);
+  await dialog.getByTestId("exit-stay").click();
+  await expect(dialog).toHaveCount(0);
+  await expect.poll(async () => Number(await lesson(page).getAttribute("data-step")), { timeout: 60_000 }).toBeGreaterThan(Number(step));
+
+  await page.getByRole("button", { name: "Darsni yopish" }).click();
+  await page.getByTestId("exit-leave").click();
+  await expect(page).toHaveURL(/\/roadmap/);
+  const saved = await page.evaluate(() => Object.entries(localStorage).find(([k]) => k.startsWith("to2:stage-lesson"))?.[1]);
+  expect(Number(saved)).toBeGreaterThan(0);
+});
+
+test("the stage's handle: write / zoom / tutor", async ({ page }) => {
+  await guest(page);
+  await page.goto("/dev/stage");
+  await page.waitForFunction(() => !!(window as unknown as { __stage?: unknown }).__stage, null, { timeout: 30_000 });
+  const ok = await page.evaluate(async () => {
+    const s = (window as unknown as { __stage: { write: (c: unknown, o?: unknown) => Promise<void>; zoom: (m: string, ms?: number) => Promise<void>; toFront: () => Promise<void>; tutor: { root: unknown }; board: { getState: () => { els: { key: string }[] } } } }).__stage;
+    await s.write({ op: "write", id: "e2e", x: 60, y: 80, text: "2+3=5", size: "l" });
+    const drawn = s.board.getState().els.some((e) => e.key === "main:e2e");
+    await s.zoom("tutor", 200);
+    await s.zoom("rest", 200);
+    await s.toFront();
+    return drawn && !!s.tutor.root;
+  });
+  expect(ok).toBe(true);
+});

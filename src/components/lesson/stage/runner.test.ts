@@ -213,3 +213,33 @@ describe("spoken answers", () => {
     expect(wordsToNumber(["salom"])).toBeNull();
   });
 });
+
+describe("replay", () => {
+  it("“Qayta” says the current line again before the step moves on", async () => {
+    const log: string[] = [];
+    let held: (() => void) | null = null;
+    const deps: RunnerDeps = {
+      stage: fakeStage(log),
+      speak: (t) => {
+        log.push(`say:${t}`);
+        let end!: () => void;
+        const ended = new Promise<void>((r) => (end = r));
+        held = end;
+        return { started: Promise.resolve(800), ended, pause() {}, resume() {}, stop: () => end(), position: () => 0 };
+      },
+      check: async () => ({ correct: true, xp: 0 }),
+      sleep: () => tick() as Promise<void>,
+    };
+    const r = new ScriptRunner({ id: "r", skillId: "r", title: "r", steps: [{ kind: "say", id: "a", text: "Bir" }, { kind: "say", id: "b", text: "Ikki" }] }, deps);
+    const play = r.play();
+    await until(() => log.includes("say:Bir"));
+    r.replayLine();
+    await until(() => log.filter((l) => l === "say:Bir").length === 2);
+    expect(log.includes("say:Ikki")).toBe(false);
+    held!();
+    await until(() => log.includes("say:Ikki"));
+    held!();
+    await play;
+    expect(r.view.panel).toBe("done");
+  });
+});

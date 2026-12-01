@@ -40,6 +40,39 @@ export function nullTutor(): TutorController {
   };
 }
 
+/**
+ * A tutor that forwards every call to `current`, swappable: the stage hands this out when the 3D tutor is slow to
+ * arrive (the lesson can start), then swaps the real one in at the same spot. `root` always reads the current one.
+ */
+export function delegatingTutor(initial: TutorController): TutorController & { swap(next: TutorController): void; readonly real: boolean } {
+  let cur = initial;
+  let real = false;
+  return {
+    get root() {
+      return cur.root;
+    },
+    get real() {
+      return real;
+    },
+    swap(next) {
+      next.root.position.copy(cur.root.position);
+      next.root.rotation.copy(cur.root.rotation);
+      cur = next;
+      real = true;
+    },
+    update: (dt) => cur.update(dt),
+    say: (t, a) => cur.say(t, a),
+    lookAt: (t) => cur.lookAt(t),
+    gesture: (g) => cur.gesture(g),
+    walkTo: (s) => cur.walkTo(s),
+    write: (p, ms) => cur.write(p, ms),
+    penUp: () => cur.penUp(),
+    event: (e) => cur.event(e),
+    setCalm: (c) => cur.setCalm(c),
+    dispose: () => cur.dispose(),
+  };
+}
+
 function shadowTexture() {
   const c = document.createElement("canvas");
   c.width = c.height = 64;

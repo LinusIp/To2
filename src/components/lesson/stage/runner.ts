@@ -119,6 +119,8 @@ export class ScriptRunner {
   private answerW: Waiter<string> | null = null;
   /** "Davom etish" on the right sheet / "Qayta urinish" on the hint sheet */
   private tapW: Waiter<"next" | "retry" | "show"> | null = null;
+  /** the speech "Qayta" stopped, to be said again */
+  private replayOf: SpeechLike | null = null;
   /** the tutor stands at the board (so a talk step walks back first) */
   private atBoard = false;
   private readonly sleep: (ms: number) => Promise<void>;
@@ -226,6 +228,19 @@ export class ScriptRunner {
   setHeard(text: string) {
     this.set({ heard: text });
   }
+  /** "Qayta": say the current line again from its start; with nothing playing, repeat the last line (the question). */
+  replayLine() {
+    if (this.stopped || this.paused) return;
+    if (this.speech) {
+      this.replayOf = this.speech;
+      this.speech.stop();
+      return;
+    }
+    const text = this.view.caption;
+    if (text) void this.speakLine(text, this.view.tutorMode === "writing" ? "writing" : "speaking").then(() => {
+      if (this.view.ask) this.set({ tutorMode: this.view.panel === "listen" ? "listening" : "waiting" });
+    }, () => {});
+  }
   /** "Davom etish" (right sheet) */
   next() {
     this.tapW?.resolve("next");
@@ -270,13 +285,26 @@ export class ScriptRunner {
     this.captionClock = { text, dur: 1 };
     this.set({ caption: text, tutorMode: mode });
     const done = (async () => {
-      const dur = await sp.started;
-      if (this.speech === sp) this.captionClock.dur = Math.max(1, dur);
-      tutor.event("speakStart");
-      void tutor.say(text, null);
-      await sp.ended;
-      tutor.event("speakEnd");
-      if (this.speech === sp) this.speech = null;
+      let cur = sp;
+      let dur = 0;
+      for (;;) {
+        dur = await cur.started;
+        if (this.speech === cur) this.captionClock.dur = Math.max(1, dur);
+        tutor.event("speakStart");
+        void tutor.say(text, null);
+        await cur.ended;
+        tutor.event("speakEnd");
+        if (this.replayOf !== cur || this.stopped) break;
+        // "Qayta": the same line again from the start (the step waits for it)
+        this.replayOf = null;
+        await this.gate().catch(() => {});
+        if (this.stopped) break;
+        cur = this.deps.speak(text);
+        this.speech = cur;
+        this.captionClock = { text, dur: 1 };
+        this.set({ caption: text });
+      }
+      if (this.speech === cur) this.speech = null;
       return dur;
     })();
     return { sp, done };

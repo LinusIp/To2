@@ -43,6 +43,8 @@ const PLACEHOLDER =
 const BACKDROP = "#d9b48f";
 const EDGE_FADE = "linear-gradient(to right, transparent 0, #000 6%, #000 94%, transparent 100%)";
 const DEFAULT_LABEL = "Sinfxona: doska va ustoz";
+/** how long the stage waits for the 3D tutor before it is ready with a stand-in (swapped when the model arrives) */
+const TUTOR_WAIT_MS = 6000;
 
 const SVG_STYLE = {
   position: "absolute",
@@ -208,10 +210,19 @@ export default function ClassroomStage({ tutorId, calm, onReady, className, labe
       { rootMargin: "200px" },
     );
     io.observe(box);
+    // IntersectionObserver may never report in a hidden/throttled document: check the box ourselves, and load
+    // anyway after a moment (the stage is what this screen is for)
+    const r = box.getBoundingClientRect();
+    if (r.bottom > -200 && r.top < window.innerHeight + 200 && r.width > 0) {
+      onScreen = true;
+      setNear(true);
+    }
+    const late = window.setTimeout(() => setNear(true), 1500);
     document.addEventListener("visibilitychange", sync);
     (live.current as { sync?: () => void }).sync = sync;
     return () => {
       io.disconnect();
+      clearTimeout(late);
       document.removeEventListener("visibilitychange", sync);
     };
   }, []);
@@ -284,18 +295,38 @@ export default function ClassroomStage({ tutorId, calm, onReady, className, labe
       handleRef.current = h;
       live.current.onReady(h);
     };
-    if (!s3d) ready(make(m.nullTutor(), true));
-    else
-      s3d.setTutor(tutorId, live.current.calm).then(
-        (ctl) => ready(make(ctl, false)),
-        (err: Error) => {
-          if (err?.message === "superseded" || !alive) return;
-          console.warn("[stage] tutor failed to load", err);
-          ready(make(m.nullTutor(), true));
-        },
-      );
+    if (!s3d) {
+      ready(make(m.nullTutor(), true));
+      return () => {
+        alive = false;
+      };
+    }
+    // a slow GLB (cold cache, slow phone) must not hold the lesson: after TUTOR_WAIT_MS the stage is ready with a
+    // stand-in that the real tutor replaces, at the same spot, when it arrives
+    let readied = false;
+    const proxy = m.delegatingTutor(m.nullTutor());
+    const early = window.setTimeout(() => {
+      readied = true;
+      ready(make(proxy, true));
+    }, TUTOR_WAIT_MS);
+    s3d.setTutor(tutorId, live.current.calm).then(
+      (ctl) => {
+        clearTimeout(early);
+        if (readied) {
+          proxy.swap(ctl);
+          if (handleRef.current?.tutor === proxy) handleRef.current.tutorFallback = false;
+        } else ready(make(ctl, false));
+      },
+      (err: Error) => {
+        clearTimeout(early);
+        if (err?.message === "superseded" || !alive) return;
+        console.warn("[stage] tutor failed to load", err);
+        if (!readied) ready(make(m.nullTutor(), true));
+      },
+    );
     return () => {
       alive = false;
+      clearTimeout(early);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [s3dReady, tutorId]);
