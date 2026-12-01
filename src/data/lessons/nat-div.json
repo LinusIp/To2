@@ -68,13 +68,13 @@
       "emotion": "neutral",
       "gesture": "point",
       "look": "board",
-      "chalk": [{ "op": "write", "id": "chk", "x": 40, "y": 110, "text": "4 · 3 = 12", "size": "m", "color": "green" }]
+      "chalk": [{ "op": "write", "id": "chk", "x": 40, "y": 105, "text": "4 · 3 = 12", "size": "m", "color": "green" }]
     },
     {
       "kind": "write",
       "id": "d-task2",
       "text": "Endi kattaroq: to‘qson oltini to‘rtga bo‘lamiz.",
-      "chalk": [{ "op": "write", "id": "q2", "x": 40, "y": 200, "text": "96 : 4 =", "size": "m" }]
+      "chalk": [{ "op": "write", "id": "q2", "x": 40, "y": 195, "text": "96 : 4 =", "size": "m" }]
     },
     {
       "kind": "say",
@@ -145,9 +145,9 @@
       "id": "d-answer",
       "text": "Javob: yigirma to‘rt.",
       "chalk": [
-        { "op": "write", "id": "ans", "x": 236, "y": 200, "text": "24", "size": "m", "color": "yellow" },
-        { "op": "ellipse", "id": "ring", "x": 216, "y": 186, "w": 110, "h": 80, "color": "yellow" },
-        { "op": "tick", "id": "ok", "x": 342, "y": 214 }
+        { "op": "write", "id": "ans", "x": 290, "y": 195, "text": "24", "size": "m", "color": "yellow" },
+        { "op": "ellipse", "id": "ring", "x": 270, "y": 173, "w": 125, "h": 84, "color": "yellow" },
+        { "op": "tick", "id": "ok", "x": 405, "y": 200 }
       ]
     },
     {

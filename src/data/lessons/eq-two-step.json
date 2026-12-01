@@ -136,8 +136,8 @@
       "text": "Javob: iks to‘rtga teng.",
       "chalk": [
         { "op": "write", "id": "ans", "x": 50, "y": 440, "text": "x = 4", "size": "l", "color": "yellow" },
-        { "op": "ellipse", "id": "ring", "x": 26, "y": 424, "w": 196, "h": 96, "color": "yellow" },
-        { "op": "tick", "id": "ok", "x": 244, "y": 476 }
+        { "op": "ellipse", "id": "ring", "x": 35, "y": 425, "w": 240, "h": 96, "color": "yellow" },
+        { "op": "tick", "id": "ok", "x": 292, "y": 470 }
       ]
     },
     {

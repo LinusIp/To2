@@ -33,7 +33,7 @@
       "emotion": "neutral",
       "gesture": "point",
       "look": "board",
-      "chalk": [{ "op": "write", "id": "mul", "x": 40, "y": 110, "text": "4 · 5 = ?", "size": "m" }]
+      "chalk": [{ "op": "write", "id": "mul", "x": 40, "y": 105, "text": "4 · 5 = ?", "size": "m" }]
     },
     {
       "kind": "ask",
@@ -55,14 +55,14 @@
       "id": "m-20",
       "chalk": [
         { "op": "write", "id": "sum", "x": 40, "y": 30, "text": "5 + 5 + 5 + 5 = 20", "size": "m" },
-        { "op": "write", "id": "mul", "x": 40, "y": 110, "text": "4 · 5 = 20", "size": "m" }
+        { "op": "write", "id": "mul", "x": 40, "y": 105, "text": "4 · 5 = 20", "size": "m" }
       ]
     },
     {
       "kind": "write",
       "id": "m-task2",
       "text": "Endi kattaroq son: yigirma uch karra to‘rt.",
-      "chalk": [{ "op": "write", "id": "q2", "x": 40, "y": 200, "text": "23 · 4 =", "size": "m" }]
+      "chalk": [{ "op": "write", "id": "q2", "x": 40, "y": 195, "text": "23 · 4 =", "size": "m" }]
     },
     {
       "kind": "say",
@@ -110,9 +110,9 @@
       "id": "m-answer",
       "text": "Javob: to‘qson ikki.",
       "chalk": [
-        { "op": "write", "id": "ans", "x": 236, "y": 200, "text": "92", "size": "m", "color": "yellow" },
-        { "op": "ellipse", "id": "ring", "x": 216, "y": 186, "w": 110, "h": 80, "color": "yellow" },
-        { "op": "tick", "id": "ok", "x": 342, "y": 214 }
+        { "op": "write", "id": "ans", "x": 285, "y": 195, "text": "92", "size": "m", "color": "yellow" },
+        { "op": "ellipse", "id": "ring", "x": 265, "y": 173, "w": 125, "h": 84, "color": "yellow" },
+        { "op": "tick", "id": "ok", "x": 400, "y": 200 }
       ]
     },
     {
