@@ -116,6 +116,32 @@ Step =
 - Provide a converter from the existing `LessonSegment[]`.
 - Convert the 4 demo lessons (fractions, linear equation, percentages, rectangle area) to scripts, with unit tests.
 
+**§4 as built (To2-learning-content, 1 Dec 2026).** The shape above is unchanged; these are clarifications only.
+- **Code:** `src/lib/lesson/script.ts`.
+  - Zod: `LessonScript`, `Step`, `Steps`, `SayStep` / `WriteStep` / `AskStep` / `PauseStep`.
+  - `parseLessonScript(json, { lenientChalk? })`: takes an object or a JSON string. Errors read like `steps[3] (ask "f-ask-lcm").expect.answer: …`.
+  - `parseSteps(json)`: for a bare `Step[]` or `{steps}` (the LLM output in §5). `lenientChalk: true` drops bad chalk commands instead of failing.
+  - `loadLessonScript(json, name)`: throws one readable error.
+  - `validateLessonScript(script)` returns `{ ok, issues[] }`. Errors: more than 2 sentences, an ask without hints, a choice answer not among the choices, duplicate choices or step ids, invalid chalk, a highlight/strike/erase/arrow target that isn't drawn yet. Warnings: digits or math symbols in spoken text, chalk off the 1000×625 board, more than 1 `strike`, no ask.
+  - `segmentsToScript(segments, meta)` and `scriptToSegments(script)`. The reverse direction lets a script play on the current segment player.
+- **Types from §2:** `TripoId`, `GestureName` and `LookTarget` (`"learner" | "board" | "chalk" | "answers"`) are mirrored as zod enums in `script.ts`, because `src/lib/tutor/**` isn't on the integration branch yet. Keep them equal to the runtime's types, or re-export them from there.
+- **Semantics for the runner (§5):**
+  - `write.text` is an optional line spoken while writing. A `write` without text changes the board silently, e.g. writing the answer in right after an `ask`.
+  - `pause` has no id.
+  - `answerMode` defaults to `"choice"` when `expect.choices` exists, else `"type"` (`answerModeOf(step)`).
+  - `hints` are ordered. `hints[0]` targets the most common misconception, the next one is more concrete. Say `hints[n]` after the (n+1)-th miss and repeat the last one. Say `wrong` on every miss and `right` on success.
+  - `ask` has no emotion field; the converter uses `encouraging`.
+- **Converter mapping:**
+  - Segments to script: `ask` + following `hint`s + following `praise` become a text-less `write` (the ask's board), then the `ask` (hints, `right` = the praise), then a text-less `write` (the praise's board). Other segments become `say`. `layer:"note"` segments are dropped.
+  - Script to segments: the first text-less write after an ask becomes that ask's praise board. Other text-less writes and pauses carry into the next segment.
+- **Data:** `src/data/lessons/{frac-add-unlike,eq-two-step,pct-of-number,geo-area-rect}.json`, parsed at import by `src/data/lessons/index.ts` (`DEMO_SCRIPTS`, `demoScriptFor(skillId)`).
+- **Board layout convention used by the demo scripts** (the tests enforce it with real handwriting strokes):
+  - Main work runs top-left → down in x 40–600.
+  - A `divider` at x = 640. Side calculations go in the right column (x ≥ 660, y < 430), in yellow, size `s`.
+  - The default interruption slate (`SIDE_BOARD`, 560,430 432×188) stays empty.
+  - The answer is yellow, ringed with a yellow `ellipse`, with a green `tick`.
+- **Found for To2-scene:** the handwriting engine has no `<` / `>` glyphs, although CLAUDE.md §5b lists them. Chalk containing them draws a gap. The demo scripts avoid them, and a test checks that every chalk character has a glyph.
+
 ## 5. Lesson runner (To2-ai-tutor, Phase 2): owns `src/lib/lesson/runner.ts` + the `/api/tutor` script output
 `runLesson(script, stage, io)` drives the stage:
 - events → `tutor.event`;
