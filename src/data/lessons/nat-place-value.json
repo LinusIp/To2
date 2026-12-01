@@ -8,7 +8,7 @@
     {
       "kind": "say",
       "id": "pv-hello",
-      "text": "Salom, men Lola! Bugun sonlarning xonalarini o'rganamiz.",
+      "text": "Salom, men Lola! Bugun sonlarning xonalarini o‘rganamiz.",
       "emotion": "happy",
       "gesture": "wave",
       "look": "learner"
@@ -22,7 +22,7 @@
     {
       "kind": "say",
       "id": "pv-places",
-      "text": "Har bir raqamning o'z uyi bor, uni xona deymiz. Ikki minglar xonasida turibdi, demak u ikki ming.",
+      "text": "Har bir raqamning o‘z uyi bor, uni xona deymiz. Ikki minglar xonasida turibdi, demak u ikki ming.",
       "emotion": "neutral",
       "gesture": "point",
       "look": "board",
@@ -35,45 +35,45 @@
       "kind": "ask",
       "id": "pv-ask-5",
       "text": "Besh raqami qaysi xonada turibdi?",
-      "expect": { "kind": "choice", "answer": "yuzlar", "choices": ["birlar", "yuzlar", "o'nlar"] },
+      "expect": { "kind": "choice", "answer": "yuzlar", "choices": ["birlar", "yuzlar", "o‘nlar"] },
       "answerMode": "choice",
       "skills": ["nat-place-value"],
-      "hints": ["Xonalarni o'ngdan sanaymiz: birlar, o'nlar, yuzlar, minglar.", "Yetti birlar xonasida, nol o'nlar xonasida. Besh undan keyingi xonada."],
-      "right": "To'g'ri, yuzlar! Besh, bu besh yuz.",
-      "wrong": "Deyarli! Xonalarni o'ng tomondan sanab ko'r.",
+      "hints": ["Xonalarni o‘ngdan sanaymiz: birlar, o‘nlar, yuzlar, minglar.", "Yetti birlar xonasida, nol o‘nlar xonasida. Besh undan keyingi xonada."],
+      "right": "To‘g‘ri, yuzlar! Besh, bu besh yuz.",
+      "wrong": "Deyarli! Xonalarni o‘ng tomondan sanab ko‘r.",
       "distractors": [
         {
           "answer": "birlar",
           "misconception": "digit-face-value",
-          "feedback": "Raqamning qiymati uning xonasiga bog'liq. Besh o'ngdan uchinchi xonada, bu yuzlar."
+          "feedback": "Raqamning qiymati uning xonasiga bog‘liq. Besh o‘ngdan uchinchi xonada, bu yuzlar."
         },
         {
-          "answer": "o'nlar",
+          "answer": "o‘nlar",
           "misconception": "place-count-from-left",
-          "feedback": "Xonalarni chapdan emas, o'ngdan sanaymiz. O'ngdan birinchi birlar, keyin o'nlar, keyin yuzlar."
+          "feedback": "Xonalarni chapdan emas, o‘ngdan sanaymiz. O‘ngdan birinchi birlar, keyin o‘nlar, keyin yuzlar."
         }
       ]
     },
     {
       "kind": "write",
       "id": "pv-rest",
-      "text": "Besh yuzlar xonasida, nol o'nlar xonasida. Yetti esa birlar xonasida.",
+      "text": "Besh yuzlar xonasida, nol o‘nlar xonasida. Yetti esa birlar xonasida.",
       "chalk": [
         { "op": "write", "id": "t2", "x": 670, "y": 100, "text": "yuzlar: 5", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "t3", "x": 670, "y": 150, "text": "o'nlar: 0", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "t3", "x": 670, "y": 150, "text": "o‘nlar: 0", "size": "s", "color": "yellow" },
         { "op": "write", "id": "t4", "x": 670, "y": 200, "text": "birlar: 7", "size": "s", "color": "yellow" }
       ]
     },
     {
       "kind": "write",
       "id": "pv-trap",
-      "text": "Endi sonni xonalar bo'yicha yoyamiz: ikki ming, ellik va yetti.",
+      "text": "Endi sonni xonalar bo‘yicha yoyamiz: ikki ming, ellik va yetti.",
       "chalk": [{ "op": "write", "id": "wrong", "x": 40, "y": 130, "text": "2507 = 2000 + 50 + 7", "size": "m" }]
     },
     {
       "kind": "say",
       "id": "pv-fix",
-      "text": "To'xta, tekshiramiz! Besh yuzlar xonasida turibdi, demak u ellik emas, besh yuz.",
+      "text": "To‘xta, tekshiramiz! Besh yuzlar xonasida turibdi, demak u ellik emas, besh yuz.",
       "emotion": "thinking",
       "gesture": "think",
       "look": "board",
@@ -82,13 +82,13 @@
     {
       "kind": "write",
       "id": "pv-right",
-      "text": "To'g'risi: ikki ming, besh yuz va yetti.",
+      "text": "To‘g‘risi: ikki ming, besh yuz va yetti.",
       "chalk": [{ "op": "write", "id": "ex", "x": 40, "y": 210, "text": "2507 = 2000 + 500 + 7", "size": "m" }]
     },
     {
       "kind": "say",
       "id": "pv-zero",
-      "text": "Nol o'nlar xonasini band qilib turadi. Nolsiz son butunlay boshqa songa aylanadi.",
+      "text": "Nol o‘nlar xonasini band qilib turadi. Nolsiz son butunlay boshqa songa aylanadi.",
       "emotion": "neutral",
       "gesture": "point",
       "look": "board",
@@ -107,19 +107,19 @@
       "expect": { "kind": "number", "answer": "3046", "prompt": "uch ming qirq olti =" },
       "answerMode": "type",
       "skills": ["nat-place-value"],
-      "hints": ["Yuzlar xonasi bo'sh qolmaydi, u yerga nol yozamiz.", "Minglar uch, yuzlar nol, o'nlar to'rt, birlar olti."],
+      "hints": ["Yuzlar xonasi bo‘sh qolmaydi, u yerga nol yozamiz.", "Minglar uch, yuzlar nol, o‘nlar to‘rt, birlar olti."],
       "right": "Barakalla, uch ming qirq olti! Nol yuzlar xonasini saqlab qoldi.",
-      "wrong": "Hechqisi yo'q! Har bir xonaga bittadan raqam yoz: minglar, yuzlar, o'nlar, birlar.",
+      "wrong": "Hechqisi yo‘q! Har bir xonaga bittadan raqam yoz: minglar, yuzlar, o‘nlar, birlar.",
       "distractors": [
         {
           "answer": "346",
           "misconception": "drop-zero-placeholder",
-          "feedback": "Uch yuz qirq olti chiqdi, chunki nol tushib qoldi. Yuzlar xonasi bo'sh bo'lsa ham, u yerga nol yozamiz."
+          "feedback": "Uch yuz qirq olti chiqdi, chunki nol tushib qoldi. Yuzlar xonasi bo‘sh bo‘lsa ham, u yerga nol yozamiz."
         },
         {
           "answer": "300046",
           "misconception": "concat-place-names",
-          "feedback": "Uch mingni va qirq oltini yonma-yon yozib bo'lmaydi. Uch ming qirq oltida faqat to'rtta raqam bor."
+          "feedback": "Uch mingni va qirq oltini yonma-yon yozib bo‘lmaydi. Uch ming qirq oltida faqat to‘rtta raqam bor."
         }
       ]
     },
@@ -137,7 +137,7 @@
     {
       "kind": "say",
       "id": "pv-bye",
-      "text": "Sen sonlarning xonalarini o'rganding! Endi har qanday sonni o'qiy olasan.",
+      "text": "Sen sonlarning xonalarini o‘rganding! Endi har qanday sonni o‘qiy olasan.",
       "emotion": "excited",
       "gesture": "celebrate",
       "look": "learner"

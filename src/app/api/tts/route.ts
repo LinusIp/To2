@@ -19,6 +19,7 @@ import { after } from "next/server";
 import { getEnv } from "@/lib/env";
 import { getAI, voiceIdFor } from "@/lib/ai";
 import { audioKey, getCachedAudio, putCachedAudio } from "@/lib/ai/audioCache";
+import { ttsText } from "@/lib/ai/ttsText";
 import { clipText, prosodyPlan, type ProsodyPlan, type TtsModel } from "@/lib/ai/prosody";
 import { EMOTIONS, type Emotion } from "@/lib/ai/schema";
 import { CHARACTER_BY_ID, DEFAULT_TTS, type CharacterId } from "@/config/characters";
@@ -103,7 +104,8 @@ function join(plan: ProsodyPlan, clips: ArrayBuffer[]) {
 
 export async function GET(req: Request) {
   const url = new URL(req.url);
-  const text = (url.searchParams.get("text") ?? "").trim().slice(0, 600);
+  // ‘ ’ ʻ ʼ → ' before the prosody plan and every cache key: a ‘ line and its ASCII twin are one cache entry
+  const text = ttsText(url.searchParams.get("text") ?? "").slice(0, 600);
   const voice = url.searchParams.get("voice") ?? "blokbek";
   const em = url.searchParams.get("emotion") ?? "neutral";
   const emotion: Emotion = (EMOTIONS as readonly string[]).includes(em) ? (em as Emotion) : "neutral";

@@ -284,6 +284,16 @@ describe("say / write / pause", () => {
     expect(run.state().status).toBe("done");
   });
 
+  it("the voice gets the TTS text (‘ → '), the caption keeps the typographic ‘", async () => {
+    const f = fake();
+    const run = runLesson(script([{ kind: "say", id: "a", text: "Bo‘lakni o‘nga bo‘lamiz." }]), f.stage, f.io);
+    let caption = "";
+    run.subscribe(() => void (run.state().caption && (caption = run.state().caption!.text)));
+    await run.done;
+    expect(f.spoken[0].text).toBe("Bo'lakni o'nga bo'lamiz.");
+    expect(caption).toBe("Bo‘lakni o‘nga bo‘lamiz.");
+  });
+
   it("write: walks to the board, the tutor's hand follows the strokes, camera pushes in, then back to the front", async () => {
     const f = fake();
     const run = runLesson(

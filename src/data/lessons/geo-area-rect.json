@@ -1,14 +1,14 @@
 {
   "id": "demo-geo-area-rect",
   "skillId": "geo-area-rect",
-  "title": "To'g'ri to'rtburchakning yuzi",
+  "title": "To‘g‘ri to‘rtburchakning yuzi",
   "tutorId": "blokbek",
   "skills": ["geo-area-rect", "nat-mul", "geo-perimeter"],
   "steps": [
     {
       "kind": "say",
       "id": "a-hello",
-      "text": "Salom! Bugun to'g'ri to'rtburchakning yuzini topamiz.",
+      "text": "Salom! Bugun to‘g‘ri to‘rtburchakning yuzini topamiz.",
       "emotion": "happy",
       "gesture": "wave",
       "look": "learner"
@@ -16,7 +16,7 @@
     {
       "kind": "write",
       "id": "a-room",
-      "text": "Xona poli to'g'ri to'rtburchak: bo'yi besh metr, eni uch metr.",
+      "text": "Xona poli to‘g‘ri to‘rtburchak: bo‘yi besh metr, eni uch metr.",
       "chalk": [
         { "op": "divider", "id": "div", "x": 640 },
         { "op": "rect", "id": "room", "x": 680, "y": 70, "w": 240, "h": 144 },
@@ -27,7 +27,7 @@
     {
       "kind": "say",
       "id": "a-grid",
-      "text": "Yuz, bu shakl ichiga nechta kvadrat sig'ishi. Har bir kvadratning tomoni bir metr.",
+      "text": "Yuz, bu shakl ichiga nechta kvadrat sig‘ishi. Har bir kvadratning tomoni bir metr.",
       "emotion": "neutral",
       "gesture": "point",
       "look": "board",
@@ -47,14 +47,14 @@
       "expect": { "kind": "number", "answer": "5", "choices": ["4", "5", "6"] },
       "answerMode": "choice",
       "skills": ["geo-area-rect"],
-      "hints": ["Chiziqlarni emas, kataklarni sana.", "Bo'yi besh metr, har bir katak esa bir metr."],
-      "right": "To'g'ri, beshta!",
-      "wrong": "Deyarli! Bir qatordagi kataklarni chapdan o'ngga sanab ko'r.",
+      "hints": ["Chiziqlarni emas, kataklarni sana.", "Bo‘yi besh metr, har bir katak esa bir metr."],
+      "right": "To‘g‘ri, beshta!",
+      "wrong": "Deyarli! Bir qatordagi kataklarni chapdan o‘ngga sanab ko‘r.",
       "distractors": [
         {
           "answer": "4",
           "misconception": "count-lines-not-cells",
-          "feedback": "To'rtta, bu ichidagi chiziqlar soni. Biz chiziqlarni emas, kataklarni sanaymiz."
+          "feedback": "To‘rtta, bu ichidagi chiziqlar soni. Biz chiziqlarni emas, kataklarni sanaymiz."
         },
         {
           "answer": "6",
@@ -80,28 +80,28 @@
       "answerMode": "choice",
       "skills": ["geo-area-rect", "nat-mul"],
       "hints": [
-        "Qo'shmaymiz, ko'paytiramiz: uchta qator, har birida beshta katak.",
-        "Atrofini aylanib chiqsak, bu perimetr bo'ladi. Bizga ichidagi kataklar kerak."
+        "Qo‘shmaymiz, ko‘paytiramiz: uchta qator, har birida beshta katak.",
+        "Atrofini aylanib chiqsak, bu perimetr bo‘ladi. Bizga ichidagi kataklar kerak."
       ],
-      "right": "Voy, to'g'ri! O'n besh kvadrat metr.",
+      "right": "Voy, to‘g‘ri! O‘n besh kvadrat metr.",
       "wrong": "Deyarli! Har bir qatorda beshta katak, qatorlar esa uchta.",
       "distractors": [
         {
           "answer": "8",
           "misconception": "add-instead-of-multiply",
-          "feedback": "Sakkiz, bu besh qo'shuv uch. Yuz uchun qo'shmaymiz, ko'paytiramiz."
+          "feedback": "Sakkiz, bu besh qo‘shuv uch. Yuz uchun qo‘shmaymiz, ko‘paytiramiz."
         },
         {
           "answer": "16",
           "misconception": "area-perimeter-confusion",
-          "feedback": "O'n olti, bu xonaning atrofi, ya'ni perimetri. Yuz esa ichidagi kataklar soni."
+          "feedback": "O‘n olti, bu xonaning atrofi, ya'ni perimetri. Yuz esa ichidagi kataklar soni."
         }
       ]
     },
     {
       "kind": "write",
       "id": "a-answer",
-      "text": "Javob: o'n besh kvadrat metr.",
+      "text": "Javob: o‘n besh kvadrat metr.",
       "chalk": [
         { "op": "write", "id": "ans", "x": 300, "y": 120, "text": "15 m²", "size": "m", "color": "yellow" },
         { "op": "ellipse", "id": "ring", "x": 278, "y": 104, "w": 156, "h": 82, "color": "yellow" },
@@ -111,7 +111,7 @@
     {
       "kind": "say",
       "id": "a-unit",
-      "text": "Yuz kvadrat metrda o'lchanadi. Bir metrga bir metr, bu bir kvadrat metr.",
+      "text": "Yuz kvadrat metrda o‘lchanadi. Bir metrga bir metr, bu bir kvadrat metr.",
       "emotion": "neutral",
       "gesture": "point",
       "look": "board",
@@ -120,7 +120,7 @@
     {
       "kind": "say",
       "id": "a-perim",
-      "text": "Adashtirma: perimetr, bu atrofning uzunligi. U o'n olti metr, lekin yuz emas.",
+      "text": "Adashtirma: perimetr, bu atrofning uzunligi. U o‘n olti metr, lekin yuz emas.",
       "emotion": "thinking",
       "gesture": "point",
       "look": "board",
@@ -129,7 +129,7 @@
     {
       "kind": "write",
       "id": "a-try",
-      "text": "Endi o'zing sinab ko'r.",
+      "text": "Endi o‘zing sinab ko‘r.",
       "chalk": [
         { "op": "write", "id": "try", "x": 40, "y": 230, "text": "a = 8 m,  b = 4 m", "size": "m", "color": "yellow" },
         { "op": "write", "id": "try2", "x": 40, "y": 310, "text": "S = 8 · 4 = ?", "size": "m" }
@@ -138,23 +138,23 @@
     {
       "kind": "ask",
       "id": "a-ask-32",
-      "text": "Bo'yi sakkiz metr, eni to'rt metr. Yuzi necha kvadrat metr?",
+      "text": "Bo‘yi sakkiz metr, eni to‘rt metr. Yuzi necha kvadrat metr?",
       "expect": { "kind": "number", "answer": "32", "prompt": "S =" },
       "answerMode": "type",
       "skills": ["geo-area-rect"],
-      "hints": ["Sakkiz qo'shuv to'rt emas, sakkiz karra to'rt.", "Atrofini emas, ichini o'lchaymiz: to'rtta qator, har birida sakkizta katak."],
-      "right": "Zo'r, o'ttiz ikki kvadrat metr!",
-      "wrong": "Hechqisi yo'q! Bo'yini eniga ko'paytir.",
+      "hints": ["Sakkiz qo‘shuv to‘rt emas, sakkiz karra to‘rt.", "Atrofini emas, ichini o‘lchaymiz: to‘rtta qator, har birida sakkizta katak."],
+      "right": "Zo‘r, o‘ttiz ikki kvadrat metr!",
+      "wrong": "Hechqisi yo‘q! Bo‘yini eniga ko‘paytir.",
       "distractors": [
         {
           "answer": "12",
           "misconception": "add-instead-of-multiply",
-          "feedback": "O'n ikki, bu sakkiz qo'shuv to'rt. Yuz uchun bo'yini eniga ko'paytiramiz."
+          "feedback": "O‘n ikki, bu sakkiz qo‘shuv to‘rt. Yuz uchun bo‘yini eniga ko‘paytiramiz."
         },
         {
           "answer": "24",
           "misconception": "area-perimeter-confusion",
-          "feedback": "Yigirma to'rt, bu atrofining uzunligi, ya'ni perimetr. Bizga ichidagi kataklar kerak."
+          "feedback": "Yigirma to‘rt, bu atrofining uzunligi, ya'ni perimetr. Bizga ichidagi kataklar kerak."
         }
       ]
     },
