@@ -367,6 +367,12 @@ const CHECK: LessonSegment = {
  * answer; any other question gets an answer that names the question — so different questions never
  * look like "the same answer every time", and it is clear the real answer needs the live tutor.
  */
+/** "Nega olti?" → "Nega olti?"; "kasr nima" → "kasr nima."; long ones cut at 80 with "…" (one end mark, never "?.") */
+export function quoteQ(q: string): string {
+  const t = q.length > 80 ? q.slice(0, 79).trimEnd() + "…" : q;
+  return /[.!?…]$/.test(t) ? t : `${t}.`;
+}
+
 export function mockInterrupt(question: string, skillId: string): LessonSegment[] {
   const pin = matchPinned(skillId, question);
   if (pin === "why-multiply" || pin === "why-six") {
@@ -405,7 +411,8 @@ export function mockInterrupt(question: string, skillId: string): LessonSegment[
       type: "explain",
       layer: "note",
       emotion: "thinking",
-      say: `Savoling: ${q.slice(0, 80)}. Hozir oflayn rejimdaman, to'liq javobni internet bilan beraman.`,
+      // the question keeps its own end mark ("…?"); a full stop only when it has none
+      say: `Savoling: ${quoteQ(q)} Hozir oflayn rejimdaman, to'liq javobni internet bilan beraman.`,
       board: [{ op: "write", id: "nq", x: 0, y: 0, text: short, size: "s" }],
     },
     CHECK,

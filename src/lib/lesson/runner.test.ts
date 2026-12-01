@@ -8,6 +8,7 @@ import type { LessonScript, Step } from "./script";
 import {
   CHECK_LINE,
   chalkSchedule,
+  classifyError,
   checkpointStore,
   REVEAL_PREFIX,
   resumeIndex,
@@ -531,20 +532,81 @@ describe("barge-in", () => {
     await run.done;
   });
 
-  it("interrupt failure → a polite line + the check, never a dead end", async () => {
+  it("interrupt failure → the AIErrorScreen state (reason + retry), retry sends the same question again", async () => {
     const f = fake();
-    f.io.interrupt = async () => {
-      throw new Error("network");
+    let fail = true;
+    const answer = f.io.interrupt!;
+    f.io.interrupt = async (req) => {
+      if (fail) throw Object.assign(new Error("The operation was aborted"), { name: "AbortError" });
+      return answer(req);
     };
     const run = runLesson(LESSON(), f.stage, f.io);
     await until(run, (s) => s.index === 1);
     run.bargeIn();
     await run.question("Nega?");
+    expect(run.state().error).toEqual({ reason: "llm-timeout", context: "question", question: "Nega?", simpler: false, retry: "again" });
+    expect(run.state().status).toBe("listening");
+    expect(f.events.some((e) => e.type === "aiError")).toBe(true);
+    for (let i = 0; i < 20; i++) await tick();
+    expect(f.log).not.toContain("say:main:Tamom."); // the lesson waits under the error screen
+    fail = false;
+    await run.retry();
+    expect(run.state().error).toBeNull();
     await until(run, (s) => s.status === "checking");
-    expect(f.log.some((l) => l.startsWith("say:note:Kechirasan"))).toBe(true);
-    expect(f.events.some((e) => e.type === "error" && e.where === "interrupt")).toBe(true);
+    expect(f.interrupts.map((x) => x.question)).toEqual(["Nega?"]);
     run.continue();
     expect((await run.done).finished).toBe(true);
+  });
+
+  it("dismissing an LLM error resumes the lesson at its resume point (no answer, no dead end)", async () => {
+    const f = fake();
+    f.io.interrupt = async () => {
+      throw new TypeError("Failed to fetch");
+    };
+    const run = runLesson(LESSON(), f.stage, f.io);
+    await until(run, (s) => s.index === 1);
+    run.bargeIn();
+    await run.question("Nega?");
+    expect(run.state().error?.reason).toBe("offline");
+    run.dismissError();
+    expect(run.state().error).toBeNull();
+    expect((await run.done).finished).toBe(true);
+    expect(f.drawn.filter((d) => d.layer === "main").map((d) => d.id)).toEqual(["a", "b", "c"]);
+  });
+
+  it("STT failure / empty transcript reported by the screen: speak again keeps listening, dismiss resumes exactly", async () => {
+    const f = fake({ speechTicks: 30 });
+    const run = runLesson(LESSON(), f.stage, f.io);
+    await until(run, (s) => s.index === 1 && s.activity !== "idle");
+    run.bargeIn();
+    run.reportError("stt-failed");
+    expect(run.state().error).toEqual({ reason: "stt-failed", context: "question", retry: "speak" });
+    await run.retry(); // the mic opens again: still listening, no LLM call
+    expect(run.state()).toMatchObject({ error: null, status: "listening" });
+    run.reportError("empty-transcript");
+    run.dismissError();
+    expect(run.state().status).toBe("speaking");
+    await run.done;
+    expect(f.interrupts).toHaveLength(0);
+    expect(f.spoken.filter((s) => s.text.startsWith("Mana"))).toHaveLength(1); // resumed mid-line, not restarted
+  });
+
+  it("a voice answer that wasn't heard: answer-context error, a typed answer clears it", async () => {
+    const f = fake();
+    const run = runLesson(script([ASK]), f.stage, f.io);
+    await until(run, (s) => s.status === "awaiting");
+    run.reportError("empty-transcript");
+    expect(run.state().error).toMatchObject({ reason: "empty-transcript", context: "answer" });
+    run.answer("5/6");
+    expect(run.state().error).toBeNull();
+    expect((await run.done).right).toBe(1);
+  });
+
+  it("classifyError maps fetch / abort / stream errors", () => {
+    expect(classifyError(Object.assign(new Error("x"), { name: "AbortError" }))).toBe("llm-timeout");
+    expect(classifyError(new TypeError("Failed to fetch"))).toBe("offline");
+    expect(classifyError(new Error("tutor 500"), false)).toBe("offline");
+    expect(classifyError(new Error("tutor 500"))).toBe("llm-failed");
   });
 
   it("'boshidan' restarts the lesson from step 1 with a clean board (no LLM call)", async () => {

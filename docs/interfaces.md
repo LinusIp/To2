@@ -293,17 +293,35 @@ with `confirmRight`) · `bargeIn()` (mic pressed / typing; false = not now) · `
 resumes mid-word) · `question(text)` (the learner's question; "boshidan"/"tushunmadim"-style requests restart the lesson) ·
 `continue()` ([Davom et]) · `explainAgain()` ([Yana tushuntir]) · `pause()`/`resume()` (exit dialog, app hidden) ·
 `skip()` (an ask is revealed, no XP) · `replay()` (current step from its first word) · `setCalm(b)` · `stop()` ·
+`reportError(reason)` · `retry()` · `dismissError()` (AIErrorScreen, below) ·
 `done: Promise<{ finished, xp, right, asked }>`.
 
 **State** (`run.state()`): `status` (player.ts: idle · speaking · awaiting · paused · listening · thinking · answering ·
 checking · done) · `activity` (speaking · writing · waiting · listening · thinking · idle — the label by the tutor) ·
 `index`/`total` (progress) · `caption {text, layer, words[{word,start,end}], durationMs, fromMs}` (karaoke: highlight
 `words` against `speech.position()`) · `ask {step, mode, misses, hint, canShowAnswer}` · `awaitingNext` · `depth` · `held` ·
-`calm` · `xp` · `combo` · `right` · `asked`.
+`calm` · `xp` · `combo` · `right` · `asked` · `error` (below).
 
 **Events** (`io.emit`): `step` · `caption` · `ask {mode, choices, prompt}` · `answer {correct, xp, misses, misconception?}` ·
 `hint {text, misses, canShowAnswer}` · `reveal` · `listening` · `thinking` · `check` (show [Davom et] / [Yana tushuntir]) ·
 `noteCleared` · `restart` · `done` · `error` (a step that fails is skipped, never a dead end).
+**Errors → v4 `AIErrorScreen` ("Ustoz eshitmadi")** (To2-qa #5). Show it while `run.state().error` is set (also the
+`aiError` event). `error = { reason, context, question?, simpler?, retry }`:
+- `reason`: `"stt-failed"` · `"empty-transcript"` · `"llm-timeout"` · `"offline"` · `"llm-failed"`.
+- `context`: `"question"` (a barge-in question) or `"answer"` (a spoken answer to an open ask).
+- `retry`: `"speak"` (primary button = open the mic again) or `"again"` (primary button = send the same question again).
+- The screen reports the voice failures itself: STT request failed → `run.reportError("stt-failed")`; the transcript is
+  empty / nothing usable → `run.reportError("empty-transcript")` (instead of `question("")` / `answer("")`).
+  `classifyError(e)` (exported) turns a caught fetch error into a reason, if the screen wants one for its own calls.
+- The runner raises the LLM ones: `io.interrupt` throwing → `llm-timeout` (`interruptVia` aborts after 20 s), `offline`
+  (no network / failed fetch) or `llm-failed` (server error, a stream that broke before any answer). The lesson stays
+  stopped at its resume point under the screen (`status "listening"`).
+- Buttons: primary → `await run.retry()` (speak: the runner keeps listening, open the mic; again: resends the question).
+  Text button "Yozib yuboraman" → `run.dismissError()` and show the keyboard; for a question that was already sent it
+  resumes the lesson (like "Davom et"), for a mic failure it resumes exactly where it froze. A typed `answer()` /
+  `question()` also clears the error. Lesson loading (`fetchLessonScript` throwing) happens before the runner exists:
+  show the same screen with `classifyError(e)` and call `fetchLessonScript` again on retry.
+
 Script v4.1: on a miss the runner says `feedbackFor(step, given)` (the named distractor's feedback, else `wrong`), then
 the hint; `answer.misconception` is the matched distractor's id, for To2-plans.
 
