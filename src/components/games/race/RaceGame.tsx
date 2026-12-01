@@ -12,6 +12,7 @@ import { fetchQuestions, finishRace, loadRace, localRace, pushRaceHistory, raceH
 import { assignLevels, BOT_SLOWER, CHECKPOINTS, fmtRaceTime, LAPS, lapOf, mistakes as missed, predictRaceMs, profileFrom, raceReducer, rightCount, startRace, type RaceMode, type RaceQ, type RaceState } from "@/lib/games/race";
 import { emptyRecord, settleRace, type RaceRecord } from "@/lib/games/raceRecord";
 import { dailyMultiplier } from "@/lib/games/hub";
+import { addTime, noteRaceWin } from "@/lib/progress/client";
 import { g4 } from "@/lib/games/strings.uz";
 import { play } from "@/lib/games/sfx";
 import { buzz } from "@/lib/games/haptics";
@@ -55,6 +56,7 @@ export default function RaceGame({ settings }: { settings?: GameSettings }) {
   const stRef = useRef(st);
   stRef.current = st;
   const shownWall = useRef(0);
+  const raceId = useRef({ id: "", startedAt: 0 });
 
   useEffect(() => {
     void load();
@@ -112,6 +114,7 @@ export default function RaceGame({ settings }: { settings?: GameSettings }) {
     if (!p?.length) return setError(true);
     setResult(null);
     handled.current = 0;
+    raceId.current = { id: typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : String(Date.now()), startedAt: Date.now() };
     setSt(startRace({ mode, pool: p, profile }));
     setScreen("race");
     setPool(null); // the next race gets fresh questions (prefetched in the background)
@@ -151,13 +154,16 @@ export default function RaceGame({ settings }: { settings?: GameSettings }) {
 
   const finish = useCallback(
     (s: RaceState) => {
-      const body = { mode: s.mode, finishMs: s.finishMs, right: rightCount(s), mistakes: missed(s).length, won: !!s.won };
+      const body = { mode: s.mode, finishMs: s.finishMs, right: rightCount(s), mistakes: missed(s).length, won: !!s.won, raceId: raceId.current.id };
       const local = settleRace(record, body, dailyMultiplier("speed"));
       setResult(local);
       if (s.mode === "race") {
         pushRaceHistory(s.attempts.map((a) => ({ ms: a.ms, right: a.right })));
         setHistory(raceHistory());
       }
+      // progress-v4: the "Tezkor" badge and today's active learning time (both server-side, never throw)
+      if (s.won) void noteRaceWin();
+      void addTime(Date.now() - raceId.current.startedAt, `race:${raceId.current.id}`);
       void finishRace(body, local).then((r) => {
         setResult(r);
         setRecord(r.rec);

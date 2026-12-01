@@ -17,6 +17,7 @@ import { Pill } from "@/components/ui/Chip";
 import { useRound } from "@/components/games/useRound";
 import { fetchQuestions, reportQuestion, saveBest, useGameSettings, type GameSettings } from "@/lib/games/client";
 import { TOWER_QUESTIONS, comboMultiplier, towerAnswer, towerStart, type TowerState } from "@/lib/games/scoring";
+import { addTime, noteTower } from "@/lib/progress/client";
 import { play } from "@/lib/games/sfx";
 import { playCachedLine, stopCachedLine } from "@/lib/games/cachedLine";
 import type { GameQuestion } from "@/lib/games/questions";
@@ -79,11 +80,14 @@ export default function TowerGame({ settings }: { settings?: GameSettings }) {
   const [end, setEnd] = useState<{ best: number; record: boolean } | null>(null);
   const [goalHit, setGoalHit] = useState(false);
   const started = useRef(0);
+  /** when this round began (progress-v4 addTime) */
+  const startedAt = useRef(Date.now());
   const site = useRef<Tower3DHandle>(null);
   const pill = useRef<HTMLSpanElement>(null);
 
   const start = useCallback(async () => {
     if (!skills) return;
+    startedAt.current = Date.now();
     setQs(null);
     setErr(false);
     setS(towerStart());
@@ -135,6 +139,8 @@ export default function TowerGame({ settings }: { settings?: GameSettings }) {
       site.current?.celebrate();
       site.current?.wave();
       void saveBest("tower", ns.height).then(setEnd);
+      void noteTower(ns.height); // progress-v4: may unlock "Quruvchi"
+      void addTime(Date.now() - startedAt.current, `tower:${startedAt.current}`);
     },
     [calm],
   );

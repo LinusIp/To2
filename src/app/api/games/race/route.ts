@@ -24,6 +24,6 @@ export async function POST(req: Request) {
   // a race takes ≥ 6 s; more than 6 finishes a minute is not racing
   if (!(await rateLimit(`race:${uid}`, 6))) return json({ error: "Biroz kuting" }, { status: 429 });
   const saved = await storePut(key(uid), JSON.stringify(s.rec));
-  if (s.xp > 0) await addXp(uid, s.xp);
+  if (s.xp > 0) await addXp(uid, s.xp, { key: b.data.raceId ? `race:${b.data.raceId}` : undefined });
   return json({ ...s, saved });
 }

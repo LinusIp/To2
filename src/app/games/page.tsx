@@ -14,6 +14,7 @@ import { courseOf, JOBS, type Course } from "@/lib/games/mission";
 import { dailyGame, HUB_GAMES, starsFor, VOLCANO_GOAL, volcanoOpen, type HubGame } from "@/lib/games/hub";
 import { loadBest, loadRace, playedCount } from "@/lib/games/client";
 import { g4 } from "@/lib/games/strings.uz";
+import { getProgress } from "@/lib/progress/client";
 import css from "@/components/games/hub.module.css";
 
 const ART: Record<HubGame | "volcano", string> = {
@@ -88,6 +89,7 @@ export default function GamesPage() {
   const [best, setBest] = useState<Partial<Record<HubGame, number>>>({});
   const [raceStars, setRaceStars] = useState(0);
   const [played, setPlayed] = useState(0);
+  const [progressStreak, setProgressStreak] = useState<number | null>(null);
   // the same on the server and in the browser (Tashkent day), so the big island never swaps after hydration
   const today = useMemo(() => dailyGame(), []);
   useEffect(() => {
@@ -95,6 +97,7 @@ export default function GamesPage() {
     setPlayed(playedCount());
     void loadBest().then(setBest);
     void loadRace().then((r) => setRaceStars(r.stars));
+    void getProgress().then((p) => p && setProgressStreak(p.streak.current));
   }, []);
   const q = skillParam ? `?skill=${encodeURIComponent(skillParam)}` : "";
   const course = courseOf(skillParam ?? skills?.[0]);
@@ -113,7 +116,7 @@ export default function GamesPage() {
   const daily = games.find((g) => g.id === today) ?? games[0];
   const rest = games.filter((g) => g.id !== daily.id);
   const xp = user?.xp ?? 0;
-  const streak = user?.streak ?? 0;
+  const streak = progressStreak ?? user?.streak ?? 0;
   const volcanoPct = Math.min(100, Math.round((played / VOLCANO_GOAL) * 100));
 
   return (
