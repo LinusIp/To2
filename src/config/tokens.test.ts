@@ -2,7 +2,7 @@
 // values; and the v2 utility classes must use tokens, not raw hex.
 import { describe, expect, it } from "vitest";
 import fs from "node:fs";
-import { answerBlocks, color, themeVars, tokenVar, typeScale, text } from "./tokens";
+import { answerBlocks, color, themeVars, tokenVar, typeScale, text, v2Alias } from "./tokens";
 
 const css = fs.readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
 const noComments = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, "");
@@ -53,13 +53,29 @@ describe("design tokens: TS ↔ CSS parity", () => {
     expect(tokenVar.color.cta).toBe("var(--color-cta)");
     expect(tokenVar.radius.pill).toBe("var(--radius-pill)");
     expect(tokenVar.shadow["press-cta"]).toBe("var(--shadow-press-cta)");
-    expect(answerBlocks.map((b) => b.fill)).toEqual([color["block-blue"], color["block-orange"], color["block-green"], color["block-red"]]);
+    expect(answerBlocks.map((b) => b.fill)).toEqual([color["block-blue"], color["block-orange"], color["block-green"], color["block-purple"]]);
+  });
+
+  it("v2 names are aliases: the same value as their v4 twin", () => {
+    for (const [v2, v4] of Object.entries(v2Alias)) expect(color[v2 as keyof typeof color], `${v2} = ${v4}`).toBe(color[v4]);
+  });
+
+  it("v4 values from generator/v3ds.py (AA deviations listed in tokens.ts)", () => {
+    const v3ds = fs.readFileSync(new URL("../../docs/design/buddy-design-v4/generator/v3ds.py", import.meta.url), "utf8");
+    const py = (k: string) => new RegExp(`\\b${k} = '(#[0-9a-f]{6})'`, "i").exec(v3ds)?.[1];
+    const same: [string, keyof typeof color][] = [
+      ["BG", "ground"], ["BG2", "ground-2"], ["LINE", "line"], ["LINE2", "edge"], ["INK", "ink"], ["INK2", "ink-2"], ["MUT", "mut"],
+      ["BLUE", "brand"], ["BLUE_D", "brand-pressed"], ["BLUE_L", "brand-soft"], ["GREEN_D", "cta-pressed"], ["GREEN_L", "success-soft"],
+      ["GREEN_T", "success-ink"], ["AMBER", "wrong"], ["AMBER_D", "wrong-pressed"], ["AMBER_L", "wrong-soft"], ["AMBER_T", "wrong-ink"],
+      ["GOLD", "xp"], ["FLAME", "streak"], ["PURPLE", "purple"], ["NAVY", "navy"], ["NAVY2", "navy-2"],
+    ];
+    for (const [k, t] of same) expect(color[t], `${k} → ${t}`).toBe(py(k));
   });
 });
 
-describe("v2 utility classes use tokens (no raw hex)", () => {
-  // every rule whose selector names a v2 class / the tab bar / the press-in helper
-  const V2 = /(^|[\s,>+~(])\.(v2-[\w-]+|tabbar|tab-pill|press-in|pulse-current|bus-seat|btn-primary|btn-green)\b/;
+describe("v2/v4 utility classes use tokens (no raw hex)", () => {
+  // every rule whose selector names a v2 / v4 class / the tab bar / the press-in helper
+  const V2 = /(^|[\s,>+~(])\.(v2-[\w-]+|v4-[\w-]+|tabbar|tab-pill|press-in|pulse-current|bus-seat|btn-primary|btn-green)\b/;
   const rules = [...noComments(css).matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter((m) => V2.test(m[1]));
 
   it("finds the v2 rules", () => {
