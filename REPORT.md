@@ -2128,3 +2128,6 @@ Branch `worktree-agent-aac15f0da3e73f7a3` (base `claude/start-3e8a21`, merged up
   tutor on stage. Content also fixed control bytes in the teacher-facing misconception text. Adds `scripts/warm-lessons.mjs` (spends nothing by default).
 - **Checks:** vitest 934/935, clean build. Local smoke: Ziyo → "Salom, men Ziyo!", Lola → "Salom, men Lola!". Live smoke the same.
 - **Next:** voice warm-up of the v4 lessons within the user's 10,000-credit budget (dry run first).
+- **Voice warm-up (2 Dec, user budget 10,000):** `scripts/warm-lessons.mjs` voiced the first path lesson `nat-place-value` for ziyo, lola
+  and blokbek (27/27 each) plus the shared "fixed" lines (check prompt, no-answer, safety). About 10,040 credits, with the user's OK for
+  the last ~40 over. The other 8 lessons are not cached: about 76,000 credits for all 3 tutors (run `--dry-run` for exact numbers).
