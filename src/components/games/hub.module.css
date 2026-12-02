@@ -11,13 +11,22 @@
     left: 232px; /* the tablet/desktop sidebar */
   }
 }
-.sky {
+/* the sky behind the day's island: full viewport width, from far above down to the island's grass edge */
+.skyBand {
   position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 330px;
+  z-index: -1;
+  left: 50%;
+  width: 100vw;
+  top: -100vh;
+  bottom: 22%;
+  transform: translateX(-50%);
   background: #bfe3ff;
+  pointer-events: none;
+}
+@media (min-width: 768px) {
+  .skyBand {
+    width: calc(100vw - 232px);
+  }
 }
 .cloud {
   position: absolute;
@@ -46,13 +55,20 @@
   height: 50%;
   background: #8a5a32;
 }
+/* ONE screen (390×844, 360×740): a column of header → the day's island (takes the height that is left, never below
+   a floor) → the grid. At large text the floors win and the page scrolls down — never sideways. */
 .page {
   position: relative;
   z-index: 1;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
   max-width: 560px;
-  min-height: 100dvh;
+  /* TabShell's <main> already pads the bottom for the tab bar (pb-tabbar = --tabbar-h + 16 px): fill what is above it */
+  min-height: calc(100dvh - var(--tabbar-h, 84px) - 16px);
   margin: 0 auto;
-  padding: max(14px, env(safe-area-inset-top)) 16px calc(var(--tabbar-h, 92px) + 20px);
+  padding: max(12px, env(safe-area-inset-top)) 16px 4px;
+  overflow-x: clip;
   font-family: var(--font-head, Nunito), Nunito, system-ui, sans-serif;
 }
 .pill {
@@ -81,14 +97,26 @@
 }
 .daily {
   position: relative;
-  display: block;
-  margin: 10px 14px 0;
+  flex: 1 1 0;
+  min-height: 150px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 4px 0 26px;
   text-decoration: none;
+}
+.dailyArt {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  max-width: 330px;
+  object-fit: contain;
+  object-position: center bottom;
 }
 .dailyTag {
   position: absolute;
-  left: 0;
-  top: 14px;
+  left: 14px;
+  top: 8%;
   padding: 6px 12px;
   border-radius: 12px;
   background: #ffb800;
@@ -100,7 +128,7 @@
 .dailyPlate {
   position: absolute;
   left: 50%;
-  bottom: -18px;
+  bottom: -20px;
   transform: translateX(-50%);
   display: flex;
   align-items: center;
@@ -146,8 +174,8 @@
 .plate {
   position: relative;
   display: block;
-  margin-top: -10px;
-  padding: 8px 6px;
+  margin-top: -14px;
+  padding: 6px 6px 7px;
   border-radius: 14px;
   background: #fff;
   box-shadow: 0 5px 0 rgba(0, 0, 0, 0.165);
@@ -156,7 +184,7 @@
 .lock {
   position: absolute;
   left: 50%;
-  top: 42%;
+  top: 38%;
   transform: translate(-50%, -50%);
   display: grid;
   place-items: center;
@@ -182,4 +210,18 @@
 }
 :global(html[data-calm]) .float {
   animation: none;
+}
+
+/* the grid islands: square art, cropped a little top and bottom (the art has empty space there) */
+.islandArt {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 0.86;
+  object-fit: cover;
+  object-position: center 62%;
+}
+@media (max-height: 760px) {
+  .islandArt {
+    aspect-ratio: 1 / 0.78;
+  }
 }

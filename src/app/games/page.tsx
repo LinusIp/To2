@@ -75,11 +75,12 @@ const TREES = [
   [8, 643, 44],
 ] as const;
 const SPECKS = Array.from({ length: 46 }, (_, i) => [(i * 97) % 380, 340 + ((i * 151) % 500), i % 3 === 0] as const);
+/** [left px of 390, bottom px above the meadow line, w, h] */
 const CLOUDS = [
-  [-20, 120, 120, 30],
-  [10, 100, 60, 24],
-  [250, 70, 150, 37],
-  [287, 45, 75, 30],
+  [-20, 200, 120, 30],
+  [10, 226, 60, 24],
+  [250, 250, 150, 37],
+  [287, 284, 75, 30],
 ] as const;
 
 export default function GamesPage() {
@@ -122,11 +123,6 @@ export default function GamesPage() {
   return (
     <>
       <div className={css.meadow} aria-hidden>
-        <div className={css.sky}>
-          {CLOUDS.map(([x, y, w, h], i) => (
-            <span key={i} className={css.cloud} style={{ left: x, top: y, width: w, height: h }} />
-          ))}
-        </div>
         {SPECKS.map(([x, y, dark], i) => (
           <span key={i} className={css.speck} style={{ left: x, top: y, background: dark ? "#71c653" : "#8fdd70" }} />
         ))}
@@ -136,7 +132,7 @@ export default function GamesPage() {
       </div>
 
       <div className={css.page} data-testid="games-hub">
-        <header className="relative z-[4] flex items-center gap-2">
+        <header className="relative z-[4] flex flex-wrap items-center gap-2">
           <h1 className="m-0 flex h-10 items-center gap-2 rounded-[20px] bg-[#12164a] py-0 pr-3.5 pl-1.5 text-[17px] font-black text-white">
             <span className="grid h-[30px] w-[30px] place-items-center rounded-full bg-[#7c4ddb]">
               <Pad />
@@ -156,7 +152,13 @@ export default function GamesPage() {
 
         {/* the day's game */}
         <Link href={daily.href} className={`${css.daily} ${css.press}`} aria-label={`${g4.hub.dailyAria(daily.name)}. ${g4.hub.stars(daily.stars)}`} data-testid={`game-card-${daily.id}`} data-daily="1">
-          <img src={ART[daily.id]} alt="" width={600} height={600} className={`${css.float} mx-auto block w-[330px] max-w-full`} />
+          {/* the sky ends where the island meets the meadow, whatever height the island gets */}
+          <span className={css.skyBand} aria-hidden>
+            {CLOUDS.map(([x, y, w, h], i) => (
+              <span key={i} className={css.cloud} style={{ left: `${(x / 390) * 100}%`, bottom: y, width: w, height: h }} />
+            ))}
+          </span>
+          <img src={ART[daily.id]} alt="" width={600} height={600} className={`${css.float} ${css.dailyArt}`} />
           <span className={css.dailyTag} aria-hidden>
             {g4.hub.daily.toUpperCase()}
           </span>
@@ -173,11 +175,11 @@ export default function GamesPage() {
           </span>
         </Link>
 
-        <ul className="m-0 mt-12 grid list-none grid-cols-3 gap-x-2.5 gap-y-3.5 p-0" aria-label={g4.hub.list}>
+        <ul className="m-0 grid flex-none list-none grid-cols-3 gap-x-2.5 gap-y-3 p-0" aria-label={g4.hub.list}>
           {rest.map((g) => (
             <li key={g.id} className="min-w-0">
               <Link href={g.href} className={`${css.island} ${css.press}`} aria-label={`${g.name}. ${g.stars ? g4.hub.stars(g.stars) : ""}${g.id === "speed" ? `. ${g4.hub.waitingAria("Blokbek")}` : ""}`} data-testid={`game-card-${g.id}`}>
-                <img src={ART[g.id]} alt="" width={600} height={600} className="block w-full" />
+                <img src={ART[g.id]} alt="" width={600} height={600} className={css.islandArt} />
                 {g.id !== "speed" && (
                   <span className={css.tag} style={{ background: TAG[g.course].bg }} aria-hidden>
                     {TAG[g.course].label}
@@ -190,7 +192,7 @@ export default function GamesPage() {
                   </span>
                 )}
                 <span className={css.plate} aria-hidden>
-                  <span className="block truncate text-[15px] font-black text-[#1b1f2a]">{g.name}</span>
+                  <span className="block truncate text-[clamp(12px,3.6vw,14px)] leading-tight font-black tracking-[-0.01em] text-[#1b1f2a]">{g.name}</span>
                   <span className="mt-0.5 block">
                     <Stars n={g.stars} size={16} />
                   </span>
@@ -200,12 +202,12 @@ export default function GamesPage() {
           ))}
           <li className="min-w-0">
             <div className={css.island} data-testid="game-card-volcano" data-locked="" role="img" aria-label={`${t.games.hub.volcano}. ${g4.hub.locked(played, VOLCANO_GOAL)}`}>
-              <img src={ART.volcano} alt="" width={600} height={600} className="block w-full opacity-55 grayscale" />
+              <img src={ART.volcano} alt="" width={600} height={600} className={`${css.islandArt} opacity-55 grayscale`} />
               <span className={css.lock} aria-hidden>
                 <Lock />
               </span>
               <span className={css.plate} aria-hidden>
-                <span className="block truncate text-[15px] font-black text-[#1b1f2a]">{t.games.hub.volcano}</span>
+                <span className="block truncate text-[clamp(12px,3.6vw,14px)] leading-tight font-black tracking-[-0.01em] text-[#1b1f2a]">{t.games.hub.volcano}</span>
                 <span className="mt-1 flex items-center justify-center gap-1.5 text-[11px] font-black text-[#667085]">
                   <span className="h-[7px] w-11 overflow-hidden rounded-[7px] bg-[#e5e7eb]">
                     <span className="block h-full rounded-[7px] bg-[#ffb800]" style={{ width: `${volcanoOpen(played) ? 100 : volcanoPct}%` }} />
