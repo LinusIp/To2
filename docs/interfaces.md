@@ -331,7 +331,7 @@ Branch `feat/games-v4`. Built from `mockup/games-v4/` (1 hub, 2 race start, 3 re
 - **Data:** `PATH_SCRIPTS` (the first 5 grade-5 path lessons, in order: `nat-place-value`, `nat-add-sub`, `nat-mul`, `nat-div`, `nat-order-ops`), `DEMO_SCRIPTS` (same 4 keys as before), `LESSON_SCRIPTS` (all 9), `scriptFor(skillId)`. `demoScriptFor` is now an alias of `scriptFor`.
 - **Board convention (unchanged):** main work x 40–600, top → down. A `divider` at x 640, with side calculations at x ≥ 660, y < 430, yellow, size `s`. The `SIDE_BOARD` slate (560,430) stays empty. The answer is yellow `ans`, with a yellow ellipse and a `tick`. At most 1 `strike`.
 - **o‘/g‘ (QA #19, 1 Dec):**
-  - Lesson captions and speech now write o‘/g‘ with the typographic `‘` (U+2018), like the UI. The tutuq belgisi stays ASCII (`ya'ni`).
+  - Lesson captions and speech now write o‘/g‘ with the typographic `‘` (U+2018), like the UI. The tutuq belgisi in captions is `’` (U+2019: `ya’ni`, `fe’l`, `noma’lum`, `ba’zan`), never ASCII `'`. `speechText` maps both to ASCII `'`, so the voice and the audio cache keys did not change.
   - Ids, skill tags and misconception ids stay ASCII. The checker and voice matching (`spoken.ts`) already treat `‘` and `'` as the same.
   - `validateLessonScript` warns on o'/g' with an ASCII or look-alike apostrophe.
   - **Need from To2-ai-tutor (`/api/tts`) / the runner:** pass lesson text through `speechText(text)` (`src/lib/lesson/script.ts`) before TTS and its cache key. It maps `‘ ’ ʻ ʼ` back to `'`, so VoiceLab gets exactly the text it got before.

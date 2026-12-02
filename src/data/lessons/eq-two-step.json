@@ -8,7 +8,7 @@
     {
       "kind": "say",
       "id": "e-hello",
-      "text": "Salom! Bugungi missiya: tenglamadagi noma'lum iksni topamiz.",
+      "text": "Salom! Bugungi missiya: tenglamadagi noma’lum iksni topamiz.",
       "emotion": "happy",
       "gesture": "wave",
       "look": "learner"

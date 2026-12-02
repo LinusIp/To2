@@ -19,7 +19,7 @@ function toMath(raw: string): string {
     .replace(/(\d),(\d)/g, "$1.$2")
     .replace(/km\/soat/g, "km/hour")
     .replace(/\bsoat\b/g, "hour")
-    .replace(/\b(minut|min)\b/g, "minute")
+    .replace(/\b(daqiqa|min)\b/g, "minute")
     .replace(/·/g, "*")
     .replace(/:/g, "/")
     .replace(/−/g, "-");
@@ -56,8 +56,8 @@ const TRUTH: Record<string, [string, string]> = {
 const MISTAKES: Record<string, string> = {
   "mv-ask-m=200 m": "2 * 100", // km-m-factor-100
   "mv-ask-m=2 m": "2", // distance-unit-not-converted
-  "mv-ask-min=200 minut": "2 * 100", // hour-as-100-minutes
-  "mv-ask-min=62 minut": "2 + 60", // add-unit-factor
+  "mv-ask-min=200 daqiqa": "2 * 100", // hour-as-100-minutes
+  "mv-ask-min=62 daqiqa": "2 + 60", // add-unit-factor
   "mv-ask-36=15 km": "12 + 3", // add-speed-and-time
   "mv-ask-36=4 km": "12 / 3", // divide-instead-of-multiply-distance
   "mv-ask-20=9": "5 + 4", // add-speed-and-time
@@ -93,7 +93,7 @@ const KEY: Record<string, { answer: string; wrong: string[] }> = {
 const SPOKEN_UNIT: Record<string, RegExp> = {
   m: /metr/,
   km: /kilometr/,
-  minute: /minut/,
+  minute: /daqiqa/, // the UI's word (not "minut")
   "km/hour": /soatiga .*kilometr/,
   "m/s": /sekundiga .*metr/,
   g: /gramm/,
@@ -195,9 +195,11 @@ describe("Fizika lessons: the board", () => {
         if (c.op === "write" && /^[a-zA-Z] = [a-zA-Z]( [:·] [a-zA-Z])+$/.test(c.text)) expect(FORMULAS, `${s.skillId} ${c.text}`).toContain(c.text);
   });
 
-  it("unit facts on the board are right (1 km = 1000 m, 1 soat = 60 min, 1 kg = 1000 g, 1 t = 1000 kg, g = 10 N/kg)", () => {
+  it("unit facts on the board are right (1 km = 1000 m, 1 soat = 60 min, 1 kg = 1000 g, 1 t = 1000 kg, g ≈ 10 N/kg)", () => {
     const texts = PHYSICS_SCRIPTS.flatMap(chalkOf).flatMap((c) => (c.op === "write" ? [c.text] : []));
-    for (const t of ["1 km = 1000 m", "1 soat = 60 min", "1 kg = 1000 g", "1 t = 1000 kg", "g = 10 N/kg"]) expect(texts).toContain(t);
+    for (const t of ["1 km = 1000 m", "1 soat = 60 min", "1 kg = 1000 g", "1 t = 1000 kg", "g ≈ 10 N/kg"]) expect(texts).toContain(t);
+    // g is about 9.8 N/kg: the board never claims it equals 10
+    expect(texts).not.toContain("g = 10 N/kg");
     expect(same(evalQ("1 t"), evalQ("1000 kg"))).toBe(true);
     expect(same(evalQ("1 soat"), evalQ("60 min"))).toBe(true);
   });

@@ -31,7 +31,7 @@ export const MISCONCEPTIONS = {
   "multiply-instead-of-divide": { skill: "nat-div", uz: "Bo‘lish o‘rniga ko‘paytiradi", en: "Multiplies instead of dividing" },
   "divide-digits-separately": { skill: "nat-div", uz: "Raqamlarni alohida bo‘lib, qoldiqni tashlaydi", en: "Divides digit by digit and drops the remainders" },
   // order of operations
-  "ignore-brackets": { skill: "nat-order-ops", uz: "Qavsga e'tibor bermaydi", en: "Ignores brackets" },
+  "ignore-brackets": { skill: "nat-order-ops", uz: "Qavsga e’tibor bermaydi", en: "Ignores brackets" },
   "bracket-distribute-one-term": { skill: "nat-order-ops", uz: "Qavsdagi faqat bitta sonni ko‘paytiradi", en: "Multiplies only one term of the bracket" },
   "add-before-subtract": { skill: "nat-order-ops", uz: "Qo‘shishni ayirishdan oldin bajaradi", en: "Does addition before subtraction (not left to right)" },
   "ignore-minus-sign": { skill: "nat-order-ops", uz: "Ayiruv belgisini ko‘rmay, hammasini qo‘shadi", en: "Ignores a minus sign and adds everything" },
@@ -57,7 +57,7 @@ export const MISCONCEPTIONS = {
   // distance and time
   "km-m-factor-100": { skill: "fiz-masofa-vaqt", uz: "Kilometrni metrga o‘tkazishda yuzga ko‘paytiradi", en: "Multiplies by 100 to turn km into m" },
   "distance-unit-not-converted": { skill: "fiz-masofa-vaqt", uz: "Birlikni almashtiradi, sonni esa o‘zgartirmaydi (2 km = 2 m)", en: "Changes the unit but keeps the number" },
-  "hour-as-100-minutes": { skill: "fiz-masofa-vaqt", uz: "Bir soatni yuz minut deb hisoblaydi", en: "Takes an hour as 100 minutes" },
+  "hour-as-100-minutes": { skill: "fiz-masofa-vaqt", uz: "Bir soatni yuz daqiqa deb hisoblaydi", en: "Takes an hour as 100 minutes" },
   "add-unit-factor": { skill: "fiz-masofa-vaqt", uz: "Birlik o‘tkazishda ko‘paytirish o‘rniga qo‘shadi", en: "Adds the conversion factor instead of multiplying" },
   "add-speed-and-time": { skill: "fiz-masofa-vaqt", uz: "Yo‘lni topishda har soatdagi yo‘lga vaqtni qo‘shadi", en: "Adds speed and time to get a distance" },
   "divide-instead-of-multiply-distance": { skill: "fiz-masofa-vaqt", uz: "Yo‘lni topishda ko‘paytirish o‘rniga bo‘ladi", en: "Divides instead of multiplying to get a distance" },
@@ -76,7 +76,7 @@ export const MISCONCEPTIONS = {
   "mass-unit-not-converted": { skill: "fiz-massa", uz: "Kilogrammni grammga o‘tkazganda sonni o‘zgartirmaydi", en: "Changes kg to g but keeps the number" },
   "add-without-converting": { skill: "fiz-massa", uz: "Har xil birlikdagi sonlarni o‘tkazmay qo‘shadi (2 kg + 500 g = 502 g)", en: "Adds numbers in different units without converting" },
   "lighter-is-harder-to-move": { skill: "fiz-massa", uz: "Yengil jismni siljitish qiyinroq deb o‘ylaydi", en: "Thinks the lighter body is harder to move" },
-  "mass-no-inertia": { skill: "fiz-massa", uz: "Massa jismni siljitish qiyinligiga ta'sir qilmaydi deb o‘ylaydi", en: "Thinks mass does not change how hard a body is to move (no inertia)" },
+  "mass-no-inertia": { skill: "fiz-massa", uz: "Massa jismni siljitish qiyinligiga ta’sir qilmaydi deb o‘ylaydi", en: "Thinks mass does not change how hard a body is to move (no inertia)" },
   // force
   "force-in-kg": { skill: "fiz-kuch", uz: "Kuchni kilogrammda o‘lchaydi (massa bilan adashtiradi)", en: "Measures force in kg (confuses it with mass)" },
   "force-as-speed": { skill: "fiz-kuch", uz: "Kuchni tezlik birligida o‘lchaydi", en: "Measures force in a speed unit" },
@@ -109,7 +109,7 @@ export const MISCONCEPTIONS = {
   "a-for-unique": { skill: "en-articles", uz: "Yagona narsaga a qo‘yadi (a moon)", en: "Uses a with a unique thing (a moon)" },
   // plurals
   "no-plural-after-number": { skill: "en-plurals", uz: "Sondan keyin ko‘plik qo‘shmaydi, o‘zbekcha ikkita kitob kabi (two book)", en: "Leaves the noun singular after a number, as in Uzbek (two book)" },
-  "es-for-every-word": { skill: "en-plurals", uz: "Har qanday so‘zga -es qo‘shadi (penes)", en: "Adds -es to every noun (penes)" },
+  "es-for-every-word": { skill: "en-plurals", uz: "Har qanday so‘zga -es qo‘shadi (mapes)", en: "Adds -es to every noun (mapes)" },
   "s-after-sibilant": { skill: "en-plurals", uz: "s, x, sh, ch bilan tugagan so‘zga faqat -s qo‘shadi (buss)", en: "Adds only -s after s, x, sh, ch (buss)" },
   "plural-unchanged": { skill: "en-plurals", uz: "Ko‘plikda so‘zni o‘zgartirmaydi", en: "Leaves the noun unchanged in the plural" },
 } as const satisfies Record<string, Misconception>;

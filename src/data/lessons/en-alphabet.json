@@ -116,7 +116,7 @@
       "answerMode": "choice",
       "skills": ["en-alphabet"],
       "hints": ["Birinchi harf si, u C harfi.", "Ikkinchi harf ey, u A harfi."],
-      "right": "To‘g‘ri, ket! Ya'ni mushuk.",
+      "right": "To‘g‘ri, ket! Ya’ni mushuk.",
       "wrong": "Deyarli! Doskadagi harflarni birma-bir o‘qi.",
       "distractors": [
         {
@@ -135,7 +135,7 @@
     {
       "kind": "write",
       "id": "ea-answer",
-      "text": "Javob: ket, ya'ni mushuk.",
+      "text": "Javob: ket, ya’ni mushuk.",
       "chalk": [
         { "op": "write", "id": "tr", "x": 660, "y": 196, "text": "cat — mushuk", "size": "s", "color": "yellow" },
         { "op": "write", "id": "ans", "x": 270, "y": 300, "text": "cat", "size": "m", "color": "yellow" },

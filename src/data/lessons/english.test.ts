@@ -28,7 +28,7 @@ function article(noun: string, opts: { unique?: boolean } = {}): string {
 }
 const plural = (noun: string) => (/(s|x|sh|ch)$/.test(noun) ? noun + "es" : noun + "s");
 const NUMBERS: Record<string, number> = { one: 1, two: 2, three: 3 };
-const SINGULAR: Record<string, string> = { books: "book", pens: "pen", apples: "apple" };
+const SINGULAR: Record<string, string> = { books: "book", maps: "map", apples: "apple" };
 
 /** Every ask, with the key answer, the key's wrong answers and the rule that gives the answer. */
 const KEY: Record<string, { answer: string; wrong: string[]; rule: () => string }> = {
@@ -45,7 +45,7 @@ const KEY: Record<string, { answer: string; wrong: string[]; rule: () => string 
   "er-ask-an": { answer: "an", wrong: ["a", "the"], rule: () => article("egg") }, // first mention
   "er-ask-the": { answer: "the", wrong: ["a", "an"], rule: () => article("moon", { unique: true }) },
   "er-ask-a": { answer: "a", wrong: ["an", "the"], rule: () => article("pen") }, // first mention
-  "el-ask-pens": { answer: "pens", wrong: ["pen", "penes"], rule: () => plural("pen") }, // three ___
+  "el-ask-maps": { answer: "maps", wrong: ["map", "mapes"], rule: () => plural("map") }, // three ___
   "el-ask-buses": { answer: "buses", wrong: ["buss", "bus"], rule: () => plural("bus") },
   "el-ask-apples": { answer: "apples", wrong: ["apple", "applees"], rule: () => plural("apple") },
 };
@@ -75,7 +75,7 @@ describe("Ingliz tili lessons: the answers", () => {
       const words = filled.replace(/[.?]/g, "").split(" ");
       if (words[0].toLowerCase() in BE) expect(words[1], filled).toBe(BE[words[0].toLowerCase()]);
       else if (["a", "an", "the"].includes(words[0])) expect(words[0], filled).toBe(article(words[1], { unique: words[1] === "moon" || words[1] === "sun" }));
-      else if (words[0] in NUMBERS) expect(words[1], filled).toBe(plural(a.id === "el-ask-pens" ? "pen" : "apple"));
+      else if (words[0] in NUMBERS) expect(words[1], filled).toBe(plural(a.id === "el-ask-maps" ? "map" : "apple"));
     }
   });
 });
@@ -105,7 +105,7 @@ describe("Ingliz tili lessons: the board", () => {
         // articles: "a book", "an apple", "the sun", "an egg", "a pen"
         const art = /^(a|an|the) ([a-z]+)$/.exec(t);
         if (art) expect(art[1], t).toBe(article(art[2], { unique: art[2] === "sun" || art[2] === "moon" })), checked++;
-        // plurals: "book — books", "box — boxes", "two books", "three pens", "two apples"
+        // plurals: "book — books", "box — boxes", "two books", "three maps", "two apples"
         const pl = /^([a-z]+) — ([a-z]+)$/.exec(t);
         if (pl && pl[2] !== pl[1] && pl[2].startsWith(pl[1].slice(0, 2))) expect(pl[2], t).toBe(plural(pl[1])), checked++;
         const num = /^(two|three) ([a-z]+)$/.exec(t);
@@ -125,7 +125,7 @@ describe("Ingliz tili lessons: the board", () => {
 
 describe("Ingliz tili lessons: English inside Uzbek lines", () => {
   // how many spoken lines carry English (the Uzbek voice reads the marked Uzbek form) — the numbers the team asked for
-  const ENGLISH_LINES: Record<string, number> = { "en-alphabet": 19, "en-pronouns": 19, "en-to-be": 27, "en-articles": 22, "en-plurals": 16 };
+  const ENGLISH_LINES: Record<string, number> = { "en-alphabet": 19, "en-pronouns": 20, "en-to-be": 27, "en-articles": 22, "en-plurals": 16 };
 
   it("every lesson marks its English; the line counts are known", () => {
     const counts = Object.fromEntries(ENGLISH_SCRIPTS.map((s) => [s.skillId, englishLines(s).length]));

@@ -29,25 +29,36 @@
     {
       "kind": "say",
       "id": "ep-u",
-      "text": "O‘zbekchada u bitta so‘z, inglizchada esa uchta. O‘g‘il bola hi, qiz bola shi.",
+      "text": "O‘zbekchada u bitta so‘z, inglizchada esa uchta. Erkak yoki o‘g‘il bola haqida hi, ayol yoki qiz bola haqida shi.",
       "emotion": "neutral",
       "gesture": "point",
       "look": "board",
       "chalk": [
         { "op": "write", "id": "he", "x": 40, "y": 180, "text": "u — he / she / it", "size": "m" },
-        { "op": "write", "id": "n1", "x": 660, "y": 40, "text": "he: o‘g‘il bola", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "n2", "x": 660, "y": 92, "text": "she: qiz bola", "size": "s", "color": "yellow" }
+        { "op": "write", "id": "n1", "x": 660, "y": 40, "text": "he: erkak,", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "n1b", "x": 700, "y": 92, "text": "o‘g‘il bola", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "n2", "x": 660, "y": 144, "text": "she: ayol,", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "n2b", "x": 700, "y": 196, "text": "qiz bola", "size": "s", "color": "yellow" }
       ],
       "english": [{ "word": "he", "say": "hi" }, { "word": "she", "say": "shi" }]
     },
     {
       "kind": "say",
       "id": "ep-it",
-      "text": "Narsa yoki hayvon haqida esa it deymiz. Masalan, kitob yoki mushuk.",
+      "text": "Narsa yoki hayvon haqida esa it deymiz, masalan, kitob yoki mushuk.",
       "emotion": "neutral",
       "gesture": "point",
       "look": "board",
-      "chalk": [{ "op": "write", "id": "n3", "x": 660, "y": 144, "text": "it: hayvon", "size": "s", "color": "yellow" }],
+      "chalk": [{ "op": "write", "id": "n3", "x": 660, "y": 248, "text": "it: hayvon", "size": "s", "color": "yellow" }],
+      "english": [{ "word": "it", "say": "it" }]
+    },
+    {
+      "kind": "say",
+      "id": "ep-it-note",
+      "text": "Diqqat: inglizcha it, bu o‘zbekcha it emas, bu olmosh!",
+      "emotion": "encouraging",
+      "gesture": "encourage",
+      "look": "learner",
       "english": [{ "word": "it", "say": "it" }]
     },
     {
@@ -57,11 +68,11 @@
       "expect": { "kind": "choice", "answer": "she", "choices": ["he", "she", "it"] },
       "answerMode": "choice",
       "skills": ["en-pronouns"],
-      "hints": ["Opa, bu qiz bola.", "Qiz bola uchun shi deymiz."],
-      "right": "To‘g‘ri, shi! Opa qiz bola.",
-      "wrong": "Deyarli! Opa o‘g‘il bolami yoki qiz bolami?",
+      "hints": ["Opa, bu ayol kishi.", "Ayol yoki qiz bola uchun shi deymiz."],
+      "right": "To‘g‘ri, shi! Opa ayol kishi.",
+      "wrong": "Deyarli! Opa erkakmi yoki ayolmi?",
       "distractors": [
-        { "answer": "he", "misconception": "pronoun-no-gender", "feedback": "Hi faqat o‘g‘il bolalar uchun. Qiz bola haqida shi deymiz." },
+        { "answer": "he", "misconception": "pronoun-no-gender", "feedback": "Hi faqat erkak va o‘g‘il bolalar uchun. Ayol haqida shi deymiz." },
         { "answer": "it", "misconception": "it-for-person", "feedback": "It narsa va hayvonlar uchun. Odam haqida bunday demaymiz." }
       ],
       "english": [{ "word": "she", "say": "shi" }, { "word": "he", "say": "hi" }, { "word": "it", "say": "it" }]
@@ -69,7 +80,7 @@
     {
       "kind": "write",
       "id": "ep-we",
-      "text": "Men va do‘stim birga, ya'ni biz, inglizchada ui.",
+      "text": "Men va do‘stim birga, ya’ni biz, inglizchada ui.",
       "chalk": [{ "op": "write", "id": "we", "x": 40, "y": 255, "text": "biz — we", "size": "m" }],
       "english": [{ "word": "we", "say": "ui" }]
     },
@@ -91,10 +102,14 @@
       "answerMode": "choice",
       "skills": ["en-pronouns"],
       "hints": ["Gapiruvchining o‘zi ham bor: men va akam.", "Men ham bor bo‘lsam, ui deymiz."],
-      "right": "Barakalla, ui! Men va akam, ya'ni biz.",
+      "right": "Barakalla, ui! Men va akam, ya’ni biz.",
       "wrong": "Hechqisi yo‘q! Men ham shu guruhdaman, buni esla.",
       "distractors": [
-        { "answer": "they", "misconception": "we-they-swap", "feedback": "Zey, bu ular, ya'ni boshqalar. Sen ham guruhda bo‘lsang, ui deymiz." },
+        {
+          "answer": "they",
+          "misconception": "we-they-swap",
+          "feedback": "Zey, bu ular, ya’ni boshqalar. Gapirayotgan odamning o‘zi ham guruhda bo‘lsa, ui deymiz."
+        },
         { "answer": "you", "misconception": "you-for-we", "feedback": "Yu, bu sen yoki siz. Men va akam, bu ui." }
       ],
       "english": [{ "word": "we", "say": "ui" }, { "word": "they", "say": "zey" }, { "word": "you", "say": "yu" }]
@@ -117,7 +132,7 @@
       "wrong": "Deyarli! Mushuk odam emas, hayvon.",
       "distractors": [
         { "answer": "she", "misconception": "person-pronoun-for-animal", "feedback": "Shi qiz bola uchun. Mushuk haqida odatda it deymiz." },
-        { "answer": "they", "misconception": "plural-for-singular", "feedback": "Zey ko‘plik uchun, ya'ni ular. Mushuk esa bitta." }
+        { "answer": "they", "misconception": "plural-for-singular", "feedback": "Zey ko‘plik uchun, ya’ni ular. Mushuk esa bitta." }
       ],
       "english": [{ "word": "it", "say": "it" }, { "word": "she", "say": "shi" }, { "word": "they", "say": "zey" }]
     },

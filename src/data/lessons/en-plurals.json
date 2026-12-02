@@ -26,7 +26,7 @@
     {
       "kind": "write",
       "id": "el-es",
-      "text": "So‘z s, sh, ch yoki x bilan tugasa, e va s qo‘shamiz. O‘qilishi boksiz.",
+      "text": "So‘z s, sh, ch yoki eks bilan tugasa, e va s qo‘shamiz. O‘qilishi boksiz.",
       "chalk": [
         { "op": "write", "id": "x", "x": 40, "y": 105, "text": "box — boxes", "size": "m" },
         { "op": "write", "id": "s2", "x": 660, "y": 92, "text": "s x sh ch: -es", "size": "s", "color": "yellow" }
@@ -46,42 +46,42 @@
     {
       "kind": "write",
       "id": "el-q1",
-      "text": "Endi sen: uchta ruchka.",
-      "chalk": [{ "op": "write", "id": "q1", "x": 40, "y": 255, "text": "three ___ (pen)", "size": "m" }]
+      "text": "Endi sen: uchta xarita.",
+      "chalk": [{ "op": "write", "id": "q1", "x": 40, "y": 255, "text": "three ___ (map)", "size": "m" }]
     },
     {
       "kind": "ask",
-      "id": "el-ask-pens",
-      "text": "Uchta ruchka inglizchada qanday bo‘ladi?",
-      "expect": { "kind": "choice", "answer": "pens", "choices": ["pen", "pens", "penes"], "prompt": "three ___" },
+      "id": "el-ask-maps",
+      "text": "Uchta xarita inglizchada qanday bo‘ladi?",
+      "expect": { "kind": "choice", "answer": "maps", "choices": ["map", "maps", "mapes"], "prompt": "three ___" },
       "answerMode": "choice",
       "skills": ["en-plurals"],
-      "hints": ["Tu buks kabi: son bilan ham ko‘plik qo‘shiladi.", "Pen s, sh, ch yoki x bilan tugamaydi, shuning uchun faqat s qo‘shamiz."],
-      "right": "To‘g‘ri, sri penz! Uchta ruchka.",
+      "hints": ["Tu buks kabi: son bilan ham ko‘plik qo‘shiladi.", "Mep s, sh, ch yoki eks bilan tugamaydi, shuning uchun faqat s qo‘shamiz."],
+      "right": "To‘g‘ri, sri meps! Uchta xarita.",
       "wrong": "Deyarli! Son bilan ham ko‘plik kerak.",
       "distractors": [
         {
-          "answer": "pen",
+          "answer": "map",
           "misconception": "no-plural-after-number",
-          "feedback": "O‘zbekchada uchta ruchka deymiz, lekin inglizchada son bilan ham s qo‘shamiz."
+          "feedback": "O‘zbekchada uchta xarita deymiz, lekin inglizchada son bilan ham s qo‘shamiz."
         },
         {
-          "answer": "penes",
+          "answer": "mapes",
           "misconception": "es-for-every-word",
-          "feedback": "Pen so‘zi s, sh, ch yoki x bilan tugamaydi. Shuning uchun faqat s qo‘shamiz."
+          "feedback": "Mep so‘zi s, sh, ch yoki eks bilan tugamaydi. Shuning uchun faqat s qo‘shamiz."
         }
       ],
       "english": [
         { "word": "two books", "say": "tu buks" },
-        { "word": "pen", "say": "pen" },
+        { "word": "map", "say": "mep" },
         { "word": "three", "say": "sri" },
-        { "word": "pens", "say": "penz" }
+        { "word": "maps", "say": "meps" }
       ]
     },
     {
       "kind": "write",
       "id": "el-q1-done",
-      "chalk": [{ "op": "write", "id": "q1", "x": 40, "y": 255, "text": "three pens", "size": "m", "color": "green" }]
+      "chalk": [{ "op": "write", "id": "q1", "x": 40, "y": 255, "text": "three maps", "size": "m", "color": "green" }]
     },
     {
       "kind": "write",
@@ -109,7 +109,7 @@
         {
           "answer": "bus",
           "misconception": "plural-unchanged",
-          "feedback": "Bu birlik, ya'ni bitta avtobus. Ko‘plik uchun oxiriga qo‘shimcha kerak."
+          "feedback": "Bu birlik, ya’ni bitta avtobus. Ko‘plik uchun oxiriga qo‘shimcha kerak."
         }
       ],
       "english": [{ "word": "bus", "say": "bas" }, { "word": "buses", "say": "basiz" }]
@@ -139,7 +139,7 @@
       "expect": { "kind": "choice", "answer": "apples", "choices": ["apples", "apple", "applees"], "prompt": "two ___" },
       "answerMode": "choice",
       "skills": ["en-plurals"],
-      "hints": ["Son bilan ham ko‘plik qo‘shamiz.", "Epl s, sh, ch yoki x bilan tugamaydi, faqat s qo‘shamiz."],
+      "hints": ["Son bilan ham ko‘plik qo‘shamiz.", "Epl s, sh, ch yoki eks bilan tugamaydi, faqat s qo‘shamiz."],
       "right": "Zo‘r, tu epls!",
       "wrong": "Deyarli! Son bilan ham ko‘plik kerak.",
       "distractors": [
@@ -147,7 +147,7 @@
         {
           "answer": "applees",
           "misconception": "es-for-every-word",
-          "feedback": "E va s faqat s, sh, ch yoki x bilan tugagan so‘zlarga qo‘shiladi. Epl esa boshqa harf bilan tugaydi."
+          "feedback": "E va s faqat s, sh, ch yoki eks bilan tugagan so‘zlarga qo‘shiladi. Epl esa boshqa harf bilan tugaydi."
         }
       ],
       "english": [{ "word": "two", "say": "tu" }, { "word": "apples", "say": "epls" }, { "word": "apple", "say": "epl" }]
@@ -160,7 +160,7 @@
     {
       "kind": "say",
       "id": "el-bye",
-      "text": "Sen ko‘plikni o‘rganding! Ko‘pincha s, ba'zan e va s qo‘shamiz.",
+      "text": "Sen ko‘plikni o‘rganding! Ko‘pincha s, ba’zan e va s qo‘shamiz.",
       "emotion": "excited",
       "gesture": "celebrate",
       "look": "learner"
