@@ -52,6 +52,66 @@ export const MISCONCEPTIONS = {
   "count-lines-not-cells": { skill: "geo-area-rect", uz: "Kataklar o‘rniga ichki chiziqlarni sanaydi", en: "Counts the inner lines instead of the cells" },
   "fencepost-count": { skill: "geo-area-rect", uz: "Chetlari bilan chiziqlarni sanaydi (bitta ortiq)", en: "Counts all grid lines (fence-post error)" },
   "area-perimeter-confusion": { skill: "geo-area-rect", uz: "Yuz o‘rniga perimetrni hisoblaydi", en: "Computes the perimeter instead of the area" },
+
+  // ── FIZIKA (7-sinf) ──
+  // distance and time
+  "km-m-factor-100": { skill: "fiz-masofa-vaqt", uz: "Kilometrni metrga o‘tkazishda yuzga ko‘paytiradi", en: "Multiplies by 100 to turn km into m" },
+  "distance-unit-not-converted": { skill: "fiz-masofa-vaqt", uz: "Birlikni almashtiradi, sonni esa o‘zgartirmaydi (2 km = 2 m)", en: "Changes the unit but keeps the number" },
+  "hour-as-100-minutes": { skill: "fiz-masofa-vaqt", uz: "Bir soatni yuz minut deb hisoblaydi", en: "Takes an hour as 100 minutes" },
+  "add-unit-factor": { skill: "fiz-masofa-vaqt", uz: "Birlik o‘tkazishda ko‘paytirish o‘rniga qo‘shadi", en: "Adds the conversion factor instead of multiplying" },
+  "add-speed-and-time": { skill: "fiz-masofa-vaqt", uz: "Yo‘lni topishda har soatdagi yo‘lga vaqtni qo‘shadi", en: "Adds speed and time to get a distance" },
+  "divide-instead-of-multiply-distance": { skill: "fiz-masofa-vaqt", uz: "Yo‘lni topishda ko‘paytirish o‘rniga bo‘ladi", en: "Divides instead of multiplying to get a distance" },
+  // speed
+  "multiply-instead-of-divide-speed": { skill: "fiz-tezlik", uz: "Tezlikni topishda yo‘lni vaqtga ko‘paytiradi", en: "Multiplies distance by time to get a speed" },
+  "add-distance-and-time": { skill: "fiz-tezlik", uz: "Kilometr va soatni qo‘shadi", en: "Adds distance and time" },
+  "inverted-speed-formula": { skill: "fiz-tezlik", uz: "Vaqtni yo‘lga bo‘ladi (t : s)", en: "Divides time by distance (t / s)" },
+  // average speed
+  "subtract-segments": { skill: "fiz-ortacha-tezlik", uz: "Butun yo‘l o‘rniga bo‘laklar farqini oladi", en: "Subtracts the parts of the trip instead of adding them" },
+  "last-segment-only": { skill: "fiz-ortacha-tezlik", uz: "Faqat oxirgi bo‘lakdagi yo‘lni oladi", en: "Takes only the last part of the trip" },
+  "total-distance-as-speed": { skill: "fiz-ortacha-tezlik", uz: "Butun yo‘lni tezlik deb oladi, vaqtga bo‘lmaydi", en: "Takes the whole distance as the speed" },
+  "average-of-speeds": { skill: "fiz-ortacha-tezlik", uz: "Vaqtlar har xil bo‘lsa ham tezliklarning oddiy o‘rtachasini oladi", en: "Averages the speeds although the times differ" },
+  "count-segments-as-time": { skill: "fiz-ortacha-tezlik", uz: "Vaqt o‘rniga bo‘laklar sonini oladi", en: "Divides by the number of parts instead of the time" },
+  // mass
+  "kg-g-factor-100": { skill: "fiz-massa", uz: "Kilogrammni grammga o‘tkazishda yuzga ko‘paytiradi", en: "Multiplies by 100 to turn kg into g" },
+  "mass-unit-not-converted": { skill: "fiz-massa", uz: "Kilogrammni grammga o‘tkazganda sonni o‘zgartirmaydi", en: "Changes kg to g but keeps the number" },
+  "add-without-converting": { skill: "fiz-massa", uz: "Har xil birlikdagi sonlarni o‘tkazmay qo‘shadi (2 kg + 500 g = 502 g)", en: "Adds numbers in different units without converting" },
+  "lighter-is-harder-to-move": { skill: "fiz-massa", uz: "Yengil jismni siljitish qiyinroq deb o‘ylaydi", en: "Thinks the lighter body is harder to move" },
+  "mass-no-inertia": { skill: "fiz-massa", uz: "Massa jismni siljitish qiyinligiga ta'sir qilmaydi deb o‘ylaydi", en: "Thinks mass does not change how hard a body is to move (no inertia)" },
+  // force
+  "force-in-kg": { skill: "fiz-kuch", uz: "Kuchni kilogrammda o‘lchaydi (massa bilan adashtiradi)", en: "Measures force in kg (confuses it with mass)" },
+  "force-as-speed": { skill: "fiz-kuch", uz: "Kuchni tezlik birligida o‘lchaydi", en: "Measures force in a speed unit" },
+  "mass-equals-weight": { skill: "fiz-kuch", uz: "Og‘irlik kuchini massaga teng deb oladi (g ga ko‘paytirmaydi)", en: "Takes the weight as equal to the mass (forgets g)" },
+  "add-mass-and-g": { skill: "fiz-kuch", uz: "Massaga g ni qo‘shadi", en: "Adds g to the mass instead of multiplying" },
+
+  // ── INGLIZ TILI (5-sinf) ──
+  // alphabet
+  "uzbek-alphabet-count": { skill: "en-alphabet", uz: "Ingliz alifbosini o‘zbek alifbosi bilan adashtiradi (29 harf)", en: "Confuses the English alphabet with the Uzbek one (29 letters)" },
+  "russian-alphabet-count": { skill: "en-alphabet", uz: "Ingliz alifbosini rus alifbosi bilan adashtiradi (33 harf)", en: "Confuses the English alphabet with the Russian one (33 letters)" },
+  "a-e-name-swap": { skill: "en-alphabet", uz: "A (ey) va E (i) harflarining nomini adashtiradi", en: "Mixes up the names of A (ey) and E (i)" },
+  "a-i-name-swap": { skill: "en-alphabet", uz: "A (ey) va I (ay) harflarining nomini adashtiradi", en: "Mixes up the names of A (ey) and I (ay)" },
+  "e-i-name-swap": { skill: "en-alphabet", uz: "E (i) va I (ay) harflarining nomini adashtiradi", en: "Mixes up the names of E (i) and I (ay)" },
+  "spell-by-uzbek-sound": { skill: "en-alphabet", uz: "So‘zni o‘zbekcha eshitilishi bo‘yicha yozadi (cat → kat)", en: "Spells a word the way it sounds in Uzbek (cat → kat)" },
+  // pronouns
+  "pronoun-no-gender": { skill: "en-pronouns", uz: "He va she ni adashtiradi (o‘zbekcha u jinsga qaramaydi)", en: "Mixes up he and she (Uzbek u has no gender)" },
+  "it-for-person": { skill: "en-pronouns", uz: "Odam uchun it ishlatadi", en: "Uses it for a person" },
+  "person-pronoun-for-animal": { skill: "en-pronouns", uz: "Hayvon yoki narsa uchun he/she ishlatadi", en: "Uses he/she for an animal or a thing" },
+  "plural-for-singular": { skill: "en-pronouns", uz: "Bitta narsa uchun they ishlatadi", en: "Uses they for one thing" },
+  "we-they-swap": { skill: "en-pronouns", uz: "We va they ni adashtiradi (o‘zini guruhga qo‘shmaydi)", en: "Mixes up we and they (leaves the speaker out)" },
+  "you-for-we": { skill: "en-pronouns", uz: "We o‘rniga you ishlatadi", en: "Uses you instead of we" },
+  // to be
+  "is-for-all": { skill: "en-to-be", uz: "Hamma olmosh bilan is ishlatadi", en: "Uses is with every pronoun" },
+  "are-with-singular": { skill: "en-to-be", uz: "Birlikdagi olmosh bilan are ishlatadi", en: "Uses are with a singular subject" },
+  "am-with-other-pronouns": { skill: "en-to-be", uz: "Am ni I dan boshqa olmosh bilan ishlatadi", en: "Uses am with a pronoun other than I" },
+  // articles
+  "a-before-vowel": { skill: "en-articles", uz: "Unli tovush oldida a qo‘yadi (a egg)", en: "Puts a before a vowel sound (a egg)" },
+  "an-before-consonant": { skill: "en-articles", uz: "Undosh tovush oldida an qo‘yadi (an pen)", en: "Puts an before a consonant sound (an pen)" },
+  "the-for-first-mention": { skill: "en-articles", uz: "Birinchi marta aytilgan narsaga the qo‘yadi", en: "Uses the for something mentioned for the first time" },
+  "a-for-unique": { skill: "en-articles", uz: "Yagona narsaga a qo‘yadi (a moon)", en: "Uses a with a unique thing (a moon)" },
+  // plurals
+  "no-plural-after-number": { skill: "en-plurals", uz: "Sondan keyin ko‘plik qo‘shmaydi, o‘zbekcha ikkita kitob kabi (two book)", en: "Leaves the noun singular after a number, as in Uzbek (two book)" },
+  "es-for-every-word": { skill: "en-plurals", uz: "Har qanday so‘zga -es qo‘shadi (penes)", en: "Adds -es to every noun (penes)" },
+  "s-after-sibilant": { skill: "en-plurals", uz: "s, x, sh, ch bilan tugagan so‘zga faqat -s qo‘shadi (buss)", en: "Adds only -s after s, x, sh, ch (buss)" },
+  "plural-unchanged": { skill: "en-plurals", uz: "Ko‘plikda so‘zni o‘zgartirmaydi", en: "Leaves the noun unchanged in the plural" },
 } as const satisfies Record<string, Misconception>;
 
 export type MisconceptionId = keyof typeof MISCONCEPTIONS;

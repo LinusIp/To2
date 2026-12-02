@@ -1,0 +1,155 @@
+{
+  "id": "path-fiz-massa",
+  "skillId": "fiz-massa",
+  "title": "Massa",
+  "skills": ["fiz-massa"],
+  "steps": [
+    {
+      "kind": "say",
+      "id": "ms-hello",
+      "text": "Salom, men {tutor}! Bugun massani o‘rganamiz.",
+      "emotion": "happy",
+      "gesture": "wave",
+      "look": "learner"
+    },
+    {
+      "kind": "write",
+      "id": "ms-what",
+      "text": "Massani em harfi bilan belgilaymiz va kilogrammda o‘lchaymiz.",
+      "chalk": [
+        { "op": "write", "id": "m", "x": 40, "y": 30, "text": "m — massa", "size": "m" },
+        { "op": "divider", "id": "div", "x": 640 },
+        { "op": "write", "id": "u1", "x": 660, "y": 40, "text": "1 kg = 1000 g", "size": "s", "color": "yellow" }
+      ]
+    },
+    {
+      "kind": "say",
+      "id": "ms-gram",
+      "text": "Bir kilogrammda ming gramm bor. Og‘ir yuk esa tonnada o‘lchanadi: bir tonnada ming kilogramm.",
+      "emotion": "neutral",
+      "gesture": "point",
+      "look": "board",
+      "chalk": [{ "op": "write", "id": "u2", "x": 660, "y": 92, "text": "1 t = 1000 kg", "size": "s", "color": "yellow" }]
+    },
+    {
+      "kind": "ask",
+      "id": "ms-ask-g",
+      "text": "Bozordan uch kilogramm olma oldik. Bu necha gramm?",
+      "expect": { "kind": "choice", "answer": "3000 g", "choices": ["300 g", "3000 g", "3 g"], "prompt": "3 kg = ? g" },
+      "answerMode": "choice",
+      "skills": ["fiz-massa"],
+      "hints": ["Bir kilogrammda ming gramm, demak uchni mingga ko‘paytiramiz.", "Uch karra ming, uch ming."],
+      "right": "To‘g‘ri, uch ming gramm!",
+      "wrong": "Deyarli! Bir kilogrammda necha gramm borligini esla.",
+      "distractors": [
+        {
+          "answer": "300 g",
+          "misconception": "kg-g-factor-100",
+          "feedback": "Uch yuz chiqdi, chunki yuzga ko‘paytirding. Bir kilogrammda yuz emas, ming gramm bor."
+        },
+        {
+          "answer": "3 g",
+          "misconception": "mass-unit-not-converted",
+          "feedback": "Uch gramm, bu bir chimdim tuz xolos. Kilogrammni grammga o‘tkazish uchun mingga ko‘paytiramiz."
+        }
+      ]
+    },
+    {
+      "kind": "write",
+      "id": "ms-mix",
+      "text": "Endi qo‘shamiz: ikki kilogramm guruch va besh yuz gramm tuz.",
+      "chalk": [{ "op": "write", "id": "q", "x": 40, "y": 105, "text": "2 kg + 500 g = ?", "size": "m" }]
+    },
+    {
+      "kind": "say",
+      "id": "ms-same",
+      "text": "Avval birliklarni bir xil qilamiz. Ikki kilogramm, bu ikki ming gramm.",
+      "emotion": "neutral",
+      "gesture": "point",
+      "look": "board",
+      "chalk": [{ "op": "write", "id": "c1", "x": 660, "y": 144, "text": "2 kg = 2000 g", "size": "s", "color": "yellow" }]
+    },
+    {
+      "kind": "ask",
+      "id": "ms-ask-2500",
+      "text": "Guruch va tuz birga necha gramm?",
+      "expect": { "kind": "choice", "answer": "2500 g", "choices": ["2500 g", "502 g", "700 g"], "prompt": "2000 g + 500 g = ? g" },
+      "answerMode": "choice",
+      "skills": ["fiz-massa"],
+      "hints": ["Ikki kilogrammni avval grammga o‘tkaz, keyin qo‘sh.", "Ikki ming qo‘shuv besh yuz."],
+      "right": "Barakalla, ikki ming besh yuz gramm!",
+      "wrong": "Hechqisi yo‘q! Avval kilogrammni grammga o‘tkaz.",
+      "distractors": [
+        {
+          "answer": "502 g",
+          "misconception": "add-without-converting",
+          "feedback": "Besh yuz ikki chiqdi, chunki kilogramm va gramm o‘tkazilmay qo‘shildi. Avval ikki kilogrammni ikki ming grammga aylantiramiz."
+        },
+        {
+          "answer": "700 g",
+          "misconception": "kg-g-factor-100",
+          "feedback": "Yetti yuz chiqdi, chunki ikki kilogrammni ikki yuz gramm deb olding. Bir kilogrammda ming gramm bor."
+        }
+      ]
+    },
+    {
+      "kind": "write",
+      "id": "ms-answer",
+      "text": "Javob: ikki ming besh yuz gramm.",
+      "chalk": [
+        { "op": "write", "id": "calc", "x": 40, "y": 180, "text": "2000 g + 500 g =", "size": "m" },
+        { "op": "write", "id": "ans", "x": 80, "y": 260, "text": "2500 g", "size": "m", "color": "yellow" },
+        { "op": "ellipse", "id": "ring", "x": 49, "y": 240, "w": 301, "h": 114, "color": "yellow" },
+        { "op": "tick", "id": "ok", "x": 358, "y": 285 }
+      ]
+    },
+    {
+      "kind": "say",
+      "id": "ms-inert",
+      "text": "Massa yana nimani bildiradi? Massasi katta jismni joyidan siljitish qiyinroq.",
+      "emotion": "neutral",
+      "gesture": "point",
+      "look": "board",
+      "chalk": [
+        { "op": "write", "id": "in", "x": 40, "y": 380, "text": "m katta: siljitish qiyin", "size": "s" },
+        { "op": "write", "id": "cart", "x": 40, "y": 440, "text": "bo‘sh yoki yukli?", "size": "s" }
+      ]
+    },
+    {
+      "kind": "ask",
+      "id": "ms-ask-cart",
+      "text": "Bo‘sh aravacha va yukli aravacha. Qaysi birini joyidan siljitish qiyinroq?",
+      "expect": { "kind": "choice", "answer": "yukli", "choices": ["bo‘sh", "yukli", "bir xil"] },
+      "answerMode": "choice",
+      "skills": ["fiz-massa"],
+      "hints": ["Massasi kattaroq aravachani o‘yla.", "Yukli aravachaning massasi kattaroq."],
+      "right": "To‘g‘ri, yuklisini! Uning massasi katta.",
+      "wrong": "Deyarli! Qaysi birining massasi kattaroq?",
+      "distractors": [
+        {
+          "answer": "bo‘sh",
+          "misconception": "lighter-is-harder-to-move",
+          "feedback": "Bo‘sh aravacha yengil, uni siljitish oson. Massasi katta jismni siljitish qiyinroq."
+        },
+        {
+          "answer": "bir xil",
+          "misconception": "mass-no-inertia",
+          "feedback": "Ular bir xil emas. Massa qancha katta bo‘lsa, jismni siljitish shuncha qiyin."
+        }
+      ]
+    },
+    {
+      "kind": "write",
+      "id": "ms-cart-done",
+      "chalk": [{ "op": "write", "id": "cart", "x": 40, "y": 440, "text": "yukli: siljitish qiyin", "size": "s", "color": "green" }]
+    },
+    {
+      "kind": "say",
+      "id": "ms-bye",
+      "text": "Sen massani o‘rganding: gramm, kilogramm va tonna. Keyingi darsda kuch bilan tanishamiz.",
+      "emotion": "excited",
+      "gesture": "celebrate",
+      "look": "learner"
+    }
+  ]
+}

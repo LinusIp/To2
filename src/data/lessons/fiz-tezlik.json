@@ -1,0 +1,168 @@
+{
+  "id": "path-fiz-tezlik",
+  "skillId": "fiz-tezlik",
+  "title": "Tezlik",
+  "skills": ["fiz-tezlik", "fiz-masofa-vaqt"],
+  "steps": [
+    {
+      "kind": "say",
+      "id": "tz-hello",
+      "text": "Salom, men {tutor}! Bugun tezlikni o‘rganamiz: kim tezroq yuradi?",
+      "emotion": "happy",
+      "gesture": "wave",
+      "look": "learner"
+    },
+    {
+      "kind": "write",
+      "id": "tz-what",
+      "text": "Tezlik, bu bir soatda yoki bir sekundda bosib o‘tilgan yo‘l. Uni ve harfi bilan belgilaymiz.",
+      "chalk": [{ "op": "write", "id": "v", "x": 40, "y": 30, "text": "v — tezlik", "size": "m" }, { "op": "divider", "id": "div", "x": 640 }]
+    },
+    {
+      "kind": "write",
+      "id": "tz-car",
+      "text": "Mashina ikki soatda bir yuz yigirma kilometr yurdi.",
+      "chalk": [
+        { "op": "write", "id": "s", "x": 40, "y": 105, "text": "s = 120 km", "size": "m" },
+        { "op": "write", "id": "t", "x": 40, "y": 180, "text": "t = 2 soat", "size": "m" }
+      ]
+    },
+    {
+      "kind": "say",
+      "id": "tz-rule",
+      "text": "Tezlikni topish uchun yo‘lni vaqtga bo‘lamiz.",
+      "emotion": "neutral",
+      "gesture": "point",
+      "look": "board",
+      "chalk": [{ "op": "write", "id": "f", "x": 40, "y": 255, "text": "v = s : t", "size": "m" }]
+    },
+    {
+      "kind": "ask",
+      "id": "tz-ask-60",
+      "text": "Bir yuz yigirma kilometrni ikki soatga bo‘lamiz. Mashinaning tezligi qancha?",
+      "expect": { "kind": "choice", "answer": "60 km/soat", "choices": ["240 km/soat", "60 km/soat", "122 km/soat"], "prompt": "v = ? km/soat" },
+      "answerMode": "choice",
+      "skills": ["fiz-tezlik"],
+      "hints": ["Yo‘lni vaqtga ko‘paytirmaymiz, bo‘lamiz.", "Bir yuz yigirmani ikkiga bo‘l."],
+      "right": "To‘g‘ri, soatiga oltmish kilometr!",
+      "wrong": "Deyarli! Yo‘lni vaqtga bo‘lib ko‘r.",
+      "distractors": [
+        {
+          "answer": "240 km/soat",
+          "misconception": "multiply-instead-of-divide-speed",
+          "feedback": "Ikki yuz qirq chiqdi, chunki ko‘paytirding. Tezlik uchun yo‘lni vaqtga bo‘lamiz."
+        },
+        {
+          "answer": "122 km/soat",
+          "misconception": "add-distance-and-time",
+          "feedback": "Bir yuz yigirma ikki chiqdi, chunki kilometr va soat qo‘shildi. Ularni qo‘shib bo‘lmaydi, bo‘lamiz."
+        }
+      ]
+    },
+    {
+      "kind": "write",
+      "id": "tz-answer",
+      "text": "Javob: soatiga oltmish kilometr.",
+      "chalk": [
+        { "op": "write", "id": "calc", "x": 40, "y": 330, "text": "v = 120 : 2 =", "size": "m" },
+        { "op": "write", "id": "ans", "x": 50, "y": 410, "text": "60 km/soat", "size": "m", "color": "yellow" },
+        { "op": "ellipse", "id": "ring", "x": 21, "y": 391, "w": 459, "h": 85, "color": "yellow" },
+        { "op": "tick", "id": "ok", "x": 488, "y": 421 }
+      ]
+    },
+    {
+      "kind": "say",
+      "id": "tz-units",
+      "text": "Tezlik soatiga kilometrda o‘lchanadi. Sekundiga metrda ham o‘lchash mumkin.",
+      "emotion": "neutral",
+      "gesture": "point",
+      "look": "board",
+      "chalk": [
+        { "op": "write", "id": "u1", "x": 660, "y": 40, "text": "km/soat", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "u2", "x": 660, "y": 92, "text": "m/s", "size": "s", "color": "yellow" }
+      ]
+    },
+    {
+      "kind": "write",
+      "id": "tz-run",
+      "text": "Endi yugurgan bola: u o‘n sekundda ellik metr yugurdi.",
+      "chalk": [
+        { "op": "erase", "target": "all" },
+        { "op": "divider", "id": "div", "x": 640 },
+        { "op": "write", "id": "s2", "x": 40, "y": 30, "text": "s = 50 m", "size": "m" },
+        { "op": "write", "id": "t2", "x": 40, "y": 105, "text": "t = 10 s", "size": "m" },
+        { "op": "write", "id": "u3", "x": 660, "y": 40, "text": "v = s : t", "size": "s", "color": "yellow" }
+      ]
+    },
+    {
+      "kind": "ask",
+      "id": "tz-ask-5",
+      "text": "Bolaning tezligi qancha?",
+      "expect": { "kind": "choice", "answer": "5 m/s", "choices": ["5 m/s", "500 m/s", "0,2 m/s"], "prompt": "v = ? m/s" },
+      "answerMode": "choice",
+      "skills": ["fiz-tezlik"],
+      "hints": ["Formulani esla: yo‘l bo‘lingan vaqt.", "Ellikni o‘nga bo‘l."],
+      "right": "Barakalla, sekundiga besh metr!",
+      "wrong": "Hechqisi yo‘q! Yo‘lni vaqtga bo‘lib ko‘r.",
+      "distractors": [
+        {
+          "answer": "500 m/s",
+          "misconception": "multiply-instead-of-divide-speed",
+          "feedback": "Besh yuz chiqdi, chunki ko‘paytirding. Tezlik uchun yo‘lni vaqtga bo‘lamiz."
+        },
+        {
+          "answer": "0,2 m/s",
+          "misconception": "inverted-speed-formula",
+          "feedback": "Nol butun o‘ndan ikki chiqdi, chunki vaqtni yo‘lga bo‘lding. Aksincha, yo‘lni vaqtga bo‘lamiz."
+        }
+      ]
+    },
+    {
+      "kind": "write",
+      "id": "tz-run-done",
+      "chalk": [{ "op": "write", "id": "calc2", "x": 40, "y": 180, "text": "v = 50 : 10 = 5 m/s", "size": "m", "color": "green" }]
+    },
+    {
+      "kind": "write",
+      "id": "tz-try",
+      "text": "Endi o‘zing: velosipedchi uch soatda qirq besh kilometr yurdi.",
+      "chalk": [{ "op": "write", "id": "try", "x": 40, "y": 270, "text": "45 km : 3 soat = ?", "size": "s" }]
+    },
+    {
+      "kind": "ask",
+      "id": "tz-ask-15",
+      "text": "Velosipedchining tezligi soatiga necha kilometr?",
+      "expect": { "kind": "number", "answer": "15", "prompt": "v = ? km/soat" },
+      "answerMode": "type",
+      "skills": ["fiz-tezlik"],
+      "hints": ["Qirq beshni uchga bo‘l.", "Uch karra o‘n besh, qirq besh."],
+      "right": "Zo‘r, soatiga o‘n besh kilometr!",
+      "wrong": "Hechqisi yo‘q! Yo‘lni vaqtga bo‘l.",
+      "distractors": [
+        {
+          "answer": "135",
+          "misconception": "multiply-instead-of-divide-speed",
+          "feedback": "Bir yuz o‘ttiz besh chiqdi, chunki ko‘paytirding. Yo‘lni vaqtga bo‘lamiz."
+        },
+        {
+          "answer": "48",
+          "misconception": "add-distance-and-time",
+          "feedback": "Qirq sakkiz chiqdi, chunki kilometr va soat qo‘shildi. Yo‘lni vaqtga bo‘lamiz."
+        }
+      ]
+    },
+    {
+      "kind": "write",
+      "id": "tz-done",
+      "chalk": [{ "op": "write", "id": "try", "x": 40, "y": 270, "text": "45 km : 3 soat = 15 km/soat", "size": "s", "color": "green" }]
+    },
+    {
+      "kind": "say",
+      "id": "tz-bye",
+      "text": "Endi sen tezlikni topa olasan: yo‘l bo‘lingan vaqt! Keyingi darsda o‘rtacha tezlikni o‘rganamiz.",
+      "emotion": "excited",
+      "gesture": "celebrate",
+      "look": "learner"
+    }
+  ]
+}

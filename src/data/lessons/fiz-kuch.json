@@ -1,0 +1,140 @@
+{
+  "id": "path-fiz-kuch",
+  "skillId": "fiz-kuch",
+  "title": "Kuch",
+  "skills": ["fiz-kuch", "fiz-massa"],
+  "steps": [
+    {
+      "kind": "say",
+      "id": "k-hello",
+      "text": "Salom, men {tutor}! Bugun kuchni o‘rganamiz.",
+      "emotion": "happy",
+      "gesture": "wave",
+      "look": "learner"
+    },
+    {
+      "kind": "write",
+      "id": "k-what",
+      "text": "Kuch, bu jismni itarish yoki tortish. Uni ef harfi bilan belgilaymiz.",
+      "chalk": [{ "op": "write", "id": "F", "x": 40, "y": 30, "text": "F — kuch", "size": "m" }, { "op": "divider", "id": "div", "x": 640 }]
+    },
+    {
+      "kind": "say",
+      "id": "k-unit",
+      "text": "Kuchni nyutonda o‘lchaymiz, qisqacha katta en harfi. Kuchni o‘lchaydigan asbob dinamometr deyiladi.",
+      "emotion": "neutral",
+      "gesture": "point",
+      "look": "board",
+      "chalk": [{ "op": "write", "id": "u1", "x": 660, "y": 40, "text": "N — nyuton", "size": "s", "color": "yellow" }]
+    },
+    {
+      "kind": "ask",
+      "id": "k-ask-unit",
+      "text": "Kuch qaysi birlikda o‘lchanadi?",
+      "expect": { "kind": "choice", "answer": "N", "choices": ["N", "kg", "m/s"] },
+      "answerMode": "choice",
+      "skills": ["fiz-kuch"],
+      "hints": ["Kilogramm massa birligi, kuch birligi esa boshqa.", "Kuch birligi olim Nyuton nomi bilan atalgan."],
+      "right": "To‘g‘ri, nyutonda!",
+      "wrong": "Deyarli! Kuch birligi bir olimning nomi bilan atalgan.",
+      "distractors": [
+        { "answer": "kg", "misconception": "force-in-kg", "feedback": "Kilogramm, bu massa birligi. Kuch esa nyutonda o‘lchanadi." },
+        { "answer": "m/s", "misconception": "force-as-speed", "feedback": "Sekundiga metr, bu tezlik birligi. Kuch esa nyutonda o‘lchanadi." }
+      ]
+    },
+    {
+      "kind": "say",
+      "id": "k-gravity",
+      "text": "Yer hamma jismni o‘ziga tortadi, bu og‘irlik kuchi. Uni topish uchun massani ge soniga ko‘paytiramiz: har bir kilogrammga taxminan o‘n nyuton.",
+      "emotion": "neutral",
+      "gesture": "point",
+      "look": "board",
+      "chalk": [
+        { "op": "write", "id": "f", "x": 40, "y": 105, "text": "F = m · g", "size": "m" },
+        { "op": "write", "id": "u2", "x": 660, "y": 92, "text": "g = 10 N/kg", "size": "s", "color": "yellow" }
+      ]
+    },
+    {
+      "kind": "write",
+      "id": "k-melon",
+      "text": "Massasi besh kilogramm bo‘lgan tarvuzni olaylik.",
+      "chalk": [{ "op": "write", "id": "m", "x": 40, "y": 180, "text": "m = 5 kg", "size": "m" }]
+    },
+    {
+      "kind": "ask",
+      "id": "k-ask-50",
+      "text": "Tarvuzning og‘irlik kuchi qancha?",
+      "expect": { "kind": "choice", "answer": "50 N", "choices": ["5 N", "50 N", "15 N"], "prompt": "F = ? N" },
+      "answerMode": "choice",
+      "skills": ["fiz-kuch", "fiz-massa"],
+      "hints": ["Massani o‘nga ko‘paytiramiz.", "Besh karra o‘n, ellik."],
+      "right": "Barakalla, ellik nyuton!",
+      "wrong": "Deyarli! Massani o‘nga ko‘paytir.",
+      "distractors": [
+        {
+          "answer": "5 N",
+          "misconception": "mass-equals-weight",
+          "feedback": "Besh, bu tarvuzning kilogrammdagi massasi. Og‘irlik kuchi uchun uni o‘nga ko‘paytiramiz."
+        },
+        {
+          "answer": "15 N",
+          "misconception": "add-mass-and-g",
+          "feedback": "O‘n besh chiqdi, chunki besh va o‘n qo‘shildi. Massaga o‘nni qo‘shmaymiz, ko‘paytiramiz."
+        }
+      ]
+    },
+    {
+      "kind": "write",
+      "id": "k-answer",
+      "text": "Javob: ellik nyuton.",
+      "chalk": [
+        { "op": "write", "id": "calc", "x": 40, "y": 255, "text": "F = 5 kg · 10 N/kg =", "size": "s" },
+        { "op": "write", "id": "ans", "x": 80, "y": 320, "text": "50 N", "size": "m", "color": "yellow" },
+        { "op": "ellipse", "id": "ring", "x": 69, "y": 301, "w": 178, "h": 84, "color": "yellow" },
+        { "op": "tick", "id": "ok", "x": 255, "y": 331 }
+      ]
+    },
+    {
+      "kind": "write",
+      "id": "k-try",
+      "text": "Endi o‘zing: massasi o‘n ikki kilogramm bo‘lgan sumka.",
+      "chalk": [{ "op": "write", "id": "try", "x": 40, "y": 430, "text": "m = 12 kg, F = ?", "size": "s" }]
+    },
+    {
+      "kind": "ask",
+      "id": "k-ask-120",
+      "text": "Sumkaning og‘irlik kuchi necha nyuton?",
+      "expect": { "kind": "number", "answer": "120", "prompt": "F = ? N" },
+      "answerMode": "type",
+      "skills": ["fiz-kuch"],
+      "hints": ["Massani o‘nga ko‘paytir.", "O‘n ikki karra o‘n."],
+      "right": "Zo‘r, bir yuz yigirma nyuton!",
+      "wrong": "Hechqisi yo‘q! Har bir kilogrammga o‘n nyuton.",
+      "distractors": [
+        {
+          "answer": "12",
+          "misconception": "mass-equals-weight",
+          "feedback": "O‘n ikki, bu sumkaning massasi. Og‘irlik kuchi uchun uni o‘nga ko‘paytiramiz."
+        },
+        {
+          "answer": "22",
+          "misconception": "add-mass-and-g",
+          "feedback": "Yigirma ikki chiqdi, chunki o‘n ikki va o‘n qo‘shildi. Massani o‘nga ko‘paytiramiz."
+        }
+      ]
+    },
+    {
+      "kind": "write",
+      "id": "k-done",
+      "chalk": [{ "op": "write", "id": "try", "x": 40, "y": 430, "text": "F = 12 · 10 = 120 N", "size": "s", "color": "green" }]
+    },
+    {
+      "kind": "say",
+      "id": "k-bye",
+      "text": "Kuch nyutonda o‘lchanadi. Og‘irlik kuchini topish uchun massani o‘nga ko‘paytiramiz!",
+      "emotion": "excited",
+      "gesture": "celebrate",
+      "look": "learner"
+    }
+  ]
+}

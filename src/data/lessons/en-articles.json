@@ -1,0 +1,154 @@
+{
+  "id": "path-en-articles",
+  "skillId": "en-articles",
+  "title": "Artikllar: a / an / the",
+  "skills": ["en-articles"],
+  "steps": [
+    {
+      "kind": "say",
+      "id": "er-hello",
+      "text": "Salom, men {tutor}! Bugun artikllarni o‘rganamiz: o‘zbek tilida ular yo‘q, inglizchada esa bor.",
+      "emotion": "happy",
+      "gesture": "wave",
+      "look": "learner"
+    },
+    {
+      "kind": "write",
+      "id": "er-a",
+      "text": "Bitta narsani birinchi marta aytsak, oldiga artikl qo‘yamiz: e buk.",
+      "chalk": [
+        { "op": "write", "id": "t", "x": 40, "y": 30, "text": "a / an / the", "size": "m" },
+        { "op": "divider", "id": "div", "x": 640 },
+        { "op": "write", "id": "ab", "x": 40, "y": 105, "text": "a book", "size": "m" },
+        { "op": "write", "id": "s1", "x": 660, "y": 40, "text": "a book: kitob", "size": "s", "color": "yellow" }
+      ],
+      "english": [{ "word": "a", "say": "e" }, { "word": "book", "say": "buk" }]
+    },
+    {
+      "kind": "write",
+      "id": "er-an",
+      "text": "So‘z unli tovush bilan boshlansa, artikl en bo‘ladi.",
+      "chalk": [
+        { "op": "write", "id": "an", "x": 40, "y": 180, "text": "an apple", "size": "m" },
+        { "op": "write", "id": "s2", "x": 660, "y": 92, "text": "a e i o u: an", "size": "s", "color": "yellow" }
+      ],
+      "english": [{ "word": "an", "say": "en" }]
+    },
+    {
+      "kind": "say",
+      "id": "er-the",
+      "text": "Hammaga tanish yoki yagona narsa oldida ze qo‘yamiz. Masalan, quyosh: san.",
+      "emotion": "neutral",
+      "gesture": "point",
+      "look": "board",
+      "chalk": [
+        { "op": "write", "id": "the", "x": 40, "y": 255, "text": "the sun", "size": "m" },
+        { "op": "write", "id": "s3", "x": 660, "y": 144, "text": "the sun: quyosh", "size": "s", "color": "yellow" }
+      ],
+      "english": [{ "word": "the", "say": "ze" }, { "word": "sun", "say": "san" }]
+    },
+    {
+      "kind": "write",
+      "id": "er-q1",
+      "text": "Endi sen tanla: tuxum, ya'ni eg.",
+      "chalk": [{ "op": "write", "id": "q1", "x": 40, "y": 330, "text": "___ egg", "size": "m" }],
+      "english": [{ "word": "egg", "say": "eg" }]
+    },
+    {
+      "kind": "ask",
+      "id": "er-ask-an",
+      "text": "Bo‘sh joyga qaysi artikl keladi?",
+      "expect": { "kind": "choice", "answer": "an", "choices": ["a", "an", "the"], "prompt": "___ egg" },
+      "answerMode": "choice",
+      "skills": ["en-articles"],
+      "hints": ["Eg so‘zi qaysi tovush bilan boshlanadi?", "Unli tovush oldida en qo‘yamiz."],
+      "right": "To‘g‘ri, en eg! Bitta tuxum.",
+      "wrong": "Deyarli! So‘zning birinchi tovushiga qara.",
+      "distractors": [
+        { "answer": "a", "misconception": "a-before-vowel", "feedback": "Bu so‘z unli tovush bilan boshlanadi. Unli oldida e emas, en qo‘yamiz." },
+        { "answer": "the", "misconception": "the-for-first-mention", "feedback": "Ze tanish narsa uchun. Tuxum haqida birinchi marta gapiryapmiz." }
+      ],
+      "english": [{ "word": "an", "say": "en" }, { "word": "a", "say": "e" }, { "word": "the", "say": "ze" }, { "word": "egg", "say": "eg" }]
+    },
+    {
+      "kind": "write",
+      "id": "er-q1-done",
+      "chalk": [{ "op": "write", "id": "q1", "x": 40, "y": 330, "text": "an egg", "size": "m", "color": "green" }]
+    },
+    {
+      "kind": "write",
+      "id": "er-q2",
+      "text": "Yana bittasi: osmondagi oy, ya'ni mun.",
+      "chalk": [{ "op": "write", "id": "q2", "x": 40, "y": 420, "text": "___ moon", "size": "m" }],
+      "english": [{ "word": "moon", "say": "mun" }]
+    },
+    {
+      "kind": "ask",
+      "id": "er-ask-the",
+      "text": "Oy bitta, hammaga tanish. Qaysi artikl keladi?",
+      "expect": { "kind": "choice", "answer": "the", "choices": ["a", "an", "the"], "prompt": "___ moon" },
+      "answerMode": "choice",
+      "skills": ["en-articles"],
+      "hints": ["Quyoshni esla: u ham bitta.", "Yagona narsa oldida ze qo‘yamiz."],
+      "right": "Barakalla, ze mun!",
+      "wrong": "Hechqisi yo‘q! Osmonda nechta oy bor?",
+      "distractors": [
+        { "answer": "a", "misconception": "a-for-unique", "feedback": "E bir nechta narsadan bittasi uchun. Oy esa yagona, shuning uchun ze." },
+        {
+          "answer": "an",
+          "misconception": "an-before-consonant",
+          "feedback": "En faqat unli tovush oldida keladi. Mun so‘zi esa undosh bilan boshlanadi."
+        }
+      ],
+      "english": [{ "word": "the", "say": "ze" }, { "word": "a", "say": "e" }, { "word": "an", "say": "en" }, { "word": "moon", "say": "mun" }]
+    },
+    {
+      "kind": "write",
+      "id": "er-answer",
+      "text": "Javob: ze.",
+      "chalk": [
+        { "op": "write", "id": "ans", "x": 60, "y": 420, "text": "the", "size": "m", "color": "yellow" },
+        { "op": "ellipse", "id": "ring", "x": 51, "y": 401, "w": 130, "h": 84, "color": "yellow" },
+        { "op": "tick", "id": "ok", "x": 189, "y": 431 },
+        { "op": "write", "id": "q2", "x": 290, "y": 420, "text": "moon", "size": "m" }
+      ],
+      "english": [{ "word": "the", "say": "ze" }]
+    },
+    {
+      "kind": "write",
+      "id": "er-q3",
+      "text": "Oxirgisi: ruchka, ya'ni pen.",
+      "chalk": [{ "op": "write", "id": "q3", "x": 40, "y": 510, "text": "___ pen", "size": "m" }],
+      "english": [{ "word": "pen", "say": "pen" }]
+    },
+    {
+      "kind": "ask",
+      "id": "er-ask-a",
+      "text": "Bitta ruchka haqida birinchi marta aytyapman. Qaysi artikl?",
+      "expect": { "kind": "choice", "answer": "a", "choices": ["an", "a", "the"], "prompt": "___ pen" },
+      "answerMode": "choice",
+      "skills": ["en-articles"],
+      "hints": ["Pen undosh tovush bilan boshlanadi.", "Undosh oldida e qo‘yamiz."],
+      "right": "To‘g‘ri, e pen!",
+      "wrong": "Deyarli! Pen qaysi tovush bilan boshlanadi?",
+      "distractors": [
+        { "answer": "an", "misconception": "an-before-consonant", "feedback": "En unli tovush oldida keladi. Pen esa undosh bilan boshlanadi." },
+        { "answer": "the", "misconception": "the-for-first-mention", "feedback": "Ze tanish narsa uchun. Bu ruchkani birinchi marta aytyapmiz." }
+      ],
+      "english": [{ "word": "a", "say": "e" }, { "word": "an", "say": "en" }, { "word": "the", "say": "ze" }, { "word": "pen", "say": "pen" }]
+    },
+    {
+      "kind": "write",
+      "id": "er-q3-done",
+      "chalk": [{ "op": "write", "id": "q3", "x": 40, "y": 510, "text": "a pen", "size": "m", "color": "green" }]
+    },
+    {
+      "kind": "say",
+      "id": "er-bye",
+      "text": "Sen artikllarni o‘rganding! Doskadagi misollarni yana bir o‘qib chiq.",
+      "emotion": "excited",
+      "gesture": "celebrate",
+      "look": "learner"
+    }
+  ]
+}
