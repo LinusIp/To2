@@ -87,6 +87,24 @@ test.describe("O'yinlar v4", () => {
     expect(errors).toEqual([]);
   });
 
+  for (const [w, h, fits] of [[390, 844, true], [360, 740, true], [260, 563, false]] as const) {
+    test(`hub fits one screen at ${w}×${h}${fits ? "" : " (150 % text: may scroll down, never sideways)"}`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: h });
+      await guest(page);
+      await page.goto("/games");
+      await expect(page.getByTestId("games-hub")).toBeVisible();
+      await expect.poll(() => page.evaluate(() => [...document.images].every((i) => i.complete && i.naturalWidth > 0))).toBe(true);
+      await page.waitForTimeout(500);
+      const m = await page.evaluate(() => ({ sh: document.documentElement.scrollHeight, sw: document.documentElement.scrollWidth, ih: innerHeight, iw: innerWidth }));
+      expect(m.sw, "no sideways scroll").toBeLessThanOrEqual(m.iw);
+      if (fits) expect(m.sh, "no vertical scroll").toBeLessThanOrEqual(m.ih);
+      // every card is on screen above the tab bar
+      const vol = await page.getByTestId("game-card-volcano").boundingBox();
+      if (fits) expect(vol!.y + vol!.height).toBeLessThanOrEqual(h);
+      await page.screenshot({ path: `${SHOTS}/hub-fit-${w}x${h}.png` });
+    });
+  }
+
   test("race: countdown, nitro, spin-out + amber answer + it comes back, 2 laps, podium, XP and record", async ({ page }) => {
     test.setTimeout(120_000);
     const errors: string[] = [];
