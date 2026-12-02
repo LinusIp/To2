@@ -28,6 +28,8 @@ const lesson = (page: Page) => page.getByTestId("stage-lesson");
 // the board waits for the tutor's hand before each stroke (the chalk never draws where the hand isn't): writing takes
 // longer than the captions-only voice at speed=4, so the lesson-flow tests get more time
 test.setTimeout(300_000);
+// laptop heat: 1× DPR (the 3D tutor renders in software in headless Chromium); nothing here depends on the DPR
+test.use({ deviceScaleFactor: 1 });
 /** a fresh page has had no tap: the prototype's "Darsni boshlash" starts the lesson (and unlocks audio) */
 async function start(page: Page) {
   const b = page.getByTestId("start");
@@ -178,19 +180,24 @@ test("barge-in freeze: with the question box open the karaoke and the chalk stop
     });
   // a line that is partly said
   await expect.poll(async () => { const s = await said(); return s.n > 0 && s.n < s.total - 1; }, { timeout: 60_000, intervals: [50] }).toBe(true);
+  // counted BEFORE the tap: that tap is the page's first pointerdown (in-app navigation, no "Darsni boshlash"), which
+  // used to restart the spoken line from its first word (QA M1)
+  const before = await said();
   await page.getByTestId("keyboard").click();
   await expect(page.getByTestId("question-input")).toBeVisible();
-  const before = await said();
+  const opened = await said();
+  expect(opened.text).toBe(before.text);
+  expect(opened.n, "the tap didn't send the line back to its first word").toBeGreaterThanOrEqual(before.n);
   const els = () => page.evaluate(() => (window as unknown as { __stage: { board: { getState(): { els: unknown[] } } } }).__stage.board.getState().els.length);
   const elsBefore = await els();
   await page.waitForTimeout(2000);
   const during = await said();
-  expect(during.n, "karaoke frozen while the question box is open").toBe(before.n);
+  expect(during.n, "karaoke frozen while the question box is open").toBe(opened.n);
   expect(await els(), "no new chalk while held").toBe(elsBefore);
   // close the box without asking: the same line carries on from where it stopped, not from its first word
   await page.getByRole("button", { name: "Bekor qilish" }).click();
   await page.waitForTimeout(300);
   const after = await said();
   expect(after.text).toBe(before.text);
-  expect(after.n).toBeGreaterThanOrEqual(before.n);
+  expect(after.n).toBeGreaterThanOrEqual(opened.n);
 });

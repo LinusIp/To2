@@ -130,3 +130,34 @@ describe("speak(): a line that never starts playing goes captions-only", () => {
     expect(ended).toBe(true);
   });
 });
+
+describe("unlockAudio(): the first tap never cuts a line that is speaking (QA M1)", () => {
+  it("captions-only line: a tap mid-line leaves the shared element alone and the line runs to its end", async () => {
+    vi.stubGlobal("fetch", vi.fn(okFetch));
+    const { speak, unlockAudio } = await import("./player");
+    const sp = speak("Salom! Bugun ko'paytirishni o'rganamiz.", "ziyo", { muted: true }); // captions-only
+    const dur = await sp.started;
+    let ended = false;
+    void sp.ended.then(() => (ended = true));
+    await vi.advanceTimersByTimeAsync(dur / 2);
+    const el = FakeAudio.instances[0];
+    const before = el?.src ?? "";
+    unlockAudio(); // the learner's first tap (in-app navigation: no "Darsni boshlash")
+    expect(el?.src ?? "").toBe(before); // no silent clip swapped in
+    await vi.advanceTimersByTimeAsync(10);
+    expect(ended).toBe(false); // not cut short
+    expect(sp.position()).toBeGreaterThan(dur / 2 - 50); // not restarted from word 0
+    await vi.advanceTimersByTimeAsync(dur);
+    expect(ended).toBe(true);
+  });
+
+  it("with nothing speaking, the first tap still unlocks (silent clip) — once", async () => {
+    const { unlockAudio } = await import("./player");
+    unlockAudio();
+    const el = FakeAudio.instances[0];
+    expect(el.src.startsWith("data:audio/wav")).toBe(true);
+    el.src = "blob:clip";
+    unlockAudio();
+    expect(el.src).toBe("blob:clip");
+  });
+});

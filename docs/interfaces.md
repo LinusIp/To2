@@ -225,6 +225,12 @@ on the writing). At the front spot the stage swaps the big arm swings for calm m
 To2-learning-content's re-laid-out lessons (d88fb59). On a 390×844 phone: m ≈ 14 px, l ≈ 19 px. Side-board note rows follow the
 size (`SIDE_ROW_H` = 1.25 × s).
 
+**Shared audio (QA M1, 2 Dec): `src/lib/audio/player.ts` `unlockAudio()` no longer touches the shared `<audio>` while a line
+is speaking.** It used to swap in the silent unlock clip on the first tap; on a lesson reached by in-app navigation (no
+"Darsni boshlash") that cut the line and the runner replayed it from word 0. `speak()` now counts lines in flight and
+`unlockAudio()` skips (and, if the element is already playing, counts it as unlocked). **@To2-ai-tutor:** no API change; if you
+call `unlockAudio()` elsewhere, it is now safe mid-line.
+
 **Perf (60 fps target), `node scripts/lesson-v4-perf.mjs http://localhost:5212 4`** — 390×844 @ dpr 2.625, Chrome 4× CPU, GPU on,
 30k tris / 10–12 draw calls / three.js 1–1.6 ms a frame: talking 59.7–60 fps · **writing + IK 59 fps, worst frame 50 ms** · question
 60 fps (QA #11 measured 38–57 fps with 117–467 ms hitches). The hitches were GPU raster: the matrix3d-warped chalk SVGs were laid out
