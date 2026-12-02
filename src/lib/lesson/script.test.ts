@@ -15,6 +15,10 @@ import {
   speechText,
   TUTOR_NAMES,
   TUTOR_TOKEN,
+  englishCaption,
+  englishCount,
+  englishLines,
+  MAX_ENGLISH_PER_LINE,
   withTutor,
   type AskStep,
   type LessonScript as Script,
@@ -218,6 +222,41 @@ describe("validateLessonScript", () => {
     expect(withTutor("Salom!", "Ziyo")).toBe("Salom!");
     expect(issuesOf([{ kind: "say", id: "s1", text: "Salom, men {tutor}! Bugun qo‘shamiz." }, ask()])).toEqual([]);
     expect(speechText(withTutor("Salom, men {tutor}! To‘g‘ri.", "Agent Shox"))).toBe("Salom, men Agent Shox! To'g'ri.");
+  });
+
+  it("english: every listed word is said, stands on the board, and a line has at most 2 English items", () => {
+    const rules = (steps: unknown[]) => issuesOf(steps).filter((i) => i.rule === "english").map((i) => `${i.stepId}: ${i.message}`);
+    const board = { kind: "write", id: "b", chalk: [{ op: "write", id: "w1", x: 40, y: 30, text: "She is a teacher." }] };
+    // fine: on the board, said once each
+    expect(rules([board, { kind: "say", id: "s1", text: "Shi iz, ya'ni u.", english: [{ word: "She", say: "shi" }, { word: "is", say: "iz" }] }, ask()])).toEqual([]);
+    // listed but not said
+    expect(rules([board, { kind: "say", id: "s1", text: "Shi, ya'ni u.", english: [{ word: "is", say: "iz" }] }, ask()])[0]).toMatch(/s1: "is" is listed but its spoken form "iz"/);
+    // said but not on the board (yet)
+    expect(rules([{ kind: "say", id: "s1", text: "Bu ticher.", english: [{ word: "teacher", say: "ticher" }] }, board, ask()])[0]).toMatch(/"teacher" is not on the board/);
+    // an ask may show the word among its answers instead
+    expect(rules([ask({ text: "Em yoki iz?", expect: { kind: "choice", answer: "am", choices: ["am", "is", "are"] }, distractors: [
+      { answer: "is", misconception: "x-y", feedback: "Yo‘q." }, { answer: "are", misconception: "x-z", feedback: "Yo‘q." }],
+      english: [{ word: "am", say: "em" }, { word: "is", say: "iz" }] })])).toEqual([]);
+    // three items in one line
+    expect(rules([board, { kind: "say", id: "s1", text: "Shi iz e ticher.", english: [{ word: "She", say: "shi" }, { word: "is", say: "iz" }, { word: "teacher", say: "ticher" }] }, ask()]))
+      .toEqual([expect.stringMatching(/s1: text has 3 English items \(max 2\)/)]);
+    // the real spelling must be English letters
+    expect(parseLessonScript(base([{ kind: "say", id: "s1", text: "O‘qituvchi.", english: [{ word: "o‘qituvchi", say: "o‘qituvchi" }] }, ask()])).ok).toBe(false);
+  });
+
+  it("english helpers: counting (longest form first), the lines with English, the caption with the real spelling", () => {
+    const words = [{ word: "I am", say: "ay em" }, { word: "am", say: "em" }, { word: "pupil", say: "pyupil" }];
+    expect(englishCount("Ay em pyupil, ya'ni men o‘quvchiman.", words)).toBe(2);
+    expect(englishCount("Kitob, it va mushuk.", [{ word: "it", say: "it" }])).toBe(1); // whole words only: not inside "kitob"
+    expect(englishCaption("Ay em pyupil, ya'ni men o‘quvchiman.", words)).toBe("I am pupil, ya'ni men o‘quvchiman.");
+    const s = mustParse(base([
+      { kind: "write", id: "b", chalk: [{ op: "write", id: "w1", x: 40, y: 30, text: "I am a pupil." }] },
+      { kind: "say", id: "s1", text: "Ay em, ya'ni men.", english: [{ word: "I am", say: "ay em" }] },
+      { kind: "say", id: "s2", text: "Endi o‘zing." },
+      ask({ hints: ["Em, ya'ni ...man.", "Barmoqlaringda sana."], english: [{ word: "am", say: "em" }] }),
+    ]));
+    expect(englishLines(s).map((l) => `${l.stepId} ${l.label}`)).toEqual(["s1 text", "q1 hints[0]"]);
+    expect(MAX_ENGLISH_PER_LINE).toBe(2);
   });
 
   it("tutorId is an optional hint", () => {
