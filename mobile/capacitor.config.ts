@@ -8,7 +8,7 @@ const { url } = JSON.parse(readFileSync(join(__dirname, "..", "production.json")
 
 const config: CapacitorConfig = {
   appId: "uz.to2.app",
-  appName: "Ilmobod",
+  appName: "Buddy",
   webDir: "www",
   server: {
     url,

@@ -347,6 +347,18 @@
     font-weight: 700;
     margin: 0;
     -webkit-tap-highlight-color: transparent;
+    /* a solid app, not a web page: no rubber-band stretch at the ends, no pull-to-refresh */
+    overscroll-behavior: none;
+  }
+  /* every scroll container: no bounce chaining into the page, and no visible scrollbar (scrolling still works) */
+  * {
+    overscroll-behavior: none;
+    scrollbar-width: none;
+  }
+  *::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
   }
   html[data-ground="navy"],
   html[data-ground="navy"] body {
