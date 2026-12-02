@@ -31,6 +31,7 @@ import { scriptFor } from "@/data/lessons";
 import { Step, parseSteps, type Step as ScriptStep } from "@/lib/lesson/script";
 import { newStepState, segmentToAnswerStep, segmentsToSteps, stepContinuationMessages, stepFromLLM, stepsFromText } from "@/lib/ai/llmSteps";
 import { stepsLessonMessages } from "@/lib/ai/prompts/tutor.uz";
+import { stepWithTutor } from "@/lib/lesson/tutorName";
 import { classifyQuestion, redirectLine, sanitizeSpoken } from "@/lib/ai/safety";
 import { getCharacter } from "@/config/characters";
 import { CANONICAL, matchPinned, normalizeQuestion, pinnedAnswer } from "@/lib/ai/pinned";
@@ -185,6 +186,8 @@ export async function POST(req: Request) {
       ? s
       : { ...s, board: [{ op: "write", id: "_title", x: PHONE_BACK.x + PHONE_BACK.w + 10, y: 12, size: "s", color: "ink", text: `Mavzu: ${topic}` }, ...s.board] };
   const steps = b.format === "steps";
+  // every step that goes out names the learner's tutor: {tutor} → ch.name (bundled, cached, LLM, canned, answers)
+  const tutorStep = (st: ScriptStep): ScriptStep => stepWithTutor(st, ch.name);
   // v4 stage: no phone toolbar over the board, and scripts write their own heading
   const layStep = mainLayouter();
   const send = (ev: string, data: unknown) => {
@@ -199,14 +202,14 @@ export async function POST(req: Request) {
             : st;
       const ok = Step.safeParse(laid);
       if (!ok.success || segIndex++ < skip) return Promise.resolve();
-      return sendRaw("step", ok.data);
+      return sendRaw("step", tutorStep(ok.data));
     }
     if (ev !== "segment") return sendRaw(ev, data);
     if (steps) {
       // interrupt answers in the script format: the laid-out answer segment → a say step (the check is the runner's)
       const step = segmentToAnswerStep(data as Seg);
       if (segIndex++ < skip || !step) return Promise.resolve();
-      return sendRaw("step", step);
+      return sendRaw("step", tutorStep(step));
     }
     const first = segIndex === 0;
     const out = b.mode === "lesson" ? layMain(first ? withTitle(data as Seg) : (data as Seg)) : data;
@@ -242,14 +245,14 @@ export async function POST(req: Request) {
     if (script && !b.fresh) {
       await send("meta", { source: "demo", format: "steps", scriptId: script.id, title: script.title, tutorId: script.tutorId ?? null });
       // hand-laid-out by the content team: sent as is (no auto-layout)
-      for (const s of script.steps) if (segIndex++ >= skip) await sendRaw("step", s);
+      for (const s of script.steps) if (segIndex++ >= skip) await sendRaw("step", tutorStep(s));
       return;
     }
     const cached = !b.fresh ? await storeGetJson<unknown[]>(cacheKey) : null;
     const cachedOk = cached?.length ? parseSteps(cached) : null;
     if (cachedOk?.ok) {
       await send("meta", { source: "cache", format: "steps", scriptId: `gen-${skill.id}` });
-      for (const s of cachedOk.value) if (segIndex++ >= skip) await sendRaw("step", s);
+      for (const s of cachedOk.value) if (segIndex++ >= skip) await sendRaw("step", tutorStep(s));
       return;
     }
     if (ai.mock || !(await rateLimit(`llm:${clientKey(req, userId)}`, 20))) {

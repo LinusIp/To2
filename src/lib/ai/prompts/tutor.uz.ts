@@ -3,6 +3,7 @@
 // board commands it may use. Matematika is the default.
 import type { Msg } from "../types";
 import { scriptFor } from "@/data/lessons";
+import { stepsWithTutor } from "@/lib/lesson/tutorName";
 import { MISCONCEPTIONS } from "@/data/lessons/misconceptions";
 import type { CharacterConfig } from "@/config/characters";
 import type { Skill } from "@/data/skills";
@@ -183,9 +184,10 @@ Tanlovli savol ("choices"): AYNAN 3 ta javob — to'g'risi + 2 ta xato. Har xato
 "misconception" — FAQAT shu ro'yxatdan: ${Object.keys(MISCONCEPTIONS).join(", ")}. Mos xato topilmasa, "choices" berma (o'quvchi javobni yozadi).`;
 
 /** two hand-written demo scripts as few-shot (kept in sync with src/data/lessons automatically) */
-function scriptExample(skillId: string, max = 9): string {
+function scriptExample(skillId: string, max = 9, tutorName = "Blokbek"): string {
   const s = scriptFor(skillId);
-  return s ? JSON.stringify(s.steps.slice(0, max)) : "[]";
+  // {tutor} filled with the tutor's own name, so the model introduces itself correctly
+  return s ? JSON.stringify(stepsWithTutor(s.steps.slice(0, max), tutorName)) : "[]";
 }
 
 export function stepsLessonMessages(opts: { ch: CharacterConfig; skill: Skill; grade: number; mastery: number; mistakes: string[] }): Msg[] {
@@ -202,8 +204,8 @@ ${boardSpec(subject)}
 Doska tartibi: asosiy ish chapda (x 40–600) yuqoridan pastga; x=640 da "divider"; yon hisob o'ngda (x ≥ 660, y < 430) sariq rangda, size "s". Pastki o'ng burchak (x>560, y>430) savollar uchun bo'sh. Yakuniy javob sariq, "ellipse" bilan o'ralgan, yashil "tick".
 Dars 10–16 qadam: salomlashish, masala doskada, 2–3 tushuntirish, kamida 2 ta "ask" (har biri 2 ta hint bilan), har "ask"dan keyin matnsiz "write" (javobni doskaga yozish), oxirida yakun.
 
-Namuna (Kasrlarni qo'shish): ${scriptExample("frac-add-unlike")}
-Namuna (Tenglama): ${scriptExample("eq-two-step", 7)}`,
+Namuna (Kasrlarni qo'shish): ${scriptExample("frac-add-unlike", 9, ch.name)}
+Namuna (Tenglama): ${scriptExample("eq-two-step", 7, ch.name)}`,
     },
     {
       role: "user",

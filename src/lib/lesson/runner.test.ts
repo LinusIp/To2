@@ -284,6 +284,45 @@ describe("say / write / pause", () => {
     expect(run.state().status).toBe("done");
   });
 
+  it("{tutor} becomes the learner's tutor name in speech, captions, the ask, hints and interrupt answers (QA M2)", async () => {
+    const f = fake({
+      answer: [{ kind: "say", id: "n1", text: "{tutor} tushuntiradi: chunki teng." }],
+    });
+    const s: LessonScript = {
+      id: "t",
+      skillId: "x",
+      title: "T",
+      tutorId: "lola",
+      steps: [
+        { kind: "say", id: "hi", text: "Salom! Men {tutor}man." },
+        { ...(ASK as Extract<Step, { kind: "ask" }>), text: "{tutor} so‘raydi: nechchi?", hints: ["{tutor} maslahati: maxraj."] },
+      ],
+    };
+    const run = runLesson(s, f.stage, f.io, { tutorId: "ziyo" }); // the learner picked Ziyo; the script was written for Lola
+    const captions: string[] = [];
+    run.subscribe(() => {
+      const c = run.state().caption?.text;
+      if (c && captions.at(-1) !== c) captions.push(c);
+    });
+    await until(run, (st) => st.status === "awaiting");
+    expect(f.spoken[0].text).toBe("Salom! Men Ziyoman.");
+    expect(captions[0]).toBe("Salom! Men Ziyoman.");
+    expect(f.events.find((e) => e.type === "ask")).toMatchObject({ text: "Ziyo so‘raydi: nechchi?" });
+    run.answer("1");
+    await until(run, (st) => st.ask?.misses === 1);
+    expect(run.state().ask?.hint).toBe("Ziyo maslahati: maxraj.");
+    run.bargeIn();
+    void run.question("Nega?");
+    await until(run, (st) => st.status === "checking");
+    expect(f.log).toContain("say:note:Ziyo tushuntiradi: chunki teng.");
+    expect(JSON.stringify(f.log)).not.toContain("{tutor}");
+    run.stop();
+    // no option: the script's own tutor
+    const g = fake();
+    await runLesson({ ...s, steps: [s.steps[0]] }, g.stage, g.io).done;
+    expect(g.spoken[0].text).toBe("Salom! Men Lolaman.");
+  });
+
   it("the voice gets the TTS text (‘ → '), the caption keeps the typographic ‘", async () => {
     const f = fake();
     const run = runLesson(script([{ kind: "say", id: "a", text: "Bo‘lakni o‘nga bo‘lamiz." }]), f.stage, f.io);

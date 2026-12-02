@@ -3,6 +3,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { parseSteps, type Step } from "@/lib/lesson/script";
 import { DEMO_SCRIPTS, LESSON_SCRIPTS } from "@/data/lessons";
+import { stepsWithTutor } from "@/lib/lesson/tutorName";
 import { PERSONAL_LINE, UNSAFE_LINE, OFFTOPIC_LINE } from "@/lib/ai/safety";
 
 const store = new Map<string, string>();
@@ -77,16 +78,29 @@ describe("/api/tutor format steps — lesson", () => {
     const r = await tutor({ mode: "lesson", skillId: "frac-add-unlike" });
     expect(r.done).toBe(true);
     expect(r.meta[0]).toMatchObject({ source: "demo", format: "steps", scriptId: DEMO_SCRIPTS["frac-add-unlike"].id });
-    expect(r.steps).toEqual(DEMO_SCRIPTS["frac-add-unlike"].steps);
+    expect(r.steps).toEqual(stepsWithTutor(DEMO_SCRIPTS["frac-add-unlike"].steps, "Blokbek")); // {tutor} filled (QA M2)
     expect(parseSteps(r.steps).ok).toBe(true);
     expect(llm.calls).toBe(0);
+  });
+
+  it("a bundled script with {tutor} is sent with the requested tutor's name", async () => {
+    const script = LESSON_SCRIPTS["nat-add-sub"];
+    const orig = script.steps[0];
+    // simulate To2-learning-content's {tutor} data in the first step
+    (script.steps as Step[])[0] = { kind: "say", id: "hi", text: "Salom! Men {tutor}man." };
+    try {
+      const r = await tutor({ mode: "lesson", skillId: "nat-add-sub", characterId: "ziyo" });
+      expect(r.steps[0]).toEqual({ kind: "say", id: "hi", text: "Salom! Men Ziyoman." });
+    } finally {
+      (script.steps as Step[])[0] = orig;
+    }
   });
 
   it("demo-first: a bundled grade-5 path script (nat-add-sub) is served before cache / LLM", async () => {
     llm.stream = [JSON.stringify([say("a", "LLM darsi.")])];
     const r = await tutor({ mode: "lesson", skillId: "nat-add-sub" });
     expect(r.meta[0]).toMatchObject({ source: "demo", scriptId: LESSON_SCRIPTS["nat-add-sub"].id });
-    expect(r.steps).toEqual(LESSON_SCRIPTS["nat-add-sub"].steps);
+    expect(r.steps).toEqual(stepsWithTutor(LESSON_SCRIPTS["nat-add-sub"].steps, "Blokbek"));
     expect(llm.calls).toBe(0);
     // fresh: true skips the bundled script and asks the LLM
     const fresh = await tutor({ mode: "lesson", skillId: "nat-add-sub", fresh: true });
@@ -150,7 +164,7 @@ describe("/api/tutor format steps — lesson", () => {
   it("resume after a broken stream: deterministic sources are re-sent minus what the client has", async () => {
     const all = DEMO_SCRIPTS["frac-add-unlike"].steps;
     const r = await tutor({ mode: "lesson", skillId: "frac-add-unlike", resume: { source: "demo", prior: all.slice(0, 4) } });
-    expect(r.steps).toEqual(all.slice(4));
+    expect(r.steps).toEqual(stepsWithTutor(all.slice(4), "Blokbek"));
   });
 
   it("resume of a broken LLM lesson: the continuation's new steps are all sent", async () => {
@@ -159,6 +173,22 @@ describe("/api/tutor format steps — lesson", () => {
     const r = await tutor({ mode: "lesson", skillId: NO_SCRIPT, resume: { source: "llm", prior } });
     expect(r.meta[0]).toMatchObject({ source: "llm", resumedAt: 2 });
     expect(r.steps.map((s) => ("id" in s ? s.id : ""))).toEqual(["c", "q1"]);
+  });
+
+  it("{tutor} in LLM steps becomes the requested tutor's name (QA M2)", async () => {
+    llm.stream = [JSON.stringify([say("a", "Salom! Men {tutor}man."), { ...ask, hints: ["{tutor} maslahati."] }])];
+    const r = await tutor({ mode: "lesson", skillId: NO_SCRIPT, characterId: "ziyo" });
+    expect(r.steps[0]).toMatchObject({ text: "Salom! Men Ziyoman." });
+    expect(r.steps[1]).toMatchObject({ hints: ["Ziyo maslahati."] });
+    expect(JSON.stringify(r.steps)).not.toContain("{tutor}");
+  });
+
+  it("the LLM prompt's few-shot scripts carry the tutor's own name, never the token", async () => {
+    const { stepsLessonMessages } = await import("@/lib/ai/prompts/tutor.uz");
+    const { getCharacter } = await import("@/config/characters");
+    const { getSkill } = await import("@/data/skills");
+    const msgs = stepsLessonMessages({ ch: getCharacter("ziyo"), skill: getSkill("lcm")!, grade: 6, mastery: 0.3, mistakes: [] });
+    for (const m of msgs) expect(m.content).not.toContain("{tutor}");
   });
 
   it("the segments format is unchanged by default", async () => {
@@ -196,6 +226,12 @@ describe("/api/tutor format steps — interrupt", () => {
     const again = await q("Maxraj nima o'zi?", "nat-add-sub");
     expect(again.meta[0]).toMatchObject({ source: "interrupt-cache" });
     expect(llm.calls).toBe(1);
+  });
+
+  it("{tutor} in an interrupt answer becomes the requested tutor's name", async () => {
+    llm.stream = [JSON.stringify([{ id: "a1", type: "explain", layer: "note", emotion: "neutral", say: "{tutor} aytadi: maxraj pastda.", board: [] }])];
+    const r = await tutor({ mode: "interrupt", skillId: "nat-add-sub", characterId: "lola", question: "Maxraj qayerda?", step: 1, board: [], history: [] });
+    expect((r.steps[0] as { text: string }).text).toBe("Lola aytadi: maxraj pastda.");
   });
 
   it("unsafe, personal and off-topic questions get the redirect line without an LLM call", async () => {
