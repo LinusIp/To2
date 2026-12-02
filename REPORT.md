@@ -2093,3 +2093,21 @@ Branch `worktree-agent-aac15f0da3e73f7a3` (base `claude/start-3e8a21`, merged up
 - ⚠️ `tutorId` per lesson is my choice: blokbek for fractions and area, ziyo for the equation, lola for percentages.
 - ⚠️ Nothing uses the scripts yet. The runner and `/api/tutor` are To2-ai-tutor's work in Phase 2.
 - **Checks:** `tsc --noEmit` is clean (after `pnpm cf-typegen` generates the worker types in the worktree). `pnpm vitest run` 553/553 · `pnpm build` ok · 0 VoiceLab credits · no dev server used · no TODO-CHECK items.
+
+## 🚀 Release e0cb54a (orchestrator, 2 Dec 2026) — design v4 (7 To2- sessions)
+- **Live:** https://to2.locallabs-io.workers.dev = `e0cb54a` (`dirty:false`), via `scripts/release.mjs`. Rollback: `a8fdbf6`.
+- **What shipped:** `integration/v4` = PRs #2 lesson scripts · #3 tutor animation · #4 progress data · #5 lesson runner ·
+  #6 ClassroomStage + v4 lesson · #7 games hub + race · #8 v4 screens. Contracts are in `docs/interfaces-v4.md` + `docs/interfaces.md`.
+- **User decisions in this release:** fixed lesson camera (no zoom); bigger chalk (FONT_PX ×1.3); the tutor writes at the board
+  with his hand on the chalk and steps aside when the learner reads.
+- **D1:** `drizzle/0002_progress_v4.sql` applied remotely before the deploy (5 new tables, additive, IF NOT EXISTS).
+- **QA:** To2-qa review (draft PR #9) → fixes → re-check. The final check ran in the cloud (laptop heat): tsc 0, vitest 905/906,
+  build ✅, e2e 83 passed / 2 opt-in skips, axe clean. Lesson: hand on stroke (median 1 px), 0 chalk covered in 7 read states,
+  1 camera transform across 9 states, barge-in holds and resumes mid-line. **RELEASE: YES.**
+- **Production checks:** all key routes 200; `/dev/reports`, `/dev/ui` and `/dev/stage` 404; `/api/progress` 200; `/dev/credits` today 0.
+- **Known, next:**
+  - **M1:** the first tap in a lesson (reached by in-app navigation) restarts the spoken line (`unlockAudio` swaps the shared audio src).
+  - **m1:** the e2e freeze test can't catch M1.
+  - **n1:** the first question comes about 1 min 50 s into nat-mul; is the pacing OK for kids?
+  - New v4 lesson lines are not TTS-cached yet, so live lessons voice them on the fly (credits).
+  - No Android emulator or real-phone check yet.

@@ -4,7 +4,7 @@ Snapshot **2026-11-30**, written by To2-Orchestrator v2 right before the user mo
 **None of the sessions below carry over.** A new account starts with fresh sessions and no memory of these chats. This file plus
 `docs/HANDOFF.md` (priorities, release process, rules) are the whole context; read both before doing anything.
 
-- **Production:** https://to2.locallabs-io.workers.dev, live commit **`a8fdbf6`** (1 Dec: Mockup v2 complete — To2- agents, 3D Blok minorasi, createTutor, AI report button; rollback `63ccea8`).
+- **Production:** https://to2.locallabs-io.workers.dev, live commit **`e0cb54a`** (2 Dec: design v4, 7 To2- sessions, PRs #2–#8; rollback `a8fdbf6`).
 - **main:** `origin/main` = production + docs (this handoff). Nothing on main is waiting to deploy.
 - **Repo:** github.com/LinusIp/To2 · **machine:** the user's Windows PC, `C:\Users\Progress service\Desktop\To2`.
 
