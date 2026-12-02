@@ -3,13 +3,14 @@ import { describe, expect, it } from "vitest";
 import { create, all } from "mathjs";
 import { DEMO_SCRIPTS, LESSON_SCRIPTS, PATH_SCRIPTS, demoScriptFor, scriptFor } from "./index";
 import { MISCONCEPTIONS, MISCONCEPTION_IDS } from "./misconceptions";
-import { CHOICE_COUNT, SCRIPT_BOARD, speechText, answerModeOf, feedbackFor, parseLessonScript, validateLessonScript, type AskStep, type LessonScript } from "@/lib/lesson/script";
+import { CHOICE_COUNT, SCRIPT_BOARD, TUTOR_NAMES, TUTOR_TOKEN, speechText, withTutor, spokenLines, answerModeOf, feedbackFor, parseLessonScript, validateLessonScript, type AskStep, type LessonScript } from "@/lib/lesson/script";
 import { checkAnswer } from "@/lib/learning/checker";
 import { buildPath } from "@/lib/learning/path";
 import { SKILLS, SKILL_BY_ID } from "@/data/skills";
 import { BOARD_H, BOARD_W, applyCommand, emptyBoard, isDraw, SIDE_BOARD, type BoardState } from "@/lib/board/model";
 import { rngFrom, strokesFor } from "@/components/board/handwriting";
 import type { BoardCommand, DrawCommand } from "@/lib/ai/schema";
+import { CHARACTERS } from "@/config/characters";
 import fracJson from "./frac-add-unlike.json";
 import mulJson from "./nat-mul.json";
 
@@ -148,6 +149,7 @@ describe("lesson scripts", () => {
         ].filter(Boolean);
         for (const l of lines) {
           expect(l).not.toMatch(/[Ѐ-ӿ]/);
+          expect(l, "no control bytes").not.toMatch(/[\u0000-\u001f]/);
           expect(l, "o'/g' with an ASCII or look-alike apostrophe").not.toMatch(/[oOgG]['’ʻʼ`]/);
           expect(l, "only ‘ (o‘/g‘) and ASCII ' (tutuq: ya'ni) are used").not.toMatch(/[’ʻʼ`]/);
           // what the voice gets: the same ASCII text as before the switch to ‘ (same pronunciation, same cached audio)
@@ -439,4 +441,52 @@ describe("lesson board layout", () => {
       }
     });
   }
+});
+
+describe("lesson text never names a tutor (the stage plays the learner's tutor)", () => {
+  // every line a learner hears or reads: spoken/caption lines plus chalk writing and the title
+  const textOf = (s: LessonScript) => [s.title, ...s.steps.flatMap((x) => spokenLines(x).map((l) => l.text)), ...chalkOf(s).map((c) => (c.op === "write" ? c.text : ""))];
+  const nameRe = new RegExp(String.raw`(?<![\p{L}‘'])(${[...TUTOR_NAMES, "Shox"].join("|")})(?![\p{L}‘'])`, "iu");
+
+  it("TUTOR_NAMES is the roster in src/config/characters.ts", () => {
+    expect([...TUTOR_NAMES].sort()).toEqual(CHARACTERS.map((c) => c.name).sort());
+    expect(TUTOR_TOKEN).toBe("{tutor}");
+  });
+
+  for (const s of scripts) {
+    it(`${s.id}: no tutor name anywhere, only the {tutor} placeholder`, () => {
+      for (const l of textOf(s)) {
+        expect(l, l).not.toMatch(nameRe);
+        for (const ph of l.match(/\{[^}]*\}/g) ?? []) expect(ph).toBe(TUTOR_TOKEN);
+      }
+      expect(validateLessonScript(s).issues.filter((i) => i.rule === "tutor-name")).toEqual([]);
+      // tutorId is only a hint (fallback): text must read right for every tutor
+      for (const c of CHARACTERS)
+        for (const l of textOf(s)) {
+          const said = withTutor(l, c.name);
+          expect(said).not.toContain(TUTOR_TOKEN);
+          expect(speechText(said)).toBe(said.replace(/‘/g, "'"));
+        }
+    });
+  }
+
+  it("the three path greetings introduce the learner's tutor", () => {
+    for (const id of ["nat-place-value", "nat-mul", "nat-div"]) {
+      const first = scriptFor(id)!.steps[0];
+      expect(first.kind === "say" && first.text).toMatch(/^Salom, men \{tutor\}! Bugun /);
+      expect(withTutor(first.kind === "say" ? first.text : "", "Lola")).toMatch(/^Salom, men Lola! /);
+    }
+    const all = scripts.flatMap(textOf).join(" ");
+    expect(all.split(TUTOR_TOKEN).length - 1).toBe(3);
+  });
+});
+
+describe("misconception catalogue text", () => {
+  it("uz descriptions are clean Uzbek: no control bytes, every ‘ follows o/g", () => {
+    for (const [id, m] of Object.entries(MISCONCEPTIONS)) {
+      expect(m.uz, id).not.toMatch(/[\u0000-\u001f]/);
+      expect(m.uz, id).not.toMatch(/(^|[^oOgG])‘/);
+    }
+    expect(MISCONCEPTIONS["area-perimeter-confusion"].uz).toBe("Yuz o‘rniga perimetrni hisoblaydi");
+  });
 });

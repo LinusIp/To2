@@ -8,7 +8,7 @@
     {
       "kind": "say",
       "id": "m-hello",
-      "text": "Salom, men Ziyo! Bugun ko‘paytirishni o‘rganamiz.",
+      "text": "Salom, men {tutor}! Bugun ko‘paytirishni o‘rganamiz.",
       "emotion": "happy",
       "gesture": "wave",
       "look": "learner"
