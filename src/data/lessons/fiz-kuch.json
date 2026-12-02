@@ -51,7 +51,7 @@
       "look": "board",
       "chalk": [
         { "op": "write", "id": "f", "x": 40, "y": 105, "text": "F = m · g", "size": "m" },
-        { "op": "write", "id": "u2", "x": 660, "y": 92, "text": "g = 10 N/kg", "size": "s", "color": "yellow" }
+        { "op": "write", "id": "u2", "x": 660, "y": 92, "text": "g ≈ 10 N/kg", "size": "s", "color": "yellow" }
       ]
     },
     {

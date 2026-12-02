@@ -53,7 +53,7 @@
     {
       "kind": "write",
       "id": "mv-time",
-      "text": "Vaqtni te harfi bilan belgilaymiz. Bir soatda oltmish minut bor.",
+      "text": "Vaqtni te harfi bilan belgilaymiz. Bir soatda oltmish daqiqa bor.",
       "chalk": [
         { "op": "write", "id": "u2", "x": 660, "y": 92, "text": "2 km = 2000 m", "size": "s", "color": "yellow" },
         { "op": "write", "id": "t", "x": 40, "y": 105, "text": "t — vaqt", "size": "m" },
@@ -63,23 +63,23 @@
     {
       "kind": "ask",
       "id": "mv-ask-min",
-      "text": "Kino ikki soat davom etdi. Bu necha minut?",
-      "expect": { "kind": "choice", "answer": "120 minut", "choices": ["120 minut", "200 minut", "62 minut"], "prompt": "2 soat = ? minut" },
+      "text": "Kino ikki soat davom etdi. Bu necha daqiqa?",
+      "expect": { "kind": "choice", "answer": "120 daqiqa", "choices": ["120 daqiqa", "200 daqiqa", "62 daqiqa"], "prompt": "2 soat = ? daqiqa" },
       "answerMode": "choice",
       "skills": ["fiz-masofa-vaqt"],
-      "hints": ["Bir soatda oltmish minut, ikki soatda esa ikki marta oltmish.", "Oltmish qo‘shuv oltmish, bir yuz yigirma."],
-      "right": "Barakalla, bir yuz yigirma minut!",
-      "wrong": "Hechqisi yo‘q! Bir soatda necha minut borligini esla.",
+      "hints": ["Bir soatda oltmish daqiqa, ikki soatda esa ikki marta oltmish.", "Oltmish qo‘shuv oltmish, bir yuz yigirma."],
+      "right": "Barakalla, bir yuz yigirma daqiqa!",
+      "wrong": "Hechqisi yo‘q! Bir soatda necha daqiqa borligini esla.",
       "distractors": [
         {
-          "answer": "200 minut",
+          "answer": "200 daqiqa",
           "misconception": "hour-as-100-minutes",
-          "feedback": "Ikki yuz chiqdi, chunki bir soatni yuz minut deb olding. Bir soatda esa oltmish minut bor."
+          "feedback": "Ikki yuz chiqdi, chunki bir soatni yuz daqiqa deb olding. Bir soatda esa oltmish daqiqa bor."
         },
         {
-          "answer": "62 minut",
+          "answer": "62 daqiqa",
           "misconception": "add-unit-factor",
-          "feedback": "Oltmish va ikki qo‘shilib qoldi. Soatni minutga o‘tkazish uchun oltmishga ko‘paytiramiz."
+          "feedback": "Oltmish va ikki qo‘shilib qoldi. Soatni daqiqaga o‘tkazish uchun oltmishga ko‘paytiramiz."
         }
       ]
     },
@@ -133,7 +133,7 @@
     {
       "kind": "say",
       "id": "mv-rule",
-      "text": "Demak, masofa teng: har soatdagi yo‘l karra vaqt.",
+      "text": "Demak, masofani topish uchun har soatdagi yo‘lni vaqtga ko‘paytiramiz.",
       "emotion": "neutral",
       "gesture": "point",
       "look": "board",
