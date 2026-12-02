@@ -129,9 +129,23 @@ export interface Checkpoint {
   at: number;
 }
 
+/** How a line is said. `keep` = a lesson-script or fixed line: its audio is stored forever (ttsUrl keep=1). */
+export interface SpeakOpts {
+  layer: Layer;
+  emotion?: Emotion;
+  stepId?: string;
+  fromMs?: number;
+  keep?: boolean;
+}
+
 export interface RunnerIO {
   /** Start saying a line now (TTS, or captions-only). `text` is already the TTS text (ttsText: ‘ → '). */
-  speak(text: string, opts: { layer: Layer; emotion?: Emotion; stepId?: string; fromMs?: number }): RunnerSpeech;
+  speak(text: string, opts: SpeakOpts): RunnerSpeech;
+  /**
+   * Load a line's audio ahead (the runner asks for the NEXT line while the current one plays). Must request exactly
+   * what speak(text, opts) will (StageLesson: player prefetchLine(text, tutorId, { emotion, keep })), so it plays at once.
+   */
+  prefetch?(text: string, opts: SpeakOpts): void;
   /** Check an answer (mathjs locally / POST /api/answer). XP for the right sheet. */
   check(step: AskStep, given: string, ctx: { misses: number; hintUsed: boolean }): Promise<{ correct: boolean; xp?: number }>;
   /** Barge-in answer: POST /api/tutor { mode: "interrupt", format: "steps" } → Step[]. Missing → a polite line. */
@@ -174,6 +188,11 @@ export interface RunnerState {
   activity: Activity;
   index: number;
   total: number;
+  /**
+   * The voice of the current line: "loading" (asked for, not audible yet — the tutor waits, no mouth, no chalk),
+   * "playing" (real playback or captions-only started: talking + chalk run now), "idle" (between lines).
+   */
+  voice?: "idle" | "loading" | "playing";
   /** the line being said; `fromMs` > 0 when it resumed mid-line after a barge-in (karaoke starts there) */
   caption: { text: string; layer: Layer; words: WordTiming[]; durationMs: number; fromMs: number } | null;
   ask: { step: AskStep; mode: AnswerMode; misses: number; hint: string | null; canShowAnswer: boolean } | null;
@@ -291,6 +310,8 @@ export interface LessonRun {
 export const CHECK_LINE = "Tushunarli bo'ldimi? Davom etamizmi?";
 export const NO_ANSWER_LINE = "Kechirasan, hozir javob bera olmadim. Savolingni yana bir bor ber.";
 export const REVEAL_PREFIX = "To'g'ri javob:";
+/** runner lines that are the same in every lesson: kept forever like script lines (keep) */
+const FIXED_LINES = new Set<string>([CHECK_LINE, NO_ANSWER_LINE]);
 const BIG_GESTURES = new Set<GestureName>(["cheer", "celebrate", "wave"]);
 
 // ── pure helpers (tested) ────────────────────────────────────────────────────────────────────────────────────────
@@ -606,6 +627,7 @@ class Runner<P> implements LessonRun {
 
   private async runStep(i: number, g: number) {
     const step = this.script.steps[i];
+    this.prefetchAfter(i); // the next line loads while this one plays
     switch (step.kind) {
       case "say": {
         const chalk = step.chalk ?? [];
@@ -640,16 +662,20 @@ class Runner<P> implements LessonRun {
   private beginLine(text: string, layer: Layer, emotion?: Emotion, stepId?: string, fromMs = 0): { sp: RunnerSpeech; started: Promise<number> } {
     const { tutor } = this.stage;
     // the voice gets the TTS text (‘ → ', one cache entry per line); the caption below keeps the original
-    const say = ttsText(text);
-    const sp = this.io.speak(say, fromMs > 0 ? { layer, emotion, stepId, fromMs } : { layer, emotion, stepId });
+    const sp = this.io.speak(ttsText(text), this.speakOpts(text, layer, emotion, stepId, fromMs));
     this.speech = sp;
     if (layer === "main") this.mainLine = text;
     if (!fromMs) this.remember("tutor", text);
-    this.set({ caption: { text, layer, words: [], durationMs: 0, fromMs } });
-    tutor.event("speakStart");
-    void tutor.say(text, sp.audio ?? null).catch(() => {});
+    this.set({ caption: { text, layer, words: [], durationMs: 0, fromMs }, voice: "loading" });
     const started = (async () => {
       const dur = await Promise.race([sp.started, sp.ended.then(() => 0)]);
+      // the tutor starts talking on REAL playback (or captions-only start), not when the line was asked for:
+      // mouth, gestures and voice stay together (the voice-lag fix)
+      if (this.speech === sp && dur > 0) {
+        this.set({ voice: "playing" });
+        tutor.event("speakStart");
+        void tutor.say(text, sp.audio ?? null).catch(() => {});
+      }
       let words: WordTiming[] | null = null;
       try {
         words = (await sp.words) ?? null;
@@ -665,9 +691,39 @@ class Runner<P> implements LessonRun {
     })();
     void sp.ended.then(() => {
       tutor.event("speakEnd");
-      if (this.speech === sp) this.speech = null;
+      if (this.speech === sp) {
+        this.speech = null;
+        this.set({ voice: "idle" });
+      }
     });
     return { sp, started };
+  }
+
+  /** speak / prefetch options for a line: script (main) lines and the fixed lines are kept forever */
+  private speakOpts(text: string, layer: Layer, emotion?: Emotion, stepId?: string, fromMs = 0): SpeakOpts {
+    const keep = layer === "main" || FIXED_LINES.has(text);
+    return { layer, ...(emotion ? { emotion } : {}), ...(stepId ? { stepId } : {}), ...(fromMs > 0 ? { fromMs } : {}), keep };
+  }
+
+  /** ask for a line's audio ahead, with exactly the text + options speak() will use */
+  private prefetch(text: string | undefined, layer: Layer, emotion?: Emotion, stepId?: string) {
+    if (!text || !this.io.prefetch) return;
+    try {
+      const { fromMs: _f, ...opts } = this.speakOpts(text, layer, emotion, stepId);
+      this.io.prefetch(ttsText(text), opts);
+    } catch (e) {
+      console.warn("[runner] prefetch failed", e);
+    }
+  }
+
+  /** The first line the lesson will say after step `i` (skipping pauses and silent writes), loaded ahead. */
+  private prefetchAfter(i: number) {
+    for (let k = i + 1; k < this.script.steps.length; k++) {
+      const st = this.script.steps[k];
+      if (st.kind === "say") return this.prefetch(st.text, "main", st.emotion, st.id);
+      if (st.kind === "write" && st.text) return this.prefetch(st.text, "main", undefined, st.id);
+      if (st.kind === "ask") return this.prefetch(st.text, "main", "encouraging", st.id);
+    }
   }
 
   /**
@@ -710,7 +766,9 @@ class Runner<P> implements LessonRun {
     // voice first; writing time ≈ speaking time; don't wait long for a slow TTS start
     const natural = this.stage.board.durationMs ? (c: BoardCommand) => this.stage.board.durationMs!(c, layer) : undefined;
     const fallbackMs = todo.reduce((a, c) => a + (natural ? natural(c) : commandWeight(c) * 600), 0) + this.lead;
-    const dur = await Promise.race([started, this.sleep(1500).then(() => fallbackMs + fromMs)]);
+    // chalk starts with the REAL voice (+ lead), not before it; the player resolves `started` within its own start
+    // timeout (captions-only after 13 s), so this cap only guards a broken io
+    const dur = await Promise.race([started, this.sleep(16_000).then(() => fallbackMs + fromMs)]);
     await this.sleep(this.lead);
     await gate(g);
     const ms = chalkSchedule(todo, Math.max(0, dur - fromMs), natural, this.lead);
@@ -798,6 +856,10 @@ class Runner<P> implements LessonRun {
     this.emit({ type: "ask", stepId: step.id, text: step.text, mode, choices: step.expect.choices, prompt: step.expect.prompt });
     // the question is said with the answer UI already up: a quick learner may answer during it
     let talk = this.talk([step.text], g, "encouraging", step.id);
+    // whatever the learner answers, the reply plays at once: right, the generic wrong line and the first hint
+    this.prefetch(step.right, "main", "excited", step.id);
+    this.prefetch(step.wrong, "main", "encouraging", step.id);
+    this.prefetch(step.hints[0], "main", "encouraging", step.id);
     for (;;) {
       this.answerW = waiter<AnswerInput>();
       if (this.pendingAnswer) this.answerW.resolve(this.pendingAnswer);
@@ -991,6 +1053,7 @@ class Runner<P> implements LessonRun {
     if (this.stopped || a !== this.agen) return;
     if (!steps.length) steps = [{ kind: "say", id: "no-answer", text: NO_ANSWER_LINE, emotion: "encouraging" }];
     this.fire({ type: "REPLY_READY" });
+    this.prefetch(CHECK_LINE, "note", "encouraging", "check");
     try {
       await this.playAnswer(steps, a);
       await this.agate(a);
