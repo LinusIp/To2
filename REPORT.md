@@ -2111,3 +2111,13 @@ Branch `worktree-agent-aac15f0da3e73f7a3` (base `claude/start-3e8a21`, merged up
   - **n1:** the first question comes about 1 min 50 s into nat-mul; is the pacing OK for kids?
   - New v4 lesson lines are not TTS-cached yet, so live lessons voice them on the fly (credits).
   - No Android emulator or real-phone check yet.
+
+## 🚀 Release 3942f49 (orchestrator, 2 Dec 2026) — M1 fix
+- **Live:** `3942f49` (`dirty:false`). Rollback: `e0cb54a`.
+- **Fix:** the first tap in a lesson no longer restarts the spoken line (`unlockAudio` leaves the shared `<audio>` alone while a line is
+  speaking; To2-scene `0372df0`). No database change.
+- **QA:** cloud "M1 check" (PR #9): RELEASE YES. vitest 907/908, build ✅, e2e 82/83 (1 flaky practice test, 3/3 on rerun).
+- **Next:**
+  - **M2 (major, already in production):** lessons hard-code the tutor's name ("Salom, men Lola!" said by Ziyo).
+  - **m2:** a flaky `practice.spec.ts:88`.
+  - **n1:** verify iOS Safari audio unlock on a real iPhone.
