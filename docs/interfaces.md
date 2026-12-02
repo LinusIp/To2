@@ -308,6 +308,14 @@ Branch `feat/games-v4`. Built from `mockup/games-v4/` (1 hub, 2 race start, 3 re
   - **Need from To2-ai-tutor (`/api/tts`) / the runner:** pass lesson text through `speechText(text)` (`src/lib/lesson/script.ts`) before TTS and its cache key. It maps `‘ ’ ʻ ʼ` back to `'`, so VoiceLab gets exactly the text it got before.
     - That keeps the same pronunciation and every already-cached clip (0 new credits).
     - Today `/api/tts` sends the text as it is, so un-normalised `‘` lines would be new cache keys, and VoiceLab's reading of `‘` is unverified.
+- **Tutor name = `{tutor}` (M2, 2 Dec):**
+  - Scripts never name a tutor, because the stage always plays the LEARNER's tutor. Spoken/caption text writes the placeholder `TUTOR_TOKEN = "{tutor}"`, e.g. "Salom, men {tutor}! Bugun bo‘lishni o‘rganamiz." Today it appears in the 3 path greetings: `nat-place-value`, `nat-mul`, `nat-div`.
+  - `{tutor}` is the only placeholder.
+  - `validateLessonScript` errors (rule `tutor-name`) on:
+    - any of the 8 roster names (`TUTOR_NAMES`, kept equal to `CHARACTERS` by a test; also "Shox" alone), as whole words in any case, in every spoken line (say/write/ask text, hints, right, wrong, distractor feedback);
+    - any other `{…}` placeholder.
+  - `LessonScript.tutorId` is a **hint only**: an optional fallback when there is no learner tutor (dev pages). Never rely on it for text.
+  - **Need from To2-ai-tutor (runner):** before captions and TTS, call `withTutor(text, tutorName)` with the learner's tutor display name, then `speechText()` for the voice. The cache key then includes the real name, one clip per tutor.
 ## To2-ai-tutor: lesson runner
 Branch `feat/lesson-runner`. Code: `src/lib/lesson/runner.ts` (+ `runner.test.ts`), `src/lib/lesson/tutorClient.ts`,
 `/api/tutor` `format: "steps"`, `src/lib/ai/{llmSteps,safety}.ts`, `src/lib/ai/evals/`.

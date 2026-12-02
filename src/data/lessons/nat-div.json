@@ -8,7 +8,7 @@
     {
       "kind": "say",
       "id": "d-hello",
-      "text": "Salom, men Lola! Bugun bo‘lishni o‘rganamiz.",
+      "text": "Salom, men {tutor}! Bugun bo‘lishni o‘rganamiz.",
       "emotion": "happy",
       "gesture": "wave",
       "look": "learner"

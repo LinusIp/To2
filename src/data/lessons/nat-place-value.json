@@ -8,7 +8,7 @@
     {
       "kind": "say",
       "id": "pv-hello",
-      "text": "Salom, men Lola! Bugun sonlarning xonalarini o‘rganamiz.",
+      "text": "Salom, men {tutor}! Bugun sonlarning xonalarini o‘rganamiz.",
       "emotion": "happy",
       "gesture": "wave",
       "look": "learner"

@@ -3,6 +3,7 @@
 // Format
 // ------
 //   LessonScript = { id, skillId, title, tutorId?, skills?, steps: Step[] }
+//   `tutorId` is a HINT only (a fallback when the learner has no tutor): the stage always plays the LEARNER's tutor.
 //   Step =
 //    | { kind: "say";   id, text, emotion?, gesture?, look?, chalk? }   // tutor speaks; chalk (if any) is drawn WHILE speaking
 //    | { kind: "write"; id, text?, chalk }                              // tutor walks to the board and writes; text = optional line said while writing
@@ -11,6 +12,9 @@
 //
 // - Every spoken line (say/write text, ask text, hints, right, wrong) is Uzbek (Latin script), at most 2 sentences,
 //   numbers spelled as words so TTS reads them well ("oltidan besh", not "5/6").
+// - Never name a tutor in text: the learner may have any of the 8. Write the placeholder `{tutor}` ("Salom, men
+//   {tutor}!"); the runner substitutes the learner's tutor name with `withTutor(text, name)`. `{tutor}` is the only
+//   placeholder.
 // - o‘/g‘ use the typographic ‘ (U+2018) like the UI and the captions; the tutuq belgisi stays ASCII (ya'ni).
 //   Before TTS (and its cache key) call `speechText(text)`: it maps every apostrophe variant back to ASCII ', so the
 //   voice and the cached audio are exactly what they were with ASCII text.
@@ -105,6 +109,7 @@ export const LessonScript = z.object({
   id: z.string().trim().min(1).max(64),
   skillId: z.string().trim().min(1).max(64),
   title: z.string().trim().min(1).max(120),
+  /** A hint only (fallback when there is no learner tutor). Text never depends on it: it uses {tutor}. */
   tutorId: z.enum(TRIPO_IDS).optional(),
   skills: skillTags.optional(),
   steps: Steps,
@@ -215,7 +220,8 @@ export interface ScriptIssue {
     | "no-ask"
     | "skill-tags"
     | "distractors"
-    | "apostrophe";
+    | "apostrophe"
+    | "tutor-name";
   message: string;
 }
 
@@ -229,6 +235,23 @@ export function countSentences(text: string): number {
     .split(/[.!?]+(?=\s|$)/)
     .map((s) => s.trim())
     .filter((s) => /[\p{L}\p{N}]/u.test(s)).length;
+}
+
+/** The placeholder for the learner's tutor name in spoken/caption text. */
+export const TUTOR_TOKEN = "{tutor}";
+/** The 8 tutors' display names (src/config/characters.ts; a test keeps them equal). None may appear in script text. */
+export const TUTOR_NAMES = ["Blokbek", "Agent Shox", "Lola", "Ziyo", "Sardor", "Ravshan", "Diyorbek", "Shadow"] as const;
+// Whole word, any case; "Shox" alone also counts. ‘/' are word letters in Uzbek (so "lola‘" style joins don't hide a name).
+const TUTOR_NAME_RE = new RegExp(
+  String.raw`(?<![\p{L}‘'])(` +
+    [...TUTOR_NAMES, "Shox"].map((n) => n.replace(/ /g, String.raw`\s+`)).join("|") +
+    String.raw`)(?![\p{L}‘'])`,
+  "iu",
+);
+
+/** Put the learner's tutor name into a line ("Salom, men {tutor}!" → "Salom, men Ziyo!"). */
+export function withTutor(text: string, tutorName: string): string {
+  return text.split(TUTOR_TOKEN).join(tutorName);
 }
 
 /** o‘/g‘ written with an ASCII ' or a look-alike (’ ʻ ʼ `): captions should use ‘ like the UI. */
@@ -338,6 +361,10 @@ export function validateLessonScript(script: LessonScript, opts: ValidateOptions
       const n = countSentences(text);
       if (n > MAX_SENTENCES) add("error", i, step, "sentences", `${label} has ${n} sentences (max ${MAX_SENTENCES}): "${text}"`);
       if (TTS_UNFRIENDLY.test(text)) add("warn", i, step, "tts-symbols", `${label} has digits or math symbols; spell numbers as words: "${text}"`);
+      const name = TUTOR_NAME_RE.exec(text)?.[1];
+      if (name) add("error", i, step, "tutor-name", `${label} names the tutor "${name}"; write ${TUTOR_TOKEN} (the learner may have any tutor): "${text}"`);
+      for (const ph of text.match(/\{[^}]*\}/g) ?? [])
+        if (ph !== TUTOR_TOKEN) add("error", i, step, "tutor-name", `${label} has the unknown placeholder ${ph}; only ${TUTOR_TOKEN} exists: "${text}"`);
       if (OKINA_NOT_TYPOGRAPHIC.test(text)) add("warn", i, step, "apostrophe", `${label} writes o'/g' without the typographic ‘ (o‘, g‘): "${text}"`);
     }
     if (step.kind === "ask") {

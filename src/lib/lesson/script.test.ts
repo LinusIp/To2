@@ -13,6 +13,9 @@ import {
   skillsOf,
   SCRIPT_BOARD,
   speechText,
+  TUTOR_NAMES,
+  TUTOR_TOKEN,
+  withTutor,
   type AskStep,
   type LessonScript as Script,
   type Step,
@@ -25,12 +28,12 @@ const base = (steps: unknown[]) => ({ id: "t", skillId: "frac-add-unlike", title
 const ask = (over: Record<string, unknown> = {}) => ({
   kind: "ask",
   id: "q1",
-  text: "Ikki q‘shuv ikki nechaga teng?",
+  text: "Ikki qo‘shuv ikki nechaga teng?",
   expect: { kind: "number", answer: "4" },
   hints: ["Barmoqlaringda sana."],
   skills: ["frac-add-unlike"],
-  right: "T‘‘ri!",
-  wrong: "Yana urinib k‘r.",
+  right: "To‘g‘ri!",
+  wrong: "Yana urinib ko‘r.",
   ...over,
 });
 const mustParse = (data: unknown): Script => {
@@ -98,7 +101,7 @@ describe("validateLessonScript", () => {
   });
 
   it("spoken lines: max 2 sentences (error), digits/symbols (warn)", () => {
-    const iss = issuesOf([{ kind: "say", id: "s1", text: "Bir. Ikki. Uch." }, ask({ right: "T‘‘ri, 4!" })]);
+    const iss = issuesOf([{ kind: "say", id: "s1", text: "Bir. Ikki. Uch." }, ask({ right: "To‘g‘ri, 4!" })]);
     expect(iss.find((i) => i.rule === "sentences")).toMatchObject({ level: "error", stepId: "s1" });
     expect(iss.find((i) => i.rule === "tts-symbols")).toMatchObject({ level: "warn", stepId: "q1" });
   });
@@ -116,7 +119,7 @@ describe("validateLessonScript", () => {
       expect: { kind: "number", answer: "4", choices: ["3", "4", "22"] },
       distractors: [
         { answer: "3", misconception: "miscount", feedback: "Bittasini sanamading." },
-        { answer: "22", misconception: "concat-digits", feedback: "Ikki va ikkini yonma-yon yozmaymiz, q‘shamiz." },
+        { answer: "22", misconception: "concat-digits", feedback: "Ikki va ikkini yonma-yon yozmaymiz, qo‘shamiz." },
       ],
       ...over,
     });
@@ -150,7 +153,7 @@ describe("validateLessonScript", () => {
     expect(msgs).toMatch(/equals the right answer/);
     expect(msgs).toMatch(/distractor "7" is not one of the choices/);
     // an open ask may list common typed mistakes without choices
-    expect(issuesOf([ask({ distractors: [{ answer: "22", misconception: "concat-digits", feedback: "Q‘shamiz." }] })])).toEqual([]);
+    expect(issuesOf([ask({ distractors: [{ answer: "22", misconception: "concat-digits", feedback: "Qo‘shamiz." }] })])).toEqual([]);
   });
 
   it("skill tags: warned when missing, errors for unknown ids or a script that leaves out its own skill", () => {
@@ -189,6 +192,37 @@ describe("validateLessonScript", () => {
     const iss = issuesOf([{ kind: "say", id: "s1", text: "Bugun qo'shamiz." }, { kind: "say", id: "s2", text: "Ya'ni, qo‘shamiz." }, ask()]);
     expect(iss.map((i) => `${i.level} ${i.stepId} ${i.rule}`)).toEqual(["warn s1 apostrophe"]);
     expect(speechText("To‘g‘ri, ya'ni o’n ikki, oʻn uch")).toBe("To'g'ri, ya'ni o'n ikki, o'n uch");
+  });
+
+  it("a tutor name in any spoken/caption line is an error; {tutor} is the only placeholder", () => {
+    const rules = (steps: unknown[]) => issuesOf(steps).filter((i) => i.rule === "tutor-name").map((i) => `${i.level} ${i.stepId}`);
+    expect(rules([{ kind: "say", id: "s1", text: "Salom, men {tutor}!" }, ask()])).toEqual([]);
+    for (const name of TUTOR_NAMES)
+      expect(rules([{ kind: "say", id: "s1", text: `Salom, men ${name}!` }, ask()]), name).toEqual(["error s1"]);
+    // any case, "Shox" alone, a name split over two spaces, and every line kind (hint, right, wrong, distractor feedback)
+    expect(rules([{ kind: "say", id: "s1", text: "LOLA bilan sanaymiz." }, ask()])).toEqual(["error s1"]);
+    expect(rules([{ kind: "say", id: "s1", text: "Shox aytdi: sanaymiz." }, ask()])).toEqual(["error s1"]);
+    expect(rules([{ kind: "say", id: "s1", text: "Men Agent  Shox." }, ask()])).toEqual(["error s1"]);
+    expect(rules([ask({ hints: ["Ziyo kabi sana."] })])).toEqual(["error q1"]);
+    expect(rules([ask({ right: "Barakalla, Blokbek xursand!" })])).toEqual(["error q1"]);
+    expect(rules([ask({ distractors: [{ answer: "22", misconception: "concat-digits", feedback: "Sardor ham shunday adashgan." }] })])).toEqual(["error q1"]);
+    // whole words only: "Lolazor" and "shadowing" are not names
+    expect(rules([{ kind: "say", id: "s1", text: "Lolazor bog‘ida shadowing yo‘q." }, ask()])).toEqual([]);
+    // unknown placeholders are errors too (the runner only fills {tutor})
+    expect(rules([{ kind: "say", id: "s1", text: "Salom, {name}!" }, ask()])).toEqual(["error s1"]);
+  });
+
+  it("withTutor fills {tutor}; the TTS check and speechText are fine with the token", () => {
+    expect(TUTOR_TOKEN).toBe("{tutor}");
+    expect(withTutor("Salom, men {tutor}! {tutor} bilan o‘rganamiz.", "Lola")).toBe("Salom, men Lola! Lola bilan o‘rganamiz.");
+    expect(withTutor("Salom!", "Ziyo")).toBe("Salom!");
+    expect(issuesOf([{ kind: "say", id: "s1", text: "Salom, men {tutor}! Bugun qo‘shamiz." }, ask()])).toEqual([]);
+    expect(speechText(withTutor("Salom, men {tutor}! To‘g‘ri.", "Agent Shox"))).toBe("Salom, men Agent Shox! To'g'ri.");
+  });
+
+  it("tutorId is an optional hint", () => {
+    expect(mustParse(base([ask()])).tutorId).toBeUndefined();
+    expect(mustParse({ ...base([ask()]), tutorId: "lola" }).tutorId).toBe("lola");
   });
 
   it("chalk must stay inside the 1000×620 authoring box", () => {
