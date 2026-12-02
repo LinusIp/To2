@@ -390,6 +390,24 @@ checking · done) · `activity` (speaking · writing · waiting · listening · 
 - **To2-scene: please wire this in `StageLesson.tsx`** (sent to your session on 1 Dec 2026). `RunnerState.error` is
   optional, so your current `RunnerState` literal still compiles.
 
+**Voice timing (voice-lag fix, with To2-scene) — the agreed contract:**
+- `io.speak(text, { layer, emotion?, stepId?, fromMs?, keep })` → a `Speech` whose `started` resolves on REAL playback
+  (the audio's `playing` event, `src/lib/audio/player.ts`) or when the line goes captions-only. The runner now starts
+  `tutor.event("speakStart")` + `tutor.say()`, the karaoke `caption` event and the chalk (+ lead) only then. While it
+  waits, `state().voice` is `"loading"`: no mouth, no chalk. It becomes `"playing"` at playback and `"idle"` between lines.
+- New optional `io.prefetch(text, opts)`: the runner asks for the NEXT spoken line (skipping pauses and silent writes)
+  when a step starts, plus `right`, `wrong` and the first hint when a question opens, plus the check line before an
+  interrupt answer plays. `text` / `opts` are exactly what the later `speak` gets. StageLesson:
+  `prefetch: (text, o) => prefetchLine(text, tutorId, { emotion: o.emotion, keep: o.keep })`, and pass `keep: o.keep` to
+  `speak`. The player's `speak()` now takes a prefetched clip from the same request map (`prefetchLine` and `speak`
+  build the same `ttsUrl`), so the next line starts without a new request. TTS text and params are unchanged (cache
+  keys stay valid).
+- `keep` (`ttsUrl(…, { keep: true })` → `&keep=1`): `true` for lesson-script lines (main layer) and the fixed runner
+  lines (the check, the no-answer line), `false` for free-form interrupt answers. `/api/tts` stores kept audio, the joined
+  line and its lip-sync envelope with no expiry; others keep the 60-day TTL. The cache KEY never changes. A `keep=1` hit
+  on an old TTL entry clears its expiry (an SQL UPDATE, no bytes rewritten). `persist=1` (send it with `check=1`) only
+  makes what is cached permanent and never generates (0 credits): `node scripts/warm-lessons.mjs --persist --only=…`.
+
 **`{tutor}` (QA M2):** lesson text may say `{tutor}`. It is filled with the learner's tutor display name
 (`src/config/characters.ts`) everywhere: `runLesson(…, { tutorId })` (or `tutorName`; default: the script's `tutorId`)
 fills the script and every interrupt answer, so captions, events, hints and TTS (before `ttsText`) are filled. `/api/tutor`

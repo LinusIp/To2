@@ -18,7 +18,7 @@
 import { after } from "next/server";
 import { getEnv } from "@/lib/env";
 import { getAI, voiceIdFor } from "@/lib/ai";
-import { audioKey, getCachedAudio, putCachedAudio } from "@/lib/ai/audioCache";
+import { AUDIO_TTL_SEC, audioKey, getCachedAudio, persistCached, putCachedAudio } from "@/lib/ai/audioCache";
 import { ttsText } from "@/lib/ai/ttsText";
 import { clipText, prosodyPlan, type ProsodyPlan, type TtsModel } from "@/lib/ai/prosody";
 import { EMOTIONS, type Emotion } from "@/lib/ai/schema";
@@ -43,25 +43,25 @@ const V2_BUDGET_PREFETCH_MS = 45_000;
  * sent as the x-tts-env header. For cached segments it's stored next to the audio (envKey); the
  * v1 stand-ins get it computed on the fly.
  */
-async function envelopeFor(audio: ArrayBuffer, envKey?: string): Promise<string> {
+async function envelopeFor(audio: ArrayBuffer, envKey?: string, keep = false): Promise<string> {
   if (envKey) {
     const s = await storeGetText(envKey);
     if (s) return s;
   }
   try {
     const e = encodeEnvelope(computeEnvelope(audio));
-    if (envKey) await storePut(envKey, e, { ttlSec: 60 * 60 * 24 * 60 });
+    if (envKey) await storePut(envKey, e, keep ? {} : { ttlSec: AUDIO_TTL_SEC });
     return e;
   } catch {
     return "";
   }
 }
 
-const audioResponse = async (audio: ArrayBuffer, cache: string, info: { clips?: number; model?: string; final?: boolean; envKey?: string } = {}) =>
+const audioResponse = async (audio: ArrayBuffer, cache: string, info: { clips?: number; model?: string; final?: boolean; envKey?: string; keep?: boolean } = {}) =>
   new Response(audio, {
     headers: {
       "content-type": "audio/wav",
-      "x-tts-env": await envelopeFor(audio, info.envKey),
+      "x-tts-env": await envelopeFor(audio, info.envKey, info.keep),
       "x-tts-env-step": String(ENV_STEP_MS),
       // a v1 stand-in must not stick in the browser cache: the expressive version is on its way
       "cache-control": info.final === false ? "no-store" : "public, max-age=31536000, immutable",
@@ -74,18 +74,21 @@ const audioResponse = async (audio: ArrayBuffer, cache: string, info: { clips?: 
 const clipKey = (voiceId: string, model: TtsModel, text: string, speed: number) => audioKey(voiceId, `clip|${model}|${speed}|${text}`);
 
 /** One clip: cache hit, else synthesize (logged in credits_log) + cache. Returns the audio. */
-async function clipAudio(env: AppEnv, tts: TTS, voiceId: string, model: TtsModel, text: string, speed: number, who: { tutor: string; source: string }) {
+async function clipAudio(env: AppEnv, tts: TTS, voiceId: string, model: TtsModel, text: string, speed: number, who: { tutor: string; source: string }, keep = false) {
   const key = await clipKey(voiceId, model, text, speed);
   try {
     const hit = await getCachedAudio(env, key);
-    if (hit) return { audio: hit.audio, cached: true };
+    if (hit) {
+      if (keep) await persistCached(env, key);
+      return { audio: hit.audio, cached: true };
+    }
   } catch {
     /* treat as a miss */
   }
   const { audio, mime } = await tts.synthesize(text, voiceId, { model, speed });
   await logCredits({ tutor: who.tutor, source: who.source, model, chars: text.length, text });
   try {
-    await putCachedAudio(env, key, audio, mime);
+    await putCachedAudio(env, key, audio, mime, { keep });
   } catch (e) {
     console.warn("[tts] clip cache write failed", (e as Error).message);
   }
@@ -112,6 +115,11 @@ export async function GET(req: Request) {
   const answerLead = url.searchParams.get("lead") === "1";
   const budget = url.searchParams.get("wait") === "long" ? V2_BUDGET_PREFETCH_MS : V2_BUDGET_MS;
   const source = (url.searchParams.get("src") ?? (url.searchParams.get("wait") === "long" ? "prefetch" : answerLead ? "answer" : "live")).slice(0, 20);
+  // keep=1: a lesson SCRIPT line (or a fixed runner line) — voiced once for everyone, so its audio and lip-sync
+  // envelope never expire. Free-form answers keep the 60-day TTL. It never changes the cache key.
+  const keep = url.searchParams.get("keep") === "1";
+  // persist=1: only make what is already cached for this line permanent; never generates, 0 credits
+  const persistOnly = url.searchParams.get("persist") === "1";
   if (!text) return new Response(null, { status: 204 });
 
   const env = getEnv();
@@ -123,12 +131,23 @@ export async function GET(req: Request) {
   // whole-segment cache (fast path)
   const segKey = await audioKey(voiceId, `seg2|${model}|${cfg.speed}|${emotion}|${answerLead ? 1 : 0}|${text}`);
   const dryRun = url.searchParams.get("check") === "1";
+  if (persistOnly) {
+    const seg = await persistCached(env, segKey);
+    const envKept = seg ? await persistCached(env, segKey + ":env", true) : false;
+    let clips = 0;
+    for (const c of plan.clips) if (await persistCached(env, await clipKey(voiceId, model, clipText(c), c.speed))) clips++;
+    return Response.json({ persisted: seg, env: envKept, clips, of: plan.clips.length, model }, { headers: { "cache-control": "no-store" } });
+  }
   if (dryRun && (await cachedExists(segKey))) {
     return Response.json({ cached: true, clips: plan.clips.length, missingClips: 0, chars: 0, credits: 0, model }, { headers: { "cache-control": "no-store" } });
   }
   try {
     const cached = dryRun ? null : await getCachedAudio(env, segKey);
-    if (cached) return audioResponse(cached.audio, "hit", { model, envKey: segKey + ":env" });
+    if (cached) {
+      // a kept line cached before keep existed: make it (and its envelope) permanent now, no bytes rewritten
+      if (keep) after(Promise.all([persistCached(env, segKey), persistCached(env, segKey + ":env", true)]).catch(() => {}));
+      return audioResponse(cached.audio, "hit", { model, envKey: segKey + ":env", keep });
+    }
   } catch (e) {
     console.warn("[tts] cache read failed", (e as Error).message);
   }
@@ -165,10 +184,10 @@ export async function GET(req: Request) {
 
   // the expressive version, cached as it completes; one retry if VoiceLab fails or times out
   const makeFull = () =>
-    Promise.all(plan.clips.map((c) => clipAudio(env, ai.tts, voiceId, model, clipText(c), c.speed, who))).then(async (r) => {
+    Promise.all(plan.clips.map((c) => clipAudio(env, ai.tts, voiceId, model, clipText(c), c.speed, who, keep))).then(async (r) => {
       const audio = join(plan, r.map((x) => x.audio));
       try {
-        await putCachedAudio(env, segKey, audio, "audio/wav");
+        await putCachedAudio(env, segKey, audio, "audio/wav", { keep });
       } catch (e) {
         console.warn("[tts] cache write failed", (e as Error).message);
       }
@@ -182,7 +201,7 @@ export async function GET(req: Request) {
   try {
     const timeout = new Promise<null>((res) => setTimeout(() => res(null), budget));
     const r = await Promise.race([full, timeout]);
-    if (r) return audioResponse(r.audio, r.fromCache === plan.clips.length ? "clips" : r.fromCache ? "partial" : "miss", { clips: plan.clips.length, model, envKey: segKey + ":env" });
+    if (r) return audioResponse(r.audio, r.fromCache === plan.clips.length ? "clips" : r.fromCache ? "partial" : "miss", { clips: plan.clips.length, model, envKey: segKey + ":env", keep });
     // not ready in time: this line shows captions only (the mouth still moves); v2 finishes in the
     // background (with its retry) and is cached, so the next time the line plays it has the voice
     after(full.catch((e) => console.warn("[tts] background v2 failed after retry", (e as Error).message)));

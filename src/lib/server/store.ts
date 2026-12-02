@@ -91,6 +91,23 @@ export async function storePut(key: string, value: string | ArrayBuffer, opts: {
   }
 }
 
+/**
+ * Make an existing D1 entry permanent (expires_at → NULL) without rewriting its value: one cheap UPDATE, no bytes
+ * cross. "kept" = it is in D1 (now permanent), "absent" = not in D1 (maybe an old KV entry), "error" = D1 failed.
+ */
+export async function storePersist(key: string): Promise<"kept" | "absent" | "error"> {
+  try {
+    await getDb();
+    const db = getEnv().DB;
+    await db.prepare("UPDATE kv_store SET expires_at = NULL WHERE key = ? AND expires_at IS NOT NULL").bind(key).run();
+    const r = await db.prepare("SELECT 1 AS ok FROM kv_store WHERE key = ? AND typeof(value) <> 'blob'").bind(key).first<{ ok: number }>();
+    return r ? "kept" : "absent";
+  } catch (e) {
+    console.warn("[store] persist failed", key.slice(0, 40), (e as Error).message);
+    return "error";
+  }
+}
+
 export async function storeDelete(key: string): Promise<void> {
   try {
     await getDb();
