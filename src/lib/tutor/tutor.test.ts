@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import * as THREE from "three";
 import { DEG, easeInOutCubic, easeOutBack, fadeTo, fadeValue, newFade, newRng, noise1, smootherstep, springStep } from "./math";
 import { BLINK_MS, LONG_BLINK_MS, MAX_GAP_MS, MIN_GAP_MS, newBlink, stepBlink } from "./blink";
-import { MIN_HOLD_MS, REST_AFTER_MS, levelFor, newMouth, stepMouth } from "./lipsync";
+import { AUDIO_LEAD_MS, ENV_STEP_MS, MIN_HOLD_MS, RELEASE_MS, REST_AFTER_MS, envelopeLevel, levelFor, newMouth, stepMouth } from "./lipsync";
+import { mouth as appMouth } from "@/lib/audio/lipsync";
 import { BODY_TWIST_MAX, PITCH_MAX, YAW_MAX, lookAngles } from "./lookat";
 import { WALK_VMAX, legAmpFor, newTurn, phaseAdvance, stepLength, turnYaw, walkDuration, walkProgress, walkSpeed } from "./walk";
 import { solveTwoBone, newIKResult } from "./ik";
@@ -524,9 +525,9 @@ describe("gestures", () => {
     for (let i = 0; i < 30; i++) ctl.update(1 / 60);
     const before = rig.shP.rotation.z;
     void ctl.gesture("nod").then(() => (b = true));
+    ctl.update(1 / 60); // gestures are queued and start on the next frame (or with a pending line's sound)
     await Promise.resolve();
     expect(a).toBe(true); // the interrupted one resolves
-    ctl.update(1 / 60);
     expect(Math.abs(rig.shP.rotation.z - before)).toBeLessThan(0.15); // no snap
     for (let i = 0; i < 70; i++) ctl.update(1 / 60);
     await Promise.resolve();
@@ -585,5 +586,250 @@ describe("seeded determinism", () => {
     ctl.update(30); // 30 s hidden
     expect(rig.head.quaternion.angleTo(before)).toBeLessThan(0.05);
     ctl.dispose();
+  });
+});
+
+// ── voice ↔ mouth sync (say() on the audio clock) ─────────────────────────────────────────────
+/** A stand-in for the shared <audio> element: the host plays it, the test moves its clock. */
+class FakeAudio extends EventTarget {
+  currentTime = 0;
+  duration = Number.NaN;
+  paused = true;
+  ended = false;
+  playbackRate = 1;
+  /** the host starts THIS clip */
+  play(durationSec: number) {
+    this.duration = durationSec;
+    this.currentTime = 0;
+    this.paused = false;
+    this.ended = false;
+    this.dispatchEvent(new Event("playing"));
+  }
+  pause() {
+    this.paused = true;
+    this.dispatchEvent(new Event("pause"));
+  }
+  resume() {
+    this.paused = false;
+    this.dispatchEvent(new Event("playing"));
+  }
+  end() {
+    this.paused = true;
+    this.ended = true;
+    this.dispatchEvent(new Event("ended"));
+  }
+  get el() {
+    return this as unknown as HTMLAudioElement;
+  }
+}
+
+const FRAME = 1 / 60;
+/** Advance the tutor and (when playing) the audio clock by one frame. */
+function frame(ctl: ReturnType<typeof createTutorController>, audio?: FakeAudio) {
+  if (audio && !audio.paused) audio.currentTime += FRAME * audio.playbackRate;
+  ctl.update(FRAME);
+}
+/** Envelope (x-tts-env layout, 20 ms per byte) that is silent except a 255 burst over [fromMs, toMs). */
+function burstEnvelope(totalMs: number, fromMs: number, toMs: number) {
+  const env = new Uint8Array(Math.ceil(totalMs / ENV_STEP_MS));
+  for (let i = Math.floor(fromMs / ENV_STEP_MS); i < Math.ceil(toMs / ENV_STEP_MS); i++) env[i] = 255;
+  return env;
+}
+
+describe("voice ↔ mouth sync", () => {
+  it("envelopeLevel indexes the x-tts-env bytes by audio time + lead", () => {
+    const env = new Uint8Array(100).map((_, i) => i);
+    expect(envelopeLevel(env, 0.1, 0)).toBeCloseTo(5 / 255, 6); // 100 ms / 20 ms = byte 5
+    expect(envelopeLevel(env, 0.1)).toBeCloseTo(7 / 255, 6); // default lead 45 ms → 145 ms → byte 7
+    expect(envelopeLevel(env, 0.1, 0, 40)).toBeCloseTo(2 / 255, 6); // other step size
+    expect(envelopeLevel(env, 0.019, 0)).toBe(0); // byte 0
+    expect(envelopeLevel(env, -1, 0)).toBe(0); // before the clip
+    expect(envelopeLevel(env, 2, 0)).toBe(0); // after the clip
+    expect(AUDIO_LEAD_MS).toBe(45);
+  });
+
+  it("the mouth stays at rest until THIS clip plays, then opens with the voice; rest after 'ended'", async () => {
+    const rig = fakeRig();
+    const ctl = createTutorController(rig, { calm: false, seed: 3 });
+    const audio = new FakeAudio();
+    let done = false;
+    ctl.event("speakStart"); // the runner sends this before say()
+    void ctl.say("Salom! Bugun kasrlarni qo'shamiz.", audio.el, { envelope: burstEnvelope(2000, 300, 1600) }).then(() => (done = true));
+    // TTS still loading: 1.5 s with the mouth shut, no talk posture
+    for (let i = 0; i < 90; i++) {
+      frame(ctl, audio);
+      expect(ctl.debug.mouth).toBe(-1);
+      expect(ctl.debug.talking).toBe(false);
+    }
+    audio.play(2);
+    let opened = false;
+    for (let i = 0; i < 100; i++) {
+      frame(ctl, audio);
+      if (ctl.debug.mouth >= 1) opened = true;
+    }
+    expect(opened).toBe(true);
+    expect(ctl.debug.talking).toBe(true);
+    audio.end();
+    await Promise.resolve();
+    expect(done).toBe(true);
+    for (let i = 0; i < 15; i++) frame(ctl, audio);
+    expect(ctl.debug.mouth).toBe(-1);
+    expect(ctl.debug.talking).toBe(false);
+    ctl.dispose();
+  });
+
+  for (const rate of [1, 1.5]) {
+    it(`an envelope burst opens the mouth at the sound, never after it (playbackRate ${rate})`, () => {
+      const rig = fakeRig();
+      const ctl = createTutorController(rig, { calm: false, seed: 4 });
+      const audio = new FakeAudio();
+      audio.playbackRate = rate;
+      const BURST = [1000, 1400]; // ms of audio
+      void ctl.say("Bir ikkiga.", audio.el, { envelope: burstEnvelope(2500, BURST[0], BURST[1]) });
+      audio.play(2.5);
+      let openAt = -1;
+      let closeAt = -1;
+      let maxBefore = -1;
+      for (let i = 0; i < 200; i++) {
+        frame(ctl, audio);
+        const ms = audio.currentTime * 1000;
+        if (openAt < 0 && ms < BURST[0] - 200) maxBefore = Math.max(maxBefore, ctl.debug.mouth);
+        if (openAt < 0 && ctl.debug.mouth >= 1) openAt = ms;
+        if (openAt >= 0 && closeAt < 0 && ms > BURST[1] && ctl.debug.mouth <= 0) closeAt = ms;
+      }
+      const frameMs = FRAME * 1000 * rate; // audio ms per frame
+      const leadAudioMs = AUDIO_LEAD_MS * rate; // the lead is wall time; in audio time it scales with the rate
+      expect(maxBefore).toBeLessThanOrEqual(0); // silence before the burst: closed
+      expect(openAt).toBeGreaterThanOrEqual(BURST[0] - leadAudioMs - frameMs); // not earlier than the lead
+      expect(openAt).toBeLessThanOrEqual(BURST[0]); // never after the voice
+      // closes once the release (90 ms) has decayed below the close threshold (0.07), minus the lead
+      expect(closeAt).toBeGreaterThan(0);
+      expect(closeAt).toBeLessThanOrEqual(BURST[1] + (RELEASE_MS * Math.log(1 / 0.07) - AUDIO_LEAD_MS) * rate + 2 * frameMs);
+      ctl.dispose();
+    });
+  }
+
+  it("pause (barge-in) → mouth rest, the line is not over; resume → talks again", async () => {
+    const rig = fakeRig();
+    const ctl = createTutorController(rig, { calm: false, seed: 5 });
+    const audio = new FakeAudio();
+    let done = false;
+    void ctl.say("Nega maxrajlarni ko'paytirdik?", audio.el, { envelope: burstEnvelope(3000, 0, 3000) }).then(() => (done = true));
+    audio.play(3);
+    for (let i = 0; i < 20; i++) frame(ctl, audio);
+    expect(ctl.debug.mouth).toBeGreaterThanOrEqual(1);
+    audio.pause();
+    for (let i = 0; i < 30; i++) frame(ctl, audio);
+    expect(ctl.debug.mouth).toBe(-1);
+    await Promise.resolve();
+    expect(done).toBe(false);
+    audio.resume();
+    for (let i = 0; i < 5; i++) frame(ctl, audio);
+    expect(ctl.debug.mouth).toBeGreaterThanOrEqual(1);
+    ctl.dispose();
+  });
+
+  it("an 'ended' left over from the previous clip does not end a line that hasn't played yet", async () => {
+    const rig = fakeRig();
+    const ctl = createTutorController(rig, { calm: false, seed: 6 });
+    const audio = new FakeAudio();
+    audio.paused = false;
+    audio.currentTime = 1.2; // the previous line is finishing
+    let done = false;
+    void ctl.say("Davom etamiz.", audio.el).then(() => (done = true));
+    audio.end();
+    await Promise.resolve();
+    expect(done).toBe(false);
+    for (let i = 0; i < 10; i++) frame(ctl, audio);
+    expect(ctl.debug.talking).toBe(false);
+    ctl.dispose();
+  });
+
+  it("a line's gesture (asked just before say) starts with the voice, not with the TTS request", () => {
+    const rig = fakeRig();
+    const ctl = createTutorController(rig, { calm: false, seed: 7 });
+    const audio = new FakeAudio();
+    void ctl.gesture("wave"); // runner: gesture, then a few microtasks later say()
+    void ctl.say("Salom!", audio.el);
+    for (let i = 0; i < 60; i++) frame(ctl, audio);
+    expect(ctl.debug.gesture).toBe(null);
+    audio.play(1.5);
+    frame(ctl, audio);
+    expect(ctl.debug.gesture).toBe("wave");
+    ctl.dispose();
+  });
+
+  it("a gesture with no line pending starts on the next frame; one waiting for a line that never plays still happens", () => {
+    const rig = fakeRig();
+    const ctl = createTutorController(rig, { calm: false, seed: 8 });
+    void ctl.gesture("nod");
+    expect(ctl.debug.gesture).toBe(null);
+    ctl.update(FRAME);
+    expect(ctl.debug.gesture).toBe("nod");
+    const audio = new FakeAudio();
+    void ctl.say("Salom!", audio.el);
+    void ctl.gesture("wave");
+    for (let i = 0; i < 10; i++) frame(ctl, audio);
+    expect(ctl.debug.gesture).toBe("nod");
+    ctl.event("speakEnd"); // the line was stopped before any sound
+    ctl.update(FRAME);
+    expect(ctl.debug.gesture).toBe("wave");
+    ctl.dispose();
+  });
+
+  it("captions only: `started` without playback → text mouth over the line's duration, then rest", async () => {
+    const rig = fakeRig();
+    const ctl = createTutorController(rig, { calm: false, seed: 9 });
+    const audio = new FakeAudio(); // never plays (TTS failed / budget)
+    let start!: (ms: number) => void;
+    const started = new Promise<number>((r) => (start = r));
+    let done = false;
+    void ctl.say("Maxrajlarni ko'paytiramiz.", audio.el, { started }).then(() => (done = true));
+    for (let i = 0; i < 30; i++) frame(ctl, audio);
+    expect(ctl.debug.mouth).toBe(-1);
+    start(1000);
+    await started;
+    await Promise.resolve();
+    let opened = false;
+    for (let i = 0; i < 50; i++) {
+      frame(ctl, audio);
+      if (ctl.debug.mouth >= 1) opened = true;
+    }
+    expect(opened).toBe(true);
+    for (let i = 0; i < 20; i++) frame(ctl, audio); // past 1000 ms
+    await Promise.resolve();
+    expect(done).toBe(true);
+    for (let i = 0; i < 15; i++) frame(ctl, audio);
+    expect(ctl.debug.mouth).toBe(-1);
+    ctl.dispose();
+  });
+
+  it("without sync: follows the app mouth (src/lib/audio/lipsync.ts), starting only on its rising edge", () => {
+    const rig = fakeRig();
+    const ctl = createTutorController(rig, { calm: false, seed: 10 });
+    const audio = new FakeAudio();
+    appMouth.speaking = true; // still on from the previous line
+    appMouth.amp = 0.8;
+    try {
+      void ctl.say("Ikkinchi qadam.", audio.el);
+      for (let i = 0; i < 20; i++) frame(ctl, audio);
+      expect(ctl.debug.mouth).toBe(-1);
+      appMouth.speaking = false; // previous line done
+      appMouth.amp = 0;
+      frame(ctl, audio);
+      audio.paused = false; // the player starts the new clip
+      appMouth.speaking = true;
+      appMouth.amp = 0.8;
+      for (let i = 0; i < 6; i++) frame(ctl, audio);
+      expect(ctl.debug.talking).toBe(true);
+      expect(ctl.debug.mouth).toBeGreaterThanOrEqual(2);
+      appMouth.amp = 0;
+      for (let i = 0; i < 15; i++) frame(ctl, audio);
+      expect(ctl.debug.mouth).toBeLessThanOrEqual(0);
+    } finally {
+      appMouth.speaking = false;
+      appMouth.amp = 0;
+      ctl.dispose();
+    }
   });
 });

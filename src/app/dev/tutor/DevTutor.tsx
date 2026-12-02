@@ -371,7 +371,10 @@ export default function DevTutor() {
     if (!c) return;
     audioUrl.current ??= makeTestClip();
     const audio = new Audio(audioUrl.current);
-    await c.say(SAMPLE, audio);
+    // the host owns playback: say() arms on the element and the mouth starts with its 'playing' event
+    const said = c.say(SAMPLE, audio);
+    void audio.play().catch(() => {});
+    await said;
   };
 
   const saySynth = async () => {
