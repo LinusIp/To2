@@ -83,13 +83,19 @@ await page.addInitScript(() => {
       const ev = s.tutor.event;
       s.tutor.event = (e) => {
         const c = log.lines[log.lines.length - 1];
-        if (e === "speakStart" && c && c.talk == null) c.talk = t();
+        if (e === "speakStart" && c && c.talk == null) {
+          c.talk = t();
+          c.talkBy = "event " + (new Error().stack ?? "").split(String.fromCharCode(10)).slice(2, 6).join(" | ");
+        }
         return ev(e);
       };
       const say = s.tutor.say; // say() turns the talk pose on too
       s.tutor.say = (text, audio) => {
         const c = log.lines[log.lines.length - 1];
-        if (c && c.talk == null) c.talk = t();
+        if (c && c.talk == null) {
+          c.talk = t();
+          c.talkBy = "say " + (new Error().stack ?? "").split(String.fromCharCode(10)).slice(2, 6).join(" | ");
+        }
         return say(text, audio);
       };
     }
@@ -136,6 +142,7 @@ const med = (k) => {
   const v = rows.filter((r) => r.audio && r[k] != null).map((r) => r[k]).sort((a, b) => a - b);
   return v.length ? `${v[Math.floor(v.length / 2)]} (min ${v[0]}, max ${v[v.length - 1]}, n ${v.length})` : "—";
 };
+if (process.env.TRACE) for (const l of out.lines) console.log("  ", l.text.slice(0, 20), "→", l.talkBy);
 console.log(`median, lines with audio — sound wait ${med("wait")} · mouth ${med("mouth")} · talk ${med("talk")} · karaoke ${med("karaoke")} · chalk ${med("chalk")}`);
 const voiced = out.lines.filter((l) => l.playing != null);
 const open = voiced.reduce((a, l) => a + l.open, 0);

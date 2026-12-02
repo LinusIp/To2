@@ -24,7 +24,7 @@ import { getCharacter } from "@/config/characters";
 import { useMe } from "@/lib/client/me";
 import { readPref, writePref } from "@/lib/client/prefs";
 import { isCalm, useA11y } from "@/lib/a11y/settings";
-import { speak, unlockAudio, type Speech } from "@/lib/audio/player";
+import { prefetchLine, speak, unlockAudio, type Speech } from "@/lib/audio/player";
 import { speakMath } from "@/lib/ai/speakMath";
 import { isRecording, micSupported, startRecording, stopRecording } from "@/lib/audio/recorder";
 import { LessonHeader } from "@/components/ui/v4";
@@ -215,13 +215,17 @@ export default function StageLesson({
     const voiced: StageHandle = { ...stage, tutor: sync.tutor, write: (strokes, o) => stage.write(strokes, { ...o, chalkGate: sync.chalkGate }) };
     const io: RunnerIO = {
       speak: (text, o) => {
-        const sp = sync.line(speak(text, tutorId, { muted: prefs.current.muted, rate: (prefs.current.slow ? 0.85 : 1) * speed, fromMs: o.fromMs, emotion: o.emotion }));
+        const sp = sync.line(speak(text, tutorId, { muted: prefs.current.muted, rate: (prefs.current.slow ? 0.85 : 1) * speed, fromMs: o.fromMs, emotion: o.emotion, keep: o.keep }));
         speechRef.current = sp;
         speechDurRef.current = 0;
         void sp.started.then((d) => {
           if (speechRef.current === sp) speechDurRef.current = d;
         });
         return sp;
+      },
+      // the next line loads while this one plays (same URL as its speak(): it then starts at once). Muted: nothing to load
+      prefetch: (text, o) => {
+        if (!prefs.current.muted) prefetchLine(text, tutorId, { emotion: o.emotion, keep: o.keep });
       },
       check: async (step, answer, ctx) => {
         try {
