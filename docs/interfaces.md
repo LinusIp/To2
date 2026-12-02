@@ -495,6 +495,9 @@ checking · done) · `activity` (speaking · writing · waiting · listening · 
   `speak`. The player's `speak()` now takes a prefetched clip from the same request map (`prefetchLine` and `speak`
   build the same `ttsUrl`), so the next line starts without a new request. TTS text and params are unchanged (cache
   keys stay valid).
+- Unused lines loaded ahead (QA m3): the player keeps at most 12 for at most 5 min. The optional `io.clearPrefetch()` is
+  called when the lesson ends or stops (StageLesson: `clearPrefetch` from `src/lib/audio/player.ts`). A `speak()` with no
+  prefetched clip has its own fetch again, which `stop()` aborts.
 - `keep` (`ttsUrl(…, { keep: true })` → `&keep=1`): `true` for lesson-script lines (main layer) and the fixed runner
   lines (the check, the no-answer line), `false` for free-form interrupt answers. `/api/tts` stores kept audio, the joined
   line and its lip-sync envelope with no expiry; others keep the 60-day TTL. The cache KEY never changes. A `keep=1` hit
@@ -505,7 +508,9 @@ checking · done) · `activity` (speaking · writing · waiting · listening · 
 (`src/config/characters.ts`) everywhere: `runLesson(…, { tutorId })` (or `tutorName`; default: the script's `tutorId`)
 fills the script and every interrupt answer, so captions, events, hints and TTS (before `ttsText`) are filled. `/api/tutor`
 `format: "steps"` also fills every step it sends (bundled, cached, LLM, canned, answers) with the request's
-`characterId`, and the LLM few-shot shows the tutor's own name. Helpers: `src/lib/lesson/tutorName.ts`. Text without the
+`characterId`, and the LLM few-shot shows the tutor's own name. **QA B1:** the runner never takes the name from the script's own `tutorId`.
+Without `tutorId` / `tutorName`, `{tutor}` is said as "ustoz" (and it warns), so bundled scripts handed straight to
+StageLesson must pass `tutorId`. Runner and `warm-lessons.mjs` use the same `tutorDisplayName(tutorId)`, so the text is the same. Helpers: `src/lib/lesson/tutorName.ts`. Text without the
 token is unchanged. **StageLesson: pass `tutorId` to `runLesson`.**
 
 Script v4.1: on a miss the runner says `feedbackFor(step, given)` (the named distractor's feedback, else `wrong`), then
