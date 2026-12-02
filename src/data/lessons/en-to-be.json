@@ -7,7 +7,7 @@
     {
       "kind": "say",
       "id": "eb-hello",
-      "text": "Salom, men {tutor}! Bugun eng muhim fe'lni o‘rganamiz: tu bi.",
+      "text": "Salom, men {tutor}! Bugun eng muhim fe’lni o‘rganamiz: tu bi.",
       "emotion": "happy",
       "gesture": "wave",
       "look": "learner",
@@ -26,7 +26,7 @@
     {
       "kind": "write",
       "id": "eb-am",
-      "text": "Ay, ya'ni men bilan faqat em keladi.",
+      "text": "Ay, ya’ni men bilan faqat em keladi.",
       "chalk": [
         { "op": "write", "id": "am", "x": 40, "y": 180, "text": "I am", "size": "m" },
         { "op": "write", "id": "t2", "x": 660, "y": 92, "text": "am — ...man", "size": "s", "color": "yellow" }
@@ -36,14 +36,14 @@
     {
       "kind": "write",
       "id": "eb-is",
-      "text": "Bitta odam yoki narsa haqida, ya'ni u haqida gapirsak, iz keladi.",
+      "text": "Bitta odam yoki narsa haqida, ya’ni u haqida gapirsak, iz keladi.",
       "chalk": [{ "op": "write", "id": "is", "x": 40, "y": 255, "text": "he / she / it is", "size": "m" }],
       "english": [{ "word": "is", "say": "iz" }]
     },
     {
       "kind": "write",
       "id": "eb-are",
-      "text": "Biz, siz va ular bilan esa ar.",
+      "text": "Biz, sen, siz va ular bilan esa ar.",
       "chalk": [{ "op": "write", "id": "are", "x": 40, "y": 330, "text": "we / you / they are", "size": "m" }],
       "english": [{ "word": "are", "say": "ar" }]
     },
@@ -61,16 +61,12 @@
       "expect": { "kind": "choice", "answer": "is", "choices": ["am", "is", "are"], "prompt": "She ___ a teacher." },
       "answerMode": "choice",
       "skills": ["en-to-be"],
-      "hints": ["Shi, bu u: bitta qiz bola.", "Shi, ya'ni u bilan iz keladi."],
+      "hints": ["Shi, bu u: bitta ayol.", "Shi, ya’ni u bilan iz keladi."],
       "right": "To‘g‘ri, iz! U o‘qituvchi.",
       "wrong": "Deyarli! Shi bitta odammi yoki ko‘pmi?",
       "distractors": [
-        { "answer": "am", "misconception": "am-with-other-pronouns", "feedback": "Em faqat men, ya'ni ay bilan keladi." },
-        {
-          "answer": "are",
-          "misconception": "are-with-singular",
-          "feedback": "Ar biz, siz va ular bilan keladi. Opa haqida esa u deymiz, u bilan iz."
-        }
+        { "answer": "am", "misconception": "am-with-other-pronouns", "feedback": "Em faqat men, ya’ni ay bilan keladi." },
+        { "answer": "are", "misconception": "are-with-singular", "feedback": "Ar biz, siz va ular bilan keladi. U esa bitta odam, u bilan iz." }
       ],
       "english": [
         { "word": "she", "say": "shi" },
@@ -114,7 +110,7 @@
       "expect": { "kind": "choice", "answer": "am", "choices": ["is", "am", "are"], "prompt": "I ___ a pupil." },
       "answerMode": "choice",
       "skills": ["en-to-be"],
-      "hints": ["Ay bilan faqat bitta shakl keladi.", "Ay em, ya'ni men...man."],
+      "hints": ["Ay bilan faqat bitta shakl keladi.", "Ay em, ya’ni men...man."],
       "right": "Barakalla, em!",
       "wrong": "Hechqisi yo‘q! Doskada ay bilan qaysi so‘z turibdi?",
       "distractors": [
@@ -141,7 +137,7 @@
       "expect": { "kind": "choice", "answer": "are", "choices": ["are", "is", "am"], "prompt": "They ___ friends." },
       "answerMode": "choice",
       "skills": ["en-to-be", "en-pronouns"],
-      "hints": ["Zey, bu ular, ya'ni ko‘plik.", "Ko‘plik bilan ar keladi."],
+      "hints": ["Zey, bu ular, ya’ni ko‘plik.", "Ko‘plik bilan ar keladi."],
       "right": "Zo‘r, ar!",
       "wrong": "Deyarli! Ular bittami yoki ko‘pmi?",
       "distractors": [
@@ -164,7 +160,7 @@
     {
       "kind": "say",
       "id": "eb-bye",
-      "text": "Sen tu bi fe'lini o‘rganding! Endi o‘zing haqingda gap tuza olasan.",
+      "text": "Sen tu bi fe’lini o‘rganding! Endi o‘zing haqingda gap tuza olasan.",
       "emotion": "excited",
       "gesture": "celebrate",
       "look": "learner",

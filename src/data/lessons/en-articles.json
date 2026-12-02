@@ -50,7 +50,7 @@
     {
       "kind": "write",
       "id": "er-q1",
-      "text": "Endi sen tanla: tuxum, ya'ni eg.",
+      "text": "Endi sen tanla: tuxum, ya’ni eg.",
       "chalk": [{ "op": "write", "id": "q1", "x": 40, "y": 330, "text": "___ egg", "size": "m" }],
       "english": [{ "word": "egg", "say": "eg" }]
     },
@@ -78,7 +78,7 @@
     {
       "kind": "write",
       "id": "er-q2",
-      "text": "Yana bittasi: osmondagi oy, ya'ni mun.",
+      "text": "Yana bittasi: osmondagi oy, ya’ni mun.",
       "chalk": [{ "op": "write", "id": "q2", "x": 40, "y": 420, "text": "___ moon", "size": "m" }],
       "english": [{ "word": "moon", "say": "mun" }]
     },
@@ -117,7 +117,7 @@
     {
       "kind": "write",
       "id": "er-q3",
-      "text": "Oxirgisi: ruchka, ya'ni pen.",
+      "text": "Oxirgisi: ruchka, ya’ni pen.",
       "chalk": [{ "op": "write", "id": "q3", "x": 40, "y": 510, "text": "___ pen", "size": "m" }],
       "english": [{ "word": "pen", "say": "pen" }]
     },
