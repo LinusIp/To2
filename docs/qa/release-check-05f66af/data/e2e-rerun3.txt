@@ -1,0 +1,12 @@
+
+> to2@0.1.0 e2e /home/user/To2
+> playwright test --trace off practice.spec.ts:88 --repeat-each 3
+
+
+Running 3 tests using 1 worker
+
+  ✓  1 e2e/practice.spec.ts:88:1 › 1st miss: an amber hint sheet (never red); 2nd miss: the answer + why, then Takrorlash (3.0s)
+  ✓  2 e2e/practice.spec.ts:88:1 › 1st miss: an amber hint sheet (never red); 2nd miss: the answer + why, then Takrorlash (3.0s)
+  ✓  3 e2e/practice.spec.ts:88:1 › 1st miss: an amber hint sheet (never red); 2nd miss: the answer + why, then Takrorlash (2.8s)
+
+  3 passed (11.0s)

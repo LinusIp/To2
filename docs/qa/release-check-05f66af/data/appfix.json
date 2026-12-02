@@ -1,0 +1,283 @@
+{
+ "firstOpen": {
+  "rawHtmlTitle": "Buddy — SI matematika ustozi",
+  "rawHasIlmobod": false,
+  "titles": [
+   "Buddy — SI matematika ustozi"
+  ],
+  "ilmobodSeen": 0,
+  "bodyHasBuddy": false,
+  "manifest": {
+   "name": "Buddy",
+   "short_name": "Buddy"
+  },
+  "url": "http://localhost:5218/"
+ },
+ "scroll_mobile390": {
+  "home": {
+   "htmlOverscroll": "none/none",
+   "bodyOverscroll": "none/none",
+   "pageScrollbarPx": 0,
+   "pageScrolls": true,
+   "scrollersWithVisibleBar": [],
+   "nScrollers": 0
+  },
+  "tutors": {
+   "htmlOverscroll": "none/none",
+   "bodyOverscroll": "none/none",
+   "pageScrollbarPx": 0,
+   "pageScrolls": false,
+   "scrollersWithVisibleBar": [],
+   "nScrollers": 0
+  },
+  "games": {
+   "htmlOverscroll": "none/none",
+   "bodyOverscroll": "none/none",
+   "pageScrollbarPx": 0,
+   "pageScrolls": false,
+   "scrollersWithVisibleBar": [],
+   "nScrollers": 0
+  },
+  "path": {
+   "htmlOverscroll": "none/none",
+   "bodyOverscroll": "none/none",
+   "pageScrollbarPx": 0,
+   "pageScrolls": true,
+   "scrollersWithVisibleBar": [],
+   "nScrollers": 0
+  },
+  "lesson": {
+   "htmlOverscroll": "none/none",
+   "bodyOverscroll": "none/none",
+   "pageScrollbarPx": 0,
+   "pageScrolls": false,
+   "scrollersWithVisibleBar": [],
+   "nScrollers": 0
+  }
+ },
+ "scroll_desktop1280": {
+  "home": {
+   "htmlOverscroll": "none/none",
+   "bodyOverscroll": "none/none",
+   "pageScrollbarPx": 0,
+   "pageScrolls": true,
+   "scrollersWithVisibleBar": [],
+   "nScrollers": 0
+  },
+  "tutors": {
+   "htmlOverscroll": "none/none",
+   "bodyOverscroll": "none/none",
+   "pageScrollbarPx": 0,
+   "pageScrolls": false,
+   "scrollersWithVisibleBar": [],
+   "nScrollers": 0
+  },
+  "games": {
+   "htmlOverscroll": "none/none",
+   "bodyOverscroll": "none/none",
+   "pageScrollbarPx": 0,
+   "pageScrolls": false,
+   "scrollersWithVisibleBar": [],
+   "nScrollers": 0
+  },
+  "path": {
+   "htmlOverscroll": "none/none",
+   "bodyOverscroll": "none/none",
+   "pageScrollbarPx": 0,
+   "pageScrolls": true,
+   "scrollersWithVisibleBar": [],
+   "nScrollers": 0
+  },
+  "lesson": {
+   "htmlOverscroll": "none/none",
+   "bodyOverscroll": "none/none",
+   "pageScrollbarPx": 0,
+   "pageScrolls": false,
+   "scrollersWithVisibleBar": [],
+   "nScrollers": 0
+  }
+ },
+ "tutors": {
+  "sampleQuestionsFound": [],
+  "firstGreetingBubble": null,
+  "chose": false,
+  "greetingAfterChoose": [],
+  "netOnOpen": [
+   {
+    "url": "/src/lib/audio/greetings.ts"
+   },
+   {
+    "url": "/audio/greetings/ziyo.wav"
+   }
+  ],
+  "netOnChoose": [],
+  "canvasPresent": true
+ },
+ "path": {
+  "meadow": [
+   {
+    "src": "/ui/meadow-island.webp",
+    "nat": 780,
+    "complete": true,
+    "top": "206px"
+   },
+   {
+    "src": "/ui/meadow-island.webp",
+    "nat": 780,
+    "complete": true,
+    "top": "456px"
+   },
+   {
+    "src": "/ui/meadow-island.webp",
+    "nat": 780,
+    "complete": true,
+    "top": "706px"
+   },
+   {
+    "src": "/ui/meadow-island.webp",
+    "nat": 780,
+    "complete": true,
+    "top": "956px"
+   },
+   {
+    "src": "/ui/meadow-island.webp",
+    "nat": 780,
+    "complete": true,
+    "top": "1206px"
+   }
+  ],
+  "nImgs": 7,
+  "svgTreesLeft": 11
+ },
+ "games": {
+  "390x844": {
+   "docH": 844,
+   "bodyH": 844,
+   "innerH": 844,
+   "scrollW": 390,
+   "innerW": 390
+  },
+  "360x740": {
+   "docH": 740,
+   "bodyH": 740,
+   "innerH": 740,
+   "scrollW": 360,
+   "innerW": 360
+  }
+ },
+ "axe": {
+  "splash/off": {
+   "serious": [],
+   "minor": [
+    "page-has-heading-one(moderate)"
+   ]
+  },
+  "tutors/off": {
+   "serious": [],
+   "minor": []
+  },
+  "games/off": {
+   "serious": [],
+   "minor": []
+  },
+  "path/off": {
+   "serious": [],
+   "minor": []
+  },
+  "home/off": {
+   "serious": [],
+   "minor": [
+    "page-has-heading-one(moderate)"
+   ]
+  },
+  "splash/on": {
+   "serious": [],
+   "minor": [
+    "page-has-heading-one(moderate)"
+   ]
+  },
+  "tutors/on": {
+   "serious": [],
+   "minor": []
+  },
+  "games/on": {
+   "serious": [],
+   "minor": []
+  },
+  "path/on": {
+   "serious": [],
+   "minor": []
+  },
+  "home/on": {
+   "serious": [],
+   "minor": [
+    "page-has-heading-one(moderate)"
+   ]
+  }
+ },
+ "text150": {
+  "splash": {
+   "dataText": "150",
+   "scrollW": 361,
+   "clientW": 360,
+   "sideways": true,
+   "overflowingEls": []
+  },
+  "home": {
+   "dataText": "150",
+   "scrollW": 360,
+   "clientW": 360,
+   "sideways": false,
+   "overflowingEls": []
+  },
+  "tutors": {
+   "dataText": "150",
+   "scrollW": 360,
+   "clientW": 360,
+   "sideways": false,
+   "overflowingEls": [
+    "SPAN.absolute.top-[48px]"
+   ]
+  },
+  "games": {
+   "dataText": "150",
+   "scrollW": 360,
+   "clientW": 360,
+   "sideways": false,
+   "overflowingEls": [
+    "SPAN._speck_zd5fy_36",
+    "SPAN._speck_zd5fy_36",
+    "SPAN._speck_zd5fy_36"
+   ]
+  },
+  "path": {
+   "dataText": "150",
+   "scrollW": 360,
+   "clientW": 360,
+   "sideways": false,
+   "overflowingEls": [
+    "SPAN.absolute.top-[70px]",
+    "IMG.pointer-events-none.absolute",
+    "IMG.pointer-events-none.absolute"
+   ]
+  },
+  "lesson": {
+   "dataText": "150",
+   "scrollW": 360,
+   "clientW": 360,
+   "sideways": false,
+   "overflowingEls": [
+    "BUTTON.inline-flex.min-h-tap",
+    "BUTTON.inline-flex.min-h-tap",
+    "svg."
+   ]
+  },
+  "settings": {
+   "dataText": "150",
+   "scrollW": 360,
+   "clientW": 360,
+   "sideways": false,
+   "overflowingEls": []
+  }
+ }
+}
