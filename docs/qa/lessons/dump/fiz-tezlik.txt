@@ -1,0 +1,57 @@
+# fiz-tezlik — "Tezlik" (tutor -, skills ["fiz-tezlik","fiz-masofa-vaqt"], 14 steps)
+[0] say tz-hello emo=happy gest=wave
+   SAY: Salom, men {tutor}! Bugun tezlikni o‘rganamiz: kim tezroq yuradi?   ⚑ {tutor}
+[1] write tz-what
+   SAY: Tezlik, bu bir soatda yoki bir sekundda bosib o‘tilgan yo‘l. Uni ve harfi bilan belgilaymiz.
+   BOARD: write"v — tezlik" · divider
+[2] write tz-car
+   SAY: Mashina ikki soatda bir yuz yigirma kilometr yurdi.
+   BOARD: write"s = 120 km" · write"t = 2 soat"
+[3] say tz-rule emo=neutral gest=point
+   SAY: Tezlikni topish uchun yo‘lni vaqtga bo‘lamiz.
+   BOARD: write"v = s : t"
+[4] ask tz-ask-60
+   SAY: Bir yuz yigirma kilometrni ikki soatga bo‘lamiz. Mashinaning tezligi qancha?
+   EXPECT: choice = 60 km/soat  choices ["240 km/soat","60 km/soat","122 km/soat"]  mode=choice
+   HINT1: Yo‘lni vaqtga ko‘paytirmaymiz, bo‘lamiz.
+   HINT2: Bir yuz yigirmani ikkiga bo‘l.
+   RIGHT: To‘g‘ri, soatiga oltmish kilometr!
+   WRONG: Deyarli! Yo‘lni vaqtga bo‘lib ko‘r.
+   DISTRACTOR 240 km/soat [multiply-instead-of-divide-speed]: Ikki yuz qirq chiqdi, chunki ko‘paytirding. Tezlik uchun yo‘lni vaqtga bo‘lamiz.
+   DISTRACTOR 122 km/soat [add-distance-and-time]: Bir yuz yigirma ikki chiqdi, chunki kilometr va soat qo‘shildi. Ularni qo‘shib bo‘lmaydi, bo‘lamiz.
+[5] write tz-answer
+   SAY: Javob: soatiga oltmish kilometr.
+   BOARD: write"v = 120 : 2 =" · write/yellow"60 km/soat" · ellipse · tick
+[6] say tz-units emo=neutral gest=point
+   SAY: Tezlik soatiga kilometrda o‘lchanadi. Sekundiga metrda ham o‘lchash mumkin.
+   BOARD: write/yellow"km/soat" · write/yellow"m/s"
+[7] write tz-run
+   SAY: Endi yugurgan bola: u o‘n sekundda ellik metr yugurdi.
+   BOARD: erase→all · divider · write"s = 50 m" · write"t = 10 s" · write/yellow"v = s : t"
+[8] ask tz-ask-5
+   SAY: Bolaning tezligi qancha?
+   EXPECT: choice = 5 m/s  choices ["5 m/s","500 m/s","0,2 m/s"]  mode=choice
+   HINT1: Formulani esla: yo‘l bo‘lingan vaqt.
+   HINT2: Ellikni o‘nga bo‘l.
+   RIGHT: Barakalla, sekundiga besh metr!
+   WRONG: Hechqisi yo‘q! Yo‘lni vaqtga bo‘lib ko‘r.
+   DISTRACTOR 500 m/s [multiply-instead-of-divide-speed]: Besh yuz chiqdi, chunki ko‘paytirding. Tezlik uchun yo‘lni vaqtga bo‘lamiz.
+   DISTRACTOR 0,2 m/s [inverted-speed-formula]: Nol butun o‘ndan ikki chiqdi, chunki vaqtni yo‘lga bo‘lding. Aksincha, yo‘lni vaqtga bo‘lamiz.
+[9] write tz-run-done
+   BOARD: write/green"v = 50 : 10 = 5 m/s"
+[10] write tz-try
+   SAY: Endi o‘zing: velosipedchi uch soatda qirq besh kilometr yurdi.
+   BOARD: write"45 km : 3 soat = ?"
+[11] ask tz-ask-15
+   SAY: Velosipedchining tezligi soatiga necha kilometr?
+   EXPECT: number = 15  mode=type
+   HINT1: Qirq beshni uchga bo‘l.
+   HINT2: Uch karra o‘n besh, qirq besh.
+   RIGHT: Zo‘r, soatiga o‘n besh kilometr!
+   WRONG: Hechqisi yo‘q! Yo‘lni vaqtga bo‘l.
+   DISTRACTOR 135 [multiply-instead-of-divide-speed]: Bir yuz o‘ttiz besh chiqdi, chunki ko‘paytirding. Yo‘lni vaqtga bo‘lamiz.
+   DISTRACTOR 48 [add-distance-and-time]: Qirq sakkiz chiqdi, chunki kilometr va soat qo‘shildi. Yo‘lni vaqtga bo‘lamiz.
+[12] write tz-done
+   BOARD: write/green"45 km : 3 soat = 15 km/soat"
+[13] say tz-bye emo=excited gest=celebrate
+   SAY: Endi sen tezlikni topa olasan: yo‘l bo‘lingan vaqt! Keyingi darsda o‘rtacha tezlikni o‘rganamiz.

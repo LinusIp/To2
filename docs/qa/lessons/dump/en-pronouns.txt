@@ -1,0 +1,56 @@
+# en-pronouns — "Kishilik olmoshlari" (tutor -, skills ["en-pronouns"], 13 steps)
+[0] say ep-hello emo=happy gest=wave
+   SAY: Salom, men {tutor}! Bugun inglizcha olmoshlarni o‘rganamiz: men, sen, u, biz, ular.   ⚑ {tutor}
+[1] write ep-i
+   SAY: Men, bu ay. Ingliz tilida u doim katta harf bilan yoziladi.
+   BOARD: write"men — I" · divider
+[2] write ep-you
+   SAY: Sen va siz, ikkalasi ham yu.
+   BOARD: write"sen, siz — you"
+[3] say ep-u emo=neutral gest=point
+   SAY: O‘zbekchada u bitta so‘z, inglizchada esa uchta. O‘g‘il bola hi, qiz bola shi.
+   BOARD: write"u — he / she / it" · write/yellow"he: o‘g‘il bola" · write/yellow"she: qiz bola"
+[4] say ep-it emo=neutral gest=point
+   SAY: Narsa yoki hayvon haqida esa it deymiz. Masalan, kitob yoki mushuk.
+   BOARD: write/yellow"it: hayvon"
+[5] ask ep-ask-she
+   SAY: Opam haqida gapiryapman: u o‘qituvchi. Inglizchada qaysi olmosh?
+   EXPECT: choice = she  choices ["he","she","it"]  mode=choice
+   HINT1: Opa, bu qiz bola.
+   HINT2: Qiz bola uchun shi deymiz.
+   RIGHT: To‘g‘ri, shi! Opa qiz bola.
+   WRONG: Deyarli! Opa o‘g‘il bolami yoki qiz bolami?
+   DISTRACTOR he [pronoun-no-gender]: Hi faqat o‘g‘il bolalar uchun. Qiz bola haqida shi deymiz.
+   DISTRACTOR it [it-for-person]: It narsa va hayvonlar uchun. Odam haqida bunday demaymiz.
+[6] write ep-we
+   SAY: Men va do‘stim birga, ya'ni biz, inglizchada ui.   ⚑ ASCII'
+   BOARD: write"biz — we"
+[7] say ep-they emo=neutral gest=point
+   SAY: Ular esa zey. Ular, bu boshqa odamlar yoki narsalar.
+   BOARD: write"ular — they"
+[8] ask ep-ask-we
+   SAY: Men va akam futbol o‘ynaymiz. Inglizchada qaysi olmosh?
+   EXPECT: choice = we  choices ["they","we","you"]  mode=choice
+   HINT1: Gapiruvchining o‘zi ham bor: men va akam.
+   HINT2: Men ham bor bo‘lsam, ui deymiz.
+   RIGHT: Barakalla, ui! Men va akam, ya'ni biz.   ⚑ ASCII'
+   WRONG: Hechqisi yo‘q! Men ham shu guruhdaman, buni esla.
+   DISTRACTOR they [we-they-swap]: Zey, bu ular, ya'ni boshqalar. Sen ham guruhda bo‘lsang, ui deymiz.   ⚑ ASCII'
+   DISTRACTOR you [you-for-we]: Yu, bu sen yoki siz. Men va akam, bu ui.
+[9] write ep-cat
+   SAY: Endi mushuk haqida o‘ylab ko‘r.
+   BOARD: write"cat — ?"
+[10] ask ep-ask-it
+   SAY: Mushuk haqida gapirganda qaysi olmosh kerak?
+   EXPECT: choice = it  choices ["it","she","they"]  mode=choice
+   HINT1: Mushuk odam emas, hayvon.
+   HINT2: Hayvon va narsalar uchun it deymiz.
+   RIGHT: To‘g‘ri, it!
+   WRONG: Deyarli! Mushuk odam emas, hayvon.
+   DISTRACTOR she [person-pronoun-for-animal]: Shi qiz bola uchun. Mushuk haqida odatda it deymiz.
+   DISTRACTOR they [plural-for-singular]: Zey ko‘plik uchun, ya'ni ular. Mushuk esa bitta.   ⚑ ASCII'
+[11] write ep-answer
+   SAY: Javob: it.
+   BOARD: write"cat —" · write/yellow"it" · ellipse · tick
+[12] say ep-bye emo=excited gest=celebrate
+   SAY: Sen olmoshlarni o‘rganding! Doskadagi jadvalni yana bir o‘qib chiq.

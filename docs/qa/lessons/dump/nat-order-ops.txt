@@ -1,0 +1,55 @@
+# nat-order-ops — "Amallar tartibi" (tutor blokbek, skills ["nat-order-ops","nat-mul","nat-div","nat-add-sub"], 14 steps)
+[0] say o-hello emo=happy gest=wave
+   SAY: Salom! Bugun qaysi amal birinchi bajarilishini o‘rganamiz.
+[1] write o-task
+   SAY: Masala: ikki qo‘shuv uch karra to‘rt.
+   BOARD: write"2 + 3 · 4 = ?"
+[2] write o-trap
+   SAY: Chapdan boshlaymiz: ikki qo‘shuv uch, besh, karra to‘rt, yigirma.
+   BOARD: write"2 + 3 · 4 = 20"
+[3] say o-fix emo=thinking gest=think
+   SAY: To‘xta, tekshiramiz! Ko‘paytirish va bo‘lish qo‘shish va ayirishdan oldin bajariladi.
+   BOARD: strike→wrong · divider · write/yellow"1. ( )" · write/yellow"2. · :" · write/yellow"3. + −"
+[4] write o-mul
+   SAY: Avval uch karra to‘rt, o‘n ikki. Keyin ikki qo‘shuv o‘n ikki, o‘n to‘rt.
+   BOARD: write/yellow"3 · 4 = 12" · write"2 + 12 =" · write/yellow"14" · ellipse · tick
+[5] write o-brackets
+   SAY: Qavs bo‘lsa-chi? Qavs ichidagi amal hammasidan oldin bajariladi.
+   BOARD: write"(2 + 3) · 4 = ?"
+[6] ask o-ask-br
+   SAY: Ikki qo‘shuv uch qavs ichida, keyin to‘rtga ko‘paytiramiz. Natija nechchi?
+   EXPECT: number = 20  choices ["11","14","20"]  mode=choice
+   HINT1: Qavsni unutma: avval qavs ichini hisobla.
+   HINT2: Ikki qo‘shuv uch, besh. Endi beshni to‘rtga ko‘paytir.
+   RIGHT: To‘g‘ri, yigirma! Qavs tartibni o‘zgartirdi.
+   WRONG: Deyarli! Avval qavs ichidagi qo‘shishni bajar.
+   DISTRACTOR 14 [ignore-brackets]: O‘n to‘rt qavssiz misolning javobi edi. Qavs bo‘lsa, avval qavs ichini hisoblaymiz.
+   DISTRACTOR 11 [bracket-distribute-one-term]: To‘rtga faqat ikkini emas, qavs ichidagi butun yig‘indini ko‘paytiramiz. Ikki qo‘shuv uch, besh, besh karra to‘rt.
+[7] write o-br-done
+   BOARD: write"(2 + 3) · 4 = 20" · write/yellow"2 + 3 = 5"
+[8] write o-lr
+   SAY: Qo‘shish va ayirish yonma-yon kelsa, chapdan o‘ngga qarab bajaramiz.
+   BOARD: write"10 − 3 + 2 = ?"
+[9] ask o-ask-lr
+   SAY: O‘n ayiruv uch qo‘shuv ikki nechaga teng?
+   EXPECT: number = 9  choices ["5","9","15"]  mode=choice
+   HINT1: Qo‘shish ayirishdan oldin kelmaydi, ular teng: chapdan o‘ngga ketamiz.
+   HINT2: Avval o‘ndan uchni ayir, yetti. Keyin ikkini qo‘sh.
+   RIGHT: Barakalla, to‘qqiz!
+   WRONG: Deyarli! Chapdan o‘ngga qarab, bittadan amal bajar.
+   DISTRACTOR 5 [add-before-subtract]: Besh chiqdi, chunki avval uch qo‘shuv ikki bajarildi. Qo‘shish va ayirish teng, chapdan o‘ngga ketamiz.
+   DISTRACTOR 15 [ignore-minus-sign]: O‘n besh, bu hamma sonlarni qo‘shganda chiqadi. Uchning oldida ayiruv belgisi bor, uni ayiramiz.
+[10] write o-lr-done
+   BOARD: write"10 − 3 + 2 = 9" · write/yellow"10 − 3 = 7" · write"18 − 6 : 2 = ?"
+[11] ask o-ask-div
+   SAY: Oxirgi misol doskada. Uning javobi nechchi?
+   EXPECT: number = 15  mode=type
+   HINT1: Bo‘lish ayirishdan oldin bajariladi.
+   HINT2: Avval olti bo‘lingan ikki, uch. Keyin o‘n sakkizdan uchni ayir.
+   RIGHT: Zo‘r, o‘n besh! Sen amallar tartibini o‘zlashtirding.
+   WRONG: Hechqisi yo‘q! Avval bo‘lishni bajar, keyin ayirishni.
+   DISTRACTOR 6 [left-to-right-precedence]: Olti chiqdi, chunki avval ayirish bajarildi. Bo‘lish ayirishdan oldin keladi: olti bo‘lingan ikki, uch.
+[12] write o-div-done
+   BOARD: write/green"18 − 6 : 2 = 15" · write/yellow"6 : 2 = 3"
+[13] say o-bye emo=excited gest=celebrate
+   SAY: Avval qavs, keyin ko‘paytirish va bo‘lish, oxirida qo‘shish va ayirish! Sen amallar tartibini o‘rganding.

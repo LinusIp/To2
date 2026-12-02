@@ -1,0 +1,57 @@
+# en-articles — "Artikllar: a / an / the" (tutor -, skills ["en-articles"], 14 steps)
+[0] say er-hello emo=happy gest=wave
+   SAY: Salom, men {tutor}! Bugun artikllarni o‘rganamiz: o‘zbek tilida ular yo‘q, inglizchada esa bor.   ⚑ {tutor}
+[1] write er-a
+   SAY: Bitta narsani birinchi marta aytsak, oldiga artikl qo‘yamiz: e buk.
+   BOARD: write"a / an / the" · divider · write"a book" · write/yellow"a book: kitob"
+[2] write er-an
+   SAY: So‘z unli tovush bilan boshlansa, artikl en bo‘ladi.
+   BOARD: write"an apple" · write/yellow"a e i o u: an"
+[3] say er-the emo=neutral gest=point
+   SAY: Hammaga tanish yoki yagona narsa oldida ze qo‘yamiz. Masalan, quyosh: san.
+   BOARD: write"the sun" · write/yellow"the sun: quyosh"
+[4] write er-q1
+   SAY: Endi sen tanla: tuxum, ya'ni eg.   ⚑ ASCII'
+   BOARD: write"___ egg"
+[5] ask er-ask-an
+   SAY: Bo‘sh joyga qaysi artikl keladi?
+   EXPECT: choice = an  choices ["a","an","the"]  mode=choice
+   HINT1: Eg so‘zi qaysi tovush bilan boshlanadi?
+   HINT2: Unli tovush oldida en qo‘yamiz.
+   RIGHT: To‘g‘ri, en eg! Bitta tuxum.
+   WRONG: Deyarli! So‘zning birinchi tovushiga qara.
+   DISTRACTOR a [a-before-vowel]: Bu so‘z unli tovush bilan boshlanadi. Unli oldida e emas, en qo‘yamiz.
+   DISTRACTOR the [the-for-first-mention]: Ze tanish narsa uchun. Tuxum haqida birinchi marta gapiryapmiz.
+[6] write er-q1-done
+   BOARD: write/green"an egg"
+[7] write er-q2
+   SAY: Yana bittasi: osmondagi oy, ya'ni mun.   ⚑ ASCII'
+   BOARD: write"___ moon"
+[8] ask er-ask-the
+   SAY: Oy bitta, hammaga tanish. Qaysi artikl keladi?
+   EXPECT: choice = the  choices ["a","an","the"]  mode=choice
+   HINT1: Quyoshni esla: u ham bitta.
+   HINT2: Yagona narsa oldida ze qo‘yamiz.
+   RIGHT: Barakalla, ze mun!
+   WRONG: Hechqisi yo‘q! Osmonda nechta oy bor?
+   DISTRACTOR a [a-for-unique]: E bir nechta narsadan bittasi uchun. Oy esa yagona, shuning uchun ze.
+   DISTRACTOR an [an-before-consonant]: En faqat unli tovush oldida keladi. Mun so‘zi esa undosh bilan boshlanadi.
+[9] write er-answer
+   SAY: Javob: ze.
+   BOARD: write/yellow"the" · ellipse · tick · write"moon"
+[10] write er-q3
+   SAY: Oxirgisi: ruchka, ya'ni pen.   ⚑ ASCII'
+   BOARD: write"___ pen"
+[11] ask er-ask-a
+   SAY: Bitta ruchka haqida birinchi marta aytyapman. Qaysi artikl?
+   EXPECT: choice = a  choices ["an","a","the"]  mode=choice
+   HINT1: Pen undosh tovush bilan boshlanadi.
+   HINT2: Undosh oldida e qo‘yamiz.
+   RIGHT: To‘g‘ri, e pen!
+   WRONG: Deyarli! Pen qaysi tovush bilan boshlanadi?
+   DISTRACTOR an [an-before-consonant]: En unli tovush oldida keladi. Pen esa undosh bilan boshlanadi.
+   DISTRACTOR the [the-for-first-mention]: Ze tanish narsa uchun. Bu ruchkani birinchi marta aytyapmiz.
+[12] write er-q3-done
+   BOARD: write/green"a pen"
+[13] say er-bye emo=excited gest=celebrate
+   SAY: Sen artikllarni o‘rganding! Doskadagi misollarni yana bir o‘qib chiq.

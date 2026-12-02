@@ -1,0 +1,63 @@
+# fiz-masofa-vaqt — "Masofa va vaqt" (tutor -, skills ["fiz-masofa-vaqt"], 14 steps)
+[0] say mv-hello emo=happy gest=wave
+   SAY: Salom, men {tutor}! Bugun fizikadan masofa va vaqtni o‘rganamiz.   ⚑ {tutor}
+[1] write mv-dist
+   SAY: Masofa, bu jism bosib o‘tgan yo‘lning uzunligi. Uni es harfi bilan belgilaymiz.
+   BOARD: write"s — masofa" · divider
+[2] say mv-units emo=neutral gest=point
+   SAY: Masofani metr va kilometrda o‘lchaymiz. Bir kilometrda ming metr bor.
+   BOARD: write/yellow"1 km = 1000 m"
+[3] ask mv-ask-m
+   SAY: Uydan maktabgacha ikki kilometr. Bu necha metr?
+   EXPECT: choice = 2000 m  choices ["200 m","2000 m","2 m"]  mode=choice
+   HINT1: Bir kilometrda ming metr bor, demak ikkini mingga ko‘paytiramiz.
+   HINT2: Ikki karra ming, ikki ming.
+   RIGHT: To‘g‘ri, ikki ming metr!
+   WRONG: Deyarli! Bir kilometrda necha metr borligini esla.
+   DISTRACTOR 200 m [km-m-factor-100]: Ikki yuz metr chiqdi, chunki yuzga ko‘paytirding. Bir kilometrda yuz emas, ming metr bor.
+   DISTRACTOR 2 m [distance-unit-not-converted]: Ikki metr, bu bir qadam xolos. Kilometrni metrga o‘tkazish uchun mingga ko‘paytiramiz.
+[4] write mv-time
+   SAY: Vaqtni te harfi bilan belgilaymiz. Bir soatda oltmish minut bor.
+   BOARD: write/yellow"2 km = 2000 m" · write"t — vaqt" · write/yellow"1 soat = 60 min"
+[5] ask mv-ask-min
+   SAY: Kino ikki soat davom etdi. Bu necha minut?
+   EXPECT: choice = 120 minut  choices ["120 minut","200 minut","62 minut"]  mode=choice
+   HINT1: Bir soatda oltmish minut, ikki soatda esa ikki marta oltmish.
+   HINT2: Oltmish qo‘shuv oltmish, bir yuz yigirma.
+   RIGHT: Barakalla, bir yuz yigirma minut!
+   WRONG: Hechqisi yo‘q! Bir soatda necha minut borligini esla.
+   DISTRACTOR 200 minut [hour-as-100-minutes]: Ikki yuz chiqdi, chunki bir soatni yuz minut deb olding. Bir soatda esa oltmish minut bor.
+   DISTRACTOR 62 minut [add-unit-factor]: Oltmish va ikki qo‘shilib qoldi. Soatni minutga o‘tkazish uchun oltmishga ko‘paytiramiz.
+[6] write mv-bike
+   SAY: Velosipedchi har soatda o‘n ikki kilometr yuradi. U uch soat yurdi.
+   BOARD: write"1 soat: 12 km" · write"3 soat: ?"
+[7] ask mv-ask-36
+   SAY: Har soatda yo‘lga o‘n ikki kilometr qo‘shiladi. Uch soatda qancha yo‘l bosadi?
+   EXPECT: choice = 36 km  choices ["15 km","36 km","4 km"]  mode=choice
+   HINT1: Soat va kilometrni qo‘shmaymiz: har soatdagi yo‘lni soatlar soniga ko‘paytiramiz.
+   HINT2: O‘n ikki karra uch: o‘n ikki, yigirma to‘rt, o‘ttiz olti.
+   RIGHT: Zo‘r, o‘ttiz olti kilometr!
+   WRONG: Deyarli! Har soatda o‘n ikki kilometr, soatlar esa uchta.
+   DISTRACTOR 15 km [add-speed-and-time]: O‘n besh chiqdi, chunki o‘n ikki va uch qo‘shildi. Kilometrga soatni qo‘shib bo‘lmaydi, ko‘paytiramiz.
+   DISTRACTOR 4 km [divide-instead-of-multiply-distance]: To‘rt kilometr chiqdi, chunki bo‘linib qoldi. Uch soatda bir soatdagidan ko‘p yuriladi, demak ko‘paytiramiz.
+[8] write mv-answer
+   SAY: Javob: o‘ttiz olti kilometr.
+   BOARD: write"3 soat:" · write/yellow"12 · 3 = 36" · write/yellow"36 km" · ellipse · tick
+[9] say mv-rule emo=neutral gest=point
+   SAY: Demak, masofa teng: har soatdagi yo‘l karra vaqt.
+   BOARD: write/green"s = 12 km · 3 = 36 km"
+[10] write mv-try
+   SAY: Endi o‘zing: piyoda har soatda besh kilometr yuradi, u to‘rt soat yurdi.
+   BOARD: write"5 km · 4 = ?"
+[11] ask mv-ask-20
+   SAY: Piyoda to‘rt soatda necha kilometr yuradi?
+   EXPECT: number = 20  mode=type
+   HINT1: Har soatdagi yo‘lni soatlar soniga ko‘paytir.
+   HINT2: Besh karra to‘rt.
+   RIGHT: To‘g‘ri, yigirma kilometr!
+   WRONG: Hechqisi yo‘q! Besh kilometrni to‘rt marta qo‘sh.
+   DISTRACTOR 9 [add-speed-and-time]: To‘qqiz chiqdi, chunki besh va to‘rt qo‘shildi. Har soatdagi yo‘lni soatlar soniga ko‘paytiramiz.
+[12] write mv-done
+   BOARD: write/green"5 km · 4 = 20 km"
+[13] say mv-bye emo=excited gest=celebrate
+   SAY: Sen masofa va vaqtni o‘rganding! Keyingi darsda tezlik bilan tanishamiz.

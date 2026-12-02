@@ -1,0 +1,55 @@
+# nat-div — "Natural sonlarni bo‘lish" (tutor lola, skills ["nat-div","nat-mul","nat-add-sub"], 13 steps)
+[0] say d-hello emo=happy gest=wave
+   SAY: Salom, men {tutor}! Bugun bo‘lishni o‘rganamiz.   ⚑ {tutor}
+[1] write d-task
+   SAY: Masala: o‘n ikkita somsani uchta do‘stga teng bo‘lamiz.
+   BOARD: write"12 : 3 = ?" · divider · fractionbar(12/12)
+[2] ask d-ask-4
+   SAY: Har bir do‘stga nechta somsa tegadi?
+   EXPECT: number = 4  choices ["4","9","36"]  mode=choice
+   HINT1: Bo‘lish, bu teng ulashish: har biriga bittadan beramiz, somsalar tugaguncha.
+   HINT2: Har biriga uchtadan bersak, to‘qqizta ketadi. Yana uchta somsa qoldi-ku!
+   RIGHT: To‘g‘ri, to‘rtta! O‘n ikki bo‘lingan uch, to‘rt.
+   WRONG: Deyarli! Somsalarni uchta teng guruhga bo‘lib ko‘r.
+   DISTRACTOR 9 [subtract-instead-of-divide]: To‘qqiz, bu o‘n ikki ayiruv uch. Biz ayirmaymiz, uchta teng guruhga bo‘lamiz.
+   DISTRACTOR 36 [multiply-instead-of-divide]: O‘ttiz olti, bu o‘n ikki karra uch. Bo‘lganda son kichrayadi, kattalashmaydi.
+[3] write d-share
+   SAY: Mana: uchta do‘st, har biriga to‘rttadan.
+   BOARD: erase→pile · write"12 : 3 = 4" · fractionbar(4/4) · fractionbar(4/4) · fractionbar(4/4)
+[4] say d-check emo=neutral gest=point
+   SAY: Bo‘lishni ko‘paytirish bilan tekshiramiz. To‘rt karra uch, o‘n ikki, demak to‘g‘ri.
+   BOARD: write/green"4 · 3 = 12"
+[5] write d-task2
+   SAY: Endi kattaroq: to‘qson oltini to‘rtga bo‘lamiz.
+   BOARD: write"96 : 4 ="
+[6] say d-split emo=neutral gest=point
+   SAY: To‘qson oltini qulay bo‘laklarga ajratamiz: sakson va o‘n olti. Sakson bo‘lingan to‘rt, yigirma.
+   BOARD: write/yellow"96 = 80 + 16" · write/yellow"80 : 4 = 20" · write/yellow"16 : 4 = ?"
+[7] ask d-ask-16
+   SAY: O‘n oltini to‘rtga bo‘lsak, nechchi chiqadi?
+   EXPECT: number = 4  mode=type
+   HINT1: To‘rtni necha marta olsak, o‘n olti bo‘ladi?
+   HINT2: To‘rt, sakkiz, o‘n ikki, o‘n olti: nechta to‘rtlik sanading?
+   RIGHT: To‘g‘ri, to‘rt!
+   WRONG: Hechqisi yo‘q! To‘rtni necha marta qo‘shsak, o‘n olti bo‘ladi?
+   DISTRACTOR 12 [subtract-instead-of-divide]: O‘n ikki, bu o‘n olti ayiruv to‘rt. Bo‘lishda o‘n oltida nechta to‘rtlik borligini sanaymiz.
+   DISTRACTOR 64 [multiply-instead-of-divide]: Oltmish to‘rt, bu o‘n olti karra to‘rt. Bo‘lsak, son kichrayadi.
+[8] write d-parts
+   BOARD: write/yellow"16 : 4 = 4"
+[9] ask d-ask-24
+   SAY: Endi ikkala bo‘lakni birlashtir. To‘qson olti bo‘lingan to‘rt nechaga teng?
+   EXPECT: number = 24  choices ["21","24","92"]  mode=choice
+   HINT1: Ikkala bo‘lakning javobini qo‘shamiz.
+   HINT2: Yondagi hisobga qara: yigirma va to‘rt.
+   RIGHT: Barakalla, yigirma to‘rt!
+   WRONG: Deyarli! Ikkala bo‘lakning bo‘linmasini qo‘shib ko‘r.
+   DISTRACTOR 21 [divide-digits-separately]: Raqamlarni alohida bo‘lib, qoldiqlarni tashlab yuborib bo‘lmaydi. To‘qson oltini sakson va o‘n oltiga ajratib bo‘lamiz.
+   DISTRACTOR 92 [subtract-instead-of-divide]: To‘qson ikki, bu to‘qson olti ayiruv to‘rt. Bizga ayirish emas, bo‘lish kerak.
+[10] write d-answer
+   SAY: Javob: yigirma to‘rt.
+   BOARD: write/yellow"24" · ellipse · tick
+[11] say d-check2 emo=happy gest=thumbsUp
+   SAY: Tekshiramiz: yigirma to‘rt karra to‘rt, to‘qson olti. Bo‘lish to‘g‘ri chiqdi!
+   BOARD: write/green"24 · 4 = 96"
+[12] say d-bye emo=excited gest=celebrate
+   SAY: Sen bo‘lishni o‘rganding va uni ko‘paytirish bilan tekshirding! Zo‘r ishlading.

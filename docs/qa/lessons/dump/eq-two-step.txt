@@ -1,0 +1,53 @@
+# eq-two-step — "Ikki qadamli chiziqli tenglama" (tutor ziyo, skills ["eq-two-step","eq-one-step"], 12 steps)
+[0] say e-hello emo=happy gest=wave
+   SAY: Salom! Bugungi missiya: tenglamadagi noma'lum iksni topamiz.   ⚑ ASCII'
+[1] write e-task
+   SAY: Mana tenglama: ikki iks qo‘shuv uch teng o‘n bir.
+   BOARD: write"2x + 3 = 11"
+[2] say e-scale emo=neutral gest=point
+   SAY: Tenglama, bu tarozi. Ikkala pallaga bir xil ish qilsak, muvozanat buzilmaydi.
+   BOARD: divider · write"2x + 3" · write"11" · line · line · line
+[3] ask e-ask-step
+   SAY: Iksni yolg‘iz qoldirish uchun avval nima qilamiz?
+   EXPECT: choice = Ikkala tomondan 3 ni ayiramiz  choices ["Ikkala tomondan 3 ni ayiramiz","Faqat chapdan 3 ni ayiramiz","Ikkala tomonga 3 ni qo‘shamiz"]  mode=choice
+   HINT1: Tarozini esla: bir pallasidan olsang, ikkinchisidan ham shuncha olish kerak.
+   HINT2: Plyus uchdan qutulish uchun uchni qo‘shmaymiz, ayiramiz.
+   RIGHT: To‘g‘ri! Ikkala tomondan uchni ayiramiz, tarozi muvozanatda qoladi.
+   WRONG: Deyarli! Bir tomonni o‘zgartirsak, ikkinchisini ham xuddi shunday o‘zgartiramiz.
+   DISTRACTOR Faqat chapdan 3 ni ayiramiz [balance-one-side]: Bir tomondan olsak, tarozi qiyshayib qoladi. Ikkala tomondan ham uchni ayiramiz.
+   DISTRACTOR Ikkala tomonga 3 ni qo‘shamiz [wrong-inverse-operation]: Uchni qo‘shsak, chapda yana uch qo‘shiladi va iks yolg‘iz qolmaydi. Plyus uchdan qutulish uchun uchni ayiramiz.
+[4] write e-minus3
+   SAY: Ikkala tomondan uchni ayiramiz.
+   BOARD: write"2x + 3 − 3 = 11 − 3"
+[5] ask e-ask-8
+   SAY: O‘n bir ayiruv uch nechaga teng? Demak, ikki iks nechaga teng?
+   EXPECT: number = 8  mode=type
+   HINT1: Ayiramiz, qo‘shmaymiz: o‘n birdan uchni olib tashla.
+   HINT2: Chapda plyus uch va minus uch bir-birini yo‘qotadi, faqat ikki iks qoladi.
+   RIGHT: To‘g‘ri, sakkiz! Ikki iks sakkizga teng.
+   WRONG: Hechqisi yo‘q! O‘n birdan uchni ayirib ko‘r.
+   DISTRACTOR 14 [add-instead-of-subtract]: O‘n to‘rt chiqdimi? Biz uchni qo‘shmaymiz, o‘n birdan ayiramiz.
+[6] write e-trap
+   SAY: Endi iksni yolg‘iz qoldiramiz, sakkizdan ikkini ayiramiz.
+   BOARD: write"2x = 8" · write"x = 8 − 2 = 6"
+[7] say e-fix emo=thinking gest=think
+   SAY: To‘xta, tekshiramiz! Ikki karra olti o‘n ikki bo‘ladi, sakkiz emas.
+   BOARD: strike→wrong · write/yellow"2 · 6 = 12 ≠ 8"
+[8] write e-divide
+   SAY: Ikki iks, bu iks karra ikki. Shuning uchun ikkala tomonni ikkiga bo‘lamiz.
+   BOARD: write"x = 8 : 2"
+[9] ask e-ask-x
+   SAY: Sakkizni ikkiga bo‘lsak, iks nechaga teng?
+   EXPECT: number = 4  mode=type
+   HINT1: Ayirma, bo‘l: ikki iks, bu ikkita bir xil iks.
+   HINT2: Sakkizta toshni ikki qutiga teng bo‘l. Har bir qutida nechta tosh bo‘ladi?
+   RIGHT: Barakalla, to‘rt! Iks to‘rtga teng.
+   WRONG: Deyarli! Sakkizni ikkita teng qismga bo‘lib ko‘r.
+   DISTRACTOR 6 [subtract-instead-of-divide]: Ikki iks, bu iks karra ikki. Shuning uchun ikkini ayirmaymiz, sakkizni ikkiga bo‘lamiz.
+   DISTRACTOR 16 [multiply-instead-of-divide]: O‘n olti, bu sakkiz karra ikki. Ikki iks sakkiz bo‘lsa, bitta iks kichikroq: sakkizni ikkiga bo‘lamiz.
+[10] write e-answer
+   SAY: Javob: iks to‘rtga teng.
+   BOARD: write/yellow"x = 4" · ellipse · tick
+[11] say e-check emo=excited gest=celebrate
+   SAY: Tekshiramiz: ikki karra to‘rt qo‘shuv uch, o‘n bir. Missiya bajarildi!
+   BOARD: write/green"2 · 4 + 3 = 11"

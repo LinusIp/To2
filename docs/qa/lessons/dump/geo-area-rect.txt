@@ -1,0 +1,54 @@
+# geo-area-rect — "To‘g‘ri to‘rtburchakning yuzi" (tutor blokbek, skills ["geo-area-rect","nat-mul","geo-perimeter"], 12 steps)
+[0] say a-hello emo=happy gest=wave
+   SAY: Salom! Bugun to‘g‘ri to‘rtburchakning yuzini topamiz.
+[1] write a-room
+   SAY: Xona poli to‘g‘ri to‘rtburchak: bo‘yi besh metr, eni uch metr.
+   BOARD: divider · rect · write"5 m" · write"3 m"
+[2] say a-grid emo=neutral gest=point
+   SAY: Yuz, bu shakl ichiga nechta kvadrat sig‘ishi. Har bir kvadratning tomoni bir metr.
+   BOARD: line · line · line · line · line · line
+[3] ask a-ask-row
+   SAY: Pastki qatorda nechta kvadrat bor?
+   EXPECT: number = 5  choices ["4","5","6"]  mode=choice
+   HINT1: Chiziqlarni emas, kataklarni sana.
+   HINT2: Bo‘yi besh metr, har bir katak esa bir metr.
+   RIGHT: To‘g‘ri, beshta!
+   WRONG: Deyarli! Bir qatordagi kataklarni chapdan o‘ngga sanab ko‘r.
+   DISTRACTOR 4 [count-lines-not-cells]: To‘rtta, bu ichidagi chiziqlar soni. Biz chiziqlarni emas, kataklarni sanaymiz.
+   DISTRACTOR 6 [fencepost-count]: Olti, bu chetlari bilan birga chiziqlar soni. Kataklarni sanasak, beshta chiqadi.
+[4] write a-formula
+   SAY: Bunday qatorlar uchta. Demak, besh karra uch.
+   BOARD: write"S = a · b" · write"S = 5 · 3 ="
+[5] ask a-ask-area
+   SAY: Xonaning yuzi necha kvadrat metr?
+   EXPECT: number = 15  choices ["8","15","16"]  mode=choice
+   HINT1: Qo‘shmaymiz, ko‘paytiramiz: uchta qator, har birida beshta katak.
+   HINT2: Atrofini aylanib chiqsak, bu perimetr bo‘ladi. Bizga ichidagi kataklar kerak.
+   RIGHT: Voy, to‘g‘ri! O‘n besh kvadrat metr.
+   WRONG: Deyarli! Har bir qatorda beshta katak, qatorlar esa uchta.
+   DISTRACTOR 8 [add-instead-of-multiply]: Sakkiz, bu besh qo‘shuv uch. Yuz uchun qo‘shmaymiz, ko‘paytiramiz.
+   DISTRACTOR 16 [area-perimeter-confusion]: O‘n olti, bu xonaning atrofi, ya'ni perimetri. Yuz esa ichidagi kataklar soni.   ⚑ ASCII'
+[6] write a-answer
+   SAY: Javob: o‘n besh kvadrat metr.
+   BOARD: write/yellow"15 m²" · ellipse · tick
+[7] say a-unit emo=neutral gest=point
+   SAY: Yuz kvadrat metrda o‘lchanadi. Bir metrga bir metr, bu bir kvadrat metr.
+   BOARD: write/yellow"1 m · 1 m = 1 m²"
+[8] say a-perim emo=thinking gest=point
+   SAY: Adashtirma: perimetr, bu atrofning uzunligi. U o‘n olti metr, lekin yuz emas.
+   BOARD: write"5+3+5+3 = 16 m"
+[9] write a-try
+   SAY: Endi o‘zing sinab ko‘r.
+   BOARD: write/yellow"a = 8 m,  b = 4 m" · write"S = 8 · 4 = ?"
+[10] ask a-ask-32
+   SAY: Bo‘yi sakkiz metr, eni to‘rt metr. Yuzi necha kvadrat metr?
+   EXPECT: number = 32  mode=type
+   HINT1: Sakkiz qo‘shuv to‘rt emas, sakkiz karra to‘rt.
+   HINT2: Atrofini emas, ichini o‘lchaymiz: to‘rtta qator, har birida sakkizta katak.
+   RIGHT: Zo‘r, o‘ttiz ikki kvadrat metr!
+   WRONG: Hechqisi yo‘q! Bo‘yini eniga ko‘paytir.
+   DISTRACTOR 12 [add-instead-of-multiply]: O‘n ikki, bu sakkiz qo‘shuv to‘rt. Yuz uchun bo‘yini eniga ko‘paytiramiz.
+   DISTRACTOR 24 [area-perimeter-confusion]: Yigirma to‘rt, bu atrofining uzunligi, ya'ni perimetr. Bizga ichidagi kataklar kerak.   ⚑ ASCII'
+[11] say a-done emo=excited gest=celebrate
+   SAY: Barakalla, sen haqiqiy quruvchisan! Endi istalgan xonaning yuzini topa olasan.
+   BOARD: write/green"S = 8 · 4 = 32 m²"

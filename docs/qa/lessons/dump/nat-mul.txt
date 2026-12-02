@@ -1,0 +1,57 @@
+# nat-mul — "Natural sonlarni ko‘paytirish" (tutor ziyo, skills ["nat-mul","nat-add-sub"], 14 steps)
+[0] say m-hello emo=happy gest=wave
+   SAY: Salom, men {tutor}! Bugun ko‘paytirishni o‘rganamiz.   ⚑ {tutor}
+[1] write m-blocks
+   SAY: Doskaga qara: to‘rtta qator, har birida beshtadan kubik.
+   BOARD: write"5 + 5 + 5 + 5 = ?" · divider · fractionbar(5/5) · fractionbar(5/5) · fractionbar(5/5) · fractionbar(5/5)
+[2] say m-short emo=neutral gest=point
+   SAY: Beshni to‘rt marta qo‘shish o‘rniga qisqa yozamiz. Bu to‘rt karra besh deyiladi.
+   BOARD: write"4 · 5 = ?"
+[3] ask m-ask-20
+   SAY: Endi sen ayt: to‘rt karra besh nechaga teng?
+   EXPECT: number = 20  choices ["15","20","25"]  mode=choice
+   HINT1: To‘rtta beshlikni qo‘shib ko‘r: besh, o‘n, o‘n besh…
+   HINT2: Har bir qatorda beshta kubik, qatorlar esa to‘rtta.
+   RIGHT: To‘g‘ri, yigirma! To‘rtta beshlik, yigirma.
+   WRONG: Deyarli! Qatorlarni bittadan sanab ko‘r.
+   DISTRACTOR 15 [miscount-groups]: O‘n besh, bu uchta beshlik. Bizda esa to‘rtta beshlik bor.
+   DISTRACTOR 25 [extra-group]: Yigirma besh, bu beshta beshlik. Qatorlarni qayta sana, ular to‘rtta.
+[4] write m-20
+   BOARD: write"5 + 5 + 5 + 5 = 20" · write"4 · 5 = 20"
+[5] write m-task2
+   SAY: Endi kattaroq son: yigirma uch karra to‘rt.
+   BOARD: write"23 · 4 ="
+[6] say m-split emo=neutral gest=point
+   SAY: Yigirma uchni o‘nlik va birlikka ajratamiz: yigirma va uch. Har birini to‘rtga ko‘paytiramiz.
+   BOARD: write/yellow"23 = 20 + 3"
+[7] write m-parts
+   SAY: Yigirma karra to‘rt, sakson. Uch karra to‘rt, o‘n ikki.
+   BOARD: write/yellow"20 · 4 = 80" · write/yellow"3 · 4 = 12"
+[8] ask m-ask-92
+   SAY: Sakson qo‘shuv o‘n ikki. Demak, yigirma uch karra to‘rt nechaga teng?
+   EXPECT: number = 92  choices ["812","83","92"]  mode=choice
+   HINT1: Bo‘laklarni yonma-yon yozmaymiz, ularni qo‘shamiz.
+   HINT2: Sakson qo‘shuv o‘n ikki: sakson, to‘qson, to‘qson ikki.
+   RIGHT: Barakalla, to‘qson ikki!
+   WRONG: Deyarli! Ikkala bo‘lakni ham to‘rtga ko‘paytir, keyin qo‘sh.
+   DISTRACTOR 812 [concat-partial-products]: Sakkiz va o‘n ikki yonma-yon yozilib qoldi. Ikki karra to‘rt aslida sakson, unga o‘n ikkini qo‘shamiz.
+   DISTRACTOR 83 [multiply-one-part-only]: Faqat yigirma to‘rtga ko‘paytirildi, uch esa ko‘paytirilmay qoldi. Uchni ham to‘rtga ko‘paytiramiz.
+[9] write m-answer
+   SAY: Javob: to‘qson ikki.
+   BOARD: write/yellow"92" · ellipse · tick
+[10] write m-try
+   SAY: Endi o‘zing: o‘n to‘rt karra uch.
+   BOARD: write"14 · 3 = ?"
+[11] ask m-ask-42
+   SAY: O‘n to‘rt karra uch nechaga teng?
+   EXPECT: number = 42  mode=type
+   HINT1: O‘n to‘rtni o‘n va to‘rtga ajrat, ikkalasini ham uchga ko‘paytir.
+   HINT2: O‘n karra uch, o‘ttiz. To‘rt karra uch, o‘n ikki.
+   RIGHT: Zo‘r, qirq ikki!
+   WRONG: Hechqisi yo‘q! O‘n to‘rtni o‘nlik va birlikka ajratib ko‘r.
+   DISTRACTOR 17 [add-instead-of-multiply]: O‘n yetti, bu o‘n to‘rt qo‘shuv uch. Bizga esa o‘n to‘rt karra uch kerak.
+   DISTRACTOR 312 [concat-partial-products]: Uch va o‘n ikkini yonma-yon yozmaymiz. O‘n karra uch aslida o‘ttiz, unga o‘n ikkini qo‘shamiz.
+[12] write m-done
+   BOARD: write/green"14 · 3 = 42"
+[13] say m-bye emo=excited gest=celebrate
+   SAY: Sen ko‘paytirishni o‘rganding! Endi katta sonlarni ham bo‘laklab ko‘paytira olasan.

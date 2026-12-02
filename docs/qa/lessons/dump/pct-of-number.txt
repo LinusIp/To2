@@ -1,0 +1,59 @@
+# pct-of-number — "Sonning foizini topish" (tutor lola, skills ["pct-of-number","pct-intro","frac-equivalent"], 14 steps)
+[0] say p-hello emo=happy gest=wave
+   SAY: Salom! Bugun sonning foizini topishni o‘rganamiz.
+[1] write p-def
+   SAY: Foiz, bu yuzdan bir qism.
+   BOARD: write"1% = 1/100"
+[2] write p-task
+   SAY: Kutubxonada bir yuz yigirmata kitob bor, ularning yigirma besh foizi ertak. Ertak kitoblar nechta?
+   BOARD: write/yellow"120 ning 25% i = ?"
+[3] write p-frac
+   SAY: Yigirma besh foiz, bu yuzdan yigirma besh.
+   BOARD: latex
+[4] ask p-ask-quarter
+   SAY: Yuzdan yigirma beshni qisqartirsak, qaysi kasr chiqadi?
+   EXPECT: fraction = 1/4  choices ["1/4","1/25","1/5"]  mode=choice
+   HINT1: Surat ham, maxraj ham yigirma beshga bo‘linadi.
+   HINT2: Yuzda nechta yigirma besh bor? Yigirma besh, ellik, yetmish besh, yuz.
+   RIGHT: To‘g‘ri, to‘rtdan bir! Yigirma besh foiz, bu chorak qism.
+   WRONG: Deyarli! Suratni ham, maxrajni ham bir xil songa bo‘l.
+   DISTRACTOR 1/25 [divide-by-different-numbers]: Surat yigirma beshga, maxraj esa to‘rtga bo‘lindi. Ikkalasini bir xil songa, yigirma beshga bo‘lamiz.
+   DISTRACTOR 1/5 [quarter-as-fifth]: Yuzda beshta yigirma bor, yigirma besh esa faqat to‘rtta. Shuning uchun bu to‘rtdan bir.
+[5] write p-quarter
+   SAY: Butunni to‘rt bo‘lakka bo‘lamiz va bittasini olamiz.
+   BOARD: latex · divider · write/yellow"25 : 25 = 1" · write/yellow"100 : 25 = 4" · arrow · fractionbar(1/4)
+[6] write p-trap
+   SAY: Bir yuz yigirmadan yigirma beshni ayiramiz.
+   BOARD: write"120 − 25 = 95"
+[7] say p-fix emo=thinking gest=think
+   SAY: To‘xta, tekshiramiz! Chorak qism kichik bo‘lishi kerak, to‘qson besh esa deyarli hamma kitob.
+   BOARD: strike→wrong
+[8] write p-div
+   SAY: Chorak qismni topish uchun sonni to‘rtga bo‘lamiz.
+   BOARD: write"120 : 4 ="
+[9] ask p-ask-30
+   SAY: Bir yuz yigirmani to‘rtga bo‘lsak, nechchi chiqadi?
+   EXPECT: number = 30  mode=type
+   HINT1: Yigirma beshga emas, to‘rtga bo‘lamiz. Yigirma besh foiz, bu to‘rtdan bir.
+   HINT2: Avval yuzni to‘rtga bo‘l, yigirma besh. Keyin yigirmani to‘rtga bo‘l, besh.
+   RIGHT: Barakalla, o‘ttiz! Kutubxonada o‘ttizta ertak kitob bor.
+   WRONG: Hechqisi yo‘q! Bir yuz yigirmani to‘rtta teng guruhga bo‘lib ko‘r.
+   DISTRACTOR 95 [subtract-percent]: Yigirma besh foiz, bu yigirma beshni ayirish emas. Bu to‘rtdan bir qism, shuning uchun to‘rtga bo‘lamiz.
+   DISTRACTOR 480 [multiply-instead-of-divide]: To‘rt yuz sakson, bu to‘rtga ko‘paytirilgan son. Qismini topish uchun to‘rtga bo‘lamiz.
+[10] write p-answer
+   SAY: Javob: o‘ttizta ertak kitob.
+   BOARD: write/yellow"30" · ellipse · tick
+[11] write p-try
+   SAY: Endi o‘zing sinab ko‘r.
+   BOARD: write"80 ning 50% i = ?"
+[12] ask p-ask-40
+   SAY: Bozorda sakson kilo olma bor, uning ellik foizi sotildi. Necha kilo olma sotildi?
+   EXPECT: number = 40  mode=type
+   HINT1: Saksondan ellikni ayirma. Ellik foiz, bu yarmi degani.
+   HINT2: Saksonni ikkita teng qismga bo‘l.
+   RIGHT: To‘g‘ri, qirq kilo!
+   WRONG: Deyarli! Ellik foiz, bu butunning yarmi.
+   DISTRACTOR 30 [subtract-percent]: Foizni ayirmaymiz. Ellik foiz, bu yarmi, saksonning yarmi esa qirq.
+[13] say p-done emo=excited gest=celebrate
+   SAY: Qoida: sonni foizga ko‘paytirib, yuzga bo‘lamiz. Sen foizni topishni o‘rganding!
+   BOARD: write/green"80 ning 50% i = 40"

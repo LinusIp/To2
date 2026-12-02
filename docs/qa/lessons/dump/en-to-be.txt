@@ -1,0 +1,58 @@
+# en-to-be — "To be: am / is / are" (tutor -, skills ["en-to-be","en-pronouns"], 14 steps)
+[0] say eb-hello emo=happy gest=wave
+   SAY: Salom, men {tutor}! Bugun eng muhim fe'lni o‘rganamiz: tu bi.   ⚑ {tutor} ASCII'
+   BOARD: write"to be" · divider
+[1] write eb-forms
+   SAY: Hozirgi zamonda uning uchta shakli bor. Doskaga qara.
+   BOARD: write/yellow"to be — bo‘lmoq" · write"am / is / are"
+[2] write eb-am
+   SAY: Ay, ya'ni men bilan faqat em keladi.   ⚑ ASCII'
+   BOARD: write"I am" · write/yellow"am — ...man"
+[3] write eb-is
+   SAY: Bitta odam yoki narsa haqida, ya'ni u haqida gapirsak, iz keladi.   ⚑ ASCII'
+   BOARD: write"he / she / it is"
+[4] write eb-are
+   SAY: Biz, siz va ular bilan esa ar.
+   BOARD: write"we / you / they are"
+[5] write eb-q1
+   SAY: Endi gapni to‘ldiramiz: shi, bo‘sh joy, ticher.
+   BOARD: write"She ___ a teacher."
+[6] ask eb-ask-is
+   SAY: Shi bilan qaysi so‘z keladi?
+   EXPECT: choice = is  choices ["am","is","are"]  mode=choice
+   HINT1: Shi, bu u: bitta qiz bola.
+   HINT2: Shi, ya'ni u bilan iz keladi.   ⚑ ASCII'
+   RIGHT: To‘g‘ri, iz! U o‘qituvchi.
+   WRONG: Deyarli! Shi bitta odammi yoki ko‘pmi?
+   DISTRACTOR am [am-with-other-pronouns]: Em faqat men, ya'ni ay bilan keladi.   ⚑ ASCII'
+   DISTRACTOR are [are-with-singular]: Ar biz, siz va ular bilan keladi. Opa haqida esa u deymiz, u bilan iz.
+[7] write eb-q1-done
+   SAY: Javob: iz. U o‘qituvchi.
+   BOARD: write"She" · write/yellow"is" · ellipse · tick · write"a teacher."
+[8] write eb-q2
+   SAY: Yana ikkita gap. Doskaga qara.
+   BOARD: erase→all · divider · write/yellow"I — am" · write/yellow"he, she — is" · write/yellow"we, they — are" · write"I ___ a pupil." · write"They ___ friends."
+[9] ask eb-ask-am
+   SAY: Men o‘quvchiman: ay, bo‘sh joy, pyupil. Bo‘sh joyga nima keladi?
+   EXPECT: choice = am  choices ["is","am","are"]  mode=choice
+   HINT1: Ay bilan faqat bitta shakl keladi.
+   HINT2: Ay em, ya'ni men...man.   ⚑ ASCII'
+   RIGHT: Barakalla, em!
+   WRONG: Hechqisi yo‘q! Doskada ay bilan qaysi so‘z turibdi?
+   DISTRACTOR is [is-for-all]: Iz faqat u haqida gapirganda keladi, ay bilan emas.
+   DISTRACTOR are [are-with-singular]: Ar biz, siz va ular bilan keladi, men bilan emas.
+[10] write eb-q2-done
+   BOARD: write/green"I am a pupil."
+[11] ask eb-ask-are
+   SAY: Ular do‘stlar: zey, bo‘sh joy, frends. Nima keladi?
+   EXPECT: choice = are  choices ["are","is","am"]  mode=choice
+   HINT1: Zey, bu ular, ya'ni ko‘plik.   ⚑ ASCII'
+   HINT2: Ko‘plik bilan ar keladi.
+   RIGHT: Zo‘r, ar!
+   WRONG: Deyarli! Ular bittami yoki ko‘pmi?
+   DISTRACTOR is [is-for-all]: Iz faqat u haqida gapirganda keladi. Ular esa ko‘p.
+   DISTRACTOR am [am-with-other-pronouns]: Em faqat men bilan keladi. Ular bilan boshqa so‘z kerak.
+[12] write eb-q3-done
+   BOARD: write/green"They are friends."
+[13] say eb-bye emo=excited gest=celebrate
+   SAY: Sen tu bi fe'lini o‘rganding! Endi o‘zing haqingda gap tuza olasan.   ⚑ ASCII'

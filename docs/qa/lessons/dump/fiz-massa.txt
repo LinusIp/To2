@@ -1,0 +1,52 @@
+# fiz-massa — "Massa" (tutor -, skills ["fiz-massa"], 12 steps)
+[0] say ms-hello emo=happy gest=wave
+   SAY: Salom, men {tutor}! Bugun massani o‘rganamiz.   ⚑ {tutor}
+[1] write ms-what
+   SAY: Massani em harfi bilan belgilaymiz va kilogrammda o‘lchaymiz.
+   BOARD: write"m — massa" · divider · write/yellow"1 kg = 1000 g"
+[2] say ms-gram emo=neutral gest=point
+   SAY: Bir kilogrammda ming gramm bor. Og‘ir yuk esa tonnada o‘lchanadi: bir tonnada ming kilogramm.
+   BOARD: write/yellow"1 t = 1000 kg"
+[3] ask ms-ask-g
+   SAY: Bozordan uch kilogramm olma oldik. Bu necha gramm?
+   EXPECT: choice = 3000 g  choices ["300 g","3000 g","3 g"]  mode=choice
+   HINT1: Bir kilogrammda ming gramm, demak uchni mingga ko‘paytiramiz.
+   HINT2: Uch karra ming, uch ming.
+   RIGHT: To‘g‘ri, uch ming gramm!
+   WRONG: Deyarli! Bir kilogrammda necha gramm borligini esla.
+   DISTRACTOR 300 g [kg-g-factor-100]: Uch yuz chiqdi, chunki yuzga ko‘paytirding. Bir kilogrammda yuz emas, ming gramm bor.
+   DISTRACTOR 3 g [mass-unit-not-converted]: Uch gramm, bu bir chimdim tuz xolos. Kilogrammni grammga o‘tkazish uchun mingga ko‘paytiramiz.
+[4] write ms-mix
+   SAY: Endi qo‘shamiz: ikki kilogramm guruch va besh yuz gramm tuz.
+   BOARD: write"2 kg + 500 g = ?"
+[5] say ms-same emo=neutral gest=point
+   SAY: Avval birliklarni bir xil qilamiz. Ikki kilogramm, bu ikki ming gramm.
+   BOARD: write/yellow"2 kg = 2000 g"
+[6] ask ms-ask-2500
+   SAY: Guruch va tuz birga necha gramm?
+   EXPECT: choice = 2500 g  choices ["2500 g","502 g","700 g"]  mode=choice
+   HINT1: Ikki kilogrammni avval grammga o‘tkaz, keyin qo‘sh.
+   HINT2: Ikki ming qo‘shuv besh yuz.
+   RIGHT: Barakalla, ikki ming besh yuz gramm!
+   WRONG: Hechqisi yo‘q! Avval kilogrammni grammga o‘tkaz.
+   DISTRACTOR 502 g [add-without-converting]: Besh yuz ikki chiqdi, chunki kilogramm va gramm o‘tkazilmay qo‘shildi. Avval ikki kilogrammni ikki ming grammga aylantiramiz.
+   DISTRACTOR 700 g [kg-g-factor-100]: Yetti yuz chiqdi, chunki ikki kilogrammni ikki yuz gramm deb olding. Bir kilogrammda ming gramm bor.
+[7] write ms-answer
+   SAY: Javob: ikki ming besh yuz gramm.
+   BOARD: write"2000 g + 500 g =" · write/yellow"2500 g" · ellipse · tick
+[8] say ms-inert emo=neutral gest=point
+   SAY: Massa yana nimani bildiradi? Massasi katta jismni joyidan siljitish qiyinroq.
+   BOARD: write"m katta: siljitish qiyin" · write"bo‘sh yoki yukli?"
+[9] ask ms-ask-cart
+   SAY: Bo‘sh aravacha va yukli aravacha. Qaysi birini joyidan siljitish qiyinroq?
+   EXPECT: choice = yukli  choices ["bo‘sh","yukli","bir xil"]  mode=choice
+   HINT1: Massasi kattaroq aravachani o‘yla.
+   HINT2: Yukli aravachaning massasi kattaroq.
+   RIGHT: To‘g‘ri, yuklisini! Uning massasi katta.
+   WRONG: Deyarli! Qaysi birining massasi kattaroq?
+   DISTRACTOR bo‘sh [lighter-is-harder-to-move]: Bo‘sh aravacha yengil, uni siljitish oson. Massasi katta jismni siljitish qiyinroq.
+   DISTRACTOR bir xil [mass-no-inertia]: Ular bir xil emas. Massa qancha katta bo‘lsa, jismni siljitish shuncha qiyin.
+[10] write ms-cart-done
+   BOARD: write/green"yukli: siljitish qiyin"
+[11] say ms-bye emo=excited gest=celebrate
+   SAY: Sen massani o‘rganding: gramm, kilogramm va tonna. Keyingi darsda kuch bilan tanishamiz.

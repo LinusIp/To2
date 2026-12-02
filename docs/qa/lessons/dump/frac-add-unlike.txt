@@ -1,0 +1,57 @@
+# frac-add-unlike — "Maxrajlari har xil kasrlarni qo‘shish" (tutor blokbek, skills ["frac-add-unlike","lcm","frac-equivalent","frac-add-like"], 14 steps)
+[0] say f-hello emo=happy gest=wave
+   SAY: Salom! Bugun maxrajlari har xil kasrlarni qo‘shamiz.
+[1] write f-task
+   SAY: Masala: ikkidan bir qo‘shuv uchdan bir.
+   BOARD: latex
+[2] say f-bars emo=neutral gest=point
+   SAY: Keling, bloklarda ko‘ramiz. Ko‘k chiziq ikkidan bir, qizil chiziq uchdan bir.
+   BOARD: divider · fractionbar(1/2) · fractionbar(1/3)
+[3] write f-trap
+   SAY: Ko‘pchilik suratni suratga, maxrajni maxrajga qo‘shib yuboradi.
+   BOARD: latex
+[4] say f-fix emo=thinking gest=think
+   SAY: To‘xta, tekshiramiz! Qo‘shsak son kattalashishi kerak, binafsha beshdan ikki esa ko‘k ikkidan birdan ham qisqa.
+   BOARD: strike→wrong · fractionbar(2/5)
+[5] write f-lcm
+   SAY: Avval bo‘laklarni bir xil qilamiz, buning uchun umumiy maxraj kerak.
+   BOARD: write/yellow"EKUK(2; 3) = ?"
+[6] ask f-ask-lcm
+   SAY: Ikkiga ham, uchga ham bo‘linadigan eng kichik son qaysi?
+   EXPECT: number = 6  choices ["5","6","12"]  mode=choice
+   HINT1: Ikki va uchni qo‘shma, besh ikkiga bo‘linmaydi. O‘n ikki bo‘linadi, lekin u eng kichigi emas.
+   HINT2: Ikkining karralilari: ikki, to‘rt, olti. Uchning karralilari: uch, olti, to‘qqiz.
+   RIGHT: To‘g‘ri, olti! Olti ikkiga ham, uchga ham bo‘linadi.
+   WRONG: Deyarli! Bu son ikkiga ham, uchga ham qoldiqsiz bo‘linishi kerak.
+   DISTRACTOR 5 [add-for-common-denominator]: Besh, bu ikki qo‘shuv uch, lekin besh ikkiga bo‘linmaydi. Bizga ikkiga ham, uchga ham bo‘linadigan son kerak.
+   DISTRACTOR 12 [common-multiple-not-least]: O‘n ikki ikkiga ham, uchga ham bo‘linadi, lekin u eng kichigi emas. Undan kichigi bor: olti.
+[7] write f-sixths
+   SAY: Har bir chiziqni olti bo‘lakka bo‘lamiz. Ikkidan bir, bu oltidan uch.
+   BOARD: erase→fb5 · write"EKUK(2; 3) = 6" · fractionbar(3/6) · write/yellow"6 : 2 = 3" · latex
+[8] write f-third
+   SAY: Endi uchdan birni ham oltidan bo‘laklarga aylantiramiz.
+   BOARD: write/yellow"6 : 3 = 2" · latex · arrow
+[9] ask f-ask-third
+   SAY: Maxraj olti bo‘lsa, uchdan birning surati nechaga teng bo‘ladi?
+   EXPECT: number = 2  mode=type
+   HINT1: Faqat maxrajni o‘zgartirsak, kasr kichrayib qoladi. Maxraj ikki marta ko‘paydi, suratni ham ikki marta ko‘paytir.
+   HINT2: Yondagi hisobga qara: oltini uchga bo‘lsak, ikki chiqadi. Bir karra ikki nechaga teng?
+   RIGHT: Barakalla, ikki! Uchdan bir, bu oltidan ikki.
+   WRONG: Hechqisi yo‘q! Surat ham, maxraj ham bir xil songa ko‘payadi.
+   DISTRACTOR 1 [change-denominator-only]: Faqat maxrajni oltiga o‘zgartirsak, kasr kichrayib qoladi. Maxraj ikki marta ko‘paydi, suratni ham ikki marta ko‘paytiramiz.
+[10] write f-same
+   SAY: Endi bo‘laklar bir xil, faqat suratlarni qo‘shamiz.
+   BOARD: erase→all · divider · fractionbar(3/6) · fractionbar(2/6) · latex · latex
+[11] ask f-ask-sum
+   SAY: Oltidan uch qo‘shuv oltidan ikki nechaga teng?
+   EXPECT: fraction = 5/6  mode=type
+   HINT1: Maxrajlarni qo‘shma! Bo‘laklar o‘lchami o‘zgarmaydi, ular hamon oltidan bir.
+   HINT2: Ko‘k bo‘laklar uchta, qizil bo‘laklar ikkita. Hammasi nechta oltidan bir bo‘ladi?
+   RIGHT: Zo‘r! Oltidan besh.
+   WRONG: Deyarli! Suratlarni qo‘sh, maxraj esa olti bo‘lib qoladi.
+   DISTRACTOR 5/12 [add-denominators]: Maxrajlarni qo‘shmaymiz, bo‘laklar o‘lchami o‘zgarmaydi. Suratlarni qo‘shamiz, maxraj olti bo‘lib qoladi.
+[12] write f-answer
+   SAY: Javob: oltidan besh.
+   BOARD: latex · ellipse · tick
+[13] say f-bye emo=excited gest=celebrate
+   SAY: Sen maxrajlari har xil kasrlarni qo‘shishni o‘rganding! Zo‘r ishlading.

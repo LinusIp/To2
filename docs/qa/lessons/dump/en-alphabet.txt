@@ -1,0 +1,56 @@
+# en-alphabet — "Alifbo va harflar talaffuzi" (tutor -, skills ["en-alphabet"], 11 steps)
+[0] say ea-hello emo=happy gest=wave
+   SAY: Salom, men {tutor}! Bugun ingliz alifbosini o‘rganamiz.   ⚑ {tutor}
+[1] ask ea-ask-26
+   SAY: Ingliz alifbosida nechta harf bor? Taxmin qil!
+   EXPECT: number = 26  choices ["26","29","33"]  mode=choice
+   HINT1: O‘zbek alifbosidan kamroq: inglizchada o‘, g‘, sh va ch harflari yo‘q.
+   HINT2: Yigirma oltita.
+   RIGHT: To‘g‘ri, yigirma olti harf!
+   WRONG: Deyarli! Ingliz alifbosi o‘zbek alifbosidan qisqaroq.
+   DISTRACTOR 29 [uzbek-alphabet-count]: Yigirma to‘qqiz, bu o‘zbek lotin alifbosi. Ingliz alifbosida yigirma olti harf bor.
+   DISTRACTOR 33 [russian-alphabet-count]: O‘ttiz uch, bu rus alifbosi. Ingliz alifbosida yigirma olti harf bor.
+[2] write ea-board
+   SAY: Mana ular, yigirma olti harf. Unli harflarni ko‘k rangda yozdim.
+   BOARD: write"A B C D E F G H I" · write"J K L M N O P Q R" · write"S T U V W X Y Z" · divider · write/blue"A E I O U"
+[3] say ea-names1 emo=neutral gest=point
+   SAY: Harflarning nomi o‘zbekchadan farq qiladi. Birinchi harf ey deb o‘qiladi.
+   BOARD: write/yellow"A — ey"
+[4] say ea-names2 emo=neutral gest=point
+   SAY: Beshinchi harf i deb o‘qiladi. To‘qqizinchisi esa ay.
+   BOARD: write/yellow"E — i" · write/yellow"I — ay"
+[5] ask ea-ask-a
+   SAY: Men ey deyman. Bu qaysi harf?
+   EXPECT: choice = A  choices ["E","A","I"]  mode=choice
+   HINT1: Doskaga qara: ey, bu alifboning birinchi harfi.
+   HINT2: Ey deb o‘qiladigan harf alifboda birinchi turadi.
+   RIGHT: To‘g‘ri, bu A harfi!
+   WRONG: Deyarli! Doskadagi harflar nomiga qara.
+   DISTRACTOR E [a-e-name-swap]: E harfi ey emas, i deb o‘qiladi. Bizga birinchi harf kerak.
+   DISTRACTOR I [a-i-name-swap]: Bu harf ay deb o‘qiladi. Bizga esa birinchi harf kerak.
+[6] ask ea-ask-i
+   SAY: Endi men ay deyman. Qaysi harf?
+   EXPECT: choice = I  choices ["I","A","E"]  mode=choice
+   HINT1: Doskada ay deb o‘qiladigan harfni top.
+   HINT2: Bu harf o‘zbekcha i ga o‘xshaydi, lekin nomi ay.
+   RIGHT: Barakalla, to‘g‘ri topding!
+   WRONG: Hechqisi yo‘q! Doskadagi nomlarga qara.
+   DISTRACTOR A [a-i-name-swap]: Birinchi harfning nomi ey. Ay deb o‘qiladigani boshqa harf.
+   DISTRACTOR E [e-i-name-swap]: Bu harfning nomi i, ay emas. Doskaga yana bir qara.
+[7] write ea-spell
+   SAY: Endi harflardan so‘z yasaymiz.
+   BOARD: write"C-A-T"
+[8] ask ea-ask-cat
+   SAY: Si-ey-ti: bu qaysi so‘z?
+   EXPECT: choice = cat  choices ["cat","kat","set"]  mode=choice
+   HINT1: Birinchi harf si, u C harfi.
+   HINT2: Ikkinchi harf ey, u A harfi.
+   RIGHT: To‘g‘ri, ket! Ya'ni mushuk.   ⚑ ASCII'
+   WRONG: Deyarli! Doskadagi harflarni birma-bir o‘qi.
+   DISTRACTOR kat [spell-by-uzbek-sound]: Bu so‘z o‘zbekcha eshitilganidek yozilmaydi. Birinchi harf si, u C harfi.
+   DISTRACTOR set [a-e-name-swap]: Ikkinchi harf ey, u A harfi. Shuning uchun so‘z E bilan emas, A bilan yoziladi.
+[9] write ea-answer
+   SAY: Javob: ket, ya'ni mushuk.   ⚑ ASCII'
+   BOARD: write/yellow"cat — mushuk" · write/yellow"cat" · ellipse · tick
+[10] say ea-bye emo=excited gest=celebrate
+   SAY: Sen ingliz alifbosi bilan tanishding! Harflarning nomini takrorlab yur.

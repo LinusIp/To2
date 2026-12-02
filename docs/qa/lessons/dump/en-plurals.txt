@@ -1,0 +1,57 @@
+# en-plurals — "Otlarning ko‘pligi: -s / -es" (tutor -, skills ["en-plurals","en-articles"], 14 steps)
+[0] say el-hello emo=happy gest=wave
+   SAY: Salom, men {tutor}! Bugun inglizcha ko‘plikni o‘rganamiz.   ⚑ {tutor}
+[1] write el-s
+   SAY: Inglizchada ko‘plik uchun so‘z oxiriga s qo‘shamiz. Buk, buks.
+   BOARD: write"book — books" · divider · write/yellow"-s: kitoblar"
+[2] write el-es
+   SAY: So‘z s, sh, ch yoki x bilan tugasa, e va s qo‘shamiz. O‘qilishi boksiz.
+   BOARD: write"box — boxes" · write/yellow"s x sh ch: -es"
+[3] say el-num emo=neutral gest=point
+   SAY: Diqqat: o‘zbekchada ikkita kitob deymiz, kitoblar emas. Inglizchada esa son bilan ham ko‘plik qo‘shiladi: tu buks.
+   BOARD: write"two books"
+[4] write el-q1
+   SAY: Endi sen: uchta ruchka.
+   BOARD: write"three ___ (pen)"
+[5] ask el-ask-pens
+   SAY: Uchta ruchka inglizchada qanday bo‘ladi?
+   EXPECT: choice = pens  choices ["pen","pens","penes"]  mode=choice
+   HINT1: Tu buks kabi: son bilan ham ko‘plik qo‘shiladi.
+   HINT2: Pen s, sh, ch yoki x bilan tugamaydi, shuning uchun faqat s qo‘shamiz.
+   RIGHT: To‘g‘ri, sri penz! Uchta ruchka.
+   WRONG: Deyarli! Son bilan ham ko‘plik kerak.
+   DISTRACTOR pen [no-plural-after-number]: O‘zbekchada uchta ruchka deymiz, lekin inglizchada son bilan ham s qo‘shamiz.
+   DISTRACTOR penes [es-for-every-word]: Pen so‘zi s, sh, ch yoki x bilan tugamaydi. Shuning uchun faqat s qo‘shamiz.
+[6] write el-q1-done
+   BOARD: write/green"three pens"
+[7] write el-q2
+   SAY: Endi avtobus: bas.
+   BOARD: write"bus — ?"
+[8] ask el-ask-buses
+   SAY: Ko‘plikda qanday yoziladi?
+   EXPECT: choice = buses  choices ["buss","buses","bus"]  mode=choice
+   HINT1: Bas so‘zi s bilan tugaydi.
+   HINT2: S bilan tugasa, e va s qo‘shamiz: basiz.
+   RIGHT: Barakalla, basiz!
+   WRONG: Hechqisi yo‘q! So‘z qaysi harf bilan tugashiga qara.
+   DISTRACTOR buss [s-after-sibilant]: Faqat s qo‘shsak, ikki s yonma-yon qoladi. S bilan tugasa, e va s qo‘shamiz.
+   DISTRACTOR bus [plural-unchanged]: Bu birlik, ya'ni bitta avtobus. Ko‘plik uchun oxiriga qo‘shimcha kerak.   ⚑ ASCII'
+[9] write el-answer
+   SAY: Javob: basiz.
+   BOARD: write"bus —" · write/yellow"buses" · ellipse · tick
+[10] write el-q3
+   SAY: Oxirgisi: ikkita olma.
+   BOARD: write"two ___ (apple)"
+[11] ask el-ask-apples
+   SAY: Ikkita olma inglizchada qanday?
+   EXPECT: choice = apples  choices ["apples","apple","applees"]  mode=choice
+   HINT1: Son bilan ham ko‘plik qo‘shamiz.
+   HINT2: Epl s, sh, ch yoki x bilan tugamaydi, faqat s qo‘shamiz.
+   RIGHT: Zo‘r, tu epls!
+   WRONG: Deyarli! Son bilan ham ko‘plik kerak.
+   DISTRACTOR apple [no-plural-after-number]: Inglizchada son bilan ham s qo‘shamiz. Ikkita olma, tu epls.
+   DISTRACTOR applees [es-for-every-word]: E va s faqat s, sh, ch yoki x bilan tugagan so‘zlarga qo‘shiladi. Epl esa boshqa harf bilan tugaydi.
+[12] write el-q3-done
+   BOARD: write/green"two apples"
+[13] say el-bye emo=excited gest=celebrate
+   SAY: Sen ko‘plikni o‘rganding! Ko‘pincha s, ba'zan e va s qo‘shamiz.   ⚑ ASCII'

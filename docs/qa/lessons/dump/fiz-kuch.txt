@@ -1,0 +1,52 @@
+# fiz-kuch — "Kuch" (tutor -, skills ["fiz-kuch","fiz-massa"], 12 steps)
+[0] say k-hello emo=happy gest=wave
+   SAY: Salom, men {tutor}! Bugun kuchni o‘rganamiz.   ⚑ {tutor}
+[1] write k-what
+   SAY: Kuch, bu jismni itarish yoki tortish. Uni ef harfi bilan belgilaymiz.
+   BOARD: write"F — kuch" · divider
+[2] say k-unit emo=neutral gest=point
+   SAY: Kuchni nyutonda o‘lchaymiz, qisqacha katta en harfi. Kuchni o‘lchaydigan asbob dinamometr deyiladi.
+   BOARD: write/yellow"N — nyuton"
+[3] ask k-ask-unit
+   SAY: Kuch qaysi birlikda o‘lchanadi?
+   EXPECT: choice = N  choices ["N","kg","m/s"]  mode=choice
+   HINT1: Kilogramm massa birligi, kuch birligi esa boshqa.
+   HINT2: Kuch birligi olim Nyuton nomi bilan atalgan.
+   RIGHT: To‘g‘ri, nyutonda!
+   WRONG: Deyarli! Kuch birligi bir olimning nomi bilan atalgan.
+   DISTRACTOR kg [force-in-kg]: Kilogramm, bu massa birligi. Kuch esa nyutonda o‘lchanadi.
+   DISTRACTOR m/s [force-as-speed]: Sekundiga metr, bu tezlik birligi. Kuch esa nyutonda o‘lchanadi.
+[4] say k-gravity emo=neutral gest=point
+   SAY: Yer hamma jismni o‘ziga tortadi, bu og‘irlik kuchi. Uni topish uchun massani ge soniga ko‘paytiramiz: har bir kilogrammga taxminan o‘n nyuton.
+   BOARD: write"F = m · g" · write/yellow"g = 10 N/kg"
+[5] write k-melon
+   SAY: Massasi besh kilogramm bo‘lgan tarvuzni olaylik.
+   BOARD: write"m = 5 kg"
+[6] ask k-ask-50
+   SAY: Tarvuzning og‘irlik kuchi qancha?
+   EXPECT: choice = 50 N  choices ["5 N","50 N","15 N"]  mode=choice
+   HINT1: Massani o‘nga ko‘paytiramiz.
+   HINT2: Besh karra o‘n, ellik.
+   RIGHT: Barakalla, ellik nyuton!
+   WRONG: Deyarli! Massani o‘nga ko‘paytir.
+   DISTRACTOR 5 N [mass-equals-weight]: Besh, bu tarvuzning kilogrammdagi massasi. Og‘irlik kuchi uchun uni o‘nga ko‘paytiramiz.
+   DISTRACTOR 15 N [add-mass-and-g]: O‘n besh chiqdi, chunki besh va o‘n qo‘shildi. Massaga o‘nni qo‘shmaymiz, ko‘paytiramiz.
+[7] write k-answer
+   SAY: Javob: ellik nyuton.
+   BOARD: write"F = 5 kg · 10 N/kg =" · write/yellow"50 N" · ellipse · tick
+[8] write k-try
+   SAY: Endi o‘zing: massasi o‘n ikki kilogramm bo‘lgan sumka.
+   BOARD: write"m = 12 kg, F = ?"
+[9] ask k-ask-120
+   SAY: Sumkaning og‘irlik kuchi necha nyuton?
+   EXPECT: number = 120  mode=type
+   HINT1: Massani o‘nga ko‘paytir.
+   HINT2: O‘n ikki karra o‘n.
+   RIGHT: Zo‘r, bir yuz yigirma nyuton!
+   WRONG: Hechqisi yo‘q! Har bir kilogrammga o‘n nyuton.
+   DISTRACTOR 12 [mass-equals-weight]: O‘n ikki, bu sumkaning massasi. Og‘irlik kuchi uchun uni o‘nga ko‘paytiramiz.
+   DISTRACTOR 22 [add-mass-and-g]: Yigirma ikki chiqdi, chunki o‘n ikki va o‘n qo‘shildi. Massani o‘nga ko‘paytiramiz.
+[10] write k-done
+   BOARD: write/green"F = 12 · 10 = 120 N"
+[11] say k-bye emo=excited gest=celebrate
+   SAY: Kuch nyutonda o‘lchanadi. Og‘irlik kuchini topish uchun massani o‘nga ko‘paytiramiz!
