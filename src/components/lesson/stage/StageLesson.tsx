@@ -207,7 +207,8 @@ export default function StageLesson({
 
   // one run per (stage, script, tutor); it starts as soon as the stage is ready
   useEffect(() => {
-    if (!stage || !script || needTap !== false) return;
+    // `loaded`: the learner's tutor is known — the run names that tutor ({tutor}), never the script's (QA B1)
+    if (!stage || !script || needTap !== false || !loaded) return;
     const cps = checkpointStore(localStorage, CHECKPOINT_PREFIX);
     const target = { skillId: script.skillId, characterId: tutorId, grade };
     // mouth, talk pose, gestures and chalk start when the line's SOUND starts, not when its request goes out (voiceSync.ts)
@@ -289,7 +290,8 @@ export default function StageLesson({
       from = Math.max(0, i);
       startExplain.current = false;
     }
-    const r = runLesson(script, voiced, io, { calm: calmRef.current, from, confirmRight: true });
+    // {tutor} in every line = the tutor on screen and in the voice (the learner's), not the script's own tutorId (QA B1)
+    const r = runLesson(script, voiced, io, { calm: calmRef.current, from, confirmRight: true, tutorId });
     setRun(r);
     (window as unknown as { __lesson?: LessonRun }).__lesson = r;
     return () => {
@@ -298,7 +300,7 @@ export default function StageLesson({
       setRun(null);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [stage, script, tutorId, needTap, runKey]);
+  }, [stage, script, tutorId, needTap, runKey, loaded]);
 
   useEffect(() => run?.setCalm(calm), [run, calm]);
 

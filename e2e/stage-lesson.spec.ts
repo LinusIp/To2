@@ -201,3 +201,42 @@ test("barge-in freeze: with the question box open the karaoke and the chalk stop
   expect(after.text).toBe(before.text);
   expect(after.n).toBeGreaterThanOrEqual(opened.n);
 });
+
+// QA B1: the tutor names HIMSELF — the learner's tutor, never the script's own tutorId — in the caption AND in the voice
+for (const [id, name, skill] of [
+  ["ziyo", "Ziyo", "nat-place-value"], // a maths script written for Lola (the bug: Ziyo said "men Lola")
+  ["lola", "Lola", "fiz-kuch"], // a physics script with no tutor of its own (the bug: everyone said "men Blokbek")
+] as const) {
+  test(`{tutor}: a ${name} guest hears "men ${name}" in the greeting caption and its TTS request (${skill})`, async ({ page }) => {
+    const ttsTexts: string[] = [];
+    await page.route("**/api/tts**", (r) => {
+      ttsTexts.push(new globalThis.URL(r.request().url()).searchParams.get("text") ?? ""); // URL above is the lesson path
+      return r.fulfill({ status: 204 });
+    });
+    const res = await page.request.post("/api/user", { data: { nickname: "E2E", grade: 6, characterId: id } });
+    expect(res.ok()).toBeTruthy();
+    await page.addInitScript(() => {
+      for (const k of Object.keys(localStorage)) if (k.startsWith("to2:stage-lesson")) localStorage.removeItem(k);
+      // every caption shown (the greeting is short at speed=4)
+      const w = window as unknown as { __caps: string[] };
+      w.__caps = [];
+      new MutationObserver(() => {
+        const t = document.querySelector('[data-testid="caption"]')?.textContent ?? "";
+        if (t && w.__caps[w.__caps.length - 1] !== t) w.__caps.push(t);
+      }).observe(document, { subtree: true, childList: true, characterData: true });
+    });
+    await page.goto(`/lesson/${skill}?speed=4`);
+    await start(page);
+    const caps = () => page.evaluate(() => (window as unknown as { __caps: string[] }).__caps);
+    await expect.poll(async () => (await caps()).find((c) => c.includes("Salom, men")) ?? "", { timeout: 60_000 }).toContain("men ");
+    const greeting = (await caps()).find((c) => c.includes("Salom, men")) ?? "";
+    expect(greeting).toContain(`men ${name}`);
+    await expect.poll(() => ttsTexts.find((t) => t.includes("Salom, men")) ?? "", { timeout: 15_000 }).toContain(`men ${name}`);
+    const others = ["Lola", "Ziyo", "Blokbek"].filter((n) => n !== name);
+    for (const n of others) {
+      expect(greeting).not.toContain(n);
+      for (const t of ttsTexts) expect(t).not.toContain(`men ${n}`);
+    }
+    expect(greeting).not.toContain("{tutor}");
+  });
+}

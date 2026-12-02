@@ -75,6 +75,10 @@
   transition: transform 80ms ease, box-shadow 80ms ease;
 }
 .lesson-choice.long { height: auto; min-height: 52px; padding: 10px 14px; font-size: 17px; line-height: 1.25; text-align: left; }
+/* bigger text (125/150 %): 3–4 short tiles in a row can't hold 30–36 px words at 360 px — two per row, the tile grows,
+   whole words only (it used to break "birl|ar" and run into the talk button) */
+html[data-text] .lesson-choices.grid-cols-3, html[data-text] .lesson-choices.grid-cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+html[data-text] .lesson-choice:not(.long) { height: auto; min-height: 58px; padding: 8px 8px; font-size: min(calc(24px * var(--ts, 1)), 30px); line-height: 1.15; overflow-wrap: normal; word-break: keep-all; }
 .lesson-choices { animation: lesson-in 250ms ease both; }
 @keyframes lesson-in { from { opacity: 0; transform: translateY(8px); } }
 .lesson-choice[data-state="right"] { border-color: var(--color-success-line); box-shadow: 0 4px 0 var(--color-success-line); background: var(--color-success-soft); color: var(--color-success-ink); }
