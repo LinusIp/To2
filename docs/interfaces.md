@@ -316,6 +316,17 @@ Branch `feat/games-v4`. Built from `mockup/games-v4/` (1 hub, 2 race start, 3 re
     - any other `{…}` placeholder.
   - `LessonScript.tutorId` is a **hint only**: an optional fallback when there is no learner tutor (dev pages). Never rely on it for text.
   - **Need from To2-ai-tutor (runner):** before captions and TTS, call `withTutor(text, tutorName)` with the learner's tutor display name, then `speechText()` for the voice. The cache key then includes the real name, one clip per tutor.
+- **Fizika + Ingliz tili lessons (2 Dec):**
+  - `PHYSICS_SCRIPTS` and `ENGLISH_SCRIPTS` are the first 5 lessons of each path, in `buildPath` order:
+    - fizika: `fiz-masofa-vaqt`, `fiz-tezlik`, `fiz-ortacha-tezlik`, `fiz-massa`, `fiz-kuch`;
+    - ingliz: `en-alphabet`, `en-pronouns`, `en-to-be`, `en-articles`, `en-plurals`.
+  - `SUBJECT_PATH_SCRIPTS` holds the path lists by curriculum id. All 19 lessons are in `LESSON_SCRIPTS`, so `scriptFor` / `demoScriptFor` play them.
+  - Physics answers with units are `choice` asks ("60 km/soat"), checked as text. Typed physics asks are bare numbers, with the unit in `prompt`. g = 10 N/kg (school convention, said as "taxminan").
+  - **English marks (`english` on say/write/ask steps):** `[{ word, say }]`.
+    - `word` is the real spelling, shown on the board. `say` is how the Uzbek voice reads it ("ticher"), and that form is what the spoken text contains.
+    - Rule `english` (error): every listed word must be said and must be on the board (or among the ask's answers). A line holds at most 2 English items (`MAX_ENGLISH_PER_LINE`).
+    - Helpers: `englishLines(script)` (lines with English), `englishCaption(text, words)` (a caption with the real spelling: "Shi iz" → "She is"), `englishCount`, `englishOf`.
+    - **Runner (optional, later):** show `englishCaption(...)` in captions, or switch to an English voice for marked items. Without that, captions show the Uzbek reading, as the old English demo did.
 ## To2-ai-tutor: lesson runner
 Branch `feat/lesson-runner`. Code: `src/lib/lesson/runner.ts` (+ `runner.test.ts`), `src/lib/lesson/tutorClient.ts`,
 `/api/tutor` `format: "steps"`, `src/lib/ai/{llmSteps,safety}.ts`, `src/lib/ai/evals/`.
