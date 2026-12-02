@@ -23,7 +23,10 @@ import { CHALK_HIDDEN, type TripoId, type TripoRig } from "./load";
 import { forceBlink, newBlink, stepBlink } from "./blink";
 import { C, CLIPS, N_CH, sampleClip, type Clip } from "./gestures";
 import { solveTwoBone, newIKResult } from "./ik";
-import { analyserFor, analyserLevel, estimateSpeechMs, newMouth, sampleTextEnvelope, stepMouth, textEnvelope } from "./lipsync";
+import { mouth as appMouth } from "@/lib/audio/lipsync";
+import {
+  AUDIO_LEAD_MS, ENV_STEP_MS, analyserFor, analyserLevel, envelopeLevel, estimateSpeechMs, newMouth, sampleTextEnvelope, stepMouth, textEnvelope,
+} from "./lipsync";
 import { LOLA_ROLL_MAX, PITCH_MAX, YAW_MAX, lookAngles, newGaze, stepGaze } from "./lookat";
 import {
   DEG, angleDelta, clamp, clampDt, easeInOutCubic, fadeTo, fadeValue, follow, lerp, newFade, newRng, noise1, rand, randRange, springStep,
@@ -39,7 +42,7 @@ export const LESSON_EVENTS: readonly LessonEvent[] = ["speakStart", "speakEnd", 
 export interface TutorController {
   root: THREE.Object3D; // feet at y = 0, faces +Z, no lights of its own
   update(dt: number): void; // call once per frame; no per-frame allocations
-  say(text: string, audio?: HTMLAudioElement | null): Promise<void>; // lip-sync from audio amplitude; resolves at the end
+  say(text: string, audio?: HTMLAudioElement | null, sync?: SaySync): Promise<void>; // lip-sync from the playing audio; resolves at the end
   lookAt(target: LookTarget): void;
   gesture(name: GestureName): Promise<void>;
   walkTo(spot: THREE.Vector3): Promise<void>;
@@ -48,6 +51,26 @@ export interface TutorController {
   event(e: LessonEvent): void;
   setCalm(calm: boolean): void;
   dispose(): void;
+}
+
+/**
+ * How say() follows the line that is actually playing (all optional; extension of the §2 API).
+ * The mouth, talk posture, beat nods and gestures requested meanwhile wait for playback to START: the 'playing' event
+ * of `audio`, the app mouth (src/lib/audio/lipsync.ts) turning on, or `started` resolving.
+ */
+export interface SaySync {
+  /** the server's lip-sync envelope for THIS clip (x-tts-env: one byte per `stepMs`), read at audio.currentTime */
+  envelope?: Uint8Array | null;
+  /** ms per envelope byte (default 20) */
+  stepMs?: number;
+  /** how far the mouth leads the sound, ms (default 45) */
+  leadMs?: number;
+  /** a live 0..1 level of what is playing (e.g. the app's analyser), used when there is no envelope */
+  level?: () => number;
+  /** resolves when the voice has started, with the line's duration in ms (0 = it never played) */
+  started?: Promise<number>;
+  /** resolves when the line has been said or was stopped */
+  ended?: Promise<unknown>;
 }
 
 /** Optional world-space anchors for the named look targets (extension of the §2 API). */
@@ -95,6 +118,10 @@ for (const c of [C.pOut, C.pFwd, C.pElb, C.pElbIn, C.wOut, C.wFwd, C.wElb, C.wEl
 K_SLOW[C.legL] = K_SLOW[C.legR] = K_SLOW[C.legLOut] = K_SLOW[C.legROut] = 9;
 const REACTION: Record<TripoId, GestureName> = { ziyo: "cheer", blokbek: "thumbsUp", lola: "celebrate" };
 const SAFETY_MS = 2500;
+/** how long a say() waits for its sound to start before giving up (TTS fetch + decode) */
+const ARM_MS = 15000;
+/** grace before say() wires its own analyser (the host's player may drive the app mouth instead) */
+const OWN_ANALYSER_AFTER_MS = 120;
 
 interface Pending {
   resolve: (() => void) | null;
@@ -193,6 +220,17 @@ class Controller implements TutorControllerEx {
   private babble = false; // speakStart without say(): generic mouth motion
   private readonly sayDone = newPending();
   private audioCleanup: (() => void) | null = null;
+  /** the line's sound is playing: mouth, talk posture, beats and deferred gestures run (speaking = a say() is active) */
+  private playing = false;
+  /** started without playback (captions only): text envelope on the internal clock */
+  private speechClock = false;
+  private speechSync: SaySync | null = null;
+  private playT0 = 0;
+  private appWasSpeaking = false;
+  private appSeen = false;
+  private triedAnalyser = false;
+  private pendingGesture: GestureName | null = null;
+  private readonly pendingDone = newPending();
   private readonly mouth = newMouth();
   private beatNodT0 = -1e9;
   private beatHandT0 = -1e9;
@@ -287,6 +325,15 @@ class Controller implements TutorControllerEx {
   gesture(name: GestureName): Promise<void> {
     const clip = CLIPS[name];
     if (!clip) return Promise.resolve();
+    // Queued, never started inline: it starts on the next update(), or — when a say() is armed by then (the runner
+    // asks for a line's gesture a few microtasks before its say()) — together with that line's sound, which can be
+    // seconds later (TTS fetch). One queued gesture at a time; a newer one replaces it.
+    this.finish(this.pendingDone);
+    this.pendingGesture = name;
+    return this.waitWall(this.pendingDone, ARM_MS + clip.dur + SAFETY_MS);
+  }
+
+  private startGesture(name: GestureName, clip: Clip): Promise<void> {
     // crossfade: the clip being played keeps going and fades out while the new one comes in
     if (this.gClip) {
       this.gPrev = this.gClip;
@@ -418,44 +465,84 @@ class Controller implements TutorControllerEx {
     }
   }
 
-  say(text: string, audio?: HTMLAudioElement | null): Promise<void> {
-    this.endSpeech();
+  /**
+   * Lip-sync on the AUDIO clock. The host owns playback (say() never calls play()). The mouth stays at rest until
+   * this line's sound starts, then follows, in order: sync.envelope at audio.currentTime (no analyser latency),
+   * sync.level(), the app mouth (src/lib/audio/lipsync.ts, which the player drives from the same envelope), an own
+   * AnalyserNode, the caption text along currentTime. Pause → rest; ended / stopped → rest and resolve.
+   */
+  say(text: string, audio?: HTMLAudioElement | null, sync?: SaySync): Promise<void> {
+    this.endSpeech(false); // a gesture queued for this line stays queued
     const gen = ++this.speechGen;
     this.speaking = true;
+    this.playing = false;
+    this.speechClock = false;
     this.babble = false;
-    this.speechStart = this.now;
+    fadeTo(this.fTalk, 0, this.now, FADE_MS); // the talk posture comes in with the voice
     this.speechEnv = textEnvelope(text);
     this.speechAudio = audio ?? null;
     this.speechAnalyser = null;
-    this.event("speakStart");
-    if (audio) {
-      if (typeof window !== "undefined") this.speechAnalyser = analyserFor(audio);
-      const done = () => {
-        if (gen === this.speechGen) this.endSpeech();
-      };
-      audio.addEventListener("ended", done);
-      audio.addEventListener("pause", done);
-      audio.addEventListener("error", done);
-      this.audioCleanup = () => {
-        audio.removeEventListener("ended", done);
-        audio.removeEventListener("pause", done);
-        audio.removeEventListener("error", done);
-      };
-      if (audio.paused && !audio.ended) void audio.play().catch(done);
-      const est = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration * 1000 : estimateSpeechMs(text);
-      this.speechDur = est;
-      return this.waitWall(this.sayDone, est + 4000);
-    }
+    this.speechSync = sync ?? null;
     this.speechDur = estimateSpeechMs(text);
-    return this.wait(this.sayDone, this.speechDur);
+    this.appWasSpeaking = appMouth.speaking; // only a rising edge counts (the last line may still be on)
+    const done = this.waitWall(this.sayDone, ARM_MS + this.speechDur);
+    if (audio) {
+      const onPlaying = () => {
+        if (gen === this.speechGen) this.beginPlayback();
+      };
+      const onEnd = () => {
+        // an 'ended' before this line played belongs to the previous clip
+        if (gen === this.speechGen && this.playing && !this.speechClock) this.endSpeech();
+      };
+      const onError = () => {
+        if (gen === this.speechGen && (this.playing || !sync)) this.endSpeech();
+      };
+      audio.addEventListener("playing", onPlaying);
+      audio.addEventListener("ended", onEnd);
+      audio.addEventListener("emptied", onEnd); // the player loaded the next clip
+      audio.addEventListener("error", onError);
+      this.audioCleanup = () => {
+        audio.removeEventListener("playing", onPlaying);
+        audio.removeEventListener("ended", onEnd);
+        audio.removeEventListener("emptied", onEnd);
+        audio.removeEventListener("error", onError);
+      };
+      // the host started playback just before say()
+      if (!audio.paused && !audio.ended && audio.currentTime < 0.25) this.beginPlayback();
+    } else if (!sync) {
+      this.speechClock = true; // nothing to wait for: talk now (follows the app mouth if it turns on)
+      this.beginPlayback();
+    }
+    sync?.started?.then(
+      (ms) => {
+        if (gen !== this.speechGen || this.playing) return;
+        if (audio && !audio.paused && !audio.ended) this.beginPlayback();
+        else if (ms > 0) {
+          this.speechDur = ms; // captions only: the line's own duration
+          this.speechClock = true;
+          this.beginPlayback();
+        } else this.endSpeech();
+      },
+      () => {},
+    );
+    sync?.ended?.then(
+      () => {
+        if (gen === this.speechGen) this.endSpeech();
+      },
+      () => {},
+    );
+    return done;
   }
 
   event(e: LessonEvent) {
     const now = this.now;
     switch (e) {
       case "speakStart":
-        fadeTo(this.fTalk, 1, now, FADE_MS);
-        if (!this.speaking) this.babble = true;
+        // with a say() armed, the talk posture waits for the sound (beginPlayback)
+        if (!this.speaking) {
+          fadeTo(this.fTalk, 1, now, FADE_MS);
+          this.babble = true;
+        }
         break;
       case "speakEnd":
         this.babble = false;
@@ -501,8 +588,10 @@ class Controller implements TutorControllerEx {
   dispose() {
     if (this.disposed) return;
     this.disposed = true;
+    this.pendingGesture = null;
     this.endSpeech();
-    for (const p of [this.walkDone, this.turnDone, this.gestureDone, this.writeDone, this.sayDone]) this.finish(p);
+    this.pendingGesture = null;
+    for (const p of [this.walkDone, this.turnDone, this.gestureDone, this.writeDone, this.sayDone, this.pendingDone]) this.finish(p);
     this.rig.dispose();
     this.root.removeFromParent();
   }
@@ -598,6 +687,7 @@ class Controller implements TutorControllerEx {
     if (this.turning) fast[C.rootY] += -5 * turnDip(this.turn);
 
     // ── 3. gestures ──
+    if (this.pendingGesture && !(this.speaking && !this.playing)) this.runPendingGesture();
     if (this.gClip) {
       const gt = now - this.gT0;
       if (gt >= this.gClip.dur) {
@@ -614,8 +704,16 @@ class Controller implements TutorControllerEx {
     }
 
     // ── 5a. speech amplitude + beats ──
+    if (this.speaking && !this.playing) {
+      // the app's player turned its mouth on for a new clip → this line's sound has started
+      if (appMouth.speaking && !this.appWasSpeaking) this.beginPlayback();
+      this.appWasSpeaking = appMouth.speaking;
+    }
     const amp = this.speechAmp(t);
-    const frame = stepMouth(this.mouth, now, dt * 1000, this.speaking || this.babble, amp);
+    // paused (barge-in) counts as silence: after REST_AFTER_MS the mouth is at mouth_rest, not mouth_0
+    const a = this.speechAudio;
+    const voiced = this.playing && (this.speechClock || !a || !a.paused);
+    const frame = stepMouth(this.mouth, now, dt * 1000, voiced || this.babble, amp);
     if (this.mouth.beat && !this.gClip) {
       if (rand(this.rng) < 0.6 || wWrite > 0.5) this.beatNodT0 = now;
       else this.beatHandT0 = now;
@@ -672,7 +770,7 @@ class Controller implements TutorControllerEx {
 
     const d = this.debug;
     d.mode = this.mode;
-    d.talking = this.speaking || this.babble;
+    d.talking = this.playing || this.babble;
     d.walking = this.walking;
     d.turning = this.turning;
     d.gesture = this.gName;
@@ -877,7 +975,7 @@ class Controller implements TutorControllerEx {
 
   private stepLook(now: number) {
     let m = this.lookMode;
-    if (m === "auto") m = this.mode === "board" ? (this.penLifted && this.speaking ? "learner" : "chalk") : "learner";
+    if (m === "auto") m = this.mode === "board" ? (this.penLifted && this.playing ? "learner" : "chalk") : "learner";
     if (now < this.answersUntil) m = "answers";
     if (now < this.glanceUntil) m = "learner";
     if (m === "chalk" && !this.tipValid) m = this.mode === "board" ? "board" : "learner";
@@ -1024,34 +1122,87 @@ class Controller implements TutorControllerEx {
     } else this.debug.ikErr = 0;
   }
 
-  private speechAmp(t: number): number {
-    if (this.babble) return 0.3 + 0.4 * Math.abs(Math.sin(t * 13) * Math.sin(t * 4.1));
-    if (!this.speaking) return 0;
+  /** This line's sound has started: open the mouth path, bring in the talk posture, run the deferred gesture. */
+  private beginPlayback() {
+    if (!this.speaking || this.playing) return;
+    this.playing = true;
+    this.playT0 = this.now;
+    this.appSeen = false;
+    this.triedAnalyser = false;
+    fadeTo(this.fTalk, 1, this.now, FADE_MS);
     const a = this.speechAudio;
-    if (a && this.speechAnalyser) return analyserLevel(this.speechAnalyser);
-    const env = this.speechEnv;
-    if (!env) return 0;
-    let p: number;
-    if (a) p = Number.isFinite(a.duration) && a.duration > 0 ? a.currentTime / a.duration : 0;
-    else p = (this.now - this.speechStart) / this.speechDur;
-    if (!a && p >= 1) {
-      this.endSpeech();
-      return 0;
-    }
-    return sampleTextEnvelope(env, p, t);
+    let left = this.speechDur;
+    if (!this.speechClock && a && Number.isFinite(a.duration) && a.duration > 0) left = ((a.duration - a.currentTime) * 1000) / (a.playbackRate || 1);
+    this.rearm(this.sayDone, Math.max(0, left) + 4000);
+    this.runPendingGesture();
   }
 
-  private endSpeech() {
+  private runPendingGesture() {
+    const name = this.pendingGesture;
+    if (!name) return;
+    this.pendingGesture = null;
+    void this.startGesture(name, CLIPS[name]);
+    // the gesture() caller resolves when this clip ends (or is interrupted), like an immediately started one
+    const own = this.gestureDone.resolve;
+    const caller = this.pendingDone.resolve;
+    if (this.pendingDone.timer) clearTimeout(this.pendingDone.timer);
+    this.pendingDone.timer = null;
+    this.pendingDone.resolve = null;
+    this.gestureDone.resolve = () => {
+      own?.();
+      caller?.();
+    };
+  }
+
+  private speechAmp(t: number): number {
+    if (this.babble) return appMouth.speaking ? appMouth.amp : 0.3 + 0.4 * Math.abs(Math.sin(t * 13) * Math.sin(t * 4.1));
+    if (!this.playing) return 0;
+    const env = this.speechEnv;
+    if (this.speechClock) {
+      // captions only / no audio: the app's text mouth if it runs, else our text envelope on the internal clock
+      if (appMouth.speaking) {
+        this.appSeen = true;
+        return appMouth.amp;
+      }
+      const p = (this.now - this.playT0) / this.speechDur;
+      if (this.appSeen || p >= 1) {
+        this.endSpeech();
+        return 0;
+      }
+      return env ? sampleTextEnvelope(env, p, t) : 0;
+    }
+    const a = this.speechAudio;
+    if (!a || a.paused) return 0; // paused (barge-in): mouth rests, the line is not over
+    const s = this.speechSync;
+    if (s?.envelope && s.envelope.length) {
+      return envelopeLevel(s.envelope, a.currentTime, (s.leadMs ?? AUDIO_LEAD_MS) * (a.playbackRate || 1), s.stepMs ?? ENV_STEP_MS);
+    }
+    if (s?.level) return clamp(s.level(), 0, 1);
+    if (appMouth.speaking) return appMouth.amp;
+    if (!this.triedAnalyser && this.now - this.playT0 >= OWN_ANALYSER_AFTER_MS && typeof window !== "undefined") {
+      this.triedAnalyser = true;
+      this.speechAnalyser = analyserFor(a);
+    }
+    if (this.speechAnalyser) return analyserLevel(this.speechAnalyser);
+    const d = a.duration;
+    return env && Number.isFinite(d) && d > 0 ? sampleTextEnvelope(env, a.currentTime / d, t) : 0;
+  }
+
+  private endSpeech(runPending = true) {
     if (this.audioCleanup) {
       this.audioCleanup();
       this.audioCleanup = null;
     }
     const was = this.speaking;
     this.speaking = false;
+    this.playing = false;
+    this.speechClock = false;
     this.speechAudio = null;
     this.speechAnalyser = null;
+    this.speechSync = null;
     this.speechEnv = null;
     if (was) fadeTo(this.fTalk, 0, this.now, 250);
+    if (runPending) this.runPendingGesture(); // a gesture that waited for a line that never played still happens
     this.finish(this.sayDone);
   }
 
@@ -1066,6 +1217,13 @@ class Controller implements TutorControllerEx {
       p.resolve = resolve;
       p.timer = setTimeout(() => this.onSafety(p), wallMs);
     });
+  }
+
+  /** Move a pending promise's wall-clock safety timeout (the promise itself stays). */
+  private rearm(p: Pending, wallMs: number) {
+    if (!p.resolve) return;
+    if (p.timer) clearTimeout(p.timer);
+    p.timer = setTimeout(() => this.onSafety(p), wallMs);
   }
 
   private onSafety(p: Pending) {

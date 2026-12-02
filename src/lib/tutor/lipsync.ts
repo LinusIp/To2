@@ -1,11 +1,13 @@
 // Lip-sync for the Tripo tutors: audio amplitude → mouth frame (mouth_0..3, or mouth_rest).
 //
-// 1. Amplitude source, in this order:
-//    a. a Web Audio AnalyserNode on the <audio> element that is playing (RMS of the time-domain
-//       signal, read once per frame into a preallocated buffer);
-//    b. no audio / analyser unavailable (element already wired to another AudioContext, CORS, old
-//       browser) → a text envelope: vowels open, consonants half, spaces and punctuation close.
-//       Timed by audio.currentTime when there is audio, else by the estimated speaking time.
+// 1. Amplitude source (chosen by the controller's say(), always on the AUDIO clock, and only once the
+//    line's sound has started — the mouth rests while TTS loads):
+//    a. the server's lip-sync envelope (x-tts-env, one byte per 20 ms) at audio.currentTime + AUDIO_LEAD_MS;
+//    b. a level callback / the app mouth (src/lib/audio/lipsync.ts, driven by the player from the same envelope);
+//    c. a Web Audio AnalyserNode on the playing <audio> element (RMS, preallocated buffer);
+//    d. none of those (element already wired to another AudioContext, CORS, captions only) → a text
+//       envelope: vowels open, consonants half, spaces and punctuation close, timed by audio.currentTime
+//       or by the line's own duration.
 // 2. Smoothing (MouthState): fast attack (30 ms) / slower release (90 ms) envelope, hysteresis
 //    between frames, a 60 ms minimum hold per frame (no flicker), back to mouth_rest after 120 ms
 //    of silence at the end of a sentence.
@@ -103,6 +105,23 @@ export function analyserLevel(an: AnalyserNode): number {
   let sum = 0;
   for (let i = 0; i < buf.length; i++) sum += buf[i] * buf[i];
   return Math.min(1, Math.sqrt(sum / buf.length) * 4.5);
+}
+
+/** The server's lip-sync envelope (x-tts-env): one byte (0..255) per 20 ms of the clip. */
+export const ENV_STEP_MS = 20;
+/**
+ * How far the mouth leads the sound (ms of wall time). The envelope is read ahead so the attack smoothing
+ * (ATTACK_MS) never makes the mouth open after the voice; same value as the app player (src/lib/audio/lipsync.ts).
+ */
+export const AUDIO_LEAD_MS = 45;
+
+/**
+ * Envelope value (0..1) for audio time `tSec` (audio.currentTime), read `leadMs` ahead. Indexed by the AUDIO clock,
+ * so the mouth follows what is actually playing (seeks, stalls and playbackRate included), never a timer.
+ */
+export function envelopeLevel(env: Uint8Array, tSec: number, leadMs = AUDIO_LEAD_MS, stepMs = ENV_STEP_MS): number {
+  const i = Math.floor((tSec * 1000 + leadMs) / stepMs);
+  return i >= 0 && i < env.length ? env[i] / 255 : 0;
 }
 
 const VOWELS = "aeiouoʻ'‘’AEIOU";

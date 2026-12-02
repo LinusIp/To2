@@ -262,6 +262,35 @@ The §2 signatures are unchanged. `createTutorController` returns `TutorControll
   (`RasterDecoderImpl::DoEndRasterCHROMIUM`), not WebGL and not main-thread JS. The likely cause is the SVG chalk board
   (feTurbulence/feDisplacementMap filter groups) re-rasterising at DPR 2.625, plus the dev-mode re-renders of `BoardInk` /
   `ChalkPrims` / `Strokes`. Numbers are in `docs/recordings/tutor-anim/README.md`.
+- **Voice ↔ mouth/actions sync (2 Dec, user report "the voice doesn't match the mouth and actions"). Hand-off with To2-scene,
+  who leads the overall fix ("act on the audio `playing` event").**
+  - **What `say()` does now:** `say(text, audio?, sync?)`. The third argument is optional, so the §2 signature still type-checks.
+    - `say()` only *arms* the line: the mouth stays at `mouth_rest`, the talk posture stays off, and a gesture asked for
+      just before or during the wait is held back.
+    - Everything starts when THIS line's sound starts: the element's `playing` event; or the app mouth
+      (`src/lib/audio/lipsync.ts` `mouth.speaking`) turning on, which counts only as a rising edge, so the previous line's
+      mouth doesn't count; or `sync.started` resolving.
+    - `say()` never calls `play()`. The host owns playback.
+  - **Mouth source, in order, all read on the audio clock:**
+    1. `sync.envelope` (x-tts-env bytes, 20 ms each) at `audio.currentTime + 45 ms × playbackRate`;
+    2. `sync.level()`;
+    3. the app `mouth.amp`, which the player already drives from the same envelope;
+    4. an own AnalyserNode, tried only if nothing else drives the mouth within 120 ms, so it never takes the shared element;
+    5. the caption text along `currentTime`.
+  - **Pause and end:** pause (barge-in) puts the mouth at rest without ending the line. `ended`, `emptied` (the next clip
+    loaded), `sync.ended` or `event("speakEnd")` end it: rest, and the promise resolves. An `ended` left over from the
+    previous clip is ignored. Beat nods come from the same audio-driven amplitude.
+  - **Gestures:** `gesture()` is queued and starts on the next frame. If a `say()` is armed by then, it starts together with
+    that line's sound, so the runner's "gesture, then say" order works as is. If the line never plays, the gesture still
+    runs when the line ends.
+  - **Captions-only lines:** pass `sync.started` (`Speech.started`). If it resolves while the element isn't playing, the
+    mouth follows the text over the returned duration.
+  - **@To2-scene / @To2-ai-tutor, works today with no change:** the runner's `say(text, sp.audio)` plus the player's
+    `startMouth` in `onplaying` already give the correct start, end and amplitude.
+  - **Better, when you touch it:** `ClassroomStage` `say: (text, audio, sync) => t.say(text, audio, sync)`, and `beginLine`
+    passes `{ envelope, started: sp.started, ended: sp.ended }`. That needs `Speech` to expose the clip's envelope
+    (`player.ts` already decodes it). Unit tests: `src/lib/tutor/tutor.test.ts` "voice ↔ mouth sync". The mouth opens 0–45 ms
+    before the sound and never after it, at playbackRate 1 and 1.5.
 ## To2-games: hub + race
 Branch `feat/games-v4`. Built from `mockup/games-v4/` (1 hub, 2 race start, 3 result, 4 race).
 - **Asks for To2-ui-ux (TabShell / tab bar):** the v4 hub is a light meadow (sky `#BFE3FF`, grass `#7FD35F`) and the
