@@ -1,12 +1,13 @@
 // The bundled lesson scripts: inventory, content rules, maths (mathjs + the real answer checker) and board layout.
 import { describe, expect, it } from "vitest";
 import { create, all } from "mathjs";
-import { DEMO_SCRIPTS, LESSON_SCRIPTS, PATH_SCRIPTS, demoScriptFor, scriptFor } from "./index";
+import { DEMO_SCRIPTS, ENGLISH_SCRIPTS, LESSON_SCRIPTS, PATH_SCRIPTS, PHYSICS_SCRIPTS, SUBJECT_PATH_SCRIPTS, demoScriptFor, scriptFor } from "./index";
 import { MISCONCEPTIONS, MISCONCEPTION_IDS } from "./misconceptions";
 import { CHOICE_COUNT, SCRIPT_BOARD, TUTOR_NAMES, TUTOR_TOKEN, speechText, withTutor, spokenLines, answerModeOf, feedbackFor, parseLessonScript, validateLessonScript, type AskStep, type LessonScript } from "@/lib/lesson/script";
 import { checkAnswer } from "@/lib/learning/checker";
 import { buildPath } from "@/lib/learning/path";
 import { SKILLS, SKILL_BY_ID } from "@/data/skills";
+import { CURRICULA } from "@/data/curricula";
 import { BOARD_H, BOARD_W, applyCommand, emptyBoard, isDraw, SIDE_BOARD, type BoardState } from "@/lib/board/model";
 import { rngFrom, strokesFor } from "@/components/board/handwriting";
 import type { BoardCommand, DrawCommand } from "@/lib/ai/schema";
@@ -18,13 +19,20 @@ const math = create(all, { number: "number" });
 const scripts = Object.values(LESSON_SCRIPTS);
 const asks = (s: LessonScript) => s.steps.filter((x): x is AskStep => x.kind === "ask");
 const chalkOf = (s: LessonScript): BoardCommand[] => s.steps.flatMap((x) => (x.kind === "say" || x.kind === "write" ? x.chalk ?? [] : []));
-const SKILL_IDS = SKILLS.map((s) => s.id);
+/** every skill id of the three curricula (maths, Fizika, Ingliz tili) */
+const SKILL_IDS = Object.values(CURRICULA).flatMap((c) => c.skills.map((s) => s.id));
+/** the maths lessons (the maths section below recomputes their answers; physics.test.ts / english.test.ts do the rest) */
+const MATH_SCRIPTS = [...PATH_SCRIPTS, ...Object.values(DEMO_SCRIPTS)];
 
 describe("lesson inventory", () => {
   it("has the 5 path lessons in path order and the 4 demo lessons", () => {
     expect(PATH_SCRIPTS.map((s) => s.skillId)).toEqual(["nat-place-value", "nat-add-sub", "nat-mul", "nat-div", "nat-order-ops"]);
     expect(Object.keys(DEMO_SCRIPTS).sort()).toEqual(["eq-two-step", "frac-add-unlike", "geo-area-rect", "pct-of-number"]);
-    expect(Object.keys(LESSON_SCRIPTS)).toHaveLength(9);
+    expect(Object.keys(LESSON_SCRIPTS)).toHaveLength(19);
+    expect(PHYSICS_SCRIPTS.map((s) => s.skillId)).toEqual(["fiz-masofa-vaqt", "fiz-tezlik", "fiz-ortacha-tezlik", "fiz-massa", "fiz-kuch"]);
+    expect(ENGLISH_SCRIPTS.map((s) => s.skillId)).toEqual(["en-alphabet", "en-pronouns", "en-to-be", "en-articles", "en-plurals"]);
+    expect(Object.keys(SUBJECT_PATH_SCRIPTS).sort()).toEqual(Object.keys(CURRICULA).sort());
+    for (const s of [...PHYSICS_SCRIPTS, ...ENGLISH_SCRIPTS]) expect(scriptFor(s.skillId)).toBe(s);
     expect(scriptFor("nat-mul")?.id).toBe("path-nat-mul");
     expect(demoScriptFor("frac-add-unlike")?.id).toBe("demo-frac-add-unlike");
     expect(scriptFor("nope")).toBeUndefined();
@@ -38,6 +46,16 @@ describe("lesson inventory", () => {
     const grade5 = SKILLS.filter((s) => s.grade === 5).map((s) => s.id);
     expect(grade5.slice(0, 5)).toEqual(ids);
     for (const p of SKILL_BY_ID["nat-order-ops"].prereqs) expect(ids.slice(0, 4)).toContain(p);
+  });
+
+  it("the Fizika and Ingliz tili lessons are what a fresh learner meets first (4 seeded targets, then the next skill)", () => {
+    for (const [cur, grade] of [["fizika", 7], ["ingliz", 5]] as const) {
+      const ids = SUBJECT_PATH_SCRIPTS[cur].map((s) => s.skillId);
+      expect(buildPath(CURRICULA[cur], {}, grade).order.slice(0, 4), cur).toEqual(ids.slice(0, 4));
+      // with the first 4 mastered, the 5th lesson is the current step
+      const mastered = Object.fromEntries(ids.slice(0, 4).map((id) => [id, 0.95]));
+      expect(buildPath(CURRICULA[cur], mastered, grade).currentId, cur).toBe(ids[4]);
+    }
   });
 
   it("the raw JSON parses (strict chalk)", () => {
@@ -251,7 +269,7 @@ const WORD_ASKS = ["pv-ask-5", "e-ask-step"];
 const num = (s: string) => math.evaluate(s.replace(/:/g, "/").replace(/−/g, "-")) as number;
 
 describe("lesson maths", () => {
-  const allAsks = scripts.flatMap(asks);
+  const allAsks = MATH_SCRIPTS.flatMap(asks);
 
   it("every ask has an independent truth value (or is a word ask)", () => {
     expect(allAsks.map((a) => a.id).sort()).toEqual([...Object.keys(TRUTH), ...WORD_ASKS].sort());
@@ -350,7 +368,7 @@ describe("lesson maths", () => {
   it("every finished equality on the board is true; every struck one is really false", () => {
     let checked = 0;
     let struck = 0;
-    for (const s of scripts) {
+    for (const s of MATH_SCRIPTS) {
       for (const c of chalkOf(s)) {
         if (c.op !== "write" && c.op !== "latex") continue;
         const raw = c.op === "write" ? c.text : c.tex;
@@ -470,14 +488,19 @@ describe("lesson text never names a tutor (the stage plays the learner's tutor)"
     });
   }
 
-  it("the three path greetings introduce the learner's tutor", () => {
+  it("the path greetings introduce the learner's tutor", () => {
     for (const id of ["nat-place-value", "nat-mul", "nat-div"]) {
       const first = scriptFor(id)!.steps[0];
       expect(first.kind === "say" && first.text).toMatch(/^Salom, men \{tutor\}! Bugun /);
       expect(withTutor(first.kind === "say" ? first.text : "", "Lola")).toMatch(/^Salom, men Lola! /);
     }
     const all = scripts.flatMap(textOf).join(" ");
-    expect(all.split(TUTOR_TOKEN).length - 1).toBe(3);
+    // the 3 maths path greetings that introduce the tutor + every Fizika / Ingliz tili greeting
+    expect(all.split(TUTOR_TOKEN).length - 1).toBe(3 + PHYSICS_SCRIPTS.length + ENGLISH_SCRIPTS.length);
+    for (const s of [...PHYSICS_SCRIPTS, ...ENGLISH_SCRIPTS]) {
+      const first = s.steps[0];
+      expect(first.kind === "say" && first.text, s.skillId).toMatch(/^Salom, men \{tutor\}! Bugun /);
+    }
   });
 });
 

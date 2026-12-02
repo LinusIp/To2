@@ -1,0 +1,169 @@
+{
+  "id": "path-en-plurals",
+  "skillId": "en-plurals",
+  "title": "Otlarning ko‘pligi: -s / -es",
+  "skills": ["en-plurals", "en-articles"],
+  "steps": [
+    {
+      "kind": "say",
+      "id": "el-hello",
+      "text": "Salom, men {tutor}! Bugun inglizcha ko‘plikni o‘rganamiz.",
+      "emotion": "happy",
+      "gesture": "wave",
+      "look": "learner"
+    },
+    {
+      "kind": "write",
+      "id": "el-s",
+      "text": "Inglizchada ko‘plik uchun so‘z oxiriga s qo‘shamiz. Buk, buks.",
+      "chalk": [
+        { "op": "write", "id": "b", "x": 40, "y": 30, "text": "book — books", "size": "m" },
+        { "op": "divider", "id": "div", "x": 640 },
+        { "op": "write", "id": "s1", "x": 660, "y": 40, "text": "-s: kitoblar", "size": "s", "color": "yellow" }
+      ],
+      "english": [{ "word": "book", "say": "buk" }, { "word": "books", "say": "buks" }]
+    },
+    {
+      "kind": "write",
+      "id": "el-es",
+      "text": "So‘z s, sh, ch yoki x bilan tugasa, e va s qo‘shamiz. O‘qilishi boksiz.",
+      "chalk": [
+        { "op": "write", "id": "x", "x": 40, "y": 105, "text": "box — boxes", "size": "m" },
+        { "op": "write", "id": "s2", "x": 660, "y": 92, "text": "s x sh ch: -es", "size": "s", "color": "yellow" }
+      ],
+      "english": [{ "word": "boxes", "say": "boksiz" }]
+    },
+    {
+      "kind": "say",
+      "id": "el-num",
+      "text": "Diqqat: o‘zbekchada ikkita kitob deymiz, kitoblar emas. Inglizchada esa son bilan ham ko‘plik qo‘shiladi: tu buks.",
+      "emotion": "neutral",
+      "gesture": "point",
+      "look": "board",
+      "chalk": [{ "op": "write", "id": "two", "x": 40, "y": 180, "text": "two books", "size": "m" }],
+      "english": [{ "word": "two books", "say": "tu buks" }]
+    },
+    {
+      "kind": "write",
+      "id": "el-q1",
+      "text": "Endi sen: uchta ruchka.",
+      "chalk": [{ "op": "write", "id": "q1", "x": 40, "y": 255, "text": "three ___ (pen)", "size": "m" }]
+    },
+    {
+      "kind": "ask",
+      "id": "el-ask-pens",
+      "text": "Uchta ruchka inglizchada qanday bo‘ladi?",
+      "expect": { "kind": "choice", "answer": "pens", "choices": ["pen", "pens", "penes"], "prompt": "three ___" },
+      "answerMode": "choice",
+      "skills": ["en-plurals"],
+      "hints": ["Tu buks kabi: son bilan ham ko‘plik qo‘shiladi.", "Pen s, sh, ch yoki x bilan tugamaydi, shuning uchun faqat s qo‘shamiz."],
+      "right": "To‘g‘ri, sri penz! Uchta ruchka.",
+      "wrong": "Deyarli! Son bilan ham ko‘plik kerak.",
+      "distractors": [
+        {
+          "answer": "pen",
+          "misconception": "no-plural-after-number",
+          "feedback": "O‘zbekchada uchta ruchka deymiz, lekin inglizchada son bilan ham s qo‘shamiz."
+        },
+        {
+          "answer": "penes",
+          "misconception": "es-for-every-word",
+          "feedback": "Pen so‘zi s, sh, ch yoki x bilan tugamaydi. Shuning uchun faqat s qo‘shamiz."
+        }
+      ],
+      "english": [
+        { "word": "two books", "say": "tu buks" },
+        { "word": "pen", "say": "pen" },
+        { "word": "three", "say": "sri" },
+        { "word": "pens", "say": "penz" }
+      ]
+    },
+    {
+      "kind": "write",
+      "id": "el-q1-done",
+      "chalk": [{ "op": "write", "id": "q1", "x": 40, "y": 255, "text": "three pens", "size": "m", "color": "green" }]
+    },
+    {
+      "kind": "write",
+      "id": "el-q2",
+      "text": "Endi avtobus: bas.",
+      "chalk": [{ "op": "write", "id": "q2", "x": 40, "y": 330, "text": "bus — ?", "size": "m" }],
+      "english": [{ "word": "bus", "say": "bas" }]
+    },
+    {
+      "kind": "ask",
+      "id": "el-ask-buses",
+      "text": "Ko‘plikda qanday yoziladi?",
+      "expect": { "kind": "choice", "answer": "buses", "choices": ["buss", "buses", "bus"], "prompt": "bus — ?" },
+      "answerMode": "choice",
+      "skills": ["en-plurals"],
+      "hints": ["Bas so‘zi s bilan tugaydi.", "S bilan tugasa, e va s qo‘shamiz: basiz."],
+      "right": "Barakalla, basiz!",
+      "wrong": "Hechqisi yo‘q! So‘z qaysi harf bilan tugashiga qara.",
+      "distractors": [
+        {
+          "answer": "buss",
+          "misconception": "s-after-sibilant",
+          "feedback": "Faqat s qo‘shsak, ikki s yonma-yon qoladi. S bilan tugasa, e va s qo‘shamiz."
+        },
+        {
+          "answer": "bus",
+          "misconception": "plural-unchanged",
+          "feedback": "Bu birlik, ya'ni bitta avtobus. Ko‘plik uchun oxiriga qo‘shimcha kerak."
+        }
+      ],
+      "english": [{ "word": "bus", "say": "bas" }, { "word": "buses", "say": "basiz" }]
+    },
+    {
+      "kind": "write",
+      "id": "el-answer",
+      "text": "Javob: basiz.",
+      "chalk": [
+        { "op": "write", "id": "q2", "x": 40, "y": 330, "text": "bus —", "size": "m" },
+        { "op": "write", "id": "ans", "x": 240, "y": 330, "text": "buses", "size": "m", "color": "yellow" },
+        { "op": "ellipse", "id": "ring", "x": 228, "y": 313, "w": 220, "h": 82, "color": "yellow" },
+        { "op": "tick", "id": "ok", "x": 456, "y": 342 }
+      ],
+      "english": [{ "word": "buses", "say": "basiz" }]
+    },
+    {
+      "kind": "write",
+      "id": "el-q3",
+      "text": "Oxirgisi: ikkita olma.",
+      "chalk": [{ "op": "write", "id": "q3", "x": 40, "y": 450, "text": "two ___ (apple)", "size": "s" }]
+    },
+    {
+      "kind": "ask",
+      "id": "el-ask-apples",
+      "text": "Ikkita olma inglizchada qanday?",
+      "expect": { "kind": "choice", "answer": "apples", "choices": ["apples", "apple", "applees"], "prompt": "two ___" },
+      "answerMode": "choice",
+      "skills": ["en-plurals"],
+      "hints": ["Son bilan ham ko‘plik qo‘shamiz.", "Epl s, sh, ch yoki x bilan tugamaydi, faqat s qo‘shamiz."],
+      "right": "Zo‘r, tu epls!",
+      "wrong": "Deyarli! Son bilan ham ko‘plik kerak.",
+      "distractors": [
+        { "answer": "apple", "misconception": "no-plural-after-number", "feedback": "Inglizchada son bilan ham s qo‘shamiz. Ikkita olma, tu epls." },
+        {
+          "answer": "applees",
+          "misconception": "es-for-every-word",
+          "feedback": "E va s faqat s, sh, ch yoki x bilan tugagan so‘zlarga qo‘shiladi. Epl esa boshqa harf bilan tugaydi."
+        }
+      ],
+      "english": [{ "word": "two", "say": "tu" }, { "word": "apples", "say": "epls" }, { "word": "apple", "say": "epl" }]
+    },
+    {
+      "kind": "write",
+      "id": "el-q3-done",
+      "chalk": [{ "op": "write", "id": "q3", "x": 40, "y": 450, "text": "two apples", "size": "m", "color": "green" }]
+    },
+    {
+      "kind": "say",
+      "id": "el-bye",
+      "text": "Sen ko‘plikni o‘rganding! Ko‘pincha s, ba'zan e va s qo‘shamiz.",
+      "emotion": "excited",
+      "gesture": "celebrate",
+      "look": "learner"
+    }
+  ]
+}

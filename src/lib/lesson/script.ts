@@ -74,6 +74,25 @@ export const Distractor = z.object({
   feedback: spoken,
 });
 
+/**
+ * An English word or short phrase inside an Uzbek line (English lessons). The Uzbek voice cannot read English
+ * spelling, so the spoken text carries `say`, the way the Uzbek voice reads it ("ticher"), and the board shows `word`,
+ * the real spelling ("teacher"). Listing it marks the line, so a runner/TTS can treat it specially later (show `word`
+ * in the caption with `englishCaption`, switch to an English voice…).
+ */
+export const EnglishWord = z.object({
+  word: z
+    .string()
+    .trim()
+    .min(1)
+    .max(40)
+    .regex(/^[A-Za-z][A-Za-z ._-]*$/, "word must be English letters (real spelling)"),
+  say: z.string().trim().min(1).max(40),
+});
+const englishList = z.array(EnglishWord).min(1).max(8);
+/** At most this many English items in one spoken line (the voice is Uzbek). */
+export const MAX_ENGLISH_PER_LINE = 2;
+
 export const SayStep = z.object({
   kind: z.literal("say"),
   id: stepId,
@@ -82,12 +101,14 @@ export const SayStep = z.object({
   gesture: z.enum(GESTURES).optional(),
   look: z.enum(LOOK_TARGETS).optional(),
   chalk: chalkList.optional(),
+  english: englishList.optional(),
 });
 export const WriteStep = z.object({
   kind: z.literal("write"),
   id: stepId,
   text: spoken.optional(),
   chalk: chalkList.min(1, "a write step needs at least one chalk command"),
+  english: englishList.optional(),
 });
 export const AskStep = z.object({
   kind: z.literal("ask"),
@@ -100,6 +121,7 @@ export const AskStep = z.object({
   answerMode: z.enum(ANSWER_MODES).optional(),
   skills: skillTags.optional(),
   distractors: z.array(Distractor).max(6).optional(),
+  english: englishList.optional(),
 });
 export const PauseStep = z.object({ kind: z.literal("pause"), ms: z.number().int().min(0).max(10_000) });
 
@@ -120,6 +142,7 @@ export type WriteStep = z.infer<typeof WriteStep>;
 export type AskStep = z.infer<typeof AskStep>;
 export type PauseStep = z.infer<typeof PauseStep>;
 export type Distractor = z.infer<typeof Distractor>;
+export type EnglishWord = z.infer<typeof EnglishWord>;
 export type Step = z.infer<typeof Step>;
 export type LessonScript = z.infer<typeof LessonScript>;
 
@@ -221,7 +244,8 @@ export interface ScriptIssue {
     | "skill-tags"
     | "distractors"
     | "apostrophe"
-    | "tutor-name";
+    | "tutor-name"
+    | "english";
   message: string;
 }
 
@@ -248,6 +272,50 @@ const TUTOR_NAME_RE = new RegExp(
     String.raw`)(?![\p{L}‘'])`,
   "iu",
 );
+
+// ── English words in Uzbek lines ───────────────────────────────────────────
+
+/** A whole-word, case-insensitive matcher for one spoken form (letters and ‘ ' count as word characters). */
+const wordRe = (form: string, flags = "iu") =>
+  new RegExp(String.raw`(?<![\p{L}‘'])` + form.trim().replace(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`).replace(/\s+/g, String.raw`\s+`) + String.raw`(?![\p{L}‘'])`, flags);
+
+/** The English items a step lists (empty for steps without English). */
+export function englishOf(step: Step): EnglishWord[] {
+  return step.kind === "pause" ? [] : step.english ?? [];
+}
+
+/** How many English items (their spoken forms) a line contains. */
+export function englishCount(text: string, words: EnglishWord[]): number {
+  // longest forms first, so "ay em" is counted once and not again as "em"
+  let rest = text;
+  let n = 0;
+  for (const w of [...words].sort((a, b) => b.say.length - a.say.length)) {
+    const re = wordRe(w.say, "giu");
+    rest = rest.replace(re, () => {
+      n++;
+      return " ";
+    });
+  }
+  return n;
+}
+
+/** The spoken lines of a script that contain English (what the voice has to say in English), in order. */
+export function englishLines(script: LessonScript): { stepId: string; label: string; text: string }[] {
+  return script.steps.flatMap((step) => {
+    const words = englishOf(step);
+    if (!words.length || !("id" in step)) return [];
+    return spokenLines(step)
+      .filter((l) => englishCount(l.text, words) > 0)
+      .map((l) => ({ stepId: step.id, ...l }));
+  });
+}
+
+/** A caption with the real English spelling in place of the Uzbek reading ("Shi iz e ticher" → "She is a teacher"). */
+export function englishCaption(text: string, words: EnglishWord[]): string {
+  let out = text;
+  for (const w of [...words].sort((a, b) => b.say.length - a.say.length)) out = out.replace(wordRe(w.say, "giu"), w.word);
+  return out;
+}
 
 /** Put the learner's tutor name into a line ("Salom, men {tutor}!" → "Salom, men Ziyo!"). */
 export function withTutor(text: string, tutorName: string): string {
@@ -349,6 +417,7 @@ export function validateLessonScript(script: LessonScript, opts: ValidateOptions
 
   const seen = new Set<string>();
   const drawn = new Set<string>();
+  const boardText: string[] = [];
   let strikes = 0;
   let asks = 0;
 
@@ -366,6 +435,25 @@ export function validateLessonScript(script: LessonScript, opts: ValidateOptions
       for (const ph of text.match(/\{[^}]*\}/g) ?? [])
         if (ph !== TUTOR_TOKEN) add("error", i, step, "tutor-name", `${label} has the unknown placeholder ${ph}; only ${TUTOR_TOKEN} exists: "${text}"`);
       if (OKINA_NOT_TYPOGRAPHIC.test(text)) add("warn", i, step, "apostrophe", `${label} writes o'/g' without the typographic ‘ (o‘, g‘): "${text}"`);
+    }
+    // English: every listed word is said (its Uzbek reading is in a line of this step), stands on the board (this
+    // step's chalk or earlier, or the ask's answers), and no line carries more than MAX_ENGLISH_PER_LINE items
+    for (const c of step.kind === "say" || step.kind === "write" ? step.chalk ?? [] : [])
+      if (c.op === "write") boardText.push(c.text);
+    const words = englishOf(step);
+    if (words.length) {
+      const lines = spokenLines(step);
+      const shown = [...boardText, ...(step.kind === "ask" ? [...(step.expect.choices ?? []), step.expect.prompt ?? "", step.expect.answer] : [])];
+      for (const w of words) {
+        if (!lines.some((l) => wordRe(w.say).test(l.text)))
+          add("error", i, step, "english", `"${w.word}" is listed but its spoken form "${w.say}" is in no line of this step`);
+        if (!shown.some((t) => wordRe(w.word).test(t)))
+          add("error", i, step, "english", `"${w.word}" is not on the board (write the real spelling before or while it is said)`);
+      }
+      for (const { label, text } of lines) {
+        const n = englishCount(text, words);
+        if (n > MAX_ENGLISH_PER_LINE) add("error", i, step, "english", `${label} has ${n} English items (max ${MAX_ENGLISH_PER_LINE}): "${text}"`);
+      }
     }
     if (step.kind === "ask") {
       asks++;

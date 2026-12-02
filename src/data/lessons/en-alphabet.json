@@ -1,0 +1,156 @@
+{
+  "id": "path-en-alphabet",
+  "skillId": "en-alphabet",
+  "title": "Alifbo va harflar talaffuzi",
+  "skills": ["en-alphabet"],
+  "steps": [
+    {
+      "kind": "say",
+      "id": "ea-hello",
+      "text": "Salom, men {tutor}! Bugun ingliz alifbosini o‘rganamiz.",
+      "emotion": "happy",
+      "gesture": "wave",
+      "look": "learner"
+    },
+    {
+      "kind": "ask",
+      "id": "ea-ask-26",
+      "text": "Ingliz alifbosida nechta harf bor? Taxmin qil!",
+      "expect": { "kind": "number", "answer": "26", "choices": ["26", "29", "33"] },
+      "answerMode": "choice",
+      "skills": ["en-alphabet"],
+      "hints": ["O‘zbek alifbosidan kamroq: inglizchada o‘, g‘, sh va ch harflari yo‘q.", "Yigirma oltita."],
+      "right": "To‘g‘ri, yigirma olti harf!",
+      "wrong": "Deyarli! Ingliz alifbosi o‘zbek alifbosidan qisqaroq.",
+      "distractors": [
+        {
+          "answer": "29",
+          "misconception": "uzbek-alphabet-count",
+          "feedback": "Yigirma to‘qqiz, bu o‘zbek lotin alifbosi. Ingliz alifbosida yigirma olti harf bor."
+        },
+        {
+          "answer": "33",
+          "misconception": "russian-alphabet-count",
+          "feedback": "O‘ttiz uch, bu rus alifbosi. Ingliz alifbosida yigirma olti harf bor."
+        }
+      ]
+    },
+    {
+      "kind": "write",
+      "id": "ea-board",
+      "text": "Mana ular, yigirma olti harf. Unli harflarni ko‘k rangda yozdim.",
+      "chalk": [
+        { "op": "write", "id": "r1", "x": 40, "y": 30, "text": "A B C D E F G H I", "size": "s" },
+        { "op": "write", "id": "r2", "x": 40, "y": 80, "text": "J K L M N O P Q R", "size": "s" },
+        { "op": "write", "id": "r3", "x": 40, "y": 130, "text": "S T U V W X Y Z", "size": "s" },
+        { "op": "divider", "id": "div", "x": 640 },
+        { "op": "write", "id": "vow", "x": 40, "y": 200, "text": "A E I O U", "size": "m", "color": "blue" }
+      ]
+    },
+    {
+      "kind": "say",
+      "id": "ea-names1",
+      "text": "Harflarning nomi o‘zbekchadan farq qiladi. Birinchi harf ey deb o‘qiladi.",
+      "emotion": "neutral",
+      "gesture": "point",
+      "look": "board",
+      "chalk": [{ "op": "write", "id": "n1", "x": 660, "y": 40, "text": "A — ey", "size": "s", "color": "yellow" }],
+      "english": [{ "word": "A", "say": "ey" }]
+    },
+    {
+      "kind": "say",
+      "id": "ea-names2",
+      "text": "Beshinchi harf i deb o‘qiladi. To‘qqizinchisi esa ay.",
+      "emotion": "neutral",
+      "gesture": "point",
+      "look": "board",
+      "chalk": [
+        { "op": "write", "id": "n2", "x": 660, "y": 92, "text": "E — i", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "n3", "x": 660, "y": 144, "text": "I — ay", "size": "s", "color": "yellow" }
+      ],
+      "english": [{ "word": "E", "say": "i" }, { "word": "I", "say": "ay" }]
+    },
+    {
+      "kind": "ask",
+      "id": "ea-ask-a",
+      "text": "Men ey deyman. Bu qaysi harf?",
+      "expect": { "kind": "choice", "answer": "A", "choices": ["E", "A", "I"] },
+      "answerMode": "choice",
+      "skills": ["en-alphabet"],
+      "hints": ["Doskaga qara: ey, bu alifboning birinchi harfi.", "Ey deb o‘qiladigan harf alifboda birinchi turadi."],
+      "right": "To‘g‘ri, bu A harfi!",
+      "wrong": "Deyarli! Doskadagi harflar nomiga qara.",
+      "distractors": [
+        { "answer": "E", "misconception": "a-e-name-swap", "feedback": "E harfi ey emas, i deb o‘qiladi. Bizga birinchi harf kerak." },
+        { "answer": "I", "misconception": "a-i-name-swap", "feedback": "Bu harf ay deb o‘qiladi. Bizga esa birinchi harf kerak." }
+      ],
+      "english": [{ "word": "A", "say": "ey" }, { "word": "E", "say": "i" }, { "word": "I", "say": "ay" }]
+    },
+    {
+      "kind": "ask",
+      "id": "ea-ask-i",
+      "text": "Endi men ay deyman. Qaysi harf?",
+      "expect": { "kind": "choice", "answer": "I", "choices": ["I", "A", "E"] },
+      "answerMode": "choice",
+      "skills": ["en-alphabet"],
+      "hints": ["Doskada ay deb o‘qiladigan harfni top.", "Bu harf o‘zbekcha i ga o‘xshaydi, lekin nomi ay."],
+      "right": "Barakalla, to‘g‘ri topding!",
+      "wrong": "Hechqisi yo‘q! Doskadagi nomlarga qara.",
+      "distractors": [
+        { "answer": "A", "misconception": "a-i-name-swap", "feedback": "Birinchi harfning nomi ey. Ay deb o‘qiladigani boshqa harf." },
+        { "answer": "E", "misconception": "e-i-name-swap", "feedback": "Bu harfning nomi i, ay emas. Doskaga yana bir qara." }
+      ],
+      "english": [{ "word": "I", "say": "ay" }, { "word": "A", "say": "ey" }, { "word": "E", "say": "i" }]
+    },
+    {
+      "kind": "write",
+      "id": "ea-spell",
+      "text": "Endi harflardan so‘z yasaymiz.",
+      "chalk": [{ "op": "write", "id": "sp", "x": 40, "y": 300, "text": "C-A-T", "size": "m" }]
+    },
+    {
+      "kind": "ask",
+      "id": "ea-ask-cat",
+      "text": "Si-ey-ti: bu qaysi so‘z?",
+      "expect": { "kind": "choice", "answer": "cat", "choices": ["cat", "kat", "set"] },
+      "answerMode": "choice",
+      "skills": ["en-alphabet"],
+      "hints": ["Birinchi harf si, u C harfi.", "Ikkinchi harf ey, u A harfi."],
+      "right": "To‘g‘ri, ket! Ya'ni mushuk.",
+      "wrong": "Deyarli! Doskadagi harflarni birma-bir o‘qi.",
+      "distractors": [
+        {
+          "answer": "kat",
+          "misconception": "spell-by-uzbek-sound",
+          "feedback": "Bu so‘z o‘zbekcha eshitilganidek yozilmaydi. Birinchi harf si, u C harfi."
+        },
+        {
+          "answer": "set",
+          "misconception": "a-e-name-swap",
+          "feedback": "Ikkinchi harf ey, u A harfi. Shuning uchun so‘z E bilan emas, A bilan yoziladi."
+        }
+      ],
+      "english": [{ "word": "C-A-T", "say": "si-ey-ti" }, { "word": "cat", "say": "ket" }, { "word": "C", "say": "si" }, { "word": "A", "say": "ey" }]
+    },
+    {
+      "kind": "write",
+      "id": "ea-answer",
+      "text": "Javob: ket, ya'ni mushuk.",
+      "chalk": [
+        { "op": "write", "id": "tr", "x": 660, "y": 196, "text": "cat — mushuk", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "ans", "x": 270, "y": 300, "text": "cat", "size": "m", "color": "yellow" },
+        { "op": "ellipse", "id": "ring", "x": 262, "y": 282, "w": 136, "h": 83, "color": "yellow" },
+        { "op": "tick", "id": "ok", "x": 407, "y": 312 }
+      ],
+      "english": [{ "word": "cat", "say": "ket" }]
+    },
+    {
+      "kind": "say",
+      "id": "ea-bye",
+      "text": "Sen ingliz alifbosi bilan tanishding! Harflarning nomini takrorlab yur.",
+      "emotion": "excited",
+      "gesture": "celebrate",
+      "look": "learner"
+    }
+  ]
+}

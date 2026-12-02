@@ -1,0 +1,180 @@
+{
+  "id": "path-fiz-masofa-vaqt",
+  "skillId": "fiz-masofa-vaqt",
+  "title": "Masofa va vaqt",
+  "skills": ["fiz-masofa-vaqt"],
+  "steps": [
+    {
+      "kind": "say",
+      "id": "mv-hello",
+      "text": "Salom, men {tutor}! Bugun fizikadan masofa va vaqtni o‘rganamiz.",
+      "emotion": "happy",
+      "gesture": "wave",
+      "look": "learner"
+    },
+    {
+      "kind": "write",
+      "id": "mv-dist",
+      "text": "Masofa, bu jism bosib o‘tgan yo‘lning uzunligi. Uni es harfi bilan belgilaymiz.",
+      "chalk": [{ "op": "write", "id": "s", "x": 40, "y": 30, "text": "s — masofa", "size": "m" }, { "op": "divider", "id": "div", "x": 640 }]
+    },
+    {
+      "kind": "say",
+      "id": "mv-units",
+      "text": "Masofani metr va kilometrda o‘lchaymiz. Bir kilometrda ming metr bor.",
+      "emotion": "neutral",
+      "gesture": "point",
+      "look": "board",
+      "chalk": [{ "op": "write", "id": "u1", "x": 660, "y": 40, "text": "1 km = 1000 m", "size": "s", "color": "yellow" }]
+    },
+    {
+      "kind": "ask",
+      "id": "mv-ask-m",
+      "text": "Uydan maktabgacha ikki kilometr. Bu necha metr?",
+      "expect": { "kind": "choice", "answer": "2000 m", "choices": ["200 m", "2000 m", "2 m"], "prompt": "2 km = ? m" },
+      "answerMode": "choice",
+      "skills": ["fiz-masofa-vaqt"],
+      "hints": ["Bir kilometrda ming metr bor, demak ikkini mingga ko‘paytiramiz.", "Ikki karra ming, ikki ming."],
+      "right": "To‘g‘ri, ikki ming metr!",
+      "wrong": "Deyarli! Bir kilometrda necha metr borligini esla.",
+      "distractors": [
+        {
+          "answer": "200 m",
+          "misconception": "km-m-factor-100",
+          "feedback": "Ikki yuz metr chiqdi, chunki yuzga ko‘paytirding. Bir kilometrda yuz emas, ming metr bor."
+        },
+        {
+          "answer": "2 m",
+          "misconception": "distance-unit-not-converted",
+          "feedback": "Ikki metr, bu bir qadam xolos. Kilometrni metrga o‘tkazish uchun mingga ko‘paytiramiz."
+        }
+      ]
+    },
+    {
+      "kind": "write",
+      "id": "mv-time",
+      "text": "Vaqtni te harfi bilan belgilaymiz. Bir soatda oltmish minut bor.",
+      "chalk": [
+        { "op": "write", "id": "u2", "x": 660, "y": 92, "text": "2 km = 2000 m", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "t", "x": 40, "y": 105, "text": "t — vaqt", "size": "m" },
+        { "op": "write", "id": "u3", "x": 660, "y": 144, "text": "1 soat = 60 min", "size": "s", "color": "yellow" }
+      ]
+    },
+    {
+      "kind": "ask",
+      "id": "mv-ask-min",
+      "text": "Kino ikki soat davom etdi. Bu necha minut?",
+      "expect": { "kind": "choice", "answer": "120 minut", "choices": ["120 minut", "200 minut", "62 minut"], "prompt": "2 soat = ? minut" },
+      "answerMode": "choice",
+      "skills": ["fiz-masofa-vaqt"],
+      "hints": ["Bir soatda oltmish minut, ikki soatda esa ikki marta oltmish.", "Oltmish qo‘shuv oltmish, bir yuz yigirma."],
+      "right": "Barakalla, bir yuz yigirma minut!",
+      "wrong": "Hechqisi yo‘q! Bir soatda necha minut borligini esla.",
+      "distractors": [
+        {
+          "answer": "200 minut",
+          "misconception": "hour-as-100-minutes",
+          "feedback": "Ikki yuz chiqdi, chunki bir soatni yuz minut deb olding. Bir soatda esa oltmish minut bor."
+        },
+        {
+          "answer": "62 minut",
+          "misconception": "add-unit-factor",
+          "feedback": "Oltmish va ikki qo‘shilib qoldi. Soatni minutga o‘tkazish uchun oltmishga ko‘paytiramiz."
+        }
+      ]
+    },
+    {
+      "kind": "write",
+      "id": "mv-bike",
+      "text": "Velosipedchi har soatda o‘n ikki kilometr yuradi. U uch soat yurdi.",
+      "chalk": [
+        { "op": "write", "id": "r1", "x": 40, "y": 195, "text": "1 soat: 12 km", "size": "m" },
+        { "op": "write", "id": "r2", "x": 40, "y": 270, "text": "3 soat: ?", "size": "m" }
+      ]
+    },
+    {
+      "kind": "ask",
+      "id": "mv-ask-36",
+      "text": "Har soatda yo‘lga o‘n ikki kilometr qo‘shiladi. Uch soatda qancha yo‘l bosadi?",
+      "expect": { "kind": "choice", "answer": "36 km", "choices": ["15 km", "36 km", "4 km"], "prompt": "3 soat: ? km" },
+      "answerMode": "choice",
+      "skills": ["fiz-masofa-vaqt"],
+      "hints": [
+        "Soat va kilometrni qo‘shmaymiz: har soatdagi yo‘lni soatlar soniga ko‘paytiramiz.",
+        "O‘n ikki karra uch: o‘n ikki, yigirma to‘rt, o‘ttiz olti."
+      ],
+      "right": "Zo‘r, o‘ttiz olti kilometr!",
+      "wrong": "Deyarli! Har soatda o‘n ikki kilometr, soatlar esa uchta.",
+      "distractors": [
+        {
+          "answer": "15 km",
+          "misconception": "add-speed-and-time",
+          "feedback": "O‘n besh chiqdi, chunki o‘n ikki va uch qo‘shildi. Kilometrga soatni qo‘shib bo‘lmaydi, ko‘paytiramiz."
+        },
+        {
+          "answer": "4 km",
+          "misconception": "divide-instead-of-multiply-distance",
+          "feedback": "To‘rt kilometr chiqdi, chunki bo‘linib qoldi. Uch soatda bir soatdagidan ko‘p yuriladi, demak ko‘paytiramiz."
+        }
+      ]
+    },
+    {
+      "kind": "write",
+      "id": "mv-answer",
+      "text": "Javob: o‘ttiz olti kilometr.",
+      "chalk": [
+        { "op": "write", "id": "r2", "x": 40, "y": 270, "text": "3 soat:", "size": "m" },
+        { "op": "write", "id": "c1", "x": 660, "y": 196, "text": "12 · 3 = 36", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "ans", "x": 290, "y": 270, "text": "36 km", "size": "m", "color": "yellow" },
+        { "op": "ellipse", "id": "ring", "x": 274, "y": 251, "w": 241, "h": 84, "color": "yellow" },
+        { "op": "tick", "id": "ok", "x": 523, "y": 282 }
+      ]
+    },
+    {
+      "kind": "say",
+      "id": "mv-rule",
+      "text": "Demak, masofa teng: har soatdagi yo‘l karra vaqt.",
+      "emotion": "neutral",
+      "gesture": "point",
+      "look": "board",
+      "chalk": [{ "op": "write", "id": "rule", "x": 40, "y": 375, "text": "s = 12 km · 3 = 36 km", "size": "s", "color": "green" }]
+    },
+    {
+      "kind": "write",
+      "id": "mv-try",
+      "text": "Endi o‘zing: piyoda har soatda besh kilometr yuradi, u to‘rt soat yurdi.",
+      "chalk": [{ "op": "write", "id": "try", "x": 40, "y": 440, "text": "5 km · 4 = ?", "size": "s" }]
+    },
+    {
+      "kind": "ask",
+      "id": "mv-ask-20",
+      "text": "Piyoda to‘rt soatda necha kilometr yuradi?",
+      "expect": { "kind": "number", "answer": "20", "prompt": "s = ? km" },
+      "answerMode": "type",
+      "skills": ["fiz-masofa-vaqt"],
+      "hints": ["Har soatdagi yo‘lni soatlar soniga ko‘paytir.", "Besh karra to‘rt."],
+      "right": "To‘g‘ri, yigirma kilometr!",
+      "wrong": "Hechqisi yo‘q! Besh kilometrni to‘rt marta qo‘sh.",
+      "distractors": [
+        {
+          "answer": "9",
+          "misconception": "add-speed-and-time",
+          "feedback": "To‘qqiz chiqdi, chunki besh va to‘rt qo‘shildi. Har soatdagi yo‘lni soatlar soniga ko‘paytiramiz."
+        }
+      ]
+    },
+    {
+      "kind": "write",
+      "id": "mv-done",
+      "chalk": [{ "op": "write", "id": "try", "x": 40, "y": 440, "text": "5 km · 4 = 20 km", "size": "s", "color": "green" }]
+    },
+    {
+      "kind": "say",
+      "id": "mv-bye",
+      "text": "Sen masofa va vaqtni o‘rganding! Keyingi darsda tezlik bilan tanishamiz.",
+      "emotion": "excited",
+      "gesture": "celebrate",
+      "look": "learner"
+    }
+  ]
+}

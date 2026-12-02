@@ -1,0 +1,145 @@
+{
+  "id": "path-en-pronouns",
+  "skillId": "en-pronouns",
+  "title": "Kishilik olmoshlari",
+  "skills": ["en-pronouns"],
+  "steps": [
+    {
+      "kind": "say",
+      "id": "ep-hello",
+      "text": "Salom, men {tutor}! Bugun inglizcha olmoshlarni o‘rganamiz: men, sen, u, biz, ular.",
+      "emotion": "happy",
+      "gesture": "wave",
+      "look": "learner"
+    },
+    {
+      "kind": "write",
+      "id": "ep-i",
+      "text": "Men, bu ay. Ingliz tilida u doim katta harf bilan yoziladi.",
+      "chalk": [{ "op": "write", "id": "i", "x": 40, "y": 30, "text": "men — I", "size": "m" }, { "op": "divider", "id": "div", "x": 640 }],
+      "english": [{ "word": "I", "say": "ay" }]
+    },
+    {
+      "kind": "write",
+      "id": "ep-you",
+      "text": "Sen va siz, ikkalasi ham yu.",
+      "chalk": [{ "op": "write", "id": "you", "x": 40, "y": 105, "text": "sen, siz — you", "size": "m" }],
+      "english": [{ "word": "you", "say": "yu" }]
+    },
+    {
+      "kind": "say",
+      "id": "ep-u",
+      "text": "O‘zbekchada u bitta so‘z, inglizchada esa uchta. O‘g‘il bola hi, qiz bola shi.",
+      "emotion": "neutral",
+      "gesture": "point",
+      "look": "board",
+      "chalk": [
+        { "op": "write", "id": "he", "x": 40, "y": 180, "text": "u — he / she / it", "size": "m" },
+        { "op": "write", "id": "n1", "x": 660, "y": 40, "text": "he: o‘g‘il bola", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "n2", "x": 660, "y": 92, "text": "she: qiz bola", "size": "s", "color": "yellow" }
+      ],
+      "english": [{ "word": "he", "say": "hi" }, { "word": "she", "say": "shi" }]
+    },
+    {
+      "kind": "say",
+      "id": "ep-it",
+      "text": "Narsa yoki hayvon haqida esa it deymiz. Masalan, kitob yoki mushuk.",
+      "emotion": "neutral",
+      "gesture": "point",
+      "look": "board",
+      "chalk": [{ "op": "write", "id": "n3", "x": 660, "y": 144, "text": "it: hayvon", "size": "s", "color": "yellow" }],
+      "english": [{ "word": "it", "say": "it" }]
+    },
+    {
+      "kind": "ask",
+      "id": "ep-ask-she",
+      "text": "Opam haqida gapiryapman: u o‘qituvchi. Inglizchada qaysi olmosh?",
+      "expect": { "kind": "choice", "answer": "she", "choices": ["he", "she", "it"] },
+      "answerMode": "choice",
+      "skills": ["en-pronouns"],
+      "hints": ["Opa, bu qiz bola.", "Qiz bola uchun shi deymiz."],
+      "right": "To‘g‘ri, shi! Opa qiz bola.",
+      "wrong": "Deyarli! Opa o‘g‘il bolami yoki qiz bolami?",
+      "distractors": [
+        { "answer": "he", "misconception": "pronoun-no-gender", "feedback": "Hi faqat o‘g‘il bolalar uchun. Qiz bola haqida shi deymiz." },
+        { "answer": "it", "misconception": "it-for-person", "feedback": "It narsa va hayvonlar uchun. Odam haqida bunday demaymiz." }
+      ],
+      "english": [{ "word": "she", "say": "shi" }, { "word": "he", "say": "hi" }, { "word": "it", "say": "it" }]
+    },
+    {
+      "kind": "write",
+      "id": "ep-we",
+      "text": "Men va do‘stim birga, ya'ni biz, inglizchada ui.",
+      "chalk": [{ "op": "write", "id": "we", "x": 40, "y": 255, "text": "biz — we", "size": "m" }],
+      "english": [{ "word": "we", "say": "ui" }]
+    },
+    {
+      "kind": "say",
+      "id": "ep-they",
+      "text": "Ular esa zey. Ular, bu boshqa odamlar yoki narsalar.",
+      "emotion": "neutral",
+      "gesture": "point",
+      "look": "board",
+      "chalk": [{ "op": "write", "id": "they", "x": 40, "y": 330, "text": "ular — they", "size": "m" }],
+      "english": [{ "word": "they", "say": "zey" }]
+    },
+    {
+      "kind": "ask",
+      "id": "ep-ask-we",
+      "text": "Men va akam futbol o‘ynaymiz. Inglizchada qaysi olmosh?",
+      "expect": { "kind": "choice", "answer": "we", "choices": ["they", "we", "you"] },
+      "answerMode": "choice",
+      "skills": ["en-pronouns"],
+      "hints": ["Gapiruvchining o‘zi ham bor: men va akam.", "Men ham bor bo‘lsam, ui deymiz."],
+      "right": "Barakalla, ui! Men va akam, ya'ni biz.",
+      "wrong": "Hechqisi yo‘q! Men ham shu guruhdaman, buni esla.",
+      "distractors": [
+        { "answer": "they", "misconception": "we-they-swap", "feedback": "Zey, bu ular, ya'ni boshqalar. Sen ham guruhda bo‘lsang, ui deymiz." },
+        { "answer": "you", "misconception": "you-for-we", "feedback": "Yu, bu sen yoki siz. Men va akam, bu ui." }
+      ],
+      "english": [{ "word": "we", "say": "ui" }, { "word": "they", "say": "zey" }, { "word": "you", "say": "yu" }]
+    },
+    {
+      "kind": "write",
+      "id": "ep-cat",
+      "text": "Endi mushuk haqida o‘ylab ko‘r.",
+      "chalk": [{ "op": "write", "id": "q", "x": 40, "y": 405, "text": "cat — ?", "size": "m" }]
+    },
+    {
+      "kind": "ask",
+      "id": "ep-ask-it",
+      "text": "Mushuk haqida gapirganda qaysi olmosh kerak?",
+      "expect": { "kind": "choice", "answer": "it", "choices": ["it", "she", "they"] },
+      "answerMode": "choice",
+      "skills": ["en-pronouns"],
+      "hints": ["Mushuk odam emas, hayvon.", "Hayvon va narsalar uchun it deymiz."],
+      "right": "To‘g‘ri, it!",
+      "wrong": "Deyarli! Mushuk odam emas, hayvon.",
+      "distractors": [
+        { "answer": "she", "misconception": "person-pronoun-for-animal", "feedback": "Shi qiz bola uchun. Mushuk haqida odatda it deymiz." },
+        { "answer": "they", "misconception": "plural-for-singular", "feedback": "Zey ko‘plik uchun, ya'ni ular. Mushuk esa bitta." }
+      ],
+      "english": [{ "word": "it", "say": "it" }, { "word": "she", "say": "shi" }, { "word": "they", "say": "zey" }]
+    },
+    {
+      "kind": "write",
+      "id": "ep-answer",
+      "text": "Javob: it.",
+      "chalk": [
+        { "op": "write", "id": "q", "x": 40, "y": 405, "text": "cat —", "size": "m" },
+        { "op": "write", "id": "ans", "x": 250, "y": 405, "text": "it", "size": "m", "color": "yellow" },
+        { "op": "ellipse", "id": "ring", "x": 251, "y": 386, "w": 62, "h": 83, "color": "yellow" },
+        { "op": "tick", "id": "ok", "x": 321, "y": 416 }
+      ],
+      "english": [{ "word": "it", "say": "it" }]
+    },
+    {
+      "kind": "say",
+      "id": "ep-bye",
+      "text": "Sen olmoshlarni o‘rganding! Doskadagi jadvalni yana bir o‘qib chiq.",
+      "emotion": "excited",
+      "gesture": "celebrate",
+      "look": "learner"
+    }
+  ]
+}

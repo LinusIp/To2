@@ -1,0 +1,166 @@
+{
+  "id": "path-fiz-ortacha-tezlik",
+  "skillId": "fiz-ortacha-tezlik",
+  "title": "O‘rtacha tezlik",
+  "skills": ["fiz-ortacha-tezlik", "fiz-tezlik"],
+  "steps": [
+    {
+      "kind": "say",
+      "id": "ot-hello",
+      "text": "Salom, men {tutor}! Bugun o‘rtacha tezlikni o‘rganamiz.",
+      "emotion": "happy",
+      "gesture": "wave",
+      "look": "learner"
+    },
+    {
+      "kind": "write",
+      "id": "ot-bus",
+      "text": "Avtobus birinchi soatda ellik, ikkinchi soatda yetmish kilometr yurdi.",
+      "chalk": [
+        { "op": "write", "id": "r1", "x": 40, "y": 30, "text": "1-soat: 50 km", "size": "m" },
+        { "op": "write", "id": "r2", "x": 40, "y": 105, "text": "2-soat: 70 km", "size": "m" },
+        { "op": "divider", "id": "div", "x": 640 }
+      ]
+    },
+    {
+      "kind": "say",
+      "id": "ot-idea",
+      "text": "Tezlik yo‘lda o‘zgarib turdi. Shunda o‘rtacha tezlikni topamiz: butun yo‘l bo‘lingan butun vaqt.",
+      "emotion": "neutral",
+      "gesture": "point",
+      "look": "board",
+      "chalk": [{ "op": "write", "id": "f", "x": 40, "y": 180, "text": "v = s : t", "size": "m" }]
+    },
+    {
+      "kind": "ask",
+      "id": "ot-ask-s",
+      "text": "Avval butun yo‘lni topamiz. Avtobus jami necha kilometr yurdi?",
+      "expect": { "kind": "choice", "answer": "120 km", "choices": ["120 km", "20 km", "70 km"], "prompt": "s = ? km" },
+      "answerMode": "choice",
+      "skills": ["fiz-ortacha-tezlik"],
+      "hints": ["Ikkala soatdagi yo‘lni qo‘shamiz.", "Ellik qo‘shuv yetmish."],
+      "right": "To‘g‘ri, bir yuz yigirma kilometr!",
+      "wrong": "Deyarli! Ikkala soatdagi yo‘lni qo‘sh.",
+      "distractors": [
+        {
+          "answer": "20 km",
+          "misconception": "subtract-segments",
+          "feedback": "Yigirma chiqdi, chunki ayirding. Butun yo‘l uchun ikkala bo‘lakni qo‘shamiz."
+        },
+        {
+          "answer": "70 km",
+          "misconception": "last-segment-only",
+          "feedback": "Yetmish, bu faqat ikkinchi soatdagi yo‘l. Birinchi soatdagi ellik kilometrni ham qo‘shamiz."
+        }
+      ]
+    },
+    {
+      "kind": "write",
+      "id": "ot-total",
+      "text": "Butun yo‘l bir yuz yigirma kilometr, butun vaqt ikki soat.",
+      "chalk": [
+        { "op": "write", "id": "c1", "x": 660, "y": 40, "text": "50 + 70 = 120", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "c2", "x": 660, "y": 92, "text": "1 + 1 = 2 soat", "size": "s", "color": "yellow" }
+      ]
+    },
+    {
+      "kind": "ask",
+      "id": "ot-ask-v",
+      "text": "Endi butun yo‘lni butun vaqtga bo‘l. O‘rtacha tezlik qancha?",
+      "expect": { "kind": "choice", "answer": "60 km/soat", "choices": ["60 km/soat", "120 km/soat", "240 km/soat"], "prompt": "v = ? km/soat" },
+      "answerMode": "choice",
+      "skills": ["fiz-ortacha-tezlik", "fiz-tezlik"],
+      "hints": ["Bir yuz yigirmani ikkiga bo‘lamiz.", "Ikki karra oltmish, bir yuz yigirma."],
+      "right": "Barakalla, soatiga oltmish kilometr!",
+      "wrong": "Hechqisi yo‘q! Butun yo‘lni butun vaqtga bo‘l.",
+      "distractors": [
+        {
+          "answer": "120 km/soat",
+          "misconception": "total-distance-as-speed",
+          "feedback": "Bir yuz yigirma, bu butun yo‘l. Tezlik uchun uni vaqtga ham bo‘lamiz."
+        },
+        {
+          "answer": "240 km/soat",
+          "misconception": "multiply-instead-of-divide-speed",
+          "feedback": "Ikki yuz qirq chiqdi, chunki ko‘paytirding. Yo‘lni vaqtga bo‘lamiz."
+        }
+      ]
+    },
+    {
+      "kind": "write",
+      "id": "ot-answer",
+      "text": "Javob: soatiga oltmish kilometr.",
+      "chalk": [
+        { "op": "write", "id": "calc", "x": 40, "y": 255, "text": "v = 120 : 2 =", "size": "m" },
+        { "op": "write", "id": "ans", "x": 80, "y": 335, "text": "60 km/soat", "size": "m", "color": "yellow" },
+        { "op": "ellipse", "id": "ring", "x": 51, "y": 316, "w": 459, "h": 85, "color": "yellow" },
+        { "op": "tick", "id": "ok", "x": 518, "y": 346 }
+      ]
+    },
+    {
+      "kind": "write",
+      "id": "ot-hard",
+      "text": "Endi qiyinroq: mashina ikki soatda bir yuz yigirma kilometr, keyin bir soatda o‘ttiz kilometr yurdi.",
+      "chalk": [
+        { "op": "erase", "target": "all" },
+        { "op": "divider", "id": "div", "x": 640 },
+        { "op": "write", "id": "r1", "x": 40, "y": 30, "text": "2 soat: 120 km", "size": "m" },
+        { "op": "write", "id": "r2", "x": 40, "y": 105, "text": "1 soat: 30 km", "size": "m" },
+        { "op": "write", "id": "c1", "x": 660, "y": 40, "text": "120 : 2 = 60", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "c2", "x": 660, "y": 92, "text": "30 : 1 = 30", "size": "s", "color": "yellow" }
+      ]
+    },
+    {
+      "kind": "write",
+      "id": "ot-trap",
+      "text": "Tezliklar oltmish va o‘ttiz. Ularning o‘rtachasini olsam, qirq besh chiqadi.",
+      "chalk": [{ "op": "write", "id": "wrong", "x": 40, "y": 190, "text": "v = (60 + 30) : 2 = 45", "size": "s" }]
+    },
+    {
+      "kind": "write",
+      "id": "ot-fix",
+      "text": "To‘xta, tekshiramiz! Vaqtlar har xil, shuning uchun butun yo‘lni butun vaqtga bo‘lamiz.",
+      "chalk": [
+        { "op": "strike", "id": "x-wrong", "target": "wrong", "color": "orange" },
+        { "op": "write", "id": "c3", "x": 660, "y": 144, "text": "120 + 30 = 150", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "c4", "x": 660, "y": 196, "text": "2 + 1 = 3 soat", "size": "s", "color": "yellow" }
+      ]
+    },
+    {
+      "kind": "ask",
+      "id": "ot-ask-50",
+      "text": "Bir yuz ellik kilometrni uch soatga bo‘lamiz. O‘rtacha tezlik qancha?",
+      "expect": { "kind": "choice", "answer": "50 km/soat", "choices": ["45 km/soat", "50 km/soat", "75 km/soat"], "prompt": "v = ? km/soat" },
+      "answerMode": "choice",
+      "skills": ["fiz-ortacha-tezlik"],
+      "hints": ["Tezliklarning o‘rtachasini olmaymiz: butun yo‘lni butun vaqtga bo‘lamiz.", "Bir yuz ellikni uchga bo‘l."],
+      "right": "Zo‘r, soatiga ellik kilometr!",
+      "wrong": "Deyarli! Butun yo‘lni butun vaqtga bo‘l.",
+      "distractors": [
+        {
+          "answer": "45 km/soat",
+          "misconception": "average-of-speeds",
+          "feedback": "Qirq besh, bu ikki tezlikning oddiy o‘rtachasi. Mashina tez yurib ikki soat, sekin yurib bir soat yurdi, shuning uchun butun yo‘lni butun vaqtga bo‘lamiz."
+        },
+        {
+          "answer": "75 km/soat",
+          "misconception": "count-segments-as-time",
+          "feedback": "Yetmish besh chiqdi, chunki ikkiga bo‘lding. Yo‘l ikki bo‘lak, lekin vaqt uch soat."
+        }
+      ]
+    },
+    {
+      "kind": "write",
+      "id": "ot-done",
+      "chalk": [{ "op": "write", "id": "calc2", "x": 40, "y": 265, "text": "v = 150 : 3 = 50 km/soat", "size": "s", "color": "green" }]
+    },
+    {
+      "kind": "say",
+      "id": "ot-bye",
+      "text": "O‘rtacha tezlik, bu butun yo‘l bo‘lingan butun vaqt. Tezliklarning oddiy o‘rtachasini olma!",
+      "emotion": "excited",
+      "gesture": "celebrate",
+      "look": "learner"
+    }
+  ]
+}
