@@ -16,7 +16,7 @@
     {
       "kind": "write",
       "id": "as-task",
-      "text": "Masala: uch yuz qirq yetti qo‘shuv ikki yuz sakson besh.",
+      "text": "Misol: uch yuz qirq yetti qo‘shuv ikki yuz sakson besh.",
       "chalk": [{ "op": "write", "id": "q", "x": 40, "y": 30, "text": "347 + 285 =", "size": "m" }]
     },
     {
@@ -137,6 +137,7 @@
     {
       "kind": "write",
       "id": "as-check-done",
+      "text": "O‘nlarda ham ikkidan sakkizni ayirib bo‘lmaydi, yuzlardan bitta yuzlik olamiz. O‘n ikki ayiruv sakkiz, to‘rt, besh ayiruv ikki, uch.",
       "chalk": [
         { "op": "write", "id": "chk", "x": 40, "y": 150, "text": "632 − 285 = 347", "size": "m", "color": "green" },
         { "op": "write", "id": "c5", "x": 670, "y": 272, "text": "12 − 8 = 4", "size": "s", "color": "yellow" },

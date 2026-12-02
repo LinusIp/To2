@@ -16,7 +16,7 @@
     {
       "kind": "write",
       "id": "o-task",
-      "text": "Masala: ikki qo‘shuv uch karra to‘rt.",
+      "text": "Misol: ikki qo‘shuv uch karra to‘rt.",
       "chalk": [{ "op": "write", "id": "q", "x": 40, "y": 30, "text": "2 + 3 · 4 = ?", "size": "m" }]
     },
     {
@@ -130,7 +130,7 @@
     {
       "kind": "ask",
       "id": "o-ask-div",
-      "text": "Oxirgi misol doskada. Uning javobi nechchi?",
+      "text": "Oxirgi misol: o‘n sakkiz ayiruv olti bo‘lingan ikki. Javobi nechchi?",
       "expect": { "kind": "number", "answer": "15", "prompt": "18 − 6 : 2 =" },
       "answerMode": "type",
       "skills": ["nat-order-ops", "nat-div"],
