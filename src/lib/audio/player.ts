@@ -20,6 +20,8 @@ function audioEl(): HTMLAudioElement {
 
 const SILENT = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=";
 let unlocked = false;
+/** lines currently speaking (speak() → finish()): unlockAudio never touches the element under one */
+let speaking = 0;
 
 /** Call from a user gesture (Start button, a tutor tap) to unlock audio on mobile. Safe to call often. */
 export function unlockAudio() {
@@ -27,6 +29,12 @@ export function unlockAudio() {
   attachAnalyser(a);
   resumeAudioContext();
   if (unlocked) return; // the element is unlocked for good: never touch a clip that may be playing
+  // a line is speaking right now (in-app navigation: the page already had a gesture, so it played without one): the
+  // element works, and swapping in the silent clip would cut that line and restart it (QA M1). Leave it alone.
+  if (speaking > 0 || !a.paused) {
+    if (!a.paused) unlocked = true;
+    return;
+  }
   unlocked = true;
   // play a tiny silent buffer to unlock iOS
   a.muted = true;
@@ -130,6 +138,7 @@ export function speak(text: string, voice: string, opts: { rate?: number; fromMs
   let fbTimer: ReturnType<typeof setTimeout> | null = null;
   let fbDuration = estimateMs(text);
   let done = false;
+  speaking++; // until finish()
   /**
    * THIS line's audio has started playing. Must be per speech: the <audio> element is shared, so its
    * paused/currentTime still describe the PREVIOUS clip (currentTime sits at that clip's end, never 0).
@@ -173,6 +182,7 @@ export function speak(text: string, voice: string, opts: { rate?: number; fromMs
   const finish = () => {
     if (done) return;
     done = true;
+    speaking = Math.max(0, speaking - 1);
     stopMouth();
     // only detach our own handlers: a newer line may already own the shared element
     if (a.onended === onEnded) a.onended = null;
