@@ -15,7 +15,7 @@
 // - Never name a tutor in text: the learner may have any of the 8. Write the placeholder `{tutor}` ("Salom, men
 //   {tutor}!"); the runner substitutes the learner's tutor name with `withTutor(text, name)`. `{tutor}` is the only
 //   placeholder.
-// - o‘/g‘ use the typographic ‘ (U+2018) like the UI and the captions; the tutuq belgisi stays ASCII (ya'ni).
+// - o‘/g‘ use the typographic ‘ (U+2018) like the UI and the captions; the tutuq belgisi is ’ (U+2019: ya’ni).
 //   Before TTS (and its cache key) call `speechText(text)`: it maps every apostrophe variant back to ASCII ', so the
 //   voice and the cached audio are exactly what they were with ASCII text.
 // - `chalk` uses the existing board command language (`BoardCommand`, src/lib/ai/schema.ts). Coordinates are the flat

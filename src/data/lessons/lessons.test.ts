@@ -169,9 +169,11 @@ describe("lesson scripts", () => {
           expect(l).not.toMatch(/[Ѐ-ӿ]/);
           expect(l, "no control bytes").not.toMatch(/[\u0000-\u001f]/);
           expect(l, "o'/g' with an ASCII or look-alike apostrophe").not.toMatch(/[oOgG]['’ʻʼ`]/);
-          expect(l, "only ‘ (o‘/g‘) and ASCII ' (tutuq: ya'ni) are used").not.toMatch(/[’ʻʼ`]/);
-          // what the voice gets: the same ASCII text as before the switch to ‘ (same pronunciation, same cached audio)
-          expect(speechText(l)).toBe(l.replace(/‘/g, "'"));
+          expect(l, "only ‘ (o‘/g‘) and ’ (tutuq: ya’ni) are used").not.toMatch(/[ʻʼ`]/);
+          expect(l, "the tutuq is ’, not ASCII '").not.toMatch(/\p{L}'\p{L}/u);
+          expect(l, "’ only as a tutuq, between letters").not.toMatch(/(^|[^\p{L}])’|’(?!\p{L})/u);
+          // what the voice gets: the same ASCII text as before the switch to ‘ and ’ (same pronunciation, same cached audio)
+          expect(speechText(l)).toBe(l.replace(/[‘’]/g, "'"));
           expect(speechText(l)).not.toMatch(/‘/);
         }
         expect(lines.join(" ")).toMatch(/[oOgG]‘/);
@@ -483,7 +485,7 @@ describe("lesson text never names a tutor (the stage plays the learner's tutor)"
         for (const l of textOf(s)) {
           const said = withTutor(l, c.name);
           expect(said).not.toContain(TUTOR_TOKEN);
-          expect(speechText(said)).toBe(said.replace(/‘/g, "'"));
+          expect(speechText(said)).toBe(said.replace(/[‘’]/g, "'"));
         }
     });
   }
