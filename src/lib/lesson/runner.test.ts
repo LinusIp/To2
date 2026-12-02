@@ -474,6 +474,82 @@ describe("ask", () => {
   });
 });
 
+describe("voice timing: prefetch the next line, talk + chalk on real playback, keep", () => {
+  it("prefetches the next line with exactly the text + options speak() then uses", async () => {
+    const f = fake();
+    const pre: { text: string; opts: object }[] = [];
+    const said: { text: string; opts: object }[] = [];
+    const speak = f.io.speak;
+    f.io.speak = (text, o) => (said.push({ text, opts: { ...o } }), speak(text, o));
+    f.io.prefetch = (text, o) => void pre.push({ text, opts: { ...o } });
+    const run = runLesson(
+      script([
+        { kind: "say", id: "a", text: "Salom!", emotion: "happy" },
+        { kind: "pause", ms: 10 },
+        { kind: "write", id: "w", chalk: [W("x")] }, // silent: skipped by the prefetch
+        { kind: "say", id: "b", text: "Bo‘laklar teng.", emotion: "thinking" },
+        ASK,
+      ]),
+      f.stage,
+      f.io,
+    );
+    await until(run, (st) => st.status === "awaiting");
+    run.answer("5/6");
+    await run.done;
+    const key = (x: { text: string; opts: object }) => JSON.stringify([x.text, x.opts]);
+    // step a prefetches b; b prefetches the question; the question prefetches right / wrong / hint 1
+    expect(pre[0].text).toBe("Bo'laklar teng."); // the first prefetch is the next spoken line (pause + silent write skipped)
+    for (const t of ["Bo'laklar teng.", "Ikkidan bir qo'shuv uchdan bir nechchi?", "Barakalla!"]) {
+      const p = pre.find((x) => x.text === t);
+      const s2 = said.find((x) => x.text === t);
+      expect(p, t).toBeTruthy();
+      expect(key(p!)).toBe(key({ text: s2!.text, opts: Object.fromEntries(Object.entries(s2!.opts).filter(([k]) => k !== "fromMs")) }));
+    }
+    expect(pre.some((x) => x.text === "Avval umumiy maxraj top.")).toBe(true);
+    expect(said.every((x) => (x.opts as { keep?: boolean }).keep === true)).toBe(true); // script lines are kept
+  });
+
+  it("the tutor starts talking and the chalk starts only when the voice really plays", async () => {
+    const f = fake({ drawTicks: 0 });
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    f.io.sleep = (ms) => (ms > 5000 ? new Promise<void>(() => {}) : tick()); // the 16 s safety cap never fires here
+    const speak = f.io.speak;
+    f.io.speak = (text, o) => {
+      const sp = speak(text, o);
+      const started = gate.then(() => sp.started); // the audio arrives later
+      return { ...sp, started, ended: started.then(() => new Promise<void>((r) => setTimeout(r, 5))) }; // and ends after it starts
+    };
+    const run = runLesson(script([{ kind: "say", id: "a", text: "Mana yozamiz.", chalk: [W("x")] }]), f.stage, f.io);
+    await until(run, (st) => st.voice === "loading");
+    for (let i = 0; i < 30; i++) await tick();
+    expect(f.log).not.toContain("event:speakStart"); // no mouth before the voice
+    expect(f.drawn).toEqual([]); // no chalk before the voice
+    release();
+    await until(run, (st) => st.voice === "playing" || st.status === "done");
+    await run.done;
+    expect(f.log.indexOf("event:speakStart")).toBeGreaterThanOrEqual(0);
+    expect(f.log.indexOf("draw:main:x")).toBeGreaterThan(f.log.indexOf("event:speakStart"));
+  });
+
+  it("keep: script + check lines are kept, free-form interrupt answers are not", async () => {
+    const f = fake();
+    const said: { text: string; keep?: boolean }[] = [];
+    const speak = f.io.speak;
+    f.io.speak = (text, o) => (said.push({ text, keep: o.keep }), speak(text, o));
+    const run = runLesson(script([{ kind: "say", id: "a", text: "Birinchi gap juda uzun bo'lsin.", chalk: [W("x")] }, { kind: "say", id: "b", text: "Ikkinchi." }]), f.stage, f.io);
+    await until(run, (st) => st.index === 0 && st.voice === "playing");
+    run.bargeIn();
+    void run.question("Nega?");
+    await until(run, (st) => st.status === "checking");
+    run.continue();
+    await run.done;
+    expect(said.find((x) => x.text.startsWith("Chunki"))?.keep).toBe(false);
+    expect(said.find((x) => x.text === CHECK_LINE)?.keep).toBe(true);
+    expect(said.find((x) => x.text === "Ikkinchi.")?.keep).toBe(true);
+  });
+});
+
 describe("barge-in", () => {
   const LESSON = () =>
     script([

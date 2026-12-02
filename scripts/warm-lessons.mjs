@@ -6,6 +6,8 @@
 //   --max-credits=N  a real run refuses to spend more than N (default 0 = nothing) unless --yes
 //   --only      lesson skill ids to include (default: every bundled lesson, in path order)
 //   --groups    which line groups (default lessons,fixed,pinned)
+//   --persist   make the lines that are ALREADY cached permanent (/api/tts persist=1): no generation, 0 credits
+//               (for clips warmed before keep=1 existed, e.g. nat-place-value)
 //   WARM_VOICES=ziyo,lola,blokbek   the tutors (default: the 3 Tripo tutors)
 // The lines come from src/lib/ai/warmLines.ts, which mirrors what the v4 runner says: {tutor} filled, ttsText, the
 // runner's emotion per line, no lead; the URL is built by the app's own ttsUrl(), so the cache keys are the ones a
@@ -21,6 +23,7 @@ const base = args.find((a) => a.startsWith("http")) ?? "https://to2.locallabs-io
 const flag = (n) => args.includes(`--${n}`);
 const opt = (n) => args.find((a) => a.startsWith(`--${n}=`))?.split("=")[1];
 const DRY = flag("dry-run");
+const PERSIST = flag("persist");
 const LIST = flag("list");
 const MAX = Number(opt("max-credits") ?? 0);
 const ONLY = opt("only")?.split(",").filter(Boolean);
@@ -60,7 +63,8 @@ for (const v of voices) {
   if (GROUPS.has("fixed")) for (const l of fixedWarmLines()) jobs.push({ v, group: "fixed", l });
   if (GROUPS.has("pinned")) for (const l of pinnedWarmLines(v)) jobs.push({ v, group: "pinned", l });
 }
-const urlOf = (j) => base + ttsUrl(j.l.text, j.v, { emotion: j.l.emotion });
+// keep=1: lesson lines are stored forever (the runner sends the same for script and fixed lines; the key is unchanged)
+const urlOf = (j) => base + ttsUrl(j.l.text, j.v, { emotion: j.l.emotion, keep: true });
 
 if (LIST) {
   for (const j of jobs) console.log(`${j.v}\t${j.group}\t${j.l.kind}\t${j.l.emotion}\t${j.l.text}`);
@@ -79,6 +83,39 @@ async function get(u) {
       await new Promise((res) => setTimeout(res, 1500 * (i + 1)));
     }
   }
+}
+
+// --persist: re-store what is cached as permanent (no TTL). Never generates: the server answers persist=1 before any TTS.
+if (PERSIST) {
+  const rows = new Map(); // `${group}|${v}` → { lines, kept, missing }
+  const q = [...jobs];
+  let errs = 0;
+  await Promise.all(
+    Array.from({ length: 4 }, async () => {
+      while (q.length) {
+        const j = q.shift();
+        // check=1 too: a server without persist=1 then only does a free dry run, never a generation
+        const { r, body } = await get(urlOf(j) + "&check=1&persist=1");
+        const row = rows.get(`${j.group}|${j.v}`) ?? { lines: 0, kept: 0, missing: 0 };
+        rows.set(`${j.group}|${j.v}`, row);
+        row.lines++;
+        if (r.status !== 200) {
+          errs++;
+          continue;
+        }
+        const c = JSON.parse(new TextDecoder().decode(body));
+        if (c.persisted === undefined) {
+          errs++; // a server without persist=1 answered the dry run (check=1): nothing kept, nothing spent
+          continue;
+        }
+        if (c.persisted) row.kept++;
+        else row.missing++;
+      }
+    }),
+  );
+  console.log(`${base}  ·  persist (0 credits)${errs ? `  ·  ${errs} errors (server without persist=1?)` : ""}`);
+  for (const [k, r] of rows) console.log(`  ${k.replace("|", " × ")}: ${r.kept}/${r.lines} kept, ${r.missing} not cached`);
+  done(errs ? 3 : 0);
 }
 
 // 1. dry run (free): which lines are not cached, and what they would cost (the server prices them per model)

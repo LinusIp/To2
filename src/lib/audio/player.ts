@@ -50,12 +50,14 @@ export function unlockAudio() {
 export interface Tone {
   emotion?: string;
   lead?: boolean;
+  /** a lesson-script / fixed line: the server keeps its audio forever (keep=1; the cache key is the same) */
+  keep?: boolean;
 }
 
 export function ttsUrl(text: string, voice: string, tone: Tone = {}) {
   const em = tone.emotion && tone.emotion !== "neutral" ? `&emotion=${encodeURIComponent(tone.emotion)}` : "";
   // the TTS text (‘ → '): speak, prefetch and check=1 share one URL (and one browser-cache entry) per line
-  return `/api/tts?voice=${encodeURIComponent(voice)}&text=${encodeURIComponent(ttsText(text))}${em}${tone.lead ? "&lead=1" : ""}`;
+  return `/api/tts?voice=${encodeURIComponent(voice)}&text=${encodeURIComponent(ttsText(text))}${em}${tone.lead ? "&lead=1" : ""}${tone.keep ? "&keep=1" : ""}`;
 }
 
 /** A line's audio, loaded ahead (blob + its lip-sync envelope). */
@@ -95,6 +97,21 @@ export function prefetchSpeech(text: string, voice: string, tone: Tone = {}) {
 }
 
 /**
+ * Load the NEXT line ahead on exactly the URL speak() will use (v4 runner, io.prefetch): when speak() comes, it takes
+ * the loaded clip at once instead of a new request — the voice starts with the mouth and the chalk.
+ */
+export function prefetchLine(text: string, voice: string, tone: Tone = {}) {
+  void fetchClip(ttsUrl(text, voice, tone));
+}
+
+/** The speak() request for a line: a prefetched clip if there is one (taken out of the map), else a new fetch. */
+function takeClip(u: string): Promise<Load> {
+  const p = fetchClip(u);
+  void p.then(() => inflight.delete(u)); // used once: a replay asks again (the browser cache answers it)
+  return p;
+}
+
+/**
  * Wait (at most `timeoutMs`) for a line's audio. A fresh expressive line takes ~11 s; the caller keeps
  * the tutor thinking (fillers) meanwhile. Resolves the clip, "none" when the server says there is no
  * audio for this line (then waiting is pointless), or null when the time ran out.
@@ -129,6 +146,8 @@ export interface Speech {
 
 /** Speak `text` with the character voice via /api/tts. `fromMs` seeks (resume after interruption). */
 export function speak(text: string, voice: string, opts: { rate?: number; fromMs?: number; muted?: boolean; startTimeoutMs?: number; clip?: Clip } & Tone = {}): Speech {
+  // `started` resolves on REAL playback (the audio's `playing` event) or when the line goes captions-only: the v4
+  // runner starts the tutor's talking and the chalk on it, so mouth, actions and voice stay together.
   const a = audioEl();
   let rate = opts.rate ?? 1;
   let fallback = false;
@@ -224,12 +243,12 @@ export function speak(text: string, voice: string, opts: { rate?: number; fromMs
           envelope = opts.clip.env;
           blob = opts.clip.blob;
         } else {
-          const r = await fetch(ttsUrl(text, voice, { emotion: opts.emotion, lead: opts.lead }), { signal: ctrl.signal });
+          // shared with prefetchLine(): a line loaded ahead plays at once, never a second request
+          const c = await takeClip(ttsUrl(text, voice, { emotion: opts.emotion, lead: opts.lead, keep: opts.keep }));
           if (done || fallback) return; // too late: this line already went captions-only
-          if (r.status !== 200) return startFallback();
-          const e = r.headers.get("x-tts-env");
-          envelope = e ? decodeEnvelope(e) : null;
-          blob = await r.blob();
+          if (!c || c === "none") return startFallback();
+          envelope = c.env;
+          blob = c.blob;
         }
         if (done || fallback) return;
         if (objUrl) URL.revokeObjectURL(objUrl);
