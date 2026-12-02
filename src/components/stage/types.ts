@@ -28,6 +28,11 @@ export interface StageWriteOpts {
   zoom?: boolean;
   /** total writing time for ALL the commands (default: hand speed), shared by each one's own length */
   ms?: number;
+  /**
+   * Awaited after the walk, before each command's first stroke: the lesson holds the chalk here until the line's
+   * voice has really started (the sound plays, or it went captions-only), so the chalk never writes ahead of the voice.
+   */
+  chalkGate?: () => Promise<void>;
 }
 
 export interface StageHandle {

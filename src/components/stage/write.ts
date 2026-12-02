@@ -13,6 +13,8 @@ export interface WriteOpts {
   walk?: boolean;
   /** total writing time (default: hand speed) */
   ms?: number;
+  /** awaited after the walk, before the first stroke (StageWriteOpts.chalkGate: the chalk waits for the voice) */
+  chalkGate?: () => Promise<void>;
 }
 
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, Math.max(0, ms)));
@@ -59,6 +61,7 @@ export async function writeOnBoard(stage: StageHandle, cmd: BoardCommand, opts: 
       await Promise.all([within(tutor.walkTo(spot), budget), stage.moveFloor(-spot.y, Math.min(budget, 900))]);
     }
   }
+  if (opts.chalkGate) await opts.chalkGate(); // the line's voice first: the tutor may stand at the board, the chalk waits
   await board.whenRunning(); // the walk runs on wall time: if the lesson was held meanwhile, wait before the chalk starts
   const total = opts.ms ?? board.durationMs(cmd, layer);
   const unit = total / strokes.reduce((a, s) => a + s.len + PEN_GAP, 0);
@@ -179,7 +182,7 @@ export async function writeAll(stage: StageHandle, cmds: readonly BoardCommand[]
   const sum = natural.reduce((a, b) => a + b, 0) || 1;
   for (let i = 0; i < cmds.length; i++) {
     const ms = opts.ms != null ? (opts.ms * natural[i]) / sum : undefined;
-    await writeOnBoard(stage, cmds[i], { layer, walk: opts.walk, ms });
+    await writeOnBoard(stage, cmds[i], { layer, walk: opts.walk, ms, chalkGate: opts.chalkGate });
   }
 }
 

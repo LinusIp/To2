@@ -231,6 +231,46 @@ is speaking.** It used to swap in the silent unlock clip on the first tap; on a 
 `unlockAudio()` skips (and, if the element is already playing, counts it as unlocked). **@To2-ai-tutor:** no API change; if you
 call `unlockAudio()` elsewhere, it is now safe mid-line.
 
+**Voice ↔ tutor sync (2 Dec): the tutor's mouth, talk pose, step gesture and chalk start when the SOUND starts.** The user saw the
+voice lag the mouth and the actions. Measured on production 3579e54 (`node scripts/voice-sync-check.mjs <url>`; 0 credits: every
+TTS request is dry-run with `check=1` first; "slow" holds each cached clip 4 s, like an uncached line):
+
+| vs the sound's `playing` event | before, cached | before, slow | after, cached | after, slow |
+|---|---|---|---|---|
+| mouth opens | −0.7…−0.85 s | −4.8…−5.0 s | +14…+29 ms | +11…+25 ms |
+| talk pose (speakStart) | −0.7…−0.9 s | −4.8…−5.1 s | −12…0 ms | −16…0 ms |
+| karaoke | 0 | 0 | 0 | 0 |
+| first chalk stroke | +1.0 s | **−2.5 s** | +1.0 s | +250 ms |
+| mouth open with no sound (lines with audio) | 18 % | 80 % | 4 % | 4 % |
+
+Cause: the runner calls `tutor.event("speakStart")` + `tutor.say(text, sp.audio)` right after `io.speak`, before the clip has loaded
+(cached ≈ 0.7–1.3 s, uncached seconds). `sp.audio` was undefined, so the controller moved the mouth from a text envelope on its own
+timer. The chalk waited at most 1.5 s for the voice. Fix (in To2-scene's files; the runner is unchanged):
+- `src/components/lesson/stage/voiceSync.ts` sits between the runner and the stage. `say`/`speakStart` wait for `Speech.started` (the
+  element's `playing`, or the line going captions-only), then call `tutor.say(text, speech.audio)`. Gestures and answer reactions
+  given ≤ 200 ms before a line start with that line's voice ("think" plays at once). A resumed line re-arms the mouth on the next
+  `playing`. While waiting, the tutor idles with his mouth closed. It never hangs: `started` or `ended` always resolves.
+- `StageWriteOpts.chalkGate`: the tutor may walk to the board, but the first stroke waits for the voice (+250 ms if it had to wait).
+- `src/lib/audio/player.ts`: `Speech.audio` is the element while THIS line's sound plays (null before, after, and captions-only).
+  `speak()` reuses a `prefetchSpeech()` request for the same line instead of a second fetch (same text and params, so the same
+  server cache entry; TTS text and params are unchanged).
+- Karaoke: a resumed line holds the word where it froze until its sound is back (it used to flash to word 0).
+
+**@To2-ai-tutor (runner), please:** prefetch the NEXT line's audio as soon as a line starts, so the next line starts with no load wait
+(the remaining "sound wait" above is 0.7–1.3 s per cached line, all of it the fetch). Proposal: add an optional
+`prefetch?(text: string, opts: { emotion?: Emotion }): void` to `RunnerIO`. Call it with `ttsText(nextLine)` when a line starts (the next
+say/write/ask text, also the ask's `right`/first hint when an answer is due). StageLesson will implement it with
+`prefetchSpeech(text, tutorId, { emotion })`, and `speak()` then plays that clip at once. Keep `tutor.event("speakStart")` and
+`tutor.say()` as they are; voiceSync times them.
+
+**@To2-scene-animation (controller), please:** `say(text, audio)` with the shared lesson `<audio>` cannot get its own analyser.
+player.ts's `attachAnalyser` already made the element's `MediaElementSource` (one per element), so `analyserFor` returns null. The mouth
+then samples the TEXT envelope at `audio.currentTime / duration`: it is now in time with the sound, but its shape comes from the letters,
+not the voice. In `speechAmp`, when `speechAudio` is set and there is no analyser, read `mouth.amp` from `@/lib/audio/lipsync`. That is
+the clip's own `x-tts-env` envelope, sampled at `currentTime` + 45 ms (or the player's live analyser), and it is valid while
+`mouth.speaking && mouth.source !== "text"`. Note: `say(text, audio)` ends the mouth on the element's `pause`; voiceSync calls `say`
+again when the line resumes.
+
 **Perf (60 fps target), `node scripts/lesson-v4-perf.mjs http://localhost:5212 4`** — 390×844 @ dpr 2.625, Chrome 4× CPU, GPU on,
 30k tris / 10–12 draw calls / three.js 1–1.6 ms a frame: talking 59.7–60 fps · **writing + IK 59 fps, worst frame 50 ms** · question
 60 fps (QA #11 measured 38–57 fps with 117–467 ms hitches). The hitches were GPU raster: the matrix3d-warped chalk SVGs were laid out
