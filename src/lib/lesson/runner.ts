@@ -33,7 +33,7 @@ import type { BoardCommand, Emotion } from "@/lib/ai/schema";
 import { applyCommand, clearNotes, commandWeight, describeBoard, emptyBoard, isDraw, LEAD_MS, type BoardState, type Layer } from "@/lib/board/model";
 import { canBargeIn, initialPlayer, transition, type PlayerEvent, type PlayerState, type PlayerStatus } from "./player";
 import { ttsText } from "@/lib/ai/ttsText";
-import { scriptWithTutor, stepsWithTutor, tutorDisplayName } from "./tutorName";
+import { hasTutorToken, NEUTRAL_TUTOR_NAME, scriptWithTutor, stepsWithTutor, tutorDisplayName } from "./tutorName";
 import { isRestartRequest } from "./intents";
 
 // ── the stage, as the runner needs it (structural: StageHandle from To2-scene is assignable) ─────────────────────
@@ -146,6 +146,8 @@ export interface RunnerIO {
    * what speak(text, opts) will (StageLesson: player prefetchLine(text, tutorId, { emotion, keep })), so it plays at once.
    */
   prefetch?(text: string, opts: SpeakOpts): void;
+  /** Drop the lines loaded ahead that were never said (StageLesson: player clearPrefetch). Called when the lesson ends / stops. */
+  clearPrefetch?(): void;
   /** Check an answer (mathjs locally / POST /api/answer). XP for the right sheet. */
   check(step: AskStep, given: string, ctx: { misses: number; hintUsed: boolean }): Promise<{ correct: boolean; xp?: number }>;
   /** Barge-in answer: POST /api/tutor { mode: "interrupt", format: "steps" } → Step[]. Missing → a polite line. */
@@ -249,7 +251,8 @@ export interface RunnerOptions {
   from?: number;
   /**
    * The learner's tutor: `{tutor}` in every script / answer text becomes this display name (QA M2). Give `tutorName`
-   * directly, or `tutorId` (→ src/config/characters.ts name). Default: the script's own `tutorId`.
+   * directly, or `tutorId` (→ src/config/characters.ts name, the same name warm-lessons.mjs uses). The script's own
+   * `tutorId` is NEVER used for the name (QA B1): without either, {tutor} is the neutral "ustoz" (and a warning).
    */
   tutorName?: string;
   tutorId?: string;
@@ -465,7 +468,9 @@ class Runner<P> implements LessonRun {
     private opts: RunnerOptions,
   ) {
     // {tutor} → the learner's tutor name, once, so captions, events, hints and TTS all see the filled text
-    this.tutorName = opts.tutorName ?? tutorDisplayName(opts.tutorId ?? script.tutorId);
+    const known = opts.tutorName ?? (opts.tutorId ? tutorDisplayName(opts.tutorId) : null);
+    if (!known && hasTutorToken(script)) console.warn(`[runner] ${script.id}: no tutorId given — {tutor} is said as "${NEUTRAL_TUTOR_NAME}"`);
+    this.tutorName = known ?? NEUTRAL_TUTOR_NAME;
     this.script = script = scriptWithTutor(script, this.tutorName);
     this.idx = Math.max(0, Math.min(opts.from ?? 0, script.steps.length));
     this.sleep = io.sleep ?? ((ms) => new Promise((r) => setTimeout(r, ms)));
@@ -606,6 +611,7 @@ class Runner<P> implements LessonRun {
       this.fire({ type: "FINISH" });
       this.set({ index: steps.length, activity: "idle", ask: null, caption: null });
       this.io.save?.(null);
+      this.io.clearPrefetch?.();
       this.emit({ type: "done", xp: this.s.xp, right: this.s.right, asked: this.s.asked });
       return { finished: true, xp: this.s.xp, right: this.s.right, asked: this.s.asked };
     } catch (e) {
@@ -1223,6 +1229,11 @@ class Runner<P> implements LessonRun {
   stop() {
     if (this.stopped) return;
     this.stopped = true;
+    try {
+      this.io.clearPrefetch?.();
+    } catch {
+      /* never let cleanup break stop() */
+    }
     this.agen++;
     this.hush();
     this.answerW?.resolve({ kind: "abort" });

@@ -317,10 +317,11 @@ describe("say / write / pause", () => {
     expect(f.log).toContain("say:note:Ziyo tushuntiradi: chunki teng.");
     expect(JSON.stringify(f.log)).not.toContain("{tutor}");
     run.stop();
-    // no option: the script's own tutor
+    // no tutorId: NEVER the script's own tutor (QA B1 — "men Lola" in Ziyo's voice), a neutral word instead
     const g = fake();
     await runLesson({ ...s, steps: [s.steps[0]] }, g.stage, g.io).done;
-    expect(g.spoken[0].text).toBe("Salom! Men Lolaman.");
+    expect(g.spoken[0].text).toBe("Salom! Men ustozman.");
+    expect(g.spoken[0].text).not.toContain("Lola");
   });
 
   it("the voice gets the TTS text (‘ → '), the caption keeps the typographic ‘", async () => {
@@ -530,6 +531,21 @@ describe("voice timing: prefetch the next line, talk + chalk on real playback, k
     await run.done;
     expect(f.log.indexOf("event:speakStart")).toBeGreaterThanOrEqual(0);
     expect(f.log.indexOf("draw:main:x")).toBeGreaterThan(f.log.indexOf("event:speakStart"));
+  });
+
+  it("m3: the lines loaded ahead are dropped when the lesson ends or stops", async () => {
+    const f = fake();
+    let cleared = 0;
+    f.io.clearPrefetch = () => void cleared++;
+    await runLesson(script([{ kind: "say", id: "a", text: "Bir." }]), f.stage, f.io).done;
+    expect(cleared).toBe(1);
+    const g = fake({ speechTicks: 1000 });
+    let cleared2 = 0;
+    g.io.clearPrefetch = () => void cleared2++;
+    const run = runLesson(script([{ kind: "say", id: "a", text: "Uzun." }]), g.stage, g.io);
+    run.stop();
+    await run.done;
+    expect(cleared2).toBe(1);
   });
 
   it("keep: script + check lines are kept, free-form interrupt answers are not", async () => {
