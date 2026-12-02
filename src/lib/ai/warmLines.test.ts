@@ -88,6 +88,24 @@ describe("warm lines = what the runner says", () => {
       }
   }, 120_000);
 
+  it("QA B1: for each tutor the runner says exactly the warm text of every {tutor} line; never another tutor's name", async () => {
+    const withToken = scripts.filter((sc) => JSON.stringify(sc).includes("{tutor}"));
+    expect(withToken.length).toBeGreaterThan(0);
+    const names = { ziyo: "Ziyo", lola: "Lola", blokbek: "Blokbek" } as const;
+    for (const tutorId of TUTORS)
+      for (const script of withToken.slice(0, 4)) {
+        const said = await play(script, tutorId, false);
+        const warm = new Set(lessonWarmLines(script, tutorId).map((l) => l.text));
+        for (const l of said) expect(warm.has(l.text), `${script.skillId} × ${tutorId}: ${l.text}`).toBe(true);
+        // every say line written with {tutor} comes out with THIS tutor's name (not the script's tutorId, not "ustoz")
+        for (const st of script.steps) {
+          if (st.kind !== "say" || !st.text.includes("{tutor}")) continue;
+          const want = ttsText(st.text.replace(/\{tutor\}/g, names[tutorId]));
+          expect(said.map((l) => l.text), `${script.skillId} × ${tutorId}`).toContain(want);
+        }
+      }
+  }, 120_000);
+
   it("the check line and the fallback answer after a failed barge-in are in the fixed list", async () => {
     const fixed = new Set(fixedWarmLines().map((l) => `${l.emotion}|${l.text}`));
     const script = LESSON_SCRIPTS["frac-add-unlike"];

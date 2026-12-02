@@ -9,6 +9,17 @@ import type { LessonScript, Step } from "./script";
 
 export const TUTOR_TOKEN = /\{tutor\}/g;
 
+/**
+ * Said for {tutor} when the learner's tutor is NOT known (no tutorId / tutorName given): a neutral word, never the
+ * script's own tutor (QA B1: "men Lola" in Ziyo's voice) — the voice is always the learner's tutor.
+ */
+export const NEUTRAL_TUTOR_NAME = "ustoz";
+
+/** Does the script say {tutor} anywhere? */
+export function hasTutorToken(script: LessonScript): boolean {
+  return JSON.stringify(script).includes("{tutor}");
+}
+
 /** The display name of a tutor id ("ziyo" → "Ziyo"); unknown ids fall back like getCharacter (Blokbek). */
 export function tutorDisplayName(tutorId: string | null | undefined): string {
   return getCharacter(tutorId).name;

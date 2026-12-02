@@ -70,19 +70,46 @@ type Load = Clip | "none" | null;
 
 /** one request per line, shared by the prefetch and the player (no double generation) */
 const inflight = new Map<string, Promise<Load>>();
+/** when each entry was asked for (insertion order = oldest first), for eviction */
+const bornAt = new Map<string, number>();
+/** prefetched clips nobody played (unused right / wrong / hint lines) don't pile up for the whole page session */
+export const PREFETCH_MAX = 12;
+export const PREFETCH_TTL_MS = 5 * 60_000;
+
+function forget(u: string) {
+  inflight.delete(u);
+  bornAt.delete(u);
+}
+function evictPrefetches(now = Date.now()) {
+  for (const [u, t] of bornAt) if (now - t > PREFETCH_TTL_MS) forget(u);
+  while (bornAt.size > PREFETCH_MAX) forget(bornAt.keys().next().value as string);
+}
+/** Drop every loaded-ahead clip (the runner calls it when a lesson ends or stops). */
+export function clearPrefetch() {
+  inflight.clear();
+  bornAt.clear();
+}
+/** how many lines are loaded ahead (tests / dev) */
+export const prefetchSize = () => inflight.size;
+
+const load = (u: string, signal?: AbortSignal): Promise<Load> =>
+  fetch(u, signal ? { signal } : undefined)
+    .then(async (r): Promise<Load> => {
+      if (r.status !== 200) return "none";
+      const e = r.headers.get("x-tts-env");
+      return { blob: await r.blob(), env: e ? decodeEnvelope(e) : null };
+    })
+    .catch((): Load => null);
+
 function fetchClip(u: string): Promise<Load> {
   let p = inflight.get(u);
   if (!p) {
-    p = fetch(u)
-      .then(async (r): Promise<Load> => {
-        if (r.status !== 200) return "none";
-        const e = r.headers.get("x-tts-env");
-        return { blob: await r.blob(), env: e ? decodeEnvelope(e) : null };
-      })
-      .catch((): Load => null);
+    p = load(u);
     inflight.set(u, p);
+    bornAt.set(u, Date.now());
+    evictPrefetches();
     void p.then((x) => {
-      if (x === null || x === "none") inflight.delete(u); // let a later attempt try again
+      if ((x === null || x === "none") && inflight.get(u) === p) forget(u); // let a later attempt try again
     });
   }
   return p;
@@ -104,11 +131,17 @@ export function prefetchLine(text: string, voice: string, tone: Tone = {}) {
   void fetchClip(ttsUrl(text, voice, tone));
 }
 
-/** The speak() request for a line: a prefetched clip if there is one (taken out of the map), else a new fetch. */
-function takeClip(u: string): Promise<Load> {
-  const p = fetchClip(u);
-  void p.then(() => inflight.delete(u)); // used once: a replay asks again (the browser cache answers it)
-  return p;
+/**
+ * The speak() request for a line: a prefetched clip if there is one (taken out of the map: used once, a replay asks
+ * again and the browser cache answers), else its OWN fetch with the speech's abort signal (stop() cancels it).
+ */
+function takeClip(u: string, signal: AbortSignal): Promise<Load> {
+  const p = inflight.get(u);
+  if (p) {
+    forget(u);
+    return p;
+  }
+  return load(u, signal);
 }
 
 /**
@@ -249,7 +282,7 @@ export function speak(text: string, voice: string, opts: { rate?: number; fromMs
           blob = opts.clip.blob;
         } else {
           // shared with prefetchLine(): a line loaded ahead plays at once, never a second request
-          const c = await takeClip(ttsUrl(text, voice, { emotion: opts.emotion, lead: opts.lead, keep: opts.keep }));
+          const c = await takeClip(ttsUrl(text, voice, { emotion: opts.emotion, lead: opts.lead, keep: opts.keep }), ctrl.signal);
           if (done || fallback) return; // too late: this line already went captions-only
           if (!c || c === "none") return startFallback();
           envelope = c.env;
