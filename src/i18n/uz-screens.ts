@@ -163,8 +163,6 @@ export const sx = {
   },
   tutors: {
     title: "Ustoz",
-    askAny: "Istalgan savolni ber",
-    chips: ["Kasrni qanday qisqartiraman?", "Tezlik formulasi", "“Was” va “were” farqi", "Uy vazifamni tekshir"],
     yours: "Ustozing",
     short: { ziyo: "Sokin va aniq", lola: "Mehribon", blokbek: "Quvnoq" } as Record<string, string>,
     ask: (name: string) => `${name}dan so‘rash`,

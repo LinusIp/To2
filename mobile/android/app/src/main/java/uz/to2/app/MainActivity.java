@@ -46,7 +46,7 @@ public class MainActivity extends BridgeActivity {
     private void warnOldWebView(int major) {
         new android.app.AlertDialog.Builder(this)
             .setTitle("Iltimos, Android System WebView ni yangilang")
-            .setMessage("To2 to'g'ri ishlashi uchun yangiroq versiya kerak (hozir: " + major + "). Yangilash bepul va bir daqiqa oladi.")
+            .setMessage("Buddy to'g'ri ishlashi uchun yangiroq versiya kerak (hozir: " + major + "). Yangilash bepul va bir daqiqa oladi.")
             .setCancelable(false)
             .setPositiveButton("Yangilash", (d, w) -> {
                 String id = "com.google.android.webview";
@@ -68,6 +68,10 @@ public class MainActivity extends BridgeActivity {
         if (wv > 0 && wv < MIN_WEBVIEW_MAJOR) warnOldWebView(wv);
 
         WebView web = getBridge().getWebView();
+        // a solid app, not a web page: no Android 12+ stretch / glow when a screen is scrolled past its end
+        web.setOverScrollMode(android.view.View.OVER_SCROLL_NEVER);
+        web.setVerticalScrollBarEnabled(false);
+        web.setHorizontalScrollBarEnabled(false);
         WebSettings s = web.getSettings();
         s.setMediaPlaybackRequiresUserGesture(false);
 

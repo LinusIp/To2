@@ -2,7 +2,7 @@
 // A unit's path (design v4 Path), /tower/<section-slug>[?course=…]. A voxel-world screen: sky with the unit's island
 // and its castle on top, then a green meadow where the lessons climb as chunky blocks from the bottom up — done (gold ✓),
 // the current one (big green ★ with grass; the tutor stands next to it with a "+40 XP" bubble), next (dirt ★),
-// locked (grey 🔒) — joined by dirt stepping stones, a reward chest every few lessons, voxel trees and grass specks.
+// locked (grey 🔒) — joined by dirt stepping stones and a reward chest every few lessons, on the painted voxel meadow.
 // Header: back + a blue unit bar (name, gold progress, "3/8"). The tab bar stays (Darslar). The page opens scrolled
 // to the current lesson. Lesson states come from buildTower (src/lib/learning/tower.ts); tapping a lesson opens it.
 import { useEffect, useMemo, useRef } from "react";
@@ -13,7 +13,7 @@ import { ProgressBar } from "@/components/ui/Progress";
 import { Icon } from "@/components/ui/icons";
 import { PathNode, ChestNode, pathNodeSize, type PathNodeState } from "@/components/ui/v4";
 import { toast } from "@/components/ui/Toast";
-import { ISLAND, tutorArt, v4Tutor } from "@/components/screens/art";
+import { ISLAND, MEADOW, tutorArt, v4Tutor } from "@/components/screens/art";
 import { useMe } from "@/lib/client/me";
 import { towerArtFor } from "@/config/towers";
 import { CURRICULA } from "@/data/curricula";
@@ -35,11 +35,6 @@ type Item = { kind: "lesson"; stop: TowerStop; state: PathNodeState; index: numb
 
 const stateOf = (s: TowerStop): PathNodeState => (s.state === "mastered" ? "done" : s.state === "current" ? "now" : s.state === "next" ? "next" : "locked");
 
-/** a tiny deterministic random (the same meadow every visit) */
-const rnd = (i: number) => {
-  const x = Math.sin(i * 12.9898 + 4.1) * 43758.5453;
-  return x - Math.floor(x);
-};
 
 export default function PathScreen({ slug, course }: { slug: string; course?: string | null }) {
   const router = useRouter();
@@ -130,11 +125,15 @@ export default function PathScreen({ slug, course }: { slug: string; course?: st
     );
 
   const title = found?.section ?? "";
-  // decoration: trees + specks + flowers in the meadow margins
-  const deco = Array.from({ length: Math.ceil((height - SKY) / 60) }, (_, i) => i);
+  // the ground: the painted voxel meadow island (public/ui/meadow-island.webp, cut from the v4 island art) stacked down
+  // the column, flipped every other time; each lower island overlaps the one above (nearer = lower on screen)
+  const ISLE_W = 470;
+  const ISLE_H = Math.round((ISLE_W * 637) / 780);
+  const ISLE_STEP = 250;
+  const isles = Array.from({ length: Math.max(1, Math.ceil((height - SKY + 60) / ISLE_STEP)) }, (_, i) => SKY - 70 + i * ISLE_STEP);
 
   return (
-    <div className="relative overflow-x-clip bg-world-grass" style={{ minHeight: height }} data-testid="unit-path">
+    <div className="relative overflow-x-clip bg-sky" style={{ minHeight: height }} data-testid="unit-path">
       {/* sky + the unit's island with its castle (the unit test) */}
       <div className="absolute inset-x-0 top-0 bg-sky" style={{ height: SKY }} aria-hidden>
         <span className="absolute top-[70px] right-[-10px] h-9 w-36 rounded-sm bg-sky-soft" />
@@ -154,6 +153,22 @@ export default function PathScreen({ slug, course }: { slug: string; course?: st
       </header>
 
       <div className="relative mx-auto" style={{ width: W, maxWidth: "100%", height, marginTop: -66 }}>
+        {/* the painted meadow (aria-hidden) — drawn before the castle so the castle island floats above it */}
+        <div aria-hidden>
+          {isles.map((y, i) => (
+            <img
+              key={y}
+              src={MEADOW}
+              alt=""
+              width={ISLE_W}
+              height={ISLE_H}
+              loading={i < 3 ? "eager" : "lazy"}
+              className="pointer-events-none absolute max-w-none select-none"
+              style={{ left: (W - ISLE_W) / 2, top: y, width: ISLE_W, height: ISLE_H, transform: i % 2 ? "scaleX(-1)" : undefined }}
+            />
+          ))}
+        </div>
+
         {/* the castle on its island = the unit test (boss) */}
         {items.length > 0 &&
           (() => {
@@ -177,29 +192,6 @@ export default function PathScreen({ slug, course }: { slug: string; course?: st
               </span>
             );
           })()}
-
-        {/* meadow decoration (aria-hidden) */}
-        <div aria-hidden>
-          {deco.map((i) => {
-            const y = SKY + 20 + i * 60 + rnd(i) * 30;
-            const left = rnd(i + 50) < 0.5;
-            const x = left ? 10 + rnd(i + 7) * 40 : W - 60 + rnd(i + 9) * 40;
-            const size = 30 + Math.round(rnd(i + 3) * 18);
-            return (
-              <span key={`d${i}`}>
-                {i % 2 === 0 && (
-                  <span className="absolute" style={{ left: x, top: y }}>
-                    <span className="block rounded-[6px] bg-world-tree" style={{ width: size, height: size, boxShadow: `inset 0 -${Math.round(size / 5.5)}px 0 var(--color-world-tree-edge), inset ${Math.round(size / 4)}px 0 0 var(--color-world-speck)` }} />
-                    <span className="mx-auto block bg-world-trunk" style={{ width: Math.round(size / 4), height: Math.round(size / 2.2) }} />
-                  </span>
-                )}
-                <span className="absolute h-2.5 w-2.5 bg-world-speck" style={{ left: (rnd(i + 21) * W) | 0, top: y + 26 }} />
-                <span className="absolute h-2.5 w-2.5 bg-world-speck" style={{ left: (rnd(i + 31) * W) | 0, top: y - 6 }} />
-                {i % 3 === 1 && <span className="absolute h-2 w-2 bg-world-flower" style={{ left: (rnd(i + 41) * (W - 40)) | 0, top: y + 12, boxShadow: "0 8px 0 var(--color-world-tree)" }} />}
-              </span>
-            );
-          })}
-        </div>
 
         {/* the dirt trail between nodes (3 stepping stones each) */}
         <div aria-hidden>

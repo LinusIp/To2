@@ -20,6 +20,8 @@ export const v4Tutor = (id: string | null | undefined): TripoTutor => (isTripo(i
 
 export const WORLD_MAP = "/ui/world-map.webp";
 export const ISLAND = "/ui/island.webp";
+/** the island's plateau without the temple: the painted voxel ground of a unit path (stacked) */
+export const MEADOW = "/ui/meadow-island.webp";
 
 /** the learner's avatar colour (OnbProfile "Rasm rangi") → a token var with white text ≥ 4.5:1 */
 export const AVATAR_BG: Record<AvatarColor, string> = {
