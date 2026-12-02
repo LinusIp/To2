@@ -14,7 +14,8 @@ export type TutorMode = "speaking" | "writing" | "listening" | "waiting" | "thin
 export function TutorRow({ name, face, mode, ready, children }: { name: string; face: string; mode: TutorMode; ready: boolean; children?: React.ReactNode }) {
   const live = mode === "speaking" || mode === "writing" || mode === "listening";
   return (
-    <div className="flex min-h-tap items-center gap-2">
+    // wraps: at 360 px with 150 % text the buttons (report, replay) drop to their own line instead of off-screen (QA M1)
+    <div className="flex min-h-tap flex-wrap items-center gap-x-2 gap-y-1">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={face} alt="" width={30} height={30} className="size-[30px] flex-none rounded-pill bg-ground-2 object-cover" />
       <span className="text-[15px] font-black text-cta">{name}</span>
@@ -23,11 +24,10 @@ export function TutorRow({ name, face, mode, ready, children }: { name: string; 
         <span />
         <span />
       </span>
-      <span className="truncate text-[13px] font-extrabold text-mut" role="status" aria-live="polite" data-testid="tutor-mode">
+      <span className="min-w-0 truncate text-[13px] font-extrabold text-mut" role="status" aria-live="polite" data-testid="tutor-mode">
         {ready ? L.mode[mode] : L.loading}
       </span>
-      <span className="flex-1" />
-      {children}
+      {children && <span className="ml-auto flex flex-none items-center gap-1">{children}</span>}
     </div>
   );
 }
@@ -69,8 +69,9 @@ export const Caption = memo(function Caption({ text, progress, small }: { text: 
   }, [text]);
   return (
     <p ref={ref} className={`lesson-caption m-0 ${small ? "small" : ""}`} data-testid="caption" aria-live="polite">
+      {/* keyed by line: a new line gets fresh spans, never the last line's lit words for a frame (QA m2) */}
       {words.map((w, i) => (
-        <span key={i} data-w>
+        <span key={`${i}:${text}`} data-w>
           {w}
           {i < words.length - 1 ? " " : ""}
         </span>

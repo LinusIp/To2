@@ -267,6 +267,19 @@ for the voice. The fix is split:
   - StageLesson passes `prefetch` and `keep`.
   - Karaoke: a resumed line holds the word where it froze until its sound is back (it used to flash to word 0).
 
+**Release check fixes (2 Dec, PR #9):**
+- B1: `StageLesson` passes the learner's tutor to `runLesson(…, { tutorId })` (the tutor on screen and in the voice) and starts the run
+  only after the profile has loaded (`useMe().loaded`), so `{tutor}` is never filled from the script's own `tutorId`. e2e `stage-lesson`
+  checks a Ziyo guest on nat-place-value (a Lola script) and a Lola guest on fiz-kuch (no tutor of its own): the greeting caption and its
+  TTS text both say "men Ziyo" / "men Lola", never another name. Without the fix the test fails with "Salom, men Lola!".
+- M1: the lesson's tutor row wraps. At 360 px with 150 % text, "Xabar" and "Qayta" move to their own line (both on screen). With enlarged
+  text, 3- and 4-tile answer rows become 2 per row with whole words; they used to break "birl|ar" into the talk button.
+- m2: caption word spans are keyed by line, so a new line never shows the last line's lit words.
+- With the runner's 5faa0d8: `io.clearPrefetch` = player `clearPrefetch` (unused prefetched lines are dropped when the lesson ends or
+  stops). Verified with the typecheck and unit tests only. The full `stage-lesson` spec was NOT run locally on this merge (laptop heat,
+  orchestrator's order); the cloud check runs it. Before the merge, the two new `{tutor}` tests passed locally, and the Ziyo one failed
+  with the fix removed.
+
 **@To2-scene-animation (controller), please:** `say(text, audio)` with the shared lesson `<audio>` cannot get its own analyser.
 player.ts's `attachAnalyser` already made the element's `MediaElementSource` (one per element), so `analyserFor` returns null. The mouth
 then samples the TEXT envelope at `audio.currentTime / duration`: it is now in time with the sound, but its shape comes from the letters,
