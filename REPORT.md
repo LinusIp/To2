@@ -2121,3 +2121,10 @@ Branch `worktree-agent-aac15f0da3e73f7a3` (base `claude/start-3e8a21`, merged up
   - **M2 (major, already in production):** lessons hard-code the tutor's name ("Salom, men Lola!" said by Ziyo).
   - **m2:** a flaky `practice.spec.ts:88`.
   - **n1:** verify iOS Safari audio unlock on a real iPhone.
+
+## 🚀 Release 3579e54 (orchestrator, 2 Dec 2026) — tutor name in lessons (M2)
+- **Live:** `3579e54` (`dirty:false`). Rollback: `3942f49`.
+- **Fix:** lesson scripts use `{tutor}`, and the runner + `/api/tutor` fill in the learner's tutor, so the first lesson's greeting now matches the
+  tutor on stage. Content also fixed control bytes in the teacher-facing misconception text. Adds `scripts/warm-lessons.mjs` (spends nothing by default).
+- **Checks:** vitest 934/935, clean build. Local smoke: Ziyo → "Salom, men Ziyo!", Lola → "Salom, men Lola!". Live smoke the same.
+- **Next:** voice warm-up of the v4 lessons within the user's 10,000-credit budget (dry run first).
