@@ -161,3 +161,26 @@ describe("unlockAudio(): the first tap never cuts a line that is speaking (QA M1
     expect(el.src).toBe("blob:clip");
   });
 });
+
+describe("Speech.audio: the element only while THIS line's sound plays", () => {
+  it("null before the sound, the element while it plays, null after", async () => {
+    vi.stubGlobal("fetch", vi.fn(okFetch));
+    const { speak } = await import("./player");
+    const sp = speak("Mana bu son.", "ziyo");
+    expect(sp.audio).toBeNull();
+    await vi.advanceTimersByTimeAsync(10);
+    await sp.started;
+    expect(sp.audio).toBe(FakeAudio.instances[0]);
+    await vi.advanceTimersByTimeAsync(FakeAudio.clipMs);
+    await sp.ended;
+    expect(sp.audio).toBeNull();
+  });
+
+  it("a captions-only line has no element", async () => {
+    vi.stubGlobal("fetch", vi.fn(okFetch));
+    const { speak } = await import("./player");
+    const sp = speak("Salom!", "ziyo", { muted: true });
+    await sp.started;
+    expect(sp.audio).toBeNull();
+  });
+});

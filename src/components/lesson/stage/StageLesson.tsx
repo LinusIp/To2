@@ -24,7 +24,7 @@ import { getCharacter } from "@/config/characters";
 import { useMe } from "@/lib/client/me";
 import { readPref, writePref } from "@/lib/client/prefs";
 import { isCalm, useA11y } from "@/lib/a11y/settings";
-import { speak, unlockAudio, type Speech } from "@/lib/audio/player";
+import { prefetchLine, speak, unlockAudio, type Speech } from "@/lib/audio/player";
 import { speakMath } from "@/lib/ai/speakMath";
 import { isRecording, micSupported, startRecording, stopRecording } from "@/lib/audio/recorder";
 import { LessonHeader } from "@/components/ui/v4";
@@ -40,6 +40,7 @@ import { AIErrorScreen, LessonLoading, OfflineScreen } from "@/components/screen
 import { sx } from "@/i18n/uz-screens";
 import { feedbackFor } from "@/lib/lesson/script";
 import { voiceAnswer } from "./spoken";
+import { voiceSync } from "./voiceSync";
 import { Caption, ChoiceRow, HintSheet, ListenPanel, QuestionField, RightSheet, TalkBar, TutorRow, TypePanel, type TutorMode } from "./panels";
 
 const ClassroomStage = lazy(() => import("@/components/stage/ClassroomStage"));
@@ -209,15 +210,22 @@ export default function StageLesson({
     if (!stage || !script || needTap !== false) return;
     const cps = checkpointStore(localStorage, CHECKPOINT_PREFIX);
     const target = { skillId: script.skillId, characterId: tutorId, grade };
+    // mouth, talk pose, gestures and chalk start when the line's SOUND starts, not when its request goes out (voiceSync.ts)
+    const sync = voiceSync(stage.tutor);
+    const voiced: StageHandle = { ...stage, tutor: sync.tutor, write: (strokes, o) => stage.write(strokes, { ...o, chalkGate: sync.chalkGate }) };
     const io: RunnerIO = {
       speak: (text, o) => {
-        const sp = speak(text, tutorId, { muted: prefs.current.muted, rate: (prefs.current.slow ? 0.85 : 1) * speed, fromMs: o.fromMs, emotion: o.emotion });
+        const sp = sync.line(speak(text, tutorId, { muted: prefs.current.muted, rate: (prefs.current.slow ? 0.85 : 1) * speed, fromMs: o.fromMs, emotion: o.emotion, keep: o.keep }));
         speechRef.current = sp;
         speechDurRef.current = 0;
         void sp.started.then((d) => {
           if (speechRef.current === sp) speechDurRef.current = d;
         });
         return sp;
+      },
+      // the next line loads while this one plays (same URL as its speak(): it then starts at once). Muted: nothing to load
+      prefetch: (text, o) => {
+        if (!prefs.current.muted) prefetchLine(text, tutorId, { emotion: o.emotion, keep: o.keep });
       },
       check: async (step, answer, ctx) => {
         try {
@@ -281,11 +289,12 @@ export default function StageLesson({
       from = Math.max(0, i);
       startExplain.current = false;
     }
-    const r = runLesson(script, stage, io, { calm: calmRef.current, from, confirmRight: true });
+    const r = runLesson(script, voiced, io, { calm: calmRef.current, from, confirmRight: true });
     setRun(r);
     (window as unknown as { __lesson?: LessonRun }).__lesson = r;
     return () => {
       r.stop();
+      sync.dispose();
       setRun(null);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -341,12 +350,16 @@ export default function StageLesson({
   // caption's frame loop keeps the function it got for the line.
   const captionDurRef = useRef(0);
   captionDurRef.current = st.caption?.durationMs ?? 0;
+  const captionFromRef = useRef(0);
+  captionFromRef.current = st.caption?.fromMs ?? 0;
+  const lastProgress = useRef(0);
   const progress = useCallback(() => {
     const sp = speechRef.current;
     if (!sp) return 1;
     const dur = captionDurRef.current > 0 ? captionDurRef.current : speechDurRef.current;
-    if (!(dur > 0)) return 0; // the line hasn't started yet
-    return Math.max(0, Math.min(1, sp.position() / dur));
+    // no sound yet: a new line waits at its first word, a resumed one (fromMs) at the word where it froze
+    if (!(dur > 0)) return captionFromRef.current > 0 ? lastProgress.current : 0;
+    return (lastProgress.current = Math.max(0, Math.min(1, sp.position() / dur)));
   }, []);
 
   // ── voice: push to talk ────────────────────────────────────────────────────────────────

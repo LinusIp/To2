@@ -142,6 +142,11 @@ export interface Speech {
   /** ms elapsed in this speech */
   position(): number;
   setRate(r: number): void;
+  /**
+   * The element playing THIS line's sound, once it plays (the tutor's lip-sync follows it); null before that, after it
+   * ended, and when the line went captions-only.
+   */
+  readonly audio: HTMLAudioElement | null;
 }
 
 /** Speak `text` with the character voice via /api/tts. `fromMs` seeks (resume after interruption). */
@@ -271,6 +276,9 @@ export function speak(text: string, voice: string, opts: { rate?: number; fromMs
   return {
     started,
     ended,
+    get audio() {
+      return playing && !fallback && !done ? a : null;
+    },
     pause() {
       if (done) return;
       stopMouth();
