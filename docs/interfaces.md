@@ -382,6 +382,13 @@ checking · done) · `activity` (speaking · writing · waiting · listening · 
 - **To2-scene: please wire this in `StageLesson.tsx`** (sent to your session on 1 Dec 2026). `RunnerState.error` is
   optional, so your current `RunnerState` literal still compiles.
 
+**`{tutor}` (QA M2):** lesson text may say `{tutor}`. It is filled with the learner's tutor display name
+(`src/config/characters.ts`) everywhere: `runLesson(…, { tutorId })` (or `tutorName`; default: the script's `tutorId`)
+fills the script and every interrupt answer, so captions, events, hints and TTS (before `ttsText`) are filled. `/api/tutor`
+`format: "steps"` also fills every step it sends (bundled, cached, LLM, canned, answers) with the request's
+`characterId`, and the LLM few-shot shows the tutor's own name. Helpers: `src/lib/lesson/tutorName.ts`. Text without the
+token is unchanged. **StageLesson: pass `tutorId` to `runLesson`.**
+
 Script v4.1: on a miss the runner says `feedbackFor(step, given)` (the named distractor's feedback, else `wrong`), then
 the hint; `answer.misconception` is the matched distractor's id, for To2-plans.
 

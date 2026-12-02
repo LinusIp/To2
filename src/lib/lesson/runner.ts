@@ -33,6 +33,7 @@ import type { BoardCommand, Emotion } from "@/lib/ai/schema";
 import { applyCommand, clearNotes, commandWeight, describeBoard, emptyBoard, isDraw, LEAD_MS, type BoardState, type Layer } from "@/lib/board/model";
 import { canBargeIn, initialPlayer, transition, type PlayerEvent, type PlayerState, type PlayerStatus } from "./player";
 import { ttsText } from "@/lib/ai/ttsText";
+import { scriptWithTutor, stepsWithTutor, tutorDisplayName } from "./tutorName";
 import { isRestartRequest } from "./intents";
 
 // ── the stage, as the runner needs it (structural: StageHandle from To2-scene is assignable) ─────────────────────
@@ -227,6 +228,12 @@ export function classifyError(e: unknown, online: boolean = typeof navigator ===
 export interface RunnerOptions {
   /** start at this step (resume after refresh) */
   from?: number;
+  /**
+   * The learner's tutor: `{tutor}` in every script / answer text becomes this display name (QA M2). Give `tutorName`
+   * directly, or `tutorId` (→ src/config/characters.ts name). Default: the script's own `tutorId`.
+   */
+  tutorName?: string;
+  tutorId?: string;
   calm?: boolean;
   /** wait for run.next() ("Davom etish") after a right answer (default false: move on after `right` is said) */
   confirmRight?: boolean;
@@ -428,6 +435,7 @@ class Runner<P> implements LessonRun {
   private preBarge: PlayerStatus = "idle";
   private readonly sleep: (ms: number) => Promise<void>;
   private readonly lead: number;
+  private readonly tutorName: string;
 
   constructor(
     private script: LessonScript,
@@ -435,6 +443,9 @@ class Runner<P> implements LessonRun {
     private io: RunnerIO,
     private opts: RunnerOptions,
   ) {
+    // {tutor} → the learner's tutor name, once, so captions, events, hints and TTS all see the filled text
+    this.tutorName = opts.tutorName ?? tutorDisplayName(opts.tutorId ?? script.tutorId);
+    this.script = script = scriptWithTutor(script, this.tutorName);
     this.idx = Math.max(0, Math.min(opts.from ?? 0, script.steps.length));
     this.sleep = io.sleep ?? ((ms) => new Promise((r) => setTimeout(r, ms)));
     this.lead = opts.chalkLeadMs ?? LEAD_MS;
@@ -995,7 +1006,8 @@ class Runner<P> implements LessonRun {
     }
   }
 
-  private async playAnswer(steps: Step[], a: number) {
+  private async playAnswer(answer: Step[], a: number) {
+    const steps = stepsWithTutor(answer, this.tutorName);
     const gate = (x: number) => this.agate(x);
     for (const step of steps) {
       await this.agate(a);
