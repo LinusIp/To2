@@ -24,7 +24,7 @@ import { getCharacter } from "@/config/characters";
 import { useMe } from "@/lib/client/me";
 import { readPref, writePref } from "@/lib/client/prefs";
 import { isCalm, useA11y } from "@/lib/a11y/settings";
-import { prefetchLine, speak, unlockAudio, type Speech } from "@/lib/audio/player";
+import { clearPrefetch, prefetchLine, speak, unlockAudio, type Speech } from "@/lib/audio/player";
 import { speakMath } from "@/lib/ai/speakMath";
 import { isRecording, micSupported, startRecording, stopRecording } from "@/lib/audio/recorder";
 import { LessonHeader } from "@/components/ui/v4";
@@ -228,6 +228,8 @@ export default function StageLesson({
       prefetch: (text, o) => {
         if (!prefs.current.muted) prefetchLine(text, tutorId, { emotion: o.emotion, keep: o.keep });
       },
+      // the lesson ended / stopped: drop the lines loaded ahead that were never said
+      clearPrefetch,
       check: async (step, answer, ctx) => {
         try {
           const res = await fetch("/api/answer", {
