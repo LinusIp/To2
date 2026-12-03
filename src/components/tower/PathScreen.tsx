@@ -131,6 +131,15 @@ export default function PathScreen({ slug, course }: { slug: string; course?: st
   const ISLE_H = Math.round((ISLE_W * 637) / 780);
   const ISLE_STEP = 250;
   const isles = Array.from({ length: Math.max(1, Math.ceil((height - SKY + 60) / ISLE_STEP)) }, (_, i) => SKY - 70 + i * ISLE_STEP);
+  // where two islands overlap they crossfade (the lower one fades in at its top, the upper one fades out at its
+  // bottom) over a grass underlay, so the stack reads as one painted meadow with no straight seams (cloud check m4)
+  const OVERLAP = ISLE_H - ISLE_STEP;
+  const isleMask = (i: number) => {
+    const first = i === 0;
+    const last = i === isles.length - 1;
+    const g = `linear-gradient(to bottom, ${first ? "#000 0" : `transparent 0, #000 ${Math.round(OVERLAP * 0.8)}px`}, ${last ? "#000 100%" : `#000 calc(100% - ${OVERLAP}px), transparent calc(100% - ${Math.round(OVERLAP * 0.15)}px)`})`;
+    return { WebkitMaskImage: g, maskImage: g };
+  };
 
   return (
     <div className="relative overflow-x-clip bg-sky" style={{ minHeight: height }} data-testid="unit-path">
@@ -155,6 +164,12 @@ export default function PathScreen({ slug, course }: { slug: string; course?: st
       <div className="relative mx-auto" style={{ width: W, maxWidth: "100%", height, marginTop: -66 }}>
         {/* the painted meadow (aria-hidden) — drawn before the castle so the castle island floats above it */}
         <div aria-hidden>
+          {isles.length > 1 && (
+            <span
+              className="absolute bg-world-grass"
+              style={{ left: 0, width: W, top: isles[0] + Math.round(ISLE_H * 0.45), height: isles[isles.length - 1] - isles[0] + Math.round(ISLE_H * 0.1) }}
+            />
+          )}
           {isles.map((y, i) => (
             <img
               key={y}
@@ -164,7 +179,7 @@ export default function PathScreen({ slug, course }: { slug: string; course?: st
               height={ISLE_H}
               loading={i < 3 ? "eager" : "lazy"}
               className="pointer-events-none absolute max-w-none select-none"
-              style={{ left: (W - ISLE_W) / 2, top: y, width: ISLE_W, height: ISLE_H, transform: i % 2 ? "scaleX(-1)" : undefined }}
+              style={{ left: (W - ISLE_W) / 2, top: y, width: ISLE_W, height: ISLE_H, transform: i % 2 ? "scaleX(-1)" : undefined, ...isleMask(i) }}
             />
           ))}
         </div>

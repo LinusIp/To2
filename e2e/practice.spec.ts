@@ -123,7 +123,9 @@ test("1st miss: an amber hint sheet (never red); 2nd miss: the answer + why, the
   await expect(display(page)).toHaveAttribute("data-state", "right");
   await expect(page.getByRole("button", { name: "Darsni qayta ko'rish" })).toBeVisible();
   const btn = sheet(page, "wrong").getByRole("button", { name: "Tushundim" });
-  expect((await btn.boundingBox())!.y + 52).toBeLessThanOrEqual(812); // stays on screen
+  // measure once the sheet has finished sliding in (cloud check m1: measured mid-animation, it flaked 1 in 5)
+  await sheet(page, "wrong").evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)));
+  await expect.poll(async () => (await btn.boundingBox())!.y).toBeLessThanOrEqual(812 - 52); // stays on screen
   // the miss is in the server's review queue (src/lib/progress)
   const queued = ((await (await page.request.get("/api/review")).json()) as { review: { today: { q: string }[] } }).review.today;
   expect(queued.map((x) => x.q)).toContain("7 · 8 = ?");
