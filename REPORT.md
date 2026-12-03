@@ -2131,3 +2131,20 @@ Branch `worktree-agent-aac15f0da3e73f7a3` (base `claude/start-3e8a21`, merged up
 - **Voice warm-up (2 Dec, user budget 10,000):** `scripts/warm-lessons.mjs` voiced the first path lesson `nat-place-value` for ziyo, lola
   and blokbek (27/27 each) plus the shared "fixed" lines (check prompt, no-answer, safety). About 10,040 credits, with the user's OK for
   the last ~40 over. The other 8 lessons are not cached: about 76,000 credits for all 3 tutors (run `--dry-run` for exact numbers).
+
+## 🚀 Release b9d1176 (orchestrator, 3 Dec 2026) — voice sync, app polish, physics + English lessons, tutor name
+- **Live:** `b9d1176` (`dirty:false`). Rollback: `3579e54`.
+- **What shipped:**
+  - voice ↔ mouth/gestures/chalk start on real playback, with next-line prefetch; lesson clips are cached permanently (`keep=1`);
+  - the app shows **Buddy** (display name only; appId `uz.to2.app` unchanged);
+  - no overscroll, hidden scrollbars;
+  - the tutor screen intro (wave + greeting, no sample questions);
+  - painted path art;
+  - the games hub fits one screen;
+  - 5 physics + 5 English lessons, and the QA wording fixes;
+  - the learner's tutor name in every lesson (B1);
+  - lesson tutor row wraps at 150 % text.
+- **QA:** cloud release check (voice sync + app fixes), then a cloud re-check for B1: RELEASE YES. vitest 1130/1131, build ✅,
+  e2e 87 passed (1 flaky games test, 4 of 5 runs passed). B1 9/9 tutor × lesson. Live: key routes 200, the title "Buddy — SI matematika ustozi".
+- **Note:** `3579e54` claimed the tutor-name fix but it was only server-side. The lesson screen still named the script's tutor
+  until this release.
