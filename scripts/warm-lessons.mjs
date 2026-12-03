@@ -6,8 +6,13 @@
 //   --max-credits=N  a real run refuses to spend more than N (default 0 = nothing) unless --yes
 //   --only      lesson skill ids to include (default: every bundled lesson, in path order)
 //   --groups    which line groups (default lessons,fixed,pinned)
-//   --persist   make the lines that are ALREADY cached permanent (/api/tts persist=1): no generation, 0 credits
-//               (for clips warmed before keep=1 existed, e.g. nat-place-value)
+//   --persist   make the lines that are ALREADY cached permanent AND compact (/api/tts persist=1&compact=1): no
+//               generation, 0 credits. Old 24 kHz PCM rows / clip-only lines are re-stored once, µ-law 16 kHz.
+//   --db-mb=N   REQUIRED for a real run: the database size now (wrangler d1 info to2). The run refuses if N + the
+//               estimated new audio would pass --db-limit-mb (default 400; the free plan stops at 500), and stops when
+//               the stored bytes it measures reach it.
+// A real run STOPS at the first line that was not stored (x-tts-stored: 0, or no confirmed store): no credits are
+// spent on audio the database can't keep.
 //   WARM_VOICES=ziyo,lola,blokbek   the tutors (default: the 3 Tripo tutors)
 // The lines come from src/lib/ai/warmLines.ts, which mirrors what the v4 runner says: {tutor} filled, ttsText, the
 // runner's emotion per line, no lead; the URL is built by the app's own ttsUrl(), so the cache keys are the ones a
@@ -26,6 +31,9 @@ const DRY = flag("dry-run");
 const PERSIST = flag("persist");
 const LIST = flag("list");
 const MAX = Number(opt("max-credits") ?? 0);
+const DB_MB = opt("db-mb") != null ? Number(opt("db-mb")) : null;
+const DB_LIMIT_MB = Number(opt("db-limit-mb") ?? 400);
+const MB = (b) => b / 1024 / 1024;
 const ONLY = opt("only")?.split(",").filter(Boolean);
 const GROUPS = new Set((opt("groups") ?? "lessons,fixed,pinned").split(","));
 const voices = (process.env.WARM_VOICES ?? "ziyo,lola,blokbek").split(",").map((v) => v.trim()).filter(Boolean);
@@ -87,7 +95,7 @@ async function get(u) {
 
 // --persist: re-store what is cached as permanent (no TTL). Never generates: the server answers persist=1 before any TTS.
 if (PERSIST) {
-  const rows = new Map(); // `${group}|${v}` → { lines, kept, missing }
+  const rows = new Map(); // `${group}|${v}` → { lines, kept, missing, migrated, before, after }
   const q = [...jobs];
   let errs = 0;
   await Promise.all(
@@ -95,8 +103,8 @@ if (PERSIST) {
       while (q.length) {
         const j = q.shift();
         // check=1 too: a server without persist=1 then only does a free dry run, never a generation
-        const { r, body } = await get(urlOf(j) + "&check=1&persist=1");
-        const row = rows.get(`${j.group}|${j.v}`) ?? { lines: 0, kept: 0, missing: 0 };
+        const { r, body } = await get(urlOf(j) + "&check=1&persist=1&compact=1");
+        const row = rows.get(`${j.group}|${j.v}`) ?? { lines: 0, kept: 0, missing: 0, migrated: 0, failed: 0, before: 0, after: 0 };
         rows.set(`${j.group}|${j.v}`, row);
         row.lines++;
         if (r.status !== 200) {
@@ -109,19 +117,35 @@ if (PERSIST) {
           continue;
         }
         if (c.persisted) row.kept++;
+        else if (c.state === "failed") row.failed++;
         else row.missing++;
+        if (c.state === "migrated" || c.state === "joined") {
+          row.migrated++;
+          row.before += c.before ?? 0;
+          row.after += c.after ?? 0;
+        }
       }
     }),
   );
   console.log(`${base}  ·  persist (0 credits)${errs ? `  ·  ${errs} errors (server without persist=1?)` : ""}`);
-  for (const [k, r] of rows) console.log(`  ${k.replace("|", " × ")}: ${r.kept}/${r.lines} kept, ${r.missing} not cached`);
-  done(errs ? 3 : 0);
+  let before = 0,
+    after = 0,
+    failed = 0;
+  for (const [k, r] of rows) {
+    console.log(`  ${k.replace("|", " × ")}: ${r.kept}/${r.lines} kept, ${r.missing} not cached${r.migrated ? `, ${r.migrated} compacted ${Math.round(r.before / 1024)} → ${Math.round(r.after / 1024)} KB` : ""}${r.failed ? `, ${r.failed} FAILED` : ""}`);
+    before += r.before;
+    after += r.after;
+    failed += r.failed;
+  }
+  if (before) console.log(`compacted: ${MB(before).toFixed(1)} MB → ${MB(after).toFixed(1)} MB (freed ≈ ${MB(before - after).toFixed(1)} MB)`);
+  done(errs || failed ? 3 : 0);
 }
 
 // 1. dry run (free): which lines are not cached, and what they would cost (the server prices them per model)
 const todo = [];
 const table = new Map(); // `${group}|${v}` → { lines, uncached, chars, credits }
 let credits = 0;
+let estBytes = 0;
 let errors = 0;
 const models = new Map(); // tutor → model(s) the server reports
 {
@@ -131,7 +155,7 @@ const models = new Map(); // tutor → model(s) the server reports
       while (q.length) {
         const j = q.shift();
         const { r, body } = await get(urlOf(j) + "&check=1");
-        const row = table.get(`${j.group}|${j.v}`) ?? { lines: 0, uncached: 0, chars: 0, credits: 0 };
+        const row = table.get(`${j.group}|${j.v}`) ?? { lines: 0, uncached: 0, chars: 0, credits: 0, bytes: 0 };
         table.set(`${j.group}|${j.v}`, row);
         row.lines++;
         if (r.status !== 200) {
@@ -146,6 +170,10 @@ const models = new Map(); // tutor → model(s) the server reports
           row.chars += c.chars;
           row.credits += c.credits;
           credits += c.credits;
+          // stored size: the server's estimate (compact store); an older server without it → ≈ 21 KB/s of speech
+          const b = c.estBytes ?? Math.round(Math.max(1.2, (c.chars || j.l.text.length) * 0.062) * 21_400);
+          row.bytes += b;
+          estBytes += b;
         }
       }
     }),
@@ -154,7 +182,11 @@ const models = new Map(); // tutor → model(s) the server reports
 
 const groups = [...(GROUPS.has("lessons") ? order : []), ...(GROUPS.has("fixed") ? ["fixed"] : []), ...(GROUPS.has("pinned") ? ["pinned"] : [])];
 const pad = (s, n) => String(s).padEnd(n);
-console.log(`${base}  ·  ${jobs.length} lines × tutors  ·  ${todo.length} not cached  ·  ≈ ${Math.round(credits)} credits${errors ? `  ·  ${errors} check errors` : ""}`);
+console.log(
+  `${base}  ·  ${jobs.length} lines × tutors  ·  ${todo.length} not cached  ·  ≈ ${Math.round(credits)} credits  ·  ≈ ${MB(estBytes).toFixed(1)} MB to store` +
+    (DB_MB != null ? `  ·  DB ${DB_MB} → ≈ ${(DB_MB + MB(estBytes)).toFixed(1)} MB (limit ${DB_LIMIT_MB})` : "") +
+    (errors ? `  ·  ${errors} check errors` : ""),
+);
 console.log(`models: ${[...models].map(([v, m]) => `${v}=${[...m].join("+")}`).join("  ")}`);
 console.log(`\n${pad("lesson", 18)}${voices.map((v) => pad(v, 26)).join("")}${pad("total", 14)}`);
 for (const g of groups) {
@@ -162,7 +194,7 @@ for (const g of groups) {
   const cells = voices.map((v) => {
     const r = table.get(`${g}|${v}`) ?? { lines: 0, uncached: 0, credits: 0 };
     tot += r.credits;
-    return pad(`${r.uncached}/${r.lines} lines ${Math.round(r.credits)} cr`, 26);
+    return pad(`${r.uncached}/${r.lines} ${Math.round(r.credits)} cr ${MB(r.bytes ?? 0).toFixed(1)} MB`, 26);
   });
   console.log(`${pad(g, 18)}${cells.join("")}${pad(Math.round(tot), 14)}`);
 }
@@ -174,30 +206,53 @@ if (errors) {
   console.error(`✘ ${errors} lines could not be checked: fix that first (nothing generated)`);
   done(3);
 }
+if (DB_MB == null || !Number.isFinite(DB_MB)) {
+  console.error("✘ a real run needs --db-mb=<current database size in MB> (wrangler d1 info to2): nothing generated");
+  done(2);
+}
+if (DB_MB + MB(estBytes) > DB_LIMIT_MB) {
+  console.error(`✘ ${DB_MB} MB + ≈ ${MB(estBytes).toFixed(1)} MB of new audio would pass ${DB_LIMIT_MB} MB: nothing generated (pick fewer lessons with --only)`);
+  done(2);
+}
 if (credits > MAX && !flag("yes")) {
   console.error(`✘ ≈ ${Math.round(credits)} credits is over --max-credits=${MAX}: nothing generated (ask first, then re-run with --max-credits / --yes)`);
   done(2);
 }
 
-// 2. generate the missing ones, 2 at a time (more parallel lison-v2 jobs slow VoiceLab down); stop at the budget
+// 2. generate the missing ones, 2 at a time (more parallel lison-v2 jobs slow VoiceLab down). STOP at the first line
+// that wasn't confirmed stored, and when the measured stored size reaches the database limit.
 let ok = 0,
   fail = 0,
-  spent = 0;
+  spent = 0,
+  stored = 0;
+let stop = "";
 {
   const q = [...todo];
   await Promise.all(
     Array.from({ length: 2 }, async () => {
-      while (q.length) {
+      while (q.length && !stop) {
         const j = q.shift();
         const { r } = await get(urlOf(j) + "&wait=long&src=warm");
-        const c = r.headers.get("x-tts-cache");
-        if (r.status === 200) ok++;
-        else fail++;
-        process.stdout.write(r.status === 200 ? (c === "hit" ? "." : "+") : "x");
         spent++;
+        const c = r.headers.get("x-tts-cache");
+        const saved = r.status === 200 && (c === "hit" || r.headers.get("x-tts-stored") === "1");
+        if (!saved) {
+          fail++;
+          process.stdout.write("x");
+          stop ||= `line not stored (HTTP ${r.status}, x-tts-stored=${r.headers.get("x-tts-stored") ?? "—"}, ${r.headers.get("x-tts-cache") ?? r.headers.get("x-tts-error") ?? ""}): ${j.v} · ${j.group} · ${j.l.text.slice(0, 50)}`;
+          break;
+        }
+        ok++;
+        stored += Number(r.headers.get("x-tts-bytes") ?? 0);
+        process.stdout.write(c === "hit" ? "." : "+");
+        if (DB_MB + MB(stored) > DB_LIMIT_MB) stop ||= `database would pass ${DB_LIMIT_MB} MB (${DB_MB} + ${MB(stored).toFixed(1)} MB stored)`;
       }
     }),
   );
 }
-console.log(`\nok=${ok} fail=${fail} (requested ${spent})`);
+console.log(`\nok=${ok} fail=${fail} (requested ${spent})  ·  stored ≈ ${MB(stored).toFixed(1)} MB (${ok ? Math.round(stored / 1024 / ok) : 0} KB/line)`);
+if (stop) {
+  console.error(`✘ STOPPED: ${stop}`);
+  done(4);
+}
 done();
