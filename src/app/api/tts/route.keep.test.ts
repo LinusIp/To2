@@ -102,6 +102,26 @@ describe("/api/tts keep=1 (permanent lesson audio)", () => {
     expect(synth).toBe(0);
   });
 
+  it("persist agrees with check=1: a line stored only as clips (no joined entry) is reported kept and its clips persisted", async () => {
+    await tts("&check=1");
+    const [segKey, ...clipKeys] = looked;
+    expect(clipKeys.length).toBeGreaterThan(0);
+    clipKeys.forEach((k) => cached.add(k)); // joined line too big to store (> MAX_STORE_BYTES): clips only
+    cached.add(segKey + ":env");
+    const check = (await (await tts("&check=1")).json()) as { cached: boolean };
+    expect(check.cached).toBe(true); // what the dry run sees …
+    persisted.length = 0;
+    const r = (await (await tts("&keep=1&check=1&persist=1")).json()) as { persisted: boolean; seg: boolean; env: boolean; clips: number; of: number };
+    expect(r).toMatchObject({ persisted: true, seg: false, env: true }); // … persist reports the same
+    expect(r.clips).toBe(r.of);
+    for (const k of [...clipKeys, segKey + ":env"]) expect(persisted).toContain(k);
+    expect(synth).toBe(0);
+    // one clip missing: neither check nor persist call it cached
+    cached.delete(clipKeys[0]);
+    expect(((await (await tts("&check=1")).json()) as { cached: boolean }).cached).toBe(false);
+    expect(((await (await tts("&keep=1&check=1&persist=1")).json()) as { persisted: boolean }).persisted).toBe(false);
+  });
+
   it("a keep=1 cache hit makes the old (TTL) entry permanent without rewriting it", async () => {
     await tts("&check=1");
     const segKey = looked[0];
