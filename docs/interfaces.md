@@ -508,6 +508,19 @@ checking · done) · `activity` (speaking · writing · waiting · listening · 
   on an old TTL entry clears its expiry (an SQL UPDATE, no bytes rewritten). `persist=1` (send it with `check=1`) only
   makes what is cached permanent and never generates (0 credits): `node scripts/warm-lessons.mjs --persist --only=…`.
 
+**TTS storage (D1 free plan, 500 MB):**
+- Each line is stored ONCE: its joined audio + lip-sync envelope. Clip rows are no longer written; old ones are read
+  and deleted once their line is stored.
+- The audio is stored compact (`src/lib/ai/audioCompact.ts`): mono, 16 kHz, 8-bit µ-law WAV, about 21 KB/s in D1 versus
+  62.5 KB/s for VoiceLab's 24 kHz 16-bit PCM. `/api/tts` expands it to 16-bit PCM 16 kHz when serving, so every
+  browser plays it. Old PCM rows are served unchanged.
+- Every generated response says `x-tts-stored: 1|0` and `x-tts-bytes`. An unstored line is logged in `credits_log`
+  (`source: "unstored"`), and `warm-lessons.mjs` stops at once.
+- `check=1` returns `estBytes` for uncached lines. `warm-lessons.mjs` prints MB next to the credits and needs `--db-mb`
+  for a real run (refusing past `--db-limit-mb`, default 400).
+- `persist=1&compact=1` (which `warm-lessons.mjs --persist` sends) migrates a cached line to the compact single row with
+  no re-synthesis.
+
 **`{tutor}` (QA M2):** lesson text may say `{tutor}`. It is filled with the learner's tutor display name
 (`src/config/characters.ts`) everywhere: `runLesson(…, { tutorId })` (or `tutorName`; default: the script's `tutorId`)
 fills the script and every interrupt answer, so captions, events, hints and TTS (before `ttsText`) are filled. `/api/tutor`

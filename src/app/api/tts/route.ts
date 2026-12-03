@@ -18,7 +18,8 @@
 import { after } from "next/server";
 import { getEnv } from "@/lib/env";
 import { getAI, voiceIdFor } from "@/lib/ai";
-import { AUDIO_TTL_SEC, audioKey, getCachedAudio, persistCached, putCachedAudio } from "@/lib/ai/audioCache";
+import { AUDIO_TTL_SEC, audioKey, deleteCached, getCachedAudio, getStoredAudio, persistCached, putCachedAudio } from "@/lib/ai/audioCache";
+import { compactWav, estimateStoredBytes, expandWav, isCompact } from "@/lib/ai/audioCompact";
 import { ttsText } from "@/lib/ai/ttsText";
 import { clipText, prosodyPlan, type ProsodyPlan, type TtsModel } from "@/lib/ai/prosody";
 import { EMOTIONS, type Emotion } from "@/lib/ai/schema";
@@ -43,56 +44,84 @@ const V2_BUDGET_PREFETCH_MS = 45_000;
  * sent as the x-tts-env header. For cached segments it's stored next to the audio (envKey); the
  * v1 stand-ins get it computed on the fly.
  */
-async function envelopeFor(audio: ArrayBuffer, envKey?: string, keep = false): Promise<string> {
-  if (envKey) {
+async function envelopeFor(audio: ArrayBuffer, envKey?: string, keep = false, fresh = false): Promise<{ env: string; stored: boolean }> {
+  if (envKey && !fresh) {
     const s = await storeGetText(envKey);
-    if (s) return s;
+    if (s) return { env: s, stored: true };
   }
   try {
     const e = encodeEnvelope(computeEnvelope(audio));
-    if (envKey) await storePut(envKey, e, keep ? {} : { ttlSec: AUDIO_TTL_SEC });
-    return e;
+    const stored = envKey ? await storePut(envKey, e, keep ? {} : { ttlSec: AUDIO_TTL_SEC }) : true;
+    return { env: e, stored };
   } catch {
-    return "";
+    return { env: "", stored: false };
   }
 }
 
-const audioResponse = async (audio: ArrayBuffer, cache: string, info: { clips?: number; model?: string; final?: boolean; envKey?: string; keep?: boolean } = {}) =>
-  new Response(audio, {
+/**
+ * The audio response. `stored` (a freshly generated line): whether the line AND its envelope were stored — reported as
+ * x-tts-stored: 1 / 0 so a warm-up stops at once instead of paying for audio the database can't keep. Cache hits: 1.
+ */
+const audioResponse = async (
+  audio: ArrayBuffer,
+  cache: string,
+  info: { clips?: number; model?: string; final?: boolean; envKey?: string; keep?: boolean; stored?: boolean; bytes?: number } = {},
+) => {
+  const fresh = info.stored !== undefined;
+  const e = await envelopeFor(audio, info.envKey, info.keep, fresh);
+  const stored = fresh ? info.stored && e.stored : true;
+  return new Response(audio, {
     headers: {
       "content-type": "audio/wav",
-      "x-tts-env": await envelopeFor(audio, info.envKey, info.keep),
+      "x-tts-env": e.env,
       "x-tts-env-step": String(ENV_STEP_MS),
       // a v1 stand-in must not stick in the browser cache: the expressive version is on its way
       "cache-control": info.final === false ? "no-store" : "public, max-age=31536000, immutable",
       "x-tts-cache": cache,
+      "x-tts-stored": stored ? "1" : "0",
+      ...(info.bytes ? { "x-tts-bytes": String(info.bytes) } : {}),
       ...(info.clips ? { "x-tts-clips": String(info.clips) } : {}),
       ...(info.model ? { "x-tts-model": info.model } : {}),
     },
   });
+};
+
+/** every clip in the one served form (16 kHz 16-bit PCM from the compact store), so old 24 kHz clip rows and fresh
+ * VoiceLab clips join without "mixed formats"; re-compacting already-compact audio is exact (µ-law is idempotent) */
+const servedForm = (a: ArrayBuffer) => {
+  try {
+    return expandWav(compactWav(a));
+  } catch {
+    return a;
+  }
+};
 
 const clipKey = (voiceId: string, model: TtsModel, text: string, speed: number) => audioKey(voiceId, `clip|${model}|${speed}|${text}`);
 
-/** One clip: cache hit, else synthesize (logged in credits_log) + cache. Returns the audio. */
-async function clipAudio(env: AppEnv, tts: TTS, voiceId: string, model: TtsModel, text: string, speed: number, who: { tutor: string; source: string }, keep = false) {
+/**
+ * One clip, in the served form: an old clip row if there is one, else synthesized (logged in credits_log). Clips are
+ * NOT written any more — each line is stored once, as its joined audio (D1 free-plan size); `memo` keeps the clips of
+ * this request so the one retry doesn't pay for them again.
+ */
+async function clipAudio(env: AppEnv, tts: TTS, voiceId: string, model: TtsModel, text: string, speed: number, who: { tutor: string; source: string }, memo: Map<string, ArrayBuffer>) {
   const key = await clipKey(voiceId, model, text, speed);
+  const had = memo.get(key);
+  if (had) return { audio: had, cached: true, key };
   try {
     const hit = await getCachedAudio(env, key);
     if (hit) {
-      if (keep) await persistCached(env, key);
-      return { audio: hit.audio, cached: true };
+      const audio = servedForm(hit.audio);
+      memo.set(key, audio);
+      return { audio, cached: true, key };
     }
   } catch {
     /* treat as a miss */
   }
-  const { audio, mime } = await tts.synthesize(text, voiceId, { model, speed });
+  const { audio } = await tts.synthesize(text, voiceId, { model, speed });
   await logCredits({ tutor: who.tutor, source: who.source, model, chars: text.length, text });
-  try {
-    await putCachedAudio(env, key, audio, mime, { keep });
-  } catch (e) {
-    console.warn("[tts] clip cache write failed", (e as Error).message);
-  }
-  return { audio, cached: false };
+  const served = servedForm(audio);
+  memo.set(key, served);
+  return { audio: served, cached: false, key };
 }
 
 function join(plan: ProsodyPlan, clips: ArrayBuffer[]) {
@@ -131,6 +160,39 @@ export async function GET(req: Request) {
   // whole-segment cache (fast path)
   const segKey = await audioKey(voiceId, `seg2|${model}|${cfg.speed}|${emotion}|${answerLead ? 1 : 0}|${text}`);
   const dryRun = url.searchParams.get("check") === "1";
+  // compact=1 (with persist=1): move this line to the compact store with no re-synthesis (0 credits): an old PCM joined
+  // row is re-stored compact; a line with only clip rows gets its joined row; then its clip rows are deleted
+  const migrate = url.searchParams.get("compact") === "1";
+  if (persistOnly && migrate) {
+    const clipKeys = await Promise.all(plan.clips.map((c) => clipKey(voiceId, model, clipText(c), c.speed)));
+    const raw = await getStoredAudio(env, segKey).catch(() => null);
+    let before = 0;
+    let after = 0;
+    let state: "compact" | "migrated" | "joined" | "missing" | "failed" = "missing";
+    let audio: ArrayBuffer | null = null;
+    if (raw && isCompact(raw.audio)) {
+      state = (await persistCached(env, segKey)) ? "compact" : "failed";
+      await persistCached(env, segKey + ":env", true);
+    }
+    else if (raw) {
+      before = Math.ceil(raw.audio.byteLength / 3) * 4;
+      audio = raw.audio;
+    } else {
+      const clips = await Promise.all(clipKeys.map((k) => getCachedAudio(env, k).catch(() => null)));
+      if (clips.length && clips.every(Boolean)) {
+        before = clips.reduce((n, c) => n + Math.ceil(c!.audio.byteLength / 3) * 4, 0);
+        audio = join(plan, clips.map((c) => servedForm(c!.audio)));
+      }
+    }
+    if (audio) {
+      const put = await putCachedAudio(env, segKey, audio, "audio/wav", { keep: true });
+      const e = put.stored ? await envelopeFor(put.served, segKey + ":env", true, true) : { stored: false };
+      after = put.bytes;
+      state = put.stored && e.stored ? (raw ? "migrated" : "joined") : "failed";
+    }
+    if (state === "compact" || state === "migrated" || state === "joined") await deleteCached(env, clipKeys);
+    return Response.json({ persisted: state !== "missing" && state !== "failed", state, before, after, model }, { headers: { "cache-control": "no-store" } });
+  }
   if (persistOnly) {
     // A line counts as cached exactly as check=1 counts it: its joined audio OR every one of its clips. Long lines
     // often have NO joined entry (a joined WAV over MAX_STORE_BYTES is never stored; lines finished in the background
@@ -166,7 +228,11 @@ export async function GET(req: Request) {
   // dry run: is it cached, and what would generating it cost?
   if (dryRun) {
     const chars = missing.reduce((n, i) => n + clipText(plan.clips[i]).length, 0);
-    return Response.json({ cached: missing.length === 0, clips: plan.clips.length, missingClips: missing.length, chars, credits: creditsFor(model, chars), model }, { headers: { "cache-control": "no-store" } });
+    const all = plan.clips.reduce((n, c) => n + clipText(c).length, 0);
+    return Response.json(
+      { cached: missing.length === 0, clips: plan.clips.length, missingClips: missing.length, chars, credits: creditsFor(model, chars), model, estBytes: missing.length ? estimateStoredBytes(all) : 0 },
+      { headers: { "cache-control": "no-store" } },
+    );
   }
 
   const ai = getAI(env);
@@ -186,16 +252,24 @@ export async function GET(req: Request) {
     if (spent >= warnCapFor(dayOf())) console.warn(`[tts] daily spend ${spent} over the warning cap ${warnCapFor(dayOf())} — still generating (v2)`);
   }
 
-  // the expressive version, cached as it completes; one retry if VoiceLab fails or times out
+  // the expressive version, stored ONCE (the joined line, compact) as it completes; one retry if VoiceLab fails
+  const memo = new Map<string, ArrayBuffer>();
   const makeFull = () =>
-    Promise.all(plan.clips.map((c) => clipAudio(env, ai.tts, voiceId, model, clipText(c), c.speed, who, keep))).then(async (r) => {
-      const audio = join(plan, r.map((x) => x.audio));
-      try {
-        await putCachedAudio(env, segKey, audio, "audio/wav", { keep });
-      } catch (e) {
+    Promise.all(plan.clips.map((c) => clipAudio(env, ai.tts, voiceId, model, clipText(c), c.speed, who, memo))).then(async (r) => {
+      const joined = join(plan, r.map((x) => x.audio));
+      const put = await putCachedAudio(env, segKey, joined, "audio/wav", { keep }).catch((e) => {
         console.warn("[tts] cache write failed", (e as Error).message);
+        return { stored: false, bytes: 0, served: joined };
+      });
+      if (put.stored) {
+        // old clip rows of this line are no longer needed: the line is stored once
+        if (r.some((x) => x.cached)) await deleteCached(env, r.map((x) => x.key));
+      } else {
+        // never silent: the audio was paid for but can't be kept (D1 full, write error, too big)
+        console.error(`[tts] NOT STORED (${put.bytes} B): ${text.slice(0, 60)}`);
+        await logCredits({ tutor: who.tutor, source: "unstored", model, chars: 0, text: `UNSTORED ${put.bytes}B ${text}` });
       }
-      return { audio, fromCache: r.filter((x) => x.cached).length };
+      return { audio: put.served, fromCache: r.filter((x) => x.cached).length, stored: put.stored, bytes: put.bytes };
     });
   const full = makeFull().catch((e) => {
     console.warn("[tts] v2 failed, retrying once:", (e as Error).message);
@@ -205,7 +279,15 @@ export async function GET(req: Request) {
   try {
     const timeout = new Promise<null>((res) => setTimeout(() => res(null), budget));
     const r = await Promise.race([full, timeout]);
-    if (r) return audioResponse(r.audio, r.fromCache === plan.clips.length ? "clips" : r.fromCache ? "partial" : "miss", { clips: plan.clips.length, model, envKey: segKey + ":env", keep });
+    if (r)
+      return audioResponse(r.audio, r.fromCache === plan.clips.length ? "clips" : r.fromCache ? "partial" : "miss", {
+        clips: plan.clips.length,
+        model,
+        envKey: segKey + ":env",
+        keep,
+        stored: r.stored,
+        bytes: r.bytes,
+      });
     // not ready in time: this line shows captions only (the mouth still moves); v2 finishes in the
     // background (with its retry) and is cached, so the next time the line plays it has the voice
     after(full.catch((e) => console.warn("[tts] background v2 failed after retry", (e as Error).message)));

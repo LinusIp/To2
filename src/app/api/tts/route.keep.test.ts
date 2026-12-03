@@ -36,6 +36,7 @@ vi.mock("@/lib/server/store", () => ({
   storeGetBytes: async (k: string) => (cached.has(k) ? { bytes: wav(), mime: "audio/wav" } : null),
   storePut: async (key: string, _v: unknown, o: { ttlSec?: number } = {}) => (puts.push({ key, ttlSec: o.ttlSec }), true),
   storePersist: async (key: string) => (persisted.push(key), cached.has(key) ? "kept" : "absent"),
+  storeDelete: async () => {},
 }));
 vi.mock("@/lib/server/credits", () => ({ HARD_CAP: 1e9, creditsFor: (_m: string, c: number) => c, dayOf: () => "d", logCredits: async () => {}, todayCredits: async () => 0, warnCapFor: () => 1e9 }));
 vi.mock("@/lib/server/session", () => ({ clientKey: () => "t", rateLimit: async () => true, userIdFor: async () => null }));
@@ -58,18 +59,19 @@ describe("/api/tts keep=1 (permanent lesson audio)", () => {
     synth = 0;
   });
 
-  it("keep=1: every write (clips, the joined line, its envelope) has no expiry", async () => {
+  it("keep=1: the line is stored ONCE (joined audio + its envelope, no clip rows), with no expiry", async () => {
     const r = await tts("&keep=1");
     expect(r.status).toBe(200);
+    expect(r.headers.get("x-tts-stored")).toBe("1");
     expect(synth).toBeGreaterThan(0);
-    expect(puts.length).toBeGreaterThanOrEqual(3);
+    expect(puts).toHaveLength(2);
     expect(puts.every((p) => p.ttlSec === undefined)).toBe(true);
-    expect(puts.some((p) => p.key.endsWith(":env"))).toBe(true);
+    expect(puts.filter((p) => p.key.endsWith(":env"))).toHaveLength(1);
   });
 
   it("without keep: the 60-day TTL stays", async () => {
     await tts();
-    expect(puts.length).toBeGreaterThanOrEqual(3);
+    expect(puts).toHaveLength(2);
     expect(puts.every((p) => p.ttlSec === 60 * 60 * 24 * 60)).toBe(true);
   });
 
