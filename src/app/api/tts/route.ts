@@ -132,11 +132,15 @@ export async function GET(req: Request) {
   const segKey = await audioKey(voiceId, `seg2|${model}|${cfg.speed}|${emotion}|${answerLead ? 1 : 0}|${text}`);
   const dryRun = url.searchParams.get("check") === "1";
   if (persistOnly) {
+    // A line counts as cached exactly as check=1 counts it: its joined audio OR every one of its clips. Long lines
+    // often have NO joined entry (a joined WAV over MAX_STORE_BYTES is never stored; lines finished in the background
+    // may only have their clips), so the clips and the envelope are made permanent on their own, whatever `seg` is.
     const seg = await persistCached(env, segKey);
-    const envKept = seg ? await persistCached(env, segKey + ":env", true) : false;
+    const envKept = await persistCached(env, segKey + ":env", true);
     let clips = 0;
     for (const c of plan.clips) if (await persistCached(env, await clipKey(voiceId, model, clipText(c), c.speed))) clips++;
-    return Response.json({ persisted: seg, env: envKept, clips, of: plan.clips.length, model }, { headers: { "cache-control": "no-store" } });
+    const allClips = plan.clips.length > 0 && clips === plan.clips.length;
+    return Response.json({ persisted: seg || allClips, seg, env: envKept, clips, of: plan.clips.length, model }, { headers: { "cache-control": "no-store" } });
   }
   if (dryRun && (await cachedExists(segKey))) {
     return Response.json({ cached: true, clips: plan.clips.length, missingClips: 0, chars: 0, credits: 0, model }, { headers: { "cache-control": "no-store" } });
