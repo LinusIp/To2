@@ -2148,3 +2148,18 @@ Branch `worktree-agent-aac15f0da3e73f7a3` (base `claude/start-3e8a21`, merged up
   e2e 87 passed (1 flaky games test, 4 of 5 runs passed). B1 9/9 tutor × lesson. Live: key routes 200, the title "Buddy — SI matematika ustozi".
 - **Note:** `3579e54` claimed the tutor-name fix but it was only server-side. The lesson screen still named the script's tutor
   until this release.
+
+## 🚀 Release 0e759b2 (orchestrator, 3 Dec 2026) — compact voice storage + voicing
+- **Live:** `0e759b2`. Rollback: `b9d1176`.
+- **Ships:**
+  - compact TTS storage (16 kHz µ-law, stored once, about 100–180 KB/line instead of about 600);
+  - `x-tts-stored` with a fail-loud warm and a space guard;
+  - persist/compact fixed;
+  - the path seams + the flaky practice spec.
+- **Incident earlier today:** D1 hit the 500 MB free-plan limit, and TTS writes failed silently. A warm-up spent about 16k credits on lines that were never stored
+  (the credit counter couldn't record it either). With the user's OK the 2,302 expiring `tts/` rows were deleted (500 → 64 MB).
+- **Voicing (user budget 76,000):**
+  - the first lesson converted to compact (37.6 → 12.8 MB) and its gaps filled (9 lines);
+  - nat-add-sub, nat-mul, fiz-masofa-vaqt and en-alphabet voiced for ziyo/lola/blokbek: 435/435 stored, 0 failures, 44.2 MB.
+  - Counter today: 45,064 credits. D1 now 65.7 MB.
+  - Left of the plan: fiz-tezlik, en-pronouns (about 17.2k), then fiz-ortacha-tezlik, en-to-be (about 17.1k), once the user confirms the real remaining budget.
