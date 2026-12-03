@@ -1,0 +1,26 @@
+ready after 30.368 s
+matrix3d layers: 2 matrix3d(1.37759, -0.383412, 0, -0.000498274, -0.00232725, 1.73856, 0, -7.31839e-06, 0, 0, 1, 0, 318, 466, 0, 1)
+shot 1-LessonIntro
+shot 2-LessonWrite
+shot 3-LessonAsk
+shot 4-LessonHint
+shot 5-LessonRight
+shot 6-bargein-check
+barge-in before : {"step":4,"said":2,"cap":"To‘g‘ri, yigirma! To‘rtta beshlik, yigirma.","els":7}
+barge-in frozen : {"step":4,"said":2,"els":7} → 2 s later {"step":4,"said":5,"els":7}
+barge-in answer : {"step":4,"cap":"Tushunarli bo'ldimi? Davom etamizmi?","noteEls":["note:nq"]}
+barge-in resumed: {"step":4,"said":0,"cap":"","els":7,"noteEls":[]}
+board keys unique after resume: true count 8
+no talk button visible on the type panel
+shot 8-LessonType
+shot 9-LessonExit
+camera: scale 0.438…1.000, 1 samples moving, biggest 100 ms step 0.562
+karaoke: 314 samples with a partly said line (of 758)
+tutor modes seen: ["Sinfxona tayyorlanmoqda…","gapirmoqda","doskaga yozmoqda","o‘ylayapti","seni tinglayapti"]
+talk: 2 distinct → none | box 0,390x532 ; matrix(0.43771, 0, 0, 0.43771, -21.89, -105.05) | box 0,390x532
+ask: 1 distinct → matrix(0.43771, 0, 0, 0.43771, -21.89, -105.05) | box 0,390x532
+hint: 1 distinct → matrix(0.43771, 0, 0, 0.43771, -21.89, -105.05) | box 0,390x532
+right: 1 distinct → matrix(0.43771, 0, 0, 0.43771, -21.89, -105.05) | box 0,390x532
+check: 1 distinct → matrix(0.43771, 0, 0, 0.43771, -21.89, -105.05) | box 0,390x532
+type: 2 distinct → matrix(0.43771, 0, 0, 0.43771, -21.89, -105.05) | box 0,390x532 ; matrix(0.43771, 0, 0, 0.43771, -21.89, -105.05) | box -89,390x532
+distinct world transforms after load: 1 → matrix(0.43771, 0, 0, 0.43771, -21.89, -105.05)

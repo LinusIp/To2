@@ -1,0 +1,4 @@
+returning guest @360: /:0 /:0 /home:16 /home:16 /home:16 /home:16 /home:16 /home:16 /home:16 /home:16 /home:16 /home:16 | window.scrollTo(50) → scrollX 0
+returning guest @390: /:0 /:0 /home:16 /home:16 /home:16 /home:16 /home:16 /home:16 /home:16 /home:16 /home:16 /home:16 | window.scrollTo(50) → scrollX 0
+fresh visitor @360: /:0 /:0 /:0 /:0 /:0 /:0 /:0 /:0 /:0 /:0 /:0 /:0 | window.scrollTo(50) → scrollX 0
+fresh visitor @390: /:0 /:0 /:0 /:0 /:0 /:0 /:0 /:0 /:0 /:0 /:0 /:0 | window.scrollTo(50) → scrollX 0

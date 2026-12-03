@@ -1,0 +1,66 @@
+-- pin status
+{"hasPin":false,"locked":false,"lockedUntil":null,"triesLeft":0,"unlocked":false} [200]
+
+-- summary before unlock (expect 401/403)
+{"error":"PIN kerak"} [403]
+
+-- set pin 2580
+{"ok":true} [200]
+
+-- lock
+{"ok":true} [200]
+
+-- summary after lock
+{"error":"PIN kerak"} [403]
+
+-- wrong pin 1
+{"result":"wrong","triesLeft":4,"lockedUntil":null} [403]
+
+-- wrong pin 2
+{"result":"wrong","triesLeft":3,"lockedUntil":null} [403]
+
+-- wrong pin 3
+{"result":"wrong","triesLeft":2,"lockedUntil":null} [403]
+
+-- wrong pin 4
+{"result":"wrong","triesLeft":1,"lockedUntil":null} [403]
+
+-- wrong pin 5
+{"result":"wrong","triesLeft":0,"lockedUntil":1796123576960} [403]
+
+-- wrong pin 6
+{"result":"locked","lockedUntil":1796123576960} [423]
+
+-- right pin while locked
+{"result":"locked","lockedUntil":1796123576960} [423]
+
+-- change pin without current (expect refuse)
+{"ok":false,"reason":"need-current"} [403]
+
+-- pin status
+{"hasPin":true,"locked":true,"lockedUntil":1796123576960,"triesLeft":0,"unlocked":false} [200]
+
+-- right pin after the 1-min lock
+{"result":"locked","lockedUntil":1796123576960} [423]
+
+-- summary after unlock
+{"error":"PIN kerak"} [403]
+
+-- review answer right
+{"correct":true,"unreadable":false,"answer":"42","box":1,"dueAt":1796151600000,"done":false,"progress":{"duplicate":false,"goalJustDone":false,"streakExtended":false,"newBadges":[],"todayXp":71,"goalXp":10,"goalDone":true,"streak":1,"bestStreak":1}} [200]
+
+-- review after
+{"review":{"today":[],"dueToday":0,"later":1,"nextDueAt":1796151600000}} [200]
+
+-- achievements
+{"badges":[{"id":"fiery","value":1,"goal":7,"unlocked":false,"unlockedAt":null,"isNew":false},{"id":"scholar","value":0,"goal":10,"unlocked":false,"unlockedAt":null,"isNew":false},{"id":"builder","value":0,"goal":10,"unlocked":false,"unlockedAt":null,"isNew":false},{"id":"sharp","value":6,"goal":20,"unlocked":false,"unlockedAt":null,"isNew":false},{"id":"fast","value":0,"goal":5,"unlocked":false,"unlockedAt":null,"isNew":false},{"id":"traveller","value":0,"goal":3,"unlocked":false,"unlockedAt":null,"isNew":false}]} [200]
+
+-- pin status (later)
+{"hasPin":true,"locked":false,"lockedUntil":null,"triesLeft":1,"unlocked":false} [200]
+
+-- right pin after the lock expired
+{"result":"ok"} [200]
+
+-- summary after unlock
+{"summary":{"nickname":"QA","grade":5,"week":{"days":["2026-11-30","2026-12-01","2026-12-02","2026-12-03","2026-12-04","2026-12-05","2026-12-06"],"minutes":[0,0,0,0,0,0,0],"totalMinutes":0},"streak":{"current":1,"best":1},"goal":{"id":"light","minutes":5,"xp":10},"skills":[{"skillId":"nat-mul","title":"Natural sonlarni ko'paytirish","section":"Natural sonlar","subject":"matematika","p":0.645,"level":"progress","updatedAt":1796123527696}],"counts":{"mastered":0,"inProgress":1,"weak":0,"lessonsFinished":0,"badges":0},"weakest":null,"recent":[{"day":"2026-12-01","xp":71,"minutes":0,"answers":8,"correct":7,"lessons":0}]}} [200]
+

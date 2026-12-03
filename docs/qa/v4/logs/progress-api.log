@@ -1,0 +1,32 @@
+-- PATCH goal light
+{"settings":{"goalId":"light","reminder":{"on":false,"time":"19:00","permission":"unknown"},"avatarColor":"brand","withParent":true}}
+
+-- answer right 1
+{"correct":true,"xp":10,"p":0.475,"before":0.3,"level":"weak","becameMastered":false,"totalXp":10,"streak":1,"duplicate":false,"progress":{"duplicate":false,"goalJustDone":true,"streakExtended":true,"newBadges":[],"todayXp":10,"goalXp":10,"goalDone":true,"streak":1,"bestStreak":1}}
+
+-- answer right 2
+{"correct":true,"xp":10,"p":0.606,"before":0.475,"level":"progress","becameMastered":false,"totalXp":20,"streak":1,"duplicate":false,"progress":{"duplicate":false,"goalJustDone":false,"streakExtended":false,"newBadges":[],"todayXp":20,"goalXp":10,"goalDone":true,"streak":1,"bestStreak":1}}
+
+-- answer right 3
+{"correct":true,"xp":10,"p":0.705,"before":0.606,"level":"progress","becameMastered":false,"totalXp":30,"streak":1,"duplicate":false,"progress":{"duplicate":false,"goalJustDone":false,"streakExtended":false,"newBadges":[],"todayXp":30,"goalXp":10,"goalDone":true,"streak":1,"bestStreak":1}}
+
+-- answer right 4
+{"correct":true,"xp":10,"p":0.779,"before":0.705,"level":"progress","becameMastered":false,"totalXp":40,"streak":1,"duplicate":false,"progress":{"duplicate":false,"goalJustDone":false,"streakExtended":false,"newBadges":[],"todayXp":40,"goalXp":10,"goalDone":true,"streak":1,"bestStreak":1}}
+
+-- answer right 5
+{"correct":true,"xp":10,"p":0.834,"before":0.779,"level":"progress","becameMastered":false,"totalXp":50,"streak":1,"duplicate":false,"progress":{"duplicate":false,"goalJustDone":false,"streakExtended":false,"newBadges":[],"todayXp":50,"goalXp":10,"goalDone":true,"streak":1,"bestStreak":1}}
+
+-- answer right 6
+{"correct":true,"xp":10,"p":0.876,"before":0.834,"level":"mastered","becameMastered":true,"totalXp":60,"streak":1,"duplicate":false,"progress":{"duplicate":false,"goalJustDone":false,"streakExtended":false,"newBadges":[],"todayXp":60,"goalXp":10,"goalDone":true,"streak":1,"bestStreak":1}}
+
+-- duplicate attemptId qa-right-0001
+{"correct":true,"xp":10,"p":0.876,"before":0.876,"level":"mastered","becameMastered":false,"totalXp":60,"streak":1,"duplicate":true,"progress":null}
+
+-- answer wrong (queues review)
+{"correct":false,"xp":1,"p":0.526,"before":0.876,"level":"progress","becameMastered":false,"totalXp":61,"streak":1,"duplicate":false,"progress":{"duplicate":false,"goalJustDone":false,"streakExtended":false,"newBadges":[],"todayXp":61,"goalXp":10,"goalDone":true,"streak":1,"bestStreak":1}}
+
+-- review
+{"review":{"today":[{"id":"e34a1318-39ca-4d6f-9a69-303667f588e7","skillId":"nat-mul","skillTitle":"Natural sonlarni ko'paytirish","q":"14 x 3 = ?","given":"17","answer":"42","box":0,"dueAt":1796124107139,"dueToday":true}],"dueToday":1,"later":0,"nextDueAt":null}}
+
+-- progress
+{"snapshot":{"day":"2026-12-01","settings":{"goalId":"light","reminder":{"on":false,"time":"19:00","permission":"unknown"},"avatarColor":"brand","withParent":true},"today":{"goal":{"id":"light","minutes":5,"xp":10},"xp":61,"minutes":0,"ratio":1,"goalDone":true,"goalDoneAt":1796123506296,"goalShown":false,"answers":7,"lessons":0,"reviewDue":1,"planDone":false},"streak":{"current":1,"best":1,"doneToday":true,"week":[false,true,false,false,false,false,false]},"badges":[{"id":"fiery","value":1,"goal":7,"unlocked":false,"unlockedAt":null,"isNew":false},{"id":"scholar","value":0,"goal":10,"unlocked"

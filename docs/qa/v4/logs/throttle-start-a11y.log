@@ -1,0 +1,16 @@
+== run 1
+load event 251 ms
+0 s: ready=0 status=idle step=0 panel=talk mode=Sinfxona tayyorlanmoqda… start=false cap=""
+1 s: ready=0 status=idle step=0 panel=talk mode=Sinfxona tayyorlanmoqda… start=false cap=""
+2 s: ready=1 status=speaking step=0 panel=talk mode=gapirmoqda start=false cap="Salom, men Ziyo! Bugun ko'payt"
+3 s: ready=1 status=speaking step=0 panel=talk mode=gapirmoqda start=false cap="Salom, men Ziyo! Bugun ko'payt"
+4 s: ready=1 status=speaking step=0 panel=talk mode=gapirmoqda start=false cap="Salom, men Ziyo! Bugun ko'payt"
+5 s: ready=1 status=speaking step=1 panel=talk mode=doskaga yozmoqda start=false cap="Doskaga qara: to'rtta qator, h"
+== run 2
+load event 231 ms
+0 s: ready=0 status=idle step=0 panel=talk mode=Sinfxona tayyorlanmoqda… start=false cap=""
+1 s: ready=0 status=idle step=0 panel=talk mode=Sinfxona tayyorlanmoqda… start=false cap=""
+2 s: ready=1 status=speaking step=0 panel=talk mode=gapirmoqda start=false cap="Salom, men Ziyo! Bugun ko'payt"
+3 s: ready=1 status=speaking step=0 panel=talk mode=gapirmoqda start=false cap="Salom, men Ziyo! Bugun ko'payt"
+4 s: ready=1 status=speaking step=0 panel=talk mode=gapirmoqda start=false cap="Salom, men Ziyo! Bugun ko'payt"
+5 s: ready=1 status=speaking step=1 panel=talk mode=doskaga yozmoqda start=false cap="Doskaga qara: to'rtta qator, h"

@@ -1,0 +1,26 @@
+// To2-qa v4: LessonListen — tap "Bosib gapir" on the first question (fake mic), screenshot the listening card, stop;
+// also the intro tap (barge-in by voice) → listening card. 0 credits: /api/tts and /api/stt stubbed.
+import { chromium } from "@playwright/test";
+const BASE = process.argv[2] ?? "http://localhost:5218";
+const b = await chromium.launch({ args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"] });
+const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, baseURL: BASE, permissions: ["microphone"] });
+const page = await ctx.newPage();
+const stt = [];
+await page.route("**/api/tts**", (r) => r.fulfill({ status: 204 }));
+await page.route("**/api/stt**", (r) => (stt.push(1), r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ text: "yigirma" }) })));
+await page.request.post("/api/user", { data: { nickname: "QA", grade: 5, characterId: "ziyo" } });
+await page.addInitScript(() => Object.keys(localStorage).filter((k) => k.startsWith("to2:stage-lesson")).forEach((k) => localStorage.removeItem(k)));
+await page.goto("/lesson/nat-mul?ui=v4&speed=3");
+const s = page.getByTestId("start");
+await s.waitFor({ timeout: 30000 }).catch(() => {});
+if (await s.isVisible()) await s.click();
+await page.waitForSelector('[data-panel="ask"]', { timeout: 180000 });
+await page.getByTestId("talk").click();
+await page.waitForTimeout(1500);
+console.log("panel after tapping talk on the question:", await page.getByTestId("stage-lesson").getAttribute("data-panel"));
+await page.screenshot({ path: "docs/qa/v4/lesson/7-LessonListen.png" });
+await page.getByTestId("stop-talk").click().catch((e) => console.log("no stop-talk", e.message.slice(0, 80)));
+await page.waitForTimeout(2500);
+console.log("after stop: panel", await page.getByTestId("stage-lesson").getAttribute("data-panel"), "| stt calls", stt.length, "| right sheet", await page.getByTestId("right-sheet").count());
+await page.screenshot({ path: "docs/qa/v4/lesson/7b-after-voice-answer.png" });
+await b.close();

@@ -1,0 +1,16 @@
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - `__dirname` (vitest.config.ts:5:41). Use `import.meta.dirname` instead
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.1.0 C:/Users/Progress service/Desktop/To2/.claude/worktrees/to2-inclusive-accessibility-bc99f9
+
+
+ Test Files  76 passed (76)
+      Tests  890 passed | 1 skipped (891)
+   Start at  20:08:15
+   Duration  40.98s (import 67%, tests 29%, transform 4%, worker 1%)
+
+    Isolate  76 workers spawned · ~271ms startup each (spawn + environment, per file)
+             at least ~10.04s faster with isolate: false — reuses workers across files instead of one per file
+
+exit 0

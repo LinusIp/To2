@@ -1,0 +1,23 @@
+before : {"step":5,"said":"2/7","cap":"Endi kattaroq son: yigirma uch karra to‘rt.","els":7}
+frozen : {"step":5,"status":"listening","said":2,"els":7} → +2 s {"step":5,"status":"listening","said":7,"els":8}
+answer : {"step":5,"cap":"Tushunarli bo'ldimi? Davom etamizmi?","notes":["note:nq"]}
+after Davom et +0 ms: 5 speaking said 0/7 "Endi kattaroq son: yigirma uch karra to‘rt." els 8 notes 0
+after Davom et +100 ms: 5 speaking said 1/7 "Endi kattaroq son: yigirma uch karra to‘rt." els 8 notes 0
+after Davom et +400 ms: 5 speaking said 2/7 "Endi kattaroq son: yigirma uch karra to‘rt." els 8 notes 0
+after Davom et +700 ms: 5 speaking said 3/7 "Endi kattaroq son: yigirma uch karra to‘rt." els 8 notes 0
+after Davom et +1000 ms: 5 speaking said 4/7 "Endi kattaroq son: yigirma uch karra to‘rt." els 8 notes 0
+after Davom et +1200 ms: 5 speaking said 5/7 "Endi kattaroq son: yigirma uch karra to‘rt." els 8 notes 0
+after Davom et +1400 ms: 5 speaking said 6/7 "Endi kattaroq son: yigirma uch karra to‘rt." els 8 notes 0
+after Davom et +1700 ms: 5 speaking said 7/7 "Endi kattaroq son: yigirma uch karra to‘rt." els 8 notes 0
+after Davom et +1800 ms: 6 speaking said 0/13 "Yigirma uchni o‘nlik va birlikka ajratamiz: yigirma va uch. Har birini to‘rtga ko‘paytiramiz." els 8 notes 0
+after Davom et +1900 ms: 6 speaking said 1/13 "Yigirma uchni o‘nlik va birlikka ajratamiz: yigirma va uch. Har birini to‘rtga ko‘paytiramiz." els 8 notes 0
+after Davom et +2200 ms: 6 speaking said 2/13 "Yigirma uchni o‘nlik va birlikka ajratamiz: yigirma va uch. Har birini to‘rtga ko‘paytiramiz." els 8 notes 0
+after Davom et +2400 ms: 6 speaking said 3/13 "Yigirma uchni o‘nlik va birlikka ajratamiz: yigirma va uch. Har birini to‘rtga ko‘paytiramiz." els 8 notes 0
+after Davom et +2500 ms: 6 speaking said 3/13 "Yigirma uchni o‘nlik va birlikka ajratamiz: yigirma va uch. Har birini to‘rtga ko‘paytiramiz." els 9 notes 0
+after Davom et +2600 ms: 6 speaking said 4/13 "Yigirma uchni o‘nlik va birlikka ajratamiz: yigirma va uch. Har birini to‘rtga ko‘paytiramiz." els 9 notes 0
+after Davom et +2800 ms: 6 speaking said 5/13 "Yigirma uchni o‘nlik va birlikka ajratamiz: yigirma va uch. Har birini to‘rtga ko‘paytiramiz." els 9 notes 0
+after Davom et +3200 ms: 6 speaking said 6/13 "Yigirma uchni o‘nlik va birlikka ajratamiz: yigirma va uch. Har birini to‘rtga ko‘paytiramiz." els 9 notes 0
+after Davom et +3600 ms: 6 speaking said 7/13 "Yigirma uchni o‘nlik va birlikka ajratamiz: yigirma va uch. Har birini to‘rtga ko‘paytiramiz." els 9 notes 0
+after Davom et +3800 ms: 6 speaking said 8/13 "Yigirma uchni o‘nlik va birlikka ajratamiz: yigirma va uch. Har birini to‘rtga ko‘paytiramiz." els 9 notes 0
+after Davom et +3900 ms: 6 speaking said 9/13 "Yigirma uchni o‘nlik va birlikka ajratamiz: yigirma va uch. Har birini to‘rtga ko‘paytiramiz." els 9 notes 0
+board keys unique: true count 9

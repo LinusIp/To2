@@ -1,0 +1,21 @@
+$ playwright test --workers=1
+
+Running 85 tests using 1 worker
+
+  ok  1 e2e\a11y.spec.ts:88:7 › axe — inclusive mode off › splash (5.9s)
+  ok  2 e2e\a11y.spec.ts:88:7 › axe — inclusive mode off › qulaylik (1.7s)
+  ok  3 e2e\a11y.spec.ts:88:7 › axe — inclusive mode off › home (1.9s)
+  ok  4 e2e\a11y.spec.ts:88:7 › axe — inclusive mode off › settings (1.8s)
+  ok  5 e2e\a11y.spec.ts:88:7 › axe — inclusive mode off › lesson (5.5s)
+  ok  6 e2e\a11y.spec.ts:88:7 › axe — inclusive mode off › lesson-question (1.6m)
+  ok  7 e2e\a11y.spec.ts:88:7 › axe — inclusive mode off › quiz (2.1s)
+  ok  8 e2e\a11y.spec.ts:88:7 › axe — inclusive mode on › splash (1.7s)
+  ok  9 e2e\a11y.spec.ts:88:7 › axe — inclusive mode on › qulaylik (1.6s)
+  ok 10 e2e\a11y.spec.ts:88:7 › axe — inclusive mode on › home (1.7s)
+  ok 11 e2e\a11y.spec.ts:88:7 › axe — inclusive mode on › settings (1.8s)
+  ok 12 e2e\a11y.spec.ts:88:7 › axe — inclusive mode on › lesson (5.8s)
+  ok 13 e2e\a11y.spec.ts:88:7 › axe — inclusive mode on › lesson-question (1.7m)
+  ok 14 e2e\a11y.spec.ts:88:7 › axe — inclusive mode on › quiz (1.9s)
+  ok 15 e2e\a11y.spec.ts:115:1 › presets switch the app modes on (<html data-*>) (2.1s)
+  ok 16 e2e\a11y.spec.ts:145:1 › hearing mode: live captions + indicator in the lesson (1.5s)
+  ok 17 e2e\answers.spec.ts:55:1 › bug 1: a line waits for its voice (fillers meanwhile) and the board writes only when the voice starts (17.8s)

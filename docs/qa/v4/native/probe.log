@@ -1,0 +1,52 @@
+tab bar links: ["Dunyo","Darslar","O'yinlar","Ustoz","Profil"]
+tab walk: Darslar → /fan/matematika (667 ms) | O'yinlar → /games (653 ms) | Ustoz → /tutors (645 ms) | Profil → /profile (658 ms) | Dunyo → /home (658 ms)
+back button: /home → /fan/matematika → back → /home; document loads during it: -1 (the first is my own goto)
+document loads during the tab walk: 1; blank frames: 0 
+
+route | ground | theme-color | html bg (390, 100 %)
+/home |  | #ffffff | rgb(255, 255, 255)
+/fan/matematika |  | #ffffff | rgb(255, 255, 255)
+/tower/kasrlar?course=matematika |  | #ffffff | rgb(255, 255, 255)
+/games | navy | #12164a | rgb(18, 22, 74)
+/games/speed |  | #ffffff | rgb(255, 255, 255)
+/profile |  | #ffffff | rgb(255, 255, 255)
+/tutors |  | #ffffff | rgb(255, 255, 255)
+/tutors/ask |  | #ffffff | rgb(255, 255, 255)
+/rewards |  | #ffffff | rgb(255, 255, 255)
+/settings | soft | #f5f6f8 | rgb(245, 246, 248)
+/parent |  | #ffffff | rgb(255, 255, 255)
+/review |  | #ffffff | rgb(255, 255, 255)
+/all-done |  | #ffffff | rgb(255, 255, 255)
+/practice/frac-add-like |  | #ffffff | rgb(255, 255, 255)
+/lesson/nat-mul?ui=v4 |  | #ffffff | rgb(255, 255, 255)
+/onboarding?s=grade |  | #ffffff | rgb(255, 255, 255)
+/ |  | #ffffff | rgb(255, 255, 255)
+
+sideways scroll (px) — route: 360/100 · 360/150 · 390/100 · 390/150
+/home: 0 · 0 · 0 · 0
+/fan/matematika: 0 · 9 · 0 · 4   offenders: ["span.line-clamp-2"]
+/tower/kasrlar?course=matematika: 0 · 0 · 0 · 0
+/games: 0 · 0 · 0 · 0
+/games/speed: 0 · 0 · 0 · 0
+/profile: 0 · 0 · 0 · 0
+/tutors: 0 · 0 · 0 · 0
+/tutors/ask: 0 · 0 · 0 · 0
+/rewards: 0 · 0 · 0 · 0
+/settings: 0 · 0 · 0 · 0
+/parent: 0 · 0 · 0 · 0
+/review: 0 · 0 · 0 · 0
+/all-done: 0 · 0 · 0 · 0
+/practice/frac-add-like: 0 · 0 · 0 · 0
+/lesson/nat-mul?ui=v4: 0 · 0 · 0 · 0
+/onboarding?s=grade: 0 · 0 · 0 · 0
+/: 16 · 6 · 16 · 16   offenders: ["div.page-in","div.bg-sky","header.v4-hud"]
+
+tap targets < 44 px (390, 100 %)
+/home: Fan: Matematika 135×40; Seriya: 1 kun 51×40; 0 XP 51×40
+/games/speed: INPUT 1×1; INPUT 1×1
+/: Fan: Matematika 135×40; Seriya: 1 kun 51×40; 0 XP 51×40
+safe areas (insets 47/34) /home: first control at y=47 (need ≥ 47), last control -80px above the bottom (need ≥ 34)
+safe areas (insets 47/34) /settings: first control at y=47 (need ≥ 47), last control -305px above the bottom (need ≥ 34)
+safe areas (insets 47/34) /practice/frac-add-like?demo=q: first control at y=59 (need ≥ 47), last control 46px above the bottom (need ≥ 34)
+safe areas (insets 47/34) /lesson/nat-mul?ui=v4: first control at y=59 (need ≥ 47), last control 74px above the bottom (need ≥ 34)
+safe areas (insets 47/34) /games/speed: first control at y=0 (need ≥ 47), last control 34px above the bottom (need ≥ 34)
