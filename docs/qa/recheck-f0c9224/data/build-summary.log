@@ -1,0 +1,3 @@
+> node scripts/characters-manifest.mjs && vite build && node scripts/css-fallback.mjs
+  Build complete.
+css-fallback: 10 file(s), 320 → 439 KiB (targets: chrome >= 87, safari >= 14, android >= 87, ios_saf >= 14)

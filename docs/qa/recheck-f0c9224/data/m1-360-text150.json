@@ -1,0 +1,54 @@
+{
+ "W": 360,
+ "H": 740,
+ "SCALE": 1.5,
+ "SKILL": "nat-place-value",
+ "m": {
+  "dataText": "150",
+  "rootFont": "16px",
+  "vw": 360,
+  "vh": 740,
+  "scrollW": 360,
+  "report": {
+   "text": "Xabar",
+   "aria": "Bu gap haqida xabar berish",
+   "left": 167,
+   "right": 246,
+   "top": 208,
+   "bottom": 252,
+   "w": 79,
+   "h": 44,
+   "disabled": false,
+   "inViewport": true,
+   "hitSelf": true,
+   "fontSize": "18px"
+  },
+  "replay": {
+   "text": "Qayta",
+   "aria": "Qadamni qaytarish",
+   "left": 250,
+   "right": 344,
+   "top": 208,
+   "bottom": 252,
+   "w": 94,
+   "h": 44,
+   "disabled": false,
+   "inViewport": true,
+   "hitSelf": true,
+   "fontSize": "19.5px"
+  },
+  "row": {
+   "left": 16,
+   "right": 344,
+   "top": 170,
+   "bottom": 252,
+   "h": 82
+  }
+ },
+ "taps": {
+  "replay": "tapped",
+  "report": "tapped",
+  "reportDialogs": 1
+ },
+ "logs": []
+}

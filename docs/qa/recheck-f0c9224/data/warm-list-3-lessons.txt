@@ -1,0 +1,320 @@
+ziyo	nat-place-value	say	happy	Salom, men Ziyo! Bugun sonlarning xonalarini o'rganamiz.
+ziyo	nat-place-value	write	neutral	Mana bu son: ikki ming besh yuz yetti.
+ziyo	nat-place-value	say	neutral	Har bir raqamning o'z uyi bor, uni xona deymiz. Ikki minglar xonasida turibdi, demak u ikki ming.
+ziyo	nat-place-value	ask	encouraging	Besh raqami qaysi xonada turibdi?
+ziyo	nat-place-value	hint	encouraging	Xonalarni o'ngdan sanaymiz: birlar, o'nlar, yuzlar, minglar.
+ziyo	nat-place-value	hint	encouraging	Yetti birlar xonasida, nol o'nlar xonasida. Besh undan keyingi xonada.
+ziyo	nat-place-value	wrong	encouraging	Deyarli! Xonalarni o'ng tomondan sanab ko'r.
+ziyo	nat-place-value	feedback	encouraging	Raqamning qiymati uning xonasiga bog'liq. Besh o'ngdan uchinchi xonada, bu yuzlar.
+ziyo	nat-place-value	feedback	encouraging	Xonalarni chapdan emas, o'ngdan sanaymiz. O'ngdan birinchi birlar, keyin o'nlar, keyin yuzlar.
+ziyo	nat-place-value	right	excited	To'g'ri, yuzlar! Besh, bu besh yuz.
+ziyo	nat-place-value	reveal	encouraging	To'g'ri javob: yuzlar.
+ziyo	nat-place-value	write	neutral	Besh yuzlar xonasida, nol o'nlar xonasida. Yetti esa birlar xonasida.
+ziyo	nat-place-value	write	neutral	Endi sonni xonalar bo'yicha yoyamiz: ikki ming, ellik va yetti.
+ziyo	nat-place-value	say	thinking	To'xta, tekshiramiz! Besh yuzlar xonasida turibdi, demak u ellik emas, besh yuz.
+ziyo	nat-place-value	write	neutral	To'g'risi: ikki ming, besh yuz va yetti.
+ziyo	nat-place-value	say	neutral	Nol o'nlar xonasini band qilib turadi. Nolsiz son butunlay boshqa songa aylanadi.
+ziyo	nat-place-value	write	neutral	Endi sen yoz: uch ming qirq olti.
+ziyo	nat-place-value	ask	encouraging	Uch ming qirq oltini raqamlar bilan qanday yozamiz?
+ziyo	nat-place-value	hint	encouraging	Yuzlar xonasi bo'sh qolmaydi, u yerga nol yozamiz.
+ziyo	nat-place-value	hint	encouraging	Minglar uch, yuzlar nol, o'nlar to'rt, birlar olti.
+ziyo	nat-place-value	wrong	encouraging	Hechqisi yo'q! Har bir xonaga bittadan raqam yoz: minglar, yuzlar, o'nlar, birlar.
+ziyo	nat-place-value	feedback	encouraging	Uch yuz qirq olti chiqdi, chunki nol tushib qoldi. Yuzlar xonasi bo'sh bo'lsa ham, u yerga nol yozamiz.
+ziyo	nat-place-value	feedback	encouraging	Uch mingni va qirq oltini yonma-yon yozib bo'lmaydi. Uch ming qirq oltida faqat to'rtta raqam bor.
+ziyo	nat-place-value	right	excited	Barakalla, uch ming qirq olti! Nol yuzlar xonasini saqlab qoldi.
+ziyo	nat-place-value	reveal	encouraging	To'g'ri javob: uch ming qirq olti.
+ziyo	nat-place-value	write	neutral	Javob: uch ming qirq olti. Uch ming, qirq va olti.
+ziyo	nat-place-value	say	excited	Sen sonlarning xonalarini o'rganding! Endi har qanday sonni o'qiy olasan.
+ziyo	fiz-masofa-vaqt	say	happy	Salom, men Ziyo! Bugun fizikadan masofa va vaqtni o'rganamiz.
+ziyo	fiz-masofa-vaqt	write	neutral	Masofa, bu jism bosib o'tgan yo'lning uzunligi. Uni es harfi bilan belgilaymiz.
+ziyo	fiz-masofa-vaqt	say	neutral	Masofani metr va kilometrda o'lchaymiz. Bir kilometrda ming metr bor.
+ziyo	fiz-masofa-vaqt	ask	encouraging	Uydan maktabgacha ikki kilometr. Bu necha metr?
+ziyo	fiz-masofa-vaqt	hint	encouraging	Bir kilometrda ming metr bor, demak ikkini mingga ko'paytiramiz.
+ziyo	fiz-masofa-vaqt	hint	encouraging	Ikki karra ming, ikki ming.
+ziyo	fiz-masofa-vaqt	wrong	encouraging	Deyarli! Bir kilometrda necha metr borligini esla.
+ziyo	fiz-masofa-vaqt	feedback	encouraging	Ikki yuz metr chiqdi, chunki yuzga ko'paytirding. Bir kilometrda yuz emas, ming metr bor.
+ziyo	fiz-masofa-vaqt	feedback	encouraging	Ikki metr, bu bir qadam xolos. Kilometrni metrga o'tkazish uchun mingga ko'paytiramiz.
+ziyo	fiz-masofa-vaqt	right	excited	To'g'ri, ikki ming metr!
+ziyo	fiz-masofa-vaqt	reveal	encouraging	To'g'ri javob: ikki ming m.
+ziyo	fiz-masofa-vaqt	write	neutral	Vaqtni te harfi bilan belgilaymiz. Bir soatda oltmish daqiqa bor.
+ziyo	fiz-masofa-vaqt	ask	encouraging	Kino ikki soat davom etdi. Bu necha daqiqa?
+ziyo	fiz-masofa-vaqt	hint	encouraging	Bir soatda oltmish daqiqa, ikki soatda esa ikki marta oltmish.
+ziyo	fiz-masofa-vaqt	hint	encouraging	Oltmish qo'shuv oltmish, bir yuz yigirma.
+ziyo	fiz-masofa-vaqt	wrong	encouraging	Hechqisi yo'q! Bir soatda necha daqiqa borligini esla.
+ziyo	fiz-masofa-vaqt	feedback	encouraging	Ikki yuz chiqdi, chunki bir soatni yuz daqiqa deb olding. Bir soatda esa oltmish daqiqa bor.
+ziyo	fiz-masofa-vaqt	feedback	encouraging	Oltmish va ikki qo'shilib qoldi. Soatni daqiqaga o'tkazish uchun oltmishga ko'paytiramiz.
+ziyo	fiz-masofa-vaqt	right	excited	Barakalla, bir yuz yigirma daqiqa!
+ziyo	fiz-masofa-vaqt	reveal	encouraging	To'g'ri javob: bir yuz yigirma daqiqa.
+ziyo	fiz-masofa-vaqt	write	neutral	Velosipedchi har soatda o'n ikki kilometr yuradi. U uch soat yurdi.
+ziyo	fiz-masofa-vaqt	ask	encouraging	Har soatda yo'lga o'n ikki kilometr qo'shiladi. Uch soatda qancha yo'l bosadi?
+ziyo	fiz-masofa-vaqt	hint	encouraging	Soat va kilometrni qo'shmaymiz: har soatdagi yo'lni soatlar soniga ko'paytiramiz.
+ziyo	fiz-masofa-vaqt	hint	encouraging	O'n ikki karra uch: o'n ikki, yigirma to'rt, o'ttiz olti.
+ziyo	fiz-masofa-vaqt	wrong	encouraging	Deyarli! Har soatda o'n ikki kilometr, soatlar esa uchta.
+ziyo	fiz-masofa-vaqt	feedback	encouraging	O'n besh chiqdi, chunki o'n ikki va uch qo'shildi. Kilometrga soatni qo'shib bo'lmaydi, ko'paytiramiz.
+ziyo	fiz-masofa-vaqt	feedback	encouraging	To'rt kilometr chiqdi, chunki bo'linib qoldi. Uch soatda bir soatdagidan ko'p yuriladi, demak ko'paytiramiz.
+ziyo	fiz-masofa-vaqt	right	excited	Zo'r, o'ttiz olti kilometr!
+ziyo	fiz-masofa-vaqt	reveal	encouraging	To'g'ri javob: o'ttiz olti km.
+ziyo	fiz-masofa-vaqt	write	neutral	Javob: o'ttiz olti kilometr.
+ziyo	fiz-masofa-vaqt	say	neutral	Demak, masofani topish uchun har soatdagi yo'lni vaqtga ko'paytiramiz.
+ziyo	fiz-masofa-vaqt	write	neutral	Endi o'zing: piyoda har soatda besh kilometr yuradi, u to'rt soat yurdi.
+ziyo	fiz-masofa-vaqt	ask	encouraging	Piyoda to'rt soatda necha kilometr yuradi?
+ziyo	fiz-masofa-vaqt	hint	encouraging	Har soatdagi yo'lni soatlar soniga ko'paytir.
+ziyo	fiz-masofa-vaqt	hint	encouraging	Besh karra to'rt.
+ziyo	fiz-masofa-vaqt	wrong	encouraging	Hechqisi yo'q! Besh kilometrni to'rt marta qo'sh.
+ziyo	fiz-masofa-vaqt	feedback	encouraging	To'qqiz chiqdi, chunki besh va to'rt qo'shildi. Har soatdagi yo'lni soatlar soniga ko'paytiramiz.
+ziyo	fiz-masofa-vaqt	right	excited	To'g'ri, yigirma kilometr!
+ziyo	fiz-masofa-vaqt	reveal	encouraging	To'g'ri javob: yigirma.
+ziyo	fiz-masofa-vaqt	say	excited	Sen masofa va vaqtni o'rganding! Keyingi darsda tezlik bilan tanishamiz.
+ziyo	en-alphabet	say	happy	Salom, men Ziyo! Bugun ingliz alifbosini o'rganamiz.
+ziyo	en-alphabet	ask	encouraging	Ingliz alifbosida nechta harf bor? Taxmin qil!
+ziyo	en-alphabet	hint	encouraging	O'zbek alifbosidan kamroq: inglizchada o', g', sh va ch harflari yo'q.
+ziyo	en-alphabet	hint	encouraging	Yigirma oltita.
+ziyo	en-alphabet	wrong	encouraging	Deyarli! Ingliz alifbosi o'zbek alifbosidan qisqaroq.
+ziyo	en-alphabet	feedback	encouraging	Yigirma to'qqiz, bu o'zbek lotin alifbosi. Ingliz alifbosida yigirma olti harf bor.
+ziyo	en-alphabet	feedback	encouraging	O'ttiz uch, bu rus alifbosi. Ingliz alifbosida yigirma olti harf bor.
+ziyo	en-alphabet	right	excited	To'g'ri, yigirma olti harf!
+ziyo	en-alphabet	reveal	encouraging	To'g'ri javob: yigirma olti.
+ziyo	en-alphabet	write	neutral	Mana ular, yigirma olti harf. Unli harflarni ko'k rangda yozdim.
+ziyo	en-alphabet	say	neutral	Harflarning nomi o'zbekchadan farq qiladi. Birinchi harf ey deb o'qiladi.
+ziyo	en-alphabet	say	neutral	Beshinchi harf i deb o'qiladi. To'qqizinchisi esa ay.
+ziyo	en-alphabet	ask	encouraging	Men ey deyman. Bu qaysi harf?
+ziyo	en-alphabet	hint	encouraging	Doskaga qara: ey, bu alifboning birinchi harfi.
+ziyo	en-alphabet	hint	encouraging	Ey deb o'qiladigan harf alifboda birinchi turadi.
+ziyo	en-alphabet	wrong	encouraging	Deyarli! Doskadagi harflar nomiga qara.
+ziyo	en-alphabet	feedback	encouraging	E harfi ey emas, i deb o'qiladi. Bizga birinchi harf kerak.
+ziyo	en-alphabet	feedback	encouraging	Bu harf ay deb o'qiladi. Bizga esa birinchi harf kerak.
+ziyo	en-alphabet	right	excited	To'g'ri, bu A harfi!
+ziyo	en-alphabet	reveal	encouraging	To'g'ri javob: A.
+ziyo	en-alphabet	ask	encouraging	Endi men ay deyman. Qaysi harf?
+ziyo	en-alphabet	hint	encouraging	Doskada ay deb o'qiladigan harfni top.
+ziyo	en-alphabet	hint	encouraging	Bu harf o'zbekcha i ga o'xshaydi, lekin nomi ay.
+ziyo	en-alphabet	wrong	encouraging	Hechqisi yo'q! Doskadagi nomlarga qara.
+ziyo	en-alphabet	feedback	encouraging	Birinchi harfning nomi ey. Ay deb o'qiladigani boshqa harf.
+ziyo	en-alphabet	feedback	encouraging	Bu harfning nomi i, ay emas. Doskaga yana bir qara.
+ziyo	en-alphabet	right	excited	Barakalla, to'g'ri topding!
+ziyo	en-alphabet	reveal	encouraging	To'g'ri javob: I.
+ziyo	en-alphabet	write	neutral	Endi harflardan so'z yasaymiz.
+ziyo	en-alphabet	ask	encouraging	Si-ey-ti: bu qaysi so'z?
+ziyo	en-alphabet	hint	encouraging	Birinchi harf si, u C harfi.
+ziyo	en-alphabet	hint	encouraging	Ikkinchi harf ey, u A harfi.
+ziyo	en-alphabet	wrong	encouraging	Deyarli! Doskadagi harflarni birma-bir o'qi.
+ziyo	en-alphabet	feedback	encouraging	Bu so'z o'zbekcha eshitilganidek yozilmaydi. Birinchi harf si, u C harfi.
+ziyo	en-alphabet	feedback	encouraging	Ikkinchi harf ey, u A harfi. Shuning uchun so'z E bilan emas, A bilan yoziladi.
+ziyo	en-alphabet	right	excited	To'g'ri, ket! Ya'ni mushuk.
+ziyo	en-alphabet	reveal	encouraging	To'g'ri javob: cat.
+ziyo	en-alphabet	write	neutral	Javob: ket, ya'ni mushuk.
+ziyo	en-alphabet	say	excited	Sen ingliz alifbosi bilan tanishding! Harflarning nomini takrorlab yur.
+lola	nat-place-value	say	happy	Salom, men Lola! Bugun sonlarning xonalarini o'rganamiz.
+lola	nat-place-value	write	neutral	Mana bu son: ikki ming besh yuz yetti.
+lola	nat-place-value	say	neutral	Har bir raqamning o'z uyi bor, uni xona deymiz. Ikki minglar xonasida turibdi, demak u ikki ming.
+lola	nat-place-value	ask	encouraging	Besh raqami qaysi xonada turibdi?
+lola	nat-place-value	hint	encouraging	Xonalarni o'ngdan sanaymiz: birlar, o'nlar, yuzlar, minglar.
+lola	nat-place-value	hint	encouraging	Yetti birlar xonasida, nol o'nlar xonasida. Besh undan keyingi xonada.
+lola	nat-place-value	wrong	encouraging	Deyarli! Xonalarni o'ng tomondan sanab ko'r.
+lola	nat-place-value	feedback	encouraging	Raqamning qiymati uning xonasiga bog'liq. Besh o'ngdan uchinchi xonada, bu yuzlar.
+lola	nat-place-value	feedback	encouraging	Xonalarni chapdan emas, o'ngdan sanaymiz. O'ngdan birinchi birlar, keyin o'nlar, keyin yuzlar.
+lola	nat-place-value	right	excited	To'g'ri, yuzlar! Besh, bu besh yuz.
+lola	nat-place-value	reveal	encouraging	To'g'ri javob: yuzlar.
+lola	nat-place-value	write	neutral	Besh yuzlar xonasida, nol o'nlar xonasida. Yetti esa birlar xonasida.
+lola	nat-place-value	write	neutral	Endi sonni xonalar bo'yicha yoyamiz: ikki ming, ellik va yetti.
+lola	nat-place-value	say	thinking	To'xta, tekshiramiz! Besh yuzlar xonasida turibdi, demak u ellik emas, besh yuz.
+lola	nat-place-value	write	neutral	To'g'risi: ikki ming, besh yuz va yetti.
+lola	nat-place-value	say	neutral	Nol o'nlar xonasini band qilib turadi. Nolsiz son butunlay boshqa songa aylanadi.
+lola	nat-place-value	write	neutral	Endi sen yoz: uch ming qirq olti.
+lola	nat-place-value	ask	encouraging	Uch ming qirq oltini raqamlar bilan qanday yozamiz?
+lola	nat-place-value	hint	encouraging	Yuzlar xonasi bo'sh qolmaydi, u yerga nol yozamiz.
+lola	nat-place-value	hint	encouraging	Minglar uch, yuzlar nol, o'nlar to'rt, birlar olti.
+lola	nat-place-value	wrong	encouraging	Hechqisi yo'q! Har bir xonaga bittadan raqam yoz: minglar, yuzlar, o'nlar, birlar.
+lola	nat-place-value	feedback	encouraging	Uch yuz qirq olti chiqdi, chunki nol tushib qoldi. Yuzlar xonasi bo'sh bo'lsa ham, u yerga nol yozamiz.
+lola	nat-place-value	feedback	encouraging	Uch mingni va qirq oltini yonma-yon yozib bo'lmaydi. Uch ming qirq oltida faqat to'rtta raqam bor.
+lola	nat-place-value	right	excited	Barakalla, uch ming qirq olti! Nol yuzlar xonasini saqlab qoldi.
+lola	nat-place-value	reveal	encouraging	To'g'ri javob: uch ming qirq olti.
+lola	nat-place-value	write	neutral	Javob: uch ming qirq olti. Uch ming, qirq va olti.
+lola	nat-place-value	say	excited	Sen sonlarning xonalarini o'rganding! Endi har qanday sonni o'qiy olasan.
+lola	fiz-masofa-vaqt	say	happy	Salom, men Lola! Bugun fizikadan masofa va vaqtni o'rganamiz.
+lola	fiz-masofa-vaqt	write	neutral	Masofa, bu jism bosib o'tgan yo'lning uzunligi. Uni es harfi bilan belgilaymiz.
+lola	fiz-masofa-vaqt	say	neutral	Masofani metr va kilometrda o'lchaymiz. Bir kilometrda ming metr bor.
+lola	fiz-masofa-vaqt	ask	encouraging	Uydan maktabgacha ikki kilometr. Bu necha metr?
+lola	fiz-masofa-vaqt	hint	encouraging	Bir kilometrda ming metr bor, demak ikkini mingga ko'paytiramiz.
+lola	fiz-masofa-vaqt	hint	encouraging	Ikki karra ming, ikki ming.
+lola	fiz-masofa-vaqt	wrong	encouraging	Deyarli! Bir kilometrda necha metr borligini esla.
+lola	fiz-masofa-vaqt	feedback	encouraging	Ikki yuz metr chiqdi, chunki yuzga ko'paytirding. Bir kilometrda yuz emas, ming metr bor.
+lola	fiz-masofa-vaqt	feedback	encouraging	Ikki metr, bu bir qadam xolos. Kilometrni metrga o'tkazish uchun mingga ko'paytiramiz.
+lola	fiz-masofa-vaqt	right	excited	To'g'ri, ikki ming metr!
+lola	fiz-masofa-vaqt	reveal	encouraging	To'g'ri javob: ikki ming m.
+lola	fiz-masofa-vaqt	write	neutral	Vaqtni te harfi bilan belgilaymiz. Bir soatda oltmish daqiqa bor.
+lola	fiz-masofa-vaqt	ask	encouraging	Kino ikki soat davom etdi. Bu necha daqiqa?
+lola	fiz-masofa-vaqt	hint	encouraging	Bir soatda oltmish daqiqa, ikki soatda esa ikki marta oltmish.
+lola	fiz-masofa-vaqt	hint	encouraging	Oltmish qo'shuv oltmish, bir yuz yigirma.
+lola	fiz-masofa-vaqt	wrong	encouraging	Hechqisi yo'q! Bir soatda necha daqiqa borligini esla.
+lola	fiz-masofa-vaqt	feedback	encouraging	Ikki yuz chiqdi, chunki bir soatni yuz daqiqa deb olding. Bir soatda esa oltmish daqiqa bor.
+lola	fiz-masofa-vaqt	feedback	encouraging	Oltmish va ikki qo'shilib qoldi. Soatni daqiqaga o'tkazish uchun oltmishga ko'paytiramiz.
+lola	fiz-masofa-vaqt	right	excited	Barakalla, bir yuz yigirma daqiqa!
+lola	fiz-masofa-vaqt	reveal	encouraging	To'g'ri javob: bir yuz yigirma daqiqa.
+lola	fiz-masofa-vaqt	write	neutral	Velosipedchi har soatda o'n ikki kilometr yuradi. U uch soat yurdi.
+lola	fiz-masofa-vaqt	ask	encouraging	Har soatda yo'lga o'n ikki kilometr qo'shiladi. Uch soatda qancha yo'l bosadi?
+lola	fiz-masofa-vaqt	hint	encouraging	Soat va kilometrni qo'shmaymiz: har soatdagi yo'lni soatlar soniga ko'paytiramiz.
+lola	fiz-masofa-vaqt	hint	encouraging	O'n ikki karra uch: o'n ikki, yigirma to'rt, o'ttiz olti.
+lola	fiz-masofa-vaqt	wrong	encouraging	Deyarli! Har soatda o'n ikki kilometr, soatlar esa uchta.
+lola	fiz-masofa-vaqt	feedback	encouraging	O'n besh chiqdi, chunki o'n ikki va uch qo'shildi. Kilometrga soatni qo'shib bo'lmaydi, ko'paytiramiz.
+lola	fiz-masofa-vaqt	feedback	encouraging	To'rt kilometr chiqdi, chunki bo'linib qoldi. Uch soatda bir soatdagidan ko'p yuriladi, demak ko'paytiramiz.
+lola	fiz-masofa-vaqt	right	excited	Zo'r, o'ttiz olti kilometr!
+lola	fiz-masofa-vaqt	reveal	encouraging	To'g'ri javob: o'ttiz olti km.
+lola	fiz-masofa-vaqt	write	neutral	Javob: o'ttiz olti kilometr.
+lola	fiz-masofa-vaqt	say	neutral	Demak, masofani topish uchun har soatdagi yo'lni vaqtga ko'paytiramiz.
+lola	fiz-masofa-vaqt	write	neutral	Endi o'zing: piyoda har soatda besh kilometr yuradi, u to'rt soat yurdi.
+lola	fiz-masofa-vaqt	ask	encouraging	Piyoda to'rt soatda necha kilometr yuradi?
+lola	fiz-masofa-vaqt	hint	encouraging	Har soatdagi yo'lni soatlar soniga ko'paytir.
+lola	fiz-masofa-vaqt	hint	encouraging	Besh karra to'rt.
+lola	fiz-masofa-vaqt	wrong	encouraging	Hechqisi yo'q! Besh kilometrni to'rt marta qo'sh.
+lola	fiz-masofa-vaqt	feedback	encouraging	To'qqiz chiqdi, chunki besh va to'rt qo'shildi. Har soatdagi yo'lni soatlar soniga ko'paytiramiz.
+lola	fiz-masofa-vaqt	right	excited	To'g'ri, yigirma kilometr!
+lola	fiz-masofa-vaqt	reveal	encouraging	To'g'ri javob: yigirma.
+lola	fiz-masofa-vaqt	say	excited	Sen masofa va vaqtni o'rganding! Keyingi darsda tezlik bilan tanishamiz.
+lola	en-alphabet	say	happy	Salom, men Lola! Bugun ingliz alifbosini o'rganamiz.
+lola	en-alphabet	ask	encouraging	Ingliz alifbosida nechta harf bor? Taxmin qil!
+lola	en-alphabet	hint	encouraging	O'zbek alifbosidan kamroq: inglizchada o', g', sh va ch harflari yo'q.
+lola	en-alphabet	hint	encouraging	Yigirma oltita.
+lola	en-alphabet	wrong	encouraging	Deyarli! Ingliz alifbosi o'zbek alifbosidan qisqaroq.
+lola	en-alphabet	feedback	encouraging	Yigirma to'qqiz, bu o'zbek lotin alifbosi. Ingliz alifbosida yigirma olti harf bor.
+lola	en-alphabet	feedback	encouraging	O'ttiz uch, bu rus alifbosi. Ingliz alifbosida yigirma olti harf bor.
+lola	en-alphabet	right	excited	To'g'ri, yigirma olti harf!
+lola	en-alphabet	reveal	encouraging	To'g'ri javob: yigirma olti.
+lola	en-alphabet	write	neutral	Mana ular, yigirma olti harf. Unli harflarni ko'k rangda yozdim.
+lola	en-alphabet	say	neutral	Harflarning nomi o'zbekchadan farq qiladi. Birinchi harf ey deb o'qiladi.
+lola	en-alphabet	say	neutral	Beshinchi harf i deb o'qiladi. To'qqizinchisi esa ay.
+lola	en-alphabet	ask	encouraging	Men ey deyman. Bu qaysi harf?
+lola	en-alphabet	hint	encouraging	Doskaga qara: ey, bu alifboning birinchi harfi.
+lola	en-alphabet	hint	encouraging	Ey deb o'qiladigan harf alifboda birinchi turadi.
+lola	en-alphabet	wrong	encouraging	Deyarli! Doskadagi harflar nomiga qara.
+lola	en-alphabet	feedback	encouraging	E harfi ey emas, i deb o'qiladi. Bizga birinchi harf kerak.
+lola	en-alphabet	feedback	encouraging	Bu harf ay deb o'qiladi. Bizga esa birinchi harf kerak.
+lola	en-alphabet	right	excited	To'g'ri, bu A harfi!
+lola	en-alphabet	reveal	encouraging	To'g'ri javob: A.
+lola	en-alphabet	ask	encouraging	Endi men ay deyman. Qaysi harf?
+lola	en-alphabet	hint	encouraging	Doskada ay deb o'qiladigan harfni top.
+lola	en-alphabet	hint	encouraging	Bu harf o'zbekcha i ga o'xshaydi, lekin nomi ay.
+lola	en-alphabet	wrong	encouraging	Hechqisi yo'q! Doskadagi nomlarga qara.
+lola	en-alphabet	feedback	encouraging	Birinchi harfning nomi ey. Ay deb o'qiladigani boshqa harf.
+lola	en-alphabet	feedback	encouraging	Bu harfning nomi i, ay emas. Doskaga yana bir qara.
+lola	en-alphabet	right	excited	Barakalla, to'g'ri topding!
+lola	en-alphabet	reveal	encouraging	To'g'ri javob: I.
+lola	en-alphabet	write	neutral	Endi harflardan so'z yasaymiz.
+lola	en-alphabet	ask	encouraging	Si-ey-ti: bu qaysi so'z?
+lola	en-alphabet	hint	encouraging	Birinchi harf si, u C harfi.
+lola	en-alphabet	hint	encouraging	Ikkinchi harf ey, u A harfi.
+lola	en-alphabet	wrong	encouraging	Deyarli! Doskadagi harflarni birma-bir o'qi.
+lola	en-alphabet	feedback	encouraging	Bu so'z o'zbekcha eshitilganidek yozilmaydi. Birinchi harf si, u C harfi.
+lola	en-alphabet	feedback	encouraging	Ikkinchi harf ey, u A harfi. Shuning uchun so'z E bilan emas, A bilan yoziladi.
+lola	en-alphabet	right	excited	To'g'ri, ket! Ya'ni mushuk.
+lola	en-alphabet	reveal	encouraging	To'g'ri javob: cat.
+lola	en-alphabet	write	neutral	Javob: ket, ya'ni mushuk.
+lola	en-alphabet	say	excited	Sen ingliz alifbosi bilan tanishding! Harflarning nomini takrorlab yur.
+blokbek	nat-place-value	say	happy	Salom, men Blokbek! Bugun sonlarning xonalarini o'rganamiz.
+blokbek	nat-place-value	write	neutral	Mana bu son: ikki ming besh yuz yetti.
+blokbek	nat-place-value	say	neutral	Har bir raqamning o'z uyi bor, uni xona deymiz. Ikki minglar xonasida turibdi, demak u ikki ming.
+blokbek	nat-place-value	ask	encouraging	Besh raqami qaysi xonada turibdi?
+blokbek	nat-place-value	hint	encouraging	Xonalarni o'ngdan sanaymiz: birlar, o'nlar, yuzlar, minglar.
+blokbek	nat-place-value	hint	encouraging	Yetti birlar xonasida, nol o'nlar xonasida. Besh undan keyingi xonada.
+blokbek	nat-place-value	wrong	encouraging	Deyarli! Xonalarni o'ng tomondan sanab ko'r.
+blokbek	nat-place-value	feedback	encouraging	Raqamning qiymati uning xonasiga bog'liq. Besh o'ngdan uchinchi xonada, bu yuzlar.
+blokbek	nat-place-value	feedback	encouraging	Xonalarni chapdan emas, o'ngdan sanaymiz. O'ngdan birinchi birlar, keyin o'nlar, keyin yuzlar.
+blokbek	nat-place-value	right	excited	To'g'ri, yuzlar! Besh, bu besh yuz.
+blokbek	nat-place-value	reveal	encouraging	To'g'ri javob: yuzlar.
+blokbek	nat-place-value	write	neutral	Besh yuzlar xonasida, nol o'nlar xonasida. Yetti esa birlar xonasida.
+blokbek	nat-place-value	write	neutral	Endi sonni xonalar bo'yicha yoyamiz: ikki ming, ellik va yetti.
+blokbek	nat-place-value	say	thinking	To'xta, tekshiramiz! Besh yuzlar xonasida turibdi, demak u ellik emas, besh yuz.
+blokbek	nat-place-value	write	neutral	To'g'risi: ikki ming, besh yuz va yetti.
+blokbek	nat-place-value	say	neutral	Nol o'nlar xonasini band qilib turadi. Nolsiz son butunlay boshqa songa aylanadi.
+blokbek	nat-place-value	write	neutral	Endi sen yoz: uch ming qirq olti.
+blokbek	nat-place-value	ask	encouraging	Uch ming qirq oltini raqamlar bilan qanday yozamiz?
+blokbek	nat-place-value	hint	encouraging	Yuzlar xonasi bo'sh qolmaydi, u yerga nol yozamiz.
+blokbek	nat-place-value	hint	encouraging	Minglar uch, yuzlar nol, o'nlar to'rt, birlar olti.
+blokbek	nat-place-value	wrong	encouraging	Hechqisi yo'q! Har bir xonaga bittadan raqam yoz: minglar, yuzlar, o'nlar, birlar.
+blokbek	nat-place-value	feedback	encouraging	Uch yuz qirq olti chiqdi, chunki nol tushib qoldi. Yuzlar xonasi bo'sh bo'lsa ham, u yerga nol yozamiz.
+blokbek	nat-place-value	feedback	encouraging	Uch mingni va qirq oltini yonma-yon yozib bo'lmaydi. Uch ming qirq oltida faqat to'rtta raqam bor.
+blokbek	nat-place-value	right	excited	Barakalla, uch ming qirq olti! Nol yuzlar xonasini saqlab qoldi.
+blokbek	nat-place-value	reveal	encouraging	To'g'ri javob: uch ming qirq olti.
+blokbek	nat-place-value	write	neutral	Javob: uch ming qirq olti. Uch ming, qirq va olti.
+blokbek	nat-place-value	say	excited	Sen sonlarning xonalarini o'rganding! Endi har qanday sonni o'qiy olasan.
+blokbek	fiz-masofa-vaqt	say	happy	Salom, men Blokbek! Bugun fizikadan masofa va vaqtni o'rganamiz.
+blokbek	fiz-masofa-vaqt	write	neutral	Masofa, bu jism bosib o'tgan yo'lning uzunligi. Uni es harfi bilan belgilaymiz.
+blokbek	fiz-masofa-vaqt	say	neutral	Masofani metr va kilometrda o'lchaymiz. Bir kilometrda ming metr bor.
+blokbek	fiz-masofa-vaqt	ask	encouraging	Uydan maktabgacha ikki kilometr. Bu necha metr?
+blokbek	fiz-masofa-vaqt	hint	encouraging	Bir kilometrda ming metr bor, demak ikkini mingga ko'paytiramiz.
+blokbek	fiz-masofa-vaqt	hint	encouraging	Ikki karra ming, ikki ming.
+blokbek	fiz-masofa-vaqt	wrong	encouraging	Deyarli! Bir kilometrda necha metr borligini esla.
+blokbek	fiz-masofa-vaqt	feedback	encouraging	Ikki yuz metr chiqdi, chunki yuzga ko'paytirding. Bir kilometrda yuz emas, ming metr bor.
+blokbek	fiz-masofa-vaqt	feedback	encouraging	Ikki metr, bu bir qadam xolos. Kilometrni metrga o'tkazish uchun mingga ko'paytiramiz.
+blokbek	fiz-masofa-vaqt	right	excited	To'g'ri, ikki ming metr!
+blokbek	fiz-masofa-vaqt	reveal	encouraging	To'g'ri javob: ikki ming m.
+blokbek	fiz-masofa-vaqt	write	neutral	Vaqtni te harfi bilan belgilaymiz. Bir soatda oltmish daqiqa bor.
+blokbek	fiz-masofa-vaqt	ask	encouraging	Kino ikki soat davom etdi. Bu necha daqiqa?
+blokbek	fiz-masofa-vaqt	hint	encouraging	Bir soatda oltmish daqiqa, ikki soatda esa ikki marta oltmish.
+blokbek	fiz-masofa-vaqt	hint	encouraging	Oltmish qo'shuv oltmish, bir yuz yigirma.
+blokbek	fiz-masofa-vaqt	wrong	encouraging	Hechqisi yo'q! Bir soatda necha daqiqa borligini esla.
+blokbek	fiz-masofa-vaqt	feedback	encouraging	Ikki yuz chiqdi, chunki bir soatni yuz daqiqa deb olding. Bir soatda esa oltmish daqiqa bor.
+blokbek	fiz-masofa-vaqt	feedback	encouraging	Oltmish va ikki qo'shilib qoldi. Soatni daqiqaga o'tkazish uchun oltmishga ko'paytiramiz.
+blokbek	fiz-masofa-vaqt	right	excited	Barakalla, bir yuz yigirma daqiqa!
+blokbek	fiz-masofa-vaqt	reveal	encouraging	To'g'ri javob: bir yuz yigirma daqiqa.
+blokbek	fiz-masofa-vaqt	write	neutral	Velosipedchi har soatda o'n ikki kilometr yuradi. U uch soat yurdi.
+blokbek	fiz-masofa-vaqt	ask	encouraging	Har soatda yo'lga o'n ikki kilometr qo'shiladi. Uch soatda qancha yo'l bosadi?
+blokbek	fiz-masofa-vaqt	hint	encouraging	Soat va kilometrni qo'shmaymiz: har soatdagi yo'lni soatlar soniga ko'paytiramiz.
+blokbek	fiz-masofa-vaqt	hint	encouraging	O'n ikki karra uch: o'n ikki, yigirma to'rt, o'ttiz olti.
+blokbek	fiz-masofa-vaqt	wrong	encouraging	Deyarli! Har soatda o'n ikki kilometr, soatlar esa uchta.
+blokbek	fiz-masofa-vaqt	feedback	encouraging	O'n besh chiqdi, chunki o'n ikki va uch qo'shildi. Kilometrga soatni qo'shib bo'lmaydi, ko'paytiramiz.
+blokbek	fiz-masofa-vaqt	feedback	encouraging	To'rt kilometr chiqdi, chunki bo'linib qoldi. Uch soatda bir soatdagidan ko'p yuriladi, demak ko'paytiramiz.
+blokbek	fiz-masofa-vaqt	right	excited	Zo'r, o'ttiz olti kilometr!
+blokbek	fiz-masofa-vaqt	reveal	encouraging	To'g'ri javob: o'ttiz olti km.
+blokbek	fiz-masofa-vaqt	write	neutral	Javob: o'ttiz olti kilometr.
+blokbek	fiz-masofa-vaqt	say	neutral	Demak, masofani topish uchun har soatdagi yo'lni vaqtga ko'paytiramiz.
+blokbek	fiz-masofa-vaqt	write	neutral	Endi o'zing: piyoda har soatda besh kilometr yuradi, u to'rt soat yurdi.
+blokbek	fiz-masofa-vaqt	ask	encouraging	Piyoda to'rt soatda necha kilometr yuradi?
+blokbek	fiz-masofa-vaqt	hint	encouraging	Har soatdagi yo'lni soatlar soniga ko'paytir.
+blokbek	fiz-masofa-vaqt	hint	encouraging	Besh karra to'rt.
+blokbek	fiz-masofa-vaqt	wrong	encouraging	Hechqisi yo'q! Besh kilometrni to'rt marta qo'sh.
+blokbek	fiz-masofa-vaqt	feedback	encouraging	To'qqiz chiqdi, chunki besh va to'rt qo'shildi. Har soatdagi yo'lni soatlar soniga ko'paytiramiz.
+blokbek	fiz-masofa-vaqt	right	excited	To'g'ri, yigirma kilometr!
+blokbek	fiz-masofa-vaqt	reveal	encouraging	To'g'ri javob: yigirma.
+blokbek	fiz-masofa-vaqt	say	excited	Sen masofa va vaqtni o'rganding! Keyingi darsda tezlik bilan tanishamiz.
+blokbek	en-alphabet	say	happy	Salom, men Blokbek! Bugun ingliz alifbosini o'rganamiz.
+blokbek	en-alphabet	ask	encouraging	Ingliz alifbosida nechta harf bor? Taxmin qil!
+blokbek	en-alphabet	hint	encouraging	O'zbek alifbosidan kamroq: inglizchada o', g', sh va ch harflari yo'q.
+blokbek	en-alphabet	hint	encouraging	Yigirma oltita.
+blokbek	en-alphabet	wrong	encouraging	Deyarli! Ingliz alifbosi o'zbek alifbosidan qisqaroq.
+blokbek	en-alphabet	feedback	encouraging	Yigirma to'qqiz, bu o'zbek lotin alifbosi. Ingliz alifbosida yigirma olti harf bor.
+blokbek	en-alphabet	feedback	encouraging	O'ttiz uch, bu rus alifbosi. Ingliz alifbosida yigirma olti harf bor.
+blokbek	en-alphabet	right	excited	To'g'ri, yigirma olti harf!
+blokbek	en-alphabet	reveal	encouraging	To'g'ri javob: yigirma olti.
+blokbek	en-alphabet	write	neutral	Mana ular, yigirma olti harf. Unli harflarni ko'k rangda yozdim.
+blokbek	en-alphabet	say	neutral	Harflarning nomi o'zbekchadan farq qiladi. Birinchi harf ey deb o'qiladi.
+blokbek	en-alphabet	say	neutral	Beshinchi harf i deb o'qiladi. To'qqizinchisi esa ay.
+blokbek	en-alphabet	ask	encouraging	Men ey deyman. Bu qaysi harf?
+blokbek	en-alphabet	hint	encouraging	Doskaga qara: ey, bu alifboning birinchi harfi.
+blokbek	en-alphabet	hint	encouraging	Ey deb o'qiladigan harf alifboda birinchi turadi.
+blokbek	en-alphabet	wrong	encouraging	Deyarli! Doskadagi harflar nomiga qara.
+blokbek	en-alphabet	feedback	encouraging	E harfi ey emas, i deb o'qiladi. Bizga birinchi harf kerak.
+blokbek	en-alphabet	feedback	encouraging	Bu harf ay deb o'qiladi. Bizga esa birinchi harf kerak.
+blokbek	en-alphabet	right	excited	To'g'ri, bu A harfi!
+blokbek	en-alphabet	reveal	encouraging	To'g'ri javob: A.
+blokbek	en-alphabet	ask	encouraging	Endi men ay deyman. Qaysi harf?
+blokbek	en-alphabet	hint	encouraging	Doskada ay deb o'qiladigan harfni top.
+blokbek	en-alphabet	hint	encouraging	Bu harf o'zbekcha i ga o'xshaydi, lekin nomi ay.
+blokbek	en-alphabet	wrong	encouraging	Hechqisi yo'q! Doskadagi nomlarga qara.
+blokbek	en-alphabet	feedback	encouraging	Birinchi harfning nomi ey. Ay deb o'qiladigani boshqa harf.
+blokbek	en-alphabet	feedback	encouraging	Bu harfning nomi i, ay emas. Doskaga yana bir qara.
+blokbek	en-alphabet	right	excited	Barakalla, to'g'ri topding!
+blokbek	en-alphabet	reveal	encouraging	To'g'ri javob: I.
+blokbek	en-alphabet	write	neutral	Endi harflardan so'z yasaymiz.
+blokbek	en-alphabet	ask	encouraging	Si-ey-ti: bu qaysi so'z?
+blokbek	en-alphabet	hint	encouraging	Birinchi harf si, u C harfi.
+blokbek	en-alphabet	hint	encouraging	Ikkinchi harf ey, u A harfi.
+blokbek	en-alphabet	wrong	encouraging	Deyarli! Doskadagi harflarni birma-bir o'qi.
+blokbek	en-alphabet	feedback	encouraging	Bu so'z o'zbekcha eshitilganidek yozilmaydi. Birinchi harf si, u C harfi.
+blokbek	en-alphabet	feedback	encouraging	Ikkinchi harf ey, u A harfi. Shuning uchun so'z E bilan emas, A bilan yoziladi.
+blokbek	en-alphabet	right	excited	To'g'ri, ket! Ya'ni mushuk.
+blokbek	en-alphabet	reveal	encouraging	To'g'ri javob: cat.
+blokbek	en-alphabet	write	neutral	Javob: ket, ya'ni mushuk.
+blokbek	en-alphabet	say	excited	Sen ingliz alifbosi bilan tanishding! Harflarning nomini takrorlab yur.
+
+318 lines (ziyo, lola, blokbek)

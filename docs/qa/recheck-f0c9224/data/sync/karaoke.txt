@@ -1,0 +1,27 @@
+== nat-place-value
+karaoke: lit-word mid vs audio time, most-ahead samples (negative = lit before the audio reached it, ms):
+   [17, 29227, 5, 1878, 1861, 'Besh raqami qaysi xo']
+   [17, 3811, 3, 911, 894, 'Salom, men Ziyo! Bug']
+   [18, 8611, 7, 1918, 1900, 'Mana bu son: ikki mi']
+   [18, 14044, 4, 1305, 1287, 'Har bir raqamning o‘']
+   [19, 13594, 3, 855, 836, 'Har bir raqamning o‘']
+  samples checked: 145
+stale highlight on a new caption (frames where the new line showed the old line's lit words): []
+== fiz-masofa-vaqt
+karaoke: lit-word mid vs audio time, most-ahead samples (negative = lit before the audio reached it, ms):
+   [15, 9002, 5, 1652, 1637, 'Masofa, bu jism bosi']
+   [15, 8586, 4, 1235, 1220, 'Masofa, bu jism bosi']
+   [17, 6852, 9, 3598, 3581, 'Salom, men Ziyo! Bug']
+   [17, 24768, 8, 3701, 3684, 'Masofani metr va kil']
+   [17, 12085, 12, 4735, 4718, 'Masofa, bu jism bosi']
+  samples checked: 158
+stale highlight on a new caption (frames where the new line showed the old line's lit words): []
+== en-alphabet
+karaoke: lit-word mid vs audio time, most-ahead samples (negative = lit before the audio reached it, ms):
+   [17, 7623, 2, 812, 795, 'Ingliz alifbosida ne']
+   [19, 4123, 3, 912, 893, 'Salom, men Ziyo! Bug']
+   [20, 4506, 4, 1295, 1275, 'Salom, men Ziyo! Bug']
+   [21, 3806, 2, 595, 574, 'Salom, men Ziyo! Bug']
+   [22, 3456, 1, 245, 223, 'Salom, men Ziyo! Bug']
+  samples checked: 59
+stale highlight on a new caption (frames where the new line showed the old line's lit words): []

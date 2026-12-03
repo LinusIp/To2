@@ -1,0 +1,50 @@
+lesson nat-place-value tutor ziyo reachedAsk True consoleErr 0
+line 0: 'Salom, men Ziyo! Bugun sonlarning ' load 1622 ms | mouth during load [-1] | karaoke words lit before sound 0 | playing→mouth on(frame0) 13 ms, →open(frame≥1) 79 ms | karaoke max lead +0.21 | chalk cmds 0 (before sound 0; first after sound - ms) | gap from prev end - ms
+line 1: 'Mana bu son: ikki ming besh yuz ye' load 69 ms | mouth during load [] | karaoke words lit before sound 0 | playing→mouth on(frame0) -196 ms, →open(frame≥1) -196 ms | karaoke max lead +0.10 | chalk cmds 1 (before sound 0; first after sound 971 ms) | gap from prev end 70 ms
+line 2: 'Har bir raqamning o‘z uyi bor, uni' load 39 ms | mouth during load [-1] | karaoke words lit before sound 0 | playing→mouth on(frame0) 19 ms, →open(frame≥1) 88 ms | karaoke max lead +0.08 | chalk cmds 2 (before sound 0; first after sound 1003 ms) | gap from prev end 3481 ms
+line 3: 'Besh raqami qaysi xonada turibdi?' load 101 ms | mouth during load [-1] | karaoke words lit before sound 0 | playing→mouth on(frame0) 23 ms, →open(frame≥1) 81 ms | karaoke max lead +0.16 | chalk cmds 0 (before sound 0; first after sound - ms) | gap from prev end 8174 ms
+
+TTS requests:
+  t=  1355 keep=1 emo=None nth=1 voice=ziyo 'Mana bu son: ikki ming besh yuz yetti.'
+  t=  1355 keep=1 emo=happy nth=1 voice=ziyo 'Salom, men Ziyo! Bugun sonlarning xonalarini o'rga'
+  t=  6699 keep=1 emo=None nth=1 voice=ziyo 'Har bir raqamning o'z uyi bor, uni xona deymiz. Ik'
+  t= 12763 keep=1 emo=encouraging nth=1 voice=ziyo 'Besh raqami qaysi xonada turibdi?'
+  t= 25922 keep=1 emo=None nth=1 voice=ziyo 'Besh yuzlar xonasida, nol o'nlar xonasida. Yetti e'
+  t= 27276 keep=1 emo=excited nth=1 voice=ziyo 'To'g'ri, yuzlar! Besh, bu besh yuz.'
+  t= 27276 keep=1 emo=encouraging nth=1 voice=ziyo 'Deyarli! Xonalarni o'ng tomondan sanab ko'r.'
+  t= 27276 keep=1 emo=encouraging nth=1 voice=ziyo 'Xonalarni o'ngdan sanaymiz: birlar, o'nlar, yuzlar'
+  duplicates (same text+emotion requested >1): []
+  all keep=1: True
+
+lesson fiz-masofa-vaqt tutor ziyo reachedAsk True consoleErr 0
+line 0: 'Salom, men Ziyo! Bugun fizikadan m' load 1626 ms | mouth during load [-1] | karaoke words lit before sound 0 | playing→mouth on(frame0) 14 ms, →open(frame≥1) 81 ms | karaoke max lead +0.13 | chalk cmds 0 (before sound 0; first after sound - ms) | gap from prev end - ms
+line 1: 'Masofa, bu jism bosib o‘tgan yo‘ln' load 39 ms | mouth during load [] | karaoke words lit before sound 0 | playing→mouth on(frame0) -115 ms, →open(frame≥1) -115 ms | karaoke max lead +0.11 | chalk cmds 1 (before sound 0; first after sound 969 ms) | gap from prev end 39 ms
+line 2: 'Masofani metr va kilometrda o‘lcha' load 55 ms | mouth during load [-1] | karaoke words lit before sound 0 | playing→mouth on(frame0) 21 ms, →open(frame≥1) 88 ms | karaoke max lead +0.07 | chalk cmds 2 (before sound 1; first after sound -4132 ms) | gap from prev end 8501 ms
+line 3: 'Uydan maktabgacha ikki kilometr. B' load 61 ms | mouth during load [-1] | karaoke words lit before sound 0 | playing→mouth on(frame0) 18 ms, →open(frame≥1) 84 ms | karaoke max lead +0.07 | chalk cmds 0 (before sound 0; first after sound - ms) | gap from prev end 5704 ms
+
+TTS requests:
+  t=  1736 keep=1 emo=None nth=1 voice=ziyo 'Masofa, bu jism bosib o'tgan yo'lning uzunligi. Un'
+  t=  1736 keep=1 emo=happy nth=1 voice=ziyo 'Salom, men Ziyo! Bugun fizikadan masofa va vaqtni '
+  t=  7401 keep=1 emo=None nth=1 voice=ziyo 'Masofani metr va kilometrda o'lchaymiz. Bir kilome'
+  t= 21115 keep=1 emo=encouraging nth=1 voice=ziyo 'Uydan maktabgacha ikki kilometr. Bu necha metr?'
+  t= 29975 keep=1 emo=None nth=1 voice=ziyo 'Vaqtni te harfi bilan belgilaymiz. Bir soatda oltm'
+  t= 31379 keep=1 emo=excited nth=1 voice=ziyo 'To'g'ri, ikki ming metr!'
+  t= 31380 keep=1 emo=encouraging nth=1 voice=ziyo 'Deyarli! Bir kilometrda necha metr borligini esla.'
+  t= 31380 keep=1 emo=encouraging nth=1 voice=ziyo 'Bir kilometrda ming metr bor, demak ikkini mingga '
+  duplicates (same text+emotion requested >1): []
+  all keep=1: True
+
+lesson en-alphabet tutor ziyo reachedAsk True consoleErr 0
+line 0: 'Salom, men Ziyo! Bugun ingliz alif' load 1701 ms | mouth during load [-1] | karaoke words lit before sound 0 | playing→mouth on(frame0) 14 ms, →open(frame≥1) 74 ms | karaoke max lead +0.21 | chalk cmds 0 (before sound 0; first after sound - ms) | gap from prev end - ms
+line 1: 'Ingliz alifbosida nechta harf bor?' load 91 ms | mouth during load [] | karaoke words lit before sound 0 | playing→mouth on(frame0) -91 ms, →open(frame≥1) -91 ms | karaoke max lead +0.06 | chalk cmds 0 (before sound 0; first after sound - ms) | gap from prev end 91 ms
+
+TTS requests:
+  t=  1619 keep=1 emo=encouraging nth=1 voice=ziyo 'Ingliz alifbosida nechta harf bor? Taxmin qil!'
+  t=  1620 keep=1 emo=happy nth=1 voice=ziyo 'Salom, men Ziyo! Bugun ingliz alifbosini o'rganami'
+  t=  6771 keep=1 emo=None nth=1 voice=ziyo 'Mana ular, yigirma olti harf. Unli harflarni ko'k '
+  t=  6771 keep=1 emo=excited nth=1 voice=ziyo 'To'g'ri, yigirma olti harf!'
+  t=  6772 keep=1 emo=encouraging nth=1 voice=ziyo 'Deyarli! Ingliz alifbosi o'zbek alifbosidan qisqar'
+  t=  6772 keep=1 emo=encouraging nth=1 voice=ziyo 'O'zbek alifbosidan kamroq: inglizchada o', g', sh '
+  duplicates (same text+emotion requested >1): []
+  all keep=1: True
+

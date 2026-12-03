@@ -1,0 +1,757 @@
+[
+ {
+  "tutor": "ziyo",
+  "skill": "nat-place-value",
+  "userStatus": 200,
+  "meCharacter": "ziyo",
+  "reachedAsk": true,
+  "stageLabel": "Sinfxona: Ziyo doskada “Natural sonlar va xona birliklari” mavzusini tushuntirmoqda",
+  "rowName": "Ziyo",
+  "caps": [
+   "Salom, men Ziyo! Bugun sonlarning xonalarini o‘rganamiz.",
+   "Mana bu son: ikki ming besh yuz yetti.",
+   "Har bir raqamning o‘z uyi bor, uni xona deymiz. Ikki minglar xonasida turibdi, demak u ikki ming.",
+   "Besh raqami qaysi xonada turibdi?"
+  ],
+  "reqs": [
+   {
+    "at": 1570,
+    "voice": "ziyo",
+    "emotion": null,
+    "keep": "1",
+    "check": null,
+    "text": "Mana bu son: ikki ming besh yuz yetti.",
+    "url": "/api/tts?voice=ziyo&text=Mana%20bu%20son%3A%20ikki%20ming%20besh%20yuz%20yetti.&keep=1"
+   },
+   {
+    "at": 1580,
+    "voice": "ziyo",
+    "emotion": "happy",
+    "keep": "1",
+    "check": null,
+    "text": "Salom, men Ziyo! Bugun sonlarning xonalarini o'rganamiz.",
+    "url": "/api/tts?voice=ziyo&text=Salom%2C%20men%20Ziyo!%20Bugun%20sonlarning%20xonalarini%20o%27rganamiz.&emotion=happy&keep=1"
+   },
+   {
+    "at": 4914,
+    "voice": "ziyo",
+    "emotion": null,
+    "keep": "1",
+    "check": null,
+    "text": "Har bir raqamning o'z uyi bor, uni xona deymiz. Ikki minglar xonasida turibdi, demak u ikki ming.",
+    "url": "/api/tts?voice=ziyo&text=Har%20bir%20raqamning%20o%27z%20uyi%20bor%2C%20uni%20xona%20deymiz.%20Ikki%20minglar%20xonasida%20turibdi%2C%20demak%20u%20ikki%20ming.&keep=1"
+   },
+   {
+    "at": 9911,
+    "voice": "ziyo",
+    "emotion": "encouraging",
+    "keep": "1",
+    "check": null,
+    "text": "Besh raqami qaysi xonada turibdi?",
+    "url": "/api/tts?voice=ziyo&text=Besh%20raqami%20qaysi%20xonada%20turibdi%3F&emotion=encouraging&keep=1"
+   },
+   {
+    "at": 21706,
+    "voice": "ziyo",
+    "emotion": null,
+    "keep": "1",
+    "check": null,
+    "text": "Besh yuzlar xonasida, nol o'nlar xonasida. Yetti esa birlar xonasida.",
+    "url": "/api/tts?voice=ziyo&text=Besh%20yuzlar%20xonasida%2C%20nol%20o%27nlar%20xonasida.%20Yetti%20esa%20birlar%20xonasida.&keep=1"
+   },
+   {
+    "at": 23067,
+    "voice": "ziyo",
+    "emotion": "excited",
+    "keep": "1",
+    "check": null,
+    "text": "To'g'ri, yuzlar! Besh, bu besh yuz.",
+    "url": "/api/tts?voice=ziyo&text=To%27g%27ri%2C%20yuzlar!%20Besh%2C%20bu%20besh%20yuz.&emotion=excited&keep=1"
+   },
+   {
+    "at": 23070,
+    "voice": "ziyo",
+    "emotion": "encouraging",
+    "keep": "1",
+    "check": null,
+    "text": "Deyarli! Xonalarni o'ng tomondan sanab ko'r.",
+    "url": "/api/tts?voice=ziyo&text=Deyarli!%20Xonalarni%20o%27ng%20tomondan%20sanab%20ko%27r.&emotion=encouraging&keep=1"
+   },
+   {
+    "at": 23072,
+    "voice": "ziyo",
+    "emotion": "encouraging",
+    "keep": "1",
+    "check": null,
+    "text": "Xonalarni o'ngdan sanaymiz: birlar, o'nlar, yuzlar, minglar.",
+    "url": "/api/tts?voice=ziyo&text=Xonalarni%20o%27ngdan%20sanaymiz%3A%20birlar%2C%20o%27nlar%2C%20yuzlar%2C%20minglar.&emotion=encouraging&keep=1"
+   }
+  ],
+  "logs": [
+   "warning: [.WebGL-0x1c8c00d6f800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+   "warning: [.WebGL-0x1c8c00d6f800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+   "warning: [.WebGL-0x1c8c00d6f800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+   "warning: [.WebGL-0x1c8c00d6f800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+  ]
+ },
+ {
+  "tutor": "ziyo",
+  "skill": "fiz-masofa-vaqt",
+  "userStatus": 200,
+  "meCharacter": "ziyo",
+  "reachedAsk": true,
+  "stageLabel": "Sinfxona: Ziyo doskada “Masofa va vaqt” mavzusini tushuntirmoqda",
+  "rowName": "Ziyo",
+  "caps": [
+   "Salom, men Ziyo! Bugun fizikadan masofa va vaqtni o‘rganamiz.",
+   "Masofa, bu jism bosib o‘tgan yo‘lning uzunligi. Uni es harfi bilan belgilaymiz.",
+   "Masofani metr va kilometrda o‘lchaymiz. Bir kilometrda ming metr bor.",
+   "Uydan maktabgacha ikki kilometr. Bu necha metr?"
+  ],
+  "reqs": [
+   {
+    "at": 1583,
+    "voice": "ziyo",
+    "emotion": null,
+    "keep": "1",
+    "check": null,
+    "text": "Masofa, bu jism bosib o'tgan yo'lning uzunligi. Uni es harfi bilan belgilaymiz.",
+    "url": "/api/tts?voice=ziyo&text=Masofa%2C%20bu%20jism%20bosib%20o%27tgan%20yo%27lning%20uzunligi.%20Uni%20es%20harfi%20bilan%20belgilaymiz.&keep=1"
+   },
+   {
+    "at": 1587,
+    "voice": "ziyo",
+    "emotion": "happy",
+    "keep": "1",
+    "check": null,
+    "text": "Salom, men Ziyo! Bugun fizikadan masofa va vaqtni o'rganamiz.",
+    "url": "/api/tts?voice=ziyo&text=Salom%2C%20men%20Ziyo!%20Bugun%20fizikadan%20masofa%20va%20vaqtni%20o%27rganamiz.&emotion=happy&keep=1"
+   },
+   {
+    "at": 5249,
+    "voice": "ziyo",
+    "emotion": null,
+    "keep": "1",
+    "check": null,
+    "text": "Masofani metr va kilometrda o'lchaymiz. Bir kilometrda ming metr bor.",
+    "url": "/api/tts?voice=ziyo&text=Masofani%20metr%20va%20kilometrda%20o%27lchaymiz.%20Bir%20kilometrda%20ming%20metr%20bor.&keep=1"
+   },
+   {
+    "at": 17542,
+    "voice": "ziyo",
+    "emotion": "encouraging",
+    "keep": "1",
+    "check": null,
+    "text": "Uydan maktabgacha ikki kilometr. Bu necha metr?",
+    "url": "/api/tts?voice=ziyo&text=Uydan%20maktabgacha%20ikki%20kilometr.%20Bu%20necha%20metr%3F&emotion=encouraging&keep=1"
+   },
+   {
+    "at": 25818,
+    "voice": "ziyo",
+    "emotion": null,
+    "keep": "1",
+    "check": null,
+    "text": "Vaqtni te harfi bilan belgilaymiz. Bir soatda oltmish daqiqa bor.",
+    "url": "/api/tts?voice=ziyo&text=Vaqtni%20te%20harfi%20bilan%20belgilaymiz.%20Bir%20soatda%20oltmish%20daqiqa%20bor.&keep=1"
+   },
+   {
+    "at": 27216,
+    "voice": "ziyo",
+    "emotion": "excited",
+    "keep": "1",
+    "check": null,
+    "text": "To'g'ri, ikki ming metr!",
+    "url": "/api/tts?voice=ziyo&text=To%27g%27ri%2C%20ikki%20ming%20metr!&emotion=excited&keep=1"
+   },
+   {
+    "at": 27217,
+    "voice": "ziyo",
+    "emotion": "encouraging",
+    "keep": "1",
+    "check": null,
+    "text": "Deyarli! Bir kilometrda necha metr borligini esla.",
+    "url": "/api/tts?voice=ziyo&text=Deyarli!%20Bir%20kilometrda%20necha%20metr%20borligini%20esla.&emotion=encouraging&keep=1"
+   },
+   {
+    "at": 27219,
+    "voice": "ziyo",
+    "emotion": "encouraging",
+    "keep": "1",
+    "check": null,
+    "text": "Bir kilometrda ming metr bor, demak ikkini mingga ko'paytiramiz.",
+    "url": "/api/tts?voice=ziyo&text=Bir%20kilometrda%20ming%20metr%20bor%2C%20demak%20ikkini%20mingga%20ko%27paytiramiz.&emotion=encouraging&keep=1"
+   }
+  ],
+  "logs": []
+ },
+ {
+  "tutor": "ziyo",
+  "skill": "en-alphabet",
+  "userStatus": 200,
+  "meCharacter": "ziyo",
+  "reachedAsk": true,
+  "stageLabel": "Sinfxona: Ziyo doskada “Alifbo va harflar talaffuzi” mavzusini tushuntirmoqda",
+  "rowName": "Ziyo",
+  "caps": [
+   "Salom, men Ziyo! Bugun ingliz alifbosini o‘rganamiz.",
+   "Ingliz alifbosida nechta harf bor? Taxmin qil!"
+  ],
+  "reqs": [
+   {
+    "at": 1656,
+    "voice": "ziyo",
+    "emotion": "encouraging",
+    "keep": "1",
+    "check": null,
+    "text": "Ingliz alifbosida nechta harf bor? Taxmin qil!",
+    "url": "/api/tts?voice=ziyo&text=Ingliz%20alifbosida%20nechta%20harf%20bor%3F%20Taxmin%20qil!&emotion=encouraging&keep=1"
+   },
+   {
+    "at": 1659,
+    "voice": "ziyo",
+    "emotion": "happy",
+    "keep": "1",
+    "check": null,
+    "text": "Salom, men Ziyo! Bugun ingliz alifbosini o'rganamiz.",
+    "url": "/api/tts?voice=ziyo&text=Salom%2C%20men%20Ziyo!%20Bugun%20ingliz%20alifbosini%20o%27rganamiz.&emotion=happy&keep=1"
+   },
+   {
+    "at": 4821,
+    "voice": "ziyo",
+    "emotion": null,
+    "keep": "1",
+    "check": null,
+    "text": "Mana ular, yigirma olti harf. Unli harflarni ko'k rangda yozdim.",
+    "url": "/api/tts?voice=ziyo&text=Mana%20ular%2C%20yigirma%20olti%20harf.%20Unli%20harflarni%20ko%27k%20rangda%20yozdim.&keep=1"
+   },
+   {
+    "at": 4825,
+    "voice": "ziyo",
+    "emotion": "excited",
+    "keep": "1",
+    "check": null,
+    "text": "To'g'ri, yigirma olti harf!",
+    "url": "/api/tts?voice=ziyo&text=To%27g%27ri%2C%20yigirma%20olti%20harf!&emotion=excited&keep=1"
+   },
+   {
+    "at": 4826,
+    "voice": "ziyo",
+    "emotion": "encouraging",
+    "keep": "1",
+    "check": null,
+    "text": "Deyarli! Ingliz alifbosi o'zbek alifbosidan qisqaroq.",
+    "url": "/api/tts?voice=ziyo&text=Deyarli!%20Ingliz%20alifbosi%20o%27zbek%20alifbosidan%20qisqaroq.&emotion=encouraging&keep=1"
+   },
+   {
+    "at": 4828,
+    "voice": "ziyo",
+    "emotion": "encouraging",
+    "keep": "1",
+    "check": null,
+    "text": "O'zbek alifbosidan kamroq: inglizchada o', g', sh va ch harflari yo'q.",
+    "url": "/api/tts?voice=ziyo&text=O%27zbek%20alifbosidan%20kamroq%3A%20inglizchada%20o%27%2C%20g%27%2C%20sh%20va%20ch%20harflari%20yo%27q.&emotion=encouraging&keep=1"
+   }
+  ],
+  "logs": []
+ },
+ {
+  "tutor": "lola",
+  "skill": "nat-place-value",
+  "userStatus": 200,
+  "meCharacter": "lola",
+  "reachedAsk": true,
+  "stageLabel": "Sinfxona: Lola doskada “Natural sonlar va xona birliklari” mavzusini tushuntirmoqda",
+  "rowName": "Lola",
+  "caps": [
+   "Salom, men Lola! Bugun sonlarning xonalarini o‘rganamiz.",
+   "Mana bu son: ikki ming besh yuz yetti.",
+   "Har bir raqamning o‘z uyi bor, uni xona deymiz. Ikki minglar xonasida turibdi, demak u ikki ming.",
+   "Besh raqami qaysi xonada turibdi?"
+  ],
+  "reqs": [
+   {
+    "at": 2027,
+    "voice": "lola",
+    "emotion": null,
+    "keep": "1",
+    "check": null,
+    "text": "Mana bu son: ikki ming besh yuz yetti.",
+    "url": "/api/tts?voice=lola&text=Mana%20bu%20son%3A%20ikki%20ming%20besh%20yuz%20yetti.&keep=1"
+   },
+   {
+    "at": 2029,
+    "voice": "lola",
+    "emotion": "happy",
+    "keep": "1",
+    "check": null,
+    "text": "Salom, men Lola! Bugun sonlarning xonalarini o'rganamiz.",
+    "url": "/api/tts?voice=lola&text=Salom%2C%20men%20Lola!%20Bugun%20sonlarning%20xonalarini%20o%27rganamiz.&emotion=happy&keep=1"
+   },
+   {
+    "at": 5436,
+    "voice": "lola",
+    "emotion": null,
+    "keep": "1",
+    "check": null,
+    "text": "Har bir raqamning o'z uyi bor, uni xona deymiz. Ikki minglar xonasida turibdi, demak u ikki ming.",
+    "url": "/api/tts?voice=lola&text=Har%20bir%20raqamning%20o%27z%20uyi%20bor%2C%20uni%20xona%20deymiz.%20Ikki%20minglar%20xonasida%20turibdi%2C%20demak%20u%20ikki%20ming.&keep=1"
+   },
+   {
+    "at": 11140,
+    "voice": "lola",
+    "emotion": "encouraging",
+    "keep": "1",
+    "check": null,
+    "text": "Besh raqami qaysi xonada turibdi?",
+    "url": "/api/tts?voice=lola&text=Besh%20raqami%20qaysi%20xonada%20turibdi%3F&emotion=encouraging&keep=1"
+   },
+   {
+    "at": 23343,
+    "voice": "lola",
+    "emotion": null,
+    "keep": "1",
+    "check": null,
+    "text": "Besh yuzlar xonasida, nol o'nlar xonasida. Yetti esa birlar xonasida.",
+    "url": "/api/tts?voice=lola&text=Besh%20yuzlar%20xonasida%2C%20nol%20o%27nlar%20xonasida.%20Yetti%20esa%20birlar%20xonasida.&keep=1"
+   },
+   {
+    "at": 24723,
+    "voice": "lola",
+    "emotion": "excited",
+    "keep": "1",
+    "check": null,
+    "text": "To'g'ri, yuzlar! Besh, bu besh yuz.",
+    "url": "/api/tts?voice=lola&text=To%27g%27ri%2C%20yuzlar!%20Besh%2C%20bu%20besh%20yuz.&emotion=excited&keep=1"
+   },
+   {
+    "at": 24725,
+    "voice": "lola",
+    "emotion": "encouraging",
+    "keep": "1",
+    "check": null,
+    "text": "Deyarli! Xonalarni o'ng tomondan sanab ko'r.",
+    "url": "/api/tts?voice=lola&text=Deyarli!%20Xonalarni%20o%27ng%20tomondan%20sanab%20ko%27r.&emotion=encouraging&keep=1"
+   },
+   {
+    "at": 24726,
+    "voice": "lola",
+    "emotion": "encouraging",
+    "keep": "1",
+    "check": null,
+    "text": "Xonalarni o'ngdan sanaymiz: birlar, o'nlar, yuzlar, minglar.",
+    "url": "/api/tts?voice=lola&text=Xonalarni%20o%27ngdan%20sanaymiz%3A%20birlar%2C%20o%27nlar%2C%20yuzlar%2C%20minglar.&emotion=encouraging&keep=1"
+   }
+  ],
+  "logs": []
+ },
+ {
+  "tutor": "lola",
+  "skill": "fiz-masofa-vaqt",
+  "userStatus": 200,
+  "meCharacter": "lola",
+  "reachedAsk": true,
+  "stageLabel": "Sinfxona: Lola doskada “Masofa va vaqt” mavzusini tushuntirmoqda",
+  "rowName": "Lola",
+  "caps": [
+   "Salom, men Lola! Bugun fizikadan masofa va vaqtni o‘rganamiz.",
+   "Masofa, bu jism bosib o‘tgan yo‘lning uzunligi. Uni es harfi bilan belgilaymiz.",
+   "Masofani metr va kilometrda o‘lchaymiz. Bir kilometrda ming metr bor.",
+   "Uydan maktabgacha ikki kilometr. Bu necha metr?"
+  ],
+  "reqs": [
+   {
+    "at": 1674,
+    "voice": "lola",
+    "emotion": null,
+    "keep": "1",
+    "check": null,
+    "text": "Masofa, bu jism bosib o'tgan yo'lning uzunligi. Uni es harfi bilan belgilaymiz.",
+    "url": "/api/tts?voice=lola&text=Masofa%2C%20bu%20jism%20bosib%20o%27tgan%20yo%27lning%20uzunligi.%20Uni%20es%20harfi%20bilan%20belgilaymiz.&keep=1"
+   },
+   {
+    "at": 1680,
+    "voice": "lola",
+    "emotion": "happy",
+    "keep": "1",
+    "check": null,
+    "text": "Salom, men Lola! Bugun fizikadan masofa va vaqtni o'rganamiz.",
+    "url": "/api/tts?voice=lola&text=Salom%2C%20men%20Lola!%20Bugun%20fizikadan%20masofa%20va%20vaqtni%20o%27rganamiz.&emotion=happy&keep=1"
+   },
+   {
+    "at": 5351,
+    "voice": "lola",
+    "emotion": null,
+    "keep": "1",
+    "check": null,
+    "text": "Masofani metr va kilometrda o'lchaymiz. Bir kilometrda ming metr bor.",
+    "url": "/api/tts?voice=lola&text=Masofani%20metr%20va%20kilometrda%20o%27lchaymiz.%20Bir%20kilometrda%20ming%20metr%20bor.&keep=1"
+   },
+   {
+    "at": 18774,
+    "voice": "lola",
+    "emotion": "encouraging",
+    "keep": "1",
+    "check": null,
+    "text": "Uydan maktabgacha ikki kilometr. Bu necha metr?",
+    "url": "/api/tts?voice=lola&text=Uydan%20maktabgacha%20ikki%20kilometr.%20Bu%20necha%20metr%3F&emotion=encouraging&keep=1"
+   },
+   {
+    "at": 28191,
+    "voice": "lola",
+    "emotion": null,
+    "keep": "1",
+    "check": null,
+    "text": "Vaqtni te harfi bilan belgilaymiz. Bir soatda oltmish daqiqa bor.",
+    "url": "/api/tts?voice=lola&text=Vaqtni%20te%20harfi%20bilan%20belgilaymiz.%20Bir%20soatda%20oltmish%20daqiqa%20bor.&keep=1"
+   },
+   {
+    "at": 29591,
+    "voice": "lola",
+    "emotion": "excited",
+    "keep": "1",
+    "check": null,
+    "text": "To'g'ri, ikki ming metr!",
+    "url": "/api/tts?voice=lola&text=To%27g%27ri%2C%20ikki%20ming%20metr!&emotion=excited&keep=1"
+   },
+   {
+    "at": 29593,
+    "voice": "lola",
+    "emotion": "encouraging",
+    "keep": "1",
+    "check": null,
+    "text": "Deyarli! Bir kilometrda necha metr borligini esla.",
+    "url": "/api/tts?voice=lola&text=Deyarli!%20Bir%20kilometrda%20necha%20metr%20borligini%20esla.&emotion=encouraging&keep=1"
+   },
+   {
+    "at": 29594,
+    "voice": "lola",
+    "emotion": "encouraging",
+    "keep": "1",
+    "check": null,
+    "text": "Bir kilometrda ming metr bor, demak ikkini mingga ko'paytiramiz.",
+    "url": "/api/tts?voice=lola&text=Bir%20kilometrda%20ming%20metr%20bor%2C%20demak%20ikkini%20mingga%20ko%27paytiramiz.&emotion=encouraging&keep=1"
+   }
+  ],
+  "logs": []
+ },
+ {
+  "tutor": "lola",
+  "skill": "en-alphabet",
+  "userStatus": 200,
+  "meCharacter": "lola",
+  "reachedAsk": true,
+  "stageLabel": "Sinfxona: Lola doskada “Alifbo va harflar talaffuzi” mavzusini tushuntirmoqda",
+  "rowName": "Lola",
+  "caps": [
+   "Salom, men Lola! Bugun ingliz alifbosini o‘rganamiz.",
+   "Ingliz alifbosida nechta harf bor? Taxmin qil!"
+  ],
+  "reqs": [
+   {
+    "at": 1765,
+    "voice": "lola",
+    "emotion": "encouraging",
+    "keep": "1",
+    "check": null,
+    "text": "Ingliz alifbosida nechta harf bor? Taxmin qil!",
+    "url": "/api/tts?voice=lola&text=Ingliz%20alifbosida%20nechta%20harf%20bor%3F%20Taxmin%20qil!&emotion=encouraging&keep=1"
+   },
+   {
+    "at": 1768,
+    "voice": "lola",
+    "emotion": "happy",
+    "keep": "1",
+    "check": null,
+    "text": "Salom, men Lola! Bugun ingliz alifbosini o'rganamiz.",
+    "url": "/api/tts?voice=lola&text=Salom%2C%20men%20Lola!%20Bugun%20ingliz%20alifbosini%20o%27rganamiz.&emotion=happy&keep=1"
+   },
+   {
+    "at": 4859,
+    "voice": "lola",
+    "emotion": null,
+    "keep": "1",
+    "check": null,
+    "text": "Mana ular, yigirma olti harf. Unli harflarni ko'k rangda yozdim.",
+    "url": "/api/tts?voice=lola&text=Mana%20ular%2C%20yigirma%20olti%20harf.%20Unli%20harflarni%20ko%27k%20rangda%20yozdim.&keep=1"
+   },
+   {
+    "at": 4861,
+    "voice": "lola",
+    "emotion": "excited",
+    "keep": "1",
+    "check": null,
+    "text": "To'g'ri, yigirma olti harf!",
+    "url": "/api/tts?voice=lola&text=To%27g%27ri%2C%20yigirma%20olti%20harf!&emotion=excited&keep=1"
+   },
+   {
+    "at": 4862,
+    "voice": "lola",
+    "emotion": "encouraging",
+    "keep": "1",
+    "check": null,
+    "text": "Deyarli! Ingliz alifbosi o'zbek alifbosidan qisqaroq.",
+    "url": "/api/tts?voice=lola&text=Deyarli!%20Ingliz%20alifbosi%20o%27zbek%20alifbosidan%20qisqaroq.&emotion=encouraging&keep=1"
+   },
+   {
+    "at": 4864,
+    "voice": "lola",
+    "emotion": "encouraging",
+    "keep": "1",
+    "check": null,
+    "text": "O'zbek alifbosidan kamroq: inglizchada o', g', sh va ch harflari yo'q.",
+    "url": "/api/tts?voice=lola&text=O%27zbek%20alifbosidan%20kamroq%3A%20inglizchada%20o%27%2C%20g%27%2C%20sh%20va%20ch%20harflari%20yo%27q.&emotion=encouraging&keep=1"
+   }
+  ],
+  "logs": []
+ },
+ {
+  "tutor": "blokbek",
+  "skill": "nat-place-value",
+  "userStatus": 200,
+  "meCharacter": "blokbek",
+  "reachedAsk": true,
+  "stageLabel": "Sinfxona: Blokbek doskada “Natural sonlar va xona birliklari” mavzusini tushuntirmoqda",
+  "rowName": "Blokbek",
+  "caps": [
+   "Salom, men Blokbek! Bugun sonlarning xonalarini o‘rganamiz.",
+   "Mana bu son: ikki ming besh yuz yetti.",
+   "Har bir raqamning o‘z uyi bor, uni xona deymiz. Ikki minglar xonasida turibdi, demak u ikki ming.",
+   "Besh raqami qaysi xonada turibdi?"
+  ],
+  "reqs": [
+   {
+    "at": 1404,
+    "voice": "blokbek",
+    "emotion": null,
+    "keep": "1",
+    "check": null,
+    "text": "Mana bu son: ikki ming besh yuz yetti.",
+    "url": "/api/tts?voice=blokbek&text=Mana%20bu%20son%3A%20ikki%20ming%20besh%20yuz%20yetti.&keep=1"
+   },
+   {
+    "at": 1406,
+    "voice": "blokbek",
+    "emotion": "happy",
+    "keep": "1",
+    "check": null,
+    "text": "Salom, men Blokbek! Bugun sonlarning xonalarini o'rganamiz.",
+    "url": "/api/tts?voice=blokbek&text=Salom%2C%20men%20Blokbek!%20Bugun%20sonlarning%20xonalarini%20o%27rganamiz.&emotion=happy&keep=1"
+   },
+   {
+    "at": 4894,
+    "voice": "blokbek",
+    "emotion": null,
+    "keep": "1",
+    "check": null,
+    "text": "Har bir raqamning o'z uyi bor, uni xona deymiz. Ikki minglar xonasida turibdi, demak u ikki ming.",
+    "url": "/api/tts?voice=blokbek&text=Har%20bir%20raqamning%20o%27z%20uyi%20bor%2C%20uni%20xona%20deymiz.%20Ikki%20minglar%20xonasida%20turibdi%2C%20demak%20u%20ikki%20ming.&keep=1"
+   },
+   {
+    "at": 10541,
+    "voice": "blokbek",
+    "emotion": "encouraging",
+    "keep": "1",
+    "check": null,
+    "text": "Besh raqami qaysi xonada turibdi?",
+    "url": "/api/tts?voice=blokbek&text=Besh%20raqami%20qaysi%20xonada%20turibdi%3F&emotion=encouraging&keep=1"
+   },
+   {
+    "at": 23115,
+    "voice": "blokbek",
+    "emotion": null,
+    "keep": "1",
+    "check": null,
+    "text": "Besh yuzlar xonasida, nol o'nlar xonasida. Yetti esa birlar xonasida.",
+    "url": "/api/tts?voice=blokbek&text=Besh%20yuzlar%20xonasida%2C%20nol%20o%27nlar%20xonasida.%20Yetti%20esa%20birlar%20xonasida.&keep=1"
+   },
+   {
+    "at": 24463,
+    "voice": "blokbek",
+    "emotion": "excited",
+    "keep": "1",
+    "check": null,
+    "text": "To'g'ri, yuzlar! Besh, bu besh yuz.",
+    "url": "/api/tts?voice=blokbek&text=To%27g%27ri%2C%20yuzlar!%20Besh%2C%20bu%20besh%20yuz.&emotion=excited&keep=1"
+   },
+   {
+    "at": 24464,
+    "voice": "blokbek",
+    "emotion": "encouraging",
+    "keep": "1",
+    "check": null,
+    "text": "Deyarli! Xonalarni o'ng tomondan sanab ko'r.",
+    "url": "/api/tts?voice=blokbek&text=Deyarli!%20Xonalarni%20o%27ng%20tomondan%20sanab%20ko%27r.&emotion=encouraging&keep=1"
+   },
+   {
+    "at": 24466,
+    "voice": "blokbek",
+    "emotion": "encouraging",
+    "keep": "1",
+    "check": null,
+    "text": "Xonalarni o'ngdan sanaymiz: birlar, o'nlar, yuzlar, minglar.",
+    "url": "/api/tts?voice=blokbek&text=Xonalarni%20o%27ngdan%20sanaymiz%3A%20birlar%2C%20o%27nlar%2C%20yuzlar%2C%20minglar.&emotion=encouraging&keep=1"
+   }
+  ],
+  "logs": []
+ },
+ {
+  "tutor": "blokbek",
+  "skill": "fiz-masofa-vaqt",
+  "userStatus": 200,
+  "meCharacter": "blokbek",
+  "reachedAsk": true,
+  "stageLabel": "Sinfxona: Blokbek doskada “Masofa va vaqt” mavzusini tushuntirmoqda",
+  "rowName": "Blokbek",
+  "caps": [
+   "Salom, men Blokbek! Bugun fizikadan masofa va vaqtni o‘rganamiz.",
+   "Masofa, bu jism bosib o‘tgan yo‘lning uzunligi. Uni es harfi bilan belgilaymiz.",
+   "Masofani metr va kilometrda o‘lchaymiz. Bir kilometrda ming metr bor.",
+   "Uydan maktabgacha ikki kilometr. Bu necha metr?"
+  ],
+  "reqs": [
+   {
+    "at": 1727,
+    "voice": "blokbek",
+    "emotion": null,
+    "keep": "1",
+    "check": null,
+    "text": "Masofa, bu jism bosib o'tgan yo'lning uzunligi. Uni es harfi bilan belgilaymiz.",
+    "url": "/api/tts?voice=blokbek&text=Masofa%2C%20bu%20jism%20bosib%20o%27tgan%20yo%27lning%20uzunligi.%20Uni%20es%20harfi%20bilan%20belgilaymiz.&keep=1"
+   },
+   {
+    "at": 1732,
+    "voice": "blokbek",
+    "emotion": "happy",
+    "keep": "1",
+    "check": null,
+    "text": "Salom, men Blokbek! Bugun fizikadan masofa va vaqtni o'rganamiz.",
+    "url": "/api/tts?voice=blokbek&text=Salom%2C%20men%20Blokbek!%20Bugun%20fizikadan%20masofa%20va%20vaqtni%20o%27rganamiz.&emotion=happy&keep=1"
+   },
+   {
+    "at": 5538,
+    "voice": "blokbek",
+    "emotion": null,
+    "keep": "1",
+    "check": null,
+    "text": "Masofani metr va kilometrda o'lchaymiz. Bir kilometrda ming metr bor.",
+    "url": "/api/tts?voice=blokbek&text=Masofani%20metr%20va%20kilometrda%20o%27lchaymiz.%20Bir%20kilometrda%20ming%20metr%20bor.&keep=1"
+   },
+   {
+    "at": 17813,
+    "voice": "blokbek",
+    "emotion": "encouraging",
+    "keep": "1",
+    "check": null,
+    "text": "Uydan maktabgacha ikki kilometr. Bu necha metr?",
+    "url": "/api/tts?voice=blokbek&text=Uydan%20maktabgacha%20ikki%20kilometr.%20Bu%20necha%20metr%3F&emotion=encouraging&keep=1"
+   },
+   {
+    "at": 27761,
+    "voice": "blokbek",
+    "emotion": null,
+    "keep": "1",
+    "check": null,
+    "text": "Vaqtni te harfi bilan belgilaymiz. Bir soatda oltmish daqiqa bor.",
+    "url": "/api/tts?voice=blokbek&text=Vaqtni%20te%20harfi%20bilan%20belgilaymiz.%20Bir%20soatda%20oltmish%20daqiqa%20bor.&keep=1"
+   },
+   {
+    "at": 29159,
+    "voice": "blokbek",
+    "emotion": "excited",
+    "keep": "1",
+    "check": null,
+    "text": "To'g'ri, ikki ming metr!",
+    "url": "/api/tts?voice=blokbek&text=To%27g%27ri%2C%20ikki%20ming%20metr!&emotion=excited&keep=1"
+   },
+   {
+    "at": 29162,
+    "voice": "blokbek",
+    "emotion": "encouraging",
+    "keep": "1",
+    "check": null,
+    "text": "Deyarli! Bir kilometrda necha metr borligini esla.",
+    "url": "/api/tts?voice=blokbek&text=Deyarli!%20Bir%20kilometrda%20necha%20metr%20borligini%20esla.&emotion=encouraging&keep=1"
+   },
+   {
+    "at": 29164,
+    "voice": "blokbek",
+    "emotion": "encouraging",
+    "keep": "1",
+    "check": null,
+    "text": "Bir kilometrda ming metr bor, demak ikkini mingga ko'paytiramiz.",
+    "url": "/api/tts?voice=blokbek&text=Bir%20kilometrda%20ming%20metr%20bor%2C%20demak%20ikkini%20mingga%20ko%27paytiramiz.&emotion=encouraging&keep=1"
+   }
+  ],
+  "logs": []
+ },
+ {
+  "tutor": "blokbek",
+  "skill": "en-alphabet",
+  "userStatus": 200,
+  "meCharacter": "blokbek",
+  "reachedAsk": true,
+  "stageLabel": "Sinfxona: Blokbek doskada “Alifbo va harflar talaffuzi” mavzusini tushuntirmoqda",
+  "rowName": "Blokbek",
+  "caps": [
+   "Salom, men Blokbek! Bugun ingliz alifbosini o‘rganamiz.",
+   "Ingliz alifbosida nechta harf bor? Taxmin qil!"
+  ],
+  "reqs": [
+   {
+    "at": 1285,
+    "voice": "blokbek",
+    "emotion": "encouraging",
+    "keep": "1",
+    "check": null,
+    "text": "Ingliz alifbosida nechta harf bor? Taxmin qil!",
+    "url": "/api/tts?voice=blokbek&text=Ingliz%20alifbosida%20nechta%20harf%20bor%3F%20Taxmin%20qil!&emotion=encouraging&keep=1"
+   },
+   {
+    "at": 1288,
+    "voice": "blokbek",
+    "emotion": "happy",
+    "keep": "1",
+    "check": null,
+    "text": "Salom, men Blokbek! Bugun ingliz alifbosini o'rganamiz.",
+    "url": "/api/tts?voice=blokbek&text=Salom%2C%20men%20Blokbek!%20Bugun%20ingliz%20alifbosini%20o%27rganamiz.&emotion=happy&keep=1"
+   },
+   {
+    "at": 4608,
+    "voice": "blokbek",
+    "emotion": null,
+    "keep": "1",
+    "check": null,
+    "text": "Mana ular, yigirma olti harf. Unli harflarni ko'k rangda yozdim.",
+    "url": "/api/tts?voice=blokbek&text=Mana%20ular%2C%20yigirma%20olti%20harf.%20Unli%20harflarni%20ko%27k%20rangda%20yozdim.&keep=1"
+   },
+   {
+    "at": 4612,
+    "voice": "blokbek",
+    "emotion": "excited",
+    "keep": "1",
+    "check": null,
+    "text": "To'g'ri, yigirma olti harf!",
+    "url": "/api/tts?voice=blokbek&text=To%27g%27ri%2C%20yigirma%20olti%20harf!&emotion=excited&keep=1"
+   },
+   {
+    "at": 4613,
+    "voice": "blokbek",
+    "emotion": "encouraging",
+    "keep": "1",
+    "check": null,
+    "text": "Deyarli! Ingliz alifbosi o'zbek alifbosidan qisqaroq.",
+    "url": "/api/tts?voice=blokbek&text=Deyarli!%20Ingliz%20alifbosi%20o%27zbek%20alifbosidan%20qisqaroq.&emotion=encouraging&keep=1"
+   },
+   {
+    "at": 4615,
+    "voice": "blokbek",
+    "emotion": "encouraging",
+    "keep": "1",
+    "check": null,
+    "text": "O'zbek alifbosidan kamroq: inglizchada o', g', sh va ch harflari yo'q.",
+    "url": "/api/tts?voice=blokbek&text=O%27zbek%20alifbosidan%20kamroq%3A%20inglizchada%20o%27%2C%20g%27%2C%20sh%20va%20ch%20harflari%20yo%27q.&emotion=encouraging&keep=1"
+   }
+  ],
+  "logs": []
+ }
+]

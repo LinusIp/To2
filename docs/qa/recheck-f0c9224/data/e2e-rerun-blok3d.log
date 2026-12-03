@@ -1,0 +1,5 @@
+
+Running 1 test using 1 worker
+
+[1/1] e2e/blok3d.spec.ts:58:3 › Blok minorasi 3D › right, wrong, goal: one progress place, numbered 64 px buttons, topic heading, 0 credits
+  1 passed (33.2s)
