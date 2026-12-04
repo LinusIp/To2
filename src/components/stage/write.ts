@@ -32,6 +32,44 @@ export const within = <T>(p: Promise<T>, ms: number) => Promise.race([p.then(() 
 /** walking time budget: ≈ 1.6 px/ms of world distance + a start/stop margin, max 3 s */
 const walkBudget = (from: { x: number }, to: { x: number }) => Math.min(3000, 600 + Math.abs(to.x - from.x) * 1.6);
 
+/**
+ * The hand's time budget for one command: how much wall time it may add on top of the writing time (`total`) by
+ * walking there, stepping along the board and making the chalk wait for it. When it is spent the chalk stops waiting
+ * and the hand just follows as well as it can, so the writing stays with the voice (4 Dec 2026: with the bigger
+ * chalk the uncapped waits made a lesson 2.4x slower to its first question).
+ */
+export const penSlackMs = (total: number) => Math.max(700, total * 0.3);
+
+/** A wall-time budget that is spent by the waits it measures. */
+export class PenBudget {
+  private left: number;
+  constructor(ms: number, private readonly now: () => number = () => performance.now()) {
+    this.left = ms;
+  }
+  get ms() {
+    return Math.max(0, this.left);
+  }
+  get spent() {
+    return this.left <= 0;
+  }
+  /** at most `cap` ms of the budget for one wait */
+  cap(cap: number) {
+    return Math.min(cap, this.ms);
+  }
+  spend(ms: number) {
+    this.left -= Math.max(0, ms);
+  }
+  /** run a wait and charge its wall time */
+  async time<T>(p: Promise<T>): Promise<T> {
+    const t0 = this.now();
+    try {
+      return await p;
+    } finally {
+      this.spend(this.now() - t0);
+    }
+  }
+}
+
 /** Where the tutor stands to write `cmd` (world), or null if it draws nothing. */
 export function writeSpot(stage: StageHandle, cmd: BoardCommand, layer: Layer = "main") {
   const strokes = stage.board.strokes(cmd, layer);
@@ -53,17 +91,19 @@ export async function writeOnBoard(stage: StageHandle, cmd: BoardCommand, opts: 
   const strokes = board.strokes(cmd, layer);
   await board.whenRunning(); // held (barge-in, exit sheet): nothing new starts until it resumes
   if (!strokes.length) return board.run(cmd, { layer, ms: opts.ms });
+  const total = opts.ms ?? board.durationMs(cmd, layer);
+  const pen = new PenBudget(penSlackMs(total));
   if (opts.walk !== false) {
     const spot = writeSpot(stage, cmd, layer);
     if (spot) {
-      // to the wall under the board: along the floor (the controller) and up the screen (the stage) together
-      const budget = walkBudget(tutor.root.position, spot);
-      await Promise.all([within(tutor.walkTo(spot), budget), stage.moveFloor(-spot.y, Math.min(budget, 900))]);
+      // to the wall under the board: along the floor (the controller) and up the screen (the stage) together.
+      // The walk to a new line may always take ~0.9 s (a teacher does walk); beyond that it comes out of the budget.
+      const budget = Math.min(walkBudget(tutor.root.position, spot), Math.max(900, pen.ms));
+      await pen.time(Promise.all([within(tutor.walkTo(spot), budget), stage.moveFloor(-spot.y, Math.min(budget, 900))]));
     }
   }
   if (opts.chalkGate) await opts.chalkGate(); // the line's voice first: the tutor may stand at the board, the chalk waits
   await board.whenRunning(); // the walk runs on wall time: if the lesson was held meanwhile, wait before the chalk starts
-  const total = opts.ms ?? board.durationMs(cmd, layer);
   const unit = total / strokes.reduce((a, s) => a + s.len + PEN_GAP, 0);
   tutor.event("writeStart");
   // The hand leads, the chalk follows: before each stroke the board waits ("pen") until the tutor's chalk is on the
@@ -110,11 +150,13 @@ export async function writeOnBoard(stage: StageHandle, cmd: BoardCommand, opts: 
       const want = writeSpotX(s.pts[0][0], s.pts[0][1]);
       if (Math.abs(tutor.root.position.x - want) > STEP_TOL) {
         const spot = stage.spots.board.clone().setX(want);
-        await within(tutor.walkTo(spot), walkBudget(tutor.root.position, spot));
+        const step = tutor.walkTo(spot);
+        // out of budget: he steps while the chalk goes on (no wait)
+        if (!pen.spent) await pen.time(within(step, pen.cap(walkBudget(tutor.root.position, spot))));
       }
       // the chalk onto the stroke's first point (a dot: no ink, the board is held)
       void tutor.write([path[0], path[0]], 140);
-      await handTo(path[0], i === 0 ? 1400 : 600);
+      if (!pen.spent) await pen.time(handTo(path[0], pen.cap(i === 0 ? 1400 : 600)));
       await board.whenRunning(); // a lesson hold meanwhile: wait it out too
       board.setPaused(false, "pen");
       // together: ONE write per stroke (the hand's own controller plans, eases and sidesteps it), a little slower than the
@@ -148,17 +190,24 @@ export async function writeOnBoard(stage: StageHandle, cmd: BoardCommand, opts: 
         return seen / len;
       };
       const b0 = board.clockMs();
-      void tutor.write(path, dur * 1.35);
+      // the hand a little slower than the board while the budget lets the chalk wait for it; at board speed after
+      void tutor.write(path, dur * (pen.spent ? 1 : 1.35));
       let heldSince = 0;
+      let last = performance.now();
       for (;;) {
         const fBoard = Math.min(1, (board.clockMs() - b0) / Math.max(1, dur));
         if (fBoard >= 1 || boardDone) break;
         const ahead = fBoard > handProgress() + 0.02;
         if (ahead && !heldSince) heldSince = performance.now();
         if (!ahead) heldSince = 0;
-        // a hand that can't get there (out of reach) must not stop the lesson: give up holding after 700 ms
-        board.setPaused(ahead && performance.now() - heldSince < 700, "pen");
+        // a hand that can't get there (out of reach) must not stop the lesson: give up holding after 700 ms,
+        // or at once when this command's hand budget is spent
+        const hold = ahead && !pen.spent && performance.now() - heldSince < 700;
+        board.setPaused(hold, "pen");
         await nextFrame();
+        const t = performance.now();
+        if (hold) pen.spend(t - last);
+        last = t;
       }
       board.setPaused(false, "pen");
       tutor.penUp();
