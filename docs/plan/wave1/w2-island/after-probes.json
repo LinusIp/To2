@@ -1,0 +1,218 @@
+[
+ {
+  "shot": "nat-first-390",
+  "docH": 875,
+  "wrapH": 875,
+  "sidebarVisible": true,
+  "titleCut": false,
+  "callout": {
+   "x": 166,
+   "y": 657,
+   "w": 216,
+   "h": 66,
+   "inside": true
+  },
+  "calloutCovers": [],
+  "toast": null,
+  "scrollY": 0,
+  "errors": []
+ },
+ {
+  "shot": "nat-progress-390",
+  "docH": 875,
+  "wrapH": 875,
+  "sidebarVisible": true,
+  "titleCut": false,
+  "callout": {
+   "x": 8,
+   "y": 437,
+   "w": 216,
+   "h": 66,
+   "inside": true
+  },
+  "calloutCovers": [],
+  "toast": null,
+  "scrollY": 0,
+  "errors": []
+ },
+ {
+  "shot": "nat-complete-390",
+  "docH": 875,
+  "wrapH": 875,
+  "sidebarVisible": true,
+  "titleCut": false,
+  "callout": {
+   "x": 28,
+   "y": 209,
+   "w": 216,
+   "h": 65,
+   "inside": true
+  },
+  "calloutCovers": [],
+  "toast": null,
+  "scrollY": 0,
+  "errors": []
+ },
+ {
+  "shot": "nat-locked-390",
+  "docH": 875,
+  "wrapH": 875,
+  "sidebarVisible": true,
+  "titleCut": false,
+  "callout": {
+   "x": 8,
+   "y": 437,
+   "w": 216,
+   "h": 66,
+   "inside": true
+  },
+  "calloutCovers": [],
+  "toast": "Avval 4-darsni tugating\n4. Natural sonlarni bo'lish",
+  "scrollY": 0,
+  "errors": []
+ },
+ {
+  "shot": "kasrlar-390",
+  "docH": 1286,
+  "wrapH": 1286,
+  "sidebarVisible": true,
+  "titleCut": false,
+  "callout": {
+   "x": 166,
+   "y": 478,
+   "w": 216,
+   "h": 56,
+   "inside": true
+  },
+  "calloutCovers": [],
+  "toast": null,
+  "scrollY": 184,
+  "errors": []
+ },
+ {
+  "shot": "kasrlar-bottom-390",
+  "docH": 1286,
+  "wrapH": 1286,
+  "sidebarVisible": true,
+  "titleCut": false,
+  "callout": {
+   "x": 166,
+   "y": 220,
+   "w": 216,
+   "h": 56,
+   "inside": true
+  },
+  "calloutCovers": [],
+  "toast": null,
+  "scrollY": 442,
+  "errors": []
+ },
+ {
+  "shot": "nat-first-820",
+  "docH": 1180,
+  "wrapH": 1180,
+  "sidebarVisible": true,
+  "titleCut": false,
+  "callout": {
+   "x": 497,
+   "y": 657,
+   "w": 216,
+   "h": 66,
+   "inside": true
+  },
+  "calloutCovers": [],
+  "toast": null,
+  "scrollY": 0,
+  "errors": []
+ },
+ {
+  "shot": "nat-progress-820",
+  "docH": 1180,
+  "wrapH": 1180,
+  "sidebarVisible": true,
+  "titleCut": false,
+  "callout": {
+   "x": 339,
+   "y": 437,
+   "w": 216,
+   "h": 66,
+   "inside": true
+  },
+  "calloutCovers": [],
+  "toast": null,
+  "scrollY": 0,
+  "errors": []
+ },
+ {
+  "shot": "nat-complete-820",
+  "docH": 1180,
+  "wrapH": 1180,
+  "sidebarVisible": true,
+  "titleCut": false,
+  "callout": {
+   "x": 359,
+   "y": 209,
+   "w": 216,
+   "h": 65,
+   "inside": true
+  },
+  "calloutCovers": [],
+  "toast": null,
+  "scrollY": 0,
+  "errors": []
+ },
+ {
+  "shot": "nat-locked-820",
+  "docH": 1180,
+  "wrapH": 1180,
+  "sidebarVisible": true,
+  "titleCut": false,
+  "callout": {
+   "x": 339,
+   "y": 437,
+   "w": 216,
+   "h": 66,
+   "inside": true
+  },
+  "calloutCovers": [],
+  "toast": "Avval 4-darsni tugating\n4. Natural sonlarni bo'lish",
+  "scrollY": 0,
+  "errors": []
+ },
+ {
+  "shot": "kasrlar-820",
+  "docH": 1194,
+  "wrapH": 1194,
+  "sidebarVisible": true,
+  "titleCut": false,
+  "callout": {
+   "x": 497,
+   "y": 662,
+   "w": 216,
+   "h": 56,
+   "inside": true
+  },
+  "calloutCovers": [],
+  "toast": null,
+  "scrollY": 0,
+  "errors": []
+ },
+ {
+  "shot": "kasrlar-bottom-820",
+  "docH": 1194,
+  "wrapH": 1194,
+  "sidebarVisible": true,
+  "titleCut": false,
+  "callout": {
+   "x": 497,
+   "y": 648,
+   "w": 216,
+   "h": 56,
+   "inside": true
+  },
+  "calloutCovers": [],
+  "toast": null,
+  "scrollY": 14,
+  "errors": []
+ }
+]
