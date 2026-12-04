@@ -76,6 +76,8 @@ export const sx = {
     learnFirst: (name: string) => `Avval ${name.toLowerCase()}ni o‘rgan`,
     test: "Sinov",
     unlockPath: (from: string, to: string) => `${from} tugagach ${to} ochiladi`,
+    start: "Boshlash",
+    startUnit: (name: string) => `${name}: boshlash`,
   },
   path: {
     progress: (d: number, n: number) => `${d}/${n}`,
@@ -160,6 +162,7 @@ export const sx = {
     exit: "Takrorlashni to‘xtatish",
     said: (given: string, answer: string) => `${given} deding · to‘g‘ri: ${answer}`,
     start: "Takrorlashni boshlash",
+    toLessons: "Darslarga o‘tish",
   },
   tutors: {
     title: "Ustoz",
@@ -167,6 +170,8 @@ export const sx = {
     short: { ziyo: "Sokin va aniq", lola: "Mehribon", blokbek: "Quvnoq" } as Record<string, string>,
     ask: (name: string) => `${name}dan so‘rash`,
     chosen: (name: string) => `${name} — tanlangan ustoz`,
+    askAny: "Istalgan savolni ber",
+    chips: ["Kasrni qanday qisqartiraman?", "EKUK nima?", "Foiz nima?", "Uy vazifamni tekshir"],
   },
   ask: {
     online: "onlayn",
