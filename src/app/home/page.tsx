@@ -2,7 +2,7 @@
 // "Dunyo" — Main (design v4): the top HUD (subject flag → its units, streak, XP), the world of subject islands with
 // a white label per island (real links ≥ 44 px; Kimyo "Tez orada"), and the "Bugungi dars" card over the map:
 // unit glyph, "KASRLAR · 3-DARS", the lesson, the daily-goal ring (today's XP / goal) and the ONE green
-// "Darsni boshlash". When today's plan is done the card says so and offers the games (AllDone).
+// "Darsni boshlash". When today's plan is done the card offers reviewing mistakes (AllDone).
 // Under the fold: "Qaysi mavzuni o‘rganmoqchisiz?" (TopicAsk), kept by user decision (30 Nov).
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
@@ -102,8 +102,8 @@ export default function HomePage() {
               <ProgressRing value={today.xp} total={today.goal} label={sx.main.goalRing(today.xp, today.goal)} />
             </div>
             {today.done ? (
-              <MainButton href="/games" className="mt-3.5">
-                {sx.system.toGames}
+              <MainButton href="/review" className="mt-3.5">
+                {sx.system.toReview}
               </MainButton>
             ) : (
               <MainButton href={`/lesson/${cur.id}`} className="mt-3.5">

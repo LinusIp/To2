@@ -3,7 +3,7 @@ import raw from "../../../public/ui/town-math.json";
 import rawPhysics from "../../../public/ui/town-physics.json";
 import rawEnglish from "../../../public/ui/town-english.json";
 import { validateGraph } from "./path";
-import { ARENA_GAMES, arenaGame, assignQuests, parseTown, questFallback, questHref, townProgress, townVoiceCommand, type TownData } from "./town";
+import { assignQuests, parseTown, questHref, townProgress, townVoiceCommand, type TownData } from "./town";
 import { buildPath, type Curriculum } from "./path";
 import { CURRICULA } from "@/data/curricula";
 import { TOWNS } from "@/config/towns";
@@ -28,7 +28,7 @@ describe("town JSON", () => {
     const q = assignQuests(tw, buildPath(CURRICULA.fizika, {}, 7), [1], { practiceOnly: true });
     expect(q[0].status).toBe("done");
     expect(q[0].href).toMatch(/^\/practice\/fiz-/);
-    expect(q[1].href).toMatch(/^\/games\//);
+    expect(q[1].href).toMatch(/^\/practice\//);
     expect(q[6].status).toBe("locked");
     // a grade-6 learner (with maths mastery only) still gets a Fizika path: the course's first grade
     const p6 = buildPath(CURRICULA.fizika, { lcm: 0.3, "frac-add-unlike": 0.4 }, 6);
@@ -87,10 +87,8 @@ describe("assignQuests", () => {
   it("each kind opens the right quest type", () => {
     expect(questHref("school", "lcm", "math", 1)).toMatch(/^\/lesson\/lcm\?/);
     expect(questHref("library", "lcm", "math", 1)).toMatch(/^\/practice\/lcm\?town/);
-    expect(questHref("arena", "lcm", "math", 2)).toMatch(/^\/games\/(tower|speed|memory)\?skill=lcm&town=math&q=2$/);
-    expect(questHref("workshop", "lcm", "math", 5)).toBe("/games/mission?skill=lcm&town=math&q=5");
-    expect(questFallback("arena", "lcm", "math", 2)).toContain("/practice/lcm?mode=arena");
-    expect(questFallback("school", "lcm", "math", 1)).toBeNull();
+    expect(questHref("arena", "lcm", "math", 2)).toBe("/practice/lcm?town=math&q=2");
+    expect(questHref("workshop", "lcm", "math", 5)).toBe("/practice/lcm?town=math&q=5");
     expect(questHref("temple", "lcm", "math", 7)).toContain("final=1");
   });
 
@@ -101,13 +99,7 @@ describe("assignQuests", () => {
   });
 });
 
-describe("games + voice", () => {
-  it("arena game is stable per pin and always a known game", () => {
-    expect(arenaGame("lcm", 2)).toBe(arenaGame("lcm", 2));
-    const seen = new Set(["lcm", "gcd", "primes", "frac-intro", "nat-mul"].flatMap((s) => [1, 2, 5].map((n) => arenaGame(s, n))));
-    for (const g of seen) expect(ARENA_GAMES).toContain(g);
-    expect(seen.size).toBeGreaterThan(1);
-  });
+describe("town voice", () => {
   it("voice commands: next/open/back + feat/inclusive names", () => {
     expect(townVoiceCommand({ command: "next" })).toBe("next");
     expect(townVoiceCommand("open")).toBe("open");

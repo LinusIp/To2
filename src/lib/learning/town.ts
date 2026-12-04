@@ -48,43 +48,25 @@ export function parseTown(raw: unknown): TownData {
   return { course: t.course, image: t.image, quests, route: t.route.filter(inUnit) };
 }
 
-/** Arena games of the games module (feat/games: src/lib/games/quest.ts, ARENA_GAMES). */
-export const ARENA_GAMES = ["tower", "speed", "memory"] as const;
-
-/** Stable pick of an arena game per building (same pin → same game; varies across buildings). */
-export function arenaGame(skillId: string, n: number): (typeof ARENA_GAMES)[number] {
-  let h = n;
-  for (const ch of skillId) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  return ARENA_GAMES[h % ARENA_GAMES.length];
-}
-
 /**
  * Where a quest of this kind opens, for this skill.
- * arena / workshop use the games module's URLs (same as its questHref: /games/<game>?skill=…, /games/mission?skill=…);
- * `questFallback` is the practice stand-in used when /games isn't deployed.
+ * school → the lesson; library / arena / workshop → practice on that skill (the games were removed); temple → the final quiz.
  */
 export function questHref(kind: QuestKind, skillId: string, course: string, n: number, opts: { practiceOnly?: boolean } = {}): string {
   const q = `town=${encodeURIComponent(course)}&q=${n}`;
   const sk = encodeURIComponent(skillId);
-  // courses whose lessons merge later: school / library / temple → practice (games stay games)
-  if (opts.practiceOnly && kind !== "arena" && kind !== "workshop") return `/practice/${sk}?${kind === "temple" ? "final=1&" : ""}${q}`;
+  // courses whose lessons merge later: every building opens practice
+  if (opts.practiceOnly) return `/practice/${sk}?${kind === "temple" ? "final=1&" : ""}${q}`;
   switch (kind) {
     case "school":
       return `/lesson/${sk}?${q}`;
     case "library":
-      return `/practice/${sk}?${q}`;
     case "arena":
-      return `/games/${arenaGame(skillId, n)}?skill=${sk}&${q}`;
     case "workshop":
-      return `/games/mission?skill=${sk}&${q}`;
+      return `/practice/${sk}?${q}`;
     case "temple":
       return `/practice/${sk}?final=1&${q}`;
   }
-}
-
-export function questFallback(kind: QuestKind, skillId: string, course: string, n: number): string | null {
-  if (kind !== "arena" && kind !== "workshop") return null;
-  return `/practice/${encodeURIComponent(skillId)}?mode=${kind === "arena" ? "arena" : "career"}&town=${encodeURIComponent(course)}&q=${n}`;
 }
 
 /** Inclusive voice commands for the town screen (window event "to2:voice", detail {command}). */

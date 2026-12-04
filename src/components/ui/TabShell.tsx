@@ -1,20 +1,19 @@
 "use client";
 // App chrome, mounted ONCE in the root layout (src/app/layout.tsx) so switching tabs never remounts or flashes it.
-// Design v4 (v3ds.py tabs()): a full-width 5-tab bar on phones — Dunyo · Darslar · O'yinlar · Ustoz · Profil — white with a
-// 2 px top line, the active tab a brand-soft pill with a brand-ring border; navy on the games hub. A sidebar on
+// Design v4 (v3ds.py tabs()): a full-width 4-tab bar on phones — Dunyo · Darslar · Ustoz · Profil — white with a
+// 2 px top line, the active tab a brand-soft pill with a brand-ring border. A sidebar on
 // tablet/desktop. Which routes get which chrome: shellRoutes.ts (pure, tested). Pages render only their content.
 // Safe areas: the bar pads itself by env(safe-area-inset-bottom/left/right) (globals.css .tabbar).
-// No white flash: html/body carry the route's ground colour (html[data-ground], set here before paint) — white, or navy
-// on the games hub — so overscroll and the gap under a short page always match the screen.
+// No white flash: html/body carry the route's ground colour (html[data-ground], set here before paint) — white, or grey
+// on Settings — so overscroll and the gap under a short page always match the screen.
 // Bottom padding: ONE rule for every page — the tab bar's real height (measured, so safe-area insets and Android text
 // zoom are included) + 16 px, exposed as --tabbar-h (pb-tabbar). Pages add no padding of their own for it.
-// Also: the one <Toaster/>, and the in-app navigator for plain code (src/lib/client/navigate.ts).
+// Also: the one <Toaster/>.
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { t } from "@/i18n/uz";
 import { useMe } from "@/lib/client/me";
-import { setAppNavigator } from "@/lib/client/navigate";
 import { Icon, Logo, type IconName } from "./icons";
 import TutorPortrait from "@/components/characters/TutorPortrait";
 import { Toaster } from "./Toast";
@@ -36,7 +35,6 @@ export const TABS = [
   // a subject's topics (/fan/*) and its topic towers (/tower/*) are lessons
   // Darslar opens the current subject's units (v4 Subject); its towns, unit paths, lessons and practice light it too
   { href: "/fan/matematika", label: t.tabs.lessons, Icon: tabIcon("map"), match: ["/towns", "/town", "/tower", "/fan", "/map", "/roadmap", "/lesson", "/practice", "/review"] },
-  { href: "/games", label: t.games.tab, Icon: tabIcon("game"), match: ["/games"] },
   { href: "/tutors", label: t.tabs.tutor, Icon: tabIcon("hero"), match: ["/tutors"] },
   { href: "/profile", label: t.tabs.profile, Icon: tabIcon("user"), match: ["/profile", "/settings", "/progress", "/rewards", "/qulaylik", "/parent"] },
 ];
@@ -46,10 +44,8 @@ const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayout
 
 export default function TabShell({ children }: { children: React.ReactNode }) {
   const path = usePathname() ?? "";
-  const router = useRouter();
-  useEffect(() => setAppNavigator((href) => router.push(href)), [router]);
   const spec = shellFor(path);
-  // the route's ground on <html> (globals.css html[data-ground]) + the status-bar colour: navy on the games hub,
+  // the route's ground on <html> (globals.css html[data-ground]) + the status-bar colour:
   // grey on Settings, white everywhere else (shellRoutes.groundFor)
   // remember the previous screen (with its query) for flows that leave by replacing themselves
   useEffect(() => notePath(window.location.pathname + window.location.search), [path]);
@@ -89,7 +85,7 @@ function Chrome({ spec, path, children }: { spec: ShellSpec; path: string; child
   }, [hideTabs]);
 
   return (
-    <div className={`min-h-dvh md:flex ${spec.navy ? "bg-navy md:bg-ground-2" : "bg-ground md:bg-ground-2"}`}>
+    <div className="min-h-dvh bg-ground md:flex md:bg-ground-2">
       <aside className="sticky top-0 hidden h-dvh w-[232px] flex-none flex-col gap-2 bg-card px-4 py-6 shadow-sidebar md:flex">
         <Link href="/home" className="mb-4 px-2 no-underline" aria-label={brand.name}>
           <Logo size={34} />
@@ -127,7 +123,7 @@ function Chrome({ spec, path, children }: { spec: ShellSpec; path: string; child
       </main>
 
       {!hideTabs && (
-        <nav ref={bar} aria-label={t.nav.main} className={`tabbar ${spec.navy ? "navy" : ""} fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 gap-1 select-none md:hidden`} data-testid="tabbar">
+        <nav ref={bar} aria-label={t.nav.main} className="tabbar fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 gap-1 select-none md:hidden" data-testid="tabbar">
           {TABS.map(({ href, label, Icon: TabIcon, match }) => (
             <Link key={href} href={href} aria-current={on(match) ? "page" : undefined} className="group ui-ring flex min-w-0 rounded-tabbar no-underline">
               <span className="tab-pill flex h-tab w-full min-w-0 flex-col items-center justify-center gap-px leading-tight whitespace-nowrap transition-transform duration-100">

@@ -15,7 +15,7 @@ import { TOWN_BY_ID } from "@/config/towns";
 import { CURRICULA } from "@/data/curricula";
 import { P_START } from "@/lib/learning/mastery";
 import { buildPath } from "@/lib/learning/path";
-import { assignQuests, questFallback, townProgress, townVoiceCommand, type TownData, type TownQuest } from "@/lib/learning/town";
+import { assignQuests, townProgress, townVoiceCommand, type TownData, type TownQuest } from "@/lib/learning/town";
 import { loadTown, loadTownProgress, resolvePending, setPending } from "@/lib/client/town";
 
 function Scaffold() {
@@ -97,18 +97,11 @@ export default function TownScreen({ townId }: { townId: string }) {
     );
   }
 
-  const open = async (q: TownQuest) => {
+  const open = (q: TownQuest) => {
     setFocus(q.n);
     if (!q.href || !q.skillId) return;
     setPending({ town: townId, n: q.n, skillId: q.skillId, p0: mastery[q.skillId] ?? P_START });
-    let href = q.href;
-    // arena / workshop → games module; if /games isn't deployed yet, the practice stand-in opens instead
-    const fb = questFallback(q.kind, q.skillId, townId, q.n);
-    if (fb) {
-      const ok = await fetch(href.split("?")[0], { method: "HEAD" }).then((r) => r.ok).catch(() => false);
-      if (!ok) href = fb;
-    }
-    router.push(href);
+    router.push(q.href);
   };
   const label = (q: TownQuest) => t.town.pin(q.n, t.town.kind[q.kind], q.status !== "locked");
 

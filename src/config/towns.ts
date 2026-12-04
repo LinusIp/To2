@@ -5,7 +5,7 @@ export interface TownMeta {
   curriculum: string;
   name: string;
   colour: string;
-  /** lessons for this course aren't on this branch yet → every non-game building opens practice */
+  /** lessons for this course aren't on this branch yet → every building opens practice */
   practiceOnly?: boolean;
 }
 

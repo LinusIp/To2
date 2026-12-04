@@ -9,10 +9,10 @@ import { Bar } from "@/components/ui/hud";
 import { subjectOfSection } from "@/config/mathTopics";
 import { lockReason } from "@/lib/learning/access";
 
-/** "Mashq qilish o'yini" — a Block Tower round on exactly this node's skill (moves its mastery). */
-function GameButton({ n }: { n: RoadmapNode }) {
+/** "Mashq qilish" — a practice round on exactly this node's skill (moves its mastery). */
+function PracticeButton({ n }: { n: RoadmapNode }) {
   return (
-    <Link href={`/games/tower?skill=${n.id}`} aria-label={`${t.games.nodeButton}: ${n.title}`} title={t.games.nodeButton} className="grid h-11 w-11 flex-none place-items-center rounded-[16px] bg-white text-blue no-underline shadow-[0_4px_12px_rgba(47,107,255,.12)]" data-testid="node-game">
+    <Link href={`/practice/${n.id}`} aria-label={`${t.roadmap.practice}: ${n.title}`} title={t.roadmap.practice} className="grid h-11 w-11 flex-none place-items-center rounded-[16px] bg-white text-blue no-underline shadow-[0_4px_12px_rgba(47,107,255,.12)]" data-testid="node-practice">
       <BlocksIcon size={22} />
     </Link>
   );
@@ -29,7 +29,6 @@ function Tile({ n, roadmap }: { n: RoadmapNode; roadmap: Roadmap }) {
         <span className="flex-1 text-[15px] font-extrabold">{n.title}</span>
         <span className="text-[12px] font-black text-green">{t.roadmap.status.mastered}</span>
       </Link>
-      <GameButton n={n} />
       </div>
     );
   if (n.status === "locked") {
@@ -56,7 +55,7 @@ function Tile({ n, roadmap }: { n: RoadmapNode; roadmap: Roadmap }) {
       <span className="flex-1 text-[15px] font-extrabold">{n.title}</span>
       <span className={`text-[12px] font-black ${optional ? "text-mut" : "text-gold-dark"}`}>{n.started ? t.roadmap.resume : optional ? t.roadmap.status.optional : t.roadmap.status.next}</span>
     </Link>
-    <GameButton n={n} />
+    <PracticeButton n={n} />
     </div>
   );
 }
@@ -77,8 +76,8 @@ function CurrentTile({ n, characterId }: { n: RoadmapNode; characterId: string }
       <Link href={`/lesson/${n.id}`} className="btn btn-primary relative mt-3 w-full">
         {t.roadmap.continue} <ArrowIcon />
       </Link>
-      <Link href={`/games/tower?skill=${n.id}`} className="btn relative mt-2 w-full bg-white no-underline" data-testid="node-game">
-        <BlocksIcon size={20} /> {t.games.nodeButton}
+      <Link href={`/practice/${n.id}`} className="btn relative mt-2 w-full bg-white no-underline" data-testid="node-practice">
+        <BlocksIcon size={20} /> {t.roadmap.practice}
       </Link>
     </div>
   );

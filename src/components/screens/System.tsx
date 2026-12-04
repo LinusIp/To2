@@ -2,9 +2,9 @@
 // v4 system screens (canvas page "system") + the lesson Loading card (page "learn"):
 //   <LessonLoading tutorId/>  the classroom, blurred, behind a white card: tutor face, "Ziyo sinfxonaga kelyapti…",
 //                             a "Bilasanmi?" fact and a green bar. To2-scene shows it while the stage loads.
-//   <OfflineScreen/>          no internet: globe, the promise that games + downloaded lessons still work.
+//   <OfflineScreen/>          no internet: globe, the promise that downloaded lessons still work.
 //   <AIErrorScreen/>          the tutor didn't hear: speak again / type the answer (for the lesson runner).
-//   <AllDoneScreen/>          today's plan is done: go play / review mistakes.
+//   <AllDoneScreen/>          today's plan is done: review mistakes / back to the lessons.
 //   <UpdateScreen/>           a newer app version is ready.
 // All are full-screen, one primary (blue) button + one text button, art from public/ui.
 import { useEffect, useState } from "react";
@@ -82,15 +82,15 @@ export function AIErrorScreen({ tutorId, speak, type }: { tutorId?: string | nul
   );
 }
 
-export function AllDoneScreen({ tutorId, games, review }: { tutorId?: string | null; games?: Act; review?: Act }) {
+export function AllDoneScreen({ tutorId, review, lessons }: { tutorId?: string | null; review?: Act; lessons?: Act }) {
   return (
     <StateScreen
       testId="all-done"
       art={<img src={tutorArt(v4Tutor(tutorId), "thumbs_half")} alt="" width={200} height={200} className="h-[200px] w-auto" />}
       title={sx.system.doneTitle}
       text={sx.system.doneText}
-      primary={primary(games ?? { label: sx.system.toGames, href: "/games" })}
-      secondary={secondary(review ?? { label: sx.system.toReview, href: "/review" })}
+      primary={primary(review ?? { label: sx.system.toReview, href: "/review" })}
+      secondary={secondary(lessons ?? { label: sx.system.toLessons, href: "/fan/matematika" })}
     />
   );
 }

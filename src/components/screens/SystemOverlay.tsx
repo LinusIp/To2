@@ -1,6 +1,6 @@
 "use client";
 // Global system states, mounted once in TabShell: the Offline screen when the device goes offline (dismissable —
-// games and cached lessons still work), and the Update screen when checkForUpdate() (a To2-native stub) reports a
+// cached lessons still work), and the Update screen when checkForUpdate() (a To2-native stub) reports a
 // newer build. Both are full-screen overlays above the route; neither shows on dev pages.
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";

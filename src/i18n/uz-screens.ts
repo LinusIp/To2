@@ -259,7 +259,7 @@ export const sx = {
   },
   system: {
     offlineTitle: "Internet yo‘q",
-    offlineText: "Yuklab olingan darslar va barcha o‘yinlar baribir ishlaydi. Natijalar internet qaytganda saqlanadi.",
+    offlineText: "Yuklab olingan darslar baribir ishlaydi. Natijalar internet qaytganda saqlanadi.",
     offlineLessons: "Oflayn darslar",
     retry: "Qayta urinish",
     aiTitle: (tutor: string) => `${tutor} seni eshitmadi`,
@@ -267,11 +267,11 @@ export const sx = {
     aiSpeak: "Qayta gapirish",
     aiType: "Yozib javob berish",
     doneTitle: "Bugungi reja bajarildi!",
-    doneText: "Ertaga yangi dars ochiladi. Hozircha o‘yin o‘ynab XP yig‘ishing mumkin.",
-    toGames: "O‘yinlarga o‘tish",
+    doneText: "Ertaga yangi dars ochiladi. Hozircha xatolarni takrorlab XP yig‘ishing mumkin.",
+    toLessons: "Darslarga o‘tish",
     toReview: "Xatolarni takrorlash",
     updateTitle: "Yangi versiya tayyor",
-    updateText: (app: string) => `Yangi darslar va o‘yinlar uchun ${app}’ni yangilang. Bir daqiqa ham olmaydi.`,
+    updateText: (app: string) => `Yangi darslar uchun ${app}’ni yangilang. Bir daqiqa ham olmaydi.`,
     update: "Yangilash",
   },
 } as const;

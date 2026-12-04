@@ -112,6 +112,7 @@ export const t = {
     listView: "Ro'yxat",
     noUser: "Avval ro'yxatdan o'ting",
     mindMap: "Aql xaritasi",
+    practice: "Mashq qilish",
   },
   town: {
     pickerTitle: "Shaharlar",
