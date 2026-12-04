@@ -18,7 +18,6 @@ import {
   markBadgesSeen,
   markGoalShown,
   noteActivity,
-  noteGame,
   parentSummary,
   pinStatus,
   reviewOnAnswer,
@@ -214,24 +213,21 @@ describe("review queue", () => {
 });
 
 describe("badges", () => {
-  it("unlock with a date, once; seen; game counters", async () => {
+  it("unlock with a date, once; seen; retired game badges are ignored", async () => {
     const t = tash("2026-12-01T12:00:00");
     let won: string[] = [];
     for (let i = 0; i < 20; i++) won = won.concat((await noteActivity(db, U, { key: `k${i}`, xp: 10, answer: { correct: true } }, t + i)).newBadges);
     expect(won).toEqual(["sharp"]);
-    expect(await noteGame(db, U, { kind: "tower", floors: 12 }, t)).toEqual(["builder"]);
-    expect(await noteGame(db, U, { kind: "tower", floors: 3 }, t)).toEqual([]); // best kept
-    for (let i = 0; i < 4; i++) expect(await noteGame(db, U, { kind: "race-win" }, t)).toEqual([]);
-    expect(await noteGame(db, U, { kind: "race-win" }, t)).toEqual(["fast"]);
+    // a row of a retired games badge (unlocked before the games were removed) is never shown or counted
+    db.raw.prepare("INSERT INTO achievements (user_id, badge_id, unlocked_at, seen_at) VALUES (?, 'builder', ?, NULL)").run(U, t);
     let s = await snapshot(db, U, t);
-    expect(s.newBadges.sort()).toEqual(["builder", "fast", "sharp"]);
+    expect(s.newBadges).toEqual(["sharp"]);
     await markBadgesSeen(db, U, ["sharp"], t);
     s = await snapshot(db, U, t);
-    expect(s.newBadges.sort()).toEqual(["builder", "fast"]);
-    await markBadgesSeen(db, U, [], t);
-    expect((await snapshot(db, U, t)).newBadges).toEqual([]);
+    expect(s.newBadges).toEqual([]);
     const b = await getBadges(db, U, t);
-    expect(b.find((x) => x.id === "builder")).toMatchObject({ unlocked: true, unlockedAt: t, value: 10 });
+    expect(b.map((x) => x.id)).toEqual(["fiery", "scholar", "sharp", "traveller"]);
+    expect(b.find((x) => x.id === "sharp")).toMatchObject({ unlocked: true, unlockedAt: t + 19 });
   });
 
   it("lessons finished → Bilimdon at 10, Sayohatchi at 3 sections", async () => {

@@ -9,9 +9,7 @@ import { sx } from "@/i18n/uz-screens";
 const LOOK: Record<BadgeId, { color: string; icon: IconName }> = {
   fiery: { color: "var(--color-streak)", icon: "flame" },
   scholar: { color: "var(--color-brand)", icon: "star" },
-  builder: { color: "var(--color-success)", icon: "trophy" },
   sharp: { color: "var(--color-purple)", icon: "target" },
-  fast: { color: "var(--color-teal)", icon: "bolt" },
   traveller: { color: "var(--color-chest)", icon: "map" },
 };
 

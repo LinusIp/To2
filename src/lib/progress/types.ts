@@ -102,11 +102,8 @@ export const TimeBody = z.object({
   key: z.string().min(1).max(80).optional(),
 });
 
-export const GameEventBody = z.union([
-  z.object({ event: z.literal("race-win") }),
-  z.object({ event: z.literal("tower"), floors: z.number().int().min(0).max(1000) }),
-  z.object({ event: z.literal("seen"), ids: z.array(z.string().max(32)).max(20).default([]) }),
-]);
+/** POST /api/achievements: the learner saw these new badges (empty = all). */
+export const BadgeSeenBody = z.object({ event: z.literal("seen"), ids: z.array(z.string().max(32)).max(20).default([]) });
 
 export interface ReviewItemView {
   id: string;

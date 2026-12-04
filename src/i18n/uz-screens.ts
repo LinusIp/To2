@@ -196,9 +196,7 @@ export const sx = {
     items: {
       fiery: { name: "Olovli", goal: "7 kunlik seriya" },
       scholar: { name: "Bilimdon", goal: "10 ta dars tugat" },
-      builder: { name: "Quruvchi", goal: "Minorani 10 qavat qur" },
       sharp: { name: "Aniq nishon", goal: "20 ta ketma-ket to‘g‘ri" },
-      fast: { name: "Tezkor", goal: "Poygada 5 marta g‘alaba" },
       traveller: { name: "Sayohatchi", goal: "3 ta orolda dars" },
     },
     progress: (name: string, v: number, g: number) => `${name}: ${v} / ${g}`,

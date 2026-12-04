@@ -9,7 +9,7 @@ import { level as masteryLevel } from "@/lib/learning/mastery";
 import { getSkill } from "@/data/skills";
 import type { Expect } from "@/lib/ai/schema";
 import { applyToDay, applyToProfile, emptyDay, type ActivityEvent, type ComboState, type DayState } from "./activity";
-import { BADGES, badgeViews, newlyUnlocked, type BadgeId, type BadgeStats, type BadgeView, type UnlockedRow } from "./achievements";
+import { BADGE_IDS, BADGES, badgeViews, newlyUnlocked, type BadgeId, type BadgeStats, type BadgeView, type UnlockedRow } from "./achievements";
 import { DEFAULT_GOAL, goalOf, goalProgress, planDone, type GoalId } from "./goal";
 import { afterVerify, checkLock, hashPin, triesLeft, verifyPin, PIN_RE, type PinOutcome } from "./pin";
 import { endOfToday, itemKey, onMiss, onRight, REVIEW_MAX_OPEN, REVIEW_PAGE, type ReviewSchedule } from "./review";
@@ -46,8 +46,6 @@ interface ProfileRow {
   streak_last_day: string | null;
   combo_current: number;
   combo_best: number;
-  race_wins: number;
-  tower_best: number;
   version: number;
 }
 
@@ -202,12 +200,15 @@ export async function markGoalShown(db: SqlDb, userId: string, now: number): Pro
 async function badgeStats(db: SqlDb, userId: string, p: ProfileRow): Promise<BadgeStats> {
   const { results } = await db.prepare("SELECT skill_id FROM lessons WHERE user_id = ? AND finished_at IS NOT NULL").bind(userId).all<{ skill_id: string }>();
   const islands = new Set(results.map((r) => getSkill(r.skill_id)?.section).filter(Boolean));
-  return { bestStreak: p.streak_best, lessonsFinished: results.length, towerBest: p.tower_best, bestCombo: p.combo_best, raceWins: p.race_wins, islands: islands.size };
+  return { bestStreak: p.streak_best, lessonsFinished: results.length, bestCombo: p.combo_best, islands: islands.size };
 }
+
+const isBadgeId = (id: string): id is BadgeId => (BADGE_IDS as readonly string[]).includes(id);
 
 async function unlockedRows(db: SqlDb, userId: string): Promise<UnlockedRow[]> {
   const { results } = await db.prepare("SELECT badge_id, unlocked_at, seen_at FROM achievements WHERE user_id = ?").bind(userId).all<{ badge_id: string; unlocked_at: number; seen_at: number | null }>();
-  return results.map((r) => ({ id: r.badge_id as BadgeId, unlockedAt: r.unlocked_at, seenAt: r.seen_at }));
+  // rows of retired badges (builder, fast) stay in the table until migration 0003 removes them: skip them
+  return results.filter((r) => isBadgeId(r.badge_id)).map((r) => ({ id: r.badge_id as BadgeId, unlockedAt: r.unlocked_at, seenAt: r.seen_at }));
 }
 
 /** Unlock every badge whose goal is now reached; returns the ids unlocked by THIS call. */
@@ -236,14 +237,6 @@ export async function markBadgesSeen(db: SqlDb, userId: string, ids: readonly Ba
     return;
   }
   await db.batch(ids.map((id) => db.prepare("UPDATE achievements SET seen_at = ? WHERE user_id = ? AND badge_id = ? AND seen_at IS NULL").bind(now, userId, id)));
-}
-
-/** Game counters the badges need (Tezkor hisob win, Blok minorasi height). The client reports them. */
-export async function noteGame(db: SqlDb, userId: string, ev: { kind: "race-win" } | { kind: "tower"; floors: number }, now: number): Promise<BadgeId[]> {
-  await loadProfile(db, userId, now);
-  if (ev.kind === "race-win") await db.prepare("UPDATE progress_profile SET race_wins = race_wins + 1, version = version + 1, updated_at = ? WHERE user_id = ?").bind(now, userId).run();
-  else await db.prepare("UPDATE progress_profile SET tower_best = MAX(tower_best, ?), version = version + 1, updated_at = ? WHERE user_id = ?").bind(Math.max(0, Math.floor(ev.floors)), now, userId).run();
-  return evaluateBadges(db, userId, now);
 }
 
 // ── review queue ─────────────────────────────────────────────────────────────────────────────────────────────────

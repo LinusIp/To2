@@ -2,19 +2,16 @@
 // Ids match the UI stubs (src/lib/client/progress.ts AchievementId); titles/descriptions live in the UI strings.
 // A badge unlocks once and stays unlocked with its date, even if the stat later drops (e.g. the streak breaks).
 
-export const BADGE_IDS = ["fiery", "scholar", "builder", "sharp", "fast", "traveller"] as const;
+// "builder" (Blok minorasi) and "fast" (Tezkor hisob race) were retired with the games (chore/focus-core-tutor).
+export const BADGE_IDS = ["fiery", "scholar", "sharp", "traveller"] as const;
 export type BadgeId = (typeof BADGE_IDS)[number];
 
 export interface BadgeStats {
   /** best streak ever (server-side "Rekord") */
   bestStreak: number;
   lessonsFinished: number;
-  /** highest Blok minorasi tower */
-  towerBest: number;
   /** most right answers in a row */
   bestCombo: number;
-  /** Tezkor hisob races won */
-  raceWins: number;
   /** sections ("orol") with at least one finished lesson */
   islands: number;
 }
@@ -28,9 +25,7 @@ export interface BadgeDef {
 export const BADGES: readonly BadgeDef[] = [
   { id: "fiery", goal: 7, stat: "bestStreak" }, // Olovli — 7 kunlik seriya
   { id: "scholar", goal: 10, stat: "lessonsFinished" }, // Bilimdon — 10 ta dars tugat
-  { id: "builder", goal: 10, stat: "towerBest" }, // Quruvchi — minorani 10 qavat qur
   { id: "sharp", goal: 20, stat: "bestCombo" }, // Aniq nishon — 20 ta ketma-ket to'g'ri
-  { id: "fast", goal: 5, stat: "raceWins" }, // Tezkor — poygada 5 marta g'alaba
   { id: "traveller", goal: 3, stat: "islands" }, // Sayohatchi — 3 ta orolda dars
 ];
 

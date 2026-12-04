@@ -73,8 +73,6 @@ export async function recordAnswer(opts: {
   hintUsed: boolean;
   xp: number;
   msTaken?: number;
-  /** games: mastery may rise only up to this (never lowered by it) — mastering needs a lesson/quiz */
-  maxP?: number;
   /** client idempotency key: the same attemptId twice (double tap, retry) is recorded once */
   attemptId?: string;
 }): Promise<{ p: number; before: number; xp: number; streak: number; duplicate?: boolean; progress?: ActivityOutcome | null }> {
@@ -91,8 +89,7 @@ export async function recordAnswer(opts: {
     .where(and(eq(schema.skillMastery.userId, opts.userId), eq(schema.skillMastery.skillId, opts.skillId)))
     .limit(1);
   const before = cur?.pMastery ?? P_START;
-  const raw = updateMastery(before, opts.correct, opts.hintUsed);
-  const p = opts.maxP == null ? raw : Math.min(raw, Math.max(before, opts.maxP));
+  const p = updateMastery(before, opts.correct, opts.hintUsed);
   const user = await getUser(opts.userId);
   const streak = user ? nextStreak(user.streakDays, user.lastActiveAt, now) : 1;
   try {

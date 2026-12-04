@@ -57,7 +57,7 @@ export const setReminder = (r: Partial<Reminder>) => saveSettings({ reminder: r 
 export const setAvatarColor = (avatarColor: AvatarColor) => saveSettings({ avatarColor });
 export const setWithParent = (withParent: boolean) => saveSettings({ withParent });
 
-/** Add active learning time to today (call when a lesson / practice / game screen closes, or every few minutes). */
+/** Add active learning time to today (call when a lesson / practice screen closes, or every few minutes). */
 export async function addTime(ms: number, key?: string): Promise<ActivityOutcome | null> {
   const r = await call<{ ok: boolean; progress?: ActivityOutcome }>("/api/progress/time", { method: "POST", body: { ms: Math.max(0, Math.min(3_600_000, Math.round(ms))), key } });
   return r.data?.progress ?? null;
@@ -71,14 +71,6 @@ export async function markGoalShown(): Promise<void> {
 // ── achievements ─────────────────────────────────────────────────────────────────────────────────────────────────
 export async function getAchievements(): Promise<BadgeView[] | null> {
   return (await call<{ badges: BadgeView[] | null }>("/api/achievements")).data?.badges ?? null;
-}
-/** Tezkor hisob won → may unlock "Tezkor". */
-export async function noteRaceWin(): Promise<BadgeId[]> {
-  return (await call<{ newBadges: BadgeId[] }>("/api/achievements", { method: "POST", body: { event: "race-win" } })).data?.newBadges ?? [];
-}
-/** Blok minorasi finished with this many floors → may unlock "Quruvchi". */
-export async function noteTower(floors: number): Promise<BadgeId[]> {
-  return (await call<{ newBadges: BadgeId[] }>("/api/achievements", { method: "POST", body: { event: "tower", floors } })).data?.newBadges ?? [];
 }
 /** The learner saw these new badges (empty = all). */
 export async function markBadgesSeen(ids: BadgeId[] = []): Promise<void> {

@@ -92,7 +92,7 @@ export const ui = {
     /** "Mening dunyolarim" cards (the games) */
     worlds: { tower: "Blok minorasi", bus: "Qizil avtobus", mission: "Kasb sinovi", speed: "Tezkor hisob", memory: "Juftini top" },
     /** Profil medal titles */
-    medals: { streak: "Seriya", star: "Yulduz", builder: "Quruvchi", racer: "Poygachi" },
+    medals: { streak: "Seriya", star: "Yulduz" },
     /** Mukofotlar: what a locked badge needs */
     badgeNeed: { first: "1 ta dars", streak3: "3 kun ketma-ket", xp100: "100 XP", master1: "1 mavzu", master5: "5 mavzu" },
     lockedTutor: (name: string, need: string) => `${name}, yopiq: ${need}. Salomini eshitish`,

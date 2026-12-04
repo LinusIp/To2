@@ -271,7 +271,7 @@ describe("parent PIN", () => {
 });
 
 describe("badges", () => {
-  const stats: BadgeStats = { bestStreak: 7, lessonsFinished: 9, towerBest: 3, bestCombo: 25, raceWins: 0, islands: 1 };
+  const stats: BadgeStats = { bestStreak: 7, lessonsFinished: 9, bestCombo: 25, islands: 1 };
   it("unlocks at the goal, once", () => {
     expect(newlyUnlocked(stats, new Set())).toEqual(["fiery", "sharp"]);
     expect(newlyUnlocked(stats, new Set(["fiery"]))).toEqual(["sharp"]);
