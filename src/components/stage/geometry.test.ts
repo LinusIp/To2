@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { rngFrom, strokesFor } from "@/components/board/handwriting";
 import {
   BOARD_MATRIX3D,
   BOARD_QUAD,
@@ -11,6 +12,7 @@ import {
   REST_REGION,
   SPOTS_IMG,
   WALL_X,
+  WRITE_REACH,
   flatToImage,
   flatToWorldXYZ,
   frustum,
@@ -169,7 +171,7 @@ describe("the fixed lesson camera (one framing, user decision 1 Dec)", () => {
     const cw = 390;
     const ch = 532;
     const v = restView(cw, ch);
-    close(v.k, cw / (IMG.w - PHONE_FRAME.x), 1e-9);
+    close(v.k, cw / (PHONE_FRAME.x1 - PHONE_FRAME.x), 1e-9);
     expect(v.x).toBe(PHONE_FRAME.x);
     // the whole board on screen, its top under the HUD
     for (const [x, y] of Object.values(BOARD_QUAD)) {
@@ -191,6 +193,57 @@ describe("the fixed lesson camera (one framing, user decision 1 Dec)", () => {
     // the board at least as big on screen as the prototype's width-fit rest view
     const boardPx = (BOARD_QUAD.tr[0] - BOARD_QUAD.tl[0]) * v.k;
     expect(boardPx).toBeGreaterThanOrEqual((BOARD_QUAD.tr[0] - BOARD_QUAD.tl[0]) * (cw / IMG.w) - 1e-9);
+  });
+
+  it("phone 390×532: framed like the v4 mockup — board ≈ 2/3+ of the width, tutor ≈ 300 px in the left foreground", () => {
+    const cw = 390;
+    const v = restView(cw, 532);
+    const [l] = imageToScreen(v, BOARD_QUAD.tl[0], BOARD_QUAD.tl[1]);
+    const [r] = imageToScreen(v, BOARD_QUAD.tr[0], BOARD_QUAD.tr[1]);
+    expect((r - l) / cw).toBeGreaterThanOrEqual(2 / 3);
+    expect(r).toBeLessThanOrEqual(cw); // the right column is on screen
+    const tutorPx = TUTOR_HEIGHT * v.k;
+    expect(tutorPx).toBeGreaterThan(280);
+    expect(tutorPx).toBeLessThan(330);
+    // he stands left of the board at the front spot (his centre is left of the board's left edge)
+    expect(imageToScreen(v, SPOTS_IMG.front.x, SPOTS_IMG.front.y)[0]).toBeLessThan(l);
+    // the tutor at the wall can stand under every board column, the right-most one included, without leaving the frame
+    for (const fx of [0, 500, 1000]) {
+      const spot = writeSpotX(fx, 300);
+      expect(spot).toBeGreaterThanOrEqual(WALL_X.min);
+      expect(spot).toBeLessThanOrEqual(WALL_X.max);
+      const [sx] = imageToScreen(v, spot, SPOTS_IMG.board.y);
+      expect(sx).toBeGreaterThan(0);
+      expect(sx).toBeLessThan(cw);
+    }
+    // writing the right edge, his root is within his comfortable reach of the chalk (writeSpotX clamps at WALL_X.max)
+    const ix = flatToImage(1000, 300)[0];
+    expect(ix - writeSpotX(1000, 300)).toBeLessThanOrEqual(WRITE_REACH.max);
+  });
+
+  it("phone 390 px: a normal (m) chalk digit is ≥ 15 px tall on screen (12.3 px before FONT_PX m 57 → 70)", () => {
+    const v = restView(390, 532);
+    // one handwritten m-size "5" warped onto the painting, on screen; averaged over 8 hands (±3° / ±4 % per glyph)
+    const px = (x: number, y: number) => {
+      let sum = 0;
+      for (let seed = 1; seed <= 8; seed++) {
+        let y0 = Infinity;
+        let y1 = -Infinity;
+        for (const st of strokesFor({ op: "write", id: "t", x, y, text: "5", size: "m" }, rngFrom(seed)))
+          for (const [fx, fy] of st.pts) {
+            const [, sy] = imageToScreen(v, ...flatToImage(fx, fy));
+            y0 = Math.min(y0, sy);
+            y1 = Math.max(y1, sy);
+          }
+        sum += y1 - y0;
+      }
+      return sum / 8;
+    };
+    // owner decision 4 Dec 2026: m ≥ 15 px on a 390×844 phone (docs/plan/wave1/w6-chalk.md); the lessons were re-laid out
+    expect(px(40, 30)).toBeGreaterThanOrEqual(15); // the main column (left: the far side of the board's perspective)
+    expect(px(660, 50)).toBeGreaterThanOrEqual(15); // the side column
+    // the lowest main row is the smallest spot on the board (perspective): 14.5 px there
+    expect(px(40, 500)).toBeGreaterThanOrEqual(14.4);
   });
 
   it("a phone panel that changes height never moves the camera (same x and scale)", () => {

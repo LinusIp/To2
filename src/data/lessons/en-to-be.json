@@ -11,7 +11,7 @@
       "emotion": "happy",
       "gesture": "wave",
       "look": "learner",
-      "chalk": [{ "op": "write", "id": "tobe", "x": 40, "y": 30, "text": "to be", "size": "m" }, { "op": "divider", "id": "div", "x": 640 }],
+      "chalk": [{ "op": "write", "id": "tobe", "x": 12, "y": 26, "text": "to be", "size": "m" }, { "op": "divider", "id": "div", "x": 587 }],
       "english": [{ "word": "to be", "say": "tu bi" }]
     },
     {
@@ -19,8 +19,8 @@
       "id": "eb-forms",
       "text": "Hozirgi zamonda uning uchta shakli bor. Doskaga qara.",
       "chalk": [
-        { "op": "write", "id": "t1", "x": 660, "y": 40, "text": "to be — bo‘lmoq", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "forms", "x": 40, "y": 105, "text": "am / is / are", "size": "m" }
+        { "op": "write", "id": "t1", "x": 603, "y": 37, "text": "to be — bo‘lmoq", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "forms", "x": 12, "y": 112, "text": "am / is / are", "size": "m" }
       ]
     },
     {
@@ -28,8 +28,8 @@
       "id": "eb-am",
       "text": "Ay, ya’ni men bilan faqat em keladi.",
       "chalk": [
-        { "op": "write", "id": "am", "x": 40, "y": 180, "text": "I am", "size": "m" },
-        { "op": "write", "id": "t2", "x": 660, "y": 92, "text": "am — ...man", "size": "s", "color": "yellow" }
+        { "op": "write", "id": "am", "x": 12, "y": 198, "text": "I am", "size": "m" },
+        { "op": "write", "id": "t2", "x": 603, "y": 98, "text": "am — ...man", "size": "s", "color": "yellow" }
       ],
       "english": [{ "word": "I", "say": "ay" }, { "word": "am", "say": "em" }]
     },
@@ -37,21 +37,21 @@
       "kind": "write",
       "id": "eb-is",
       "text": "Bitta odam yoki narsa haqida, ya’ni u haqida gapirsak, iz keladi.",
-      "chalk": [{ "op": "write", "id": "is", "x": 40, "y": 255, "text": "he / she / it is", "size": "m" }],
+      "chalk": [{ "op": "write", "id": "is", "x": 12, "y": 284, "text": "he / she / it is", "size": "m" }],
       "english": [{ "word": "is", "say": "iz" }]
     },
     {
       "kind": "write",
       "id": "eb-are",
       "text": "Biz, sen, siz va ular bilan esa ar.",
-      "chalk": [{ "op": "write", "id": "are", "x": 40, "y": 330, "text": "we / you / they are", "size": "m" }],
+      "chalk": [{ "op": "erase", "target": "all" }, { "op": "write", "id": "are", "x": 24, "y": 27, "text": "we / you / they are", "size": "m" }],
       "english": [{ "word": "are", "say": "ar" }]
     },
     {
       "kind": "write",
       "id": "eb-q1",
       "text": "Endi gapni to‘ldiramiz: shi, bo‘sh joy, ticher.",
-      "chalk": [{ "op": "write", "id": "q1", "x": 40, "y": 410, "text": "She ___ a teacher.", "size": "s" }],
+      "chalk": [{ "op": "write", "id": "q1", "x": 24, "y": 134, "text": "She ___ a teacher.", "size": "s" }],
       "english": [{ "word": "She", "say": "shi" }, { "word": "teacher", "say": "ticher" }]
     },
     {
@@ -81,11 +81,11 @@
       "id": "eb-q1-done",
       "text": "Javob: iz. U o‘qituvchi.",
       "chalk": [
-        { "op": "write", "id": "q1", "x": 40, "y": 410, "text": "She", "size": "m" },
-        { "op": "write", "id": "ans", "x": 170, "y": 410, "text": "is", "size": "m", "color": "yellow" },
-        { "op": "ellipse", "id": "ring", "x": 171, "y": 395, "w": 65, "h": 80, "color": "yellow" },
-        { "op": "tick", "id": "ok", "x": 244, "y": 423 },
-        { "op": "write", "id": "q1b", "x": 310, "y": 410, "text": "a teacher.", "size": "s" }
+        { "op": "write", "id": "q1", "x": 24, "y": 134, "text": "She", "size": "m" },
+        { "op": "write", "id": "ans", "x": 181, "y": 134, "text": "is", "size": "m", "color": "yellow" },
+        { "op": "ellipse", "id": "ring", "x": 189, "y": 117, "w": 65, "h": 94, "color": "yellow" },
+        { "op": "tick", "id": "ok", "x": 262, "y": 152 },
+        { "op": "write", "id": "q1b", "x": 333, "y": 134, "text": "a teacher.", "size": "s" }
       ],
       "english": [{ "word": "is", "say": "iz" }]
     },
@@ -95,12 +95,11 @@
       "text": "Yana ikkita gap. Doskaga qara.",
       "chalk": [
         { "op": "erase", "target": "all" },
-        { "op": "divider", "id": "div", "x": 640 },
-        { "op": "write", "id": "r1", "x": 660, "y": 40, "text": "I — am", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "r2", "x": 660, "y": 92, "text": "he, she — is", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "r3", "x": 660, "y": 144, "text": "we, they — are", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "q2", "x": 40, "y": 30, "text": "I ___ a pupil.", "size": "m" },
-        { "op": "write", "id": "q3", "x": 40, "y": 105, "text": "They ___ friends.", "size": "m" }
+        { "op": "write", "id": "r1", "x": 604, "y": 26, "text": "I — am", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "r2", "x": 604, "y": 85, "text": "he, she — is", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "r3", "x": 604, "y": 145, "text": "we, they — are", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "q2", "x": 24, "y": 14, "text": "I ___ a pupil.", "size": "m" },
+        { "op": "write", "id": "q3", "x": 24, "y": 218, "text": "They ___ friends.", "size": "m" }
       ]
     },
     {
@@ -128,7 +127,7 @@
     {
       "kind": "write",
       "id": "eb-q2-done",
-      "chalk": [{ "op": "write", "id": "q2", "x": 40, "y": 30, "text": "I am a pupil.", "size": "m", "color": "green" }]
+      "chalk": [{ "op": "write", "id": "q2", "x": 24, "y": 14, "text": "I am a pupil.", "size": "m", "color": "green" }]
     },
     {
       "kind": "ask",
@@ -155,7 +154,7 @@
     {
       "kind": "write",
       "id": "eb-q3-done",
-      "chalk": [{ "op": "write", "id": "q3", "x": 40, "y": 105, "text": "They are friends.", "size": "m", "color": "green" }]
+      "chalk": [{ "op": "write", "id": "q3", "x": 24, "y": 218, "text": "They are friends.", "size": "m", "color": "green" }]
     },
     {
       "kind": "say",

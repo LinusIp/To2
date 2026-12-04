@@ -90,6 +90,9 @@ test("exit: ✕ pauses and asks; Davom etish carries on; Chiqish goes to the map
   const dialog = page.getByRole("dialog", { name: "Darsni to‘xtatasanmi?" });
   await expect(dialog).toBeVisible();
   await expect(dialog).toContainText("shu joyni eslab qoladi");
+  // one way out of the sheet (mockup LessonExit): Davom etish (+ the handle / Esc / backdrop), no ✕ in the corner
+  // (the dimmed backdrop is also a "Yopish" button; the ✕ would sit inside the white sheet)
+  await expect(dialog.locator(".sheet").getByRole("button", { name: "Yopish", exact: true })).toHaveCount(0);
   // paused: the step does not move while the sheet is open
   const step = await lesson(page).getAttribute("data-step");
   await page.waitForTimeout(2500);
@@ -103,6 +106,47 @@ test("exit: ✕ pauses and asks; Davom etish carries on; Chiqish goes to the map
   await expect(page).toHaveURL(/\/roadmap/);
   const saved = await page.evaluate(() => Object.entries(localStorage).find(([k]) => k.startsWith("to2:stage-lesson"))?.[1]);
   expect((JSON.parse(saved ?? "{}") as { index?: number }).index).toBeGreaterThan(0);
+});
+
+/** the tutor row's pieces: their boxes, and the panel's content box */
+async function tutorRow(page: Page) {
+  return page.evaluate(() => {
+    const box = (sel: string) => {
+      const r = document.querySelector(sel)!.getBoundingClientRect();
+      return { top: Math.round(r.top), bottom: Math.round(r.bottom), left: Math.round(r.left), right: Math.round(r.right) };
+    };
+    const panel = document.querySelector(".lesson-panel")!;
+    const pad = parseFloat(getComputedStyle(panel).paddingRight);
+    return { name: box('[data-testid="tutor-row"] > img'), report: box('[data-testid="report"]'), replay: box('[data-testid="replay"]'), mode: box('[data-testid="tutor-mode"]'), right: Math.round(panel.getBoundingClientRect().right - pad) };
+  });
+}
+
+test("tutor row: one line at 390 px / 100 % text (Xabar + Qayta beside the name); it wraps, never overflows, at 360 px / 150 %", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await guest(page);
+  await page.goto(URL);
+  await start(page);
+  await expect(lesson(page)).toHaveAttribute("data-ready", "1", { timeout: 30_000 });
+  await expect(page.getByTestId("tutor-mode")).toHaveText("doskaga yozmoqda", { timeout: 30_000 });
+  const a = await tutorRow(page);
+  // Xabar and Qayta share row 1 with the face (their boxes overlap the face's vertical span)
+  for (const b of [a.report, a.replay]) {
+    expect(b.top).toBeLessThan(a.name.bottom);
+    expect(b.bottom).toBeGreaterThan(a.name.top);
+    expect(b.right).toBeLessThanOrEqual(a.right + 1);
+  }
+  expect(a.mode.bottom - a.mode.top).toBeLessThanOrEqual(34); // at most 2 lines of 13 px text
+
+  // bigger text (QA M1): 360 px at 150 % may wrap the buttons onto their own line, but nothing leaves the panel
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.evaluate(() => localStorage.setItem("to2-a11y", JSON.stringify({ asked: true, presets: [], textScale: 1.5 })));
+  await page.reload();
+  await start(page);
+  await expect(lesson(page)).toHaveAttribute("data-ready", "1", { timeout: 30_000 });
+  await expect(page.locator("html")).toHaveAttribute("data-text", "150");
+  const c = await tutorRow(page);
+  for (const b of [c.report, c.replay, c.mode]) expect(b.right).toBeLessThanOrEqual(c.right + 1);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
 
 test("the stage's handle: write / tutor — and the camera never moves (zoom is a no-op)", async ({ page }) => {

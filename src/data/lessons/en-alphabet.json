@@ -40,11 +40,11 @@
       "id": "ea-board",
       "text": "Mana ular, yigirma olti harf. Unli harflarni ko‘k rangda yozdim.",
       "chalk": [
-        { "op": "write", "id": "r1", "x": 40, "y": 30, "text": "A B C D E F G H I", "size": "s" },
-        { "op": "write", "id": "r2", "x": 40, "y": 80, "text": "J K L M N O P Q R", "size": "s" },
-        { "op": "write", "id": "r3", "x": 40, "y": 130, "text": "S T U V W X Y Z", "size": "s" },
+        { "op": "write", "id": "r1", "x": 24, "y": 28, "text": "A B C D E F G H I", "size": "s" },
+        { "op": "write", "id": "r2", "x": 24, "y": 85, "text": "J K L M N O P Q R", "size": "s" },
+        { "op": "write", "id": "r3", "x": 24, "y": 142, "text": "S T U V W X Y Z", "size": "s" },
         { "op": "divider", "id": "div", "x": 640 },
-        { "op": "write", "id": "vow", "x": 40, "y": 200, "text": "A E I O U", "size": "m", "color": "blue" }
+        { "op": "write", "id": "vow", "x": 24, "y": 212, "text": "A E I O U", "size": "m", "color": "blue" }
       ]
     },
     {
@@ -54,7 +54,7 @@
       "emotion": "neutral",
       "gesture": "point",
       "look": "board",
-      "chalk": [{ "op": "write", "id": "n1", "x": 660, "y": 40, "text": "A — ey", "size": "s", "color": "yellow" }],
+      "chalk": [{ "op": "write", "id": "n1", "x": 655, "y": 36, "text": "A — ey", "size": "s", "color": "yellow" }],
       "english": [{ "word": "A", "say": "ey" }]
     },
     {
@@ -65,8 +65,8 @@
       "gesture": "point",
       "look": "board",
       "chalk": [
-        { "op": "write", "id": "n2", "x": 660, "y": 92, "text": "E — i", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "n3", "x": 660, "y": 144, "text": "I — ay", "size": "s", "color": "yellow" }
+        { "op": "write", "id": "n2", "x": 655, "y": 103, "text": "E — i", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "n3", "x": 655, "y": 153, "text": "I — ay", "size": "s", "color": "yellow" }
       ],
       "english": [{ "word": "E", "say": "i" }, { "word": "I", "say": "ay" }]
     },
@@ -106,7 +106,7 @@
       "kind": "write",
       "id": "ea-spell",
       "text": "Endi harflardan so‘z yasaymiz.",
-      "chalk": [{ "op": "write", "id": "sp", "x": 40, "y": 300, "text": "C-A-T", "size": "m" }]
+      "chalk": [{ "op": "write", "id": "sp", "x": 24, "y": 304, "text": "C-A-T", "size": "m" }]
     },
     {
       "kind": "ask",
@@ -137,10 +137,10 @@
       "id": "ea-answer",
       "text": "Javob: ket, ya’ni mushuk.",
       "chalk": [
-        { "op": "write", "id": "tr", "x": 660, "y": 196, "text": "cat — mushuk", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "ans", "x": 270, "y": 300, "text": "cat", "size": "m", "color": "yellow" },
-        { "op": "ellipse", "id": "ring", "x": 262, "y": 282, "w": 136, "h": 83, "color": "yellow" },
-        { "op": "tick", "id": "ok", "x": 407, "y": 312 }
+        { "op": "write", "id": "tr", "x": 655, "y": 221, "text": "cat — mushuk", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "ans", "x": 298, "y": 304, "text": "cat", "size": "m", "color": "yellow" },
+        { "op": "ellipse", "id": "ring", "x": 299, "y": 285, "w": 146, "h": 98, "color": "yellow" },
+        { "op": "tick", "id": "ok", "x": 454, "y": 323 }
       ],
       "english": [{ "word": "cat", "say": "ket" }]
     },

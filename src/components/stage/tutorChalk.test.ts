@@ -55,13 +55,15 @@ describe("the tutor never covers chalk while the learner reads (QA B4)", () => {
         for (const r of env) for (const c of chalk) expect(hit(r, c), `${script.skillId}: tutor at ${spot.x.toFixed(0)},${spot.y} vs chalk at ${c.x0.toFixed(0)},${c.y0.toFixed(0)}`).toBe(false);
         // his feet stay on screen (above the panel's rounded top)
         expect(spot.y).toBeLessThanOrEqual(view.y + (ch * 0.94) / view.k);
+        // and the tighter phone framing (4 Dec) never cuts him at the left edge: his body (≈ ±100 image px) is in frame
+        expect(spot.x - 100, `${script.skillId}: tutor at ${spot.x.toFixed(0)} cut by the frame at ${view.x}`).toBeGreaterThanOrEqual(view.x);
       }
     });
   }
 
-  it("the phone framing starts at the painting's left edge", () => {
+  it("the phone framing starts at PHONE_FRAME.x, left of the front spot and the board", () => {
     expect(view.x).toBe(PHONE_FRAME.x);
-    expect(SPOTS_IMG.front.x).toBeGreaterThan(0);
-    expect(flatToImage(0, 0)[0]).toBeGreaterThan(0);
+    expect(SPOTS_IMG.front.x).toBeGreaterThan(PHONE_FRAME.x);
+    expect(flatToImage(0, 0)[0]).toBeGreaterThan(PHONE_FRAME.x);
   });
 });

@@ -16,14 +16,14 @@
       "kind": "write",
       "id": "ep-i",
       "text": "Men, bu ay. Ingliz tilida u doim katta harf bilan yoziladi.",
-      "chalk": [{ "op": "write", "id": "i", "x": 40, "y": 30, "text": "men — I", "size": "m" }, { "op": "divider", "id": "div", "x": 640 }],
+      "chalk": [{ "op": "write", "id": "i", "x": 24, "y": 27, "text": "men — I", "size": "m" }, { "op": "divider", "id": "div", "x": 652 }],
       "english": [{ "word": "I", "say": "ay" }]
     },
     {
       "kind": "write",
       "id": "ep-you",
       "text": "Sen va siz, ikkalasi ham yu.",
-      "chalk": [{ "op": "write", "id": "you", "x": 40, "y": 105, "text": "sen, siz — you", "size": "m" }],
+      "chalk": [{ "op": "write", "id": "you", "x": 24, "y": 112, "text": "sen, siz — you", "size": "m" }],
       "english": [{ "word": "you", "say": "yu" }]
     },
     {
@@ -34,11 +34,11 @@
       "gesture": "point",
       "look": "board",
       "chalk": [
-        { "op": "write", "id": "he", "x": 40, "y": 180, "text": "u — he / she / it", "size": "m" },
-        { "op": "write", "id": "n1", "x": 660, "y": 40, "text": "he: erkak,", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "n1b", "x": 700, "y": 92, "text": "o‘g‘il bola", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "n2", "x": 660, "y": 144, "text": "she: ayol,", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "n2b", "x": 700, "y": 196, "text": "qiz bola", "size": "s", "color": "yellow" }
+        { "op": "write", "id": "he", "x": 24, "y": 218, "text": "u — he / she / it", "size": "m" },
+        { "op": "write", "id": "n1", "x": 667, "y": 37, "text": "he: erkak,", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "n1b", "x": 707, "y": 92, "text": "o‘g‘il bola", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "n2", "x": 667, "y": 160, "text": "she: ayol,", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "n2b", "x": 707, "y": 227, "text": "qiz bola", "size": "s", "color": "yellow" }
       ],
       "english": [{ "word": "he", "say": "hi" }, { "word": "she", "say": "shi" }]
     },
@@ -49,7 +49,7 @@
       "emotion": "neutral",
       "gesture": "point",
       "look": "board",
-      "chalk": [{ "op": "write", "id": "n3", "x": 660, "y": 248, "text": "it: hayvon", "size": "s", "color": "yellow" }],
+      "chalk": [{ "op": "write", "id": "n3", "x": 667, "y": 294, "text": "it: hayvon", "size": "s", "color": "yellow" }],
       "english": [{ "word": "it", "say": "it" }]
     },
     {
@@ -81,7 +81,7 @@
       "kind": "write",
       "id": "ep-we",
       "text": "Men va do‘stim birga, ya’ni biz, inglizchada ui.",
-      "chalk": [{ "op": "write", "id": "we", "x": 40, "y": 255, "text": "biz — we", "size": "m" }],
+      "chalk": [{ "op": "write", "id": "we", "x": 24, "y": 303, "text": "biz — we", "size": "m" }],
       "english": [{ "word": "we", "say": "ui" }]
     },
     {
@@ -91,7 +91,7 @@
       "emotion": "neutral",
       "gesture": "point",
       "look": "board",
-      "chalk": [{ "op": "write", "id": "they", "x": 40, "y": 330, "text": "ular — they", "size": "m" }],
+      "chalk": [{ "op": "write", "id": "they", "x": 24, "y": 389, "text": "ular — they", "size": "m" }],
       "english": [{ "word": "they", "say": "zey" }]
     },
     {
@@ -118,7 +118,7 @@
       "kind": "write",
       "id": "ep-cat",
       "text": "Endi mushuk haqida o‘ylab ko‘r.",
-      "chalk": [{ "op": "write", "id": "q", "x": 40, "y": 405, "text": "cat — ?", "size": "m" }]
+      "chalk": [{ "op": "write", "id": "q", "x": 24, "y": 495, "text": "cat — ?", "size": "m" }]
     },
     {
       "kind": "ask",
@@ -141,10 +141,10 @@
       "id": "ep-answer",
       "text": "Javob: it.",
       "chalk": [
-        { "op": "write", "id": "q", "x": 40, "y": 405, "text": "cat —", "size": "m" },
-        { "op": "write", "id": "ans", "x": 250, "y": 405, "text": "it", "size": "m", "color": "yellow" },
-        { "op": "ellipse", "id": "ring", "x": 251, "y": 386, "w": 62, "h": 83, "color": "yellow" },
-        { "op": "tick", "id": "ok", "x": 321, "y": 416 }
+        { "op": "write", "id": "q", "x": 24, "y": 495, "text": "cat —", "size": "m" },
+        { "op": "write", "id": "ans", "x": 271, "y": 495, "text": "it", "size": "m", "color": "yellow" },
+        { "op": "ellipse", "id": "ring", "x": 279, "y": 474, "w": 61, "h": 98, "color": "yellow" },
+        { "op": "tick", "id": "ok", "x": 348, "y": 512 }
       ],
       "english": [{ "word": "it", "say": "it" }]
     },

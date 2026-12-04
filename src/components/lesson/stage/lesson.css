@@ -51,6 +51,13 @@
 .lesson-bars.live > span:nth-child(3) { animation-delay: -0.6s; }
 @keyframes lesson-bar { 0%, 100% { transform: scaleY(0.35); } 50% { transform: scaleY(1); } }
 
+/* the tutor row: one line at 100 % text (the mode label clamps to 2 lines, Xabar + Qayta stay on row 1); bigger text
+   (html[data-text] = 125 / 150 %) wraps the row instead, the label shows in full (QA M1: 360 px at 150 %) */
+.lesson-tutor-row { flex-wrap: nowrap; }
+.lesson-tutor-mode { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: break-word; }
+html[data-text] .lesson-tutor-row { flex-wrap: wrap; }
+html[data-text] .lesson-tutor-mode { display: block; -webkit-line-clamp: unset; line-clamp: none; overflow: visible; }
+
 /* karaoke caption */
 /* karaoke: spoken words ink, the rest muted — the prototype's #c3c8d1 is 1.7:1, below WCAG AA; `mut` keeps 5.0:1 */
 .lesson-caption { margin-top: 8px; min-height: 88px; font: 800 21px/1.38 var(--font-body); color: var(--color-mut); }
@@ -139,6 +146,13 @@ html[data-text] .lesson-choice:not(.long) { height: auto; min-height: 58px; padd
 
 /* LessonExit "Chiqish": the red text button under "Davom etish" (mockup) */
 .v2-ghost.lesson-leave, .v2-ghost.lesson-leave:hover { color: var(--color-bus-red); }
+
+/* portrait tablets (768–1023 px, e.g. 820×1180): the panel's content needs ~340 px (tutor row, caption, choice tiles,
+   talk bar, tip); at a fixed 37 % it left a ~250 px dead gap between the caption and the mic (UI audit P2-7). The stage
+   takes that height instead (bigger board); it is still a constant box, so the fixed camera never moves. */
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .lesson-v4 { --lesson-stage-h: max(63dvh, calc(100dvh - 360px)); }
+}
 
 /* tablet / desktop: the stage left, the panel as a column on the right; the lesson goes full width */
 @media (min-width: 1024px) {

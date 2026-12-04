@@ -14,17 +14,19 @@ export type TutorMode = "speaking" | "writing" | "listening" | "waiting" | "thin
 export function TutorRow({ name, face, mode, ready, children }: { name: string; face: string; mode: TutorMode; ready: boolean; children?: React.ReactNode }) {
   const live = mode === "speaking" || mode === "writing" || mode === "listening";
   return (
-    // wraps: at 360 px with 150 % text the buttons (report, replay) drop to their own line instead of off-screen (QA M1)
-    <div className="flex min-h-tap flex-wrap items-center gap-x-2 gap-y-1">
+    // One line at 100 % text (mockup): the mode label takes what is left and breaks onto 2 lines ("doskaga / yozmoqda")
+    // so "Xabar" + "Qayta" stay on row 1. With bigger text (html[data-text], lesson.css) the row wraps again: at 360 px
+    // with 150 % text the buttons drop to their own line instead of off-screen (QA M1).
+    <div className="lesson-tutor-row flex min-h-tap items-center gap-x-2 gap-y-1" data-testid="tutor-row">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={face} alt="" width={30} height={30} className="size-[30px] flex-none rounded-pill bg-ground-2 object-cover" />
-      <span className="text-[15px] font-black text-cta">{name}</span>
-      <span className={`lesson-bars ${live ? "live" : ""}`} aria-hidden>
+      <span className="flex-none text-[15px] font-black text-cta">{name}</span>
+      <span className={`lesson-bars flex-none ${live ? "live" : ""}`} aria-hidden>
         <span />
         <span />
         <span />
       </span>
-      <span className="min-w-0 truncate text-[13px] font-extrabold text-mut" role="status" aria-live="polite" data-testid="tutor-mode">
+      <span className="lesson-tutor-mode min-w-0 flex-1 text-[13px] leading-[1.2] font-extrabold text-mut" role="status" aria-live="polite" data-testid="tutor-mode">
         {ready ? L.mode[mode] : L.loading}
       </span>
       {children && <span className="ml-auto flex flex-none items-center gap-1">{children}</span>}
