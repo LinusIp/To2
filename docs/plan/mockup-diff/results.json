@@ -1,0 +1,1157 @@
+[
+ {
+  "name": "Splash",
+  "mock": "Splash.dc.html",
+  "route": "/?splash=hold",
+  "status": 200,
+  "final": "/?splash=hold",
+  "errors": [],
+  "px": 13.7,
+  "block": 17.9,
+  "sizes": [
+   390,
+   844,
+   390,
+   844
+  ]
+ },
+ {
+  "name": "Welcome",
+  "mock": "Welcome.dc.html",
+  "route": "/",
+  "status": 200,
+  "final": "/",
+  "errors": [],
+  "px": 39.8,
+  "block": 51.9,
+  "sizes": [
+   390,
+   844,
+   390,
+   844
+  ]
+ },
+ {
+  "name": "OnbTutor",
+  "mock": "OnbTutor.dc.html",
+  "route": "/onboarding?s=tutor",
+  "status": 200,
+  "final": "/onboarding?s=tutor",
+  "errors": [],
+  "px": 11.6,
+  "block": 10.9,
+  "sizes": [
+   390,
+   844,
+   390,
+   844
+  ]
+ },
+ {
+  "name": "OnbGrade",
+  "mock": "OnbGrade.dc.html",
+  "route": "/onboarding?s=grade",
+  "status": 200,
+  "final": "/onboarding?s=grade",
+  "errors": [],
+  "px": 11.3,
+  "block": 10.5,
+  "sizes": [
+   390,
+   844,
+   390,
+   844
+  ]
+ },
+ {
+  "name": "OnbPlacement",
+  "mock": "OnbPlacement.dc.html",
+  "route": "/onboarding?s=placement",
+  "status": 200,
+  "final": "/onboarding?s=placement",
+  "errors": [],
+  "px": 4.2,
+  "block": 8.1,
+  "sizes": [
+   390,
+   844,
+   390,
+   844
+  ]
+ },
+ {
+  "name": "OnbPlacementQ",
+  "mock": "OnbPlacementQ.dc.html",
+  "route": "/onboarding?s=test",
+  "status": 200,
+  "final": "/onboarding?s=test",
+  "errors": [],
+  "px": 17.6,
+  "block": 21.5,
+  "sizes": [
+   390,
+   844,
+   390,
+   844
+  ]
+ },
+ {
+  "name": "OnbGoal",
+  "mock": "OnbGoal.dc.html",
+  "route": "/onboarding?s=goal",
+  "status": 200,
+  "final": "/onboarding?s=goal",
+  "errors": [],
+  "px": 9.9,
+  "block": 14.9,
+  "sizes": [
+   390,
+   844,
+   390,
+   844
+  ]
+ },
+ {
+  "name": "OnbReminder",
+  "mock": "OnbReminder.dc.html",
+  "route": "/onboarding?s=reminder",
+  "status": 200,
+  "final": "/onboarding?s=reminder",
+  "errors": [],
+  "px": 7.5,
+  "block": 13.6,
+  "sizes": [
+   390,
+   844,
+   390,
+   844
+  ]
+ },
+ {
+  "name": "OnbProfile",
+  "mock": "OnbProfile.dc.html",
+  "route": "/onboarding?s=profile",
+  "status": 200,
+  "final": "/onboarding?s=profile",
+  "errors": [],
+  "px": 8.8,
+  "block": 16.9,
+  "sizes": [
+   390,
+   844,
+   390,
+   844
+  ]
+ },
+ {
+  "name": "OnbReady",
+  "mock": "OnbReady.dc.html",
+  "route": "/onboarding?s=ready",
+  "status": 200,
+  "final": "/onboarding?s=ready",
+  "errors": [],
+  "px": 16.7,
+  "block": 24.2,
+  "sizes": [
+   390,
+   844,
+   390,
+   844
+  ]
+ },
+ {
+  "name": "Main",
+  "mock": "Main.dc.html",
+  "route": "/home",
+  "status": 200,
+  "final": "/home",
+  "errors": [],
+  "px": 8.8,
+  "block": 15.3,
+  "sizes": [
+   390,
+   844,
+   390,
+   844
+  ]
+ },
+ {
+  "name": "Subject",
+  "mock": "Subject.dc.html",
+  "route": "/fan/matematika",
+  "status": 200,
+  "final": "/fan/matematika",
+  "errors": [],
+  "px": 40.3,
+  "block": 46.9,
+  "sizes": [
+   390,
+   844,
+   390,
+   844
+  ]
+ },
+ {
+  "name": "Locked",
+  "mock": "Locked.dc.html",
+  "route": "/fan/matematika?locked=1",
+  "status": 200,
+  "final": "/fan/matematika?locked=1",
+  "errors": [],
+  "px": 28.3,
+  "block": 32.8,
+  "sizes": [
+   390,
+   844,
+   390,
+   844
+  ]
+ },
+ {
+  "name": "Path",
+  "mock": "Path.dc.html",
+  "route": "/tower/kasrlar",
+  "status": 200,
+  "final": "/tower/kasrlar",
+  "errors": [],
+  "px": 68.2,
+  "block": 79.5,
+  "sizes": [
+   390,
+   844,
+   390,
+   844
+  ]
+ },
+ {
+  "name": "Loading",
+  "mock": "Loading.dc.html",
+  "route": "/dev/screens?s=Loading",
+  "status": 200,
+  "final": "/dev/screens?s=Loading",
+  "errors": [],
+  "px": 76,
+  "block": 79.3,
+  "sizes": [
+   390,
+   844,
+   390,
+   844
+  ]
+ },
+ {
+  "name": "Q",
+  "mock": "Q.dc.html",
+  "route": "/practice/frac-add-like?demo=q",
+  "status": 200,
+  "final": "/practice/frac-add-like?demo=q",
+  "errors": [],
+  "px": 6.6,
+  "block": 6.8,
+  "sizes": [
+   390,
+   844,
+   390,
+   844
+  ]
+ },
+ {
+  "name": "QSel",
+  "mock": "QSel.dc.html",
+  "route": "/practice/frac-add-like?demo=sel",
+  "status": 200,
+  "final": "/practice/frac-add-like?demo=sel",
+  "errors": [],
+  "px": 6.7,
+  "block": 7.4,
+  "sizes": [
+   390,
+   844,
+   390,
+   844
+  ]
+ },
+ {
+  "name": "QRight",
+  "mock": "QRight.dc.html",
+  "route": "/practice/frac-add-like?demo=right",
+  "status": 200,
+  "final": "/practice/frac-add-like?demo=right",
+  "errors": [],
+  "px": 4.4,
+  "block": 6.5,
+  "sizes": [
+   390,
+   844,
+   390,
+   844
+  ]
+ },
+ {
+  "name": "QWrong",
+  "mock": "QWrong.dc.html",
+  "route": "/practice/frac-add-like?demo=wrong",
+  "status": 200,
+  "final": "/practice/frac-add-like?demo=wrong",
+  "errors": [],
+  "px": 6.9,
+  "block": 9.9,
+  "sizes": [
+   390,
+   844,
+   390,
+   844
+  ]
+ },
+ {
+  "name": "Exit",
+  "mock": "Exit.dc.html",
+  "route": "/practice/frac-add-like?demo=exit",
+  "status": 200,
+  "final": "/practice/frac-add-like?demo=exit",
+  "errors": [],
+  "px": 11.2,
+  "block": 18.2,
+  "sizes": [
+   390,
+   844,
+   390,
+   844
+  ]
+ },
+ {
+  "name": "Done",
+  "mock": "Done.dc.html",
+  "route": "/practice/frac-add-like?demo=done",
+  "status": 200,
+  "final": "/practice/frac-add-like?demo=done",
+  "errors": [],
+  "px": 28.8,
+  "block": 40.3,
+  "sizes": [
+   390,
+   844,
+   390,
+   844
+  ]
+ },
+ {
+  "name": "GoalDone",
+  "mock": "GoalDone.dc.html",
+  "route": "/practice/frac-add-like?demo=goal",
+  "status": 200,
+  "final": "/practice/frac-add-like?demo=goal",
+  "errors": [],
+  "px": 12.6,
+  "block": 21.3,
+  "sizes": [
+   390,
+   844,
+   390,
+   844
+  ]
+ },
+ {
+  "name": "Streak",
+  "mock": "Streak.dc.html",
+  "route": "/practice/frac-add-like?demo=streak",
+  "status": 200,
+  "final": "/practice/frac-add-like?demo=streak",
+  "errors": [],
+  "px": 10.2,
+  "block": 17.7,
+  "sizes": [
+   390,
+   844,
+   390,
+   844
+  ]
+ },
+ {
+  "name": "Review",
+  "mock": "Review.dc.html",
+  "route": "/review",
+  "status": 200,
+  "final": "/review",
+  "errors": [],
+  "px": 2.1,
+  "block": 4.9,
+  "sizes": [
+   390,
+   844,
+   390,
+   844
+  ]
+ },
+ {
+  "name": "Achievements",
+  "mock": "Achievements.dc.html",
+  "route": "/rewards",
+  "status": 200,
+  "final": "/rewards",
+  "errors": [],
+  "px": 9,
+  "block": 16.1,
+  "sizes": [
+   390,
+   844,
+   390,
+   844
+  ]
+ },
+ {
+  "name": "Profile",
+  "mock": "Profile.dc.html",
+  "route": "/profile",
+  "status": 200,
+  "final": "/profile",
+  "errors": [],
+  "px": 12.6,
+  "block": 22.6,
+  "sizes": [
+   390,
+   844,
+   390,
+   844
+  ]
+ },
+ {
+  "name": "Settings",
+  "mock": "Settings.dc.html",
+  "route": "/settings",
+  "status": 200,
+  "final": "/settings",
+  "errors": [],
+  "px": 8.1,
+  "block": 15,
+  "sizes": [
+   390,
+   844,
+   390,
+   844
+  ]
+ },
+ {
+  "name": "ParentPin",
+  "mock": "ParentPin.dc.html",
+  "route": "/parent",
+  "status": 200,
+  "final": "/parent",
+  "errors": [],
+  "px": 6.6,
+  "block": 7.4,
+  "sizes": [
+   390,
+   844,
+   390,
+   844
+  ]
+ },
+ {
+  "name": "ParentDash",
+  "mock": "ParentDash.dc.html",
+  "route": "/parent?demo=1",
+  "status": 200,
+  "final": "/parent?demo=1",
+  "errors": [],
+  "px": 7.6,
+  "block": 14.7,
+  "sizes": [
+   390,
+   844,
+   390,
+   844
+  ]
+ },
+ {
+  "name": "Tutors",
+  "mock": "Tutors.dc.html",
+  "route": "/tutors",
+  "status": 200,
+  "final": "/tutors",
+  "errors": [],
+  "px": 35.4,
+  "block": 48.2,
+  "sizes": [
+   390,
+   844,
+   390,
+   844
+  ]
+ },
+ {
+  "name": "AskTutor",
+  "mock": "AskTutor.dc.html",
+  "route": "/tutors/ask?q=6%2F8%20ni%20qanday%20qisqartiraman%3F",
+  "status": 200,
+  "final": "/tutors/ask?q=6%2F8%20ni%20qanday%20qisqartiraman%3F",
+  "errors": [],
+  "px": 7.5,
+  "block": 11.9,
+  "sizes": [
+   390,
+   844,
+   390,
+   844
+  ]
+ },
+ {
+  "name": "AllDone",
+  "mock": "AllDone.dc.html",
+  "route": "/all-done",
+  "status": 200,
+  "final": "/all-done",
+  "errors": [],
+  "px": 9.1,
+  "block": 15.2,
+  "sizes": [
+   390,
+   844,
+   390,
+   844
+  ]
+ },
+ {
+  "name": "Offline",
+  "mock": "Offline.dc.html",
+  "route": "/dev/screens?s=Offline",
+  "status": 200,
+  "final": "/dev/screens?s=Offline",
+  "errors": [],
+  "px": 3.2,
+  "block": 5.9,
+  "sizes": [
+   390,
+   844,
+   390,
+   844
+  ]
+ },
+ {
+  "name": "Update",
+  "mock": "Update.dc.html",
+  "route": "/dev/screens?s=Update",
+  "status": 200,
+  "final": "/dev/screens?s=Update",
+  "errors": [],
+  "px": 11.3,
+  "block": 15,
+  "sizes": [
+   390,
+   844,
+   390,
+   844
+  ]
+ },
+ {
+  "name": "island-first",
+  "mock": "v5 darslar-island #first",
+  "route": "/tower/natural-sonlar",
+  "status": 200,
+  "final": "/tower/natural-sonlar",
+  "errors": [],
+  "px": 72.7,
+  "block": 80.6,
+  "sizes": [
+   390,
+   844,
+   390,
+   844
+  ]
+ },
+ {
+  "name": "island-progress",
+  "mock": "v5 darslar-island #progress",
+  "route": "/tower/natural-sonlar",
+  "status": 200,
+  "final": "/tower/natural-sonlar",
+  "errors": [],
+  "px": 74.9,
+  "block": 82.3,
+  "sizes": [
+   390,
+   844,
+   390,
+   844
+  ]
+ },
+ {
+  "name": "island-complete",
+  "mock": "v5 darslar-island #complete",
+  "route": "/tower/natural-sonlar",
+  "status": 200,
+  "final": "/tower/natural-sonlar",
+  "errors": [],
+  "px": 66.2,
+  "block": 75.6,
+  "sizes": [
+   390,
+   844,
+   390,
+   844
+  ]
+ },
+ {
+  "name": "island-locked",
+  "mock": "v5 darslar-island #locked",
+  "route": "/tower/natural-sonlar",
+  "status": 200,
+  "final": "/tower/natural-sonlar",
+  "errors": [],
+  "px": 71.5,
+  "block": 79.4,
+  "sizes": [
+   390,
+   844,
+   390,
+   844
+  ]
+ },
+ {
+  "name": "AIError",
+  "mock": "AIError.dc.html",
+  "route": "/dev/screens?s=AIError",
+  "status": 200,
+  "final": "/dev/screens?s=AIError",
+  "errors": [],
+  "px": 8.3,
+  "block": 13.9,
+  "sizes": [
+   390,
+   844,
+   390,
+   844
+  ]
+ },
+ {
+  "name": "LessonIntro",
+  "mock": "LessonIntro.dc.html",
+  "route": "/lesson/nat-mul?speed=4",
+  "state": {
+   "panel": "talk",
+   "step": "1"
+  },
+  "lessonLog": {
+   "LessonIntro": {
+    "panel": "talk",
+    "step": "1"
+   },
+   "LessonWrite": {
+    "panel": "talk",
+    "step": "1"
+   },
+   "Report": {
+    "panel": "talk",
+    "step": "1"
+   },
+   "LessonExit": {
+    "panel": "talk",
+    "step": "1"
+   },
+   "LessonAsk": {
+    "panel": "ask",
+    "step": "3"
+   },
+   "LessonHint": {
+    "panel": "hint",
+    "step": "3"
+   },
+   "LessonType": {
+    "panel": "type",
+    "step": "3"
+   },
+   "LessonRight": {
+    "panel": "right",
+    "step": "3"
+   },
+   "LessonListen": {
+    "panel": "listen",
+    "step": "8"
+   },
+   "afterListen": {
+    "panel": "ask",
+    "aiError": true
+   }
+  },
+  "px": 52,
+  "block": 64.6,
+  "sizes": [
+   390,
+   844,
+   390,
+   844
+  ]
+ },
+ {
+  "name": "LessonWrite",
+  "mock": "LessonWrite.dc.html",
+  "route": "/lesson/nat-mul?speed=4",
+  "state": {
+   "panel": "talk",
+   "step": "1"
+  },
+  "lessonLog": {
+   "LessonIntro": {
+    "panel": "talk",
+    "step": "1"
+   },
+   "LessonWrite": {
+    "panel": "talk",
+    "step": "1"
+   },
+   "Report": {
+    "panel": "talk",
+    "step": "1"
+   },
+   "LessonExit": {
+    "panel": "talk",
+    "step": "1"
+   },
+   "LessonAsk": {
+    "panel": "ask",
+    "step": "3"
+   },
+   "LessonHint": {
+    "panel": "hint",
+    "step": "3"
+   },
+   "LessonType": {
+    "panel": "type",
+    "step": "3"
+   },
+   "LessonRight": {
+    "panel": "right",
+    "step": "3"
+   },
+   "LessonListen": {
+    "panel": "listen",
+    "step": "8"
+   },
+   "afterListen": {
+    "panel": "ask",
+    "aiError": true
+   }
+  },
+  "px": 47,
+  "block": 60.7,
+  "sizes": [
+   390,
+   844,
+   390,
+   844
+  ]
+ },
+ {
+  "name": "Report",
+  "mock": "Report.dc.html",
+  "route": "/lesson/nat-mul?speed=4",
+  "state": {
+   "panel": "talk",
+   "step": "1"
+  },
+  "lessonLog": {
+   "LessonIntro": {
+    "panel": "talk",
+    "step": "1"
+   },
+   "LessonWrite": {
+    "panel": "talk",
+    "step": "1"
+   },
+   "Report": {
+    "panel": "talk",
+    "step": "1"
+   },
+   "LessonExit": {
+    "panel": "talk",
+    "step": "1"
+   },
+   "LessonAsk": {
+    "panel": "ask",
+    "step": "3"
+   },
+   "LessonHint": {
+    "panel": "hint",
+    "step": "3"
+   },
+   "LessonType": {
+    "panel": "type",
+    "step": "3"
+   },
+   "LessonRight": {
+    "panel": "right",
+    "step": "3"
+   },
+   "LessonListen": {
+    "panel": "listen",
+    "step": "8"
+   },
+   "afterListen": {
+    "panel": "ask",
+    "aiError": true
+   }
+  },
+  "px": 35,
+  "block": 45.7,
+  "sizes": [
+   390,
+   844,
+   390,
+   844
+  ]
+ },
+ {
+  "name": "LessonExit",
+  "mock": "LessonExit.dc.html",
+  "route": "/lesson/nat-mul?speed=4",
+  "state": {
+   "panel": "talk",
+   "step": "1"
+  },
+  "lessonLog": {
+   "LessonIntro": {
+    "panel": "talk",
+    "step": "1"
+   },
+   "LessonWrite": {
+    "panel": "talk",
+    "step": "1"
+   },
+   "Report": {
+    "panel": "talk",
+    "step": "1"
+   },
+   "LessonExit": {
+    "panel": "talk",
+    "step": "1"
+   },
+   "LessonAsk": {
+    "panel": "ask",
+    "step": "3"
+   },
+   "LessonHint": {
+    "panel": "hint",
+    "step": "3"
+   },
+   "LessonType": {
+    "panel": "type",
+    "step": "3"
+   },
+   "LessonRight": {
+    "panel": "right",
+    "step": "3"
+   },
+   "LessonListen": {
+    "panel": "listen",
+    "step": "8"
+   },
+   "afterListen": {
+    "panel": "ask",
+    "aiError": true
+   }
+  },
+  "px": 34,
+  "block": 50.2,
+  "sizes": [
+   390,
+   844,
+   390,
+   844
+  ]
+ },
+ {
+  "name": "LessonAsk",
+  "mock": "LessonAsk.dc.html",
+  "route": "/lesson/nat-mul?speed=4",
+  "state": {
+   "panel": "ask",
+   "step": "3"
+  },
+  "lessonLog": {
+   "LessonIntro": {
+    "panel": "talk",
+    "step": "1"
+   },
+   "LessonWrite": {
+    "panel": "talk",
+    "step": "1"
+   },
+   "Report": {
+    "panel": "talk",
+    "step": "1"
+   },
+   "LessonExit": {
+    "panel": "talk",
+    "step": "1"
+   },
+   "LessonAsk": {
+    "panel": "ask",
+    "step": "3"
+   },
+   "LessonHint": {
+    "panel": "hint",
+    "step": "3"
+   },
+   "LessonType": {
+    "panel": "type",
+    "step": "3"
+   },
+   "LessonRight": {
+    "panel": "right",
+    "step": "3"
+   },
+   "LessonListen": {
+    "panel": "listen",
+    "step": "8"
+   },
+   "afterListen": {
+    "panel": "ask",
+    "aiError": true
+   }
+  },
+  "px": 46.1,
+  "block": 57.6,
+  "sizes": [
+   390,
+   844,
+   390,
+   844
+  ]
+ },
+ {
+  "name": "LessonListen",
+  "mock": "LessonListen.dc.html",
+  "route": "/lesson/nat-mul?speed=4",
+  "state": {
+   "panel": "listen",
+   "step": "8"
+  },
+  "lessonLog": {
+   "LessonIntro": {
+    "panel": "talk",
+    "step": "1"
+   },
+   "LessonWrite": {
+    "panel": "talk",
+    "step": "1"
+   },
+   "Report": {
+    "panel": "talk",
+    "step": "1"
+   },
+   "LessonExit": {
+    "panel": "talk",
+    "step": "1"
+   },
+   "LessonAsk": {
+    "panel": "ask",
+    "step": "3"
+   },
+   "LessonHint": {
+    "panel": "hint",
+    "step": "3"
+   },
+   "LessonType": {
+    "panel": "type",
+    "step": "3"
+   },
+   "LessonRight": {
+    "panel": "right",
+    "step": "3"
+   },
+   "LessonListen": {
+    "panel": "listen",
+    "step": "8"
+   },
+   "afterListen": {
+    "panel": "ask",
+    "aiError": true
+   }
+  },
+  "px": 46.3,
+  "block": 55.8,
+  "sizes": [
+   390,
+   844,
+   390,
+   844
+  ]
+ },
+ {
+  "name": "LessonHint",
+  "mock": "LessonHint.dc.html",
+  "route": "/lesson/nat-mul?speed=4",
+  "state": {
+   "panel": "hint",
+   "step": "3"
+  },
+  "lessonLog": {
+   "LessonIntro": {
+    "panel": "talk",
+    "step": "1"
+   },
+   "LessonWrite": {
+    "panel": "talk",
+    "step": "1"
+   },
+   "Report": {
+    "panel": "talk",
+    "step": "1"
+   },
+   "LessonExit": {
+    "panel": "talk",
+    "step": "1"
+   },
+   "LessonAsk": {
+    "panel": "ask",
+    "step": "3"
+   },
+   "LessonHint": {
+    "panel": "hint",
+    "step": "3"
+   },
+   "LessonType": {
+    "panel": "type",
+    "step": "3"
+   },
+   "LessonRight": {
+    "panel": "right",
+    "step": "3"
+   },
+   "LessonListen": {
+    "panel": "listen",
+    "step": "8"
+   },
+   "afterListen": {
+    "panel": "ask",
+    "aiError": true
+   }
+  },
+  "px": 50.4,
+  "block": 64.6,
+  "sizes": [
+   390,
+   844,
+   390,
+   844
+  ]
+ },
+ {
+  "name": "LessonType",
+  "mock": "LessonType.dc.html",
+  "route": "/lesson/nat-mul?speed=4",
+  "state": {
+   "panel": "type",
+   "step": "3"
+  },
+  "lessonLog": {
+   "LessonIntro": {
+    "panel": "talk",
+    "step": "1"
+   },
+   "LessonWrite": {
+    "panel": "talk",
+    "step": "1"
+   },
+   "Report": {
+    "panel": "talk",
+    "step": "1"
+   },
+   "LessonExit": {
+    "panel": "talk",
+    "step": "1"
+   },
+   "LessonAsk": {
+    "panel": "ask",
+    "step": "3"
+   },
+   "LessonHint": {
+    "panel": "hint",
+    "step": "3"
+   },
+   "LessonType": {
+    "panel": "type",
+    "step": "3"
+   },
+   "LessonRight": {
+    "panel": "right",
+    "step": "3"
+   },
+   "LessonListen": {
+    "panel": "listen",
+    "step": "8"
+   },
+   "afterListen": {
+    "panel": "ask",
+    "aiError": true
+   }
+  },
+  "px": 54.3,
+  "block": 61.8,
+  "sizes": [
+   390,
+   844,
+   390,
+   844
+  ]
+ },
+ {
+  "name": "LessonRight",
+  "mock": "LessonRight.dc.html",
+  "route": "/lesson/nat-mul?speed=4",
+  "state": {
+   "panel": "right",
+   "step": "3"
+  },
+  "lessonLog": {
+   "LessonIntro": {
+    "panel": "talk",
+    "step": "1"
+   },
+   "LessonWrite": {
+    "panel": "talk",
+    "step": "1"
+   },
+   "Report": {
+    "panel": "talk",
+    "step": "1"
+   },
+   "LessonExit": {
+    "panel": "talk",
+    "step": "1"
+   },
+   "LessonAsk": {
+    "panel": "ask",
+    "step": "3"
+   },
+   "LessonHint": {
+    "panel": "hint",
+    "step": "3"
+   },
+   "LessonType": {
+    "panel": "type",
+    "step": "3"
+   },
+   "LessonRight": {
+    "panel": "right",
+    "step": "3"
+   },
+   "LessonListen": {
+    "panel": "listen",
+    "step": "8"
+   },
+   "afterListen": {
+    "panel": "ask",
+    "aiError": true
+   }
+  },
+  "px": 38.4,
+  "block": 53.8,
+  "sizes": [
+   390,
+   844,
+   390,
+   844
+  ]
+ }
+]
