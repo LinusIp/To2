@@ -1,10 +1,10 @@
-// feat/inclusive-2: real text scaling, game narration + voice answers, Juftini top cards, typed board, profiles.
+// feat/inclusive-2: real text scaling, voice answers, typed board, profiles.
 import { describe, expect, it } from "vitest";
 import postcss from "postcss";
 import textScale, { isFontSizeProp, scaleFontSize } from "../../../scripts/postcss/text-scale.mjs";
 import { parseSmallNumber, parseVoiceCommand } from "./commands";
 import { toVoiceDetail } from "./bus";
-import { boardLines, narrateGameQuestion, typedEl } from "./narrator";
+import { boardLines, typedEl } from "./narrator";
 import { DEFAULTS, PRESETS, togglePreset } from "./settings";
 import type { BoardEl } from "@/lib/board/model";
 
@@ -33,24 +33,14 @@ describe("text scaling (PostCSS) — font sizes scale, layout does not", () => {
   });
 });
 
-describe("games by voice", () => {
-  it("reads a game question with numbered choices", () => {
-    expect(narrateGameQuestion("1/2 + 1/4 = ?", ["3/4", "2/6"])).toBe(
-      "ikkidan bir qo'shuv to'rtdan bir nechaga teng? Birinchi javob: to'rtdan uch. Ikkinchi javob: oltidan ikki. Raqamini ayting, masalan: «javob bir».",
-    );
-  });
+describe("answers by voice", () => {
   it('"javob bir…to\'rt" and "javob A–D" → {command:"answer", n}', () => {
     const wire = (s: string) => toVoiceDetail(parseVoiceCommand(s)!);
     expect(wire("javob bir")).toEqual({ command: "answer", n: 1 });
     expect(wire("javob to'rt")).toEqual({ command: "answer", n: 4 });
     expect(wire("javob C")).toEqual({ command: "answer", n: 3 });
   });
-  it('Juftini top: "karta …" flips a card', () => {
-    expect(parseVoiceCommand("karta besh")).toEqual({ type: "card", n: 5 });
-    expect(parseVoiceCommand("karta o'n ikki")).toEqual({ type: "card", n: 12 });
-    expect(parseVoiceCommand("kartochka 16")).toEqual({ type: "card", n: 16 });
-    expect(toVoiceDetail({ type: "card", n: 7 })).toEqual({ command: "card", n: 7 });
-    expect(parseVoiceCommand("karta")).toBeNull();
+  it("small Uzbek numbers", () => {
     expect(parseSmallNumber(["on", "olti"])).toBe(16);
     expect(parseSmallNumber(["yuz"])).toBeNull();
   });
@@ -72,10 +62,10 @@ describe("typed board", () => {
 });
 
 describe("profiles", () => {
-  it("motor → untimed games; dyslexia and vision → typed board", () => {
-    expect(PRESETS.motor.untimed).toBe(true);
+  it("motor → hands-free + big targets; dyslexia and vision → typed board", () => {
+    expect(PRESETS.motor).toEqual({ handsFree: true, bigTargets: true });
     expect(togglePreset(DEFAULTS, "focus").typedBoard).toBe(true);
     expect(togglePreset(DEFAULTS, "vision").typedBoard).toBe(true);
-    expect(togglePreset(togglePreset(DEFAULTS, "motor"), "motor").untimed).toBe(false);
+    expect(togglePreset(togglePreset(DEFAULTS, "motor"), "motor").handsFree).toBe(false);
   });
 });

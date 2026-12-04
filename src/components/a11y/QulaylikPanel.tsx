@@ -181,7 +181,6 @@ export function OptionList({ heading = true }: { heading?: boolean }) {
         <OptionSwitch k="calm" label={t.a11y.calm} />
         <OptionSwitch k="dyslexiaFont" label={t.a11y.dyslexiaFont} />
         <OptionSwitch k="typedBoard" label={t.a11y.typedBoard} />
-        <OptionSwitch k="untimed" label={t.a11y.untimed} />
       </Card>
       <Card tone="line" className="flex flex-wrap items-center justify-between gap-stack px-4 py-3.5">
         <span className="text-body font-extrabold">{t.a11y.textScale}</span>

@@ -210,8 +210,6 @@ export const sx = {
     contrast: "Yuqori kontrast",
     calm: "Sokin rejim",
     calmSub: "Animatsiya va tebranishsiz",
-    noTimer: "Vaqtsiz o‘yinlar",
-    noTimerSub: "Taymer o‘chadi",
     more: "Boshqa qulayliklar",
     moreSub: "Ko‘rish, eshitish, harakat",
     sound: "Ovoz va eslatma",

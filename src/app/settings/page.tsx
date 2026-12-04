@@ -1,6 +1,6 @@
 "use client";
 // "Sozlamalar" (design v4 Settings), on the grey ground: grouped lists.
-//   QULAYLIK          text size (stepper 100 / 125 / 150 %), high contrast, calm mode, untimed games, all the other
+//   QULAYLIK          text size (stepper 100 / 125 / 150 %), high contrast, calm mode, all the other
 //                     options (→ /qulaylik)
 //   OVOZ VA ESLATMA   sound effects, the tutor's voice speed (cycles slow → normal → fast), the daily reminder
 //   OTA-ONALAR UCHUN  the parent panel (PIN), reported answers
@@ -80,7 +80,6 @@ export default function SettingsPage() {
           <ListRow icon="eye" title={sx.settings.textSize} right={<Stepper label={sx.settings.textSize} value={`${Math.round(SCALES[scaleIx] * 100)}%`} canDecrease={scaleIx > 0} canIncrease={scaleIx < SCALES.length - 1} onDecrease={() => a.set({ textScale: SCALES[scaleIx - 1] })} onIncrease={() => a.set({ textScale: SCALES[scaleIx + 1] })} />} />
           <SwitchRow icon="eye" title={sx.settings.contrast} checked={a.highContrast} onChange={(v) => a.set({ highContrast: v })} />
           <SwitchRow icon="brain" title={sx.settings.calm} subtitle={sx.settings.calmSub} checked={a.calm} onChange={(v) => a.set({ calm: v })} />
-          <SwitchRow icon="hand" title={sx.settings.noTimer} subtitle={sx.settings.noTimerSub} checked={a.untimed} onChange={(v) => a.set({ untimed: v })} />
           <ListRow icon="ear" title={sx.settings.more} subtitle={sx.settings.moreSub} href="/qulaylik?next=/settings" />
         </ListGroup>
 

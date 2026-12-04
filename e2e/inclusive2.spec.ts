@@ -1,5 +1,5 @@
-// feat/inclusive-2 (docs/INCLUSIVE.md): real text scaling with no horizontal overflow at 360/375 px,
-// voice answers in the games through "to2:voice", motor profile → untimed Tezkor hisob, profile cards.
+// feat/inclusive-2 (docs/INCLUSIVE.md): real text scaling with no horizontal overflow at 360/375 px, profile cards,
+// typed board. (The games and their voice / untimed tests were removed with the games: chore/focus-core-tutor.)
 // Screenshots → test-results/inclusive-2/ (SHOTS=1 → docs/screenshots/inclusive-2/, committed). TTS is stubbed: 0 VoiceLab credits.
 import { expect, test, type Page } from "@playwright/test";
 
@@ -52,10 +52,10 @@ const PAGES: { name: string; go: (p: Page) => Promise<void> }[] = [
     },
   },
   {
-    name: "game",
+    name: "practice",
     go: async (p) => {
-      await p.goto(`/games/tower?skill=${SKILL}`);
-      await expect(p.getByTestId("game-question")).not.toHaveText(/Yuklanmoqda|yuklan/i, { timeout: 20_000 });
+      await p.goto(`/practice/${SKILL}`);
+      await expect(p.getByTestId("quiz-question")).toBeVisible({ timeout: 20_000 });
     },
   },
 ];
@@ -89,29 +89,6 @@ test("text 150 %: the board writing is also shown large as typed text", async ({
   expect(size).toBeGreaterThanOrEqual(33); // 22 px × 1.5
 });
 
-test("games: a spoken answer (to2:voice) picks the choice once; voice hint shown", async ({ page }) => {
-  await guest(page, { voiceFirst: true });
-  await page.goto(`/games/tower?skill=${SKILL}`);
-  await expect(page.getByTestId("game-choice").first()).toBeEnabled({ timeout: 20_000 });
-  await expect(page.getByTestId("game-voice-hint")).toBeVisible();
-  const reqs: string[] = [];
-  page.on("request", (r) => r.url().includes("/api/games/answer") && reqs.push(r.url()));
-  await page.evaluate(() => window.dispatchEvent(new CustomEvent("to2:voice", { detail: { command: "answer", n: 2 }, cancelable: true })));
-  await expect(page.locator('[data-testid="game-choice"][data-state]').first()).toBeVisible();
-  // the same command again while the answer is shown is ignored (no double submit)
-  await page.evaluate(() => window.dispatchEvent(new CustomEvent("to2:voice", { detail: { command: "answer", n: 3 }, cancelable: true })));
-  await page.waitForTimeout(500);
-  expect(reqs.length).toBeLessThanOrEqual(1);
-});
-
-test("motor profile: Tezkor hisob plays untimed", async ({ page }) => {
-  await guest(page, { handsFree: true, bigTargets: true, untimed: true, presets: ["motor"] });
-  await page.goto(`/games/speed?skill=${SKILL}`);
-  const box = page.getByTestId("speed-untimed");
-  await expect(box).toBeChecked();
-  await expect(box).toBeDisabled();
-});
-
 test("profile cards: switches, what was switched on, sample, device-only note", async ({ page }) => {
   await guest(page, {});
   await page.goto("/qulaylik?next=/home");
@@ -124,10 +101,8 @@ test("profile cards: switches, what was switched on, sample, device-only note", 
     await expect(motor).toHaveAttribute("aria-checked", "true", { timeout: 1500 });
   }).toPass({ timeout: 20_000 });
   await expect(page.getByTestId("preset-motor-enabled")).toContainText("ovozli buyruqlar");
-  await expect(page.getByTestId("preset-motor-enabled")).toContainText("vaqt cheklovi yo'q");
   await expect(page.getByTestId("a11y-sample")).toBeVisible();
   await expect(page.getByTestId("a11y-device-only")).toContainText("faqat shu qurilmada");
-  expect(await page.evaluate(() => document.documentElement.dataset.untimed)).toBe("1");
 });
 
 for (const width of [360, 375]) {

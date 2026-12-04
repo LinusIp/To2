@@ -16,8 +16,6 @@ export interface A11ySettings {
   bigCaptions: boolean;
   /** vibration cue on each new step (navigator.vibrate) */
   vibrate: boolean;
-  /** motor: no timers anywhere (Tezkor hisob plays untimed) */
-  untimed: boolean;
   /** dyslexia / low vision: the board's writing also as clear typed text */
   typedBoard: boolean;
   /** motor: hands-free voice commands while the lesson waits */
@@ -40,7 +38,6 @@ export const DEFAULTS: A11ySettings = {
   voiceFirst: false,
   highContrast: false,
   textScale: 1,
-  untimed: false,
   typedBoard: false,
   bigCaptions: false,
   vibrate: false,
@@ -57,7 +54,7 @@ export const DEFAULTS: A11ySettings = {
 export const PRESETS: Record<PresetId, Partial<A11ySettings>> = {
   vision: { voiceFirst: true, highContrast: true, textScale: 1.5, bigTargets: true, typedBoard: true },
   hearing: { bigCaptions: true, vibrate: true },
-  motor: { handsFree: true, bigTargets: true, untimed: true },
+  motor: { handsFree: true, bigTargets: true },
   focus: { calm: true, dyslexiaFont: true, typedBoard: true, speechRate: 0.9 },
 };
 
@@ -156,7 +153,6 @@ export function applyA11y(s: Store) {
   flag("dyslexia", s.dyslexiaFont);
   flag("captions", s.bigCaptions);
   flag("typedBoard", s.typedBoard);
-  flag("untimed", s.untimed);
   if (s.textScale !== 1) d.text = String(Math.round(s.textScale * 100));
   else delete d.text;
 }

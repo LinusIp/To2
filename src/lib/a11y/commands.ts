@@ -19,8 +19,7 @@ export type VoiceCommand =
   | { type: "prevBuilding" }
   | { type: "open" }
   | { type: "back" }
-  /** Juftini top: "karta besh" / "karta 12" → card n */
-  | { type: "card"; n: number };
+
 
 /** How the letters are said / misheard in Uzbek: A "a", B "be", C "se/si/ce", D "de/di" */
 const LETTER_WORDS: Record<string, Letter> = {
@@ -87,12 +86,7 @@ export function parseVoiceCommand(text: string): VoiceCommand | null {
   const has = (p: string) => ws.some((w) => w.startsWith(p));
   const phrase = ws.join(" ");
 
-  // Juftini top: "karta besh", "kartochka 12", "karta o'n ikki"
-  if (/^kart/.test(ws[0] ?? "") && ws.length >= 2) {
-    const n = parseSmallNumber(ws.slice(1));
-    if (n && n >= 1 && n <= 20) return { type: "card", n };
-  }
-  // town / games (before "uyga" = home and "keyingi" = continue)
+  // town (before "uyga" = home and "keyingi" = continue)
   if (/(^| )(keyingi|keyingisi|navbatdagi) (bino|uy)/.test(phrase)) return { type: "nextBuilding" };
   if (/(^| )(oldingi|oldingisi) (bino|uy)/.test(phrase)) return { type: "prevBuilding" };
   if (ws.length <= 3 && ws.some((w) => OPEN_WORDS.has(w))) return { type: "open" };
