@@ -17,9 +17,9 @@
       "id": "ms-what",
       "text": "Massani em harfi bilan belgilaymiz va kilogrammda o‘lchaymiz.",
       "chalk": [
-        { "op": "write", "id": "m", "x": 40, "y": 30, "text": "m — massa", "size": "m" },
+        { "op": "write", "id": "m", "x": 24, "y": 9, "text": "m — massa", "size": "m" },
         { "op": "divider", "id": "div", "x": 640 },
-        { "op": "write", "id": "u1", "x": 660, "y": 40, "text": "1 kg = 1000 g", "size": "s", "color": "yellow" }
+        { "op": "write", "id": "u1", "x": 653, "y": 37, "text": "1 kg = 1000 g", "size": "s", "color": "yellow" }
       ]
     },
     {
@@ -29,7 +29,7 @@
       "emotion": "neutral",
       "gesture": "point",
       "look": "board",
-      "chalk": [{ "op": "write", "id": "u2", "x": 660, "y": 92, "text": "1 t = 1000 kg", "size": "s", "color": "yellow" }]
+      "chalk": [{ "op": "write", "id": "u2", "x": 653, "y": 104, "text": "1 t = 1000 kg", "size": "s", "color": "yellow" }]
     },
     {
       "kind": "ask",
@@ -58,7 +58,7 @@
       "kind": "write",
       "id": "ms-mix",
       "text": "Endi qo‘shamiz: ikki kilogramm guruch va besh yuz gramm tuz.",
-      "chalk": [{ "op": "write", "id": "q", "x": 40, "y": 105, "text": "2 kg + 500 g = ?", "size": "m" }]
+      "chalk": [{ "op": "erase", "target": "all" }, { "op": "write", "id": "q", "x": 24, "y": 28, "text": "2 kg + 500 g = ?", "size": "m" }]
     },
     {
       "kind": "say",
@@ -67,7 +67,7 @@
       "emotion": "neutral",
       "gesture": "point",
       "look": "board",
-      "chalk": [{ "op": "write", "id": "c1", "x": 660, "y": 144, "text": "2 kg = 2000 g", "size": "s", "color": "yellow" }]
+      "chalk": [{ "op": "write", "id": "c1", "x": 645, "y": 134, "text": "2 kg = 2000 g", "size": "s", "color": "yellow" }]
     },
     {
       "kind": "ask",
@@ -97,10 +97,10 @@
       "id": "ms-answer",
       "text": "Javob: ikki ming besh yuz gramm.",
       "chalk": [
-        { "op": "write", "id": "calc", "x": 40, "y": 180, "text": "2000 g + 500 g =", "size": "m" },
-        { "op": "write", "id": "ans", "x": 80, "y": 260, "text": "2500 g", "size": "m", "color": "yellow" },
-        { "op": "ellipse", "id": "ring", "x": 49, "y": 240, "w": 301, "h": 114, "color": "yellow" },
-        { "op": "tick", "id": "ok", "x": 358, "y": 285 }
+        { "op": "write", "id": "calc", "x": 24, "y": 206, "text": "2000 g + 500 g =", "size": "m" },
+        { "op": "write", "id": "ans", "x": 64, "y": 315, "text": "2500 g", "size": "m", "color": "yellow" },
+        { "op": "ellipse", "id": "ring", "x": 45, "y": 292, "w": 331, "h": 135, "color": "yellow" },
+        { "op": "tick", "id": "ok", "x": 384, "y": 348 }
       ]
     },
     {
@@ -111,8 +111,9 @@
       "gesture": "point",
       "look": "board",
       "chalk": [
-        { "op": "write", "id": "in", "x": 40, "y": 380, "text": "m katta: siljitish qiyin", "size": "s" },
-        { "op": "write", "id": "cart", "x": 40, "y": 440, "text": "bo‘sh yoki yukli?", "size": "s" }
+        { "op": "erase", "target": "all" },
+        { "op": "write", "id": "in", "x": 24, "y": 28, "text": "m katta: siljitish qiyin", "size": "s" },
+        { "op": "write", "id": "cart", "x": 24, "y": 102, "text": "bo‘sh yoki yukli?", "size": "s" }
       ]
     },
     {
@@ -141,7 +142,7 @@
     {
       "kind": "write",
       "id": "ms-cart-done",
-      "chalk": [{ "op": "write", "id": "cart", "x": 40, "y": 440, "text": "yukli: siljitish qiyin", "size": "s", "color": "green" }]
+      "chalk": [{ "op": "write", "id": "cart", "x": 24, "y": 102, "text": "yukli: siljitish qiyin", "size": "s", "color": "green" }]
     },
     {
       "kind": "say",

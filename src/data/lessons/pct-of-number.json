@@ -17,19 +17,19 @@
       "kind": "write",
       "id": "p-def",
       "text": "Foiz, bu yuzdan bir qism.",
-      "chalk": [{ "op": "write", "id": "def", "x": 40, "y": 30, "text": "1% = 1/100", "size": "m" }]
+      "chalk": [{ "op": "write", "id": "def", "x": 10, "y": 27, "text": "1% = 1/100", "size": "m" }]
     },
     {
       "kind": "write",
       "id": "p-task",
       "text": "Kutubxonada bir yuz yigirmata kitob bor, ularning yigirma besh foizi ertak. Ertak kitoblar nechta?",
-      "chalk": [{ "op": "write", "id": "task", "x": 40, "y": 100, "text": "120 ning 25% i = ?", "size": "m", "color": "yellow" }]
+      "chalk": [{ "op": "write", "id": "task", "x": 10, "y": 108, "text": "120 ning 25% i = ?", "size": "m", "color": "yellow" }]
     },
     {
       "kind": "write",
       "id": "p-frac",
       "text": "Yigirma besh foiz, bu yuzdan yigirma besh.",
-      "chalk": [{ "op": "latex", "id": "p1", "x": 40, "y": 190, "tex": "25\\% = \\frac{25}{100} = ?", "size": "m" }]
+      "chalk": [{ "op": "latex", "id": "p1", "x": 10, "y": 216, "tex": "25\\% = \\frac{25}{100} = ?", "size": "m" }]
     },
     {
       "kind": "ask",
@@ -59,19 +59,23 @@
       "id": "p-quarter",
       "text": "Butunni to‘rt bo‘lakka bo‘lamiz va bittasini olamiz.",
       "chalk": [
-        { "op": "latex", "id": "p1", "x": 40, "y": 190, "tex": "25\\% = \\frac{25}{100} = \\frac{1}{4}", "size": "m" },
-        { "op": "divider", "id": "div", "x": 640 },
-        { "op": "write", "id": "c1", "x": 670, "y": 40, "text": "25 : 25 = 1", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "c2", "x": 670, "y": 92, "text": "100 : 25 = 4", "size": "s", "color": "yellow" },
-        { "op": "arrow", "id": "a1", "from": [658, 112], "to": [470, 236], "bend": 10, "color": "yellow" },
-        { "op": "fractionbar", "id": "bar", "x": 670, "y": 200, "w": 300, "h": 44, "parts": 4, "filled": 1, "color": "green", "label": "1/4" }
+        { "op": "latex", "id": "p1", "x": 10, "y": 216, "tex": "25\\% = \\frac{25}{100} = \\frac{1}{4}", "size": "m" },
+        { "op": "divider", "id": "div", "x": 697 },
+        { "op": "write", "id": "c1", "x": 720, "y": 38, "text": "25 : 25 = 1", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "c2", "x": 720, "y": 89, "text": "100 : 25 = 4", "size": "s", "color": "yellow" },
+        { "op": "arrow", "id": "a1", "from": [705, 113], "to": [538, 272], "bend": 10, "color": "yellow" },
+        { "op": "fractionbar", "id": "bar", "x": 720, "y": 179, "w": 240, "h": 44, "parts": 4, "filled": 1, "color": "green", "label": "1/4" }
       ]
     },
     {
       "kind": "write",
       "id": "p-trap",
       "text": "Bir yuz yigirmadan yigirma beshni ayiramiz.",
-      "chalk": [{ "op": "write", "id": "wrong", "x": 40, "y": 330, "text": "120 − 25 = 95", "size": "m" }]
+      "chalk": [
+        { "op": "erase", "target": "all" },
+        { "op": "write", "id": "task", "x": 24, "y": 28, "text": "120 ning 25% i = ?", "size": "m", "color": "yellow" },
+        { "op": "write", "id": "wrong", "x": 24, "y": 154, "text": "120 − 25 = 95", "size": "m" }
+      ]
     },
     {
       "kind": "say",
@@ -86,7 +90,7 @@
       "kind": "write",
       "id": "p-div",
       "text": "Chorak qismni topish uchun sonni to‘rtga bo‘lamiz.",
-      "chalk": [{ "op": "write", "id": "calc", "x": 40, "y": 405, "text": "120 : 4 =", "size": "m" }]
+      "chalk": [{ "op": "write", "id": "calc", "x": 24, "y": 240, "text": "120 : 4 =", "size": "m" }]
     },
     {
       "kind": "ask",
@@ -119,16 +123,16 @@
       "id": "p-answer",
       "text": "Javob: o‘ttizta ertak kitob.",
       "chalk": [
-        { "op": "write", "id": "ans", "x": 310, "y": 405, "text": "30", "size": "m", "color": "yellow" },
-        { "op": "ellipse", "id": "ring", "x": 290, "y": 387, "w": 125, "h": 84, "color": "yellow" },
-        { "op": "tick", "id": "ok", "x": 420, "y": 410 }
+        { "op": "write", "id": "ans", "x": 349, "y": 240, "text": "30", "size": "m", "color": "yellow" },
+        { "op": "ellipse", "id": "ring", "x": 349, "y": 219, "w": 112, "h": 100, "color": "yellow" },
+        { "op": "tick", "id": "ok", "x": 466, "y": 250 }
       ]
     },
     {
       "kind": "write",
       "id": "p-try",
       "text": "Endi o‘zing sinab ko‘r.",
-      "chalk": [{ "op": "write", "id": "try", "x": 40, "y": 500, "text": "80 ning 50% i = ?", "size": "s" }]
+      "chalk": [{ "op": "write", "id": "try", "x": 24, "y": 331, "text": "80 ning 50% i = ?", "size": "s" }]
     },
     {
       "kind": "ask",
@@ -149,7 +153,7 @@
       "emotion": "excited",
       "gesture": "celebrate",
       "look": "learner",
-      "chalk": [{ "op": "write", "id": "try", "x": 40, "y": 500, "text": "80 ning 50% i = 40", "size": "s", "color": "green" }]
+      "chalk": [{ "op": "write", "id": "try", "x": 24, "y": 331, "text": "80 ning 50% i = 40", "size": "s", "color": "green" }]
     }
   ]
 }

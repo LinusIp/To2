@@ -1,0 +1,3885 @@
+{
+ "en-alphabet": {
+  "id": "path-en-alphabet",
+  "skillId": "en-alphabet",
+  "title": "Alifbo va harflar talaffuzi",
+  "skills": [
+   "en-alphabet"
+  ],
+  "steps": [
+   {
+    "kind": "say",
+    "id": "ea-hello",
+    "text": "Salom, men {tutor}! Bugun ingliz alifbosini o‘rganamiz.",
+    "emotion": "happy",
+    "gesture": "wave",
+    "look": "learner"
+   },
+   {
+    "kind": "ask",
+    "id": "ea-ask-26",
+    "text": "Ingliz alifbosida nechta harf bor? Taxmin qil!",
+    "expect": {
+     "kind": "number",
+     "answer": "26",
+     "choices": [
+      "26",
+      "29",
+      "33"
+     ]
+    },
+    "answerMode": "choice",
+    "skills": [
+     "en-alphabet"
+    ],
+    "hints": [
+     "O‘zbek alifbosidan kamroq: inglizchada o‘, g‘, sh va ch harflari yo‘q.",
+     "Yigirma oltita."
+    ],
+    "right": "To‘g‘ri, yigirma olti harf!",
+    "wrong": "Deyarli! Ingliz alifbosi o‘zbek alifbosidan qisqaroq.",
+    "distractors": [
+     {
+      "answer": "29",
+      "misconception": "uzbek-alphabet-count",
+      "feedback": "Yigirma to‘qqiz, bu o‘zbek lotin alifbosi. Ingliz alifbosida yigirma olti harf bor."
+     },
+     {
+      "answer": "33",
+      "misconception": "russian-alphabet-count",
+      "feedback": "O‘ttiz uch, bu rus alifbosi. Ingliz alifbosida yigirma olti harf bor."
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "ea-board",
+    "text": "Mana ular, yigirma olti harf. Unli harflarni ko‘k rangda yozdim."
+   },
+   {
+    "kind": "say",
+    "id": "ea-names1",
+    "text": "Harflarning nomi o‘zbekchadan farq qiladi. Birinchi harf ey deb o‘qiladi.",
+    "emotion": "neutral",
+    "gesture": "point",
+    "look": "board",
+    "english": [
+     {
+      "word": "A",
+      "say": "ey"
+     }
+    ]
+   },
+   {
+    "kind": "say",
+    "id": "ea-names2",
+    "text": "Beshinchi harf i deb o‘qiladi. To‘qqizinchisi esa ay.",
+    "emotion": "neutral",
+    "gesture": "point",
+    "look": "board",
+    "english": [
+     {
+      "word": "E",
+      "say": "i"
+     },
+     {
+      "word": "I",
+      "say": "ay"
+     }
+    ]
+   },
+   {
+    "kind": "ask",
+    "id": "ea-ask-a",
+    "text": "Men ey deyman. Bu qaysi harf?",
+    "expect": {
+     "kind": "choice",
+     "answer": "A",
+     "choices": [
+      "E",
+      "A",
+      "I"
+     ]
+    },
+    "answerMode": "choice",
+    "skills": [
+     "en-alphabet"
+    ],
+    "hints": [
+     "Doskaga qara: ey, bu alifboning birinchi harfi.",
+     "Ey deb o‘qiladigan harf alifboda birinchi turadi."
+    ],
+    "right": "To‘g‘ri, bu A harfi!",
+    "wrong": "Deyarli! Doskadagi harflar nomiga qara.",
+    "distractors": [
+     {
+      "answer": "E",
+      "misconception": "a-e-name-swap",
+      "feedback": "E harfi ey emas, i deb o‘qiladi. Bizga birinchi harf kerak."
+     },
+     {
+      "answer": "I",
+      "misconception": "a-i-name-swap",
+      "feedback": "Bu harf ay deb o‘qiladi. Bizga esa birinchi harf kerak."
+     }
+    ],
+    "english": [
+     {
+      "word": "A",
+      "say": "ey"
+     },
+     {
+      "word": "E",
+      "say": "i"
+     },
+     {
+      "word": "I",
+      "say": "ay"
+     }
+    ]
+   },
+   {
+    "kind": "ask",
+    "id": "ea-ask-i",
+    "text": "Endi men ay deyman. Qaysi harf?",
+    "expect": {
+     "kind": "choice",
+     "answer": "I",
+     "choices": [
+      "I",
+      "A",
+      "E"
+     ]
+    },
+    "answerMode": "choice",
+    "skills": [
+     "en-alphabet"
+    ],
+    "hints": [
+     "Doskada ay deb o‘qiladigan harfni top.",
+     "Bu harf o‘zbekcha i ga o‘xshaydi, lekin nomi ay."
+    ],
+    "right": "Barakalla, to‘g‘ri topding!",
+    "wrong": "Hechqisi yo‘q! Doskadagi nomlarga qara.",
+    "distractors": [
+     {
+      "answer": "A",
+      "misconception": "a-i-name-swap",
+      "feedback": "Birinchi harfning nomi ey. Ay deb o‘qiladigani boshqa harf."
+     },
+     {
+      "answer": "E",
+      "misconception": "e-i-name-swap",
+      "feedback": "Bu harfning nomi i, ay emas. Doskaga yana bir qara."
+     }
+    ],
+    "english": [
+     {
+      "word": "I",
+      "say": "ay"
+     },
+     {
+      "word": "A",
+      "say": "ey"
+     },
+     {
+      "word": "E",
+      "say": "i"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "ea-spell",
+    "text": "Endi harflardan so‘z yasaymiz."
+   },
+   {
+    "kind": "ask",
+    "id": "ea-ask-cat",
+    "text": "Si-ey-ti: bu qaysi so‘z?",
+    "expect": {
+     "kind": "choice",
+     "answer": "cat",
+     "choices": [
+      "cat",
+      "kat",
+      "set"
+     ]
+    },
+    "answerMode": "choice",
+    "skills": [
+     "en-alphabet"
+    ],
+    "hints": [
+     "Birinchi harf si, u C harfi.",
+     "Ikkinchi harf ey, u A harfi."
+    ],
+    "right": "To‘g‘ri, ket! Ya’ni mushuk.",
+    "wrong": "Deyarli! Doskadagi harflarni birma-bir o‘qi.",
+    "distractors": [
+     {
+      "answer": "kat",
+      "misconception": "spell-by-uzbek-sound",
+      "feedback": "Bu so‘z o‘zbekcha eshitilganidek yozilmaydi. Birinchi harf si, u C harfi."
+     },
+     {
+      "answer": "set",
+      "misconception": "a-e-name-swap",
+      "feedback": "Ikkinchi harf ey, u A harfi. Shuning uchun so‘z E bilan emas, A bilan yoziladi."
+     }
+    ],
+    "english": [
+     {
+      "word": "C-A-T",
+      "say": "si-ey-ti"
+     },
+     {
+      "word": "cat",
+      "say": "ket"
+     },
+     {
+      "word": "C",
+      "say": "si"
+     },
+     {
+      "word": "A",
+      "say": "ey"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "ea-answer",
+    "text": "Javob: ket, ya’ni mushuk.",
+    "english": [
+     {
+      "word": "cat",
+      "say": "ket"
+     }
+    ]
+   },
+   {
+    "kind": "say",
+    "id": "ea-bye",
+    "text": "Sen ingliz alifbosi bilan tanishding! Harflarning nomini takrorlab yur.",
+    "emotion": "excited",
+    "gesture": "celebrate",
+    "look": "learner"
+   }
+  ]
+ },
+ "en-articles": {
+  "id": "path-en-articles",
+  "skillId": "en-articles",
+  "title": "Artikllar: a / an / the",
+  "skills": [
+   "en-articles"
+  ],
+  "steps": [
+   {
+    "kind": "say",
+    "id": "er-hello",
+    "text": "Salom, men {tutor}! Bugun artikllarni o‘rganamiz: o‘zbek tilida ular yo‘q, inglizchada esa bor.",
+    "emotion": "happy",
+    "gesture": "wave",
+    "look": "learner"
+   },
+   {
+    "kind": "write",
+    "id": "er-a",
+    "text": "Bitta narsani birinchi marta aytsak, oldiga artikl qo‘yamiz: e buk.",
+    "english": [
+     {
+      "word": "a",
+      "say": "e"
+     },
+     {
+      "word": "book",
+      "say": "buk"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "er-an",
+    "text": "So‘z unli tovush bilan boshlansa, artikl en bo‘ladi.",
+    "english": [
+     {
+      "word": "an",
+      "say": "en"
+     }
+    ]
+   },
+   {
+    "kind": "say",
+    "id": "er-the",
+    "text": "Hammaga tanish yoki yagona narsa oldida ze qo‘yamiz. Masalan, quyosh: san.",
+    "emotion": "neutral",
+    "gesture": "point",
+    "look": "board",
+    "english": [
+     {
+      "word": "the",
+      "say": "ze"
+     },
+     {
+      "word": "sun",
+      "say": "san"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "er-q1",
+    "text": "Endi sen tanla: tuxum, ya’ni eg.",
+    "english": [
+     {
+      "word": "egg",
+      "say": "eg"
+     }
+    ]
+   },
+   {
+    "kind": "ask",
+    "id": "er-ask-an",
+    "text": "Bo‘sh joyga qaysi artikl keladi?",
+    "expect": {
+     "kind": "choice",
+     "answer": "an",
+     "choices": [
+      "a",
+      "an",
+      "the"
+     ],
+     "prompt": "___ egg"
+    },
+    "answerMode": "choice",
+    "skills": [
+     "en-articles"
+    ],
+    "hints": [
+     "Eg so‘zi qaysi tovush bilan boshlanadi?",
+     "Unli tovush oldida en qo‘yamiz."
+    ],
+    "right": "To‘g‘ri, en eg! Bitta tuxum.",
+    "wrong": "Deyarli! So‘zning birinchi tovushiga qara.",
+    "distractors": [
+     {
+      "answer": "a",
+      "misconception": "a-before-vowel",
+      "feedback": "Bu so‘z unli tovush bilan boshlanadi. Unli oldida e emas, en qo‘yamiz."
+     },
+     {
+      "answer": "the",
+      "misconception": "the-for-first-mention",
+      "feedback": "Ze tanish narsa uchun. Tuxum haqida birinchi marta gapiryapmiz."
+     }
+    ],
+    "english": [
+     {
+      "word": "an",
+      "say": "en"
+     },
+     {
+      "word": "a",
+      "say": "e"
+     },
+     {
+      "word": "the",
+      "say": "ze"
+     },
+     {
+      "word": "egg",
+      "say": "eg"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "er-q1-done"
+   },
+   {
+    "kind": "write",
+    "id": "er-q2",
+    "text": "Yana bittasi: osmondagi oy, ya’ni mun.",
+    "english": [
+     {
+      "word": "moon",
+      "say": "mun"
+     }
+    ]
+   },
+   {
+    "kind": "ask",
+    "id": "er-ask-the",
+    "text": "Oy bitta, hammaga tanish. Qaysi artikl keladi?",
+    "expect": {
+     "kind": "choice",
+     "answer": "the",
+     "choices": [
+      "a",
+      "an",
+      "the"
+     ],
+     "prompt": "___ moon"
+    },
+    "answerMode": "choice",
+    "skills": [
+     "en-articles"
+    ],
+    "hints": [
+     "Quyoshni esla: u ham bitta.",
+     "Yagona narsa oldida ze qo‘yamiz."
+    ],
+    "right": "Barakalla, ze mun!",
+    "wrong": "Hechqisi yo‘q! Osmonda nechta oy bor?",
+    "distractors": [
+     {
+      "answer": "a",
+      "misconception": "a-for-unique",
+      "feedback": "E bir nechta narsadan bittasi uchun. Oy esa yagona, shuning uchun ze."
+     },
+     {
+      "answer": "an",
+      "misconception": "an-before-consonant",
+      "feedback": "En faqat unli tovush oldida keladi. Mun so‘zi esa undosh bilan boshlanadi."
+     }
+    ],
+    "english": [
+     {
+      "word": "the",
+      "say": "ze"
+     },
+     {
+      "word": "a",
+      "say": "e"
+     },
+     {
+      "word": "an",
+      "say": "en"
+     },
+     {
+      "word": "moon",
+      "say": "mun"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "er-answer",
+    "text": "Javob: ze.",
+    "english": [
+     {
+      "word": "the",
+      "say": "ze"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "er-q3",
+    "text": "Oxirgisi: ruchka, ya’ni pen.",
+    "english": [
+     {
+      "word": "pen",
+      "say": "pen"
+     }
+    ]
+   },
+   {
+    "kind": "ask",
+    "id": "er-ask-a",
+    "text": "Bitta ruchka haqida birinchi marta aytyapman. Qaysi artikl?",
+    "expect": {
+     "kind": "choice",
+     "answer": "a",
+     "choices": [
+      "an",
+      "a",
+      "the"
+     ],
+     "prompt": "___ pen"
+    },
+    "answerMode": "choice",
+    "skills": [
+     "en-articles"
+    ],
+    "hints": [
+     "Pen undosh tovush bilan boshlanadi.",
+     "Undosh oldida e qo‘yamiz."
+    ],
+    "right": "To‘g‘ri, e pen!",
+    "wrong": "Deyarli! Pen qaysi tovush bilan boshlanadi?",
+    "distractors": [
+     {
+      "answer": "an",
+      "misconception": "an-before-consonant",
+      "feedback": "En unli tovush oldida keladi. Pen esa undosh bilan boshlanadi."
+     },
+     {
+      "answer": "the",
+      "misconception": "the-for-first-mention",
+      "feedback": "Ze tanish narsa uchun. Bu ruchkani birinchi marta aytyapmiz."
+     }
+    ],
+    "english": [
+     {
+      "word": "a",
+      "say": "e"
+     },
+     {
+      "word": "an",
+      "say": "en"
+     },
+     {
+      "word": "the",
+      "say": "ze"
+     },
+     {
+      "word": "pen",
+      "say": "pen"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "er-q3-done"
+   },
+   {
+    "kind": "say",
+    "id": "er-bye",
+    "text": "Sen artikllarni o‘rganding! Doskadagi misollarni yana bir o‘qib chiq.",
+    "emotion": "excited",
+    "gesture": "celebrate",
+    "look": "learner"
+   }
+  ]
+ },
+ "en-plurals": {
+  "id": "path-en-plurals",
+  "skillId": "en-plurals",
+  "title": "Otlarning ko‘pligi: -s / -es",
+  "skills": [
+   "en-plurals",
+   "en-articles"
+  ],
+  "steps": [
+   {
+    "kind": "say",
+    "id": "el-hello",
+    "text": "Salom, men {tutor}! Bugun inglizcha ko‘plikni o‘rganamiz.",
+    "emotion": "happy",
+    "gesture": "wave",
+    "look": "learner"
+   },
+   {
+    "kind": "write",
+    "id": "el-s",
+    "text": "Inglizchada ko‘plik uchun so‘z oxiriga s qo‘shamiz. Buk, buks.",
+    "english": [
+     {
+      "word": "book",
+      "say": "buk"
+     },
+     {
+      "word": "books",
+      "say": "buks"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "el-es",
+    "text": "So‘z s, sh, ch yoki eks bilan tugasa, e va s qo‘shamiz. O‘qilishi boksiz.",
+    "english": [
+     {
+      "word": "boxes",
+      "say": "boksiz"
+     }
+    ]
+   },
+   {
+    "kind": "say",
+    "id": "el-num",
+    "text": "Diqqat: o‘zbekchada ikkita kitob deymiz, kitoblar emas. Inglizchada esa son bilan ham ko‘plik qo‘shiladi: tu buks.",
+    "emotion": "neutral",
+    "gesture": "point",
+    "look": "board",
+    "english": [
+     {
+      "word": "two books",
+      "say": "tu buks"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "el-q1",
+    "text": "Endi sen: uchta xarita."
+   },
+   {
+    "kind": "ask",
+    "id": "el-ask-maps",
+    "text": "Uchta xarita inglizchada qanday bo‘ladi?",
+    "expect": {
+     "kind": "choice",
+     "answer": "maps",
+     "choices": [
+      "map",
+      "maps",
+      "mapes"
+     ],
+     "prompt": "three ___"
+    },
+    "answerMode": "choice",
+    "skills": [
+     "en-plurals"
+    ],
+    "hints": [
+     "Tu buks kabi: son bilan ham ko‘plik qo‘shiladi.",
+     "Mep s, sh, ch yoki eks bilan tugamaydi, shuning uchun faqat s qo‘shamiz."
+    ],
+    "right": "To‘g‘ri, sri meps! Uchta xarita.",
+    "wrong": "Deyarli! Son bilan ham ko‘plik kerak.",
+    "distractors": [
+     {
+      "answer": "map",
+      "misconception": "no-plural-after-number",
+      "feedback": "O‘zbekchada uchta xarita deymiz, lekin inglizchada son bilan ham s qo‘shamiz."
+     },
+     {
+      "answer": "mapes",
+      "misconception": "es-for-every-word",
+      "feedback": "Mep so‘zi s, sh, ch yoki eks bilan tugamaydi. Shuning uchun faqat s qo‘shamiz."
+     }
+    ],
+    "english": [
+     {
+      "word": "two books",
+      "say": "tu buks"
+     },
+     {
+      "word": "map",
+      "say": "mep"
+     },
+     {
+      "word": "three",
+      "say": "sri"
+     },
+     {
+      "word": "maps",
+      "say": "meps"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "el-q1-done"
+   },
+   {
+    "kind": "write",
+    "id": "el-q2",
+    "text": "Endi avtobus: bas.",
+    "english": [
+     {
+      "word": "bus",
+      "say": "bas"
+     }
+    ]
+   },
+   {
+    "kind": "ask",
+    "id": "el-ask-buses",
+    "text": "Ko‘plikda qanday yoziladi?",
+    "expect": {
+     "kind": "choice",
+     "answer": "buses",
+     "choices": [
+      "buss",
+      "buses",
+      "bus"
+     ],
+     "prompt": "bus — ?"
+    },
+    "answerMode": "choice",
+    "skills": [
+     "en-plurals"
+    ],
+    "hints": [
+     "Bas so‘zi s bilan tugaydi.",
+     "S bilan tugasa, e va s qo‘shamiz: basiz."
+    ],
+    "right": "Barakalla, basiz!",
+    "wrong": "Hechqisi yo‘q! So‘z qaysi harf bilan tugashiga qara.",
+    "distractors": [
+     {
+      "answer": "buss",
+      "misconception": "s-after-sibilant",
+      "feedback": "Faqat s qo‘shsak, ikki s yonma-yon qoladi. S bilan tugasa, e va s qo‘shamiz."
+     },
+     {
+      "answer": "bus",
+      "misconception": "plural-unchanged",
+      "feedback": "Bu birlik, ya’ni bitta avtobus. Ko‘plik uchun oxiriga qo‘shimcha kerak."
+     }
+    ],
+    "english": [
+     {
+      "word": "bus",
+      "say": "bas"
+     },
+     {
+      "word": "buses",
+      "say": "basiz"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "el-answer",
+    "text": "Javob: basiz.",
+    "english": [
+     {
+      "word": "buses",
+      "say": "basiz"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "el-q3",
+    "text": "Oxirgisi: ikkita olma."
+   },
+   {
+    "kind": "ask",
+    "id": "el-ask-apples",
+    "text": "Ikkita olma inglizchada qanday?",
+    "expect": {
+     "kind": "choice",
+     "answer": "apples",
+     "choices": [
+      "apples",
+      "apple",
+      "applees"
+     ],
+     "prompt": "two ___"
+    },
+    "answerMode": "choice",
+    "skills": [
+     "en-plurals"
+    ],
+    "hints": [
+     "Son bilan ham ko‘plik qo‘shamiz.",
+     "Epl s, sh, ch yoki eks bilan tugamaydi, faqat s qo‘shamiz."
+    ],
+    "right": "Zo‘r, tu epls!",
+    "wrong": "Deyarli! Son bilan ham ko‘plik kerak.",
+    "distractors": [
+     {
+      "answer": "apple",
+      "misconception": "no-plural-after-number",
+      "feedback": "Inglizchada son bilan ham s qo‘shamiz. Ikkita olma, tu epls."
+     },
+     {
+      "answer": "applees",
+      "misconception": "es-for-every-word",
+      "feedback": "E va s faqat s, sh, ch yoki eks bilan tugagan so‘zlarga qo‘shiladi. Epl esa boshqa harf bilan tugaydi."
+     }
+    ],
+    "english": [
+     {
+      "word": "two",
+      "say": "tu"
+     },
+     {
+      "word": "apples",
+      "say": "epls"
+     },
+     {
+      "word": "apple",
+      "say": "epl"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "el-q3-done"
+   },
+   {
+    "kind": "say",
+    "id": "el-bye",
+    "text": "Sen ko‘plikni o‘rganding! Ko‘pincha s, ba’zan e va s qo‘shamiz.",
+    "emotion": "excited",
+    "gesture": "celebrate",
+    "look": "learner"
+   }
+  ]
+ },
+ "en-pronouns": {
+  "id": "path-en-pronouns",
+  "skillId": "en-pronouns",
+  "title": "Kishilik olmoshlari",
+  "skills": [
+   "en-pronouns"
+  ],
+  "steps": [
+   {
+    "kind": "say",
+    "id": "ep-hello",
+    "text": "Salom, men {tutor}! Bugun inglizcha olmoshlarni o‘rganamiz: men, sen, u, biz, ular.",
+    "emotion": "happy",
+    "gesture": "wave",
+    "look": "learner"
+   },
+   {
+    "kind": "write",
+    "id": "ep-i",
+    "text": "Men, bu ay. Ingliz tilida u doim katta harf bilan yoziladi.",
+    "english": [
+     {
+      "word": "I",
+      "say": "ay"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "ep-you",
+    "text": "Sen va siz, ikkalasi ham yu.",
+    "english": [
+     {
+      "word": "you",
+      "say": "yu"
+     }
+    ]
+   },
+   {
+    "kind": "say",
+    "id": "ep-u",
+    "text": "O‘zbekchada u bitta so‘z, inglizchada esa uchta. Erkak yoki o‘g‘il bola haqida hi, ayol yoki qiz bola haqida shi.",
+    "emotion": "neutral",
+    "gesture": "point",
+    "look": "board",
+    "english": [
+     {
+      "word": "he",
+      "say": "hi"
+     },
+     {
+      "word": "she",
+      "say": "shi"
+     }
+    ]
+   },
+   {
+    "kind": "say",
+    "id": "ep-it",
+    "text": "Narsa yoki hayvon haqida esa it deymiz, masalan, kitob yoki mushuk.",
+    "emotion": "neutral",
+    "gesture": "point",
+    "look": "board",
+    "english": [
+     {
+      "word": "it",
+      "say": "it"
+     }
+    ]
+   },
+   {
+    "kind": "say",
+    "id": "ep-it-note",
+    "text": "Diqqat: inglizcha it, bu o‘zbekcha it emas, bu olmosh!",
+    "emotion": "encouraging",
+    "gesture": "encourage",
+    "look": "learner",
+    "english": [
+     {
+      "word": "it",
+      "say": "it"
+     }
+    ]
+   },
+   {
+    "kind": "ask",
+    "id": "ep-ask-she",
+    "text": "Opam haqida gapiryapman: u o‘qituvchi. Inglizchada qaysi olmosh?",
+    "expect": {
+     "kind": "choice",
+     "answer": "she",
+     "choices": [
+      "he",
+      "she",
+      "it"
+     ]
+    },
+    "answerMode": "choice",
+    "skills": [
+     "en-pronouns"
+    ],
+    "hints": [
+     "Opa, bu ayol kishi.",
+     "Ayol yoki qiz bola uchun shi deymiz."
+    ],
+    "right": "To‘g‘ri, shi! Opa ayol kishi.",
+    "wrong": "Deyarli! Opa erkakmi yoki ayolmi?",
+    "distractors": [
+     {
+      "answer": "he",
+      "misconception": "pronoun-no-gender",
+      "feedback": "Hi faqat erkak va o‘g‘il bolalar uchun. Ayol haqida shi deymiz."
+     },
+     {
+      "answer": "it",
+      "misconception": "it-for-person",
+      "feedback": "It narsa va hayvonlar uchun. Odam haqida bunday demaymiz."
+     }
+    ],
+    "english": [
+     {
+      "word": "she",
+      "say": "shi"
+     },
+     {
+      "word": "he",
+      "say": "hi"
+     },
+     {
+      "word": "it",
+      "say": "it"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "ep-we",
+    "text": "Men va do‘stim birga, ya’ni biz, inglizchada ui.",
+    "english": [
+     {
+      "word": "we",
+      "say": "ui"
+     }
+    ]
+   },
+   {
+    "kind": "say",
+    "id": "ep-they",
+    "text": "Ular esa zey. Ular, bu boshqa odamlar yoki narsalar.",
+    "emotion": "neutral",
+    "gesture": "point",
+    "look": "board",
+    "english": [
+     {
+      "word": "they",
+      "say": "zey"
+     }
+    ]
+   },
+   {
+    "kind": "ask",
+    "id": "ep-ask-we",
+    "text": "Men va akam futbol o‘ynaymiz. Inglizchada qaysi olmosh?",
+    "expect": {
+     "kind": "choice",
+     "answer": "we",
+     "choices": [
+      "they",
+      "we",
+      "you"
+     ]
+    },
+    "answerMode": "choice",
+    "skills": [
+     "en-pronouns"
+    ],
+    "hints": [
+     "Gapiruvchining o‘zi ham bor: men va akam.",
+     "Men ham bor bo‘lsam, ui deymiz."
+    ],
+    "right": "Barakalla, ui! Men va akam, ya’ni biz.",
+    "wrong": "Hechqisi yo‘q! Men ham shu guruhdaman, buni esla.",
+    "distractors": [
+     {
+      "answer": "they",
+      "misconception": "we-they-swap",
+      "feedback": "Zey, bu ular, ya’ni boshqalar. Gapirayotgan odamning o‘zi ham guruhda bo‘lsa, ui deymiz."
+     },
+     {
+      "answer": "you",
+      "misconception": "you-for-we",
+      "feedback": "Yu, bu sen yoki siz. Men va akam, bu ui."
+     }
+    ],
+    "english": [
+     {
+      "word": "we",
+      "say": "ui"
+     },
+     {
+      "word": "they",
+      "say": "zey"
+     },
+     {
+      "word": "you",
+      "say": "yu"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "ep-cat",
+    "text": "Endi mushuk haqida o‘ylab ko‘r."
+   },
+   {
+    "kind": "ask",
+    "id": "ep-ask-it",
+    "text": "Mushuk haqida gapirganda qaysi olmosh kerak?",
+    "expect": {
+     "kind": "choice",
+     "answer": "it",
+     "choices": [
+      "it",
+      "she",
+      "they"
+     ]
+    },
+    "answerMode": "choice",
+    "skills": [
+     "en-pronouns"
+    ],
+    "hints": [
+     "Mushuk odam emas, hayvon.",
+     "Hayvon va narsalar uchun it deymiz."
+    ],
+    "right": "To‘g‘ri, it!",
+    "wrong": "Deyarli! Mushuk odam emas, hayvon.",
+    "distractors": [
+     {
+      "answer": "she",
+      "misconception": "person-pronoun-for-animal",
+      "feedback": "Shi qiz bola uchun. Mushuk haqida odatda it deymiz."
+     },
+     {
+      "answer": "they",
+      "misconception": "plural-for-singular",
+      "feedback": "Zey ko‘plik uchun, ya’ni ular. Mushuk esa bitta."
+     }
+    ],
+    "english": [
+     {
+      "word": "it",
+      "say": "it"
+     },
+     {
+      "word": "she",
+      "say": "shi"
+     },
+     {
+      "word": "they",
+      "say": "zey"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "ep-answer",
+    "text": "Javob: it.",
+    "english": [
+     {
+      "word": "it",
+      "say": "it"
+     }
+    ]
+   },
+   {
+    "kind": "say",
+    "id": "ep-bye",
+    "text": "Sen olmoshlarni o‘rganding! Doskadagi jadvalni yana bir o‘qib chiq.",
+    "emotion": "excited",
+    "gesture": "celebrate",
+    "look": "learner"
+   }
+  ]
+ },
+ "en-to-be": {
+  "id": "path-en-to-be",
+  "skillId": "en-to-be",
+  "title": "To be: am / is / are",
+  "skills": [
+   "en-to-be",
+   "en-pronouns"
+  ],
+  "steps": [
+   {
+    "kind": "say",
+    "id": "eb-hello",
+    "text": "Salom, men {tutor}! Bugun eng muhim fe’lni o‘rganamiz: tu bi.",
+    "emotion": "happy",
+    "gesture": "wave",
+    "look": "learner",
+    "english": [
+     {
+      "word": "to be",
+      "say": "tu bi"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "eb-forms",
+    "text": "Hozirgi zamonda uning uchta shakli bor. Doskaga qara."
+   },
+   {
+    "kind": "write",
+    "id": "eb-am",
+    "text": "Ay, ya’ni men bilan faqat em keladi.",
+    "english": [
+     {
+      "word": "I",
+      "say": "ay"
+     },
+     {
+      "word": "am",
+      "say": "em"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "eb-is",
+    "text": "Bitta odam yoki narsa haqida, ya’ni u haqida gapirsak, iz keladi.",
+    "english": [
+     {
+      "word": "is",
+      "say": "iz"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "eb-are",
+    "text": "Biz, sen, siz va ular bilan esa ar.",
+    "english": [
+     {
+      "word": "are",
+      "say": "ar"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "eb-q1",
+    "text": "Endi gapni to‘ldiramiz: shi, bo‘sh joy, ticher.",
+    "english": [
+     {
+      "word": "She",
+      "say": "shi"
+     },
+     {
+      "word": "teacher",
+      "say": "ticher"
+     }
+    ]
+   },
+   {
+    "kind": "ask",
+    "id": "eb-ask-is",
+    "text": "Shi bilan qaysi so‘z keladi?",
+    "expect": {
+     "kind": "choice",
+     "answer": "is",
+     "choices": [
+      "am",
+      "is",
+      "are"
+     ],
+     "prompt": "She ___ a teacher."
+    },
+    "answerMode": "choice",
+    "skills": [
+     "en-to-be"
+    ],
+    "hints": [
+     "Shi, bu u: bitta ayol.",
+     "Shi, ya’ni u bilan iz keladi."
+    ],
+    "right": "To‘g‘ri, iz! U o‘qituvchi.",
+    "wrong": "Deyarli! Shi bitta odammi yoki ko‘pmi?",
+    "distractors": [
+     {
+      "answer": "am",
+      "misconception": "am-with-other-pronouns",
+      "feedback": "Em faqat men, ya’ni ay bilan keladi."
+     },
+     {
+      "answer": "are",
+      "misconception": "are-with-singular",
+      "feedback": "Ar biz, siz va ular bilan keladi. U esa bitta odam, u bilan iz."
+     }
+    ],
+    "english": [
+     {
+      "word": "she",
+      "say": "shi"
+     },
+     {
+      "word": "is",
+      "say": "iz"
+     },
+     {
+      "word": "am",
+      "say": "em"
+     },
+     {
+      "word": "I",
+      "say": "ay"
+     },
+     {
+      "word": "are",
+      "say": "ar"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "eb-q1-done",
+    "text": "Javob: iz. U o‘qituvchi.",
+    "english": [
+     {
+      "word": "is",
+      "say": "iz"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "eb-q2",
+    "text": "Yana ikkita gap. Doskaga qara."
+   },
+   {
+    "kind": "ask",
+    "id": "eb-ask-am",
+    "text": "Men o‘quvchiman: ay, bo‘sh joy, pyupil. Bo‘sh joyga nima keladi?",
+    "expect": {
+     "kind": "choice",
+     "answer": "am",
+     "choices": [
+      "is",
+      "am",
+      "are"
+     ],
+     "prompt": "I ___ a pupil."
+    },
+    "answerMode": "choice",
+    "skills": [
+     "en-to-be"
+    ],
+    "hints": [
+     "Ay bilan faqat bitta shakl keladi.",
+     "Ay em, ya’ni men...man."
+    ],
+    "right": "Barakalla, em!",
+    "wrong": "Hechqisi yo‘q! Doskada ay bilan qaysi so‘z turibdi?",
+    "distractors": [
+     {
+      "answer": "is",
+      "misconception": "is-for-all",
+      "feedback": "Iz faqat u haqida gapirganda keladi, ay bilan emas."
+     },
+     {
+      "answer": "are",
+      "misconception": "are-with-singular",
+      "feedback": "Ar biz, siz va ular bilan keladi, men bilan emas."
+     }
+    ],
+    "english": [
+     {
+      "word": "I",
+      "say": "ay"
+     },
+     {
+      "word": "pupil",
+      "say": "pyupil"
+     },
+     {
+      "word": "am",
+      "say": "em"
+     },
+     {
+      "word": "is",
+      "say": "iz"
+     },
+     {
+      "word": "are",
+      "say": "ar"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "eb-q2-done"
+   },
+   {
+    "kind": "ask",
+    "id": "eb-ask-are",
+    "text": "Ular do‘stlar: zey, bo‘sh joy, frends. Nima keladi?",
+    "expect": {
+     "kind": "choice",
+     "answer": "are",
+     "choices": [
+      "are",
+      "is",
+      "am"
+     ],
+     "prompt": "They ___ friends."
+    },
+    "answerMode": "choice",
+    "skills": [
+     "en-to-be",
+     "en-pronouns"
+    ],
+    "hints": [
+     "Zey, bu ular, ya’ni ko‘plik.",
+     "Ko‘plik bilan ar keladi."
+    ],
+    "right": "Zo‘r, ar!",
+    "wrong": "Deyarli! Ular bittami yoki ko‘pmi?",
+    "distractors": [
+     {
+      "answer": "is",
+      "misconception": "is-for-all",
+      "feedback": "Iz faqat u haqida gapirganda keladi. Ular esa ko‘p."
+     },
+     {
+      "answer": "am",
+      "misconception": "am-with-other-pronouns",
+      "feedback": "Em faqat men bilan keladi. Ular bilan boshqa so‘z kerak."
+     }
+    ],
+    "english": [
+     {
+      "word": "they",
+      "say": "zey"
+     },
+     {
+      "word": "friends",
+      "say": "frends"
+     },
+     {
+      "word": "are",
+      "say": "ar"
+     },
+     {
+      "word": "is",
+      "say": "iz"
+     },
+     {
+      "word": "am",
+      "say": "em"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "eb-q3-done"
+   },
+   {
+    "kind": "say",
+    "id": "eb-bye",
+    "text": "Sen tu bi fe’lini o‘rganding! Endi o‘zing haqingda gap tuza olasan.",
+    "emotion": "excited",
+    "gesture": "celebrate",
+    "look": "learner",
+    "english": [
+     {
+      "word": "to be",
+      "say": "tu bi"
+     }
+    ]
+   }
+  ]
+ },
+ "eq-two-step": {
+  "id": "demo-eq-two-step",
+  "skillId": "eq-two-step",
+  "title": "Ikki qadamli chiziqli tenglama",
+  "tutorId": "ziyo",
+  "skills": [
+   "eq-two-step",
+   "eq-one-step"
+  ],
+  "steps": [
+   {
+    "kind": "say",
+    "id": "e-hello",
+    "text": "Salom! Bugungi missiya: tenglamadagi noma’lum iksni topamiz.",
+    "emotion": "happy",
+    "gesture": "wave",
+    "look": "learner"
+   },
+   {
+    "kind": "write",
+    "id": "e-task",
+    "text": "Mana tenglama: ikki iks qo‘shuv uch teng o‘n bir."
+   },
+   {
+    "kind": "say",
+    "id": "e-scale",
+    "text": "Tenglama, bu tarozi. Ikkala pallaga bir xil ish qilsak, muvozanat buzilmaydi.",
+    "emotion": "neutral",
+    "gesture": "point",
+    "look": "board"
+   },
+   {
+    "kind": "ask",
+    "id": "e-ask-step",
+    "text": "Iksni yolg‘iz qoldirish uchun avval nima qilamiz?",
+    "expect": {
+     "kind": "choice",
+     "answer": "Ikkala tomondan 3 ni ayiramiz",
+     "choices": [
+      "Ikkala tomondan 3 ni ayiramiz",
+      "Faqat chapdan 3 ni ayiramiz",
+      "Ikkala tomonga 3 ni qo‘shamiz"
+     ]
+    },
+    "answerMode": "choice",
+    "skills": [
+     "eq-two-step"
+    ],
+    "hints": [
+     "Tarozini esla: bir pallasidan olsang, ikkinchisidan ham shuncha olish kerak.",
+     "Plyus uchdan qutulish uchun uchni qo‘shmaymiz, ayiramiz."
+    ],
+    "right": "To‘g‘ri! Ikkala tomondan uchni ayiramiz, tarozi muvozanatda qoladi.",
+    "wrong": "Deyarli! Bir tomonni o‘zgartirsak, ikkinchisini ham xuddi shunday o‘zgartiramiz.",
+    "distractors": [
+     {
+      "answer": "Faqat chapdan 3 ni ayiramiz",
+      "misconception": "balance-one-side",
+      "feedback": "Bir tomondan olsak, tarozi qiyshayib qoladi. Ikkala tomondan ham uchni ayiramiz."
+     },
+     {
+      "answer": "Ikkala tomonga 3 ni qo‘shamiz",
+      "misconception": "wrong-inverse-operation",
+      "feedback": "Uchni qo‘shsak, chapda yana uch qo‘shiladi va iks yolg‘iz qolmaydi. Plyus uchdan qutulish uchun uchni ayiramiz."
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "e-minus3",
+    "text": "Ikkala tomondan uchni ayiramiz."
+   },
+   {
+    "kind": "ask",
+    "id": "e-ask-8",
+    "text": "O‘n bir ayiruv uch nechaga teng? Demak, ikki iks nechaga teng?",
+    "expect": {
+     "kind": "number",
+     "answer": "8",
+     "prompt": "2x ="
+    },
+    "answerMode": "type",
+    "skills": [
+     "eq-two-step",
+     "eq-one-step"
+    ],
+    "hints": [
+     "Ayiramiz, qo‘shmaymiz: o‘n birdan uchni olib tashla.",
+     "Chapda plyus uch va minus uch bir-birini yo‘qotadi, faqat ikki iks qoladi."
+    ],
+    "right": "To‘g‘ri, sakkiz! Ikki iks sakkizga teng.",
+    "wrong": "Hechqisi yo‘q! O‘n birdan uchni ayirib ko‘r.",
+    "distractors": [
+     {
+      "answer": "14",
+      "misconception": "add-instead-of-subtract",
+      "feedback": "O‘n to‘rt chiqdimi? Biz uchni qo‘shmaymiz, o‘n birdan ayiramiz."
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "e-trap",
+    "text": "Endi iksni yolg‘iz qoldiramiz, sakkizdan ikkini ayiramiz."
+   },
+   {
+    "kind": "say",
+    "id": "e-fix",
+    "text": "To‘xta, tekshiramiz! Ikki karra olti o‘n ikki bo‘ladi, sakkiz emas.",
+    "emotion": "thinking",
+    "gesture": "think",
+    "look": "board"
+   },
+   {
+    "kind": "write",
+    "id": "e-divide",
+    "text": "Ikki iks, bu iks karra ikki. Shuning uchun ikkala tomonni ikkiga bo‘lamiz."
+   },
+   {
+    "kind": "ask",
+    "id": "e-ask-x",
+    "text": "Sakkizni ikkiga bo‘lsak, iks nechaga teng?",
+    "expect": {
+     "kind": "number",
+     "answer": "4",
+     "prompt": "x ="
+    },
+    "answerMode": "type",
+    "skills": [
+     "eq-one-step"
+    ],
+    "hints": [
+     "Ayirma, bo‘l: ikki iks, bu ikkita bir xil iks.",
+     "Sakkizta toshni ikki qutiga teng bo‘l. Har bir qutida nechta tosh bo‘ladi?"
+    ],
+    "right": "Barakalla, to‘rt! Iks to‘rtga teng.",
+    "wrong": "Deyarli! Sakkizni ikkita teng qismga bo‘lib ko‘r.",
+    "distractors": [
+     {
+      "answer": "6",
+      "misconception": "subtract-instead-of-divide",
+      "feedback": "Ikki iks, bu iks karra ikki. Shuning uchun ikkini ayirmaymiz, sakkizni ikkiga bo‘lamiz."
+     },
+     {
+      "answer": "16",
+      "misconception": "multiply-instead-of-divide",
+      "feedback": "O‘n olti, bu sakkiz karra ikki. Ikki iks sakkiz bo‘lsa, bitta iks kichikroq: sakkizni ikkiga bo‘lamiz."
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "e-answer",
+    "text": "Javob: iks to‘rtga teng."
+   },
+   {
+    "kind": "say",
+    "id": "e-check",
+    "text": "Tekshiramiz: ikki karra to‘rt qo‘shuv uch, o‘n bir. Missiya bajarildi!",
+    "emotion": "excited",
+    "gesture": "celebrate",
+    "look": "learner"
+   }
+  ]
+ },
+ "fiz-kuch": {
+  "id": "path-fiz-kuch",
+  "skillId": "fiz-kuch",
+  "title": "Kuch",
+  "skills": [
+   "fiz-kuch",
+   "fiz-massa"
+  ],
+  "steps": [
+   {
+    "kind": "say",
+    "id": "k-hello",
+    "text": "Salom, men {tutor}! Bugun kuchni o‘rganamiz.",
+    "emotion": "happy",
+    "gesture": "wave",
+    "look": "learner"
+   },
+   {
+    "kind": "write",
+    "id": "k-what",
+    "text": "Kuch, bu jismni itarish yoki tortish. Uni ef harfi bilan belgilaymiz."
+   },
+   {
+    "kind": "say",
+    "id": "k-unit",
+    "text": "Kuchni nyutonda o‘lchaymiz, qisqacha katta en harfi. Kuchni o‘lchaydigan asbob dinamometr deyiladi.",
+    "emotion": "neutral",
+    "gesture": "point",
+    "look": "board"
+   },
+   {
+    "kind": "ask",
+    "id": "k-ask-unit",
+    "text": "Kuch qaysi birlikda o‘lchanadi?",
+    "expect": {
+     "kind": "choice",
+     "answer": "N",
+     "choices": [
+      "N",
+      "kg",
+      "m/s"
+     ]
+    },
+    "answerMode": "choice",
+    "skills": [
+     "fiz-kuch"
+    ],
+    "hints": [
+     "Kilogramm massa birligi, kuch birligi esa boshqa.",
+     "Kuch birligi olim Nyuton nomi bilan atalgan."
+    ],
+    "right": "To‘g‘ri, nyutonda!",
+    "wrong": "Deyarli! Kuch birligi bir olimning nomi bilan atalgan.",
+    "distractors": [
+     {
+      "answer": "kg",
+      "misconception": "force-in-kg",
+      "feedback": "Kilogramm, bu massa birligi. Kuch esa nyutonda o‘lchanadi."
+     },
+     {
+      "answer": "m/s",
+      "misconception": "force-as-speed",
+      "feedback": "Sekundiga metr, bu tezlik birligi. Kuch esa nyutonda o‘lchanadi."
+     }
+    ]
+   },
+   {
+    "kind": "say",
+    "id": "k-gravity",
+    "text": "Yer hamma jismni o‘ziga tortadi, bu og‘irlik kuchi. Uni topish uchun massani ge soniga ko‘paytiramiz: har bir kilogrammga taxminan o‘n nyuton.",
+    "emotion": "neutral",
+    "gesture": "point",
+    "look": "board"
+   },
+   {
+    "kind": "write",
+    "id": "k-melon",
+    "text": "Massasi besh kilogramm bo‘lgan tarvuzni olaylik."
+   },
+   {
+    "kind": "ask",
+    "id": "k-ask-50",
+    "text": "Tarvuzning og‘irlik kuchi qancha?",
+    "expect": {
+     "kind": "choice",
+     "answer": "50 N",
+     "choices": [
+      "5 N",
+      "50 N",
+      "15 N"
+     ],
+     "prompt": "F = ? N"
+    },
+    "answerMode": "choice",
+    "skills": [
+     "fiz-kuch",
+     "fiz-massa"
+    ],
+    "hints": [
+     "Massani o‘nga ko‘paytiramiz.",
+     "Besh karra o‘n, ellik."
+    ],
+    "right": "Barakalla, ellik nyuton!",
+    "wrong": "Deyarli! Massani o‘nga ko‘paytir.",
+    "distractors": [
+     {
+      "answer": "5 N",
+      "misconception": "mass-equals-weight",
+      "feedback": "Besh, bu tarvuzning kilogrammdagi massasi. Og‘irlik kuchi uchun uni o‘nga ko‘paytiramiz."
+     },
+     {
+      "answer": "15 N",
+      "misconception": "add-mass-and-g",
+      "feedback": "O‘n besh chiqdi, chunki besh va o‘n qo‘shildi. Massaga o‘nni qo‘shmaymiz, ko‘paytiramiz."
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "k-answer",
+    "text": "Javob: ellik nyuton."
+   },
+   {
+    "kind": "write",
+    "id": "k-try",
+    "text": "Endi o‘zing: massasi o‘n ikki kilogramm bo‘lgan sumka."
+   },
+   {
+    "kind": "ask",
+    "id": "k-ask-120",
+    "text": "Sumkaning og‘irlik kuchi necha nyuton?",
+    "expect": {
+     "kind": "number",
+     "answer": "120",
+     "prompt": "F = ? N"
+    },
+    "answerMode": "type",
+    "skills": [
+     "fiz-kuch"
+    ],
+    "hints": [
+     "Massani o‘nga ko‘paytir.",
+     "O‘n ikki karra o‘n."
+    ],
+    "right": "Zo‘r, bir yuz yigirma nyuton!",
+    "wrong": "Hechqisi yo‘q! Har bir kilogrammga o‘n nyuton.",
+    "distractors": [
+     {
+      "answer": "12",
+      "misconception": "mass-equals-weight",
+      "feedback": "O‘n ikki, bu sumkaning massasi. Og‘irlik kuchi uchun uni o‘nga ko‘paytiramiz."
+     },
+     {
+      "answer": "22",
+      "misconception": "add-mass-and-g",
+      "feedback": "Yigirma ikki chiqdi, chunki o‘n ikki va o‘n qo‘shildi. Massani o‘nga ko‘paytiramiz."
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "k-done"
+   },
+   {
+    "kind": "say",
+    "id": "k-bye",
+    "text": "Kuch nyutonda o‘lchanadi. Og‘irlik kuchini topish uchun massani o‘nga ko‘paytiramiz!",
+    "emotion": "excited",
+    "gesture": "celebrate",
+    "look": "learner"
+   }
+  ]
+ },
+ "fiz-masofa-vaqt": {
+  "id": "path-fiz-masofa-vaqt",
+  "skillId": "fiz-masofa-vaqt",
+  "title": "Masofa va vaqt",
+  "skills": [
+   "fiz-masofa-vaqt"
+  ],
+  "steps": [
+   {
+    "kind": "say",
+    "id": "mv-hello",
+    "text": "Salom, men {tutor}! Bugun fizikadan masofa va vaqtni o‘rganamiz.",
+    "emotion": "happy",
+    "gesture": "wave",
+    "look": "learner"
+   },
+   {
+    "kind": "write",
+    "id": "mv-dist",
+    "text": "Masofa, bu jism bosib o‘tgan yo‘lning uzunligi. Uni es harfi bilan belgilaymiz."
+   },
+   {
+    "kind": "say",
+    "id": "mv-units",
+    "text": "Masofani metr va kilometrda o‘lchaymiz. Bir kilometrda ming metr bor.",
+    "emotion": "neutral",
+    "gesture": "point",
+    "look": "board"
+   },
+   {
+    "kind": "ask",
+    "id": "mv-ask-m",
+    "text": "Uydan maktabgacha ikki kilometr. Bu necha metr?",
+    "expect": {
+     "kind": "choice",
+     "answer": "2000 m",
+     "choices": [
+      "200 m",
+      "2000 m",
+      "2 m"
+     ],
+     "prompt": "2 km = ? m"
+    },
+    "answerMode": "choice",
+    "skills": [
+     "fiz-masofa-vaqt"
+    ],
+    "hints": [
+     "Bir kilometrda ming metr bor, demak ikkini mingga ko‘paytiramiz.",
+     "Ikki karra ming, ikki ming."
+    ],
+    "right": "To‘g‘ri, ikki ming metr!",
+    "wrong": "Deyarli! Bir kilometrda necha metr borligini esla.",
+    "distractors": [
+     {
+      "answer": "200 m",
+      "misconception": "km-m-factor-100",
+      "feedback": "Ikki yuz metr chiqdi, chunki yuzga ko‘paytirding. Bir kilometrda yuz emas, ming metr bor."
+     },
+     {
+      "answer": "2 m",
+      "misconception": "distance-unit-not-converted",
+      "feedback": "Ikki metr, bu bir qadam xolos. Kilometrni metrga o‘tkazish uchun mingga ko‘paytiramiz."
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "mv-time",
+    "text": "Vaqtni te harfi bilan belgilaymiz. Bir soatda oltmish daqiqa bor."
+   },
+   {
+    "kind": "ask",
+    "id": "mv-ask-min",
+    "text": "Kino ikki soat davom etdi. Bu necha daqiqa?",
+    "expect": {
+     "kind": "choice",
+     "answer": "120 daqiqa",
+     "choices": [
+      "120 daqiqa",
+      "200 daqiqa",
+      "62 daqiqa"
+     ],
+     "prompt": "2 soat = ? daqiqa"
+    },
+    "answerMode": "choice",
+    "skills": [
+     "fiz-masofa-vaqt"
+    ],
+    "hints": [
+     "Bir soatda oltmish daqiqa, ikki soatda esa ikki marta oltmish.",
+     "Oltmish qo‘shuv oltmish, bir yuz yigirma."
+    ],
+    "right": "Barakalla, bir yuz yigirma daqiqa!",
+    "wrong": "Hechqisi yo‘q! Bir soatda necha daqiqa borligini esla.",
+    "distractors": [
+     {
+      "answer": "200 daqiqa",
+      "misconception": "hour-as-100-minutes",
+      "feedback": "Ikki yuz chiqdi, chunki bir soatni yuz daqiqa deb olding. Bir soatda esa oltmish daqiqa bor."
+     },
+     {
+      "answer": "62 daqiqa",
+      "misconception": "add-unit-factor",
+      "feedback": "Oltmish va ikki qo‘shilib qoldi. Soatni daqiqaga o‘tkazish uchun oltmishga ko‘paytiramiz."
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "mv-bike",
+    "text": "Velosipedchi har soatda o‘n ikki kilometr yuradi. U uch soat yurdi."
+   },
+   {
+    "kind": "ask",
+    "id": "mv-ask-36",
+    "text": "Har soatda yo‘lga o‘n ikki kilometr qo‘shiladi. Uch soatda qancha yo‘l bosadi?",
+    "expect": {
+     "kind": "choice",
+     "answer": "36 km",
+     "choices": [
+      "15 km",
+      "36 km",
+      "4 km"
+     ],
+     "prompt": "3 soat: ? km"
+    },
+    "answerMode": "choice",
+    "skills": [
+     "fiz-masofa-vaqt"
+    ],
+    "hints": [
+     "Soat va kilometrni qo‘shmaymiz: har soatdagi yo‘lni soatlar soniga ko‘paytiramiz.",
+     "O‘n ikki karra uch: o‘n ikki, yigirma to‘rt, o‘ttiz olti."
+    ],
+    "right": "Zo‘r, o‘ttiz olti kilometr!",
+    "wrong": "Deyarli! Har soatda o‘n ikki kilometr, soatlar esa uchta.",
+    "distractors": [
+     {
+      "answer": "15 km",
+      "misconception": "add-speed-and-time",
+      "feedback": "O‘n besh chiqdi, chunki o‘n ikki va uch qo‘shildi. Kilometrga soatni qo‘shib bo‘lmaydi, ko‘paytiramiz."
+     },
+     {
+      "answer": "4 km",
+      "misconception": "divide-instead-of-multiply-distance",
+      "feedback": "To‘rt kilometr chiqdi, chunki bo‘linib qoldi. Uch soatda bir soatdagidan ko‘p yuriladi, demak ko‘paytiramiz."
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "mv-answer",
+    "text": "Javob: o‘ttiz olti kilometr."
+   },
+   {
+    "kind": "say",
+    "id": "mv-rule",
+    "text": "Demak, masofani topish uchun har soatdagi yo‘lni vaqtga ko‘paytiramiz.",
+    "emotion": "neutral",
+    "gesture": "point",
+    "look": "board"
+   },
+   {
+    "kind": "write",
+    "id": "mv-try",
+    "text": "Endi o‘zing: piyoda har soatda besh kilometr yuradi, u to‘rt soat yurdi."
+   },
+   {
+    "kind": "ask",
+    "id": "mv-ask-20",
+    "text": "Piyoda to‘rt soatda necha kilometr yuradi?",
+    "expect": {
+     "kind": "number",
+     "answer": "20",
+     "prompt": "s = ? km"
+    },
+    "answerMode": "type",
+    "skills": [
+     "fiz-masofa-vaqt"
+    ],
+    "hints": [
+     "Har soatdagi yo‘lni soatlar soniga ko‘paytir.",
+     "Besh karra to‘rt."
+    ],
+    "right": "To‘g‘ri, yigirma kilometr!",
+    "wrong": "Hechqisi yo‘q! Besh kilometrni to‘rt marta qo‘sh.",
+    "distractors": [
+     {
+      "answer": "9",
+      "misconception": "add-speed-and-time",
+      "feedback": "To‘qqiz chiqdi, chunki besh va to‘rt qo‘shildi. Har soatdagi yo‘lni soatlar soniga ko‘paytiramiz."
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "mv-done"
+   },
+   {
+    "kind": "say",
+    "id": "mv-bye",
+    "text": "Sen masofa va vaqtni o‘rganding! Keyingi darsda tezlik bilan tanishamiz.",
+    "emotion": "excited",
+    "gesture": "celebrate",
+    "look": "learner"
+   }
+  ]
+ },
+ "fiz-massa": {
+  "id": "path-fiz-massa",
+  "skillId": "fiz-massa",
+  "title": "Massa",
+  "skills": [
+   "fiz-massa"
+  ],
+  "steps": [
+   {
+    "kind": "say",
+    "id": "ms-hello",
+    "text": "Salom, men {tutor}! Bugun massani o‘rganamiz.",
+    "emotion": "happy",
+    "gesture": "wave",
+    "look": "learner"
+   },
+   {
+    "kind": "write",
+    "id": "ms-what",
+    "text": "Massani em harfi bilan belgilaymiz va kilogrammda o‘lchaymiz."
+   },
+   {
+    "kind": "say",
+    "id": "ms-gram",
+    "text": "Bir kilogrammda ming gramm bor. Og‘ir yuk esa tonnada o‘lchanadi: bir tonnada ming kilogramm.",
+    "emotion": "neutral",
+    "gesture": "point",
+    "look": "board"
+   },
+   {
+    "kind": "ask",
+    "id": "ms-ask-g",
+    "text": "Bozordan uch kilogramm olma oldik. Bu necha gramm?",
+    "expect": {
+     "kind": "choice",
+     "answer": "3000 g",
+     "choices": [
+      "300 g",
+      "3000 g",
+      "3 g"
+     ],
+     "prompt": "3 kg = ? g"
+    },
+    "answerMode": "choice",
+    "skills": [
+     "fiz-massa"
+    ],
+    "hints": [
+     "Bir kilogrammda ming gramm, demak uchni mingga ko‘paytiramiz.",
+     "Uch karra ming, uch ming."
+    ],
+    "right": "To‘g‘ri, uch ming gramm!",
+    "wrong": "Deyarli! Bir kilogrammda necha gramm borligini esla.",
+    "distractors": [
+     {
+      "answer": "300 g",
+      "misconception": "kg-g-factor-100",
+      "feedback": "Uch yuz chiqdi, chunki yuzga ko‘paytirding. Bir kilogrammda yuz emas, ming gramm bor."
+     },
+     {
+      "answer": "3 g",
+      "misconception": "mass-unit-not-converted",
+      "feedback": "Uch gramm, bu bir chimdim tuz xolos. Kilogrammni grammga o‘tkazish uchun mingga ko‘paytiramiz."
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "ms-mix",
+    "text": "Endi qo‘shamiz: ikki kilogramm guruch va besh yuz gramm tuz."
+   },
+   {
+    "kind": "say",
+    "id": "ms-same",
+    "text": "Avval birliklarni bir xil qilamiz. Ikki kilogramm, bu ikki ming gramm.",
+    "emotion": "neutral",
+    "gesture": "point",
+    "look": "board"
+   },
+   {
+    "kind": "ask",
+    "id": "ms-ask-2500",
+    "text": "Guruch va tuz birga necha gramm?",
+    "expect": {
+     "kind": "choice",
+     "answer": "2500 g",
+     "choices": [
+      "2500 g",
+      "502 g",
+      "700 g"
+     ],
+     "prompt": "2000 g + 500 g = ? g"
+    },
+    "answerMode": "choice",
+    "skills": [
+     "fiz-massa"
+    ],
+    "hints": [
+     "Ikki kilogrammni avval grammga o‘tkaz, keyin qo‘sh.",
+     "Ikki ming qo‘shuv besh yuz."
+    ],
+    "right": "Barakalla, ikki ming besh yuz gramm!",
+    "wrong": "Hechqisi yo‘q! Avval kilogrammni grammga o‘tkaz.",
+    "distractors": [
+     {
+      "answer": "502 g",
+      "misconception": "add-without-converting",
+      "feedback": "Besh yuz ikki chiqdi, chunki kilogramm va gramm o‘tkazilmay qo‘shildi. Avval ikki kilogrammni ikki ming grammga aylantiramiz."
+     },
+     {
+      "answer": "700 g",
+      "misconception": "kg-g-factor-100",
+      "feedback": "Yetti yuz chiqdi, chunki ikki kilogrammni ikki yuz gramm deb olding. Bir kilogrammda ming gramm bor."
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "ms-answer",
+    "text": "Javob: ikki ming besh yuz gramm."
+   },
+   {
+    "kind": "say",
+    "id": "ms-inert",
+    "text": "Massa yana nimani bildiradi? Massasi katta jismni joyidan siljitish qiyinroq.",
+    "emotion": "neutral",
+    "gesture": "point",
+    "look": "board"
+   },
+   {
+    "kind": "ask",
+    "id": "ms-ask-cart",
+    "text": "Bo‘sh aravacha va yukli aravacha. Qaysi birini joyidan siljitish qiyinroq?",
+    "expect": {
+     "kind": "choice",
+     "answer": "yukli",
+     "choices": [
+      "bo‘sh",
+      "yukli",
+      "bir xil"
+     ]
+    },
+    "answerMode": "choice",
+    "skills": [
+     "fiz-massa"
+    ],
+    "hints": [
+     "Massasi kattaroq aravachani o‘yla.",
+     "Yukli aravachaning massasi kattaroq."
+    ],
+    "right": "To‘g‘ri, yuklisini! Uning massasi katta.",
+    "wrong": "Deyarli! Qaysi birining massasi kattaroq?",
+    "distractors": [
+     {
+      "answer": "bo‘sh",
+      "misconception": "lighter-is-harder-to-move",
+      "feedback": "Bo‘sh aravacha yengil, uni siljitish oson. Massasi katta jismni siljitish qiyinroq."
+     },
+     {
+      "answer": "bir xil",
+      "misconception": "mass-no-inertia",
+      "feedback": "Ular bir xil emas. Massa qancha katta bo‘lsa, jismni siljitish shuncha qiyin."
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "ms-cart-done"
+   },
+   {
+    "kind": "say",
+    "id": "ms-bye",
+    "text": "Sen massani o‘rganding: gramm, kilogramm va tonna. Keyingi darsda kuch bilan tanishamiz.",
+    "emotion": "excited",
+    "gesture": "celebrate",
+    "look": "learner"
+   }
+  ]
+ },
+ "fiz-ortacha-tezlik": {
+  "id": "path-fiz-ortacha-tezlik",
+  "skillId": "fiz-ortacha-tezlik",
+  "title": "O‘rtacha tezlik",
+  "skills": [
+   "fiz-ortacha-tezlik",
+   "fiz-tezlik"
+  ],
+  "steps": [
+   {
+    "kind": "say",
+    "id": "ot-hello",
+    "text": "Salom, men {tutor}! Bugun o‘rtacha tezlikni o‘rganamiz.",
+    "emotion": "happy",
+    "gesture": "wave",
+    "look": "learner"
+   },
+   {
+    "kind": "write",
+    "id": "ot-bus",
+    "text": "Avtobus birinchi soatda ellik, ikkinchi soatda yetmish kilometr yurdi."
+   },
+   {
+    "kind": "say",
+    "id": "ot-idea",
+    "text": "Tezlik yo‘lda o‘zgarib turdi. Shunda o‘rtacha tezlikni topamiz: butun yo‘l bo‘lingan butun vaqt.",
+    "emotion": "neutral",
+    "gesture": "point",
+    "look": "board"
+   },
+   {
+    "kind": "ask",
+    "id": "ot-ask-s",
+    "text": "Avval butun yo‘lni topamiz. Avtobus jami necha kilometr yurdi?",
+    "expect": {
+     "kind": "choice",
+     "answer": "120 km",
+     "choices": [
+      "120 km",
+      "20 km",
+      "70 km"
+     ],
+     "prompt": "s = ? km"
+    },
+    "answerMode": "choice",
+    "skills": [
+     "fiz-ortacha-tezlik"
+    ],
+    "hints": [
+     "Ikkala soatdagi yo‘lni qo‘shamiz.",
+     "Ellik qo‘shuv yetmish."
+    ],
+    "right": "To‘g‘ri, bir yuz yigirma kilometr!",
+    "wrong": "Deyarli! Ikkala soatdagi yo‘lni qo‘sh.",
+    "distractors": [
+     {
+      "answer": "20 km",
+      "misconception": "subtract-segments",
+      "feedback": "Yigirma chiqdi, chunki ayirding. Butun yo‘l uchun ikkala bo‘lakni qo‘shamiz."
+     },
+     {
+      "answer": "70 km",
+      "misconception": "last-segment-only",
+      "feedback": "Yetmish, bu faqat ikkinchi soatdagi yo‘l. Birinchi soatdagi ellik kilometrni ham qo‘shamiz."
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "ot-total",
+    "text": "Butun yo‘l bir yuz yigirma kilometr, butun vaqt ikki soat."
+   },
+   {
+    "kind": "ask",
+    "id": "ot-ask-v",
+    "text": "Endi butun yo‘lni butun vaqtga bo‘l. O‘rtacha tezlik qancha?",
+    "expect": {
+     "kind": "choice",
+     "answer": "60 km/soat",
+     "choices": [
+      "60 km/soat",
+      "120 km/soat",
+      "240 km/soat"
+     ],
+     "prompt": "v = ? km/soat"
+    },
+    "answerMode": "choice",
+    "skills": [
+     "fiz-ortacha-tezlik",
+     "fiz-tezlik"
+    ],
+    "hints": [
+     "Bir yuz yigirmani ikkiga bo‘lamiz.",
+     "Ikki karra oltmish, bir yuz yigirma."
+    ],
+    "right": "Barakalla, soatiga oltmish kilometr!",
+    "wrong": "Hechqisi yo‘q! Butun yo‘lni butun vaqtga bo‘l.",
+    "distractors": [
+     {
+      "answer": "120 km/soat",
+      "misconception": "total-distance-as-speed",
+      "feedback": "Bir yuz yigirma, bu butun yo‘l. Tezlik uchun uni vaqtga ham bo‘lamiz."
+     },
+     {
+      "answer": "240 km/soat",
+      "misconception": "multiply-instead-of-divide-speed",
+      "feedback": "Ikki yuz qirq chiqdi, chunki ko‘paytirding. Yo‘lni vaqtga bo‘lamiz."
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "ot-answer",
+    "text": "Javob: soatiga oltmish kilometr."
+   },
+   {
+    "kind": "write",
+    "id": "ot-hard",
+    "text": "Endi qiyinroq: mashina ikki soatda bir yuz yigirma kilometr, keyin bir soatda o‘ttiz kilometr yurdi."
+   },
+   {
+    "kind": "write",
+    "id": "ot-trap",
+    "text": "Tezliklar oltmish va o‘ttiz. Ularning o‘rtachasini olsam, qirq besh chiqadi."
+   },
+   {
+    "kind": "write",
+    "id": "ot-fix",
+    "text": "To‘xta, tekshiramiz! Vaqtlar har xil, shuning uchun butun yo‘lni butun vaqtga bo‘lamiz."
+   },
+   {
+    "kind": "ask",
+    "id": "ot-ask-50",
+    "text": "Bir yuz ellik kilometrni uch soatga bo‘lamiz. O‘rtacha tezlik qancha?",
+    "expect": {
+     "kind": "choice",
+     "answer": "50 km/soat",
+     "choices": [
+      "45 km/soat",
+      "50 km/soat",
+      "75 km/soat"
+     ],
+     "prompt": "v = ? km/soat"
+    },
+    "answerMode": "choice",
+    "skills": [
+     "fiz-ortacha-tezlik"
+    ],
+    "hints": [
+     "Tezliklarning o‘rtachasini olmaymiz: butun yo‘lni butun vaqtga bo‘lamiz.",
+     "Bir yuz ellikni uchga bo‘l."
+    ],
+    "right": "Zo‘r, soatiga ellik kilometr!",
+    "wrong": "Deyarli! Butun yo‘lni butun vaqtga bo‘l.",
+    "distractors": [
+     {
+      "answer": "45 km/soat",
+      "misconception": "average-of-speeds",
+      "feedback": "Qirq besh, bu ikki tezlikning oddiy o‘rtachasi. Mashina tez yurib ikki soat, sekin yurib bir soat yurdi, shuning uchun butun yo‘lni butun vaqtga bo‘lamiz."
+     },
+     {
+      "answer": "75 km/soat",
+      "misconception": "count-segments-as-time",
+      "feedback": "Yetmish besh chiqdi, chunki ikkiga bo‘lding. Yo‘l ikki bo‘lak, lekin vaqt uch soat."
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "ot-done"
+   },
+   {
+    "kind": "say",
+    "id": "ot-bye",
+    "text": "O‘rtacha tezlik, bu butun yo‘l bo‘lingan butun vaqt. Tezliklarning oddiy o‘rtachasini olma!",
+    "emotion": "excited",
+    "gesture": "celebrate",
+    "look": "learner"
+   }
+  ]
+ },
+ "fiz-tezlik": {
+  "id": "path-fiz-tezlik",
+  "skillId": "fiz-tezlik",
+  "title": "Tezlik",
+  "skills": [
+   "fiz-tezlik",
+   "fiz-masofa-vaqt"
+  ],
+  "steps": [
+   {
+    "kind": "say",
+    "id": "tz-hello",
+    "text": "Salom, men {tutor}! Bugun tezlikni o‘rganamiz: kim tezroq yuradi?",
+    "emotion": "happy",
+    "gesture": "wave",
+    "look": "learner"
+   },
+   {
+    "kind": "write",
+    "id": "tz-what",
+    "text": "Tezlik, bu bir soatda yoki bir sekundda bosib o‘tilgan yo‘l. Uni ve harfi bilan belgilaymiz."
+   },
+   {
+    "kind": "write",
+    "id": "tz-car",
+    "text": "Mashina ikki soatda bir yuz yigirma kilometr yurdi."
+   },
+   {
+    "kind": "say",
+    "id": "tz-rule",
+    "text": "Tezlikni topish uchun yo‘lni vaqtga bo‘lamiz.",
+    "emotion": "neutral",
+    "gesture": "point",
+    "look": "board"
+   },
+   {
+    "kind": "ask",
+    "id": "tz-ask-60",
+    "text": "Bir yuz yigirma kilometrni ikki soatga bo‘lamiz. Mashinaning tezligi qancha?",
+    "expect": {
+     "kind": "choice",
+     "answer": "60 km/soat",
+     "choices": [
+      "240 km/soat",
+      "60 km/soat",
+      "122 km/soat"
+     ],
+     "prompt": "v = ? km/soat"
+    },
+    "answerMode": "choice",
+    "skills": [
+     "fiz-tezlik"
+    ],
+    "hints": [
+     "Yo‘lni vaqtga ko‘paytirmaymiz, bo‘lamiz.",
+     "Bir yuz yigirmani ikkiga bo‘l."
+    ],
+    "right": "To‘g‘ri, soatiga oltmish kilometr!",
+    "wrong": "Deyarli! Yo‘lni vaqtga bo‘lib ko‘r.",
+    "distractors": [
+     {
+      "answer": "240 km/soat",
+      "misconception": "multiply-instead-of-divide-speed",
+      "feedback": "Ikki yuz qirq chiqdi, chunki ko‘paytirding. Tezlik uchun yo‘lni vaqtga bo‘lamiz."
+     },
+     {
+      "answer": "122 km/soat",
+      "misconception": "add-distance-and-time",
+      "feedback": "Bir yuz yigirma ikki chiqdi, chunki kilometr va soat qo‘shildi. Ularni qo‘shib bo‘lmaydi, bo‘lamiz."
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "tz-answer",
+    "text": "Javob: soatiga oltmish kilometr."
+   },
+   {
+    "kind": "say",
+    "id": "tz-units",
+    "text": "Tezlik soatiga kilometrda o‘lchanadi. Sekundiga metrda ham o‘lchash mumkin.",
+    "emotion": "neutral",
+    "gesture": "point",
+    "look": "board"
+   },
+   {
+    "kind": "write",
+    "id": "tz-run",
+    "text": "Endi yugurgan bola: u o‘n sekundda ellik metr yugurdi."
+   },
+   {
+    "kind": "ask",
+    "id": "tz-ask-5",
+    "text": "Bolaning tezligi qancha?",
+    "expect": {
+     "kind": "choice",
+     "answer": "5 m/s",
+     "choices": [
+      "5 m/s",
+      "500 m/s",
+      "0,2 m/s"
+     ],
+     "prompt": "v = ? m/s"
+    },
+    "answerMode": "choice",
+    "skills": [
+     "fiz-tezlik"
+    ],
+    "hints": [
+     "Formulani esla: yo‘l bo‘lingan vaqt.",
+     "Ellikni o‘nga bo‘l."
+    ],
+    "right": "Barakalla, sekundiga besh metr!",
+    "wrong": "Hechqisi yo‘q! Yo‘lni vaqtga bo‘lib ko‘r.",
+    "distractors": [
+     {
+      "answer": "500 m/s",
+      "misconception": "multiply-instead-of-divide-speed",
+      "feedback": "Besh yuz chiqdi, chunki ko‘paytirding. Tezlik uchun yo‘lni vaqtga bo‘lamiz."
+     },
+     {
+      "answer": "0,2 m/s",
+      "misconception": "inverted-speed-formula",
+      "feedback": "Nol butun o‘ndan ikki chiqdi, chunki vaqtni yo‘lga bo‘lding. Aksincha, yo‘lni vaqtga bo‘lamiz."
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "tz-run-done"
+   },
+   {
+    "kind": "write",
+    "id": "tz-try",
+    "text": "Endi o‘zing: velosipedchi uch soatda qirq besh kilometr yurdi."
+   },
+   {
+    "kind": "ask",
+    "id": "tz-ask-15",
+    "text": "Velosipedchining tezligi soatiga necha kilometr?",
+    "expect": {
+     "kind": "number",
+     "answer": "15",
+     "prompt": "v = ? km/soat"
+    },
+    "answerMode": "type",
+    "skills": [
+     "fiz-tezlik"
+    ],
+    "hints": [
+     "Qirq beshni uchga bo‘l.",
+     "Uch karra o‘n besh, qirq besh."
+    ],
+    "right": "Zo‘r, soatiga o‘n besh kilometr!",
+    "wrong": "Hechqisi yo‘q! Yo‘lni vaqtga bo‘l.",
+    "distractors": [
+     {
+      "answer": "135",
+      "misconception": "multiply-instead-of-divide-speed",
+      "feedback": "Bir yuz o‘ttiz besh chiqdi, chunki ko‘paytirding. Yo‘lni vaqtga bo‘lamiz."
+     },
+     {
+      "answer": "48",
+      "misconception": "add-distance-and-time",
+      "feedback": "Qirq sakkiz chiqdi, chunki kilometr va soat qo‘shildi. Yo‘lni vaqtga bo‘lamiz."
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "tz-done"
+   },
+   {
+    "kind": "say",
+    "id": "tz-bye",
+    "text": "Endi sen tezlikni topa olasan: yo‘l bo‘lingan vaqt! Keyingi darsda o‘rtacha tezlikni o‘rganamiz.",
+    "emotion": "excited",
+    "gesture": "celebrate",
+    "look": "learner"
+   }
+  ]
+ },
+ "frac-add-unlike": {
+  "id": "demo-frac-add-unlike",
+  "skillId": "frac-add-unlike",
+  "title": "Maxrajlari har xil kasrlarni qo‘shish",
+  "tutorId": "blokbek",
+  "skills": [
+   "frac-add-unlike",
+   "lcm",
+   "frac-equivalent",
+   "frac-add-like"
+  ],
+  "steps": [
+   {
+    "kind": "say",
+    "id": "f-hello",
+    "text": "Salom! Bugun maxrajlari har xil kasrlarni qo‘shamiz.",
+    "emotion": "happy",
+    "gesture": "wave",
+    "look": "learner"
+   },
+   {
+    "kind": "write",
+    "id": "f-task",
+    "text": "Misol: ikkidan bir qo‘shuv uchdan bir."
+   },
+   {
+    "kind": "say",
+    "id": "f-bars",
+    "text": "Keling, bloklarda ko‘ramiz. Ko‘k chiziq ikkidan bir, qizil chiziq uchdan bir.",
+    "emotion": "neutral",
+    "gesture": "point",
+    "look": "board"
+   },
+   {
+    "kind": "write",
+    "id": "f-trap",
+    "text": "Ko‘pchilik suratni suratga, maxrajni maxrajga qo‘shib yuboradi."
+   },
+   {
+    "kind": "say",
+    "id": "f-fix",
+    "text": "To‘xta, tekshiramiz! Qo‘shsak son kattalashishi kerak, binafsha beshdan ikki esa ko‘k ikkidan birdan ham qisqa.",
+    "emotion": "thinking",
+    "gesture": "think",
+    "look": "board"
+   },
+   {
+    "kind": "write",
+    "id": "f-lcm",
+    "text": "Avval bo‘laklarni bir xil qilamiz, buning uchun umumiy maxraj kerak."
+   },
+   {
+    "kind": "ask",
+    "id": "f-ask-lcm",
+    "text": "Ikkiga ham, uchga ham bo‘linadigan eng kichik son qaysi?",
+    "expect": {
+     "kind": "number",
+     "answer": "6",
+     "choices": [
+      "5",
+      "6",
+      "12"
+     ],
+     "prompt": "EKUK(2; 3) ="
+    },
+    "answerMode": "choice",
+    "skills": [
+     "lcm"
+    ],
+    "hints": [
+     "Ikki va uchni qo‘shma, besh ikkiga bo‘linmaydi. O‘n ikki bo‘linadi, lekin u eng kichigi emas.",
+     "Ikkining karralilari: ikki, to‘rt, olti. Uchning karralilari: uch, olti, to‘qqiz."
+    ],
+    "right": "To‘g‘ri, olti! Olti ikkiga ham, uchga ham bo‘linadi.",
+    "wrong": "Deyarli! Bu son ikkiga ham, uchga ham qoldiqsiz bo‘linishi kerak.",
+    "distractors": [
+     {
+      "answer": "5",
+      "misconception": "add-for-common-denominator",
+      "feedback": "Besh, bu ikki qo‘shuv uch, lekin besh ikkiga bo‘linmaydi. Bizga ikkiga ham, uchga ham bo‘linadigan son kerak."
+     },
+     {
+      "answer": "12",
+      "misconception": "common-multiple-not-least",
+      "feedback": "O‘n ikki ikkiga ham, uchga ham bo‘linadi, lekin u eng kichigi emas. Undan kichigi bor: olti."
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "f-sixths",
+    "text": "Har bir chiziqni olti bo‘lakka bo‘lamiz. Ikkidan bir, bu oltidan uch."
+   },
+   {
+    "kind": "write",
+    "id": "f-third",
+    "text": "Endi uchdan birni ham oltidan bo‘laklarga aylantiramiz."
+   },
+   {
+    "kind": "ask",
+    "id": "f-ask-third",
+    "text": "Maxraj olti bo‘lsa, uchdan birning surati nechaga teng bo‘ladi?",
+    "expect": {
+     "kind": "number",
+     "answer": "2",
+     "prompt": "1/3 = ?/6"
+    },
+    "answerMode": "type",
+    "skills": [
+     "frac-equivalent"
+    ],
+    "hints": [
+     "Faqat maxrajni o‘zgartirsak, kasr kichrayib qoladi. Maxraj ikki marta ko‘paydi, suratni ham ikki marta ko‘paytir.",
+     "Yondagi hisobga qara: oltini uchga bo‘lsak, ikki chiqadi. Bir karra ikki nechaga teng?"
+    ],
+    "right": "Barakalla, ikki! Uchdan bir, bu oltidan ikki.",
+    "wrong": "Hechqisi yo‘q! Surat ham, maxraj ham bir xil songa ko‘payadi.",
+    "distractors": [
+     {
+      "answer": "1",
+      "misconception": "change-denominator-only",
+      "feedback": "Faqat maxrajni oltiga o‘zgartirsak, kasr kichrayib qoladi. Maxraj ikki marta ko‘paydi, suratni ham ikki marta ko‘paytiramiz."
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "f-same",
+    "text": "Endi bo‘laklar bir xil, faqat suratlarni qo‘shamiz."
+   },
+   {
+    "kind": "ask",
+    "id": "f-ask-sum",
+    "text": "Oltidan uch qo‘shuv oltidan ikki nechaga teng?",
+    "expect": {
+     "kind": "fraction",
+     "answer": "5/6",
+     "prompt": "3/6 + 2/6 ="
+    },
+    "answerMode": "type",
+    "skills": [
+     "frac-add-like",
+     "frac-add-unlike"
+    ],
+    "hints": [
+     "Maxrajlarni qo‘shma! Bo‘laklar o‘lchami o‘zgarmaydi, ular hamon oltidan bir.",
+     "Ko‘k bo‘laklar uchta, qizil bo‘laklar ikkita. Hammasi nechta oltidan bir bo‘ladi?"
+    ],
+    "right": "Zo‘r! Oltidan besh.",
+    "wrong": "Deyarli! Suratlarni qo‘sh, maxraj esa olti bo‘lib qoladi.",
+    "distractors": [
+     {
+      "answer": "5/12",
+      "misconception": "add-denominators",
+      "feedback": "Maxrajlarni qo‘shmaymiz, bo‘laklar o‘lchami o‘zgarmaydi. Suratlarni qo‘shamiz, maxraj olti bo‘lib qoladi."
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "f-answer",
+    "text": "Javob: oltidan besh."
+   },
+   {
+    "kind": "say",
+    "id": "f-bye",
+    "text": "Sen maxrajlari har xil kasrlarni qo‘shishni o‘rganding! Zo‘r ishlading.",
+    "emotion": "excited",
+    "gesture": "celebrate",
+    "look": "learner"
+   }
+  ]
+ },
+ "geo-area-rect": {
+  "id": "demo-geo-area-rect",
+  "skillId": "geo-area-rect",
+  "title": "To‘g‘ri to‘rtburchakning yuzi",
+  "tutorId": "blokbek",
+  "skills": [
+   "geo-area-rect",
+   "nat-mul",
+   "geo-perimeter"
+  ],
+  "steps": [
+   {
+    "kind": "say",
+    "id": "a-hello",
+    "text": "Salom! Bugun to‘g‘ri to‘rtburchakning yuzini topamiz.",
+    "emotion": "happy",
+    "gesture": "wave",
+    "look": "learner"
+   },
+   {
+    "kind": "write",
+    "id": "a-room",
+    "text": "Xona poli to‘g‘ri to‘rtburchak: bo‘yi besh metr, eni uch metr."
+   },
+   {
+    "kind": "say",
+    "id": "a-grid",
+    "text": "Yuz, bu shakl ichiga nechta kvadrat sig‘ishi. Har bir kvadratning tomoni bir metr.",
+    "emotion": "neutral",
+    "gesture": "point",
+    "look": "board"
+   },
+   {
+    "kind": "ask",
+    "id": "a-ask-row",
+    "text": "Pastki qatorda nechta kvadrat bor?",
+    "expect": {
+     "kind": "number",
+     "answer": "5",
+     "choices": [
+      "4",
+      "5",
+      "6"
+     ]
+    },
+    "answerMode": "choice",
+    "skills": [
+     "geo-area-rect"
+    ],
+    "hints": [
+     "Chiziqlarni emas, kataklarni sana.",
+     "Bo‘yi besh metr, har bir katak esa bir metr."
+    ],
+    "right": "To‘g‘ri, beshta!",
+    "wrong": "Deyarli! Bir qatordagi kataklarni chapdan o‘ngga sanab ko‘r.",
+    "distractors": [
+     {
+      "answer": "4",
+      "misconception": "count-lines-not-cells",
+      "feedback": "To‘rtta, bu ichidagi chiziqlar soni. Biz chiziqlarni emas, kataklarni sanaymiz."
+     },
+     {
+      "answer": "6",
+      "misconception": "fencepost-count",
+      "feedback": "Olti, bu chetlari bilan birga chiziqlar soni. Kataklarni sanasak, beshta chiqadi."
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "a-formula",
+    "text": "Bunday qatorlar uchta. Demak, besh karra uch."
+   },
+   {
+    "kind": "ask",
+    "id": "a-ask-area",
+    "text": "Xonaning yuzi necha kvadrat metr?",
+    "expect": {
+     "kind": "number",
+     "answer": "15",
+     "choices": [
+      "8",
+      "15",
+      "16"
+     ],
+     "prompt": "S ="
+    },
+    "answerMode": "choice",
+    "skills": [
+     "geo-area-rect",
+     "nat-mul"
+    ],
+    "hints": [
+     "Qo‘shmaymiz, ko‘paytiramiz: uchta qator, har birida beshta katak.",
+     "Atrofini aylanib chiqsak, bu perimetr bo‘ladi. Bizga ichidagi kataklar kerak."
+    ],
+    "right": "Voy, to‘g‘ri! O‘n besh kvadrat metr.",
+    "wrong": "Deyarli! Har bir qatorda beshta katak, qatorlar esa uchta.",
+    "distractors": [
+     {
+      "answer": "8",
+      "misconception": "add-instead-of-multiply",
+      "feedback": "Sakkiz, bu besh qo‘shuv uch. Yuz uchun qo‘shmaymiz, ko‘paytiramiz."
+     },
+     {
+      "answer": "16",
+      "misconception": "area-perimeter-confusion",
+      "feedback": "O‘n olti, bu xonaning atrofi, ya’ni perimetri. Yuz esa ichidagi kataklar soni."
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "a-answer",
+    "text": "Javob: o‘n besh kvadrat metr."
+   },
+   {
+    "kind": "say",
+    "id": "a-unit",
+    "text": "Yuz kvadrat metrda o‘lchanadi. Bir metrga bir metr, bu bir kvadrat metr.",
+    "emotion": "neutral",
+    "gesture": "point",
+    "look": "board"
+   },
+   {
+    "kind": "say",
+    "id": "a-perim",
+    "text": "Adashtirma: perimetr, bu atrofning uzunligi. U o‘n olti metr, lekin yuz emas.",
+    "emotion": "thinking",
+    "gesture": "point",
+    "look": "board"
+   },
+   {
+    "kind": "write",
+    "id": "a-try",
+    "text": "Endi o‘zing sinab ko‘r."
+   },
+   {
+    "kind": "ask",
+    "id": "a-ask-32",
+    "text": "Bo‘yi sakkiz metr, eni to‘rt metr. Yuzi necha kvadrat metr?",
+    "expect": {
+     "kind": "number",
+     "answer": "32",
+     "prompt": "S ="
+    },
+    "answerMode": "type",
+    "skills": [
+     "geo-area-rect"
+    ],
+    "hints": [
+     "Sakkiz qo‘shuv to‘rt emas, sakkiz karra to‘rt.",
+     "Atrofini emas, ichini o‘lchaymiz: to‘rtta qator, har birida sakkizta katak."
+    ],
+    "right": "Zo‘r, o‘ttiz ikki kvadrat metr!",
+    "wrong": "Hechqisi yo‘q! Bo‘yini eniga ko‘paytir.",
+    "distractors": [
+     {
+      "answer": "12",
+      "misconception": "add-instead-of-multiply",
+      "feedback": "O‘n ikki, bu sakkiz qo‘shuv to‘rt. Yuz uchun bo‘yini eniga ko‘paytiramiz."
+     },
+     {
+      "answer": "24",
+      "misconception": "area-perimeter-confusion",
+      "feedback": "Yigirma to‘rt, bu atrofining uzunligi, ya’ni perimetr. Bizga ichidagi kataklar kerak."
+     }
+    ]
+   },
+   {
+    "kind": "say",
+    "id": "a-done",
+    "text": "Barakalla, sen haqiqiy quruvchisan! Endi istalgan xonaning yuzini topa olasan.",
+    "emotion": "excited",
+    "gesture": "celebrate",
+    "look": "learner"
+   }
+  ]
+ },
+ "nat-add-sub": {
+  "id": "path-nat-add-sub",
+  "skillId": "nat-add-sub",
+  "title": "Natural sonlarni qo‘shish va ayirish",
+  "tutorId": "blokbek",
+  "skills": [
+   "nat-add-sub",
+   "nat-place-value"
+  ],
+  "steps": [
+   {
+    "kind": "say",
+    "id": "as-hello",
+    "text": "Salom! Bugun katta sonlarni qo‘shamiz va ayiramiz.",
+    "emotion": "happy",
+    "gesture": "wave",
+    "look": "learner"
+   },
+   {
+    "kind": "write",
+    "id": "as-task",
+    "text": "Misol: uch yuz qirq yetti qo‘shuv ikki yuz sakson besh."
+   },
+   {
+    "kind": "say",
+    "id": "as-ones",
+    "text": "Birlardan boshlab, xonalar bo‘yicha qo‘shamiz. Yetti qo‘shuv besh, o‘n ikki.",
+    "emotion": "neutral",
+    "gesture": "point",
+    "look": "board"
+   },
+   {
+    "kind": "ask",
+    "id": "as-ask-ones",
+    "text": "O‘n ikkidan birlar xonasiga qaysi raqamni yozamiz?",
+    "expect": {
+     "kind": "number",
+     "answer": "2"
+    },
+    "answerMode": "type",
+    "skills": [
+     "nat-add-sub",
+     "nat-place-value"
+    ],
+    "hints": [
+     "Bitta xonaga faqat bitta raqam sig‘adi.",
+     "O‘n ikki, bu bitta o‘nlik va ikkita birlik. O‘nlikni keyingi xonaga eslab qolamiz."
+    ],
+    "right": "To‘g‘ri, ikki! Bitta o‘nlikni esa o‘nlar xonasiga o‘tkazamiz.",
+    "wrong": "Deyarli! Birlar xonasiga faqat birliklar yoziladi.",
+    "distractors": [
+     {
+      "answer": "12",
+      "misconception": "write-whole-column-sum",
+      "feedback": "O‘n ikkini butunligicha yozib bo‘lmaydi, bitta xonaga bitta raqam yoziladi. Ikkini yozamiz, birni eslab qolamiz."
+     },
+     {
+      "answer": "1",
+      "misconception": "write-tens-digit",
+      "feedback": "Bir, bu o‘n ikkidagi o‘nlik. Birlar xonasiga ikkini yozamiz, o‘nlikni esa keyingi xonaga o‘tkazamiz."
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "as-tens",
+    "text": "O‘nlar: to‘rt qo‘shuv sakkiz, yana eslab qolgan bir, o‘n uch. Yuzlar: uch qo‘shuv ikki, yana bir, olti."
+   },
+   {
+    "kind": "ask",
+    "id": "as-ask-sum",
+    "text": "Demak, yig‘indi qaysi son?",
+    "expect": {
+     "kind": "number",
+     "answer": "632",
+     "choices": [
+      "522",
+      "632",
+      "51212"
+     ],
+     "prompt": "347 + 285 ="
+    },
+    "answerMode": "choice",
+    "skills": [
+     "nat-add-sub"
+    ],
+    "hints": [
+     "Eslab qolgan birlarni unutma, ular keyingi xonaga qo‘shiladi.",
+     "Yondagi hisobga qara: birlar ikki, o‘nlar uch, yuzlar olti."
+    ],
+    "right": "Barakalla, olti yuz o‘ttiz ikki!",
+    "wrong": "Deyarli! Har bir xonaga bitta raqam yoz va eslab qolgan birni qo‘sh.",
+    "distractors": [
+     {
+      "answer": "522",
+      "misconception": "forget-carry",
+      "feedback": "Besh yuz yigirma ikkida eslab qolgan birlar yo‘qolib qoldi. Ularni keyingi xonaga qo‘shamiz."
+     },
+     {
+      "answer": "51212",
+      "misconception": "write-whole-column-sum",
+      "feedback": "Har bir xonaning yig‘indisini butunligicha yozib bo‘lmaydi. Har bir xonaga bitta raqam, o‘nlik esa keyingi xonaga o‘tadi."
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "as-answer",
+    "text": "Javob: olti yuz o‘ttiz ikki."
+   },
+   {
+    "kind": "say",
+    "id": "as-check",
+    "text": "Endi ayirish bilan tekshiramiz. Yig‘indidan ikkinchi qo‘shiluvchini ayirsak, birinchisi chiqishi kerak.",
+    "emotion": "neutral",
+    "gesture": "point",
+    "look": "board"
+   },
+   {
+    "kind": "write",
+    "id": "as-borrow",
+    "text": "Ikkidan beshni ayirib bo‘lmaydi, shuning uchun o‘nlar xonasidan bitta o‘nlik olamiz. O‘n ikki ayiruv besh, yetti."
+   },
+   {
+    "kind": "ask",
+    "id": "as-ask-sub",
+    "text": "Endi o‘zing davom et: olti yuz o‘ttiz ikki ayiruv ikki yuz sakson besh nechaga teng?",
+    "expect": {
+     "kind": "number",
+     "answer": "347",
+     "choices": [
+      "453",
+      "347",
+      "457"
+     ],
+     "prompt": "632 − 285 ="
+    },
+    "answerMode": "choice",
+    "skills": [
+     "nat-add-sub"
+    ],
+    "hints": [
+     "Yuqoridagi raqam kichik bo‘lsa, qo‘shni xonadan bitta o‘nlik olamiz.",
+     "O‘nlik bergan xona bittaga kamayadi: o‘nlarda uch emas, ikki qoladi."
+    ],
+    "right": "To‘g‘ri, uch yuz qirq yetti! Bu birinchi qo‘shiluvchi, demak qo‘shish to‘g‘ri edi.",
+    "wrong": "Deyarli! Har bir xonada yuqoridagi raqamdan pastdagisini ayir.",
+    "distractors": [
+     {
+      "answer": "453",
+      "misconception": "smaller-from-larger",
+      "feedback": "Har doim kattadan kichikni ayirib bo‘lmaydi. Ikkidan besh ayirilmasa, qo‘shni xonadan o‘nlik olamiz."
+     },
+     {
+      "answer": "457",
+      "misconception": "borrow-not-subtracted",
+      "feedback": "O‘nlik olganda, o‘sha xona bittaga kamayishi kerak edi. O‘nlar xonasida uch emas, ikki qoladi."
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "as-check-done",
+    "text": "O‘nlarda ham ikkidan sakkizni ayirib bo‘lmaydi, yuzlardan bitta yuzlik olamiz. O‘n ikki ayiruv sakkiz, to‘rt, besh ayiruv ikki, uch."
+   },
+   {
+    "kind": "say",
+    "id": "as-bye",
+    "text": "Sen qo‘shish va ayirishni o‘rganding, javobni tekshirding ham! Zo‘r ishlading.",
+    "emotion": "excited",
+    "gesture": "celebrate",
+    "look": "learner"
+   }
+  ]
+ },
+ "nat-div": {
+  "id": "path-nat-div",
+  "skillId": "nat-div",
+  "title": "Natural sonlarni bo‘lish",
+  "tutorId": "lola",
+  "skills": [
+   "nat-div",
+   "nat-mul",
+   "nat-add-sub"
+  ],
+  "steps": [
+   {
+    "kind": "say",
+    "id": "d-hello",
+    "text": "Salom, men {tutor}! Bugun bo‘lishni o‘rganamiz.",
+    "emotion": "happy",
+    "gesture": "wave",
+    "look": "learner"
+   },
+   {
+    "kind": "write",
+    "id": "d-task",
+    "text": "Masala: o‘n ikkita somsani uchta do‘stga teng bo‘lamiz."
+   },
+   {
+    "kind": "ask",
+    "id": "d-ask-4",
+    "text": "Har bir do‘stga nechta somsa tegadi?",
+    "expect": {
+     "kind": "number",
+     "answer": "4",
+     "choices": [
+      "4",
+      "9",
+      "36"
+     ],
+     "prompt": "12 : 3 ="
+    },
+    "answerMode": "choice",
+    "skills": [
+     "nat-div"
+    ],
+    "hints": [
+     "Bo‘lish, bu teng ulashish: har biriga bittadan beramiz, somsalar tugaguncha.",
+     "Har biriga uchtadan bersak, to‘qqizta ketadi. Yana uchta somsa qoldi-ku!"
+    ],
+    "right": "To‘g‘ri, to‘rtta! O‘n ikki bo‘lingan uch, to‘rt.",
+    "wrong": "Deyarli! Somsalarni uchta teng guruhga bo‘lib ko‘r.",
+    "distractors": [
+     {
+      "answer": "9",
+      "misconception": "subtract-instead-of-divide",
+      "feedback": "To‘qqiz, bu o‘n ikki ayiruv uch. Biz ayirmaymiz, uchta teng guruhga bo‘lamiz."
+     },
+     {
+      "answer": "36",
+      "misconception": "multiply-instead-of-divide",
+      "feedback": "O‘ttiz olti, bu o‘n ikki karra uch. Bo‘lganda son kichrayadi, kattalashmaydi."
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "d-share",
+    "text": "Mana: uchta do‘st, har biriga to‘rttadan."
+   },
+   {
+    "kind": "say",
+    "id": "d-check",
+    "text": "Bo‘lishni ko‘paytirish bilan tekshiramiz. To‘rt karra uch, o‘n ikki, demak to‘g‘ri.",
+    "emotion": "neutral",
+    "gesture": "point",
+    "look": "board"
+   },
+   {
+    "kind": "write",
+    "id": "d-task2",
+    "text": "Endi kattaroq: to‘qson oltini to‘rtga bo‘lamiz."
+   },
+   {
+    "kind": "say",
+    "id": "d-split",
+    "text": "To‘qson oltini qulay bo‘laklarga ajratamiz: sakson va o‘n olti. Sakson bo‘lingan to‘rt, yigirma.",
+    "emotion": "neutral",
+    "gesture": "point",
+    "look": "board"
+   },
+   {
+    "kind": "ask",
+    "id": "d-ask-16",
+    "text": "O‘n oltini to‘rtga bo‘lsak, nechchi chiqadi?",
+    "expect": {
+     "kind": "number",
+     "answer": "4",
+     "prompt": "16 : 4 ="
+    },
+    "answerMode": "type",
+    "skills": [
+     "nat-div"
+    ],
+    "hints": [
+     "To‘rtni necha marta olsak, o‘n olti bo‘ladi?",
+     "To‘rt, sakkiz, o‘n ikki, o‘n olti: nechta to‘rtlik sanading?"
+    ],
+    "right": "To‘g‘ri, to‘rt!",
+    "wrong": "Hechqisi yo‘q! To‘rtni necha marta qo‘shsak, o‘n olti bo‘ladi?",
+    "distractors": [
+     {
+      "answer": "12",
+      "misconception": "subtract-instead-of-divide",
+      "feedback": "O‘n ikki, bu o‘n olti ayiruv to‘rt. Bo‘lishda o‘n oltida nechta to‘rtlik borligini sanaymiz."
+     },
+     {
+      "answer": "64",
+      "misconception": "multiply-instead-of-divide",
+      "feedback": "Oltmish to‘rt, bu o‘n olti karra to‘rt. Bo‘lsak, son kichrayadi."
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "d-parts"
+   },
+   {
+    "kind": "ask",
+    "id": "d-ask-24",
+    "text": "Endi ikkala bo‘lakni birlashtir. To‘qson olti bo‘lingan to‘rt nechaga teng?",
+    "expect": {
+     "kind": "number",
+     "answer": "24",
+     "choices": [
+      "21",
+      "24",
+      "92"
+     ],
+     "prompt": "96 : 4 ="
+    },
+    "answerMode": "choice",
+    "skills": [
+     "nat-div",
+     "nat-add-sub"
+    ],
+    "hints": [
+     "Ikkala bo‘lakning javobini qo‘shamiz.",
+     "Yondagi hisobga qara: yigirma va to‘rt."
+    ],
+    "right": "Barakalla, yigirma to‘rt!",
+    "wrong": "Deyarli! Ikkala bo‘lakning bo‘linmasini qo‘shib ko‘r.",
+    "distractors": [
+     {
+      "answer": "21",
+      "misconception": "divide-digits-separately",
+      "feedback": "Raqamlarni alohida bo‘lib, qoldiqlarni tashlab yuborib bo‘lmaydi. To‘qson oltini sakson va o‘n oltiga ajratib bo‘lamiz."
+     },
+     {
+      "answer": "92",
+      "misconception": "subtract-instead-of-divide",
+      "feedback": "To‘qson ikki, bu to‘qson olti ayiruv to‘rt. Bizga ayirish emas, bo‘lish kerak."
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "d-answer",
+    "text": "Javob: yigirma to‘rt."
+   },
+   {
+    "kind": "say",
+    "id": "d-check2",
+    "text": "Tekshiramiz: yigirma to‘rt karra to‘rt, to‘qson olti. Bo‘lish to‘g‘ri chiqdi!",
+    "emotion": "happy",
+    "gesture": "thumbsUp",
+    "look": "board"
+   },
+   {
+    "kind": "say",
+    "id": "d-bye",
+    "text": "Sen bo‘lishni o‘rganding va uni ko‘paytirish bilan tekshirding! Zo‘r ishlading.",
+    "emotion": "excited",
+    "gesture": "celebrate",
+    "look": "learner"
+   }
+  ]
+ },
+ "nat-mul": {
+  "id": "path-nat-mul",
+  "skillId": "nat-mul",
+  "title": "Natural sonlarni ko‘paytirish",
+  "tutorId": "ziyo",
+  "skills": [
+   "nat-mul",
+   "nat-add-sub"
+  ],
+  "steps": [
+   {
+    "kind": "say",
+    "id": "m-hello",
+    "text": "Salom, men {tutor}! Bugun ko‘paytirishni o‘rganamiz.",
+    "emotion": "happy",
+    "gesture": "wave",
+    "look": "learner"
+   },
+   {
+    "kind": "write",
+    "id": "m-blocks",
+    "text": "Doskaga qara: to‘rtta qator, har birida beshtadan kubik."
+   },
+   {
+    "kind": "say",
+    "id": "m-short",
+    "text": "Beshni to‘rt marta qo‘shish o‘rniga qisqa yozamiz. Bu to‘rt karra besh deyiladi.",
+    "emotion": "neutral",
+    "gesture": "point",
+    "look": "board"
+   },
+   {
+    "kind": "ask",
+    "id": "m-ask-20",
+    "text": "Endi sen ayt: to‘rt karra besh nechaga teng?",
+    "expect": {
+     "kind": "number",
+     "answer": "20",
+     "choices": [
+      "15",
+      "20",
+      "25"
+     ],
+     "prompt": "4 · 5 ="
+    },
+    "answerMode": "choice",
+    "skills": [
+     "nat-mul"
+    ],
+    "hints": [
+     "To‘rtta beshlikni qo‘shib ko‘r: besh, o‘n, o‘n besh…",
+     "Har bir qatorda beshta kubik, qatorlar esa to‘rtta."
+    ],
+    "right": "To‘g‘ri, yigirma! To‘rtta beshlik, yigirma.",
+    "wrong": "Deyarli! Qatorlarni bittadan sanab ko‘r.",
+    "distractors": [
+     {
+      "answer": "15",
+      "misconception": "miscount-groups",
+      "feedback": "O‘n besh, bu uchta beshlik. Bizda esa to‘rtta beshlik bor."
+     },
+     {
+      "answer": "25",
+      "misconception": "extra-group",
+      "feedback": "Yigirma besh, bu beshta beshlik. Qatorlarni qayta sana, ular to‘rtta."
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "m-20"
+   },
+   {
+    "kind": "write",
+    "id": "m-task2",
+    "text": "Endi kattaroq son: yigirma uch karra to‘rt."
+   },
+   {
+    "kind": "say",
+    "id": "m-split",
+    "text": "Yigirma uchni o‘nlik va birlikka ajratamiz: yigirma va uch. Har birini to‘rtga ko‘paytiramiz.",
+    "emotion": "neutral",
+    "gesture": "point",
+    "look": "board"
+   },
+   {
+    "kind": "write",
+    "id": "m-parts",
+    "text": "Yigirma karra to‘rt, sakson. Uch karra to‘rt, o‘n ikki."
+   },
+   {
+    "kind": "ask",
+    "id": "m-ask-92",
+    "text": "Sakson qo‘shuv o‘n ikki. Demak, yigirma uch karra to‘rt nechaga teng?",
+    "expect": {
+     "kind": "number",
+     "answer": "92",
+     "choices": [
+      "812",
+      "83",
+      "92"
+     ],
+     "prompt": "23 · 4 ="
+    },
+    "answerMode": "choice",
+    "skills": [
+     "nat-mul",
+     "nat-add-sub"
+    ],
+    "hints": [
+     "Bo‘laklarni yonma-yon yozmaymiz, ularni qo‘shamiz.",
+     "Sakson qo‘shuv o‘n ikki: sakson, to‘qson, to‘qson ikki."
+    ],
+    "right": "Barakalla, to‘qson ikki!",
+    "wrong": "Deyarli! Ikkala bo‘lakni ham to‘rtga ko‘paytir, keyin qo‘sh.",
+    "distractors": [
+     {
+      "answer": "812",
+      "misconception": "concat-partial-products",
+      "feedback": "Sakkiz va o‘n ikki yonma-yon yozilib qoldi. Ikki karra to‘rt aslida sakson, unga o‘n ikkini qo‘shamiz."
+     },
+     {
+      "answer": "83",
+      "misconception": "multiply-one-part-only",
+      "feedback": "Faqat yigirma to‘rtga ko‘paytirildi, uch esa ko‘paytirilmay qoldi. Uchni ham to‘rtga ko‘paytiramiz."
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "m-answer",
+    "text": "Javob: to‘qson ikki."
+   },
+   {
+    "kind": "write",
+    "id": "m-try",
+    "text": "Endi o‘zing: o‘n to‘rt karra uch."
+   },
+   {
+    "kind": "ask",
+    "id": "m-ask-42",
+    "text": "O‘n to‘rt karra uch nechaga teng?",
+    "expect": {
+     "kind": "number",
+     "answer": "42",
+     "prompt": "14 · 3 ="
+    },
+    "answerMode": "type",
+    "skills": [
+     "nat-mul"
+    ],
+    "hints": [
+     "O‘n to‘rtni o‘n va to‘rtga ajrat, ikkalasini ham uchga ko‘paytir.",
+     "O‘n karra uch, o‘ttiz. To‘rt karra uch, o‘n ikki."
+    ],
+    "right": "Zo‘r, qirq ikki!",
+    "wrong": "Hechqisi yo‘q! O‘n to‘rtni o‘nlik va birlikka ajratib ko‘r.",
+    "distractors": [
+     {
+      "answer": "17",
+      "misconception": "add-instead-of-multiply",
+      "feedback": "O‘n yetti, bu o‘n to‘rt qo‘shuv uch. Bizga esa o‘n to‘rt karra uch kerak."
+     },
+     {
+      "answer": "312",
+      "misconception": "concat-partial-products",
+      "feedback": "Uch va o‘n ikkini yonma-yon yozmaymiz. O‘n karra uch aslida o‘ttiz, unga o‘n ikkini qo‘shamiz."
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "m-done"
+   },
+   {
+    "kind": "say",
+    "id": "m-bye",
+    "text": "Sen ko‘paytirishni o‘rganding! Endi katta sonlarni ham bo‘laklab ko‘paytira olasan.",
+    "emotion": "excited",
+    "gesture": "celebrate",
+    "look": "learner"
+   }
+  ]
+ },
+ "nat-order-ops": {
+  "id": "path-nat-order-ops",
+  "skillId": "nat-order-ops",
+  "title": "Amallar tartibi",
+  "tutorId": "blokbek",
+  "skills": [
+   "nat-order-ops",
+   "nat-mul",
+   "nat-div",
+   "nat-add-sub"
+  ],
+  "steps": [
+   {
+    "kind": "say",
+    "id": "o-hello",
+    "text": "Salom! Bugun qaysi amal birinchi bajarilishini o‘rganamiz.",
+    "emotion": "happy",
+    "gesture": "wave",
+    "look": "learner"
+   },
+   {
+    "kind": "write",
+    "id": "o-task",
+    "text": "Misol: ikki qo‘shuv uch karra to‘rt."
+   },
+   {
+    "kind": "write",
+    "id": "o-trap",
+    "text": "Chapdan boshlaymiz: ikki qo‘shuv uch, besh, karra to‘rt, yigirma."
+   },
+   {
+    "kind": "say",
+    "id": "o-fix",
+    "text": "To‘xta, tekshiramiz! Ko‘paytirish va bo‘lish qo‘shish va ayirishdan oldin bajariladi.",
+    "emotion": "thinking",
+    "gesture": "think",
+    "look": "board"
+   },
+   {
+    "kind": "write",
+    "id": "o-mul",
+    "text": "Avval uch karra to‘rt, o‘n ikki. Keyin ikki qo‘shuv o‘n ikki, o‘n to‘rt."
+   },
+   {
+    "kind": "write",
+    "id": "o-brackets",
+    "text": "Qavs bo‘lsa-chi? Qavs ichidagi amal hammasidan oldin bajariladi."
+   },
+   {
+    "kind": "ask",
+    "id": "o-ask-br",
+    "text": "Ikki qo‘shuv uch qavs ichida, keyin to‘rtga ko‘paytiramiz. Natija nechchi?",
+    "expect": {
+     "kind": "number",
+     "answer": "20",
+     "choices": [
+      "11",
+      "14",
+      "20"
+     ],
+     "prompt": "(2 + 3) · 4 ="
+    },
+    "answerMode": "choice",
+    "skills": [
+     "nat-order-ops"
+    ],
+    "hints": [
+     "Qavsni unutma: avval qavs ichini hisobla.",
+     "Ikki qo‘shuv uch, besh. Endi beshni to‘rtga ko‘paytir."
+    ],
+    "right": "To‘g‘ri, yigirma! Qavs tartibni o‘zgartirdi.",
+    "wrong": "Deyarli! Avval qavs ichidagi qo‘shishni bajar.",
+    "distractors": [
+     {
+      "answer": "14",
+      "misconception": "ignore-brackets",
+      "feedback": "O‘n to‘rt qavssiz misolning javobi edi. Qavs bo‘lsa, avval qavs ichini hisoblaymiz."
+     },
+     {
+      "answer": "11",
+      "misconception": "bracket-distribute-one-term",
+      "feedback": "To‘rtga faqat ikkini emas, qavs ichidagi butun yig‘indini ko‘paytiramiz. Ikki qo‘shuv uch, besh, besh karra to‘rt."
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "o-br-done"
+   },
+   {
+    "kind": "write",
+    "id": "o-lr",
+    "text": "Qo‘shish va ayirish yonma-yon kelsa, chapdan o‘ngga qarab bajaramiz."
+   },
+   {
+    "kind": "ask",
+    "id": "o-ask-lr",
+    "text": "O‘n ayiruv uch qo‘shuv ikki nechaga teng?",
+    "expect": {
+     "kind": "number",
+     "answer": "9",
+     "choices": [
+      "5",
+      "9",
+      "15"
+     ],
+     "prompt": "10 − 3 + 2 ="
+    },
+    "answerMode": "choice",
+    "skills": [
+     "nat-order-ops",
+     "nat-add-sub"
+    ],
+    "hints": [
+     "Qo‘shish ayirishdan oldin kelmaydi, ular teng: chapdan o‘ngga ketamiz.",
+     "Avval o‘ndan uchni ayir, yetti. Keyin ikkini qo‘sh."
+    ],
+    "right": "Barakalla, to‘qqiz!",
+    "wrong": "Deyarli! Chapdan o‘ngga qarab, bittadan amal bajar.",
+    "distractors": [
+     {
+      "answer": "5",
+      "misconception": "add-before-subtract",
+      "feedback": "Besh chiqdi, chunki avval uch qo‘shuv ikki bajarildi. Qo‘shish va ayirish teng, chapdan o‘ngga ketamiz."
+     },
+     {
+      "answer": "15",
+      "misconception": "ignore-minus-sign",
+      "feedback": "O‘n besh, bu hamma sonlarni qo‘shganda chiqadi. Uchning oldida ayiruv belgisi bor, uni ayiramiz."
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "o-lr-done"
+   },
+   {
+    "kind": "ask",
+    "id": "o-ask-div",
+    "text": "Oxirgi misol: o‘n sakkiz ayiruv olti bo‘lingan ikki. Javobi nechchi?",
+    "expect": {
+     "kind": "number",
+     "answer": "15",
+     "prompt": "18 − 6 : 2 ="
+    },
+    "answerMode": "type",
+    "skills": [
+     "nat-order-ops",
+     "nat-div"
+    ],
+    "hints": [
+     "Bo‘lish ayirishdan oldin bajariladi.",
+     "Avval olti bo‘lingan ikki, uch. Keyin o‘n sakkizdan uchni ayir."
+    ],
+    "right": "Zo‘r, o‘n besh! Sen amallar tartibini o‘zlashtirding.",
+    "wrong": "Hechqisi yo‘q! Avval bo‘lishni bajar, keyin ayirishni.",
+    "distractors": [
+     {
+      "answer": "6",
+      "misconception": "left-to-right-precedence",
+      "feedback": "Olti chiqdi, chunki avval ayirish bajarildi. Bo‘lish ayirishdan oldin keladi: olti bo‘lingan ikki, uch."
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "o-div-done"
+   },
+   {
+    "kind": "say",
+    "id": "o-bye",
+    "text": "Avval qavs, keyin ko‘paytirish va bo‘lish, oxirida qo‘shish va ayirish! Sen amallar tartibini o‘rganding.",
+    "emotion": "excited",
+    "gesture": "celebrate",
+    "look": "learner"
+   }
+  ]
+ },
+ "nat-place-value": {
+  "id": "path-nat-place-value",
+  "skillId": "nat-place-value",
+  "title": "Natural sonlar va xona birliklari",
+  "tutorId": "lola",
+  "skills": [
+   "nat-place-value"
+  ],
+  "steps": [
+   {
+    "kind": "say",
+    "id": "pv-hello",
+    "text": "Salom, men {tutor}! Bugun sonlarning xonalarini o‘rganamiz.",
+    "emotion": "happy",
+    "gesture": "wave",
+    "look": "learner"
+   },
+   {
+    "kind": "write",
+    "id": "pv-task",
+    "text": "Mana bu son: ikki ming besh yuz yetti."
+   },
+   {
+    "kind": "say",
+    "id": "pv-places",
+    "text": "Har bir raqamning o‘z uyi bor, uni xona deymiz. Ikki minglar xonasida turibdi, demak u ikki ming.",
+    "emotion": "neutral",
+    "gesture": "point",
+    "look": "board"
+   },
+   {
+    "kind": "ask",
+    "id": "pv-ask-5",
+    "text": "Besh raqami qaysi xonada turibdi?",
+    "expect": {
+     "kind": "choice",
+     "answer": "yuzlar",
+     "choices": [
+      "birlar",
+      "yuzlar",
+      "o‘nlar"
+     ]
+    },
+    "answerMode": "choice",
+    "skills": [
+     "nat-place-value"
+    ],
+    "hints": [
+     "Xonalarni o‘ngdan sanaymiz: birlar, o‘nlar, yuzlar, minglar.",
+     "Yetti birlar xonasida, nol o‘nlar xonasida. Besh undan keyingi xonada."
+    ],
+    "right": "To‘g‘ri, yuzlar! Besh, bu besh yuz.",
+    "wrong": "Deyarli! Xonalarni o‘ng tomondan sanab ko‘r.",
+    "distractors": [
+     {
+      "answer": "birlar",
+      "misconception": "digit-face-value",
+      "feedback": "Raqamning qiymati uning xonasiga bog‘liq. Besh o‘ngdan uchinchi xonada, bu yuzlar."
+     },
+     {
+      "answer": "o‘nlar",
+      "misconception": "place-count-from-left",
+      "feedback": "Xonalarni chapdan emas, o‘ngdan sanaymiz. O‘ngdan birinchi birlar, keyin o‘nlar, keyin yuzlar."
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "pv-rest",
+    "text": "Besh yuzlar xonasida, nol o‘nlar xonasida. Yetti esa birlar xonasida."
+   },
+   {
+    "kind": "write",
+    "id": "pv-trap",
+    "text": "Endi sonni xonalar bo‘yicha yoyamiz: ikki ming, ellik va yetti."
+   },
+   {
+    "kind": "say",
+    "id": "pv-fix",
+    "text": "To‘xta, tekshiramiz! Besh yuzlar xonasida turibdi, demak u ellik emas, besh yuz.",
+    "emotion": "thinking",
+    "gesture": "think",
+    "look": "board"
+   },
+   {
+    "kind": "write",
+    "id": "pv-right",
+    "text": "To‘g‘risi: ikki ming, besh yuz va yetti."
+   },
+   {
+    "kind": "say",
+    "id": "pv-zero",
+    "text": "Nol o‘nlar xonasini band qilib turadi. Nolsiz son butunlay boshqa songa aylanadi.",
+    "emotion": "neutral",
+    "gesture": "point",
+    "look": "board"
+   },
+   {
+    "kind": "write",
+    "id": "pv-task2",
+    "text": "Endi sen yoz: uch ming qirq olti."
+   },
+   {
+    "kind": "ask",
+    "id": "pv-ask-3046",
+    "text": "Uch ming qirq oltini raqamlar bilan qanday yozamiz?",
+    "expect": {
+     "kind": "number",
+     "answer": "3046",
+     "prompt": "uch ming qirq olti ="
+    },
+    "answerMode": "type",
+    "skills": [
+     "nat-place-value"
+    ],
+    "hints": [
+     "Yuzlar xonasi bo‘sh qolmaydi, u yerga nol yozamiz.",
+     "Minglar uch, yuzlar nol, o‘nlar to‘rt, birlar olti."
+    ],
+    "right": "Barakalla, uch ming qirq olti! Nol yuzlar xonasini saqlab qoldi.",
+    "wrong": "Hechqisi yo‘q! Har bir xonaga bittadan raqam yoz: minglar, yuzlar, o‘nlar, birlar.",
+    "distractors": [
+     {
+      "answer": "346",
+      "misconception": "drop-zero-placeholder",
+      "feedback": "Uch yuz qirq olti chiqdi, chunki nol tushib qoldi. Yuzlar xonasi bo‘sh bo‘lsa ham, u yerga nol yozamiz."
+     },
+     {
+      "answer": "300046",
+      "misconception": "concat-place-names",
+      "feedback": "Uch mingni va qirq oltini yonma-yon yozib bo‘lmaydi. Uch ming qirq oltida faqat to‘rtta raqam bor."
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "pv-answer",
+    "text": "Javob: uch ming qirq olti. Uch ming, qirq va olti."
+   },
+   {
+    "kind": "say",
+    "id": "pv-bye",
+    "text": "Sen sonlarning xonalarini o‘rganding! Endi har qanday sonni o‘qiy olasan.",
+    "emotion": "excited",
+    "gesture": "celebrate",
+    "look": "learner"
+   }
+  ]
+ },
+ "pct-of-number": {
+  "id": "demo-pct-of-number",
+  "skillId": "pct-of-number",
+  "title": "Sonning foizini topish",
+  "tutorId": "lola",
+  "skills": [
+   "pct-of-number",
+   "pct-intro",
+   "frac-equivalent"
+  ],
+  "steps": [
+   {
+    "kind": "say",
+    "id": "p-hello",
+    "text": "Salom! Bugun sonning foizini topishni o‘rganamiz.",
+    "emotion": "happy",
+    "gesture": "wave",
+    "look": "learner"
+   },
+   {
+    "kind": "write",
+    "id": "p-def",
+    "text": "Foiz, bu yuzdan bir qism."
+   },
+   {
+    "kind": "write",
+    "id": "p-task",
+    "text": "Kutubxonada bir yuz yigirmata kitob bor, ularning yigirma besh foizi ertak. Ertak kitoblar nechta?"
+   },
+   {
+    "kind": "write",
+    "id": "p-frac",
+    "text": "Yigirma besh foiz, bu yuzdan yigirma besh."
+   },
+   {
+    "kind": "ask",
+    "id": "p-ask-quarter",
+    "text": "Yuzdan yigirma beshni qisqartirsak, qaysi kasr chiqadi?",
+    "expect": {
+     "kind": "fraction",
+     "answer": "1/4",
+     "choices": [
+      "1/4",
+      "1/25",
+      "1/5"
+     ]
+    },
+    "answerMode": "choice",
+    "skills": [
+     "pct-intro",
+     "frac-equivalent"
+    ],
+    "hints": [
+     "Surat ham, maxraj ham yigirma beshga bo‘linadi.",
+     "Yuzda nechta yigirma besh bor? Yigirma besh, ellik, yetmish besh, yuz."
+    ],
+    "right": "To‘g‘ri, to‘rtdan bir! Yigirma besh foiz, bu chorak qism.",
+    "wrong": "Deyarli! Suratni ham, maxrajni ham bir xil songa bo‘l.",
+    "distractors": [
+     {
+      "answer": "1/25",
+      "misconception": "divide-by-different-numbers",
+      "feedback": "Surat yigirma beshga, maxraj esa to‘rtga bo‘lindi. Ikkalasini bir xil songa, yigirma beshga bo‘lamiz."
+     },
+     {
+      "answer": "1/5",
+      "misconception": "quarter-as-fifth",
+      "feedback": "Yuzda beshta yigirma bor, yigirma besh esa faqat to‘rtta. Shuning uchun bu to‘rtdan bir."
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "p-quarter",
+    "text": "Butunni to‘rt bo‘lakka bo‘lamiz va bittasini olamiz."
+   },
+   {
+    "kind": "write",
+    "id": "p-trap",
+    "text": "Bir yuz yigirmadan yigirma beshni ayiramiz."
+   },
+   {
+    "kind": "say",
+    "id": "p-fix",
+    "text": "To‘xta, tekshiramiz! Chorak qism kichik bo‘lishi kerak, to‘qson besh esa deyarli hamma kitob.",
+    "emotion": "thinking",
+    "gesture": "think",
+    "look": "board"
+   },
+   {
+    "kind": "write",
+    "id": "p-div",
+    "text": "Chorak qismni topish uchun sonni to‘rtga bo‘lamiz."
+   },
+   {
+    "kind": "ask",
+    "id": "p-ask-30",
+    "text": "Bir yuz yigirmani to‘rtga bo‘lsak, nechchi chiqadi?",
+    "expect": {
+     "kind": "number",
+     "answer": "30",
+     "prompt": "120 : 4 ="
+    },
+    "answerMode": "type",
+    "skills": [
+     "pct-of-number"
+    ],
+    "hints": [
+     "Yigirma beshga emas, to‘rtga bo‘lamiz. Yigirma besh foiz, bu to‘rtdan bir.",
+     "Avval yuzni to‘rtga bo‘l, yigirma besh. Keyin yigirmani to‘rtga bo‘l, besh."
+    ],
+    "right": "Barakalla, o‘ttiz! Kutubxonada o‘ttizta ertak kitob bor.",
+    "wrong": "Hechqisi yo‘q! Bir yuz yigirmani to‘rtta teng guruhga bo‘lib ko‘r.",
+    "distractors": [
+     {
+      "answer": "95",
+      "misconception": "subtract-percent",
+      "feedback": "Yigirma besh foiz, bu yigirma beshni ayirish emas. Bu to‘rtdan bir qism, shuning uchun to‘rtga bo‘lamiz."
+     },
+     {
+      "answer": "480",
+      "misconception": "multiply-instead-of-divide",
+      "feedback": "To‘rt yuz sakson, bu to‘rtga ko‘paytirilgan son. Qismini topish uchun to‘rtga bo‘lamiz."
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "p-answer",
+    "text": "Javob: o‘ttizta ertak kitob."
+   },
+   {
+    "kind": "write",
+    "id": "p-try",
+    "text": "Endi o‘zing sinab ko‘r."
+   },
+   {
+    "kind": "ask",
+    "id": "p-ask-40",
+    "text": "Bozorda sakson kilo olma bor, uning ellik foizi sotildi. Necha kilo olma sotildi?",
+    "expect": {
+     "kind": "number",
+     "answer": "40",
+     "prompt": "80 ning 50% i ="
+    },
+    "answerMode": "type",
+    "skills": [
+     "pct-of-number"
+    ],
+    "hints": [
+     "Saksondan ellikni ayirma. Ellik foiz, bu yarmi degani.",
+     "Saksonni ikkita teng qismga bo‘l."
+    ],
+    "right": "To‘g‘ri, qirq kilo!",
+    "wrong": "Deyarli! Ellik foiz, bu butunning yarmi.",
+    "distractors": [
+     {
+      "answer": "30",
+      "misconception": "subtract-percent",
+      "feedback": "Foizni ayirmaymiz. Ellik foiz, bu yarmi, saksonning yarmi esa qirq."
+     }
+    ]
+   },
+   {
+    "kind": "say",
+    "id": "p-done",
+    "text": "Qoida: sonni foizga ko‘paytirib, yuzga bo‘lamiz. Sen foizni topishni o‘rganding!",
+    "emotion": "excited",
+    "gesture": "celebrate",
+    "look": "learner"
+   }
+  ]
+ }
+}

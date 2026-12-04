@@ -16,7 +16,7 @@
       "kind": "write",
       "id": "mv-dist",
       "text": "Masofa, bu jism bosib o‘tgan yo‘lning uzunligi. Uni es harfi bilan belgilaymiz.",
-      "chalk": [{ "op": "write", "id": "s", "x": 40, "y": 30, "text": "s — masofa", "size": "m" }, { "op": "divider", "id": "div", "x": 640 }]
+      "chalk": [{ "op": "write", "id": "s", "x": 24, "y": 26, "text": "s — masofa", "size": "m" }, { "op": "divider", "id": "div", "x": 602 }]
     },
     {
       "kind": "say",
@@ -25,7 +25,7 @@
       "emotion": "neutral",
       "gesture": "point",
       "look": "board",
-      "chalk": [{ "op": "write", "id": "u1", "x": 660, "y": 40, "text": "1 km = 1000 m", "size": "s", "color": "yellow" }]
+      "chalk": [{ "op": "write", "id": "u1", "x": 617, "y": 37, "text": "1 km = 1000 m", "size": "s", "color": "yellow" }]
     },
     {
       "kind": "ask",
@@ -55,9 +55,9 @@
       "id": "mv-time",
       "text": "Vaqtni te harfi bilan belgilaymiz. Bir soatda oltmish daqiqa bor.",
       "chalk": [
-        { "op": "write", "id": "u2", "x": 660, "y": 92, "text": "2 km = 2000 m", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "t", "x": 40, "y": 105, "text": "t — vaqt", "size": "m" },
-        { "op": "write", "id": "u3", "x": 660, "y": 144, "text": "1 soat = 60 min", "size": "s", "color": "yellow" }
+        { "op": "write", "id": "u2", "x": 617, "y": 89, "text": "2 km = 2000 m", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "t", "x": 24, "y": 112, "text": "t — vaqt", "size": "m" },
+        { "op": "write", "id": "u3", "x": 617, "y": 140, "text": "1 soat = 60 min", "size": "s", "color": "yellow" }
       ]
     },
     {
@@ -88,8 +88,10 @@
       "id": "mv-bike",
       "text": "Velosipedchi har soatda o‘n ikki kilometr yuradi. U uch soat yurdi.",
       "chalk": [
-        { "op": "write", "id": "r1", "x": 40, "y": 195, "text": "1 soat: 12 km", "size": "m" },
-        { "op": "write", "id": "r2", "x": 40, "y": 270, "text": "3 soat: ?", "size": "m" }
+        { "op": "erase", "target": "all" },
+        { "op": "divider", "id": "div", "x": 646 },
+        { "op": "write", "id": "r1", "x": 24, "y": 28, "text": "1 soat: 12 km", "size": "m" },
+        { "op": "write", "id": "r2", "x": 24, "y": 114, "text": "3 soat: ?", "size": "m" }
       ]
     },
     {
@@ -123,11 +125,11 @@
       "id": "mv-answer",
       "text": "Javob: o‘ttiz olti kilometr.",
       "chalk": [
-        { "op": "write", "id": "r2", "x": 40, "y": 270, "text": "3 soat:", "size": "m" },
-        { "op": "write", "id": "c1", "x": 660, "y": 196, "text": "12 · 3 = 36", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "ans", "x": 290, "y": 270, "text": "36 km", "size": "m", "color": "yellow" },
-        { "op": "ellipse", "id": "ring", "x": 274, "y": 251, "w": 241, "h": 84, "color": "yellow" },
-        { "op": "tick", "id": "ok", "x": 523, "y": 282 }
+        { "op": "write", "id": "r2", "x": 24, "y": 114, "text": "3 soat:", "size": "m" },
+        { "op": "write", "id": "c1", "x": 659, "y": 37, "text": "12 · 3 = 36", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "ans", "x": 322, "y": 114, "text": "36 km", "size": "m", "color": "yellow" },
+        { "op": "ellipse", "id": "ring", "x": 317, "y": 93, "w": 267, "h": 99, "color": "yellow" },
+        { "op": "tick", "id": "ok", "x": 592, "y": 132 }
       ]
     },
     {
@@ -137,13 +139,13 @@
       "emotion": "neutral",
       "gesture": "point",
       "look": "board",
-      "chalk": [{ "op": "write", "id": "rule", "x": 40, "y": 375, "text": "s = 12 km · 3 = 36 km", "size": "s", "color": "green" }]
+      "chalk": [{ "op": "write", "id": "rule", "x": 24, "y": 206, "text": "s = 12 km · 3 = 36 km", "size": "s", "color": "green" }]
     },
     {
       "kind": "write",
       "id": "mv-try",
       "text": "Endi o‘zing: piyoda har soatda besh kilometr yuradi, u to‘rt soat yurdi.",
-      "chalk": [{ "op": "write", "id": "try", "x": 40, "y": 440, "text": "5 km · 4 = ?", "size": "s" }]
+      "chalk": [{ "op": "write", "id": "try", "x": 24, "y": 276, "text": "5 km · 4 = ?", "size": "s" }]
     },
     {
       "kind": "ask",
@@ -166,7 +168,7 @@
     {
       "kind": "write",
       "id": "mv-done",
-      "chalk": [{ "op": "write", "id": "try", "x": 40, "y": 440, "text": "5 km · 4 = 20 km", "size": "s", "color": "green" }]
+      "chalk": [{ "op": "write", "id": "try", "x": 24, "y": 276, "text": "5 km · 4 = 20 km", "size": "s", "color": "green" }]
     },
     {
       "kind": "say",

@@ -17,7 +17,7 @@
       "kind": "write",
       "id": "as-task",
       "text": "Misol: uch yuz qirq yetti qo‘shuv ikki yuz sakson besh.",
-      "chalk": [{ "op": "write", "id": "q", "x": 40, "y": 30, "text": "347 + 285 =", "size": "m" }]
+      "chalk": [{ "op": "write", "id": "q", "x": 24, "y": 28, "text": "347 + 285 =", "size": "m" }]
     },
     {
       "kind": "say",
@@ -27,8 +27,8 @@
       "gesture": "point",
       "look": "board",
       "chalk": [
-        { "op": "divider", "id": "div", "x": 640 },
-        { "op": "write", "id": "c1", "x": 670, "y": 40, "text": "7 + 5 = 12", "size": "s", "color": "yellow" }
+        { "op": "divider", "id": "div", "x": 665 },
+        { "op": "write", "id": "c1", "x": 682, "y": 37, "text": "7 + 5 = 12", "size": "s", "color": "yellow" }
       ]
     },
     {
@@ -59,8 +59,8 @@
       "id": "as-tens",
       "text": "O‘nlar: to‘rt qo‘shuv sakkiz, yana eslab qolgan bir, o‘n uch. Yuzlar: uch qo‘shuv ikki, yana bir, olti.",
       "chalk": [
-        { "op": "write", "id": "c2", "x": 670, "y": 92, "text": "4 + 8 + 1 = 13", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "c3", "x": 670, "y": 144, "text": "3 + 2 + 1 = 6", "size": "s", "color": "yellow" }
+        { "op": "write", "id": "c2", "x": 682, "y": 88, "text": "4 + 8 + 1 = 13", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "c3", "x": 682, "y": 139, "text": "3 + 2 + 1 = 6", "size": "s", "color": "yellow" }
       ]
     },
     {
@@ -91,9 +91,9 @@
       "id": "as-answer",
       "text": "Javob: olti yuz o‘ttiz ikki.",
       "chalk": [
-        { "op": "write", "id": "ans", "x": 440, "y": 30, "text": "632", "size": "m", "color": "yellow" },
-        { "op": "ellipse", "id": "ring", "x": 420, "y": 12, "w": 170, "h": 84, "color": "yellow" },
-        { "op": "tick", "id": "ok", "x": 592, "y": 36 }
+        { "op": "write", "id": "ans", "x": 424, "y": 100, "text": "632", "size": "m", "color": "yellow" },
+        { "op": "ellipse", "id": "ring", "x": 425, "y": 79, "w": 161, "h": 99, "color": "yellow" },
+        { "op": "tick", "id": "ok", "x": 588, "y": 111 }
       ]
     },
     {
@@ -103,13 +103,13 @@
       "emotion": "neutral",
       "gesture": "point",
       "look": "board",
-      "chalk": [{ "op": "write", "id": "chk", "x": 40, "y": 150, "text": "632 − 285 = ?", "size": "m" }]
+      "chalk": [{ "op": "write", "id": "chk", "x": 24, "y": 191, "text": "632 − 285 = ?", "size": "m" }]
     },
     {
       "kind": "write",
       "id": "as-borrow",
       "text": "Ikkidan beshni ayirib bo‘lmaydi, shuning uchun o‘nlar xonasidan bitta o‘nlik olamiz. O‘n ikki ayiruv besh, yetti.",
-      "chalk": [{ "op": "write", "id": "c4", "x": 670, "y": 220, "text": "12 − 5 = 7", "size": "s", "color": "yellow" }]
+      "chalk": [{ "op": "write", "id": "c4", "x": 682, "y": 191, "text": "12 − 5 = 7", "size": "s", "color": "yellow" }]
     },
     {
       "kind": "ask",
@@ -139,9 +139,9 @@
       "id": "as-check-done",
       "text": "O‘nlarda ham ikkidan sakkizni ayirib bo‘lmaydi, yuzlardan bitta yuzlik olamiz. O‘n ikki ayiruv sakkiz, to‘rt, besh ayiruv ikki, uch.",
       "chalk": [
-        { "op": "write", "id": "chk", "x": 40, "y": 150, "text": "632 − 285 = 347", "size": "m", "color": "green" },
-        { "op": "write", "id": "c5", "x": 670, "y": 272, "text": "12 − 8 = 4", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "c6", "x": 670, "y": 324, "text": "5 − 2 = 3", "size": "s", "color": "yellow" }
+        { "op": "write", "id": "chk", "x": 24, "y": 191, "text": "632 − 285 = 347", "size": "m", "color": "green" },
+        { "op": "write", "id": "c5", "x": 682, "y": 243, "text": "12 − 8 = 4", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "c6", "x": 682, "y": 294, "text": "5 − 2 = 3", "size": "s", "color": "yellow" }
       ]
     },
     {
