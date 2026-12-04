@@ -228,6 +228,8 @@ export const sx = {
     privacy: "Maxfiylik siyosati",
     restart: "Boshidan boshlash",
     restartSub: "Barcha ma’lumotlar o‘chadi",
+    account: "Hisob",
+    info: "Ma’lumot",
     tutor: "Ustozni almashtirish",
     reminderTime: "Eslatma vaqti",
   },

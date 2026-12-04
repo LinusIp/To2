@@ -14,7 +14,8 @@ import { useMe } from "@/lib/client/me";
 import { brand } from "@/config/brand";
 import { sx } from "@/i18n/uz-screens";
 import { t } from "@/i18n/uz";
-import { WORLD_MAP, tutorArt } from "./art";
+import { WORLD_MAP } from "./art";
+import { waveFull } from "./Frame";
 
 const SPLASH_MS = 900;
 
@@ -49,8 +50,9 @@ export default function Start() {
 export function Splash() {
   return (
     <main className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-brand px-8 text-center text-white" data-testid="splash" aria-busy="true">
-      <img src={tutorArt("ziyo", "wave_half")} alt="" width={240} height={226} className="h-[226px] w-auto" />
-      <div className="mt-2 text-[56px] leading-none font-black tracking-tight lowercase">{brand.name}</div>
+      {/* the mockup's full-body wave, 190 px wide (600×800 art → 253 px tall) */}
+      <img src={waveFull("ziyo")} alt="" width={190} height={253} className="v4s-float h-auto w-[190px]" />
+      <div className="mt-[18px] text-[56px] leading-none font-black tracking-tight lowercase">{brand.name}</div>
       <p className="m-0 mt-4 text-[17px] font-extrabold text-white">{sx.splash.tagline}</p>
       <div className="absolute bottom-[calc(72px+env(safe-area-inset-bottom))] h-1.5 w-[90px] overflow-hidden rounded-pill bg-white/30" role="progressbar" aria-label={sx.splash.loading}>
         <span className="block h-full w-1/2 rounded-pill bg-white" />
@@ -64,7 +66,11 @@ function Welcome() {
     <main className="flex min-h-dvh flex-col bg-sky md:flex-row" data-testid="welcome">
       <div className="relative h-[56dvh] min-h-[340px] overflow-hidden md:h-auto md:min-h-dvh md:flex-1">
         <img src={WORLD_MAP} alt={sx.welcome.art(brand.name)} width={780} height={1170} className="absolute inset-x-0 top-0 h-auto w-full md:h-full md:object-cover" />
-        <img src={tutorArt("ziyo", "cheer_half")} alt="" width={220} height={210} className="v4s-float absolute top-[24%] right-[4%] h-[44%] max-h-[220px] w-auto" />
+        {/* the mockup's small full-body Lola standing on the islands: a box the size of the map (390×585 on a phone), the
+            tutor 132 px tall at (208, 214) of the mockup's map, which sits 40 px higher → (53 %, 43 %) of the map */}
+        <div className="absolute inset-x-0 top-0 aspect-[2/3] md:inset-0 md:aspect-auto" aria-hidden>
+          <img src={waveFull("lola")} alt="" width={99} height={132} className="v4s-float absolute top-[43.4%] left-[53.3%] h-[22.6%] max-h-[200px] w-auto" />
+        </div>
       </div>
       <section className="relative z-10 -mt-7 flex flex-1 flex-col rounded-t-[28px] bg-ground px-6 pt-7 pb-[max(28px,calc(12px+env(safe-area-inset-bottom)))] md:mt-0 md:max-w-md md:justify-center md:rounded-none md:px-10">
         <div className="text-[40px] leading-none font-black tracking-tight text-brand lowercase">{brand.name}</div>

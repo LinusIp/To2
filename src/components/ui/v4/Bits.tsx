@@ -81,10 +81,10 @@ export function ListRow({ icon, title, subtitle, right, href, onClick, chevron }
   return <div className="v4-row">{inner}</div>;
 }
 
-export function OptionRow({ selected, onClick, label, meta, icon, layout = "row", disabled }: { selected: boolean; onClick: () => void; label: ReactNode; /** right-aligned detail ("10–11 yosh", "10 daqiqa · 20 XP") */ meta?: ReactNode; icon?: IconName | ReactNode; /** "tile" = a 92 px square-ish tile with the icon on top (report reasons) */ layout?: "row" | "tile"; disabled?: boolean }) {
+export function OptionRow({ selected, onClick, label, meta, icon, layout = "row", disabled, className = "" }: { selected: boolean; onClick: () => void; label: ReactNode; /** right-aligned detail ("10–11 yosh", "10 daqiqa · 20 XP") */ meta?: ReactNode; icon?: IconName | ReactNode; /** "tile" = a 92 px square-ish tile with the icon on top (report reasons) */ layout?: "row" | "tile"; disabled?: boolean; /** extra classes (e.g. a taller row: "min-h-[60px]!" — .v4-option is unlayered, so overrides need !) */ className?: string }) {
   const glyph = typeof icon === "string" ? <Icon name={icon as IconName} size={layout === "tile" ? 30 : 22} strokeWidth={2.8} /> : icon;
   return (
-    <button type="button" aria-pressed={selected} onClick={onClick} disabled={disabled} className={`v4-option v4-press ui-ring ${layout === "tile" ? "tall" : ""} disabled:cursor-not-allowed disabled:opacity-55`}>
+    <button type="button" aria-pressed={selected} onClick={onClick} disabled={disabled} className={`v4-option v4-press ui-ring ${layout === "tile" ? "tall" : ""} disabled:cursor-not-allowed disabled:opacity-55 ${className}`}>
       {glyph}
       <span className={`text-[17px] font-black ${layout === "row" ? "flex-1" : "text-[15px]"}`}>{label}</span>
       {meta && <span className="v4-option-meta">{meta}</span>}

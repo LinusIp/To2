@@ -10,6 +10,10 @@ import { ProgressBar } from "@/components/ui/Progress";
 import { Icon } from "@/components/ui/icons";
 import { SpeechBubble } from "@/components/ui/v4";
 import { ui } from "@/i18n/uz-ui";
+import type { TripoTutor } from "./art";
+
+/** the full-body wave pose (public/characters, 600×800) that the v4 Splash / Welcome / Update mockups draw */
+export const waveFull = (id: TripoTutor) => `/characters/${id}_wave_full.webp`;
 
 export function StepFrame({
   value,
@@ -47,7 +51,11 @@ export function StepFrame({
         <ProgressBar value={value} label={label} className="min-w-0 flex-1" />
         {right}
       </header>
-      <div className="v4s-body">{children}</div>
+      {/* pt 28 (not .v4s-body's 20): the bubble starts at y 84 as in the mockup. Tablet: the content is centred between
+          the bar and the footer, so no ~550 px blank gap sits above the button (ui-audit P2-11). */}
+      <div className="v4s-body pt-7! md:flex md:flex-col md:justify-center">
+        <div>{children}</div>
+      </div>
       {footer && <footer className="v4s-foot">{footer}</footer>}
     </main>
   );
