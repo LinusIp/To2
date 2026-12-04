@@ -31,3 +31,13 @@ Input is the old layout, read from git (`BASE`, default `68e79ba`, the last comm
 `IN_DIR`; `FROM=36,57,78` is the old chalk size. The output is deterministic: running it reproduces the committed
 JSON byte for byte. After a later hand edit of a lesson, edit the JSON directly (it is the source of truth) and run
 `./node_modules/.bin/vitest run src/data/lessons src/components/stage`.
+
+## Screenshots
+
+`shots.mjs` captures the final board of every lesson (it resumes at the last step, plays it at `?speed=4`, and captures
+the stage once the lesson is done). It needs a running `MOCK_AI=1` dev server. TTS and STT are stubbed to 204, so it
+uses no voice credits.
+
+```sh
+node scripts/chalk-relayout/shots.mjs http://localhost:5173 docs/plan/wave1/w6-chalk after 390x844 820x1180 [skill ...]
+```
