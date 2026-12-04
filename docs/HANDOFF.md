@@ -21,7 +21,7 @@ Left to do:
 - Only `public/art/tower-kasrlar.webp` exists, and every section's tower uses it. New tower paintings go in `src/config/towers.ts`.
 - Lesson stops show "6 daqiqa · +40 XP" as constants (no per-lesson length data yet).
 
-### P2 — 3D Blok minorasi (games role) + tutor embed (tutor role)
+### P2 — 3D Blok minorasi (games role) + tutor embed (tutor role) — **games part dropped 4 Dec 2026** (games removed, chore/focus-core-tutor)
 WIP on `feat/blok-3d` and `feat/tutor-embed`; see docs/AGENTS.md for exact state. **The user's spec, in full:**
 
 Gameplay stays the same: questions, answers, server checks, mastery, XP. Only the scene, motion and a few UX details change.

@@ -20,7 +20,7 @@ cut from an older main.
 | onboard (10) | Splash, Welcome, OnbTutor, OnbGrade, OnbPlacement, OnbPlacementQ, OnbGoal, OnbReminder, OnbProfile, OnbReady | To2-ui-ux/onboard |
 | learn (14) | Main, Subject, Locked, Path, Loading, LessonIntro, LessonWrite, LessonAsk, LessonListen, LessonType, LessonHint, LessonRight, LessonExit, Report | To2-ui-ux/learn (world screens) + To2-ui-ux/lesson (lesson chrome around the stage) |
 | practice (10) | Flow, Q, QSel, QRight, QWrong, Exit, Done, GoalDone, Streak, Review | To2-ui-ux/practice |
-| games (6) | Games, Tower, Bus, Cards, Race, GameWin | To2-ui-ux/games |
+| ~~games (6)~~ | **Removed 4 Dec 2026** (chore/focus-core-tutor): Buddy focuses on the tutor, diagnostics, path, lessons and practice. `/games/*` redirects home. | — |
 | tutor + me (7) | Tutors, AskTutor, Profile, Achievements, Settings, ParentPin, ParentDash | To2-ui-ux/me |
 | system (4) | Offline, AIError, AllDone, Update | To2-ui-ux/onboard (small) |
 

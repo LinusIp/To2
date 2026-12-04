@@ -2163,3 +2163,19 @@ Branch `worktree-agent-aac15f0da3e73f7a3` (base `claude/start-3e8a21`, merged up
   - nat-add-sub, nat-mul, fiz-masofa-vaqt and en-alphabet voiced for ziyo/lola/blokbek: 435/435 stored, 0 failures, 44.2 MB.
   - Counter today: 45,064 credits. D1 now 65.7 MB.
   - Left of the plan: fiz-tezlik, en-pronouns (about 17.2k), then fiz-ortacha-tezlik, en-to-be (about 17.1k), once the user confirms the real remaining budget.
+
+## 🧹 chore/focus-core-tutor (orchestrator, 4 Dec 2026) — games removed (Gate 1, not released)
+- **Why:** Buddy refocuses on its core: the 3D tutor explaining on the board in Uzbek, diagnostics, the learning path, lessons and practice.
+- **Removed:** `/games` (hub, Blok minorasi incl. 3D, Qizil avtobus, Tezkor hisob, Juftini top, Kasb sinovi), `/api/games/*`,
+  `src/{components,lib}/games`, GameVoice, careers data, game art, the games e2e specs and agent file.
+- **Changed:**
+  - 4 tabs (Dunyo · Darslar · Ustoz · Profil);
+  - `/games/*` redirects to /home;
+  - "today done" offers review (Xatolarni takrorlash);
+  - the roadmap's "Mashq qilish" and the town's arena/workshop open practice;
+  - badges Quruvchi + Tezkor retired (4 badges); the "untimed games" switch and the "karta N" voice command removed;
+  - game CSS and colours removed (`.game-choice` / `.choice-key` stay: ChoiceTile uses them).
+- **Kept:** tower lesson path, 3D tutor (`tutor3d.ts`, `voxel.ts`), board, lesson engine, practice, roadmap, diagnostic,
+  the physics question bank (hand-checked content for physics practice), the navy primitives (unused, later cleanup).
+- **DB:** `drizzle/0003_drop_games.sql` is written but **NOT applied**. It drops `progress_profile.race_wins`/`tower_best`
+  and deletes the builder/fast badge rows and the `games:*` kv_store rows. Apply it only after this code is live, with the user's OK.

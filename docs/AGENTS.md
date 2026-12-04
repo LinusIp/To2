@@ -23,7 +23,7 @@ The **suggested role** column is how to recreate the team with fresh sessions on
 | 7 | To2-Roadmap · towns & mind map | **Learning path** (towns, mind map, path engine, topic tower) | `feat/v2-tower` · `Desktop/To2-v2-tower` (outside .claude/worktrees) | ✅ idle, tower merged |
 | 8 | To2-Subjects · physics & engine | subjects / tutor prompts (only if new subjects come) | `feat/subjects-2` | ✅ done (18 Nov) |
 | 9 | To2-Subjects · English course | English course (only if needed) | `feat/languages` | ✅ done (18 Nov) |
-| 10 | To2-Games · arena & careers | **Games** (hub, Blok minorasi, Qizil avtobus, Tezkor hisob, Juftini top, Kasb sinovi) | `feat/blok-3d` · `.claude/worktrees/oyinlar-games-tab-dacd57` | ⏸ **WIP `bdc44fb`**: 3D Blok minorasi, stopped at its 5-hour limit, saved by the orchestrator, **not reviewed** |
+| 10 | ~~To2-Games · arena & careers~~ | **Retired 4 Dec 2026:** the games were removed (chore/focus-core-tutor) | — | — |
 | 11 | To2-Access · inclusive mode | **Accessibility** (inclusive mode, voice commands, text scale, typed board, a11y review of new screens) | `feat/typed-board` | ✅ idle |
 | 12 | To2-Pitch · story & docs | pitch docs (only if needed) | `docs/pitch-numbers` | ✅ done |
 | 13 | To2-Ops · chat restore | — | — | done |
@@ -99,7 +99,7 @@ The **suggested role** column is how to recreate the team with fresh sessions on
 |---|---|---|
 | Tokens, fonts, AppShell/tab bar, brand | UI | `src/app/globals.css` (tokens), `src/components/ui/AppShell.tsx`, `src/config/brand.ts`, `src/app/{home,fan,tutors,profile,qulaylik,onboarding,settings}/`, `src/components/v2/` |
 | 3D tutor + lesson | Tutor | `src/components/characters/{TutorCanvas,TutorHero,glbTutor,voxel,tutor3d}.ts(x)`, `characters/anim/`, `src/components/lesson/`, `src/app/practice/`, `Board.tsx`, `ClassroomStage.tsx` |
-| Games | Games | `src/app/games/`, `src/components/games/`, `src/lib/games/`, `src/data/careers.uz.json` |
+| ~~Games~~ | — | **Removed 4 Dec 2026** (chore/focus-core-tutor); only `src/app/games/[[...rest]]` remains, a redirect to /home |
 | Path + tower | Learning path | `src/app/{tower,town,towns,map,roadmap}/`, `src/components/{tower,town,roadmap}/`, `src/lib/learning/` |
 | Accessibility | Access | `src/lib/a11y/`, `src/components/a11y/`, `docs/INCLUSIVE.md`, the a11y blocks in `globals.css` |
 | Shared/hot | ask first | `LessonPlayer.tsx`, `src/i18n/uz.ts` (add keys in your own block), `src/lib/audio/player.ts`, `REPORT.md` (append only) |
