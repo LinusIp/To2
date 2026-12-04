@@ -47,7 +47,7 @@ export default function ReviewPage() {
   const items = list?.today ?? [];
   const bubble = list === undefined ? sx.review.loading : list === null ? sx.review.offline : items.length ? sx.review.intro(items.length) : list.later ? sx.review.later(list.later) : sx.review.empty;
   return (
-    <main className="v4s-screen mx-auto w-full max-w-[640px]" data-testid="review">
+    <div className="v4s-screen mx-auto w-full max-w-[640px]" data-testid="review">
       <ScreenHeader title={sx.review.title} back={back} className="sticky top-0 z-20 bg-ground" />
       <div className="v4s-body">
         <TutorSays face={tutorArt(tutor, "idle_face")} name={getCharacter(tutor).name} size={60}>
@@ -68,14 +68,23 @@ export default function ReviewPage() {
           ))}
         </ul>
       </div>
-      {items.length > 0 && (
+      {items.length > 0 ? (
         <footer className="v4s-foot plain">
           <MainButton tone="amber" icon={<Icon name="target" size={20} />} onClick={() => setRun(items)} data-testid="review-start">
             {sx.review.start}
           </MainButton>
         </footer>
+      ) : (
+        list !== undefined && (
+          // nothing to review (or offline): never a dead end — the one primary action goes on to the lessons (B P1-4)
+          <footer className="v4s-foot plain">
+            <MainButton href="/fan/matematika" data-testid="review-to-lessons">
+              {sx.review.toLessons}
+            </MainButton>
+          </footer>
+        )
       )}
-    </main>
+    </div>
   );
 }
 
@@ -120,7 +129,7 @@ function ReviewRun({ items, tutor, onExit, onDone }: { items: ReviewItemView[]; 
   };
 
   return (
-    <main className="v4s-screen mx-auto w-full max-w-2xl" data-testid="review-run">
+    <div className="v4s-screen mx-auto w-full max-w-2xl" data-testid="review-run">
       <LessonHeader value={((i + (res ? 1 : 0)) / items.length) * 100} label={sx.review.title} onExit={onExit} exitLabel={sx.review.exit} />
       <form
         className="v4s-body flex flex-col gap-3"
@@ -158,6 +167,6 @@ function ReviewRun({ items, tutor, onExit, onDone }: { items: ReviewItemView[]; 
           </footer>
         )}
       </div>
-    </main>
+    </div>
   );
 }
