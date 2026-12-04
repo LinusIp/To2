@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildRoadmap, type Roadmap } from "./roadmap";
-import { PASS_SCORE, isOpen, lockReason, nextLesson, quizPassed, quizScore } from "./access";
+import { PASS_SCORE, isOpen, lockReason, lockText, nextLesson, quizPassed, quizScore } from "./access";
 
 // grade-6 learner: weak at adding unlike fractions and at EKUK, basics mastered
 const BASE = { "frac-add-unlike": 0.2, lcm: 0.2, "frac-equivalent": 0.9, "frac-add-like": 0.9, gcd: 0.9, primes: 0.9, "frac-intro": 0.9, "nat-div": 0.9, "div-rules": 0.9, "nat-mul": 0.9, "nat-add-sub": 0.9, "nat-place-value": 0.9 };
@@ -60,6 +60,14 @@ describe("lesson access rules (one function for every screen)", () => {
   it("returns null when every lesson is mastered", () => {
     const all = Object.fromEntries(buildRoadmap(BASE, 6).nodes.map((n) => [n.id, 0.99]));
     expect(nextLesson(buildRoadmap(all, 6), "lcm")).toBeNull();
+  });
+});
+
+describe("lockText (the words of a lock reason, also used by the unit path)", () => {
+  it("numbers the blocker when it has a number, else names it; no blocker → the generic line", () => {
+    expect(lockText({ order: 4, title: "Natural sonlarni bo'lish" })).toBe("Avval 4-darsni tugating");
+    expect(lockText({ order: 0, title: "EKUK" })).toBe("Avval «EKUK» darsini tugating");
+    expect(lockText(null)).toBe("Avval oldingi darslarni tugating");
   });
 });
 
