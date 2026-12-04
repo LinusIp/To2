@@ -17,10 +17,10 @@
       "id": "er-a",
       "text": "Bitta narsani birinchi marta aytsak, oldiga artikl qo‘yamiz: e buk.",
       "chalk": [
-        { "op": "write", "id": "t", "x": 24, "y": 27, "text": "a / an / the", "size": "m" },
-        { "op": "divider", "id": "div", "x": 593 },
-        { "op": "write", "id": "ab", "x": 24, "y": 113, "text": "a book", "size": "m" },
-        { "op": "write", "id": "s1", "x": 609, "y": 37, "text": "a book: kitob", "size": "s", "color": "yellow" }
+        { "op": "write", "id": "t", "x": 40, "y": 30, "text": "a / an / the", "size": "m" },
+        { "op": "divider", "id": "div", "x": 640 },
+        { "op": "write", "id": "ab", "x": 40, "y": 105, "text": "a book", "size": "m" },
+        { "op": "write", "id": "s1", "x": 660, "y": 40, "text": "a book: kitob", "size": "s", "color": "yellow" }
       ],
       "english": [{ "word": "a", "say": "e" }, { "word": "book", "say": "buk" }]
     },
@@ -29,8 +29,8 @@
       "id": "er-an",
       "text": "So‘z unli tovush bilan boshlansa, artikl en bo‘ladi.",
       "chalk": [
-        { "op": "write", "id": "an", "x": 24, "y": 199, "text": "an apple", "size": "m" },
-        { "op": "write", "id": "s2", "x": 609, "y": 85, "text": "a e i o u: an", "size": "s", "color": "yellow" }
+        { "op": "write", "id": "an", "x": 40, "y": 180, "text": "an apple", "size": "m" },
+        { "op": "write", "id": "s2", "x": 660, "y": 92, "text": "a e i o u: an", "size": "s", "color": "yellow" }
       ],
       "english": [{ "word": "an", "say": "en" }]
     },
@@ -42,8 +42,8 @@
       "gesture": "point",
       "look": "board",
       "chalk": [
-        { "op": "write", "id": "the", "x": 24, "y": 303, "text": "the sun", "size": "m" },
-        { "op": "write", "id": "s3", "x": 609, "y": 137, "text": "the sun: quyosh", "size": "s", "color": "yellow" }
+        { "op": "write", "id": "the", "x": 40, "y": 255, "text": "the sun", "size": "m" },
+        { "op": "write", "id": "s3", "x": 660, "y": 144, "text": "the sun: quyosh", "size": "s", "color": "yellow" }
       ],
       "english": [{ "word": "the", "say": "ze" }, { "word": "sun", "say": "san" }]
     },
@@ -51,14 +51,7 @@
       "kind": "write",
       "id": "er-q1",
       "text": "Endi sen tanla: tuxum, ya’ni eg.",
-      "chalk": [
-        { "op": "erase", "target": "all" },
-        { "op": "divider", "id": "div", "x": 593 },
-        { "op": "write", "id": "s1", "x": 609, "y": 37, "text": "a book: kitob", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "s2", "x": 609, "y": 85, "text": "a e i o u: an", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "s3", "x": 609, "y": 137, "text": "the sun: quyosh", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "q1", "x": 24, "y": 9, "text": "___ egg", "size": "m" }
-      ],
+      "chalk": [{ "op": "write", "id": "q1", "x": 40, "y": 330, "text": "___ egg", "size": "m" }],
       "english": [{ "word": "egg", "say": "eg" }]
     },
     {
@@ -80,13 +73,13 @@
     {
       "kind": "write",
       "id": "er-q1-done",
-      "chalk": [{ "op": "write", "id": "q1", "x": 24, "y": 9, "text": "an egg", "size": "m", "color": "green" }]
+      "chalk": [{ "op": "write", "id": "q1", "x": 40, "y": 330, "text": "an egg", "size": "m", "color": "green" }]
     },
     {
       "kind": "write",
       "id": "er-q2",
       "text": "Yana bittasi: osmondagi oy, ya’ni mun.",
-      "chalk": [{ "op": "write", "id": "q2", "x": 24, "y": 113, "text": "___ moon", "size": "m" }],
+      "chalk": [{ "op": "write", "id": "q2", "x": 40, "y": 420, "text": "___ moon", "size": "m" }],
       "english": [{ "word": "moon", "say": "mun" }]
     },
     {
@@ -114,10 +107,10 @@
       "id": "er-answer",
       "text": "Javob: ze.",
       "chalk": [
-        { "op": "write", "id": "ans", "x": 44, "y": 113, "text": "the", "size": "m", "color": "yellow" },
-        { "op": "ellipse", "id": "ring", "x": 43, "y": 91, "w": 140, "h": 99, "color": "yellow" },
-        { "op": "tick", "id": "ok", "x": 191, "y": 129 },
-        { "op": "write", "id": "q2", "x": 297, "y": 113, "text": "moon", "size": "m" }
+        { "op": "write", "id": "ans", "x": 60, "y": 420, "text": "the", "size": "m", "color": "yellow" },
+        { "op": "ellipse", "id": "ring", "x": 51, "y": 401, "w": 130, "h": 84, "color": "yellow" },
+        { "op": "tick", "id": "ok", "x": 189, "y": 431 },
+        { "op": "write", "id": "q2", "x": 290, "y": 420, "text": "moon", "size": "m" }
       ],
       "english": [{ "word": "the", "say": "ze" }]
     },
@@ -125,7 +118,7 @@
       "kind": "write",
       "id": "er-q3",
       "text": "Oxirgisi: ruchka, ya’ni pen.",
-      "chalk": [{ "op": "write", "id": "q3", "x": 24, "y": 188, "text": "___ pen", "size": "m" }],
+      "chalk": [{ "op": "write", "id": "q3", "x": 40, "y": 510, "text": "___ pen", "size": "m" }],
       "english": [{ "word": "pen", "say": "pen" }]
     },
     {
@@ -147,7 +140,7 @@
     {
       "kind": "write",
       "id": "er-q3-done",
-      "chalk": [{ "op": "write", "id": "q3", "x": 24, "y": 188, "text": "a pen", "size": "m", "color": "green" }]
+      "chalk": [{ "op": "write", "id": "q3", "x": 40, "y": 510, "text": "a pen", "size": "m", "color": "green" }]
     },
     {
       "kind": "say",

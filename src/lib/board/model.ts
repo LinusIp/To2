@@ -30,7 +30,7 @@ export const emptyBoard = (): BoardState => ({ els: [], noteDim: false });
 
 export const BOARD_W = 1000;
 export const BOARD_H = 625;
-export const FONT_PX = { s: 44, m: 70, l: 96 } as const;
+export const FONT_PX = { s: 36, m: 57, l: 78 } as const;
 /** line spacing of a multi-line write (× font size) */
 export const LINE_GAP = 1.2;
 
@@ -250,21 +250,17 @@ export const NOTE_PANEL = { x: 548, y: 506, w: 444, h: 112 } as const;
 const NOTE_ROW_H = 44;
 const NOTE_MAX_ROWS = 2;
 
-/** header line ("Savolingiz", size-s chalk) — derived from the chalk size (44 at s = 36) */
-export const SIDE_LABEL_H = Math.round(FONT_PX.s * 1.22);
-/** a note row: one line of size-s chalk + its gap (derived, so a bigger chalk size never makes notes overlap) */
-export const SIDE_ROW_H = Math.round(FONT_PX.s * 1.25);
-/** the slate always holds 3 note rows; its height follows the chalk size (188 at s = 36, 227 at s = 44) */
-const SIDE_NOTE_ROWS = 3;
-const SIDE_H = SIDE_LABEL_H + SIDE_NOTE_ROWS * SIDE_ROW_H + 8;
 /**
  * The "Savolingiz" side board: a small slate hanging over the main board's bottom-right corner
  * while an answer is shown. Notes are laid out here from the ACTUAL board state, one per row.
- * Its bottom stays at y 618; it grows upwards with the chalk size.
  */
-export const SIDE_BOARD = { x: 560, y: 618 - SIDE_H, w: 432, h: SIDE_H } as const;
+export const SIDE_BOARD = { x: 560, y: 430, w: 432, h: 188 } as const;
+/** header line ("Savolingiz") */
+export const SIDE_LABEL_H = 44;
+/** a note row: one line of size-s chalk + its gap (derived, so a bigger chalk size never makes notes overlap) */
+export const SIDE_ROW_H = Math.round(FONT_PX.s * 1.25);
 export const SIDE_PAD_X = 16;
-export const SIDE_ROWS = Math.floor((SIDE_BOARD.h - SIDE_LABEL_H - 8) / SIDE_ROW_H); // 3
+export const SIDE_ROWS = Math.floor((SIDE_BOARD.h - SIDE_LABEL_H - 8) / SIDE_ROW_H); // 3 (s = 36 → 45 px rows)
 /** chalk width estimate per character at size s (conservative; the tests check the real strokes) */
 const NOTE_CHAR_W = FONT_PX.s * 0.56;
 export const NOTE_MAX_CHARS = Math.floor((SIDE_BOARD.w - 2 * SIDE_PAD_X) / NOTE_CHAR_W);

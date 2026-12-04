@@ -17,7 +17,7 @@
       "kind": "write",
       "id": "e-task",
       "text": "Mana tenglama: ikki iks qo‘shuv uch teng o‘n bir.",
-      "chalk": [{ "op": "write", "id": "eq", "x": 24, "y": 28, "text": "2x + 3 = 11", "size": "l" }]
+      "chalk": [{ "op": "write", "id": "eq", "x": 40, "y": 30, "text": "2x + 3 = 11", "size": "l" }]
     },
     {
       "kind": "say",
@@ -27,12 +27,12 @@
       "gesture": "point",
       "look": "board",
       "chalk": [
-        { "op": "divider", "id": "div", "x": 664 },
-        { "op": "write", "id": "pan-l", "x": 689, "y": 37, "text": "2x + 3", "size": "s" },
-        { "op": "write", "id": "pan-r", "x": 914, "y": 37, "text": "11", "size": "s" },
-        { "op": "line", "id": "beam", "from": [684, 87], "to": [959, 87] },
-        { "op": "line", "id": "pole", "from": [821, 87], "to": [821, 207] },
-        { "op": "line", "id": "base", "from": [781, 207], "to": [861, 207] }
+        { "op": "divider", "id": "div", "x": 640 },
+        { "op": "write", "id": "pan-l", "x": 690, "y": 150, "text": "2x + 3", "size": "s" },
+        { "op": "write", "id": "pan-r", "x": 890, "y": 150, "text": "11", "size": "s" },
+        { "op": "line", "id": "beam", "from": [685, 200], "to": [960, 200] },
+        { "op": "line", "id": "pole", "from": [822, 200], "to": [822, 320] },
+        { "op": "line", "id": "base", "from": [782, 320], "to": [862, 320] }
       ]
     },
     {
@@ -66,7 +66,7 @@
       "kind": "write",
       "id": "e-minus3",
       "text": "Ikkala tomondan uchni ayiramiz.",
-      "chalk": [{ "op": "write", "id": "s1", "x": 24, "y": 133, "text": "2x + 3 − 3 = 11 − 3", "size": "m" }]
+      "chalk": [{ "op": "write", "id": "s1", "x": 40, "y": 120, "text": "2x + 3 − 3 = 11 − 3", "size": "m" }]
     },
     {
       "kind": "ask",
@@ -85,8 +85,8 @@
       "id": "e-trap",
       "text": "Endi iksni yolg‘iz qoldiramiz, sakkizdan ikkini ayiramiz.",
       "chalk": [
-        { "op": "write", "id": "s2", "x": 24, "y": 224, "text": "2x = 8", "size": "m" },
-        { "op": "write", "id": "wrong", "x": 24, "y": 315, "text": "x = 8 − 2 = 6", "size": "m" }
+        { "op": "write", "id": "s2", "x": 40, "y": 200, "text": "2x = 8", "size": "m" },
+        { "op": "write", "id": "wrong", "x": 40, "y": 280, "text": "x = 8 − 2 = 6", "size": "m" }
       ]
     },
     {
@@ -98,18 +98,14 @@
       "look": "board",
       "chalk": [
         { "op": "strike", "id": "strike-wrong", "target": "wrong", "color": "orange" },
-        { "op": "write", "id": "chk1", "x": 689, "y": 89, "text": "2 · 6 = 12 ≠ 8", "size": "s", "color": "yellow" }
+        { "op": "write", "id": "chk1", "x": 690, "y": 360, "text": "2 · 6 = 12 ≠ 8", "size": "s", "color": "yellow" }
       ]
     },
     {
       "kind": "write",
       "id": "e-divide",
       "text": "Ikki iks, bu iks karra ikki. Shuning uchun ikkala tomonni ikkiga bo‘lamiz.",
-      "chalk": [
-        { "op": "erase", "target": "all" },
-        { "op": "write", "id": "s2", "x": 24, "y": 28, "text": "2x = 8", "size": "m" },
-        { "op": "write", "id": "s3", "x": 24, "y": 119, "text": "x = 8 : 2", "size": "m" }
-      ]
+      "chalk": [{ "op": "write", "id": "s3", "x": 40, "y": 360, "text": "x = 8 : 2", "size": "m" }]
     },
     {
       "kind": "ask",
@@ -139,9 +135,9 @@
       "id": "e-answer",
       "text": "Javob: iks to‘rtga teng.",
       "chalk": [
-        { "op": "write", "id": "ans", "x": 34, "y": 209, "text": "x = 4", "size": "l", "color": "yellow" },
-        { "op": "ellipse", "id": "ring", "x": 25, "y": 190, "w": 274, "h": 120, "color": "yellow" },
-        { "op": "tick", "id": "ok", "x": 316, "y": 247 }
+        { "op": "write", "id": "ans", "x": 50, "y": 440, "text": "x = 4", "size": "l", "color": "yellow" },
+        { "op": "ellipse", "id": "ring", "x": 35, "y": 425, "w": 240, "h": 96, "color": "yellow" },
+        { "op": "tick", "id": "ok", "x": 292, "y": 470 }
       ]
     },
     {
@@ -151,7 +147,7 @@
       "emotion": "excited",
       "gesture": "celebrate",
       "look": "learner",
-      "chalk": [{ "op": "write", "id": "chk", "x": 24, "y": 323, "text": "2 · 4 + 3 = 11", "size": "m", "color": "green" }]
+      "chalk": [{ "op": "write", "id": "chk", "x": 40, "y": 545, "text": "2 · 4 + 3 = 11", "size": "m", "color": "green" }]
     }
   ]
 }

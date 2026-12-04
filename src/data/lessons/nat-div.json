@@ -18,9 +18,9 @@
       "id": "d-task",
       "text": "Masala: o‘n ikkita somsani uchta do‘stga teng bo‘lamiz.",
       "chalk": [
-        { "op": "write", "id": "q", "x": 24, "y": 28, "text": "12 : 3 = ?", "size": "m" },
+        { "op": "write", "id": "q", "x": 40, "y": 30, "text": "12 : 3 = ?", "size": "m" },
         { "op": "divider", "id": "div", "x": 640 },
-        { "op": "fractionbar", "id": "pile", "x": 663, "y": 39, "w": 300, "h": 36, "parts": 12, "filled": 12, "color": "orange" }
+        { "op": "fractionbar", "id": "pile", "x": 670, "y": 50, "w": 300, "h": 36, "parts": 12, "filled": 12, "color": "orange" }
       ]
     },
     {
@@ -55,10 +55,10 @@
       "text": "Mana: uchta do‘st, har biriga to‘rttadan.",
       "chalk": [
         { "op": "erase", "target": "pile" },
-        { "op": "write", "id": "q", "x": 24, "y": 28, "text": "12 : 3 = 4", "size": "m" },
-        { "op": "fractionbar", "id": "g1", "x": 663, "y": 39, "w": 200, "h": 36, "parts": 4, "filled": 4, "color": "blue" },
-        { "op": "fractionbar", "id": "g2", "x": 663, "y": 89, "w": 200, "h": 36, "parts": 4, "filled": 4, "color": "blue" },
-        { "op": "fractionbar", "id": "g3", "x": 663, "y": 139, "w": 200, "h": 36, "parts": 4, "filled": 4, "color": "blue" }
+        { "op": "write", "id": "q", "x": 40, "y": 30, "text": "12 : 3 = 4", "size": "m" },
+        { "op": "fractionbar", "id": "g1", "x": 670, "y": 50, "w": 200, "h": 36, "parts": 4, "filled": 4, "color": "blue" },
+        { "op": "fractionbar", "id": "g2", "x": 670, "y": 100, "w": 200, "h": 36, "parts": 4, "filled": 4, "color": "blue" },
+        { "op": "fractionbar", "id": "g3", "x": 670, "y": 150, "w": 200, "h": 36, "parts": 4, "filled": 4, "color": "blue" }
       ]
     },
     {
@@ -68,13 +68,13 @@
       "emotion": "neutral",
       "gesture": "point",
       "look": "board",
-      "chalk": [{ "op": "write", "id": "chk", "x": 24, "y": 114, "text": "4 · 3 = 12", "size": "m", "color": "green" }]
+      "chalk": [{ "op": "write", "id": "chk", "x": 40, "y": 105, "text": "4 · 3 = 12", "size": "m", "color": "green" }]
     },
     {
       "kind": "write",
       "id": "d-task2",
       "text": "Endi kattaroq: to‘qson oltini to‘rtga bo‘lamiz.",
-      "chalk": [{ "op": "write", "id": "q2", "x": 24, "y": 206, "text": "96 : 4 =", "size": "m" }]
+      "chalk": [{ "op": "write", "id": "q2", "x": 40, "y": 195, "text": "96 : 4 =", "size": "m" }]
     },
     {
       "kind": "say",
@@ -84,9 +84,9 @@
       "gesture": "point",
       "look": "board",
       "chalk": [
-        { "op": "write", "id": "c1", "x": 663, "y": 193, "text": "96 = 80 + 16", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "c2", "x": 663, "y": 244, "text": "80 : 4 = 20", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "c3", "x": 663, "y": 295, "text": "16 : 4 = ?", "size": "s", "color": "yellow" }
+        { "op": "write", "id": "c1", "x": 670, "y": 230, "text": "96 = 80 + 16", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "c2", "x": 670, "y": 280, "text": "80 : 4 = 20", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "c3", "x": 670, "y": 330, "text": "16 : 4 = ?", "size": "s", "color": "yellow" }
       ]
     },
     {
@@ -115,7 +115,7 @@
     {
       "kind": "write",
       "id": "d-parts",
-      "chalk": [{ "op": "write", "id": "c3", "x": 663, "y": 295, "text": "16 : 4 = 4", "size": "s", "color": "yellow" }]
+      "chalk": [{ "op": "write", "id": "c3", "x": 670, "y": 330, "text": "16 : 4 = 4", "size": "s", "color": "yellow" }]
     },
     {
       "kind": "ask",
@@ -145,9 +145,9 @@
       "id": "d-answer",
       "text": "Javob: yigirma to‘rt.",
       "chalk": [
-        { "op": "write", "id": "ans", "x": 324, "y": 206, "text": "24", "size": "m", "color": "yellow" },
-        { "op": "ellipse", "id": "ring", "x": 326, "y": 185, "w": 102, "h": 99, "color": "yellow" },
-        { "op": "tick", "id": "ok", "x": 438, "y": 220 }
+        { "op": "write", "id": "ans", "x": 290, "y": 195, "text": "24", "size": "m", "color": "yellow" },
+        { "op": "ellipse", "id": "ring", "x": 270, "y": 173, "w": 125, "h": 84, "color": "yellow" },
+        { "op": "tick", "id": "ok", "x": 405, "y": 200 }
       ]
     },
     {
@@ -157,7 +157,7 @@
       "emotion": "happy",
       "gesture": "thumbsUp",
       "look": "board",
-      "chalk": [{ "op": "write", "id": "chk2", "x": 24, "y": 297, "text": "24 · 4 = 96", "size": "m", "color": "green" }]
+      "chalk": [{ "op": "write", "id": "chk2", "x": 40, "y": 300, "text": "24 · 4 = 96", "size": "m", "color": "green" }]
     },
     {
       "kind": "say",

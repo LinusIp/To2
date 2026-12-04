@@ -17,7 +17,7 @@
       "kind": "write",
       "id": "pv-task",
       "text": "Mana bu son: ikki ming besh yuz yetti.",
-      "chalk": [{ "op": "write", "id": "n", "x": 24, "y": 30, "text": "2507", "size": "l" }]
+      "chalk": [{ "op": "write", "id": "n", "x": 40, "y": 30, "text": "2507", "size": "l" }]
     },
     {
       "kind": "say",
@@ -28,7 +28,7 @@
       "look": "board",
       "chalk": [
         { "op": "divider", "id": "div", "x": 640 },
-        { "op": "write", "id": "t1", "x": 655, "y": 37, "text": "minglar: 2", "size": "s", "color": "yellow" }
+        { "op": "write", "id": "t1", "x": 670, "y": 40, "text": "minglar: 2", "size": "s", "color": "yellow" }
       ]
     },
     {
@@ -59,16 +59,16 @@
       "id": "pv-rest",
       "text": "Besh yuzlar xonasida, nol o‘nlar xonasida. Yetti esa birlar xonasida.",
       "chalk": [
-        { "op": "write", "id": "t2", "x": 655, "y": 106, "text": "yuzlar: 5", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "t3", "x": 655, "y": 175, "text": "o‘nlar: 0", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "t4", "x": 655, "y": 228, "text": "birlar: 7", "size": "s", "color": "yellow" }
+        { "op": "write", "id": "t2", "x": 670, "y": 92, "text": "yuzlar: 5", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "t3", "x": 670, "y": 144, "text": "o‘nlar: 0", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "t4", "x": 670, "y": 196, "text": "birlar: 7", "size": "s", "color": "yellow" }
       ]
     },
     {
       "kind": "write",
       "id": "pv-trap",
       "text": "Endi sonni xonalar bo‘yicha yoyamiz: ikki ming, ellik va yetti.",
-      "chalk": [{ "op": "write", "id": "wrong", "x": 24, "y": 143, "text": "2507 = 2000 + 50 + 7", "size": "s" }]
+      "chalk": [{ "op": "write", "id": "wrong", "x": 40, "y": 135, "text": "2507 = 2000 + 50 + 7", "size": "s" }]
     },
     {
       "kind": "say",
@@ -83,7 +83,7 @@
       "kind": "write",
       "id": "pv-right",
       "text": "To‘g‘risi: ikki ming, besh yuz va yetti.",
-      "chalk": [{ "op": "write", "id": "ex", "x": 24, "y": 213, "text": "2507 = 2000 + 500 + 7", "size": "s" }]
+      "chalk": [{ "op": "write", "id": "ex", "x": 40, "y": 200, "text": "2507 = 2000 + 500 + 7", "size": "s" }]
     },
     {
       "kind": "say",
@@ -100,8 +100,8 @@
       "text": "Endi sen yoz: uch ming qirq olti.",
       "chalk": [
         { "op": "erase", "target": "all" },
-        { "op": "write", "id": "q2a", "x": 24, "y": 25, "text": "uch ming", "size": "m" },
-        { "op": "write", "id": "q2b", "x": 24, "y": 131, "text": "qirq olti = ?", "size": "m" }
+        { "op": "write", "id": "q2a", "x": 40, "y": 30, "text": "uch ming", "size": "m" },
+        { "op": "write", "id": "q2b", "x": 40, "y": 105, "text": "qirq olti = ?", "size": "m" }
       ]
     },
     {
@@ -132,10 +132,10 @@
       "id": "pv-answer",
       "text": "Javob: uch ming qirq olti. Uch ming, qirq va olti.",
       "chalk": [
-        { "op": "write", "id": "ans", "x": 24, "y": 243, "text": "3046", "size": "m", "color": "yellow" },
-        { "op": "ellipse", "id": "ring", "x": 20, "y": 222, "w": 225, "h": 100, "color": "yellow" },
-        { "op": "tick", "id": "ok", "x": 264, "y": 254 },
-        { "op": "write", "id": "ex2", "x": 24, "y": 334, "text": "3046 = 3000 + 40 + 6", "size": "s", "color": "green" }
+        { "op": "write", "id": "ans", "x": 40, "y": 200, "text": "3046", "size": "m", "color": "yellow" },
+        { "op": "ellipse", "id": "ring", "x": 20, "y": 183, "w": 216, "h": 80, "color": "yellow" },
+        { "op": "tick", "id": "ok", "x": 255, "y": 205 },
+        { "op": "write", "id": "ex2", "x": 40, "y": 300, "text": "3046 = 3000 + 40 + 6", "size": "s", "color": "green" }
       ]
     },
     {

@@ -57,33 +57,13 @@ const isLabel = (op: string, b: Box) => (op === "write" || op === "latex") && b.
 
 /**
  * Real handwriting is wider than the model's estimate, so a long line can be wider than the
- * board and then fits nowhere. Step its size down (l → m → s) until it fits the board width;
- * a text line that is still too wide at the smallest size is wrapped at spaces onto more lines
- * (with the bigger chalk, 4 Dec 2026, a 40-character LLM line is wider than the board even at s).
+ * board and then fits nowhere. Step its size down (l → m → s) until it fits the board width.
  */
 export function fitWidth(cmd: DrawCommand): DrawCommand {
   if (cmd.op !== "write" && cmd.op !== "latex") return cmd;
-  const max = BOARD_W - 2 * M;
   let c = cmd;
   let i = SIZES.indexOf(c.size ?? "m");
-  while (measure(c).w > max && i < SIZES.length - 1) c = { ...c, size: SIZES[++i] };
-  if (c.op !== "write" || measure(c).w <= max) return c;
-  const words = c.text.replace(/\s*\n\s*/g, " ").split(" ").filter(Boolean);
-  // fewest lines that fit: fill each line greedily, measured with the real strokes
-  for (let n = 2; n <= words.length; n++) {
-    const per = Math.ceil(c.text.length / n);
-    const lines: string[] = [];
-    let cur = "";
-    for (const w of words) {
-      if (cur && (cur + " " + w).length > per && lines.length < n - 1) {
-        lines.push(cur);
-        cur = w;
-      } else cur = cur ? cur + " " + w : w;
-    }
-    lines.push(cur);
-    const wrapped = { ...c, text: lines.join("\n") };
-    if (measure(wrapped).w <= max) return wrapped;
-  }
+  while (measure(c).w > BOARD_W - 2 * M && i < SIZES.length - 1) c = { ...c, size: SIZES[++i] };
   return c;
 }
 
@@ -331,10 +311,7 @@ export function mainLayouter(opts: { top?: number; reserve?: Box[] } = {}) {
           if (!CONTENT.has(op)) return false;
           const cx = b.x + b.w / 2;
           const cy = b.y + b.h / 2;
-          // the box the LLM asked for counts too: a `circle` is drawn with the smaller side as its diameter,
-          // so its strokes can be narrower than the answer it was meant to go around
-          const fb = union([box, { x: c.x, y: c.y, w: c.w, h: c.h }]);
-          return cx > fb.x && cx < fb.x + fb.w && cy > fb.y && cy < fb.y + fb.h;
+          return cx > box.x && cx < box.x + box.w && cy > box.y && cy < box.y + box.h;
         })?.[0];
       let cmd = c;
       let ibox = box;

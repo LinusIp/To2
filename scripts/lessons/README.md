@@ -11,9 +11,7 @@ re-layouts.
 - **Running the generator overwrites all 10 files.** Any hand edit made in the JSON since then is lost unless it was copied into
   `gen_subjects.py` too. Before you run it, check `git diff` on `src/data/lessons/` afterwards and throw away what you did
   not mean to change.
-- The generator no longer reproduces the committed JSON: on 4 Dec 2026 the chalk grew (`FONT_PX` m 57 → 70) and all
-  lessons were re-laid out by `scripts/chalk-relayout/` (some got a second board). Its `FS` and coordinates are the old
-  ones; do not run it to regenerate the lessons.
+- Right now the generator reproduces the committed JSON byte for byte.
 
 ## Run
 

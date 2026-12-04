@@ -17,9 +17,9 @@
       "id": "el-s",
       "text": "Inglizchada ko‘plik uchun so‘z oxiriga s qo‘shamiz. Buk, buks.",
       "chalk": [
-        { "op": "write", "id": "b", "x": 24, "y": 27, "text": "book — books", "size": "m" },
+        { "op": "write", "id": "b", "x": 40, "y": 30, "text": "book — books", "size": "m" },
         { "op": "divider", "id": "div", "x": 640 },
-        { "op": "write", "id": "s1", "x": 655, "y": 37, "text": "-s: kitoblar", "size": "s", "color": "yellow" }
+        { "op": "write", "id": "s1", "x": 660, "y": 40, "text": "-s: kitoblar", "size": "s", "color": "yellow" }
       ],
       "english": [{ "word": "book", "say": "buk" }, { "word": "books", "say": "buks" }]
     },
@@ -28,8 +28,8 @@
       "id": "el-es",
       "text": "So‘z s, sh, ch yoki eks bilan tugasa, e va s qo‘shamiz. O‘qilishi boksiz.",
       "chalk": [
-        { "op": "write", "id": "x", "x": 24, "y": 113, "text": "box — boxes", "size": "m" },
-        { "op": "write", "id": "s2", "x": 655, "y": 88, "text": "s x sh ch: -es", "size": "s", "color": "yellow" }
+        { "op": "write", "id": "x", "x": 40, "y": 105, "text": "box — boxes", "size": "m" },
+        { "op": "write", "id": "s2", "x": 660, "y": 92, "text": "s x sh ch: -es", "size": "s", "color": "yellow" }
       ],
       "english": [{ "word": "boxes", "say": "boksiz" }]
     },
@@ -40,14 +40,14 @@
       "emotion": "neutral",
       "gesture": "point",
       "look": "board",
-      "chalk": [{ "op": "write", "id": "two", "x": 24, "y": 199, "text": "two books", "size": "m" }],
+      "chalk": [{ "op": "write", "id": "two", "x": 40, "y": 180, "text": "two books", "size": "m" }],
       "english": [{ "word": "two books", "say": "tu buks" }]
     },
     {
       "kind": "write",
       "id": "el-q1",
       "text": "Endi sen: uchta xarita.",
-      "chalk": [{ "op": "erase", "target": "all" }, { "op": "write", "id": "q1", "x": 24, "y": 37, "text": "three ___ (map)", "size": "m" }]
+      "chalk": [{ "op": "write", "id": "q1", "x": 40, "y": 255, "text": "three ___ (map)", "size": "m" }]
     },
     {
       "kind": "ask",
@@ -81,13 +81,13 @@
     {
       "kind": "write",
       "id": "el-q1-done",
-      "chalk": [{ "op": "write", "id": "q1", "x": 24, "y": 37, "text": "three maps", "size": "m", "color": "green" }]
+      "chalk": [{ "op": "write", "id": "q1", "x": 40, "y": 255, "text": "three maps", "size": "m", "color": "green" }]
     },
     {
       "kind": "write",
       "id": "el-q2",
       "text": "Endi avtobus: bas.",
-      "chalk": [{ "op": "write", "id": "q2", "x": 24, "y": 140, "text": "bus — ?", "size": "m" }],
+      "chalk": [{ "op": "write", "id": "q2", "x": 40, "y": 330, "text": "bus — ?", "size": "m" }],
       "english": [{ "word": "bus", "say": "bas" }]
     },
     {
@@ -119,10 +119,10 @@
       "id": "el-answer",
       "text": "Javob: basiz.",
       "chalk": [
-        { "op": "write", "id": "q2", "x": 24, "y": 140, "text": "bus —", "size": "m" },
-        { "op": "write", "id": "ans", "x": 262, "y": 140, "text": "buses", "size": "m", "color": "yellow" },
-        { "op": "ellipse", "id": "ring", "x": 262, "y": 121, "w": 242, "h": 97, "color": "yellow" },
-        { "op": "tick", "id": "ok", "x": 512, "y": 158 }
+        { "op": "write", "id": "q2", "x": 40, "y": 330, "text": "bus —", "size": "m" },
+        { "op": "write", "id": "ans", "x": 240, "y": 330, "text": "buses", "size": "m", "color": "yellow" },
+        { "op": "ellipse", "id": "ring", "x": 228, "y": 313, "w": 220, "h": 82, "color": "yellow" },
+        { "op": "tick", "id": "ok", "x": 456, "y": 342 }
       ],
       "english": [{ "word": "buses", "say": "basiz" }]
     },
@@ -130,7 +130,7 @@
       "kind": "write",
       "id": "el-q3",
       "text": "Oxirgisi: ikkita olma.",
-      "chalk": [{ "op": "write", "id": "q3", "x": 24, "y": 237, "text": "two ___ (apple)", "size": "s" }]
+      "chalk": [{ "op": "write", "id": "q3", "x": 40, "y": 450, "text": "two ___ (apple)", "size": "s" }]
     },
     {
       "kind": "ask",
@@ -155,7 +155,7 @@
     {
       "kind": "write",
       "id": "el-q3-done",
-      "chalk": [{ "op": "write", "id": "q3", "x": 24, "y": 237, "text": "two apples", "size": "m", "color": "green" }]
+      "chalk": [{ "op": "write", "id": "q3", "x": 40, "y": 450, "text": "two apples", "size": "m", "color": "green" }]
     },
     {
       "kind": "say",

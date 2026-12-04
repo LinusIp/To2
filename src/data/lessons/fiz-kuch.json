@@ -16,7 +16,7 @@
       "kind": "write",
       "id": "k-what",
       "text": "Kuch, bu jismni itarish yoki tortish. Uni ef harfi bilan belgilaymiz.",
-      "chalk": [{ "op": "write", "id": "F", "x": 24, "y": 26, "text": "F — kuch", "size": "m" }, { "op": "divider", "id": "div", "x": 640 }]
+      "chalk": [{ "op": "write", "id": "F", "x": 40, "y": 30, "text": "F — kuch", "size": "m" }, { "op": "divider", "id": "div", "x": 640 }]
     },
     {
       "kind": "say",
@@ -25,7 +25,7 @@
       "emotion": "neutral",
       "gesture": "point",
       "look": "board",
-      "chalk": [{ "op": "write", "id": "u1", "x": 655, "y": 37, "text": "N — nyuton", "size": "s", "color": "yellow" }]
+      "chalk": [{ "op": "write", "id": "u1", "x": 660, "y": 40, "text": "N — nyuton", "size": "s", "color": "yellow" }]
     },
     {
       "kind": "ask",
@@ -50,15 +50,15 @@
       "gesture": "point",
       "look": "board",
       "chalk": [
-        { "op": "write", "id": "f", "x": 24, "y": 112, "text": "F = m · g", "size": "m" },
-        { "op": "write", "id": "u2", "x": 655, "y": 105, "text": "g ≈ 10 N/kg", "size": "s", "color": "yellow" }
+        { "op": "write", "id": "f", "x": 40, "y": 105, "text": "F = m · g", "size": "m" },
+        { "op": "write", "id": "u2", "x": 660, "y": 92, "text": "g ≈ 10 N/kg", "size": "s", "color": "yellow" }
       ]
     },
     {
       "kind": "write",
       "id": "k-melon",
       "text": "Massasi besh kilogramm bo‘lgan tarvuzni olaylik.",
-      "chalk": [{ "op": "write", "id": "m", "x": 24, "y": 218, "text": "m = 5 kg", "size": "m" }]
+      "chalk": [{ "op": "write", "id": "m", "x": 40, "y": 180, "text": "m = 5 kg", "size": "m" }]
     },
     {
       "kind": "ask",
@@ -88,17 +88,17 @@
       "id": "k-answer",
       "text": "Javob: ellik nyuton.",
       "chalk": [
-        { "op": "write", "id": "calc", "x": 24, "y": 323, "text": "F = 5 kg · 10 N/kg =", "size": "s" },
-        { "op": "write", "id": "ans", "x": 64, "y": 399, "text": "50 N", "size": "m", "color": "yellow" },
-        { "op": "ellipse", "id": "ring", "x": 63, "y": 378, "w": 194, "h": 99, "color": "yellow" },
-        { "op": "tick", "id": "ok", "x": 265, "y": 416 }
+        { "op": "write", "id": "calc", "x": 40, "y": 255, "text": "F = 5 kg · 10 N/kg =", "size": "s" },
+        { "op": "write", "id": "ans", "x": 80, "y": 320, "text": "50 N", "size": "m", "color": "yellow" },
+        { "op": "ellipse", "id": "ring", "x": 69, "y": 301, "w": 178, "h": 84, "color": "yellow" },
+        { "op": "tick", "id": "ok", "x": 255, "y": 331 }
       ]
     },
     {
       "kind": "write",
       "id": "k-try",
       "text": "Endi o‘zing: massasi o‘n ikki kilogramm bo‘lgan sumka.",
-      "chalk": [{ "op": "write", "id": "try", "x": 24, "y": 491, "text": "m = 12 kg, F = ?", "size": "s" }]
+      "chalk": [{ "op": "write", "id": "try", "x": 40, "y": 430, "text": "m = 12 kg, F = ?", "size": "s" }]
     },
     {
       "kind": "ask",
@@ -126,7 +126,7 @@
     {
       "kind": "write",
       "id": "k-done",
-      "chalk": [{ "op": "write", "id": "try", "x": 24, "y": 491, "text": "F = 12 · 10 = 120 N", "size": "s", "color": "green" }]
+      "chalk": [{ "op": "write", "id": "try", "x": 40, "y": 430, "text": "F = 12 · 10 = 120 N", "size": "s", "color": "green" }]
     },
     {
       "kind": "say",

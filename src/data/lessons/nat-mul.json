@@ -18,12 +18,12 @@
       "id": "m-blocks",
       "text": "Doskaga qara: to‘rtta qator, har birida beshtadan kubik.",
       "chalk": [
-        { "op": "write", "id": "sum", "x": 12, "y": 27, "text": "5 + 5 + 5 + 5 = ?", "size": "m" },
-        { "op": "divider", "id": "div", "x": 699 },
-        { "op": "fractionbar", "id": "r1", "x": 722, "y": 39, "w": 250, "h": 36, "parts": 5, "filled": 5, "color": "blue" },
-        { "op": "fractionbar", "id": "r2", "x": 722, "y": 89, "w": 250, "h": 36, "parts": 5, "filled": 5, "color": "blue" },
-        { "op": "fractionbar", "id": "r3", "x": 722, "y": 139, "w": 250, "h": 36, "parts": 5, "filled": 5, "color": "blue" },
-        { "op": "fractionbar", "id": "r4", "x": 722, "y": 189, "w": 250, "h": 36, "parts": 5, "filled": 5, "color": "blue" }
+        { "op": "write", "id": "sum", "x": 40, "y": 30, "text": "5 + 5 + 5 + 5 = ?", "size": "m" },
+        { "op": "divider", "id": "div", "x": 640 },
+        { "op": "fractionbar", "id": "r1", "x": 670, "y": 50, "w": 250, "h": 36, "parts": 5, "filled": 5, "color": "blue" },
+        { "op": "fractionbar", "id": "r2", "x": 670, "y": 100, "w": 250, "h": 36, "parts": 5, "filled": 5, "color": "blue" },
+        { "op": "fractionbar", "id": "r3", "x": 670, "y": 150, "w": 250, "h": 36, "parts": 5, "filled": 5, "color": "blue" },
+        { "op": "fractionbar", "id": "r4", "x": 670, "y": 200, "w": 250, "h": 36, "parts": 5, "filled": 5, "color": "blue" }
       ]
     },
     {
@@ -33,7 +33,7 @@
       "emotion": "neutral",
       "gesture": "point",
       "look": "board",
-      "chalk": [{ "op": "write", "id": "mul", "x": 12, "y": 113, "text": "4 · 5 = ?", "size": "m" }]
+      "chalk": [{ "op": "write", "id": "mul", "x": 40, "y": 105, "text": "4 · 5 = ?", "size": "m" }]
     },
     {
       "kind": "ask",
@@ -54,19 +54,15 @@
       "kind": "write",
       "id": "m-20",
       "chalk": [
-        { "op": "write", "id": "sum", "x": 12, "y": 27, "text": "5 + 5 + 5 + 5 = 20", "size": "m" },
-        { "op": "write", "id": "mul", "x": 12, "y": 113, "text": "4 · 5 = 20", "size": "m" }
+        { "op": "write", "id": "sum", "x": 40, "y": 30, "text": "5 + 5 + 5 + 5 = 20", "size": "m" },
+        { "op": "write", "id": "mul", "x": 40, "y": 105, "text": "4 · 5 = 20", "size": "m" }
       ]
     },
     {
       "kind": "write",
       "id": "m-task2",
       "text": "Endi kattaroq son: yigirma uch karra to‘rt.",
-      "chalk": [
-        { "op": "erase", "target": "all" },
-        { "op": "divider", "id": "div", "x": 699 },
-        { "op": "write", "id": "q2", "x": 24, "y": 41, "text": "23 · 4 =", "size": "m" }
-      ]
+      "chalk": [{ "op": "write", "id": "q2", "x": 40, "y": 195, "text": "23 · 4 =", "size": "m" }]
     },
     {
       "kind": "say",
@@ -75,15 +71,15 @@
       "emotion": "neutral",
       "gesture": "point",
       "look": "board",
-      "chalk": [{ "op": "write", "id": "c1", "x": 715, "y": 37, "text": "23 = 20 + 3", "size": "s", "color": "yellow" }]
+      "chalk": [{ "op": "write", "id": "c1", "x": 670, "y": 270, "text": "23 = 20 + 3", "size": "s", "color": "yellow" }]
     },
     {
       "kind": "write",
       "id": "m-parts",
       "text": "Yigirma karra to‘rt, sakson. Uch karra to‘rt, o‘n ikki.",
       "chalk": [
-        { "op": "write", "id": "c2", "x": 715, "y": 88, "text": "20 · 4 = 80", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "c3", "x": 715, "y": 139, "text": "3 · 4 = 12", "size": "s", "color": "yellow" }
+        { "op": "write", "id": "c2", "x": 670, "y": 320, "text": "20 · 4 = 80", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "c3", "x": 670, "y": 370, "text": "3 · 4 = 12", "size": "s", "color": "yellow" }
       ]
     },
     {
@@ -114,16 +110,16 @@
       "id": "m-answer",
       "text": "Javob: to‘qson ikki.",
       "chalk": [
-        { "op": "write", "id": "ans", "x": 317, "y": 41, "text": "92", "size": "m", "color": "yellow" },
-        { "op": "ellipse", "id": "ring", "x": 319, "y": 19, "w": 100, "h": 99, "color": "yellow" },
-        { "op": "tick", "id": "ok", "x": 429, "y": 54 }
+        { "op": "write", "id": "ans", "x": 285, "y": 195, "text": "92", "size": "m", "color": "yellow" },
+        { "op": "ellipse", "id": "ring", "x": 265, "y": 173, "w": 125, "h": 84, "color": "yellow" },
+        { "op": "tick", "id": "ok", "x": 400, "y": 200 }
       ]
     },
     {
       "kind": "write",
       "id": "m-try",
       "text": "Endi o‘zing: o‘n to‘rt karra uch.",
-      "chalk": [{ "op": "write", "id": "try", "x": 24, "y": 133, "text": "14 · 3 = ?", "size": "m" }]
+      "chalk": [{ "op": "write", "id": "try", "x": 40, "y": 300, "text": "14 · 3 = ?", "size": "m" }]
     },
     {
       "kind": "ask",
@@ -151,7 +147,7 @@
     {
       "kind": "write",
       "id": "m-done",
-      "chalk": [{ "op": "write", "id": "try", "x": 24, "y": 133, "text": "14 · 3 = 42", "size": "m", "color": "green" }]
+      "chalk": [{ "op": "write", "id": "try", "x": 40, "y": 300, "text": "14 · 3 = 42", "size": "m", "color": "green" }]
     },
     {
       "kind": "say",

@@ -169,34 +169,11 @@ describe("main-layer layout", () => {
     expect(minGap([TRI])).toBeLessThan(2); // the bug: "4 sm" sits on the diagonal
     const out = layoutMainSegments([TRI]);
     expect(minGap(out)).toBeGreaterThanOrEqual(8);
-    // labels only stepped aside, they still sit next to their side. "Aside" is measured in chalk, not in fixed px: a
-    // label may move as far as it takes to clear the side it crosses by 8 px (+ 12 px for the 4 px steps), which is
-    // ≈ 41 px at the old chalk (s = 36) — the old fixed 40 px — and grows with the chalk (s = 44: "3 sm" is 118 px
-    // wide and reaches 44 px past its side, so no layout can clear it with a 40 px move).
-    const need = (id: string) => {
-      const l = measure(TRI.board.find((c) => isDraw(c) && c.id === id) as DrawCommand);
-      const cx = l.x + l.w / 2;
-      const cy = l.y + l.h / 2;
-      return Math.max(
-        0,
-        ...lines.map(({ from: a, to: b }) => {
-          const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
-          let nx = -(b[1] - a[1]) / len;
-          let ny = (b[0] - a[0]) / len;
-          if ((cx - a[0]) * nx + (cy - a[1]) * ny < 0) [nx, ny] = [-nx, -ny];
-          // the label's corners on the far side of this side (negative = past it), only where the side really is
-          if (segBoxDist(a, b, l) > 8) return 0;
-          const deepest = Math.min(...[[l.x, l.y], [l.x + l.w, l.y], [l.x, l.y + l.h], [l.x + l.w, l.y + l.h]].map(([px, py]) => (px - a[0]) * nx + (py - a[1]) * ny));
-          return 8 - deepest;
-        }),
-      );
-    };
+    // labels only stepped aside, they still sit next to their side
     for (const id of ["side1", "side2", "side3"]) {
       const before = TRI.board.find((c) => isDraw(c) && c.id === id) as { x: number; y: number };
-      const after = out[0].board.find((c) => isDraw(c) && c.id === id) as DrawCommand & { x: number; y: number };
-      expect(Math.hypot(after.x - before.x, after.y - before.y), id).toBeLessThanOrEqual(need(id) + 12);
-      // …and it ends right next to a side (8–20 px away), not thrown across the board
-      expect(Math.min(...lines.map((ln) => segBoxDist(ln.from, ln.to, measure(after)))), id).toBeLessThanOrEqual(20);
+      const after = out[0].board.find((c) => isDraw(c) && c.id === id) as { x: number; y: number };
+      expect(Math.hypot(after.x - before.x, after.y - before.y)).toBeLessThan(40);
     }
   });
 
