@@ -25,6 +25,22 @@ const HAND_ON = 8;
 /** step along the board first when a stroke starts this far (image px) from where he likes to stand for it */
 const STEP_TOL = 35;
 /**
+ * writeEnd (the tutor leaves the board: arm down, turns to walk) waits this long after a command: the next command
+ * usually starts at once, and he stays at the board for it (a short sidestep, no turn away and back between lines).
+ */
+export const BOARD_LINGER_MS = 250;
+const lingering = new WeakMap<object, ReturnType<typeof setTimeout>>();
+/** writeEnd after BOARD_LINGER_MS, unless another command starts first */
+function leaveBoardSoon(tutor: StageHandle["tutor"]) {
+  lingering.set(
+    tutor,
+    setTimeout(() => {
+      lingering.delete(tutor);
+      tutor.event("writeEnd");
+    }, BOARD_LINGER_MS),
+  );
+}
+/**
  * The board (wall clock) is the source of truth; the tutor runs on its own frame clock, which crawls when frames are
  * throttled (slow phone, hidden pane). Its moves are bounded so a slow tutor never stalls the lesson.
  */
@@ -70,6 +86,13 @@ export class PenBudget {
   }
 }
 
+/**
+ * A spot along the board at x. Depth (z) is where he stands now: at the board his own stance planner has set the
+ * writing distance (it depends on how low he bends), and resetting it to the spot's z made him step back in again
+ * before every line (one more sidestep before the pen could go down).
+ */
+const boardSpot = (stage: StageHandle, x: number) => stage.spots.board.clone().setX(x).setZ(stage.tutor.root.position.z);
+
 /** Where the tutor stands to write `cmd` (world), or null if it draws nothing. */
 export function writeSpot(stage: StageHandle, cmd: BoardCommand, layer: Layer = "main") {
   const strokes = stage.board.strokes(cmd, layer);
@@ -82,17 +105,30 @@ export function writeSpot(stage: StageHandle, cmd: BoardCommand, layer: Layer = 
         minX = px;
         y = py;
       }
-  return stage.spots.board.clone().setX(writeSpotX(minX, y));
+  return boardSpot(stage, writeSpotX(minX, y));
 }
 
 export async function writeOnBoard(stage: StageHandle, cmd: BoardCommand, opts: WriteOpts = {}): Promise<void> {
   const { board, tutor } = stage;
   const layer = opts.layer ?? "main";
   const strokes = board.strokes(cmd, layer);
+  // still at the board from the command before: he stays there (no writeEnd in between)
+  const linger = lingering.get(tutor);
+  if (linger !== undefined) {
+    clearTimeout(linger);
+    lingering.delete(tutor);
+  }
   await board.whenRunning(); // held (barge-in, exit sheet): nothing new starts until it resumes
-  if (!strokes.length) return board.run(cmd, { layer, ms: opts.ms });
+  if (!strokes.length) {
+    // nothing to write (erase, highlight…): if he was at the board he stays there for what comes next
+    await board.run(cmd, { layer, ms: opts.ms });
+    if (linger !== undefined) leaveBoardSoon(tutor);
+    return;
+  }
   const total = opts.ms ?? board.durationMs(cmd, layer);
   const pen = new PenBudget(penSlackMs(total));
+  /** where he is stepping to along the board (a step in progress): not asked again every stroke */
+  let stepTo: number | null = null;
   if (opts.walk !== false) {
     const spot = writeSpot(stage, cmd, layer);
     if (spot) {
@@ -148,9 +184,13 @@ export async function writeOnBoard(stage: StageHandle, cmd: BoardCommand, opts: 
       const path = s.pts.map(([x, y]) => stage.flatToWorld(x, y));
       // past his comfortable reach: one step along the board first (his own planner would step while drawing)
       const want = writeSpotX(s.pts[0][0], s.pts[0][1]);
-      if (Math.abs(tutor.root.position.x - want) > STEP_TOL) {
-        const spot = stage.spots.board.clone().setX(want);
+      if (Math.abs((stepTo ?? tutor.root.position.x) - want) > STEP_TOL) {
+        const spot = boardSpot(stage, want);
         const step = tutor.walkTo(spot);
+        stepTo = want;
+        void step.then(() => {
+          if (stepTo === want) stepTo = null;
+        });
         // out of budget: he steps while the chalk goes on (no wait)
         if (!pen.spent) await pen.time(within(step, pen.cap(walkBudget(tutor.root.position, spot))));
       }
@@ -218,7 +258,7 @@ export async function writeOnBoard(stage: StageHandle, cmd: BoardCommand, opts: 
   }
   await drawing;
   tutor.penUp();
-  tutor.event("writeEnd");
+  leaveBoardSoon(tutor);
 }
 
 /**
