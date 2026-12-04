@@ -227,8 +227,9 @@ export default function SubjectTopics({ subjectId }: { subjectId: string }) {
         ) : (
           <>
             {hero && (
-              // v4 Subject: brand blue with a gold bar + gold stars (not the unit's tile colour). The title keeps 112 px
-              // clear of the tutor art and may wrap to 2 lines (B P1-1: the art used to cover "Bo'linish va EK…")
+              // v4 Subject: brand blue with a gold bar + gold stars (not the unit's tile colour). The title keeps 128 px
+              // clear of the tutor art (≈ 141 px wide incl. its transparent edge) and may wrap to 2 lines, a long word set
+              // smaller (B P1-1: the art used to cover "Bo'linish va EK…")
               <Link
                 href={href(hero)}
                 className="v4-press ui-ring relative block min-h-[118px] rounded-[24px] bg-brand p-4 text-white no-underline"
@@ -236,8 +237,8 @@ export default function SubjectTopics({ subjectId }: { subjectId: string }) {
                 aria-label={`${hero.sec}, ${sx.subject.unitStars(hero.stars)}, ${hero.pct}%`}
                 data-testid="unit-hero"
               >
-                <div className="relative z-10 pr-[112px]">
-                  <div className="line-clamp-2 text-[24px] leading-tight font-black" lang="uz" data-testid="unit-hero-title">
+                <div className="relative z-10 pr-[128px]">
+                  <div className={`line-clamp-2 ${longWord(hero.sec) > 10 ? "text-[21px]" : "text-[24px]"} leading-tight font-black`} lang="uz" data-testid="unit-hero-title">
                     {hero.sec}
                   </div>
                   <Stars n={hero.stars} className="mt-1 mb-3" />
