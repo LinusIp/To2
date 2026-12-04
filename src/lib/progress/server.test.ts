@@ -69,11 +69,12 @@ beforeEach(async () => {
   db = sqlite();
   db.raw.exec(migration("0000_init.sql"));
   db.raw.exec(migration("0002_progress_v4.sql"));
+  db.raw.exec(migration("0003_drop_games.sql"));
   db.raw.prepare("INSERT INTO users (id, nickname, grade, character_id, xp, streak_days, last_active_at, created_at) VALUES (?, 'Aziz', 6, 'blokbek', 0, 0, ?, ?)").run(U, 0, 0);
 });
 
 describe("migration + bootstrap", () => {
-  it("migration 0002 and src/db/progressDdl.ts create the same tables, columns and indexes", () => {
+  it("migrations 0002 + 0003 and src/db/progressDdl.ts create the same tables, columns and indexes", () => {
     const other = new DatabaseSync(":memory:");
     for (const s of PROGRESS_DDL) other.exec(s);
     const shape = (d: DatabaseSync) =>
@@ -86,6 +87,22 @@ describe("migration + bootstrap", () => {
     // idempotent: running both again changes nothing
     db.raw.exec(migration("0002_progress_v4.sql"));
     for (const s of PROGRESS_DDL) db.raw.exec(s);
+  });
+  it("migration 0003 drops the game counters and deletes only the games' data", () => {
+    const d = new DatabaseSync(":memory:");
+    d.exec(migration("0000_init.sql"));
+    d.exec(migration("0002_progress_v4.sql"));
+    d.exec("CREATE TABLE kv_store (key text PRIMARY KEY NOT NULL, value blob NOT NULL, mime text, expires_at integer)");
+    d.exec("INSERT INTO progress_profile (user_id, race_wins, tower_best, created_at, updated_at) VALUES ('u', 3, 9, 1, 1)");
+    d.exec("INSERT INTO achievements (user_id, badge_id, unlocked_at) VALUES ('u', 'builder', 1), ('u', 'fast', 1), ('u', 'fiery', 1)");
+    d.exec("INSERT INTO kv_store (key, value) VALUES ('games:best:u', '{}'), ('games:race:u', '{}'), ('tts/abc', 'x'), ('tts-keep/abc', 'x')");
+    d.exec(migration("0003_drop_games.sql"));
+    const cols = (d.prepare("PRAGMA table_info(progress_profile)").all() as { name: string }[]).map((c) => c.name);
+    expect(cols).not.toContain("race_wins");
+    expect(cols).not.toContain("tower_best");
+    expect(d.prepare("SELECT streak_best FROM progress_profile WHERE user_id = 'u'").get()).toEqual({ streak_best: 0 });
+    expect((d.prepare("SELECT badge_id FROM achievements").all() as { badge_id: string }[]).map((r) => r.badge_id)).toEqual(["fiery"]);
+    expect((d.prepare("SELECT key FROM kv_store ORDER BY key").all() as { key: string }[]).map((r) => r.key)).toEqual(["tts-keep/abc", "tts/abc"]);
   });
 });
 
