@@ -137,16 +137,20 @@ function centred(cx: number, cy: number, k: number, cw: number, ch: number): Vie
 
 /**
  * The lesson's ONE camera framing (user decision, 1 Dec: "the camera stays the same all the time, no zooming in").
- * Phone-width boxes (≤ 600 px): image x from PHONE_FRAME.x to the right edge fills the width (the board as large as
- * it can be with the tutor fully beside it), top at PHONE_FRAME.y (the HUD sits on the wall above the board, the
- * tutor's head clear of it, his feet + shadow in view). It depends on the width only, so a panel that changes height
- * never moves the camera. Wider boxes (tablet / desktop): REST_REGION fits.
+ * Phone-width boxes (≤ 600 px), re-framed like the v4 mockup (owner decision, 4 Dec: tighter, still fixed): image x
+ * PHONE_FRAME.x … PHONE_FRAME.x1 fills the width — the painted board (x 318–898) is ≈ 68 % of the stage width (62 %
+ * before), its right edge just inside the frame, and the tutor stands in the left foreground (≈ 290 px tall at 390 px).
+ * x 55 is about as far right as the frame can start without the reading spot (frontSpot, pushed left by low chalk) ever
+ * putting part of him past the left edge in any bundled lesson (tutorChalk.test.ts). The top is at PHONE_FRAME.y: the
+ * HUD sits on the wall above the board, and the reading spot can step forward far enough to keep his hands under it.
+ * It depends on the width only, so a panel that changes height never moves the camera. Wider boxes (tablet / desktop):
+ * REST_REGION fits.
  */
-export const PHONE_FRAME = { x: 0, y: 230, maxW: 600 } as const;
+export const PHONE_FRAME = { x: 55, x1: 910, y: 230, maxW: 600 } as const;
 export function restView(cw: number, ch: number, region: Rect = REST_REGION): View {
   if (!(cw > 0 && ch > 0)) return { x: 0, y: 0, k: 1 };
   if (cw <= PHONE_FRAME.maxW) {
-    let k = cw / (IMG.w - PHONE_FRAME.x);
+    let k = cw / (PHONE_FRAME.x1 - PHONE_FRAME.x);
     let x: number = PHONE_FRAME.x;
     // a box taller than the whole painting at this scale (a full-screen /dev page, not the lesson's 63 % stage):
     // zoom until the painting covers the height, keeping the board side

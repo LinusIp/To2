@@ -728,6 +728,8 @@ export default function StageLesson({
       <BottomSheet
         open={exitOpen}
         onClose={stay}
+        // one way to close (mockup LessonExit): the handle on phones (+ Esc / backdrop) and "Davom etish", no ✕
+        closeButton={false}
         title={L.exitTitle}
         description={L.exitBody(tutor.name)}
         // eslint-disable-next-line @next/next/no-img-element
