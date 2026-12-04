@@ -1,0 +1,49 @@
+{
+ "width": 1200,
+ "note": "Modular voxel island (tools/blender/island_modular.py). Stack: top, tile x n, bottom. Coordinates are px inside each piece at its natural size; scale them with the piece. Stops are listed bottom-first per piece (lower stop first).",
+ "pieces": {
+  "top": {
+   "height": 1232,
+   "stops": [
+    [
+     828.7,
+     1091.3
+    ],
+    [
+     393.9,
+     842.3
+    ]
+   ],
+   "test": [
+    554.8,
+    539.1
+   ]
+  },
+  "tile": {
+   "height": 498,
+   "stops": [
+    [
+     828.7,
+     357.3
+    ],
+    [
+     393.9,
+     108.3
+    ]
+   ]
+  },
+  "bottom": {
+   "height": 1272,
+   "stops": [
+    [
+     828.7,
+     357.3
+    ],
+    [
+     393.9,
+     108.3
+    ]
+   ]
+  }
+ }
+}
