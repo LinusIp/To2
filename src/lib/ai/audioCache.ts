@@ -1,6 +1,9 @@
 // TTS audio cache keyed by sha256(voiceId + text). Stored through src/lib/server/store.ts:
 // D1 for writes (KV's 1,000 writes/day ran out), D1 then KV for reads (older entries live in KV).
 // R2 would be the natural home (not enabled on the hackathon account — see REPORT.md).
+// R2-SAFE: once `env.AUDIO` is bound, new writes go to R2, but every read / exists / delete still looks in D1 too
+// (R2 first, then D1): all audio paid for before R2 lives in D1 and must never look missing (= bought again).
+// A D1 hit while R2 is bound is copied into R2 (best effort); the D1 row is left untouched (removed later, by hand).
 //
 // Storage is COMPACT (audioCompact.ts): mono 16 kHz 8-bit µ-law, ≈ ⅓ of VoiceLab's 24 kHz 16-bit PCM (production D1
 // hit its 500 MB free-plan limit, Dec 2026). Reads expand it back to 16-bit PCM WAV, so every browser plays it and the
@@ -16,15 +19,30 @@ export async function audioKey(voiceId: string, text: string) {
   return "tts/" + [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-/** The stored bytes as they are (compact or old PCM) — for migration. */
+/** The stored bytes as they are (compact or old PCM) — for migration. R2 first (when bound), then D1 (and old KV). */
 export async function getStoredAudio(env: AppEnv, key: string): Promise<{ audio: ArrayBuffer; mime: string } | null> {
   if (env.AUDIO) {
-    const o = await env.AUDIO.get(key);
-    if (!o) return null;
-    return { audio: await o.arrayBuffer(), mime: o.httpMetadata?.contentType ?? "audio/wav" };
+    try {
+      const o = await env.AUDIO.get(key);
+      if (o) return { audio: await o.arrayBuffer(), mime: o.httpMetadata?.contentType ?? "audio/wav" };
+    } catch (e) {
+      console.warn("[tts] R2 read failed, trying D1", (e as Error).message);
+    }
   }
   const r = await storeGetBytes(key);
-  return r ? { audio: r.bytes, mime: r.mime || "audio/wav" } : null;
+  if (!r) return null;
+  const out = { audio: r.bytes, mime: r.mime || "audio/wav" };
+  if (env.AUDIO) await copyToR2(env.AUDIO, key, out.audio, out.mime);
+  return out;
+}
+
+/** Best-effort copy of a D1 entry into R2 (same key, bytes as stored). Never throws; the D1 row stays. */
+async function copyToR2(bucket: R2Bucket, key: string, audio: ArrayBuffer, mime: string): Promise<void> {
+  try {
+    await bucket.put(key, audio, { httpMetadata: { contentType: mime } });
+  } catch (e) {
+    console.warn("[tts] R2 copy failed", (e as Error).message);
+  }
 }
 
 /** Cached audio, ready to serve: compact rows are expanded to 16-bit PCM WAV; old PCM rows come back unchanged. */
@@ -83,12 +101,19 @@ export async function putCachedAudio(env: AppEnv, key: string, audio: ArrayBuffe
   return { stored: ok, bytes, served };
 }
 
-/** Drop cached entries (clips of a line once the joined line is stored: each line is stored ONCE). */
+/** Drop cached entries (clips of a line once the joined line is stored: each line is stored ONCE) — from R2 (when
+ * bound) AND D1, since an entry may live in either (or both, after a copy into R2). */
 export async function deleteCached(env: AppEnv, keys: string[]): Promise<void> {
   for (const k of keys) {
+    if (env.AUDIO) {
+      try {
+        await env.AUDIO.delete(k);
+      } catch {
+        /* best effort */
+      }
+    }
     try {
-      if (env.AUDIO) await env.AUDIO.delete(k);
-      else await storeDelete(k);
+      await storeDelete(k);
     } catch {
       /* best effort */
     }
@@ -96,12 +121,18 @@ export async function deleteCached(env: AppEnv, keys: string[]): Promise<void> {
 }
 
 /**
- * Make an already cached entry permanent, spending nothing: D1 rows get their expiry cleared (no bytes rewritten); an
- * old KV-only entry is copied into D1 without expiry. `text` = a text value (the lip-sync envelope), else audio.
- * Returns whether it is now kept (false = nothing cached under that key).
+ * Make an already cached entry permanent, spending nothing: R2 objects don't expire; D1 rows get their expiry cleared
+ * (no bytes rewritten); an old KV-only entry is copied without expiry (into R2 when bound, else D1). `text` = a text
+ * value (the lip-sync envelope, always D1), else audio. Returns whether it is now kept (false = nothing cached).
  */
 export async function persistCached(env: AppEnv, key: string, text = false): Promise<boolean> {
-  if (env.AUDIO && !text) return (await env.AUDIO.head(key)) != null; // R2 objects don't expire
+  if (env.AUDIO && !text) {
+    try {
+      if ((await env.AUDIO.head(key)) != null) return true;
+    } catch (e) {
+      console.warn("[tts] R2 head failed, trying D1", (e as Error).message);
+    }
+  }
   const r = await storePersist(key);
   if (r === "kept") return true;
   if (r === "error") return false;
@@ -116,6 +147,15 @@ export async function persistCached(env: AppEnv, key: string, text = false): Pro
     data = compactWav(b.bytes);
   } catch {
     /* keep as is */
+  }
+  if (env.AUDIO) {
+    try {
+      await env.AUDIO.put(key, data, { httpMetadata: { contentType: b.mime } });
+      return true;
+    } catch (e) {
+      console.warn("[tts] R2 write failed", (e as Error).message);
+      return false;
+    }
   }
   return data.byteLength <= MAX_STORE_BYTES && (await storePut(key, data, { mime: b.mime }));
 }
