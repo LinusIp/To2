@@ -25,11 +25,44 @@ Tests added / changed
 
 ## Check results
 
-RESULTS_PLACEHOLDER
+All in this cloud session (mock AI, TTS/STT stubbed to 204, Playwright 1 worker, DPR 1, preinstalled Chromium with
+software GL):
+
+| Check | Result |
+|---|---|
+| `pnpm install --frozen-lockfile`, `pnpm cf-typegen` | ok (lockfile / package.json unchanged) |
+| `pnpm typecheck` | ✅ |
+| `pnpm vitest run` | ✅ 79 files, all pass (stage + lesson: 67 tests, incl. the new ones) |
+| `pnpm build` | ✅ |
+| e2e `stage-lesson` + `report` (`--workers=1`) | ✅ 12/12 (the first run failed my own new exit assertion: the dimmed backdrop is also a "Yopish" button; fixed to look inside the sheet, re-run green) |
 
 ## Before / after (C's runner, 390×844, DPR 1)
 
-DIFF_PLACEHOLDER
+`docs/plan/mockup-diff/run.mjs` from C's branch, lesson states only; "before" = this branch's files checked out at
+`1e7e99d`, same dev server, same run. px % = pixels that differ, blk % = 13×13 blocks whose mean colour moved (lower is
+closer to the mockup).
+
+| State | before px % / blk % | after px % / blk % |
+|---|---|---|
+| LessonIntro | 52.0 / 64.5 | 52.4 / 63.3 |
+| LessonWrite | 47.1 / 60.6 | **45.2 / 57.1** |
+| Report | 35.1 / 45.7 | 33.0 / 44.1 |
+| LessonExit | 34.0 / 50.3 | 32.2 / 48.5 |
+| LessonAsk | 46.1 / 57.7 | 46.6 / 58.5 |
+| LessonListen | 46.3 / 55.8 | 43.8 / 53.8 |
+| LessonHint | 50.4 / 64.6 | 48.1 / 62.7 |
+| LessonType | 54.3 / 61.7 | **50.5 / 59.0** |
+| LessonRight | 40.0 / 53.0 | **36.3 / 49.1** |
+
+The percentages stay high because the mockups are separate renders (another camera per shot, another tutor pose); the
+layout gain is mostly the panel (one-line tutor row → caption ≈ 24 px higher) and the larger board. LessonAsk/Intro move
+by < 1.3 points either way (tutor pose / painting noise).
+
+Tablet 820×1180 (LessonAsk): caption → choice tiles gap **127 → 50 px**; the stage is 820 px tall instead of 743. Note:
+with the side rail the stage there is 588 px wide, so it uses the phone framing too.
+
+Images (DPR 1, palette-compressed) in `docs/plan/wave1/w1-lesson/`: `LessonWrite-390x844-{before,after}.png`,
+`LessonAsk-390x844-{before,after}.png`, `LessonAsk-820x1180-{before,after}.png`.
 
 ## Could not do (needs an owner / another session)
 
@@ -46,7 +79,45 @@ DIFF_PLACEHOLDER
    there was refused, so `ReportSheet.tsx` is unchanged. The patch, ready for whoever owns `Sheet.tsx` (additive,
    default behaviour unchanged):
 
-SHEET_PATCH
+```diff
+--- a/src/components/ui/Sheet.tsx
++++ b/src/components/ui/Sheet.tsx
+-export function BottomSheet({ open, onClose, title, description, footer, hero, children, closeButton = true }: { …; hero?: ReactNode; children?: ReactNode; closeButton?: boolean }) {
++export function BottomSheet({ open, onClose, title, description, footer, hero, icon, children, closeButton = true }: { …; hero?: ReactNode;
++  /** a small picture before the title (non-hero layout, e.g. the v4 Report flag) */ icon?: ReactNode; children?: ReactNode;
++  /** "wide" = the ✕ only from 768 px up, where the phone handle is hidden (one closing affordance per size) */ closeButton?: boolean | "wide" }) {
+ …
+   if (!open) return null;
++  const close = (className: string) =>
++    closeButton === "wide" ? (
++      <span className={`hidden md:block ${className}`}><ExitButton tone="plain" onClick={() => closeRef.current()} label={ui.close} /></span>
++    ) : closeButton ? (
++      <ExitButton tone="plain" onClick={() => closeRef.current()} label={ui.close} className={className} />
++    ) : null;
+ …
+-            {closeButton && <ExitButton tone="plain" onClick={() => closeRef.current()} label={ui.close} className="absolute top-3 right-3" />}
++            {close("absolute top-3 right-3")}
+ …
+           <div className="mb-3 flex items-start gap-3">
++            {icon && <span className="flex-none">{icon}</span>}
+             <div className="min-w-0 flex-1 pt-2">
+ …
+-            <ExitButton tone="plain" onClick={() => closeRef.current()} label={ui.close} className="-mr-2 flex-none" />
++            {close("-mr-2 flex-none")}
+```
+
+and then in `src/components/screens/ReportSheet.tsx`:
+
+```tsx
+      title={sx.report.title}
+      icon={
+        <span className="grid size-10 place-items-center rounded-[12px] bg-hint-soft text-hint-soft-ink" aria-hidden data-testid="report-flag">
+          <Icon name="flag" size={20} strokeWidth={2.6} />
+        </span>
+      }
+      closeButton="wide"
+```
+
 
    (`"wide"` keeps the ✕ on ≥ 768 px, where the phone handle is hidden, so a centred dialog is never left without a
    visible close.)
