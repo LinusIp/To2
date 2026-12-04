@@ -61,7 +61,7 @@ for (const v of VIEWS) {
       const h1 = document.querySelector("h1");
       const callout = document.querySelector('[data-testid="callout"]');
       const cr = callout?.getBoundingClientRect();
-      const stops = [...document.querySelectorAll('[data-testid^="stop-"] > :is(a,button,span), [data-testid="unit-test"] > :is(a,button)')].map((e) => ({ id: e.parentElement.dataset.testid, r: e.getBoundingClientRect() }));
+      const stops = [...document.querySelectorAll('[data-testid^="stop-"] > :is(a,button,span), [data-testid="unit-test"] > :is(a,button), .v4-chest')].map((e) => ({ id: e.parentElement.dataset.testid ?? "chest", r: e.getBoundingClientRect() }));
       const hit = cr ? stops.filter((s) => !(s.r.right <= cr.left || s.r.left >= cr.right || s.r.bottom <= cr.top || s.r.top >= cr.bottom)).map((s) => s.id) : [];
       const toast = document.querySelector('[aria-live="polite"] [role="status"]');
       return {

@@ -1175,6 +1175,9 @@ html[data-calm] :is(.btn, .btn-primary):active:not(:disabled),
 .v4-island-callout > div::after { content: ""; position: absolute; top: 50%; width: 16px; height: 16px; margin-top: -8px; background: var(--color-white); transform: rotate(45deg); border-radius: 3px; }
 .v4-island-callout[data-side="right"] > div::after { left: -7px; }
 .v4-island-callout[data-side="left"] > div::after { right: -7px; }
+/* above a tile (the open unit test): the box ends above the anchor, the tail points down at --tail */
+.v4-island-callout[data-side="above"] { transform: translateY(-100%); }
+.v4-island-callout[data-side="above"] > div::after { top: auto; bottom: -7px; left: var(--tail, 50%); margin: 0 0 0 -8px; }
 /* the streak chip in the unit header (HudStat over the sky) */
 .v4-island-streak { height: 44px; padding: 0 10px 0 7px; gap: 4px; background: rgba(255, 255, 255, 0.92); box-shadow: 0 3px 0 rgba(0, 0, 0, 0.12); }
 @media (prefers-reduced-motion: reduce) { .v4-island-ring { animation: none !important; } }

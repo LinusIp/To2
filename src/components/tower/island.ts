@@ -1,183 +1,159 @@
-// Geometry of a unit's path on the voxel island (design v5, docs/design/buddy-design-v5/darslar-island.html).
-// Pure (tested in island.test.ts). All numbers are px in the 390 px column the path is drawn in, from the top of the
-// phone frame (the header overlaps the sky at the top, as in the mockup).
+// Geometry of a unit's path on the modular voxel island (art: public/ui/island/{top,tile,bottom}.webp + parts.json,
+// built by tools/blender/island_modular.py). Pure (tested in island.test.ts). All numbers are px in the 390 px column the
+// path is drawn in, from the top of the phone frame (the sticky header overlaps the sky at the top, as in the v5 mockup).
 //
-// · The island art (public/ui/island.webp, 792×947) is drawn 580 px wide at left −95, top 66. Its paved road zig-zags
-//   up to the temple; ROAD holds the 6 lesson stops on it (the mockup's POS, bottom → top) and TEMPLE the unit-test tile.
-// · Up to 6 lessons sit on the island: 6 on ROAD, fewer on ROAD points picked evenly from the bottom to the top. Longer units (Kasrlar has 9–10) keep
-//   the LAST 6 lessons on the island; the earlier ones continue below it on today's stacked meadow (meadow-island.webp),
-//   zig-zagging on the same two lanes, so the page scrolls.
-// · Reward chests (every CHEST_EVERY lessons) sit at the hop between two lessons: on the island beside the road, on
-//   the outer side of the left-lane stop of the two (never where a callout goes); on the meadow in their own slot.
-// · The declared height always includes the island, the lowest stop and the last meadow isle (B's P0-1: no white void,
-//   the tablet's sticky sidebar keeps its full containing block).
+// · A unit is drawn as top + tile × n + bottom, stacked edge to edge (the tile is one road period; the pieces are cut
+//   on the period's boundary rows, so the stack reads as one island). n = max(0, ceil(lessons / 2) − 2): every piece
+//   holds 2 stop slots, so there are 2·(n + 2) ≥ lessons slots.
+// · The pieces are 1200 px wide; they are drawn ART_W = 600 css px wide (SCALE 0.5: whole-pixel heights, no seams),
+//   shifted so the two road lanes are centred in the column. Stops come from parts.json (px inside each piece, lower
+//   stop first), scaled with the piece. The i-th tile uses pieces.tile.variants[(unitIndex + i) % 4] (same edges and
+//   stops), so neighbouring units don't repeat the same middle.
+// · Lessons fill the slots bottom-first; slots left over at the top stay plain road. The unit test sits at top.test
+//   (the temple steps).
+// · Reward chests (every CHEST_EVERY lessons) stand on the road halfway between their two lessons, nudged away from
+//   the current stop when it is one of them, so its callout never covers the chest.
+// · Dirt stepping stones follow the road through every slot (used or not) up to the temple, kept clear of nodes.
+// · The declared height is the whole stack (B's P0-1: no white void; the tablet's sticky sidebar keeps its full
+//   containing block).
+import parts from "../../../public/ui/island/parts.json";
 
 export const COL = 390;
-export const ISLAND_ART = { left: -95, top: 66, width: 580, height: 693 } as const;
-export const ROAD: readonly (readonly [number, number])[] = [
-  [116, 690],
-  [274, 616],
-  [116, 542],
-  [274, 470],
-  [116, 398],
-  [262, 328],
-];
-export const TEMPLE = [292, 242] as const;
-/** the meadow under the island: two lanes (the island road's), one slot every STEP px */
-export const MEADOW_XS = [274, 116] as const;
-export const STEP = 72;
-/** the top meadow slot, under the island's rocks */
-export const MEADOW_TOP = ROAD[0][1] + 100;
-/** room under the lowest stop */
-export const BOTTOM = 70;
-/** the stacked meadow ground (meadow-island.webp 780×637 at 470 px), one isle every ISLE_STEP px from ISLE_TOP */
-export const ISLE_W = 470;
-export const ISLE_H = Math.round((ISLE_W * 637) / 780);
-export const ISLE_STEP = 250;
-export const ISLE_TOP = 560;
-/** the gap between an island chest and the stop it stands beside (clears the current stop's ring too) */
-const CHEST_GAP = 12;
-/** stone spacing on the trail, and the gap kept between a stone and a node's edge */
-const STONE_GAP = 35;
+/** the pieces' rendered width; every parts.json coordinate is scaled by ART_W / parts.width */
+export const ART_W = 600;
+export const SCALE = ART_W / parts.width;
+/** the island's top edge in the column (under the header, as the v5 mockup's island) */
+export const ART_TOP = 66;
+type PartName = "top" | "tile" | "bottom";
+const P = parts.pieces;
+/** the pieces' heights in css px (whole numbers at SCALE 0.5) */
+export const PIECE_H: Record<PartName, number> = { top: P.top.height * SCALE, tile: P.tile.height * SCALE, bottom: P.bottom.height * SCALE };
+export const PIECE_SRC: Record<PartName, string> = { top: "/ui/island/top.webp", tile: "/ui/island/tile.webp", bottom: "/ui/island/bottom.webp" };
+/** the middle-tile variants (same edges and stops; tools/blender/island_modular.py) */
+export const TILE_VARIANTS = P.tile.variants.map((f) => `/ui/island/${f}`);
+/** the i-th tile of the unit with index `unitIndex` (its place among its course's units) */
+export const tileSrc = (unitIndex: number, i: number) => TILE_VARIANTS[(((unitIndex + i) % TILE_VARIANTS.length) + TILE_VARIANTS.length) % TILE_VARIANTS.length];
+/** the art's left edge: the two lanes (every piece uses the same two x's) centred in the column */
+const LANES = P.tile.stops.map(([x]) => x * SCALE);
+export const ART_LEFT = Math.round(COL / 2 - (LANES[0] + LANES[1]) / 2);
+/** stone spacing on the trail */
+const STONE_GAP = 48;
+/** how far a chest moves along its hop, away from a current neighbour (clears that stop's callout) */
+const CHEST_NUDGE = 0.1;
 
 export type SlotKind = "lesson" | "chest";
 export interface Pt {
   x: number;
   y: number;
 }
+export interface Piece {
+  part: PartName;
+  src: string;
+  y: number;
+  h: number;
+}
 export interface IslandLayout {
+  /** top → bottom, edge to edge */
+  pieces: Piece[];
   /** one centre per item of the sequence (same order: bottom → top) */
   at: Pt[];
-  /** items that stand on the island (the rest are on the meadow below) */
-  onIsland: boolean[];
-  /** the unit-test tile at the temple's steps */
+  /** every stop slot on the road, bottom → top (the first `used` hold lessons; the rest are plain road) */
+  slots: Pt[];
+  used: number;
+  /** the unit-test tile on the temple steps */
   boss: Pt;
   /** dirt stepping stones along the road (decoration) */
   stones: Pt[];
   /** the declared height of the path's box */
   height: number;
-  /** tops of the stacked meadow isles (empty when the whole unit fits on the island) */
-  isles: number[];
 }
 
-type P = readonly [number, number];
-const dist = (a: P, b: P) => Math.hypot(b[0] - a[0], b[1] - a[1]);
+/** tiles between the top and the bottom piece for a unit of `lessons` lessons */
+export const tileCount = (lessons: number) => Math.max(0, Math.ceil(lessons / 2) - 2);
 
-/** a polyline's point at arc length `s` (clamped) */
-function along(line: readonly P[], s: number): [number, number] {
-  let left = Math.max(0, s);
-  for (let i = 1; i < line.length; i++) {
-    const d = dist(line[i - 1], line[i]);
-    if (left <= d || i === line.length - 1) {
-      const f = d ? Math.min(1, left / d) : 0;
-      return [line[i - 1][0] + (line[i][0] - line[i - 1][0]) * f, line[i - 1][1] + (line[i][1] - line[i - 1][1]) * f];
-    }
-    left -= d;
-  }
-  return [line[0][0], line[0][1]];
-}
-const length = (line: readonly P[]) => line.slice(1).reduce((a, p, i) => a + dist(line[i], p), 0);
-
-/** the island road as one polyline and each ROAD point's arc position on it */
-const ROAD_S = ROAD.map((_, i) => length(ROAD.slice(0, i + 1)));
-
-/** the part of the island road between two arc positions (for stones that follow the road's turns) */
-function roadBetween(s0: number, s1: number): P[] {
-  const pts: P[] = [along(ROAD, s0)];
-  ROAD_S.forEach((s, i) => {
-    if (s > s0 + 0.5 && s < s1 - 0.5) pts.push(ROAD[i]);
-  });
-  pts.push(along(ROAD, s1));
-  return pts;
-}
+type XY = readonly [number, number];
+const dist = (a: XY, b: XY) => Math.hypot(b[0] - a[0], b[1] - a[1]);
 
 /**
- * Stones along `line` between two nodes of radius rA (start) and rB (end): about STONE_GAP apart, kept clear of both
- * nodes. A 174 px hop between two 60 px stops gets the mockup's 3 stones (at 30 / 50 / 70 %), the short hop up to the
- * temple gets 2.
+ * Stones on the straight hop a → b between two nodes of radius rA and rB, about STONE_GAP apart and kept clear of both
+ * (a node of radius 0 is a plain road point). A 250 px hop between two stops gets 4.
  */
-export function stonesAlong(line: readonly P[], rA: number, rB: number): Pt[] {
-  const len = length(line);
-  const a = Math.max(rA + 6, Math.min(0.3 * len, 52));
-  const b = len - Math.max(rB + 6, Math.min(0.3 * len, 52));
-  if (b < a) return [];
-  const n = Math.max(1, Math.round((b - a) / STONE_GAP) + 1);
+export function stonesAlong(a: XY, b: XY, rA: number, rB: number): Pt[] {
+  const len = dist(a, b);
+  const s0 = Math.max(rA + 6, Math.min(0.3 * len, 52));
+  const s1 = len - Math.max(rB + 6, Math.min(0.3 * len, 52));
+  if (s1 < s0) return [];
+  const n = Math.max(1, Math.round((s1 - s0) / STONE_GAP) + 1);
   return Array.from({ length: n }, (_, i) => {
-    const [x, y] = along(line, n === 1 ? (a + b) / 2 : a + ((b - a) * i) / (n - 1));
-    return { x: Math.round(x), y: Math.round(y) };
+    const s = n === 1 ? (s0 + s1) / 2 : s0 + ((s1 - s0) * i) / (n - 1);
+    return { x: Math.round(a[0] + ((b[0] - a[0]) * s) / len), y: Math.round(a[1] + ((b[1] - a[1]) * s) / len) };
   });
 }
 
 /**
- * Lay out a unit: `seq` is its lessons and chests bottom → top (no unit test; it always sits at the temple).
- * `radius(i)` = half the size of item i (the current stop is bigger), used to keep stones clear of the nodes.
+ * Lay out a unit: `seq` is its lessons and chests bottom → top (the unit test always sits at the temple).
+ * `radius(i)` = half the size of item i (the current stop is bigger); `current` = the index in `seq` of the current
+ * stop (or −1), so a chest next to it can step out of its callout's way.
  */
-export function layoutIsland(seq: SlotKind[], radius: (i: number) => number = (i) => (seq[i] === "chest" ? 32 : 30), bossRadius = 28): IslandLayout {
+export function layoutIsland(
+  seq: SlotKind[],
+  radius: (i: number) => number = (i) => (seq[i] === "chest" ? 32 : 30),
+  current = -1,
+  { unitIndex = 0, bossRadius = 28 }: { unitIndex?: number; bossRadius?: number } = {},
+): IslandLayout {
   const lessonIdx = seq.flatMap((k, i) => (k === "lesson" ? [i] : []));
-  const k = Math.min(lessonIdx.length, ROAD.length);
-  const firstOnIsland = k ? lessonIdx[lessonIdx.length - k] : seq.length;
+  const n = tileCount(lessonIdx.length);
+
+  // the stack, top → bottom
+  const pieces: Piece[] = [];
+  let y = ART_TOP;
+  let tile = 0;
+  for (const part of ["top", ...Array<PartName>(n).fill("tile"), "bottom"] as PartName[]) {
+    pieces.push({ part, src: part === "tile" ? tileSrc(unitIndex, tile++) : PIECE_SRC[part], y, h: PIECE_H[part] });
+    y += PIECE_H[part];
+  }
+  const height = y;
+
+  // slots, bottom → top: each piece's stops (lower first), from the bottom piece up
+  const place = (pc: Piece, [sx, sy]: readonly number[]): Pt => ({ x: Math.round(ART_LEFT + sx * SCALE), y: Math.round(pc.y + sy * SCALE) });
+  const slots = [...pieces].reverse().flatMap((pc) => P[pc.part].stops.map((s) => place(pc, s)));
+  const boss = place(pieces[0], P.top.test);
+
   const at: Pt[] = new Array(seq.length);
-  const sOf: number[] = new Array(seq.length).fill(-1); // arc position on the road (island items)
-
-  // island lessons: on the ROAD points (all 6, or fewer picked evenly from the bottom stop to the top one, so a stop
-  // never lands on a turn of the road where it would crowd its neighbour)
-  lessonIdx.slice(lessonIdx.length - k).forEach((idx, j) => {
-    const s = ROAD_S[k === 1 ? 0 : Math.round((j * (ROAD.length - 1)) / (k - 1))];
-    const [x, y] = along(ROAD, s);
-    at[idx] = { x: Math.round(x), y: Math.round(y) };
-    sOf[idx] = s;
-  });
-  // island chests: beside the road at the hop between their two lessons, on the outer side of the stop in the left
-  // lane. Not ON the road between them: the zig-zag puts that spot in the middle column, right where the callout of
-  // either neighbour (when it is the current stop) is drawn.
-  for (let i = firstOnIsland; i < seq.length; i++) {
+  lessonIdx.forEach((idx, j) => (at[idx] = slots[j]));
+  // chests: halfway along the hop between their two lessons, nudged away from a current neighbour
+  for (let i = 0; i < seq.length; i++) {
     if (seq[i] !== "chest") continue;
-    const below = [...lessonIdx].reverse().find((j) => j < i)!;
-    const above = lessonIdx.find((j) => j > i)!;
-    const h = at[below].x <= at[above].x ? below : above;
-    at[i] = { x: at[h].x - (radius(h) + CHEST_GAP + radius(i)), y: at[h].y };
-  }
-  // meadow items: two lanes going down from under the island (the top slot is on the lane opposite ROAD[0])
-  const m = firstOnIsland;
-  for (let i = 0; i < m; i++) {
-    const r = m - 1 - i; // 0 = the top meadow slot
-    at[i] = { x: MEADOW_XS[r % 2], y: MEADOW_TOP + r * STEP };
+    const lo = [...lessonIdx].reverse().find((j) => j < i);
+    const hi = lessonIdx.find((j) => j > i);
+    if (lo === undefined || hi === undefined) {
+      at[i] = slots[Math.min(slots.length - 1, lessonIdx.length)];
+      continue;
+    }
+    const f = 0.5 + (current === lo ? CHEST_NUDGE : current === hi ? -CHEST_NUDGE : 0);
+    at[i] = { x: Math.round(at[lo].x + (at[hi].x - at[lo].x) * f), y: Math.round(at[lo].y + (at[hi].y - at[lo].y) * f) };
   }
 
-  // stones: between every pair of neighbours (along the road on the island, straight elsewhere), then up to the temple
-  // (island chests stand beside the road, so the trail runs from lesson to lesson past them)
+  // stones: along the road from the first slot through every slot (used or plain road) to the temple; none under a chest
+  const road: { p: Pt; r: number }[] = [
+    ...slots.map((p, j) => ({ p, r: j < lessonIdx.length ? radius(lessonIdx[j]) : 0 })),
+    { p: boss, r: bossRadius },
+  ];
+  const chests = seq.flatMap((k, i) => (k === "chest" ? [at[i]] : []));
   const stones: Pt[] = [];
-  const onRoad = seq.map((_, i) => i).filter((i) => i < firstOnIsland || seq[i] === "lesson");
-  for (let n = 0; n + 1 < onRoad.length; n++) {
-    const i = onRoad[n];
-    const j = onRoad[n + 1];
-    const a = at[i];
-    const b = at[j];
-    const line: P[] = sOf[i] >= 0 && sOf[j] >= 0 ? roadBetween(sOf[i], sOf[j]) : [[a.x, a.y], [b.x, b.y]];
-    stones.push(...stonesAlong(line, radius(i), radius(j)));
-  }
-  if (seq.length) {
-    const top = at[seq.length - 1];
-    stones.push(...stonesAlong([[top.x, top.y], TEMPLE], radius(seq.length - 1), bossRadius));
-  }
+  if (lessonIdx.length)
+    for (let j = 0; j + 1 < road.length; j++) {
+      const a = road[j];
+      const b = road[j + 1];
+      stones.push(...stonesAlong([a.p.x, a.p.y], [b.p.x, b.p.y], a.r, b.r).filter((s) => chests.every((c) => Math.abs(s.x - c.x) > 45 || Math.abs(s.y - c.y) > 40)));
+    }
 
-  // height: the island, the lowest stop + BOTTOM, and the last meadow isle (never past the declared height)
-  const islandBottom = ISLAND_ART.top + ISLAND_ART.height + 24;
-  const lowest = m ? MEADOW_TOP + (m - 1) * STEP + radius(0) + BOTTOM : 0;
-  const isles: number[] = [];
-  if (m) {
-    const need = Math.max(1, Math.ceil((lowest - ISLE_TOP - ISLE_H) / ISLE_STEP) + 1);
-    for (let i = 0; i < need; i++) isles.push(ISLE_TOP + i * ISLE_STEP);
-  }
-  const lastIsle = isles.length ? isles[isles.length - 1] + ISLE_H : 0;
-  const height = Math.max(islandBottom, lowest, lastIsle);
-
-  return { at, onIsland: seq.map((_, i) => i >= firstOnIsland), boss: { x: TEMPLE[0], y: TEMPLE[1] }, stones, height, isles };
+  return { pieces, at, slots, used: lessonIdx.length, boss, stones, height };
 }
 
 /**
- * The callout beside a stop at (x, y) of size `size`: on the side away from the nearer screen edge (left half → right
- * of the stop), its tail at the stop. `width` is the most it may take; on a narrower column CSS shrinks it further.
+ * The callout beside a stop at x of size `size`: on the side away from the nearer screen edge (left half → right of
+ * the stop), its tail at the stop. `width` is the most it may take; on a narrower column CSS shrinks it further.
  */
 export function calloutBeside(x: number, size: number, maxWidth = 216, col = COL): { side: "left" | "right"; left: number; width: number } {
   const gap = size / 2 + 12;
@@ -187,4 +163,9 @@ export function calloutBeside(x: number, size: number, maxWidth = 216, col = COL
   }
   const left = Math.max(8, Math.round(x - gap - maxWidth));
   return { side: "left", left, width: Math.round(x - gap - left) };
+}
+
+/** The callout above a tile centred at x (the open unit test: the temple sits behind it, the road below it). */
+export function calloutAbove(x: number, maxWidth = 216, col = COL): { side: "above"; left: number; width: number } {
+  return { side: "above", left: Math.round(Math.min(col - 8 - maxWidth, Math.max(8, x - maxWidth / 2))), width: maxWidth };
 }

@@ -1,5 +1,5 @@
-// Unit path (design v5 island, /tower/<slug>): lesson stops climbing the island road bottom → top (long units continue
-// on the meadow below), states in colour + icon + words (aria-label), exactly one current lesson with its callout, the
+// Unit path (design v5 island, /tower/<slug>): lesson stops climbing the road of the modular island (top + tile × n +
+// bottom) bottom → top, states in colour + icon + words (aria-label), exactly one current lesson with its callout, the
 // next locked stop vs later ones, a two-line lock toast, a chest, the unit-test tile at the temple, the tab bar, the
 // voice bus, calm / reduced motion, no sideways scroll, the tablet height (no void, sidebar on screen), axe (WCAG 2.1
 // AA). TTS + STT stubbed (0 credits).
@@ -73,6 +73,11 @@ test.describe("unit path", () => {
     for (const r of all) expect(r.right <= cb.x || r.x >= cb.x + cb.width || r.bottom <= cb.y || r.y >= cb.y + cb.height).toBe(true);
     // the streak chip in the header
     await expect(page.locator("header").getByRole("link", { name: /^Seriya: \d+ kun$/ })).toBeVisible();
+    // the modular island: top + tile × n + bottom (n = ceil(lessons/2) − 2), tile i = variant (unit index + i) % 4
+    // (Kasrlar is the 3rd maths unit → tile-2, tile-3, tile, …)
+    const pieces = await page.locator('img[src^="/ui/island/"]').evaluateAll((els) => els.map((e) => e.getAttribute("src")));
+    const variants = ["tile.webp", "tile-1.webp", "tile-2.webp", "tile-3.webp"].map((f) => `/ui/island/${f}`);
+    expect(pieces).toEqual(["/ui/island/top.webp", ...Array.from({ length: Math.max(0, Math.ceil(n / 2) - 2) }, (_, i) => variants[(2 + i) % 4]), "/ui/island/bottom.webp"]);
     // the unit bar: progress "done/total"; the tab bar stays (Darslar)
     await expect(page.getByRole("progressbar", { name: "Kasrlar: bajarilgan darslar" })).toBeVisible();
     await expect(page.getByTestId("tabbar").getByRole("link", { name: "Darslar", exact: true })).toHaveAttribute("aria-current", "page");
@@ -161,9 +166,10 @@ test.describe("unit path", () => {
     expect(title.length).toBeGreaterThan(3);
     const blocker = (await nodeOf(page, `[data-testid="stop-${b}"]`).getAttribute("aria-label"))!.split(": ")[1];
     await expect(page.getByRole("progressbar", { name: "Natural sonlar: bajarilgan darslar" })).toHaveAttribute("aria-valuenow", "3");
-    // everything fits on one phone screen: nothing scrolled, the unit test visible under the header
-    expect(await page.evaluate(() => window.scrollY)).toBe(0);
-    await expect(unitTest(page)).toBeInViewport();
+    // the modular island: top + 1 tile + bottom for 6 lessons; the page opens on the current stop
+    await expect(page.locator('img[src^="/ui/island/tile"]')).toHaveCount(1);
+    await expect(page.locator('img[src$="/ui/island.webp"], img[src$="/ui/meadow-island.webp"]')).toHaveCount(0);
+    await expect(nodeOf(page, '[data-state="now"]')).toBeInViewport();
     // a tap on the locked stop: "Avval N-darsni tugating" with the blocking lesson under it, no navigation
     await locked.locator(":is(a, button)").click();
     const t = page.getByRole("status").filter({ hasText: `Avval ${b}-darsni tugating` });
@@ -183,6 +189,8 @@ test.describe("unit path", () => {
     await expect(page.getByTestId("unit-test")).toHaveAttribute("data-state", "open");
     await expect(unitTest(page)).toHaveAttribute("href", /\/practice\/.+final=1/);
     await expect(page.getByTestId("callout")).toContainText("Yakuniy sinov · butun mavzu");
+    await expect(page.getByTestId("callout")).toHaveAttribute("data-side", "above");
+    await expect(unitTest(page)).toBeInViewport();
   });
 
   test("reduced motion: the current stop's ring does not pulse", async ({ page }) => {

@@ -1,49 +1,49 @@
 [
  {
   "shot": "nat-first-390",
-  "docH": 875,
-  "wrapH": 875,
+  "docH": 1659,
+  "wrapH": 1659,
   "sidebarVisible": true,
   "titleCut": false,
   "callout": {
-   "x": 166,
-   "y": 657,
+   "x": 37,
+   "y": 473,
    "w": 216,
    "h": 66,
    "inside": true
   },
   "calloutCovers": [],
   "toast": null,
-  "scrollY": 0,
+  "scrollY": 604,
   "errors": []
  },
  {
   "shot": "nat-progress-390",
-  "docH": 875,
-  "wrapH": 875,
+  "docH": 1659,
+  "wrapH": 1659,
   "sidebarVisible": true,
   "titleCut": false,
   "callout": {
-   "x": 8,
-   "y": 437,
+   "x": 136,
+   "y": 473,
    "w": 216,
    "h": 66,
    "inside": true
   },
   "calloutCovers": [],
   "toast": null,
-  "scrollY": 0,
+  "scrollY": 230,
   "errors": []
  },
  {
   "shot": "nat-complete-390",
-  "docH": 875,
-  "wrapH": 875,
+  "docH": 1659,
+  "wrapH": 1659,
   "sidebarVisible": true,
   "titleCut": false,
   "callout": {
-   "x": 28,
-   "y": 209,
+   "x": 58,
+   "y": 211,
    "w": 216,
    "h": 65,
    "inside": true
@@ -55,30 +55,30 @@
  },
  {
   "shot": "nat-locked-390",
-  "docH": 875,
-  "wrapH": 875,
+  "docH": 1659,
+  "wrapH": 1659,
   "sidebarVisible": true,
   "titleCut": false,
   "callout": {
-   "x": 8,
-   "y": 437,
+   "x": 136,
+   "y": 473,
    "w": 216,
    "h": 66,
    "inside": true
   },
   "calloutCovers": [],
   "toast": "Avval 4-darsni tugating\n4. Natural sonlarni bo'lish",
-  "scrollY": 0,
+  "scrollY": 230,
   "errors": []
  },
  {
   "shot": "kasrlar-390",
-  "docH": 1286,
-  "wrapH": 1286,
+  "docH": 2157,
+  "wrapH": 2157,
   "sidebarVisible": true,
   "titleCut": false,
   "callout": {
-   "x": 166,
+   "x": 136,
    "y": 478,
    "w": 216,
    "h": 56,
@@ -86,36 +86,36 @@
   },
   "calloutCovers": [],
   "toast": null,
-  "scrollY": 184,
+  "scrollY": 728,
   "errors": []
  },
  {
   "shot": "kasrlar-bottom-390",
-  "docH": 1286,
-  "wrapH": 1286,
+  "docH": 2157,
+  "wrapH": 2157,
   "sidebarVisible": true,
   "titleCut": false,
   "callout": {
-   "x": 166,
-   "y": 220,
+   "x": 136,
+   "y": -107,
    "w": 216,
    "h": 56,
    "inside": true
   },
   "calloutCovers": [],
   "toast": null,
-  "scrollY": 442,
+  "scrollY": 1313,
   "errors": []
  },
  {
   "shot": "nat-first-820",
-  "docH": 1180,
-  "wrapH": 1180,
+  "docH": 1567,
+  "wrapH": 1567,
   "sidebarVisible": true,
   "titleCut": false,
   "callout": {
-   "x": 497,
-   "y": 657,
+   "x": 368,
+   "y": 1077,
    "w": 216,
    "h": 66,
    "inside": true
@@ -127,13 +127,13 @@
  },
  {
   "shot": "nat-progress-820",
-  "docH": 1180,
-  "wrapH": 1180,
+  "docH": 1567,
+  "wrapH": 1567,
   "sidebarVisible": true,
   "titleCut": false,
   "callout": {
-   "x": 339,
-   "y": 437,
+   "x": 467,
+   "y": 703,
    "w": 216,
    "h": 66,
    "inside": true
@@ -145,13 +145,13 @@
  },
  {
   "shot": "nat-complete-820",
-  "docH": 1180,
-  "wrapH": 1180,
+  "docH": 1567,
+  "wrapH": 1567,
   "sidebarVisible": true,
   "titleCut": false,
   "callout": {
-   "x": 359,
-   "y": 209,
+   "x": 389,
+   "y": 211,
    "w": 216,
    "h": 65,
    "inside": true
@@ -163,13 +163,13 @@
  },
  {
   "shot": "nat-locked-820",
-  "docH": 1180,
-  "wrapH": 1180,
+  "docH": 1567,
+  "wrapH": 1567,
   "sidebarVisible": true,
   "titleCut": false,
   "callout": {
-   "x": 339,
-   "y": 437,
+   "x": 467,
+   "y": 703,
    "w": 216,
    "h": 66,
    "inside": true
@@ -181,38 +181,38 @@
  },
  {
   "shot": "kasrlar-820",
-  "docH": 1194,
-  "wrapH": 1194,
+  "docH": 2065,
+  "wrapH": 2065,
   "sidebarVisible": true,
   "titleCut": false,
   "callout": {
-   "x": 497,
-   "y": 662,
+   "x": 467,
+   "y": 680,
    "w": 216,
    "h": 56,
    "inside": true
   },
   "calloutCovers": [],
   "toast": null,
-  "scrollY": 0,
+  "scrollY": 526,
   "errors": []
  },
  {
   "shot": "kasrlar-bottom-820",
-  "docH": 1194,
-  "wrapH": 1194,
+  "docH": 2065,
+  "wrapH": 2065,
   "sidebarVisible": true,
   "titleCut": false,
   "callout": {
-   "x": 497,
-   "y": 648,
+   "x": 467,
+   "y": 321,
    "w": 216,
    "h": 56,
    "inside": true
   },
   "calloutCovers": [],
   "toast": null,
-  "scrollY": 14,
+  "scrollY": 885,
   "errors": []
  }
 ]
