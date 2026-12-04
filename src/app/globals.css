@@ -779,8 +779,8 @@
 .island-node {
   position: absolute;
   transform: translate(-50%, -70%);
-  width: 40px;
-  height: 40px;
+  width: 44px; /* ≥ 44 px tap target (B: the open stops were 40×40) */
+  height: 44px;
   border-radius: 50%;
   display: grid;
   place-items: center;
