@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { calloutBeside, COL, ISLAND_ART, ISLE_H, layoutIsland, MEADOW_TOP, ROAD, stonesAlong, TEMPLE, type SlotKind } from "./island";
+import parts from "../../../public/ui/island/parts.json";
+import { ART_LEFT, ART_TOP, ART_W, calloutAbove, calloutBeside, COL, layoutIsland, PIECE_H, SCALE, stonesAlong, tileCount, TILE_VARIANTS, type SlotKind } from "./island";
 
 const seqOf = (lessons: number, chestEvery = 4): SlotKind[] => {
   const out: SlotKind[] = [];
@@ -9,109 +10,134 @@ const seqOf = (lessons: number, chestEvery = 4): SlotKind[] => {
   }
   return out;
 };
-const overlaps = (a: { x: number; y: number }, ra: number, b: { x: number; y: number }, rb: number) => Math.abs(a.x - b.x) < ra + rb && Math.abs(a.y - b.y) < ra + rb;
+const lessonsOf = <T,>(seq: SlotKind[], xs: T[]) => xs.filter((_, i) => seq[i] === "lesson");
+/** a callout's box around a current stop at p (76 px), as PathScreen draws it (≤ 2 lines ≈ 66 px tall) */
+const calloutBox = (p: { x: number; y: number }) => {
+  const c = calloutBeside(p.x, 76);
+  return { l: c.left, r: c.left + c.width, t: p.y - 33, b: p.y + 33 };
+};
+/** a chest's box incl. its 8 px bottom edge */
+const chestBox = (c: { x: number; y: number }) => ({ l: c.x - 32, r: c.x + 32, t: c.y - 28, b: c.y + 36 });
+const hit = (a: { l: number; r: number; t: number; b: number }, b: { l: number; r: number; t: number; b: number }) => a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b;
 
-describe("layoutIsland", () => {
-  it("6 lessons (Natural sonlar): the mockup's road stops, the chest between 4 and 5 on the road, the temple tile", () => {
-    const seq = seqOf(6);
-    expect(seq).toEqual(["lesson", "lesson", "lesson", "lesson", "chest", "lesson", "lesson"]);
-    const l = layoutIsland(seq);
-    const lessons = l.at.filter((_, i) => seq[i] === "lesson");
-    expect(lessons.map((p) => [p.x, p.y])).toEqual(ROAD.map(([x, y]) => [x, y]));
-    expect(l.onIsland.every(Boolean)).toBe(true);
-    expect(l.isles).toEqual([]);
-    expect(l.boss).toEqual({ x: TEMPLE[0], y: TEMPLE[1] });
-    // the chest stands beside the road at the hop 4 → 5 (outside lesson 5, the left-lane one), clear of every stop,
-    // inside the column, and clear of the callout of any current stop
-    const chest = l.at[4];
-    expect(chest).toEqual({ x: ROAD[4][0] - (30 + 12 + 32), y: ROAD[4][1] });
-    expect(chest.x - 32).toBeGreaterThanOrEqual(0);
-    for (const i of [0, 1, 2, 3, 5, 6]) {
-      expect(overlaps(chest, 32, l.at[i], 38)).toBe(false);
-      const c = calloutBeside(l.at[i].x, 76);
-      const hitX = chest.x + 32 > c.left && chest.x - 32 < c.left + c.width;
-      const hitY = Math.abs(chest.y - l.at[i].y) < 28 + 34;
-      expect(hitX && hitY).toBe(false);
-    }
-    // height: the whole island, nothing more
-    expect(l.height).toBe(ISLAND_ART.top + ISLAND_ART.height + 24);
-  });
-
-  it("stones: 3 per hop between stops (the mockup's 30/50/70 %), 2 up to the temple; none under a node", () => {
-    const l = layoutIsland(Array(6).fill("lesson"));
-    expect(l.stones).toHaveLength(5 * 3 + 2);
-    // a chest beside the road does not change the trail
-    expect(layoutIsland(["lesson", "lesson", "lesson", "lesson", "chest", "lesson", "lesson"]).stones).toEqual(l.stones);
-    const [a, b] = ROAD;
-    expect(l.stones[0].x).toBeCloseTo(a[0] + (b[0] - a[0]) * 0.3, -1);
-    for (const s of l.stones) for (const p of l.at) expect(Math.hypot(s.x - p.x, s.y - p.y)).toBeGreaterThan(30);
-    expect(stonesAlong([[0, 0], [0, 10]], 30, 30)).toEqual([]);
-  });
-
-  it("fewer lessons spread along the whole road, bottom → top, never overlapping", () => {
-    for (const n of [1, 3, 4, 5]) {
-      const seq = seqOf(n);
-      const l = layoutIsland(seq);
-      const ys = l.at.filter((_, i) => seq[i] === "lesson").map((p) => p.y);
-      for (let i = 1; i < ys.length; i++) expect(ys[i]).toBeLessThan(ys[i - 1]);
-      expect(l.at[0]).toEqual({ x: ROAD[0][0], y: ROAD[0][1] });
-      for (let i = 0; i < l.at.length; i++) for (let j = i + 1; j < l.at.length; j++) expect(overlaps(l.at[i], 30, l.at[j], 30)).toBe(false);
-    }
-  });
-
-  it("long units (Kasrlar): the last 6 lessons on the island, the rest on the meadow below, height covers the last isle", () => {
-    const seq = seqOf(10);
-    const l = layoutIsland(seq);
-    const lessonAt = l.at.filter((_, i) => seq[i] === "lesson");
-    expect(lessonAt.slice(-6).map((p) => [p.x, p.y])).toEqual(ROAD.map(([x, y]) => [x, y]));
-    const meadow = l.at.filter((_, i) => !l.onIsland[i]);
-    expect(meadow).toHaveLength(5); // lessons 1–4 + the chest after lesson 4 (lesson 5 is the first on the island)
-    expect(meadow.at(-1)).toEqual({ x: 274, y: MEADOW_TOP });
-    // bottom → top, alternating lanes, below the island's road
-    for (let i = 1; i < meadow.length; i++) {
-      expect(meadow[i].y).toBeLessThan(meadow[i - 1].y);
-      expect(meadow[i].x).not.toBe(meadow[i - 1].x);
-    }
-    expect(l.isles.length).toBeGreaterThan(0);
-    // P0-1: the declared height includes the lowest stop and the last isle
-    expect(l.height).toBeGreaterThanOrEqual(l.isles.at(-1)! + ISLE_H);
-    expect(l.height).toBeGreaterThan(l.at[0].y + 30);
-    // every stop is inside the column
-    for (const p of l.at) expect(p.x - 38 >= 0 && p.x + 38 <= COL).toBe(true);
-  });
-
-  it("an island chest beside the (bigger) current stop clears its ring and stays in the column", () => {
-    const seq = seqOf(9); // L4 (the first on the island) is current: 76 px
-    const l = layoutIsland(seq, (i) => (seq[i] === "chest" ? 32 : i === 3 ? 38 : 30));
-    const chest = l.at[4];
-    expect(chest.y).toBe(l.at[3].y);
-    expect(l.at[3].x - 38 - 9 - (chest.x + 32)).toBeGreaterThanOrEqual(3);
-    expect(chest.x - 32).toBeGreaterThanOrEqual(0);
-  });
-
-  it("chests sit on the meadow when both their lessons are there", () => {
-    const seq = seqOf(14);
-    const l = layoutIsland(seq);
-    const firstChest = seq.indexOf("chest");
-    expect(l.onIsland[firstChest]).toBe(false);
-    expect(l.at[firstChest].y).toBeLessThan(l.at[firstChest - 1].y);
+describe("tileCount", () => {
+  it("n = max(0, ceil(lessons / 2) − 2)", () => {
+    expect([1, 2, 3, 4, 5, 6, 9, 10, 11].map(tileCount)).toEqual([0, 0, 0, 0, 1, 1, 3, 3, 4]);
   });
 });
 
-describe("calloutBeside", () => {
-  it("goes right of a stop on the left half and left of one on the right half, clear of the stop and the edges", () => {
-    for (const [x] of ROAD) {
+describe("layoutIsland", () => {
+  it("stacks top + tile × n + bottom edge to edge at SCALE, and the height is the whole stack", () => {
+    for (const lessons of [3, 6, 9]) {
+      const l = layoutIsland(seqOf(lessons));
+      const n = tileCount(lessons);
+      expect(l.pieces.map((p) => p.part)).toEqual(["top", ...Array(n).fill("tile"), "bottom"]);
+      expect(l.pieces[0].y).toBe(ART_TOP);
+      for (let i = 1; i < l.pieces.length; i++) expect(l.pieces[i].y).toBe(l.pieces[i - 1].y + l.pieces[i - 1].h);
+      for (const p of l.pieces) expect(Number.isInteger(p.h)).toBe(true); // whole pixels: no seams
+      expect(l.height).toBe(ART_TOP + PIECE_H.top + n * PIECE_H.tile + PIECE_H.bottom);
+      expect(l.slots).toHaveLength(2 * (n + 2));
+    }
+  });
+
+  it("tile i of unit u is variants[(u + i) % 4]; the top and bottom never change; the scale follows the rendered width", () => {
+    expect(TILE_VARIANTS).toEqual(parts.pieces.tile.variants.map((f) => `/ui/island/${f}`));
+    expect(TILE_VARIANTS).toHaveLength(4);
+    expect(SCALE).toBe(ART_W / parts.width);
+    for (const u of [0, 1, 2, 5]) {
+      const l = layoutIsland(seqOf(11), undefined, -1, { unitIndex: u }); // 4 tiles
+      const tiles = l.pieces.filter((p) => p.part === "tile").map((p) => p.src);
+      expect(tiles).toEqual([0, 1, 2, 3].map((i) => TILE_VARIANTS[(u + i) % 4]));
+      expect(l.pieces[0].src).toBe("/ui/island/top.webp");
+      expect(l.pieces.at(-1)!.src).toBe("/ui/island/bottom.webp");
+      // the variants share the stops: the layout does not depend on the unit
+      expect(l.at).toEqual(layoutIsland(seqOf(11)).at);
+    }
+  });
+
+  it("6 lessons (Natural sonlar): bottom-first on the slots from parts.json, bottom → top, the unit test at top.test", () => {
+    const seq = seqOf(6);
+    const l = layoutIsland(seq);
+    const lessons = lessonsOf(seq, l.at);
+    expect(lessons).toEqual(l.slots.slice(0, 6));
+    for (let i = 1; i < lessons.length; i++) expect(lessons[i].y).toBeLessThan(lessons[i - 1].y);
+    const bottom = l.pieces.at(-1)!;
+    expect(lessons[0]).toEqual({ x: Math.round(ART_LEFT + parts.pieces.bottom.stops[0][0] * SCALE), y: Math.round(bottom.y + parts.pieces.bottom.stops[0][1] * SCALE) });
+    expect(l.boss).toEqual({ x: Math.round(ART_LEFT + parts.pieces.top.test[0] * SCALE), y: Math.round(ART_TOP + parts.pieces.top.test[1] * SCALE) });
+    expect(l.boss.y).toBeLessThan(lessons[5].y);
+    // the two lanes are centred in the column, stops (incl. the 76 px current one) inside it
+    for (const p of lessons) expect(p.x - 38 >= 0 && p.x + 38 <= 360).toBe(true);
+  });
+
+  it("odd units leave the top slots as plain road; the trail still runs through them to the temple", () => {
+    const seq = seqOf(9);
+    const l = layoutIsland(seq);
+    expect(l.used).toBe(9);
+    expect(l.slots).toHaveLength(10);
+    expect(lessonsOf(seq, l.at)).toEqual(l.slots.slice(0, 9));
+    const free = l.slots[9];
+    // stones on both sides of the free slot, none on it
+    const near = l.stones.filter((s) => Math.hypot(s.x - free.x, s.y - free.y) < 130);
+    expect(near.length).toBeGreaterThan(1);
+    for (const s of l.stones) expect(Math.hypot(s.x - free.x, s.y - free.y)).toBeGreaterThan(40);
+    // and up to the temple
+    expect(l.stones.some((s) => s.y < free.y && s.y > l.boss.y)).toBe(true);
+  });
+
+  it("stones: 4 per hop between two stops, none under a stop, the temple tile or a chest", () => {
+    const seq = Array<SlotKind>(6).fill("lesson");
+    const l = layoutIsland(seq);
+    expect(l.stones).toHaveLength(5 * 4 + 2);
+    for (const s of l.stones) {
+      for (const p of l.at) expect(Math.hypot(s.x - p.x, s.y - p.y)).toBeGreaterThan(30);
+      expect(Math.hypot(s.x - l.boss.x, s.y - l.boss.y)).toBeGreaterThan(28);
+    }
+    expect(stonesAlong([0, 0], [0, 10], 30, 30)).toEqual([]);
+    const withChest = layoutIsland(seqOf(6));
+    const chest = withChest.at[4];
+    for (const s of withChest.stones) expect(Math.abs(s.x - chest.x) > 45 || Math.abs(s.y - chest.y) > 40).toBe(true);
+  });
+
+  it("a chest sits on the road between its two lessons and never under the current stop's callout", () => {
+    const seq = seqOf(10); // chests after lessons 4 and 8
+    const chestIdx = seq.flatMap((k, i) => (k === "chest" ? [i] : []));
+    for (let cur = 0; cur < seq.length; cur++) {
+      if (seq[cur] !== "lesson") continue;
+      const l = layoutIsland(seq, (i) => (seq[i] === "chest" ? 32 : i === cur ? 38 : 30), cur);
+      for (const ci of chestIdx) {
+        const c = l.at[ci];
+        const lo = l.at[ci - 1];
+        const hi = l.at[ci + 1];
+        expect(c.y).toBeLessThan(lo.y);
+        expect(c.y).toBeGreaterThan(hi.y);
+        expect(hit(chestBox(c), calloutBox(l.at[cur]))).toBe(false);
+        for (const p of lessonsOf(seq, l.at)) expect(Math.abs(c.x - p.x) >= 62 || Math.abs(c.y - p.y) >= 62).toBe(true);
+        expect(c.x - 32 >= 0 && c.x + 32 <= 360).toBe(true);
+      }
+    }
+  });
+});
+
+describe("callouts", () => {
+  it("beside a stop: right of a left-lane stop, left of a right-lane stop, clear of the stop and the edges", () => {
+    const l = layoutIsland(seqOf(6));
+    for (const { x } of l.slots) {
       const c = calloutBeside(x, 76);
       expect(c.side).toBe(x < COL / 2 ? "right" : "left");
       expect(c.left).toBeGreaterThanOrEqual(8);
       expect(c.left + c.width).toBeLessThanOrEqual(COL - 8);
       if (c.side === "right") expect(c.left).toBeGreaterThan(x + 38);
       else expect(c.left + c.width).toBeLessThan(x - 38);
-      expect(c.width).toBeGreaterThanOrEqual(180);
+      expect(c.width).toBeGreaterThanOrEqual(200);
     }
-    // left of the temple tile (complete state)
-    const t = calloutBeside(TEMPLE[0], 68);
-    expect(t.side).toBe("left");
-    expect(t.left + t.width).toBeLessThan(TEMPLE[0] - 34);
+  });
+
+  it("above the unit test: full width, inside the column, centred on the tile when it can be", () => {
+    const l = layoutIsland(seqOf(6));
+    const c = calloutAbove(l.boss.x);
+    expect(c.left).toBeGreaterThanOrEqual(8);
+    expect(c.left + c.width).toBeLessThanOrEqual(COL - 8);
+    expect(c.left).toBeLessThan(l.boss.x);
+    expect(c.left + c.width).toBeGreaterThan(l.boss.x);
   });
 });

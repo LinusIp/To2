@@ -1,15 +1,18 @@
 "use client";
 // A unit's path (design v5 island, docs/design/buddy-design-v5/darslar-island.html), /tower/<section-slug>[?course=…].
-// Sky + ONE big voxel island (public/ui/island.webp) whose paved road climbs to a temple: the lessons are voxel stops
-// on that road, bottom → top — done (gold ★ + green ✓ badge) · current (big green ★, pulsing ring, aria-current, a
-// callout beside it: tutor face, "Hozirgi dars", "+40 XP", the full title) · open (dirt ★) · the next locked one
-// (orange 🔒) · later locked ones (brown stone ★) — joined by dirt stepping stones, with a reward chest every
-// CHEST_EVERY lessons on the road. The unit test is a trophy tile on the temple's steps (locked / open).
-// Units with more than 6 lessons keep the last 6 on the island; the earlier ones continue below it on the stacked
-// meadow (meadow-island.webp), and the page scrolls. Geometry: ./island.ts (pure, tested).
+// Sky + one long voxel island built from the modular art (public/ui/island/{top,tile,bottom}.webp + parts.json): top
+// (the temple) + tile × n + bottom, n = max(0, ceil(lessons / 2) − 2) (tile i = variant (unitIndex + i) % 4), so any
+// unit length reads as one island whose paved road climbs to the temple. The lessons are voxel stops on the road's
+// slots, filled bottom-first (left-over
+// slots at the top stay plain road) — done (gold ★ + green ✓ badge) · current (big green ★, pulsing ring,
+// aria-current, a callout beside it: tutor face, "Hozirgi dars", "+40 XP", the full title) · open (dirt ★) · the next
+// locked one (orange 🔒) · later locked ones (brown stone ★) — joined by dirt stepping stones, with a reward chest
+// every CHEST_EVERY lessons on the road. The unit test is a trophy tile on the temple steps (locked / open, with the
+// callout above it once open). Geometry: ./island.ts (pure, tested).
 // Header: back · blue unit bar (name, 50 px gold progress, "3/6") · streak chip. The tab bar stays (Darslar).
-// The page opens with the current stop at ~60 % of the viewport. Lesson states come from buildTower
-// (src/lib/learning/tower.ts); a locked stop says what to finish first in a two-line toast (lockText, access.ts).
+// The page opens with the current stop in view (~60 % of the viewport when it has to scroll). Lesson states come
+// from buildTower (src/lib/learning/tower.ts); a locked stop says what to finish first in a two-line toast
+// (lockText, access.ts).
 import { useEffect, useMemo, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { RoundButton } from "@/components/ui/RoundButton";
@@ -17,7 +20,7 @@ import { ProgressBar } from "@/components/ui/Progress";
 import { Icon } from "@/components/ui/icons";
 import { HudStat, PathNode, ChestNode, pathNodeSize, type PathNodeState } from "@/components/ui/v4";
 import { toast } from "@/components/ui/Toast";
-import { ISLAND, MEADOW, tutorArt, v4Tutor } from "@/components/screens/art";
+import { tutorArt, v4Tutor } from "@/components/screens/art";
 import { useStreak } from "@/components/screens/useStreak";
 import { useMe } from "@/lib/client/me";
 import { towerArtFor } from "@/config/towers";
@@ -27,7 +30,7 @@ import { buildTower, findSection, LESSON_XP, type TowerStop } from "@/lib/learni
 import { t } from "@/i18n/uz";
 import { ui } from "@/i18n/uz-ui";
 import { sx } from "@/i18n/uz-screens";
-import { calloutBeside, COL, ISLAND_ART, ISLE_H, ISLE_STEP, ISLE_W, layoutIsland, type SlotKind } from "./island";
+import { ART_LEFT, ART_W, calloutAbove, calloutBeside, COL, layoutIsland, type SlotKind } from "./island";
 
 const CHEST_EVERY = 4;
 
@@ -76,11 +79,18 @@ export default function PathScreen({ slug, course }: { slug: string; course?: st
     const it = items[i];
     return it.kind === "chest" ? 64 : pathNodeSize(it.state);
   };
-  const layout = useMemo(
-    () => layoutIsland(items.map((it): SlotKind => it.kind), (i) => (items[i].kind === "chest" ? 32 : pathNodeSize((items[i] as { state: PathNodeState }).state) / 2)),
-    [items],
-  );
-  const { at, boss, stones, height, isles } = layout;
+  // the unit's place among its course's units: picks the middle-tile variants, so neighbouring units look different
+  const unitIndex = found ? Math.max(0, [...new Set(found.curriculum.skills.map((s) => s.section))].indexOf(found.section)) : 0;
+  const layout = useMemo(() => {
+    const cur = items.findIndex((it) => it.kind === "lesson" && it.state === "now");
+    return layoutIsland(
+      items.map((it): SlotKind => it.kind),
+      (i) => (items[i].kind === "chest" ? 32 : pathNodeSize((items[i] as { state: PathNodeState }).state) / 2),
+      cur,
+      { unitIndex },
+    );
+  }, [items, unitIndex]);
+  const { at, boss, stones, height, pieces } = layout;
 
   const nowIdx = items.findIndex((it) => it.kind === "lesson" && it.state === "now");
   const tutor = v4Tutor(user?.characterId);
@@ -88,8 +98,8 @@ export default function PathScreen({ slug, course }: { slug: string; course?: st
   const lessonsDone = items.filter((i) => i.kind === "lesson" && i.state === "done").length;
   const backHref = `/fan/${found?.curriculum.id ?? "matematika"}`;
 
-  // open with the current stop in view: a unit that fits on the island is left alone when the stop is on screen; a
-  // long unit (island + meadow) is scrolled so the stop sits at ~60 % of the viewport, with the done ones under it. With everything done the page stays at the top (the temple).
+  // open with the current stop in view: left alone when it already is, else scrolled so it sits at ~60 % of the
+  // viewport, with the done ones under it. With everything done the page stays at the top (the temple).
   useEffect(() => {
     if (scrolled.current || !items.length || !box.current) return;
     scrolled.current = true;
@@ -97,7 +107,7 @@ export default function PathScreen({ slug, course }: { slug: string; course?: st
     const y = box.current.getBoundingClientRect().top + window.scrollY + at[nowIdx].y;
     const tabbar = window.matchMedia("(min-width: 768px)").matches ? 0 : parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--tabbar-h")) || 84;
     const r = size(nowIdx) / 2 + 16;
-    if (!isles.length && y - r >= window.scrollY + 80 && y + r <= window.scrollY + window.innerHeight - tabbar) return;
+    if (y - r >= window.scrollY + 80 && y + r <= window.scrollY + window.innerHeight - tabbar) return;
     window.scrollTo({ top: Math.max(0, y - window.innerHeight * 0.6), behavior: "instant" as ScrollBehavior });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [items.length, nowIdx, at]);
@@ -152,16 +162,6 @@ export default function PathScreen({ slug, course }: { slug: string; course?: st
   };
   const lockToast = (r: { text: string; sub?: string }) => toast(r.text, "info", r.sub ? 3400 : 2600, { sub: r.sub, icon: <Icon name="lock" size={20} strokeWidth={2.8} /> });
 
-  // the stacked meadow under the island (long units only): each lower isle overlaps the one above and they crossfade
-  // over a grass underlay, so the stack reads as one painted meadow with no straight seams (cloud check m4)
-  const OVERLAP = ISLE_H - ISLE_STEP;
-  const isleMask = (i: number) => {
-    const first = i === 0;
-    const last = i === isles.length - 1;
-    const g = `linear-gradient(to bottom, ${first ? "#000 0" : `transparent 0, #000 ${Math.round(OVERLAP * 0.8)}px`}, ${last ? "#000 100%" : `#000 calc(100% - ${OVERLAP}px), transparent calc(100% - ${Math.round(OVERLAP * 0.15)}px)`})`;
-    return { WebkitMaskImage: g, maskImage: g };
-  };
-
   // the callout: beside the current stop (or the open unit test), on the side away from the nearer screen edge
   const call = (() => {
     if (nowIdx >= 0) {
@@ -169,7 +169,7 @@ export default function PathScreen({ slug, course }: { slug: string; course?: st
       const p = at[nowIdx];
       return { ...calloutBeside(p.x, size(nowIdx)), y: p.y, face: tutorArt(tutor, "idle_face"), eyebrow: sx.path.now, xp: true, text: it.stop.title };
     }
-    if (testOpen) return { ...calloutBeside(boss.x, pathNodeSize("boss", true) + 4), y: boss.y, face: tutorArt(tutor, "cheer_half"), eyebrow: t.tower.castle, xp: false, text: t.tower.castleMeta };
+    if (testOpen) return { ...calloutAbove(boss.x), y: boss.y - pathNodeSize("boss", true) / 2 - 26, face: tutorArt(tutor, "cheer_half"), eyebrow: t.tower.castle, xp: false, text: t.tower.castleMeta };
     return null;
   })();
 
@@ -201,35 +201,21 @@ export default function PathScreen({ slug, course }: { slug: string; course?: st
       </header>
 
       <div className="relative mx-auto" style={{ width: COL, maxWidth: "100%", height, marginTop: -74 }}>
-        {/* the ground (aria-hidden): the stacked meadow for long units, then the island on top of it */}
+        {/* the ground (aria-hidden): the modular island, top + tile × n + bottom, stacked edge to edge */}
         <div aria-hidden>
-          {isles.length > 1 && (
-            <span
-              className="absolute bg-world-grass"
-              style={{ left: 0, width: COL, top: isles[0] + Math.round(ISLE_H * 0.45), height: isles[isles.length - 1] - isles[0] + Math.round(ISLE_H * 0.1) }}
-            />
-          )}
-          {isles.map((y, i) => (
+          {pieces.map((pc, i) => (
             <img
-              key={y}
-              src={MEADOW}
+              key={i}
+              src={pc.src}
               alt=""
-              width={ISLE_W}
-              height={ISLE_H}
-              loading={i < 2 ? "eager" : "lazy"}
+              width={ART_W}
+              height={pc.h}
+              loading={pc.y < 1400 ? "eager" : "lazy"}
+              fetchPriority={i === 0 ? "high" : undefined}
               className="pointer-events-none absolute max-w-none select-none"
-              style={{ left: (COL - ISLE_W) / 2, top: y, width: ISLE_W, height: ISLE_H, transform: i % 2 ? "scaleX(-1)" : undefined, ...isleMask(i) }}
+              style={{ left: ART_LEFT, top: pc.y, width: ART_W, height: pc.h }}
             />
           ))}
-          <img
-            src={ISLAND}
-            alt=""
-            width={ISLAND_ART.width}
-            height={ISLAND_ART.height}
-            fetchPriority="high"
-            className="pointer-events-none absolute max-w-none select-none"
-            style={{ left: ISLAND_ART.left, top: ISLAND_ART.top, width: ISLAND_ART.width, height: ISLAND_ART.height }}
-          />
         </div>
 
         {/* the dirt trail (stepping stones along the road) */}
@@ -286,7 +272,12 @@ export default function PathScreen({ slug, course }: { slug: string; course?: st
             data-testid="callout"
             data-side={call.side}
             className="v4-island-callout"
-            style={{ left: call.left, top: call.y, width: call.side === "right" ? `min(${call.width}px, calc(100% - ${call.left + 8}px))` : call.width }}
+            style={{
+              left: call.left,
+              top: call.y,
+              width: call.side === "right" ? `min(${call.width}px, calc(100% - ${call.left + 8}px))` : call.width,
+              ["--tail" as string]: call.side === "above" ? `${boss.x - call.left}px` : undefined,
+            }}
           >
             <div className="pop-in">
               <img src={call.face} alt="" width={40} height={40} className="h-10 w-10 flex-none rounded-full bg-ground-2 object-cover" style={call.xp ? undefined : { objectPosition: "50% 12%" }} />
