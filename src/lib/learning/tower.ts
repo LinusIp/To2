@@ -26,6 +26,11 @@ export interface TowerStop {
   reach: number;
   /** locked: the unmastered prerequisite to finish first */
   lockedBy: string | null;
+  /**
+   * locked lessons only: "next" = the first locked lesson along the road (the one that opens soonest; orange + lock on
+   * the island), "later" = every locked lesson after it (brown stone + star). null for open stops and the castle.
+   */
+  lockTier: "next" | "later" | null;
   href: string | null;
 }
 
@@ -179,6 +184,7 @@ export function buildTower(
   });
   if (cur !== -1) states[cur] = "current";
 
+  const firstLocked = states.indexOf("locked");
   const stops: TowerStop[] = skills.map((s, i) => {
     const { x, y, side, room, reach } = places[i];
     const state = states[i];
@@ -196,6 +202,7 @@ export function buildTower(
       room,
       reach,
       lockedBy: blocker,
+      lockTier: state !== "locked" ? null : i === firstLocked ? "next" : "later",
       href: state === "locked" ? null : `/lesson/${encodeURIComponent(s.id)}`,
     };
   });
@@ -217,6 +224,7 @@ export function buildTower(
       room,
       reach,
       lockedBy: allDone ? null : (skills.find((_, i) => states[i] !== "mastered")?.id ?? null),
+      lockTier: null,
       href: allDone ? `/practice/${encodeURIComponent(last.id)}?final=1` : null,
     });
   }
