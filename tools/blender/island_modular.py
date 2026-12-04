@@ -94,7 +94,17 @@ def road_t(s):
     return AMP * math.sin(2 * math.pi * (s - S0) / L)
 
 
-def build():
+VK = 2   # the road period that becomes the repeating tile; variants change only its inner props
+
+
+def in_win(s, lo, hi):
+    """is s inside period VK, between lo and hi (s-units) from its start? Variant props live only here, so
+    every variant has the same pixels along both cut lines (trees reach ~4.2 s-units up the screen)."""
+    f = (s - S0) - VK * L
+    return period_of(s) == VK and lo <= f <= hi
+
+
+def build(variant=0):
     sc = bpy.data.scenes.get("island_modular") or bpy.data.scenes.new("island_modular")
     bpy.context.window.scene = sc
     for o in list(sc.collection.objects):
@@ -107,6 +117,7 @@ def build():
     rng_i = range(-40, 40)
     rng_j = range(-30, 110)
     trees, flowers, tree_bases = [], [], {}
+    var_trees, var_bushes, var_rocks = [], [], []
     for i in rng_i:
         for j in rng_j:
             s, t = st(i + 0.5, j + 0.5)
@@ -120,7 +131,7 @@ def build():
             on_road = abs(t - rt) <= ROAD_W and S0 - 1.5 <= s < S_END + 3.5
             if s >= S_END and abs(t) <= 1.6 and s < S_END + 4.5:
                 on_road = True
-            r = h01("g", bc)
+            r = h01("g", bc, variant) if variant and in_win(s, 0.4, L - 0.4) else h01("g", bc)
             if on_road:
                 m = "sand2" if r < 0.22 else "sand"
             else:
@@ -137,6 +148,23 @@ def build():
                     mm = "stone2" if h01("s", bc, lay) < 0.35 else "stone"
                 put(i, j, k, mm)
             # props, decided on the base cell so every period has the same ones
+            if variant and not on_road and period_of(s) == VK:
+                edge_band = abs(t) > w - 2.2 and abs(t) < w - 0.6
+                away = abs(t - rt) > ROAD_W + 1.2
+                if edge_band and in_win(s, 1.2, L - 6.6):
+                    if h01("tree", bc, variant) < 0.16:
+                        var_trees.append((i, j, top + 1, (bc, variant)))
+                    continue
+                if away and not edge_band and in_win(s, 0.8, L - 3.4) and h01("bush", bc, variant) < 0.05:
+                    var_bushes.append((i, j, top + 1))
+                    continue
+                if away and in_win(s, 0.8, L - 3.4) and h01("rock", bc, variant) < 0.02:
+                    var_rocks.append((i, j, top + 1))
+                    continue
+                if in_win(s, 0.5, L - 1.9):
+                    if abs(t - rt) > ROAD_W + 0.8 and h01("fl", bc, variant) < 0.05:
+                        flowers.append((i, j, top + 1))
+                    continue
             if not on_road and not (s >= S_END - 0.5):
                 edge_band = abs(t) > w - 2.2 and abs(t) < w - 0.6
                 if edge_band and h01("tree", bc) < 0.11:
@@ -153,12 +181,28 @@ def build():
         if any(abs(bc[0] - o[0] + n * PX) <= 2 and abs(bc[1] - o[1] + n * PY) <= 2 for o in sel for n in (-1, 0, 1)):
             continue
         sel.append(bc)
-    placed = [(bc[0] + k * PX, bc[1] + k * PY, tree_bases[bc] + 2 * k, bc) for bc in sel for k in range(N_PER)]
+    def base_frac(bc):
+        return st(bc[0] + 0.5, bc[1] + 0.5)[0] - S0
+    placed = [(bc[0] + k * PX, bc[1] + k * PY, tree_bases[bc] + 2 * k, bc) for bc in sel for k in range(N_PER)
+              if not (variant and k == VK and 1.2 <= base_frac(bc) <= L - 6.6)]
     used = {(i, j) for (i, j, z, bc) in placed}
-    for (i, j, z, bc) in trees:
+    for (i, j, z, bc) in trees + sorted(var_trees):
         if any((i + di, j + dj) in used for di in range(-2, 3) for dj in range(-2, 3)):
             continue
         used.add((i, j)); placed.append((i, j, z, bc))
+    for (i, j, z) in var_bushes:
+        if any((i + di, j + dj) in used for di in range(-2, 3) for dj in range(-2, 3)):
+            continue
+        used.add((i, j))
+        for di, dj in ((0, 0), (1, 0), (0, 1), (1, 1)):
+            put(i + di, j + dj, z, "leaf3" if (di + dj) % 2 else "leaf")
+        put(i, j, z + 1, "leaf3")
+    for (i, j, z) in var_rocks:
+        if (i, j) in used:
+            continue
+        put(i, j, z, "stone"); put(i + 1, j, z, "stone2")
+        if h01("rk", i, j) < 0.5:
+            put(i, j, z + 1, "stone")
     for (i, j, z, bc) in placed:
         put(i, j, z, "trunk"); put(i, j, z + 1, "trunk")
         for di in (-1, 0, 1):
@@ -288,7 +332,7 @@ def setup_render(sc):
     return co
 
 
-def render_parts(out_dir):
+def render_parts(out_dir, frame=None):
     """Renders the whole long island once, then cuts top / tile / bottom PNGs and writes parts.json."""
     sc = bpy.data.scenes["island_modular"]
     co = setup_render(sc)
@@ -298,6 +342,8 @@ def render_parts(out_dir):
     fwd, right, up = M @ Vector((0, 0, -1)), M @ Vector((1, 0, 0)), M @ Vector((0, 1, 0))
     pts = [o.matrix_world @ v.co for v in o.data.vertices]
     xs = [p.dot(right) for p in pts]; ys = [p.dot(up) for p in pts]
+    if frame:  # variants reuse the base island's framing, so their tiles line up pixel for pixel
+        xs, ys = frame["xs"], frame["ys"]
     wid = (max(xs) - min(xs)) * 1.04
     # one period in world: P cells along the ground + 2 cells of terrace rise
     per_world = Vector((PX, PY, 2)).dot(up)
@@ -352,6 +398,7 @@ def render_parts(out_dir):
         "tile": {"y0": tile_a, "y1": tile_b, "stops": stops_in_period(2)},
         "bottom": {"y0": bot_start, "y1": sc.render.resolution_y, "stops": stops_in_period(0)},
         "boundary_rows": rows_i,
+        "frame": {"xs": [min(xs), max(xs)], "ys": [min(ys), max(ys)]},
     }
     with open(os.path.join(out_dir, "parts.json"), "w") as f:
         json.dump(parts, f, indent=1)
