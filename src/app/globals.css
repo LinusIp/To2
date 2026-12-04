@@ -93,12 +93,12 @@
   --color-xp-icon: #d99a00; /* the HUD bolt icon */
   --color-xp-ink: #9a6a00; /* XP numbers on white 4.75:1 */
   --color-purple: #7c4ddb; /* "YANGI MASHQ" eyebrow 5.3:1 */
-  /* navy: the games hub */
-  --color-navy: #12164a; /* games screen ground + tab bar */
-  --color-navy-2: #1d2266; /* games cards */
+  /* navy: a dark tone (unused since the games were removed; kept with the primitives) */
+  --color-navy: #12164a;
+  --color-navy-2: #1d2266;
   --color-navy-3: #262d86; /* active tab / top border on navy — white 11:1 */
-  --color-navy-line: #2b3290; /* games card border */
-  --color-navy-edge: #0a0d33; /* games card bottom edge */
+  --color-navy-line: #2b3290;
+  --color-navy-edge: #0a0d33;
   --color-navy-ring: #3a43a8; /* active navy tab border */
   --color-navy-ink: #8e94c8; /* tab labels on navy 5.8:1 */
   --color-navy-sub: #a9b0e3; /* card subtitles on navy-2 6.8:1 */
@@ -305,22 +305,6 @@
   --color-teal-deep: #06574f; /* the edge under a teal-edge tile */
   --color-orange-deep: #8a3507; /* the edge under a physics-ink tile */
   --color-success-bar-soft: #9fd8ab; /* a lighter day in the parent week chart */
-
-  /* ── games scenes — To2-ui-ux/games (mirror: gameColor at the end of src/config/tokens.ts) ── */
-  --color-game-scene-bus: #fde4e1; /* Qizil avtobus panel (mockup 9) */
-  --color-game-scene-bus-sel: #fdecea; /* the selected bus answer card */
-  --color-game-scene-memory: #f6e3c4; /* Juftini top panel (9a) */
-  --color-game-scene-speed: #dcefd5; /* Tezkor hisob panel (9b) */
-  --color-game-scene-mission: #fbe2b4; /* Kasb sinovi panel (10) */
-  --color-game-hub-bus: #7a2a3a; /* hub: the Qizil avtobus big card (7) */
-  --color-game-eyebrow: #96491f; /* scene labels — 5.1:1 on the memory panel */
-  --color-game-road: #5b5f78; /* race lanes */
-  --color-game-skin: #f2c9a0; /* passenger drawing */
-  --color-game-hair: #6e4520;
-  --color-game-chalk-blue: #9cc9ff; /* Kasb sinovi chalk scenes */
-  --color-game-chalk-pink: #ffb3c7;
-  --color-game-chalk-green: #7ee0a0;
-  --color-game-wood: #8a5a2c; /* chalkboard frame */
 }
 
 /* type scale (v4: Nunito 900 headings, Nunito 700/800 body) — 8-pt rhythm: line-heights are multiples of 4/8.
@@ -338,7 +322,7 @@
     color-scheme: light;
   }
   /* v4: the white ground is painted on html + body, so nothing flashes white or shows a different colour under
-     overscroll. A route with another ground (the navy games hub) sets html[data-ground] from TabShell. */
+     overscroll. A route with another ground (grey Settings) sets html[data-ground] from TabShell. */
   html,
   body {
     background: var(--color-ground);
@@ -850,79 +834,12 @@
 @media (prefers-reduced-motion: reduce) {
   .mindmap-pulse, .mindmap-route { animation: none; }
 }
-/* ───────── O'yinlar (games) ───────── */
-.vx-block {
-  position: relative; height: 30px; border-radius: 6px;
-  box-shadow: inset 0 -7px 0 rgba(0, 0, 0, 0.2), inset 0 5px 0 rgba(255, 255, 255, 0.35), inset -7px 0 0 rgba(0, 0, 0, 0.1), 0 3px 0 rgba(20, 30, 70, 0.12);
-  background-image: linear-gradient(90deg, rgba(255, 255, 255, 0.12) 25%, transparent 25% 50%, rgba(0, 0, 0, 0.05) 50% 75%, transparent 75%);
-  background-size: 24px 100%;
-}
-.vx-block .vx-tag { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 900; font-size: 13px; color: #fff; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.25); }
-.vx-drop { animation: vx-drop 0.62s cubic-bezier(0.3, 0.7, 0.4, 1) both; }
-@keyframes vx-drop {
-  0% { transform: translateY(-260px) rotate(-4deg); opacity: 0.6; }
-  60% { transform: translateY(0) scaleY(0.82) scaleX(1.06); opacity: 1; }
-  78% { transform: translateY(-10px) scaleY(1.05); }
-  100% { transform: translateY(0) scale(1); }
-}
-.vx-fall { animation: vx-fall 0.95s ease-in both; }
-@keyframes vx-fall {
-  0% { transform: translateY(-40px) rotate(0); }
-  15% { transform: translateY(-40px) rotate(-8deg); }
-  30% { transform: translateY(-40px) rotate(8deg); }
-  45% { transform: translateY(-40px) rotate(-6deg); }
-  100% { transform: translate(150px, 260px) rotate(70deg); opacity: 0; }
-}
-.tower-shake { animation: tower-shake 0.4s ease-in-out; }
-@keyframes tower-shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px) rotate(-1deg); } 75% { transform: translateX(5px) rotate(1deg); } }
-.combo-pop { animation: combo-pop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
-@keyframes combo-pop { 0% { transform: scale(0.3); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+/* answer tiles (ChoiceTile — .game-choice is its historical class name; .choice-key below) */
 .game-choice { min-height: 58px; border-radius: 18px; background: #fff; border: 2px solid var(--color-line); font-weight: 900; font-size: 20px; color: var(--color-ink); box-shadow: 0 4px 0 #dfe6fa; transition: transform 0.08s; }
 .game-choice:active { transform: translateY(3px); box-shadow: 0 1px 0 #dfe6fa; }
 .game-choice[data-state="right"] { background: #e6f8ee; border-color: var(--color-green); color: #157a3c; }
 .game-choice[data-state="wrong"] { background: #fff1f1; border-color: var(--color-red); color: #b42323; }
 .game-choice:disabled { cursor: default; }
-.timer-bar { height: 12px; border-radius: 99px; background: #e3e8f6; overflow: hidden; }
-.timer-bar > span { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #2f6bff, #4d86ff); transition: width 0.25s linear; }
-.timer-bar.low > span { background: linear-gradient(90deg, #ff8a1f, #ff6b6b); }
-.mem-card { aspect-ratio: 3 / 4; }
-/* flip = a quick squash (scaleX) + face swap; no preserve-3d (Chrome flattens it inside <button>) */
-.mem-inner { position: relative; width: 100%; height: 100%; }
-.mem-card[data-open="1"] .mem-inner { animation: mem-flip 0.3s ease-out; }
-@keyframes mem-flip { 0% { transform: scaleX(0.05); } 100% { transform: scaleX(1); } }
-.mem-face { position: absolute; inset: 0; border-radius: 16px; display: grid; place-items: center; padding: 6px; text-align: center; }
-.mem-back { background: #2f6bff; box-shadow: inset 0 -6px 0 rgba(0, 0, 0, 0.18), inset 0 4px 0 rgba(255, 255, 255, 0.25); background-image: linear-gradient(45deg, rgba(255, 255, 255, 0.12) 25%, transparent 25% 75%, rgba(255, 255, 255, 0.12) 75%), linear-gradient(45deg, rgba(255, 255, 255, 0.12) 25%, transparent 25% 75%, rgba(255, 255, 255, 0.12) 75%); background-size: 22px 22px; background-position: 0 0, 11px 11px; }
-.mem-front { background: #fff; border: 2px solid var(--color-line); font-weight: 900; color: var(--color-ink); visibility: hidden; }
-.mem-card[data-open="1"] .mem-front { visibility: visible; }
-.mem-card[data-open="1"] .mem-back { visibility: hidden; }
-.mem-card[data-done="1"] .mem-front { border-color: var(--color-green); background: #e6f8ee; }
-/* calm mode / reduced motion: nothing drops, wobbles, shakes or flips */
-.game-calm .vx-drop, .game-calm .vx-fall, .game-calm .tower-shake, .game-calm .combo-pop { animation: none !important; }
-.game-calm .vx-fall { opacity: 0; }
-.game-calm .mem-inner { animation: none !important; }
-.game-calm .timer-bar > span { transition: none; }
-/* Kasb sinovi scenes: chalk pieces pop in, the fence draws, vehicles drive, loads lift */
-.sc-pop { animation: sc-pop 0.35s ease-out both; transform-box: fill-box; transform-origin: center; }
-@keyframes sc-pop { 0% { opacity: 0; transform: translateY(-8px) scale(0.6); } 100% { opacity: 1; transform: none; } }
-.sc-draw { animation: sc-draw 0.9s ease-out both; stroke-dashoffset: 0; }
-@keyframes sc-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-.sc-drive { animation: sc-drive 1.1s ease-in-out both; }
-@keyframes sc-drive { from { transform: translateX(0); } to { transform: translateX(214px); } }
-.sc-lift { animation: sc-lift 0.9s ease-out both; }
-@keyframes sc-lift { from { transform: translateY(0); } to { transform: translateY(-80px); } }
-.game-calm .sc-pop, .game-calm .sc-draw, .sc-still .sc-pop, .sc-still .sc-draw { animation: none !important; }
-.game-calm .sc-drive, .sc-still .sc-drive { animation: none !important; transform: translateX(214px); }
-.game-calm .sc-lift, .sc-still .sc-lift { animation: none !important; transform: translateY(-80px); }
-@media (prefers-reduced-motion: reduce) {
-  .sc-pop, .sc-draw { animation: none !important; }
-  .sc-drive { animation: none !important; transform: translateX(214px); }
-  .sc-lift { animation: none !important; transform: translateY(-80px); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .vx-drop, .vx-fall, .tower-shake, .combo-pop { animation: none !important; }
-  .vx-fall { opacity: 0; }
-  .mem-inner { animation: none !important; }
-}
 
 /* ── Inklyuziv rejim (src/lib/a11y, docs/INCLUSIVE.md) — set on <html data-*> by A11yRoot ── */
 /* text size = real text scaling: every font size is calc(size * var(--ts)) (scripts/postcss/text-scale.mjs).
@@ -1036,85 +953,7 @@ html[data-dyslexia] .typed-board { font-family: Lexend, Verdana, system-ui, sans
   border: 6px solid #8a5a2c;
   box-shadow: 0 4px 0 #5e3c1c, 0 10px 24px rgba(31, 54, 120, 0.16);
 }
-/* ───────── O'yinlar P3: scenes, trays, full-body tutor, sound/XP feedback ───────── */
-.full-tutor { transform-origin: 50% 100%; }
-.ft-place { animation: ft-place 0.5s ease-out; }
-@keyframes ft-place { 0%, 100% { transform: none; } 40% { transform: translateY(-6px) rotate(-3deg); } }
-.ft-cheer { animation: ft-cheer 0.55s ease-in-out 2; }
-@keyframes ft-cheer { 0%, 100% { transform: none; } 30% { transform: scaleY(0.94); } 60% { transform: translateY(-16px); } }
-.ft-wobble { animation: ft-wobble 0.6s ease-in-out; }
-@keyframes ft-wobble { 0%, 100% { transform: none; } 20% { transform: rotate(-6deg); } 45% { transform: rotate(5deg); } 70% { transform: rotate(-3deg); } }
-.ft-run { animation: ft-run 0.36s ease-in-out infinite; }
-@keyframes ft-run { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-5px) rotate(2deg); } }
-.scene-bubble { position: absolute; z-index: 3; background: #fff; border-radius: 16px; padding: 7px 11px; font-weight: 900; font-size: 14px; line-height: 1.2; color: #2a2f4a; box-shadow: 0 4px 0 rgba(20, 30, 70, 0.15); max-width: 62%; }
-.scene-bubble::after { content: ""; position: absolute; width: 12px; height: 12px; background: #fff; transform: rotate(45deg); }
-.scene-bubble.tail-left::after { left: 14px; bottom: -5px; }
-.scene-bubble.tail-right::after { right: 14px; bottom: -5px; }
-.scene-bubble.tail-down::after { left: calc(50% - 6px); bottom: -5px; }
-.xp-fly { position: fixed; z-index: 60; pointer-events: none; white-space: nowrap; transform: translate(-50%, -50%); font-weight: 900; font-size: 18px; color: #6b4500; background: #ffc42e; border-radius: 999px; padding: 3px 10px; box-shadow: 0 3px 0 #c98a00; animation: xp-fly 0.7s cubic-bezier(0.5, 0, 0.75, 0.4) both; }
-@keyframes xp-fly { 0% { transform: translate(-50%, -50%) scale(0.6); opacity: 0; } 15% { transform: translate(-50%, -80%) scale(1.15); opacity: 1; } 100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.5); opacity: 0; } }
-.xp-fly-calm { animation: xp-calm 1.2s linear both; }
-/* v2 game scenes: the +XP passes UNDER the scene's heading and pills (z 3) into the progress pill */
-.xp-fly-under { z-index: 2; }
-@keyframes xp-calm { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
-.xp-bump { animation: xp-bump 0.35s ease-out; }
-@keyframes xp-bump { 50% { transform: scale(1.25); } }
-.game-tray { flex: none; position: relative; z-index: 4; background: #fff; border-radius: 22px 22px 0 0; margin-top: -18px; padding: 12px 14px calc(12px + env(safe-area-inset-bottom)); box-shadow: 0 -6px 18px rgba(20, 40, 100, 0.1); }
-/* voxel answer blocks (Blok minorasi): front face + lit top edge + shaded side, a number key */
-.vx-choice { position: relative; min-height: 62px; border-radius: 10px; border: none; color: #fff; font-weight: 900; font-size: 21px; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.3); box-shadow: inset 0 6px 0 rgba(255, 255, 255, 0.3), inset -8px 0 0 rgba(0, 0, 0, 0.12), inset 0 -8px 0 rgba(0, 0, 0, 0.22), 0 4px 0 rgba(20, 30, 70, 0.25); }
-.vx-choice[data-i="0"] { background-color: #2f66e0; }
-.vx-choice[data-i="1"] { background-color: #178a45; }
-.vx-choice[data-i="2"] { background-color: #c65f08; }
-.vx-choice[data-i="3"] { background-color: #6f45d8; }
-.vx-choice:active { transform: translateY(3px); }
-.vx-choice[data-state="right"] { background-color: #ffc42e; color: #3d2900; text-shadow: none; outline: 3px solid #178a45; outline-offset: 2px; }
-.vx-choice[data-state="wrong"] { background-color: #d5d9e6; color: #3e4359; text-shadow: none; }
-.vx-choice:disabled:not([data-state]) { opacity: 0.55; }
 .choice-key { position: absolute; left: 8px; top: 5px; font-size: 11px; font-weight: 900; opacity: 0.8; text-shadow: none; }
-/* race pads (Tezkor hisob) */
-.lane-choice { position: relative; min-height: 60px; border-radius: 14px; border: 3px solid #2a3350; background: #fff; color: #141a3a; font-weight: 900; font-size: 22px; box-shadow: 0 5px 0 #2a3350; }
-.lane-choice:active { transform: translateY(4px); box-shadow: 0 1px 0 #2a3350; }
-.lane-choice[data-state="right"] { background: #ffe066; border-color: #178a45; box-shadow: 0 5px 0 #178a45; }
-.lane-choice[data-state="wrong"] { background: #eef0f6; color: #5f6787; }
-.lane-choice .choice-key { color: #2a3350; }
-/* Blok minorasi scene */
-.tower-scene { position: relative; flex: 1 1 auto; min-height: 330px; overflow: hidden; background: #d6e4ff; }
-.tower-scene > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.tower-world { transition: transform 0.6s ease-out; }
-.chalk-sign { background: #253a30; border: 4px solid #8a5a2c; border-radius: 12px; padding: 8px 12px; color: #f3f0e6; box-shadow: 0 4px 0 rgba(0, 0, 0, 0.18); }
-.tower-sign { position: absolute; left: 12px; right: 12px; top: 8px; z-index: 2; }
-.vx-g-drop { animation: vx-g-drop 0.55s cubic-bezier(0.35, 0, 0.6, 1) both; transform-box: fill-box; }
-@keyframes vx-g-drop { 0% { transform: translateY(-120px); } 70% { transform: translateY(0) scaleY(0.88); } 85% { transform: translateY(-5px); } 100% { transform: none; } }
-.vx-g-fall { animation: vx-g-fall 1.1s ease-in both; transform-box: fill-box; transform-origin: 50% 100%; }
-@keyframes vx-g-fall { 0% { transform: translateY(-120px); } 30% { transform: none; } 42% { transform: rotate(-9deg); } 54% { transform: rotate(8deg); } 66% { transform: rotate(-5deg); } 100% { transform: translate(150px, 240px) rotate(80deg); opacity: 0; } }
-/* Tezkor hisob scene */
-.race-scene { position: relative; flex: 1 1 auto; min-height: 300px; overflow: hidden; background: #253a30; }
-.race-scene > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.race-lines { animation: race-lines 0.6s linear infinite; }
-.race-lines.slow { animation-duration: 1.8s; }
-.race-lines.stop { animation: none; }
-@keyframes race-lines { from { transform: translateX(0); } to { transform: translateX(-40px); } }
-.race-runner { transition: left 0.5s cubic-bezier(0.2, 0.9, 0.3, 1); }
-.race-boost { animation: race-boost 0.5s ease-out both; }
-@keyframes race-boost { 0% { opacity: 1; transform: translateX(0); } 100% { opacity: 0; transform: translateX(-40px); } }
-.race-stumble { animation: race-stumble 0.45s ease-in-out; }
-@keyframes race-stumble { 25% { transform: translateX(-6px) rotate(-6deg); } 60% { transform: translateX(4px) rotate(4deg); } }
-/* Juftini top: chalk slates on the classroom desk */
-.desk-scene { position: relative; flex: 1 1 auto; background: #9a6532; background-image: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.08) 0 2px, transparent 2px 46px); }
-.slate-back { background: #253a30; border: 4px solid #6e4520; box-shadow: 0 5px 0 rgba(0, 0, 0, 0.3); }
-.slate-front { background: #2c463a; border: 4px solid #d9a35a; color: #f3f0e6; font-family: var(--font-chalk); box-shadow: 0 5px 0 rgba(0, 0, 0, 0.3); }
-.mem-card[data-done="1"] .slate-front { border-color: #7ee0a0; background: #2f5240; }
-.mem-card.mem-slate { aspect-ratio: auto; }
-.desk-scene { display: flex; flex-direction: column; }
-/* calm mode / reduced motion: nothing drops, falls, runs or flies */
-.game-calm .ft-place, .game-calm .ft-cheer, .game-calm .ft-wobble, .game-calm .ft-run, .game-calm .vx-g-drop, .game-calm .race-lines, .game-calm .race-boost, .game-calm .race-stumble, .game-calm .xp-bump { animation: none !important; }
-.game-calm .vx-g-fall, .game-calm .race-boost { animation: none !important; opacity: 0; }
-.game-calm .tower-world, .game-calm .race-runner { transition: none; }
-@media (prefers-reduced-motion: reduce) {
-  .ft-place, .ft-cheer, .ft-wobble, .ft-run, .vx-g-drop, .race-lines, .race-boost, .race-stumble, .xp-bump, .xp-fly { animation: none !important; }
-  .vx-g-fall, .race-boost { animation: none !important; opacity: 0; }
-  .tower-world, .race-runner { transition: none; }
-}
 
 /* ── v2 motion utilities (28 Nov): images float gently, the current stop pulses, buttons press in (.btn / .press-in).
    All off under prefers-reduced-motion and calm mode (html[data-calm]). ── */
@@ -1139,7 +978,7 @@ html[data-calm] .float-img,
 html[data-calm] .float-img-slow,
 html[data-calm] .pulse-current { animation: none !important; }
 
-/* ── v4 tab bar (TabShell in the root layout): a full-width white bar with a 2 px top line; navy on the games hub.
+/* ── v4 tab bar (TabShell in the root layout): a full-width white bar with a 2 px top line.
    The active tab is a brand-soft pill with a brand-ring border and brand text. Unselected labels use tab-ink (4.75:1 —
    the mockup's #8a93a3 is 3.1:1). The bottom padding includes the safe area. ── */
 .tabbar { background: var(--color-card); box-shadow: var(--shadow-tabbar); padding: 8px 10px max(16px, calc(8px + env(safe-area-inset-bottom))); padding-left: max(10px, env(safe-area-inset-left)); padding-right: max(10px, env(safe-area-inset-right)); }
@@ -1158,15 +997,6 @@ html[data-contrast] .tabbar a[aria-current="page"] .tab-pill { border-color: var
 /* sidebar links (tablet / desktop) */
 .side-link { color: var(--color-ink-2); border: 2px solid transparent; }
 .side-link[aria-current="page"] { color: var(--color-brand); background: var(--color-brand-soft); border-color: var(--color-brand-ring); }
-
-/* ───────── O'yinlar scenes (games-owned helpers kept here) ───────── */
-.art-float { animation: art-float 4.5s ease-in-out infinite; }
-@keyframes art-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
-.hub-row, .hub-big { transition: transform 0.1s; }
-.hub-row:active, .hub-big:active { transform: scale(0.98); }
-/* game screens: a painted scene panel on top, the white play area below */
-.v2-game { background: var(--color-ground); }
-.v2-panel { position: relative; border-radius: 0 0 var(--radius-panel) var(--radius-panel); overflow: hidden; }
 
 /* ───────── UI primitives v4 (src/components/ui) — tokens only, no raw colours (src/config/tokens.test.ts checks).
    Everything you can press has a 4 px solid bottom edge and sinks into it on :active (.08 s); data-force="hover|pressed|focus"
@@ -1250,7 +1080,7 @@ html[data-contrast] .tabbar a[aria-current="page"] .tab-pill { border-color: var
 .v2-card.ui-hover[data-force="hover"],
 .v2-exit.ui-hover[data-force="hover"] { background: var(--color-ground-2); }
 .choice-tile.v2-block { min-height: var(--spacing-tile); }
-/* a selected block (select-then-check games): v4 tower — a 4 px ink border */
+/* a selected block (select-then-check): v4 tower — a 4 px ink border */
 .choice-tile.v2-block[aria-pressed="true"] { box-shadow: inset 0 0 0 4px var(--color-ink), 0 var(--press-md) 0 var(--edge); }
 /* dim = after the answer, the tiles that were neither picked nor right (v4 choice "dim") */
 .choice-tile.v2-card[data-dim] { background: var(--color-card); border-color: var(--color-line); color: var(--color-faint); box-shadow: 0 var(--press-md) 0 var(--color-line); }
@@ -1261,7 +1091,7 @@ html[data-contrast] .tabbar a[aria-current="page"] .tab-pill { border-color: var
 .bar.bar-flat { background: var(--color-line); }
 .bar.bar-scene { background: rgba(255, 255, 255, 0.75); }
 .bar.bar-dark { background: rgba(255, 255, 255, 0.25); }
-/* Card tones (ui/Card): white = line card (v4), navy = the games card */
+/* Card tones (ui/Card): white = line card (v4), navy = dark card (unused) */
 .card-line { border: 2px solid var(--color-line); box-shadow: var(--shadow-1); }
 .card-navy { background: var(--color-navy-2); color: var(--color-white); border: 2px solid var(--color-navy-line); box-shadow: 0 var(--press-md) 0 var(--color-navy-edge); }
 /* SegmentedControl (ui/Segmented): a ground-2 track; the selected segment is a brand-soft pill (blue = selection) */
@@ -1372,35 +1202,6 @@ a.v4-row:active, button.v4-row:active { background: var(--color-ground-2); }
 html[data-calm] :is(.sheet-up, .pop-in) { animation: none !important; }
 
 
-/* Blok minorasi v2: the crane drops the tapped block onto the painted tower (or it falls off) */
-.tw-drop { animation: tw-drop 0.6s cubic-bezier(0.35, 0, 0.6, 1) both; }
-@keyframes tw-drop { 0% { transform: translateY(-160px); opacity: 1; } 65% { transform: translateY(0) scaleY(0.85); } 80% { transform: translateY(-4px); } 92% { transform: none; opacity: 1; } 100% { transform: none; opacity: 0; } }
-.tw-fall { animation: tw-fall 1.1s ease-in both; transform-origin: 50% 100%; }
-@keyframes tw-fall { 0% { transform: translateY(-160px); } 30% { transform: none; } 42% { transform: rotate(-10deg); } 54% { transform: rotate(9deg); } 66% { transform: rotate(-5deg); } 100% { transform: translate(120px, 220px) rotate(80deg); opacity: 0; } }
-.game-calm .tw-drop, .game-calm .tw-fall { animation: none !important; opacity: 0; }
-@media (prefers-reduced-motion: reduce) { .tw-drop, .tw-fall { animation: none !important; opacity: 0; } }
-/* bus passengers + lanes */
-.bus-seat { height: 26px; flex: 1; border-radius: 8px; background: var(--color-line); transition: background 0.3s; }
-.bus-seat.on { background: var(--color-bus-red); }
-.bus-seat.new { animation: seat-pop 0.45s ease-out; }
-@keyframes seat-pop { 0% { transform: scale(0.4); } 70% { transform: scale(1.15); } 100% { transform: none; } }
-.bus-hop { animation: bus-hop 0.7s ease-in both; }
-@keyframes bus-hop { 0% { transform: translate(0, 0); opacity: 1; } 50% { transform: translate(60px, -40px); } 100% { transform: translate(120px, -10px) scale(0.6); opacity: 0; } }
-.lane-car { transition: left 0.45s cubic-bezier(0.2, 0.9, 0.3, 1); }
-/* fraction ↔ circle cards (Juftini top v2) */
-.v2-mem .mem-back { background: var(--color-cta); border-radius: var(--radius-sm); box-shadow: var(--shadow-press-cta); }
-.v2-mem .mem-front { background: var(--color-card); border: 2px solid var(--color-line); border-radius: var(--radius-sm); box-shadow: var(--shadow-press-line); color: var(--color-ink); font-family: var(--font-head); }
-.v2-mem[data-done="1"] .mem-front { border-color: var(--color-success); background: var(--color-success-soft); box-shadow: 0 var(--press-lg) 0 var(--color-success); }
-/* calm mode / reduced motion: nothing floats, pops, hops or drives */
-.game-calm .art-float, .game-calm .bus-seat.new, .game-calm .bus-hop { animation: none !important; }
-.game-calm .bus-hop { opacity: 0; }
-.game-calm .lane-car { transition: none; }
-html[data-calm] .art-float { animation: none !important; }
-@media (prefers-reduced-motion: reduce) {
-  .art-float, .bus-seat.new, .bus-hop { animation: none !important; }
-  .bus-hop { opacity: 0; }
-  .lane-car { transition: none; }
-}
 
 /* ── v4 screens (To2-ui-ux: v4 screens): onboarding, learn world, practice, me, system ──
    Layout helpers the screens share; colours are tokens, motion is off under reduced motion / calm mode. */

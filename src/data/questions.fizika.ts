@@ -1,8 +1,8 @@
-// FIZIKA (7-sinf) question bank for the games module (O'yinlar, branch feat/games).
+// FIZIKA (7-sinf) question bank: hand-checked choice questions, kept for physics practice (the games that used it
+// were removed in chore/focus-core-tutor).
 // Two shapes:
 //  - PHYSICS_QUESTIONS: plain { id, skillId, question, choices, answer, hint } (answer ∈ choices);
-//  - PHYSICS_BANK: the games' `Bank` shape (skillId → generators returning { q, hint, expect }), so
-//    `buildRound(..., { bank: PHYSICS_BANK })` can use it as is. expect.kind = "choice" (checked as text).
+//  - PHYSICS_BANK: skillId → generators returning { q, hint, expect } (expect.kind = "choice", checked as text).
 // Hand-written and checked: g = 10 N/kg (school convention), whole numbers, units on every answer.
 import type { Expect } from "@/lib/ai/schema";
 import type { Rng } from "./problems";
@@ -60,7 +60,7 @@ export const PHYSICS_QUESTIONS: BankQuestion[] = [
   Q("fiz-quvvat", 3, "Quvvat formulasi qaysi?", "N = A / t", ["N = A · t", "N = t / A", "N = A + t"], "quvvat = ish : vaqt"),
 ];
 
-/** the games' Bank shape: skillId → generators (each returns one of that skill's questions, choices shuffled) */
+/** skillId → generators (each returns one of that skill's questions, choices shuffled) */
 export type PhysicsGen = (r: Rng) => { q: string; hint: string; expect: Expect };
 
 function shuffled<T>(r: Rng, xs: T[]): T[] {

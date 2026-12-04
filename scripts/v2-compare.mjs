@@ -19,19 +19,12 @@ const SCREENS = [
   { id: "4", mock: "4-mavzu-minorasi.png", route: "/tower/kasrlar?course=matematika", keepScroll: true },
   { id: "5", mock: "5-dars.png", route: "/lesson/frac-add-unlike" },
   { id: "6", mock: "6-mashq.png", route: "/practice/frac-add-unlike" },
-  { id: "7", mock: "7-o-yinlar.png", route: "/games" },
-  { id: "8", mock: "8-blok-minorasi.png", route: "/games/tower" },
-  { id: "9", mock: "9-qizil-avtobus-ingliz-tili.png", route: "/games/bus" },
-  { id: "10", mock: "10-kasb-sinovi.png", route: "/games/mission?skill=geo-area-rect" },
-  { id: "9a", mock: "9a-juftini-top-karta-o-yini.png", route: "/games/memory" },
-  { id: "9b", mock: "9b-tezkor-hisob-poyga.png", route: "/games/speed" },
   { id: "11", mock: "11-ustoz-tanlash.png", route: "/tutors" },
   { id: "12", mock: "12-profil.png", route: "/profile" },
   { id: "13", mock: "13-qulaylik.png", route: "/qulaylik" },
 ].filter((s) => !only || only.includes(s.id));
 
 const browser = await chromium.launch();
-const START = /^(boshlash|o'ynash|ishni boshlash)(\s*·.*)?$/i;
 for (const s of SCREENS) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, baseURL: BASE });
   const page = await ctx.newPage();
@@ -42,12 +35,6 @@ for (const s of SCREENS) {
   }
   await page.goto(s.route, { waitUntil: "load" });
   await page.waitForTimeout(2500);
-  // games open on an intro card: start them so the shot shows play, like the mockup
-  if (s.route.startsWith("/games/")) {
-    const start = page.getByRole("button", { name: START }).first();
-    if (await start.isVisible().catch(() => false)) await start.click();
-    await page.waitForTimeout(2000);
-  }
   // let images fade in / lazy images load
   // (the tower scrolls itself to the current stop: leave it where it put itself)
   if (!s.keepScroll) await page.evaluate(async () => { for (const y of [400, 800, 0]) { window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 400)); } });

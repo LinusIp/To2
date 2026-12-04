@@ -258,7 +258,7 @@ export const Logo = ({ size = 36 }: { size?: number }) => (
     <span style={{ color: "var(--color-brand)" }}>{brand.wordmark[1]}</span>
   </span>
 );
-/** O'yinlar tab: a little stack of voxel blocks */
+/** a little stack of voxel blocks (was the O'yinlar tab icon) */
 export const BlocksIcon = ({ size = 24, className }: P) => (
   <svg width={size} height={size} viewBox="0 0 24 24" className={className} aria-hidden>
     <rect x="3" y="13" width="8" height="8" rx="1.5" fill="currentColor" />
@@ -309,7 +309,7 @@ export const SearchIcon = ({ size = 22, className }: P) => (
   </svg>
 );
 
-// ── v2 flat line icons (moved here from src/components/games/icons.tsx, which re-exports them) ──
+// ── v2 flat line icons ──
 export const BoltLineIcon = ({ size = 20, className }: P) => (
   <svg width={size} height={size} viewBox="0 0 24 24" className={className} aria-hidden fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round">
     <path d="M13 2L4 14h7l-1 8 9-12h-7z" />

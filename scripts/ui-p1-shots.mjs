@@ -9,7 +9,7 @@ const TAG = process.argv[2] ?? "after";
 const BASE = process.argv[3] ?? "http://localhost:5211";
 const OUT = "docs/screenshots/ui-p1";
 fs.mkdirSync(OUT, { recursive: true });
-const PAGES = ["/home", "/towns", "/games", "/progress", "/settings", "/tutors", "/onboarding", "/qulaylik"];
+const PAGES = ["/home", "/towns", "/progress", "/settings", "/tutors", "/onboarding", "/qulaylik"];
 const VIEWS = [
   { width: 375, height: 812 },
   { width: 360, height: 740 },

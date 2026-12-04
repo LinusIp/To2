@@ -4,7 +4,7 @@
 // data-force, which the primitives' CSS treats like the real pseudo-class. `?sheet=1` / `?sheet=hero` opens a sheet
 // (for screenshots); `#<section>` jumps to a section.
 import { useEffect, useState, type ReactNode } from "react";
-import { color, v2Alias, legacyColor, worldColor, gameColor, font, text, typeScale, weight, space, radius, press, shadow, motion, answerBlocks } from "@/config/tokens";
+import { color, v2Alias, legacyColor, worldColor, font, text, typeScale, weight, space, radius, press, shadow, motion, answerBlocks } from "@/config/tokens";
 import { MainButton, GhostButton } from "@/components/ui/Button";
 import { ChoiceTile, ChoiceTiles, type ChoiceState } from "@/components/ui/ChoiceTile";
 import { Card, LinkCard } from "@/components/ui/Card";
@@ -152,9 +152,9 @@ export default function DevUi() {
           </div>
         </details>
         <details className="rounded-md border-2 border-line bg-card p-3">
-          <summary className="cursor-pointer text-small font-black">v1 names ({Object.keys(legacyColor).length}) · games scenes ({Object.keys(gameColor).length})</summary>
+          <summary className="cursor-pointer text-small font-black">v1 names ({Object.keys(legacyColor).length})</summary>
           <div className="mt-3">
-            <Swatches entries={[...Object.entries(legacyColor), ...Object.entries(gameColor)]} />
+            <Swatches entries={Object.entries(legacyColor)} />
           </div>
         </details>
       </Section>
@@ -262,9 +262,9 @@ export default function DevUi() {
           <div className="flex flex-col gap-stack">
             <MainButton tone="blue">Davom etish</MainButton>
             <MainButton tone="amber">Tushundim</MainButton>
-            <MainButton tone="red">Avtobusga chiqarish</MainButton>
-            <MainButton href="/games" icon={<PlayIcon />}>
-              O‘yinlarga (link)
+            <MainButton tone="red">Qayta urinish</MainButton>
+            <MainButton href="/review" icon={<PlayIcon />}>
+              Takrorlashga (link)
             </MainButton>
             <MainButton block={false}>Boshlash</MainButton>
           </div>
@@ -352,13 +352,13 @@ export default function DevUi() {
         </Row>
       </Section>
 
-      <Section id="cards" title="Card" note="v4 card: white, r18, 2 px line + 3 px edge. navy = games hub. LinkCard = a whole tappable card (sinks on press).">
+      <Section id="cards" title="Card" note="v4 card: white, r18, 2 px line + 3 px edge. navy = dark tone (unused since the games were removed). LinkCard = a whole tappable card (sinks on press).">
         <Card className="p-4">white card</Card>
         <Card tone="navy" className="p-4">
-          navy card (games hub)
+          navy card (unused)
         </Card>
-        <LinkCard href="/games" className="block p-4">
-          LinkCard → /games
+        <LinkCard href="/review" className="block p-4">
+          LinkCard → /review
         </LinkCard>
       </Section>
 
@@ -505,12 +505,12 @@ export default function DevUi() {
       />
 
       {/* ───────── v4 shared components ───────── */}
-      <Section id="hud" title="TopHud · HudStat · SubjectFlag · ScreenHeader" note="Main: subject flag + streak + XP. scene = chips over art; navy = games hub.">
+      <Section id="hud" title="TopHud · HudStat · SubjectFlag · ScreenHeader" note="Main: subject flag + streak + XP. scene = chips over art; navy = dark tone (unused).">
         <div className="-mx-gutter border-y-2 border-line">
           <TopHud left={<SubjectFlag label="Matematika" href="/towns" />} streak={5} xp={320} streakHref="/profile" />
         </div>
         <div className="-mx-gutter">
-          <TopHud surface="navy" title="O‘yinlar" xp={320} />
+          <TopHud surface="navy" title="Navy" xp={320} />
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <HudStat kind="streak" value={5} />
@@ -646,19 +646,18 @@ export default function DevUi() {
         </div>
       </Section>
 
-      <Section id="tabbar" title="Tab bar (TabShell)" note="Mounted once in the root layout; full width, 2 px top line, safe-area padding. White, and navy on the games hub. (Copies below are static.)">
-        {[false, true].map((navy) => (
-          <div key={String(navy)} className={`tabbar ${navy ? "navy" : ""} -mx-gutter grid grid-cols-5 gap-1`} role="group" aria-label={navy ? "Tab bar (navy)" : "Tab bar (oq)"}>
+      <Section id="tabbar" title="Tab bar (TabShell)" note="Mounted once in the root layout; full width, 2 px top line, safe-area padding. White, 4 tabs. (The copy below is static.)">
+        {[0].map((k) => (
+          <div key={k} className="tabbar -mx-gutter grid grid-cols-4 gap-1" role="group" aria-label="Tab bar (oq)">
             {(
               [
                 ["home", "Dunyo"],
                 ["map", "Darslar"],
-                ["game", "O‘yinlar"],
                 ["hero", "Ustoz"],
                 ["user", "Profil"],
               ] as const
             ).map(([ic, l], i) => (
-              <a key={l} href="#tabbar" aria-current={i === (navy ? 2 : 0) ? "page" : undefined} className="ui-ring flex min-w-0 rounded-tabbar no-underline">
+              <a key={l} href="#tabbar" aria-current={i === 0 ? "page" : undefined} className="ui-ring flex min-w-0 rounded-tabbar no-underline">
                 <span className="tab-pill flex h-tab w-full flex-col items-center justify-center gap-px leading-tight">
                   <Icon name={ic} size={24} strokeWidth={2.6} />
                   {l}

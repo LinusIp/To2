@@ -1,6 +1,6 @@
 // Cards (v4 card()): white, r18, 2 px line border + 3 px line edge (globals.css .card). `press` = tappable: it sinks
 // into its edge on press (.card-press). Tones: "white" (default) and "line" are the same v4 card now; "navy" = the
-// games-hub card (navy-2, navy-line border, navy-edge).
+// dark card (navy-2, navy-line border, navy-edge; unused since the games were removed).
 import Link from "next/link";
 import type { ComponentProps, CSSProperties, ReactNode } from "react";
 

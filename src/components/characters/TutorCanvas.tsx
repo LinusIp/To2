@@ -24,7 +24,7 @@ export interface TutorView {
 }
 
 const FLOOR = 860;
-// the light presets (M6) and the tutor itself live in ./tutor3d (shared with TutorHero and games)
+// the light presets (M6) and the tutor itself live in ./tutor3d (shared with TutorHero)
 
 /** What is written on the board right now (main, notes and the side slate) — the tutor must not cover it. */
 function boardBoxes(b: BoardState): Box[] {
@@ -188,7 +188,7 @@ export default memo(function TutorCanvas({
       T3.addTutorLights(scene, L);
 
       // the tutor (GLB or box-rig fallback + animator) in stage mode: stage px, identity transform —
-      // the same createTutor() a game uses in world units
+      // createTutor() in world units
       let tutor: import("./tutor3d").Tutor;
       try {
         tutor = await T3.createTutor(scene, characterId, { view: viewRef.current });

@@ -1,5 +1,5 @@
 // English practice: 4-choice problems for the 9 course skills (checked by /api/answer like maths,
-// same recordAnswer path). EN_PAIRS = word ↔ translation pairs, also for the games module (memory game).
+// same recordAnswer path). EN_PAIRS = word ↔ translation pairs.
 import type { Problem, Rng } from "@/data/problems";
 
 export interface WordPair {
@@ -7,7 +7,7 @@ export interface WordPair {
   uz: string;
 }
 
-/** word ↔ translation pairs (grade 5 vocabulary) — export for the memory game */
+/** word ↔ translation pairs (grade 5 vocabulary) */
 export const EN_PAIRS: WordPair[] = [
   { en: "book", uz: "kitob" },
   { en: "cat", uz: "mushuk" },

@@ -60,12 +60,12 @@ export const color = {
   "xp-icon": "#d99a00", // the HUD bolt icon
   "xp-ink": "#9a6a00", // XP numbers on white 4.75:1
   purple: "#7c4ddb", // "YANGI MASHQ" eyebrow 5.3:1
-  // ── navy: the games hub ──
-  navy: "#12164a", // games screen ground + tab bar
-  "navy-2": "#1d2266", // games cards
+  // ── navy: a dark tone (unused since the games were removed; kept with the primitives) ──
+  navy: "#12164a",
+  "navy-2": "#1d2266",
   "navy-3": "#262d86", // active tab / top border on navy — white 11:1
-  "navy-line": "#2b3290", // games card border
-  "navy-edge": "#0a0d33", // games card bottom edge
+  "navy-line": "#2b3290",
+  "navy-edge": "#0a0d33",
   "navy-ring": "#3a43a8", // active navy tab border
   "navy-ink": "#8e94c8", // tab labels on navy 5.8:1
   "navy-sub": "#a9b0e3", // card subtitles on navy-2 6.8:1
@@ -380,30 +380,3 @@ export const worldColor = {
 Object.assign(themeVars, prefixed("--color-", worldColor));
 /** `var(--color-…)` for inline styles */
 export const worldVar = vars("--color-", worldColor);
-
-/* ── games scenes — To2-ui-ux/games (mirror: the "games scenes" block at the end of @theme in globals.css) ──
-   Tailwind: bg-game-scene-bus, text-game-eyebrow…; SVG drawings use the raw values (gameColor["game-wood"]). */
-export const gameColor = {
-  "game-scene-bus": "#fde4e1", // Qizil avtobus panel (mockup 9)
-  "game-scene-bus-sel": "#fdecea", // the selected bus answer card
-  "game-scene-memory": "#f6e3c4", // Juftini top panel (9a)
-  "game-scene-speed": "#dcefd5", // Tezkor hisob panel (9b)
-  "game-scene-mission": "#fbe2b4", // Kasb sinovi panel (10)
-  "game-hub-bus": "#7a2a3a", // hub: the Qizil avtobus big card (7)
-  "game-eyebrow": "#96491f", // scene labels — 5.1:1 on the memory panel
-  "game-road": "#5b5f78", // race lanes
-  "game-skin": "#f2c9a0", // passenger drawing
-  "game-hair": "#6e4520",
-  "game-chalk-blue": "#9cc9ff", // Kasb sinovi chalk scenes
-  "game-chalk-pink": "#ffb3c7",
-  "game-chalk-green": "#7ee0a0",
-  "game-wood": "#8a5a2c", // chalkboard frame
-} as const;
-Object.assign(themeVars, prefixed("--color-", gameColor));
-/** `var(--color-game-…)` for inline styles */
-export const gameVar = vars("--color-", gameColor);
-/** a see-through version of a raw #rrggbb token for SVG fills: tint(gameColor["game-chalk-blue"], 0.45) → "rgba(…, 0.45)" */
-export const tint = (hex: string, alpha: number) => {
-  const n = parseInt(hex.slice(1, 7), 16);
-  return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
-};

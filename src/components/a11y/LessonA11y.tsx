@@ -189,7 +189,7 @@ export default function LessonA11y({ voice }: { voice: string }) {
       case "nextBuilding":
       case "prevBuilding":
       case "open":
-        // town / game commands: whatever is on screen handles them ("to2:voice" event)
+        // town commands: whatever is on screen handles them ("to2:voice" event)
         dispatchVoice(c);
         return;
       case "home":

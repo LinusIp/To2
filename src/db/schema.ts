@@ -85,7 +85,7 @@ export type AiReportRow = typeof aiReports.$inferSelect;
 // ── v4 progress layer (To2-progress, src/lib/progress/**). Mirrors drizzle/0002_progress_v4.sql. ──────────────────
 // Kids' privacy: no names, phones, e-mails, IPs or device ids here — only learning counters, preferences and dates.
 
-/** One row per learner: goal + reminder preferences, server-side streak (with best = "Rekord"), combo and game counters. */
+/** One row per learner: goal + reminder preferences, server-side streak (with best = "Rekord"), combo (race_wins / tower_best: game counters, unused — dropped by migration 0003). */
 export const progressProfile = sqliteTable("progress_profile", {
   userId: text("user_id").primaryKey(),
   goalId: text("goal_id").notNull().default("medium"), // light | medium | serious | intense (src/lib/progress/goal.ts)

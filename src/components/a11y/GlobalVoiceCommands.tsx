@@ -1,6 +1,6 @@
 "use client";
-// Hands-free mode on every screen that has no recogniser of its own (the town / roadmap world, the
-// games, home…): listens with the browser recogniser and sends each command as a "to2:voice" window event.
+// Hands-free mode on every screen that has no recogniser of its own (the town / roadmap world,
+// home…): listens with the browser recogniser and sends each command as a "to2:voice" window event.
 // "orqaga" / "bosh sahifa" work even when no screen handles them. The lesson and quiz screens claim
 // the mic (claimListening) and this one pauses meanwhile.
 import { useEffect, useState } from "react";
@@ -14,7 +14,7 @@ import { announce, narrating } from "@/lib/a11y/speech";
 
 export default function GlobalVoiceCommands() {
   const router = useRouter();
-  // hands-free, and voice-first too (blind learners answer the games by voice)
+  // hands-free, and voice-first too (blind learners answer by voice)
   const on = useA11y((s) => s.loaded && (s.handsFree || s.voiceFirst));
   const [claimed, setClaimed] = useState(false);
   const [open, setOpen] = useState(false);

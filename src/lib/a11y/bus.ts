@@ -1,10 +1,10 @@
 // The "to2:voice" bus: hands-free voice commands are sent as window CustomEvents, so other screens
-// (the town in feat/roadmap, the games in feat/games) act on them WITHOUT importing the inclusive mode,
+// (the town in feat/roadmap) act on them WITHOUT importing the inclusive mode,
 // and the inclusive mode imports nothing from them. Wire format (agreed with feat/roadmap's TownScreen):
 //
 //   window.addEventListener("to2:voice", (e) => {
 //     const d = (e as CustomEvent).detail; // { command: "next" | "prev" | "open" | "back" | "continue" | "home" }
-//                                          // or, for game answers, { command: "answer", n: 1 | 2 | 3 | 4 }
+//                                          // or, for answers, { command: "answer", n: 1 | 2 | 3 | 4 }
 //   });
 //
 // A listener MAY call e.preventDefault() to say "handled"; then the app skips its own fallback for

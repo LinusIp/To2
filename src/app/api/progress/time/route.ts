@@ -1,4 +1,4 @@
-// POST /api/progress/time {ms, key?} → add active learning time to today (lesson/practice/game screens ping it).
+// POST /api/progress/time {ms, key?} → add active learning time to today (lesson/practice screens ping it).
 // One ping adds ≤ 10 min and a day ≤ 4 h (src/lib/progress/activity.ts); a repeated key is ignored.
 import { TimeBody } from "@/lib/progress/types";
 import { progressDb } from "@/lib/progress/d1";

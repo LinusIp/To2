@@ -1,5 +1,5 @@
 // The flat 2D picture over a practice question (docs/mockups/v2/6-mashq.png): simple SVG shapes in the
-// mockup's warm palette — no painted art (that is only for the world map, tower, games and tutor base).
+// mockup's warm palette — no painted art (that is only for the world map, tower and tutor base).
 // Chosen by topic; numbers from the question make it concrete (5 of 6 slices, 30 %, x on a balance…).
 // Decorative: the question text says everything, so the picture is aria-hidden.
 import type { ReactNode } from "react";

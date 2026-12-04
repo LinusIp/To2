@@ -8,7 +8,7 @@ import fs from "node:fs";
 const [TAG = "a", BASE = "http://localhost:5211", ...rest] = process.argv.slice(2);
 const OUT = "docs/screenshots/v2/ui";
 fs.mkdirSync(OUT, { recursive: true });
-const PAGES = rest.length ? rest : ["/home", "/towns", "/games", "/tutors", "/settings", "/progress"];
+const PAGES = rest.length ? rest : ["/home", "/towns", "/tutors", "/settings", "/progress"];
 
 const browser = await chromium.launch();
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, baseURL: BASE, reducedMotion: "reduce", isMobile: true, hasTouch: true });

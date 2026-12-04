@@ -2,7 +2,7 @@
 //   <HudStat>      one HUD number: streak (flame, streak ink), XP (bolt, XP ink), hearts (amber). A link with `href`.
 //   <SubjectFlag>  the subject button at the top-left of Main: a coloured ½ glyph + the subject name, 3 px edge.
 //   <TopHud>       the 64 px white bar: left slot (SubjectFlag or a title) · the stats. surface "scene" = no bar (chips
-//                  over a painted scene), "navy" = the games hub.
+//                  over a painted scene), "navy" = dark (unused since the games were removed).
 //   <ScreenHeader> back · title (+ subtitle) · right slot, with a 2 px bottom line (Settings, Subject, Profil).
 //   <LessonHeader> ✕ · the lesson / practice progress bar · combo flame or a right slot. surface "ground" (Q, OnbTutor)
 //                  or "scene" (over the classroom: white round ✕ / ⋯ and a white 75 % track).

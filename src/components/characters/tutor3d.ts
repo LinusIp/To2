@@ -1,5 +1,5 @@
 // The animated 3D tutor as a building block that lives in ANY three.js scene — the one code path for
-// the lesson (TutorCanvas), the picker hero (TutorHero → TutorCanvas) and games (e.g. 3D Blok minorasi).
+// the lesson (TutorCanvas), and the picker hero (TutorHero → TutorCanvas).
 //
 //   const tutor = await createTutor(scene, "lola", { height: 1.6 });   // world units, feet at y = 0
 //   tutor.root.position.set(2, 0, -1);                                  // place / rotate it like any object

@@ -89,8 +89,6 @@ export const ui = {
     recheck: "Qayta tekshiruv (diagnostika)",
     /** the streak week, Monday first */
     days: ["Du", "Se", "Ch", "Pa", "Ju", "Sh", "Ya"],
-    /** "Mening dunyolarim" cards (the games) */
-    worlds: { tower: "Blok minorasi", bus: "Qizil avtobus", mission: "Kasb sinovi", speed: "Tezkor hisob", memory: "Juftini top" },
     /** Profil medal titles */
     medals: { streak: "Seriya", star: "Yulduz" },
     /** Mukofotlar: what a locked badge needs */

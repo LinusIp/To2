@@ -1,4 +1,4 @@
-// Simple per-frame inputs for a tutor that isn't in the lesson (the picker hero, games): the same
+// Simple per-frame inputs for a tutor that isn't in the lesson (the picker hero): the same
 // code fills the animator input for TutorHero (via TutorCanvas) and for createTutor().update().
 // No three.js import here, so the hero's first bundle stays small.
 import { mouth } from "@/lib/audio/lipsync";

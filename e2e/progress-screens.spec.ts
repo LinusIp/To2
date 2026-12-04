@@ -82,13 +82,13 @@ test("ParentPin: the first PIN sets it and opens the dashboard; the panel locks;
 test("Achievements + Profile read the server badges", async ({ page }) => {
   await guest(page);
   await page.goto("/rewards");
-  await expect(page.getByTestId("achievements").getByRole("listitem")).toHaveCount(6);
+  await expect(page.getByTestId("achievements").getByRole("listitem")).toHaveCount(4); // builder + fast retired with the games
   await expect(page.getByRole("listitem", { name: "Olovli: 0 / 7" })).toBeVisible();
   await page.goto("/profile");
   await expect(page.getByTestId("profile-achievements").getByRole("listitem")).toHaveCount(3);
 });
 
-test("a practice run that reaches the goal: Done → GoalDone (once) → Streak → next; Main then offers the games", async ({ page }) => {
+test("a practice run that reaches the goal: Done → GoalDone (once) → Streak → next; Main then offers review", async ({ page }) => {
   await guest(page);
   let n = 0;
   await page.route("**/api/practice**", (r) => r.fulfill({ json: { problem: { ...CHOICE, key: `e2e#c-${++n}` } } }));
@@ -115,7 +115,7 @@ test("a practice run that reaches the goal: Done → GoalDone (once) → Streak 
   await expect(page).toHaveURL(/\/(lesson\/[\w-]+|home|all-done)/);
   if ((await snapshot(page)).today.planDone) {
     await page.goto("/home");
-    await expect(page.getByTestId("home-today").getByRole("link", { name: "O‘yinlarga o‘tish" })).toBeVisible();
+    await expect(page.getByTestId("home-today").getByRole("link", { name: "Xatolarni takrorlash" })).toBeVisible();
     await page.goto("/all-done");
     await expect(page.getByText("Bugungi reja bajarildi!")).toBeVisible();
   }

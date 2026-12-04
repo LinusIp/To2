@@ -75,7 +75,7 @@ export default function TutorHero({ id, speaking = null, wave = 0, className, st
     if (!calmNow()) waveRef.current++;
   }, [wave]);
 
-  // the same simple input a game passes to createTutor().update (./anim/input)
+  // the simple per-frame input for createTutor().update (./anim/input)
   const driver = useCallback(
     (inp: AnimInput) => fillSimpleInput(inp, { emotion: "happy", waveCount: waveRef.current }, gate.talking, HERO_VIEW.frontX),
     [gate],

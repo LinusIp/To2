@@ -153,7 +153,7 @@ describe("istalgan mavzu ids", () => {
   });
 });
 
-describe("physics question bank (games shape)", async () => {
+describe("physics question bank", async () => {
   const { PHYSICS_QUESTIONS, PHYSICS_BANK } = await import("@/data/questions.fizika");
   it("every physics skill has ≥ 3 questions; answer ∈ choices; unique choices and ids", () => {
     expect(new Set(PHYSICS_QUESTIONS.map((q) => q.id)).size).toBe(PHYSICS_QUESTIONS.length);

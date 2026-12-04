@@ -4,13 +4,12 @@ import { expect, test } from "@playwright/test";
 
 const TABS = [
   { label: "Darslar", path: /\/fan\/matematika$/ },
-  { label: "O'yinlar", path: /\/games$/ },
   { label: "Ustoz", path: /\/tutors$/ },
   { label: "Profil", path: /\/profile$/ },
   { label: "Dunyo", path: /\/home$/ },
 ];
 
-test("tab bar persists across all 5 tabs (same node, no page load)", async ({ page }) => {
+test("tab bar persists across all 4 tabs (same node, no page load)", async ({ page }) => {
   await page.route("**/api/tts**", (r) => r.fulfill({ status: 204 }));
   const r = await page.request.post("/api/user", { data: { nickname: "Tabs", grade: 6, characterId: "blokbek" } });
   expect(r.ok()).toBeTruthy();
@@ -40,15 +39,15 @@ test("tab bar persists across all 5 tabs (same node, no page load)", async ({ pa
       const w = window as unknown as { __tabsNoReload?: boolean; __tabsNode?: Element };
       return { tagged: el?.dataset.persist === "1", sameNode: !!el && el === w.__tabsNode, noReload: w.__tabsNoReload === true, navy: el?.classList.contains("navy") };
     });
-    expect(same, tab.label).toEqual({ tagged: true, sameNode: true, noReload: true, navy: false }); // games-v4: the hub's bar is white too
+    expect(same, tab.label).toEqual({ tagged: true, sameNode: true, noReload: true, navy: false });
   }
   expect(loads).toBe(0);
 });
 
-test("routes without tabs (a game, qulaylik, legal, v4 full-screen sub-screens) hide the bar", async ({ page }) => {
+test("routes without tabs (qulaylik, legal, v4 full-screen sub-screens) hide the bar", async ({ page }) => {
   await page.route("**/api/tts**", (r) => r.fulfill({ status: 204 }));
   await page.request.post("/api/user", { data: { nickname: "Tabs", grade: 6, characterId: "blokbek" } });
-  for (const path of ["/games/tower", "/qulaylik", "/maxfiylik", "/settings", "/rewards", "/tutors/ask", "/review", "/parent", "/onboarding"]) {
+  for (const path of ["/qulaylik", "/maxfiylik", "/settings", "/rewards", "/tutors/ask", "/review", "/parent", "/onboarding"]) {
     await page.goto(path);
     await expect(page.locator("main").first()).toBeVisible();
     await expect(page.getByTestId("tabbar"), path).toHaveCount(0);
@@ -60,4 +59,16 @@ test("design v4: the unit path keeps the tab bar (Darslar lit)", async ({ page }
   await page.request.post("/api/user", { data: { nickname: "Tabs", grade: 6, characterId: "blokbek" } });
   await page.goto("/tower/kasrlar?course=matematika");
   await expect(page.getByTestId("tabbar").getByRole("link", { name: "Darslar", exact: true })).toHaveAttribute("aria-current", "page");
+});
+
+test("4 tabs only, and old game links (/games/*) land on home instead of a 404", async ({ page }) => {
+  await page.route("**/api/tts**", (r) => r.fulfill({ status: 204 }));
+  await page.request.post("/api/user", { data: { nickname: "Tabs", grade: 6, characterId: "blokbek" } });
+  await page.goto("/home");
+  await expect(page.getByTestId("tabbar").getByRole("link")).toHaveCount(4);
+  for (const path of ["/games", "/games/speed?skill=frac-add-unlike", "/games/tower"]) {
+    const res = await page.goto(path);
+    expect(res?.status(), path).toBeLessThan(400);
+    await expect(page, path).toHaveURL(/\/home$/);
+  }
 });
