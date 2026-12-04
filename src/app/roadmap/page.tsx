@@ -12,6 +12,7 @@ import { useMe } from "@/lib/client/me";
 import { getCharacter } from "@/config/characters";
 import { SUBJECTS, SUBJECT_BY_ID } from "@/config/mathTopics";
 import { ArrowIcon } from "@/components/ui/icons";
+import { MainButton } from "@/components/ui/Button";
 
 const RoadmapGraph = lazy(() => import("@/components/roadmap/RoadmapGraph"));
 
@@ -34,7 +35,10 @@ export default function RoadmapPage() {
 
   return (
     <>
-      <ScreenTop title={t.roadmap.title} back="/home" />
+      {/* sticky: the title stays while the ≈ 5 k px list scrolls (B P1-8) */}
+      <div className="sticky top-0 z-20 bg-card" data-testid="roadmap-header">
+        <ScreenTop title={t.roadmap.title} back="/home" />
+      </div>
       <div className="flex flex-col gap-4 px-[18px] pb-8 md:px-2">
         {roadmap && <IslandMap roadmap={roadmap} />}
         {roadmap && (
@@ -48,18 +52,18 @@ export default function RoadmapPage() {
           </div>
         )}
         <div className="no-scrollbar -mx-[18px] flex gap-2 overflow-x-auto px-[18px] md:mx-0 md:px-0" role="tablist" aria-label="Fanlar">
-          <button type="button" role="tab" aria-selected={!subject} onClick={() => setSubject(null)} className={`btn min-h-10 flex-none px-4 text-[14px] ${!subject ? "bg-blue text-white" : ""}`}>
+          <button type="button" role="tab" aria-selected={!subject} onClick={() => setSubject(null)} className={`btn min-h-tap flex-none px-4 text-[14px] ${!subject ? "bg-blue text-white" : ""}`}>
             {t.home.all}
           </button>
           {SUBJECTS.map((s) => (
-            <button key={s.id} type="button" role="tab" aria-selected={subject === s.id} onClick={() => setSubject(s.id)} className="btn min-h-10 flex-none px-4 text-[14px]" style={subject === s.id ? { background: s.to, color: "#fff" } : undefined}>
+            <button key={s.id} type="button" role="tab" aria-selected={subject === s.id} onClick={() => setSubject(s.id)} className="btn min-h-tap flex-none px-4 text-[14px]" style={subject === s.id ? { background: s.to, color: "#fff" } : undefined}>
               {s.title}
             </button>
           ))}
         </div>
         <div className="flex gap-2" role="tablist" aria-label="Ko'rinish">
           {(["list", "graph"] as const).map((v) => (
-            <button key={v} type="button" role="tab" aria-selected={view === v} onClick={() => setView(v)} className={`btn min-h-10 flex-1 text-[14px] ${view === v ? "bg-ink text-white" : "btn-soft"}`}>
+            <button key={v} type="button" role="tab" aria-selected={view === v} onClick={() => setView(v)} className={`btn min-h-tap flex-1 text-[14px] ${view === v ? "bg-ink text-white" : "btn-soft"}`}>
               {v === "list" ? t.roadmap.listView : t.roadmap.mapView}
             </button>
           ))}
@@ -80,6 +84,12 @@ export default function RoadmapPage() {
           <Link href="/diagnostic" className="btn btn-primary w-full">
             {t.home.diagnostic}
           </Link>
+        )}
+        {/* the one primary action stays in reach on the long list: sticky just above the tab bar (B P1-8) */}
+        {roadmap?.currentId && (
+          <div className="sticky bottom-[calc(var(--tabbar-h,84px)+4px)] z-10 -mx-[18px] bg-card px-[18px] pt-2 pb-1 before:pointer-events-none before:absolute before:inset-x-0 before:-top-4 before:h-4 before:bg-linear-to-t before:from-card before:to-transparent md:bottom-4 md:mx-0 md:bg-transparent md:px-0 md:before:hidden" data-testid="roadmap-continue">
+            <MainButton href={`/lesson/${roadmap.currentId}`}>{t.roadmap.continue}</MainButton>
+          </div>
         )}
       </div>
     </>

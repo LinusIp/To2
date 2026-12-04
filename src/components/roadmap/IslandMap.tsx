@@ -6,6 +6,7 @@ import Link from "next/link";
 import type { Roadmap, RoadmapNode } from "@/lib/learning/roadmap";
 import { isOpen, lockReason } from "@/lib/learning/access";
 import { CheckIcon, LockIcon } from "@/components/ui/icons";
+import { sx } from "@/i18n/uz-screens";
 
 const NODES: [number, number][] = [[0.174, 0.714], [0.448, 0.754], [0.618, 0.661], [0.421, 0.491], [0.335, 0.305], [0.662, 0.336]];
 const ROUTE = "17.4,71.4 23.0,72.0 28.4,72.9 33.8,73.9 39.3,74.8 44.8,75.4 50.4,75.1 55.6,73.8 59.8,71.4 61.8,66.1 60.3,62.7 57.5,59.5 54.2,56.6 50.5,53.9 46.3,51.5 42.1,49.1 37.9,46.7 34.0,44.1 31.0,41.1 28.7,37.8 28.7,32.2 33.5,30.5 39.1,30.0 44.7,30.0 50.3,30.3 55.6,31.5 60.8,32.8 66.2,33.6";
@@ -26,7 +27,7 @@ export default function IslandMap({ roadmap }: { roadmap: Roadmap }) {
   const done = s.all.filter((n) => n.status === "mastered").length;
   const cur = s.nodes.find((n) => n.id === roadmap.currentId) ?? s.nodes.find((n) => isOpen(n) && n.status !== "mastered");
   return (
-    <section aria-label={s.section} className="relative -mx-4.5 overflow-hidden rounded-b-lg bg-linear-to-b from-blue-400 via-blue-300 to-blue-200 pb-24 md:mx-0 md:rounded-lg">
+    <section aria-label={sx.path.island(s.section)} className="relative -mx-4.5 overflow-hidden rounded-b-lg bg-linear-to-b from-blue-400 via-blue-300 to-blue-200 pb-24 md:mx-0 md:rounded-lg">
       <span className="absolute top-[18%] -right-6 h-6 w-28 rounded-full bg-white/75" aria-hidden />
       <span className="absolute bottom-[26%] -left-5 h-5 w-24 rounded-full bg-white/75" aria-hidden />
       <div className="relative -mx-3.5 mt-1">
@@ -38,7 +39,7 @@ export default function IslandMap({ roadmap }: { roadmap: Roadmap }) {
           const style = { left: `${x * 100}%`, top: `${y * 100}%` };
           if (i === 5)
             return (
-              <span key="goal" className="island-node goal" style={style} aria-label="Bo'lim yakuni">
+              <span key="goal" className="island-node goal" style={style} role="img" aria-label="Bo'lim yakuni">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
                   <path d="M7 4h10v5a5 5 0 01-10 0zM4 5h3v3a3 3 0 01-3-3zM20 5h-3v3a3 3 0 003-3zM10 15h4v3h3v3H7v-3h3z" />
                 </svg>
@@ -72,7 +73,7 @@ export default function IslandMap({ roadmap }: { roadmap: Roadmap }) {
             {s.nodes.indexOf(cur) + 1}
           </span>
           <span className="min-w-0 flex-1 text-left">
-            <span className="block truncate text-body font-black text-ink">{cur.title}</span>
+            <span className="line-clamp-2 block text-body leading-tight font-black text-ink">{cur.title}</span>
             <span className="block text-caption font-bold text-mut">
               {s.section} · {done}/{s.all.length} dars
             </span>

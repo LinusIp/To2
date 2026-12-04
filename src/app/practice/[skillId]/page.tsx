@@ -356,20 +356,23 @@ export default function QuizPage({ params }: { params: Promise<{ skillId: string
   return (
     <main className="v4s-screen mx-auto w-full max-w-2xl" data-testid="practice">
       <LessonHeader value={((results.length + (answered ? 1 : 0)) / total) * 100} label={t.quiz.progress(qNo, total)} onExit={() => setLeaving(true)} exitLabel={t.quiz.close} combo={combo} />
-      <div className="sr-only" data-testid="quiz-progress">
-        {qNo}/{total}
-      </div>
 
       <form
         id="quiz-form"
-        className="v4s-body flex flex-col gap-3"
+        className="v4s-body flex flex-col gap-3 md:justify-center"
         data-answer-mode={am ?? ""}
         onSubmit={(e) => {
           e.preventDefault();
           if (filled && !locked) void submit(value.trim());
         }}
       >
-        <Eyebrow tone="purple">{mode === "review" ? sx.review.title : sx.practice.eyebrow}</Eyebrow>
+        {/* the eyebrow + a visible "1/N" counter (B P2-7: the diagnostic has one, practice did not) */}
+        <div className="flex items-center justify-between gap-3">
+          <Eyebrow tone="purple">{mode === "review" ? sx.review.title : sx.practice.eyebrow}</Eyebrow>
+          <span className="rounded-pill bg-ground-2 px-2.5 py-0.5 text-[13px] font-black text-ink-2 tabular-nums" data-testid="quiz-progress">
+            {qNo}/{total}
+          </span>
+        </div>
         <h1 className={inPrompt ? "sr-only" : `m-0 ${isSum ? "text-[26px]" : "text-[20px] leading-snug"} font-black text-ink`} data-testid="quiz-question" data-key={p?.key ?? ""}>
           {p ? uzDecimal(p.q) : t.common.loading}
         </h1>

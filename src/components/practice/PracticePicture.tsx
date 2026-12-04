@@ -203,11 +203,12 @@ function Pie({ cx, cy, r, f }: { cx: number; cy: number; r: number; f: Frac }) {
   );
 }
 
-/** "2/7 + 3/7 = ?": two circles, the sign, "=", and a dashed "?" circle, on the white question card */
+/** "2/7 + 3/7 = ?": two circles, the sign, "=", and a dashed "?" circle, on the white question card (≈ 10 % taller than
+ *  the first cut — 106 / 123 px — so the pies match the v4 Q mockup's ≈ 68 px) */
 function FractionSum({ a, op, b, compact }: { a: Frac; op: string; b: Frac; compact: boolean }) {
   const t = { fontFamily: "var(--font-body)", fontWeight: 900, fill: color.mut, textAnchor: "middle" as const, dominantBaseline: "central" as const };
   return (
-    <svg viewBox="0 0 330 110" className={`block w-full ${compact ? "h-24" : "h-28"}`} aria-hidden="true" data-picture="fractions">
+    <svg viewBox="0 0 330 110" className={`block w-full ${compact ? "h-[106px]" : "h-[123px]"}`} aria-hidden="true" data-picture="fractions">
       <Pie cx={55} cy={55} r={34} f={a} />
       <text x={112} y={57} fontSize={30} {...t}>{op}</text>
       <Pie cx={169} cy={55} r={34} f={b} />

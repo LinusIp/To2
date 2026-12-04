@@ -51,9 +51,10 @@ function Tile({ n, roadmap }: { n: RoadmapNode; roadmap: Roadmap }) {
   return (
     <div className="flex items-center gap-2">
     <Link href={`/lesson/${n.id}`} className="card flex min-w-0 flex-1 items-center gap-3 px-3.5 py-3 no-underline">
-      <span className={`grid h-9 w-9 flex-none place-items-center rounded-xl text-[15px] font-black ${optional ? "bg-soft text-mut" : "bg-[#fff3d1] text-gold-dark"}`}>{n.order || "+"}</span>
+      <span className={`grid h-9 w-9 flex-none place-items-center rounded-xl text-[15px] font-black ${optional ? "bg-soft text-mut" : "bg-[#fff3d1] text-xp-ink"}`}>{n.order || "+"}</span>
       <span className="flex-1 text-[15px] font-extrabold">{n.title}</span>
-      <span className={`text-[12px] font-black ${optional ? "text-mut" : "text-gold-dark"}`}>{n.started ? t.roadmap.resume : optional ? t.roadmap.status.optional : t.roadmap.status.next}</span>
+      {/* xp-ink (#9a6a00, 4.75:1 on white), not gold-dark (2.83:1, axe serious — B P1-7) */}
+      <span className={`text-[12px] font-black ${optional ? "text-mut" : "text-xp-ink"}`}>{n.started ? t.roadmap.resume : optional ? t.roadmap.status.optional : t.roadmap.status.next}</span>
     </Link>
     <PracticeButton n={n} />
     </div>

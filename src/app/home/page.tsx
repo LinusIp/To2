@@ -97,7 +97,7 @@ export default function HomePage() {
               <TopicGlyph kind={unitKind(cur.section)} color="var(--color-brand)" size={44} />
               <div className="min-w-0 flex-1">
                 <Eyebrow>{sx.main.lessonOf(cur.section, lessonNo)}</Eyebrow>
-                <h2 className="m-0 truncate text-[18px] leading-tight font-black">{cur.title}</h2>
+                <h2 className="m-0 line-clamp-2 text-[18px] leading-tight font-black">{cur.title}</h2>
               </div>
               <ProgressRing value={today.xp} total={today.goal} label={sx.main.goalRing(today.xp, today.goal)} />
             </div>
