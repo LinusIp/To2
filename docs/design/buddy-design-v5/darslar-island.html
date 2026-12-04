@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390, initial-scale=1">
+<title>Darslar · Natural sonlar oroli — mockup v5</title>
+<!--
+  Buddy design v5 — Darslar unit path as one voxel island (inbox: docs/design/inbox/darslar-island.png).
+  390×844, v4 style, v3ds tokens (docs/design/buddy-design-v4/generator/v3ds.py ≡ src/config/tokens.ts + globals.css).
+  Art: repo files only, by relative path (open this file from the repo checkout):
+    ../../../public/ui/island.webp        the unit island + temple (src/components/screens/art.ts ISLAND)
+    ../../../public/ui/meadow-island.webp the island without the temple (art.ts MEADOW), used small as far islands
+    ../../../public/ui/<tutor>_idle_face.webp / _cheer_half.webp  the learner's tutor
+  States: #state=first | progress | complete | locked   (add &shot to hide the dev toolbar, used for the PNGs)
+  Data: the 6 lessons of "Natural sonlar" from src/data/skills.uz.json, LESSON_XP = 40 (src/lib/learning/tower.ts).
+  The streak "7" and the tutor (Ziyo) are sample values for one learner, not facts.
+-->
+<style>
+@font-face{font-family:Nunito;font-weight:200 1000;font-style:normal;src:url("../../../public/fonts/nunito/nunito-latin.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F}
+@font-face{font-family:Nunito;font-weight:200 1000;font-style:normal;src:url("../../../public/fonts/nunito/nunito-latin-ext.woff2") format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF}
+:root{
+  /* v3ds / tokens.ts */
+  --ground:#ffffff; --ground-2:#f5f6f8; --line:#e5e7eb; --edge:#d5d9e0;
+  --ink:#1b1f2a; --ink-2:#4b5262; --mut:#667085; --tab-ink:#6b7385;
+  --brand:#2563eb; --brand-pressed:#1a49b8; --brand-soft:#eaf1fe; --brand-ring:#b9d0fb;
+  --cta:#1d8336; --cta-pressed:#156a2b; --success-ink:#145a26;
+  --streak:#ff7a1a; --streak-ink:#c2410c;
+  --xp:#ffb800; --xp-pressed:#c98f00; --xp-icon:#d99a00; --xp-ink:#9a6a00;
+  --sky:#bfe3ff; --sky-soft:#e6f4ff;
+  --block-orange:#e0721a; --block-orange-edge:#a85310;
+  /* globals.css world / node tokens */
+  --world-dirt:#d9b07c; --world-dirt-edge:#b48653;
+  --node-now:#2f8f2a; --node-now-edge:#1f6a1c; --node-now-grass:#5bd04a;
+  --node-next:#c9a27a; --node-next-edge:#9c7752; --node-next-icon:#f6e7d4;
+  --node-boss:#8a93a3; --node-boss-edge:#5f6775; --node-boss-icon:#e5e7eb;
+  --press-sm:3px; --press-md:4px; --press-lg:6px;
+  --r-sm:14px; --r-md:18px; --r-tile:16px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:#dfe3ea}
+body{font-family:Nunito,system-ui,sans-serif;color:var(--ink)}
+button{font-family:inherit}
+a{color:inherit;text-decoration:none}
+
+/* ── the phone ── */
+#phone{position:absolute;left:0;top:0;width:390px;height:844px;overflow:hidden;background:var(--sky)}
+
+/* sky: flat voxel clouds (sky-soft blocks, as PathScreen) */
+.cloud{position:absolute;background:var(--sky-soft);border-radius:6px}
+.cloud::before{content:"";position:absolute;background:var(--sky-soft);border-radius:6px;left:22%;width:52%;top:-60%;height:70%}
+
+/* the island art */
+#island{position:absolute;left:-95px;top:66px;width:580px;height:693px;pointer-events:none;user-select:none}
+
+/* ── header: back · blue unit bar · streak ── */
+header{position:absolute;left:0;right:0;top:0;z-index:20;display:flex;align-items:center;gap:8px;padding:14px 14px 0}
+.round{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:#ffffffeb;color:var(--ink);display:grid;place-items:center;box-shadow:0 3px 0 #0000001f;cursor:pointer}
+.unitbar{flex:1;min-width:0;height:52px;display:flex;align-items:center;gap:8px;padding:0 12px 0 14px;border-radius:var(--r-md);background:var(--brand);color:#fff;box-shadow:0 5px 0 var(--brand-pressed)}
+.unitbar h1{margin:0;flex:1;min-width:0;font:900 17px/1.1 Nunito,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar{flex:none;width:50px;height:10px;border-radius:10px;background:#ffffff4d;overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:10px;background:var(--xp)}
+.count{flex:none;font:900 15px Nunito,sans-serif}
+.streak{flex:none;height:44px;display:flex;align-items:center;gap:4px;padding:0 10px 0 7px;border-radius:var(--r-sm);background:#ffffffeb;box-shadow:0 3px 0 #0000001f;color:var(--streak-ink);font:900 16px Nunito,sans-serif}
+.streak svg{color:var(--streak)}
+
+/* ── path ── */
+#path{position:absolute;inset:0;z-index:5}
+.trail{position:absolute;width:26px;height:18px;border-radius:4px;background:var(--world-dirt);box-shadow:0 4px 0 var(--world-dirt-edge)}
+.stop{position:absolute;display:grid;place-items:center;border:0;padding:0;cursor:pointer;border-radius:var(--r-tile);
+  background:var(--top);color:var(--icon,#fff);box-shadow:0 var(--press-lg) 0 var(--side),0 10px 0 rgba(0,0,0,.13);
+  transition:transform .08s ease,box-shadow .08s ease}
+.stop:active,.stop[data-pressed]{transform:translateY(var(--press-lg));box-shadow:0 0 0 transparent}
+.stop:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
+.stop[data-grass]{border-top:10px solid var(--grass)}
+.stop[data-k="done"]{--top:var(--xp);--side:var(--xp-pressed)}
+.stop[data-k="done"] .star{stroke:var(--xp-ink);stroke-width:1.6}
+.stop[data-k="now"]{--top:var(--node-now);--side:var(--node-now-edge);--grass:var(--node-now-grass)}
+.stop[data-k="lock"]{--top:var(--block-orange);--side:var(--block-orange-edge)}
+.stop[data-k="later"]{--top:var(--node-next);--side:var(--node-next-edge);--icon:var(--node-next-icon)}
+.stop[data-k="boss"]{--top:var(--node-boss);--side:var(--node-boss-edge);--icon:var(--node-boss-icon)}
+.stop[data-k="bossopen"]{--top:var(--node-now);--side:var(--node-now-edge);--grass:var(--node-now-grass)}
+.badge{position:absolute;right:-7px;top:-9px;width:24px;height:24px;border-radius:50%;background:var(--cta);color:#fff;display:grid;place-items:center;box-shadow:0 0 0 3px #fff}
+.badge.lock{background:var(--node-boss-edge)}
+.ring{position:absolute;inset:-9px;border-radius:24px;box-shadow:0 0 0 4px #fff;pointer-events:none;animation:ring 1.8s ease-in-out infinite}
+@keyframes ring{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(1.07)}}
+
+/* callout over the current stop (tutor face + lesson + XP) */
+.callout{position:absolute;z-index:8;display:flex;align-items:center;gap:10px;padding:8px 12px 8px 8px;border-radius:var(--r-tile);background:#fff;box-shadow:0 4px 0 rgba(0,0,0,.12);animation:pop .35s cubic-bezier(.2,.9,.3,1.4) both}
+.callout::after{content:"";position:absolute;left:var(--tail,50%);bottom:-8px;width:16px;height:16px;margin-left:-8px;background:#fff;transform:rotate(45deg);border-radius:3px}
+.callout img{flex:none;width:40px;height:40px;border-radius:50%;background:var(--ground-2);object-fit:cover}
+.callout .eb{display:block;white-space:nowrap;font:900 11px/1.2 Nunito,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--success-ink)}
+.callout .tt{display:block;font:900 14px/1.2 Nunito,sans-serif;color:var(--ink)}
+.callout .row{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:2px}
+.callout .xp{display:inline-flex;white-space:nowrap;align-items:center;gap:2px;font:900 13px/1 Nunito,sans-serif;color:var(--xp-ink)}
+.callout .xp svg{color:var(--xp-icon);width:14px;height:14px}
+.callout>span:last-child{flex:1;min-width:0}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+
+/* toast (src/components/ui/Toast.tsx, tone info) */
+.toast{position:absolute;left:50%;bottom:96px;z-index:30;transform:translateX(-50%);display:flex;align-items:center;gap:10px;max-width:350px;padding:12px 18px 12px 14px;border-radius:var(--r-tile);background:var(--ink);color:#fff;box-shadow:0 4px 0 var(--ink-2);font:900 14px/1.3 Nunito,sans-serif;white-space:nowrap}
+.toast small{display:block;font:700 13px/1.3 Nunito,sans-serif;color:#d5d9e0}
+
+/* ── tab bar: 4 tabs (TabShell.tsx) ── */
+nav.tabbar{position:absolute;left:0;right:0;bottom:0;z-index:25;height:76px;padding:8px 10px 16px;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:#fff;box-shadow:0 -2px 0 var(--line)}
+nav.tabbar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;height:52px;border:2px solid transparent;border-radius:14px;color:var(--tab-ink);font:900 11px/1.15 Nunito,sans-serif;letter-spacing:.03em}
+nav.tabbar a[aria-current="page"]{color:var(--brand);background:var(--brand-soft);border-color:var(--brand-ring)}
+
+@media (prefers-reduced-motion:reduce){.ring,.callout{animation:none}.stop{transition:none}}
+
+/* ── dev toolbar (outside the 390 px frame; hidden with &shot) ── */
+#dev{position:absolute;left:410px;top:16px;width:260px;padding:14px;border-radius:14px;background:#fff;box-shadow:0 3px 0 var(--line);font:800 13px/1.4 Nunito,sans-serif;color:var(--ink-2)}
+#dev b{display:block;margin-bottom:8px;color:var(--ink);font-weight:900}
+#dev button{display:block;width:100%;min-height:44px;margin:0 0 8px;border:2px solid var(--edge);border-radius:12px;background:#fff;box-shadow:0 3px 0 var(--edge);font:900 14px Nunito,sans-serif;color:var(--ink);text-align:left;padding:0 12px;cursor:pointer}
+#dev button[aria-pressed="true"]{border-color:#84aef7;background:var(--brand-soft);color:var(--brand)}
+#dev p{margin:6px 0 0}
+body.shot #dev{display:none}
+</style>
+</head>
+<body>
+<div id="phone">
+  <!-- sky -->
+  <span class="cloud" style="left:-24px;top:150px;width:96px;height:26px"></span>
+  <span class="cloud" style="left:300px;top:96px;width:120px;height:30px"></span>
+  <span class="cloud" style="left:322px;top:300px;width:90px;height:24px"></span>
+  <!-- the unit island + its temple (= the unit test) -->
+  <img id="island" src="../../../public/ui/island.webp" alt="" width="792" height="947">
+
+  <header>
+    <button class="round" aria-label="Orqaga" title="Orqaga"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="unitbar">
+      <h1 id="title">Natural sonlar</h1>
+      <span class="bar" role="progressbar" aria-label="Natural sonlar: bajarilgan darslar" aria-valuemin="0" aria-valuemax="6" id="bar"><i id="barfill"></i></span>
+      <span class="count" id="count" aria-hidden="true">0/6</span>
+    </div>
+    <a class="streak" href="#" aria-label="Seriya: 7 kun" title="Seriya: 7 kun" data-sample="streak"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8c.6 3.6 5.6 5.6 5.6 11a5.6 5.6 0 0 1-11.2 0c0-2.8 1.6-4 2-6.6 1.5 1.1 2.4 2.6 2.4 4.4 1.2-2 1.4-5.6 1.2-8.8z"/></svg>7</a>
+  </header>
+
+  <div id="path"></div>
+  <div id="toast" hidden></div>
+
+  <nav class="tabbar" aria-label="Asosiy bo‘limlar">
+    <a href="#" aria-label="Dunyo"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11L12 4l8.5 7"/><path d="M6 9.5V20h12V9.5"/></svg><span>Dunyo</span></a>
+    <a href="#" aria-label="Darslar" aria-current="page"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4L3.5 6v14L9 18l6 2 5.5-2V4L15 6z"/><path d="M9 4v14M15 6v14"/></svg><span>Darslar</span></a>
+    <a href="#" aria-label="Ustoz"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 21c1-4 3.9-6 7.5-6s6.5 2 7.5 6"/></svg><span>Ustoz</span></a>
+    <a href="#" aria-label="Profil"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 21c1-4 3.9-6 7.5-6s6.5 2 7.5 6"/></svg><span>Profil</span></a>
+  </nav>
+</div>
+
+<aside id="dev" aria-label="Dev toolbar">
+  <b>Holat (state)</b>
+  <button data-s="first">1 · Birinchi kirish (0/6)</button>
+  <button data-s="progress">2 · Jarayonda (3/6)</button>
+  <button data-s="complete">3 · Bo‘lim tugadi (6/6)</button>
+  <button data-s="locked">4 · Yopiq dars bosildi</button>
+  <p>Hash: <code>#state=…</code>, add <code>&amp;shot</code> to hide this panel. The 390×844 frame is at the top left.</p>
+</aside>
+
+<script>
+// Real data: src/data/skills.uz.json, section "Natural sonlar" (path order = prereq order)
+const LESSONS = [
+  "Natural sonlar va xona birliklari",
+  "Natural sonlarni qo‘shish va ayirish",
+  "Natural sonlarni ko‘paytirish",
+  "Natural sonlarni bo‘lish",
+  "Amallar tartibi",
+  "Sonning kvadrati va kubi",
+];
+const LESSON_XP = 40;            // src/lib/learning/tower.ts
+const TUTOR = "ziyo";            // sample: v4Tutor(user.characterId) falls back to Ziyo
+// stop centres on the 390×844 frame, bottom → top, along the island's paved road (island at left −95, top 66, 580 wide)
+const POS = [[116, 690], [274, 616], [116, 542], [274, 470], [116, 398], [262, 328]];
+const BOSS = [292, 242];          // the temple's steps = Qal'a — sinov (unit test)
+const NODE_STATE = { done: "bajarilgan", now: "hozirgi dars", next: "keyingi", locked: "yopiq", boss: "bo‘lim sinovi" }; // ui.v4.nodeState
+
+const STATES = {
+  first:    { done: 0 },
+  progress: { done: 3 },
+  complete: { done: 6 },
+  locked:   { done: 3, toastOn: 4 },
+};
+
+const svg = (d, s = 24, extra = "") => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${extra}>${d}</svg>`;
+const STAR = '<path class="star" d="M12 2.8l2.8 5.8 6.3.9-4.6 4.5 1.1 6.3L12 17.3l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z" fill="currentColor"/>';
+const STAR_FILL = (s) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true"><path class="star" d="M12 2.8l2.8 5.8 6.3.9-4.6 4.5 1.1 6.3L12 17.3l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z" fill="#fff" stroke-linejoin="round"/></svg>`;
+const STAR_PLAIN = (s) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.5 1.1 6.3L12 17.3l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z" fill="currentColor"/></svg>`;
+const LOCK = (s) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="currentColor" stroke="none"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>`;
+const CHECK = svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 15, 'stroke-width="3.4"');
+const TROPHY = (s) => svg('<path d="M8 21h8M12 16.5V21M7 3.5h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>', s);
+const BOLT = '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.5 2L4.5 13.5h6.5L10 22l9.5-12H13z"/></svg>';
+
+function render(name) {
+  const st = STATES[name] || STATES.first;
+  const n = LESSONS.length, done = st.done, allDone = done === n;
+  // title + progress
+  document.getElementById("count").textContent = `${done}/${n}`;
+  document.getElementById("barfill").style.width = `${(done / n) * 100}%`;
+  document.getElementById("bar").setAttribute("aria-valuenow", done);
+
+  let html = "";
+  // dirt trail: 3 stones between neighbouring stops (PathScreen), and 2 up to the temple
+  const pts = [...POS, BOSS];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [ax, ay] = pts[i], [bx, by] = pts[i + 1];
+    const fs = i === pts.length - 2 ? [0.4, 0.62] : [0.3, 0.5, 0.7];
+    for (const f of fs) html += `<span class="trail" style="left:${Math.round(ax + (bx - ax) * f - 13)}px;top:${Math.round(ay + (by - ay) * f - 9)}px"></span>`;
+  }
+
+  // the stops
+  let calloutAt = null;
+  LESSONS.forEach((title, i) => {
+    const [x, y] = POS[i];
+    let k, icon, size = 60, extra = "", label;
+    if (i < done) { k = "done"; icon = STAR_FILL(30); extra = `<span class="badge">${CHECK}</span>`; label = `${i + 1}-dars, ${NODE_STATE.done}: ${title}`; }
+    else if (i === done) { k = "now"; size = 76; icon = STAR_PLAIN(34); extra = `<span class="ring"></span>`; label = `${i + 1}-dars, ${NODE_STATE.now}: ${title}`; calloutAt = i; }
+    else if (i === done + 1) { k = "lock"; icon = LOCK(28); label = `${i + 1}-dars, ${NODE_STATE.locked}: ${title}. Avval ${i}-darsni tugating`; }
+    else { k = "later"; icon = STAR_PLAIN(28); label = `${i + 1}-dars, ${NODE_STATE.locked}: ${title}`; }
+    const pressed = st.toastOn === i ? " data-pressed" : "";
+    const grass = k === "now" ? " data-grass" : "";
+    const tag = k === "lock" || k === "later" ? "button" : "a";
+    html += `<${tag} class="stop" data-k="${k}"${grass}${pressed} ${tag === "a" ? 'href="#"' : 'type="button"'} aria-label="${label}" title="${label}" ${k === "now" ? 'aria-current="step"' : ""} style="left:${x - size / 2}px;top:${y - size / 2}px;width:${size}px;height:${size}px">${icon}${extra}</${tag}>`;
+  });
+
+  // the unit test at the temple
+  {
+    const [x, y] = BOSS, size = allDone ? 68 : 56;
+    const k = allDone ? "bossopen" : "boss";
+    const label = allDone ? `Qal'a — sinov, ${NODE_STATE.boss}` : `Qal'a — sinov, ${NODE_STATE.locked}. Hamma darslarni tugatsangiz, qal'a ochiladi`;
+    const tag = allDone ? "a" : "button";
+    html += `<${tag} class="stop" data-k="${k}"${allDone ? " data-grass" : ""} ${tag === "a" ? 'href="#"' : 'type="button"'} aria-label="${label}" title="${label}" style="left:${x - size / 2}px;top:${y - size / 2}px;width:${size}px;height:${size}px">${TROPHY(allDone ? 30 : 26)}${allDone ? '<span class="ring"></span>' : `<span class="badge lock">${LOCK(13)}</span>`}</${tag}>`;
+  }
+
+  // callout: the current lesson (or the unit test when all is done)
+  // beside the stop (never above it: the stop two rows up is on the same side), tail pointing at it
+  const W = 216;
+  if (calloutAt !== null) {
+    const [x, y] = POS[calloutAt];
+    const right = x < 195; // stop on the left half → callout on its right
+    const left = right ? x + 38 + 12 : x - 38 - 12 - W;
+    html += `<div class="callout side ${right ? "r" : "l"}" aria-hidden="true" style="left:${left}px;top:${y}px;width:${W}px">
+      <img src="../../../public/ui/${TUTOR}_idle_face.webp" alt="">
+      <span><span class="row"><span class="eb">Hozirgi dars</span><span class="xp">${BOLT}+${LESSON_XP} XP</span></span><span class="tt">${LESSONS[calloutAt]}</span></span></div>`;
+  } else if (allDone) {
+    const [x, y] = BOSS;
+    const left = x - 34 - 14 - W;
+    html += `<div class="callout side l" aria-hidden="true" style="left:${left}px;top:${y}px;width:${W}px">
+      <img src="../../../public/ui/${TUTOR}_cheer_half.webp" alt="" style="object-position:50% 12%">
+      <span><span class="eb">Qal'a — sinov</span><span class="tt">Yakuniy sinov · butun mavzu</span></span></div>`;
+  }
+
+  document.getElementById("path").innerHTML = html;
+
+  // toast for a tapped locked stop (lockReason in src/lib/learning/access.ts)
+  const t = document.getElementById("toast");
+  if (st.toastOn !== undefined) {
+    const blocker = st.toastOn; // 1-based number of the lesson that blocks it = toastOn (0-based index of the locked one)
+    t.className = "toast"; t.hidden = false; t.setAttribute("role", "status");
+    t.innerHTML = `${LOCK(20)}<span>Avval ${blocker}-darsni tugating<small>${blocker}. ${LESSONS[blocker - 1]}</small></span>`;
+  } else { t.hidden = true; t.innerHTML = ""; }
+
+  document.querySelectorAll("#dev button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.s === name)));
+}
+
+function fromHash() {
+  const h = new URLSearchParams(location.hash.slice(1));
+  document.body.classList.toggle("shot", h.has("shot"));
+  render(h.get("state") || "first");
+}
+document.querySelectorAll("#dev button").forEach((b) => b.addEventListener("click", () => { location.hash = `state=${b.dataset.s}`; }));
+window.addEventListener("hashchange", fromHash);
+fromHash();
+</script>
+<style>
+/* callout left of the temple's test tile: tail on the right */
+.callout.side{transform:translateY(-50%);animation:none}
+.callout.side::after{bottom:auto;top:50%;margin:-8px 0 0}
+.callout.l::after{left:auto;right:-7px}
+.callout.r::after{left:-7px}
+</style>
+</body>
+</html>

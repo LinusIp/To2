@@ -1161,6 +1161,27 @@ html[data-calm] :is(.btn, .btn-primary):active:not(:disabled),
 .v4-chest[data-open] { border-top-width: 8px; }
 .v4-chest[data-open]::after { background: var(--color-success-line); }
 .v4-trail { display: block; width: 26px; height: 18px; border-radius: 4px; background: var(--color-world-dirt); box-shadow: 0 4px 0 var(--color-world-dirt-edge); }
+/* ── the unit island path (design v5, src/components/tower/PathScreen.tsx + ui/v4/Voxel.tsx PathNode) ── */
+/* the current stop's (and the open unit test's) white ring; it pulses, except under reduced motion / calm mode.
+   With a grass lip (a border-top) the ring's box starts under the lip, so its top is pulled up by --grass-h. */
+.v4-island-ring { position: absolute; top: calc(-9px - var(--grass-h, 0px)); right: -9px; bottom: -9px; left: -9px; border-radius: 24px; box-shadow: 0 0 0 4px var(--color-white); pointer-events: none; animation: v4-island-ring 1.8s ease-in-out infinite; }
+@keyframes v4-island-ring { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.35; transform: scale(1.07); } }
+/* a state badge on a stop: green ✓ (done) or a slate lock (the locked unit test); the white ring keeps it apart */
+.v4-node-badge { position: absolute; right: -7px; top: calc(-9px - var(--grass-h, 0px)); display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--color-cta); color: var(--color-white); box-shadow: 0 0 0 3px var(--color-white); pointer-events: none; }
+.v4-node-badge[data-kind="lock"] { background: var(--color-node-boss-edge); }
+/* the callout beside the current stop: tutor face · eyebrow + XP · the full title on up to 2 lines; tail at the stop */
+.v4-island-callout { position: absolute; z-index: 8; transform: translateY(-50%); }
+.v4-island-callout > div { position: relative; display: flex; align-items: center; gap: 10px; padding: 8px 12px 8px 8px; border-radius: var(--radius-tile, 16px); background: var(--color-white); box-shadow: 0 4px 0 rgba(0, 0, 0, 0.12); }
+.v4-island-callout > div::after { content: ""; position: absolute; top: 50%; width: 16px; height: 16px; margin-top: -8px; background: var(--color-white); transform: rotate(45deg); border-radius: 3px; }
+.v4-island-callout[data-side="right"] > div::after { left: -7px; }
+.v4-island-callout[data-side="left"] > div::after { right: -7px; }
+/* above a tile (the open unit test): the box ends above the anchor, the tail points down at --tail */
+.v4-island-callout[data-side="above"] { transform: translateY(-100%); }
+.v4-island-callout[data-side="above"] > div::after { top: auto; bottom: -7px; left: var(--tail, 50%); margin: 0 0 0 -8px; }
+/* the streak chip in the unit header (HudStat over the sky) */
+.v4-island-streak { height: 44px; padding: 0 10px 0 7px; gap: 4px; background: rgba(255, 255, 255, 0.92); box-shadow: 0 3px 0 rgba(0, 0, 0, 0.12); }
+@media (prefers-reduced-motion: reduce) { .v4-island-ring { animation: none !important; } }
+html[data-calm] .v4-island-ring { animation: none !important; }
 /* speech bubble with a tail on the left */
 .v4-bubble { position: relative; padding: 12px 14px; border: 2px solid var(--color-line); border-radius: var(--radius-tile); background: var(--color-card); font-weight: 800; font-size: 15px; line-height: 1.4; color: var(--color-ink); }
 .v4-bubble::before { content: ""; position: absolute; left: -9px; bottom: 14px; width: 14px; height: 14px; background: var(--color-card); border-left: 2px solid var(--color-line); border-bottom: 2px solid var(--color-line); transform: rotate(45deg); }

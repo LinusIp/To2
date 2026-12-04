@@ -105,6 +105,20 @@ describe("buildTower (Kasrlar)", () => {
     }
   });
 
+  it("lock tiers: the first locked lesson is 'next' (orange on the island), the others 'later'; open stops have none", () => {
+    const tw = buildTower(math, "Kasrlar", demo, 6, art);
+    const locked = tw.stops.filter((s) => s.kind === "lesson" && s.state === "locked");
+    expect(locked.length).toBeGreaterThan(1);
+    expect(locked[0].lockTier).toBe("next");
+    for (const s of locked.slice(1)) expect(s.lockTier).toBe("later");
+    for (const s of tw.stops.filter((x) => x.state !== "locked" || x.kind === "castle")) expect(s.lockTier).toBeNull();
+    // Natural sonlar for a grade-5 learner with 3 lessons done: lesson 4 is current, lesson 5 waits for it
+    const nat = buildTower(math, "Natural sonlar", { "nat-place-value": 0.9, "nat-add-sub": 0.9, "nat-mul": 0.9 }, 5, art);
+    const next = nat.stops.find((s) => s.lockTier === "next")!;
+    expect(nat.current?.id).toBe("nat-div");
+    expect(next.lockedBy).toBe("nat-div");
+  });
+
   it("everything mastered → castle is Hozir and opens the final test", () => {
     const all = Object.fromEntries(math.skills.map((s) => [s.id, 0.95]));
     const tw = buildTower(math, "Kasrlar", all, 6, art);

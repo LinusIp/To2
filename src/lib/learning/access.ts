@@ -10,8 +10,17 @@ export const isOpen = (n: Pick<RoadmapNode, "status">) => n.status !== "locked";
 export function lockReason(roadmap: Roadmap, node: RoadmapNode): string | null {
   if (isOpen(node)) return null;
   const b = node.lockedBy ? roadmap.nodes.find((n) => n.id === node.lockedBy) : undefined;
-  if (!b) return "Avval oldingi darslarni tugating";
-  return b.order > 0 ? `Avval ${b.order}-darsni tugating` : `Avval «${b.title}» darsini tugating`;
+  return lockText(b);
+}
+
+/**
+ * The words of a lock reason for a blocking lesson: its number if it has one ("Avval 4-darsni tugating"), else its
+ * title ("Avval «…» darsini tugating"). `order` is the number the learner sees on that screen: the roadmap order in
+ * lockReason(), the stop number on a unit's island path (src/components/tower/PathScreen.tsx).
+ */
+export function lockText(blocker: { order: number; title: string } | undefined | null): string {
+  if (!blocker) return "Avval oldingi darslarni tugating";
+  return blocker.order > 0 ? `Avval ${blocker.order}-darsni tugating` : `Avval «${blocker.title}» darsini tugating`;
 }
 
 /**

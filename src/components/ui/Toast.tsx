@@ -1,21 +1,25 @@
 "use client";
 // Tiny toast system: toast("Saqlandi!", "success") from anywhere; <Toaster/> renders them (aria-live).
-import { useSyncExternalStore } from "react";
+// Optional 4th arg: { sub, icon } adds a second, smaller line under the text and a leading icon (e.g. the unit path's
+// "Avval 4-darsni tugating" + "4. Natural sonlarni bo'lish"). Existing one-line callers are unchanged.
+import { useSyncExternalStore, type ReactNode } from "react";
 
 type Tone = "info" | "success" | "error";
 interface Item {
   id: number;
   text: string;
   tone: Tone;
+  sub?: string;
+  icon?: ReactNode;
 }
 let items: Item[] = [];
 let seq = 0;
 const subs = new Set<() => void>();
 const emit = () => subs.forEach((f) => f());
 
-export function toast(text: string, tone: Tone = "info", ms = 2600) {
+export function toast(text: string, tone: Tone = "info", ms = 2600, opts: { sub?: string; icon?: ReactNode } = {}) {
   const id = ++seq;
-  items = [...items, { id, text, tone }].slice(-3);
+  items = [...items, { id, text, tone, sub: opts.sub, icon: opts.icon }].slice(-3);
   emit();
   setTimeout(() => {
     items = items.filter((i) => i.id !== id);
@@ -47,9 +51,21 @@ export function Toaster() {
         <div
           key={i.id}
           role={i.tone === "error" ? "alert" : "status"}
-          className={`toast-up max-w-full rounded-tile px-5 py-3 text-small font-black ${TONE[i.tone]}`}
+          className={`toast-up max-w-full rounded-tile px-5 py-3 text-small font-black ${i.icon ? "flex items-center gap-2.5 pl-3.5" : ""} ${TONE[i.tone]}`}
         >
-          {i.text}
+          {i.icon && (
+            <span aria-hidden className="flex flex-none">
+              {i.icon}
+            </span>
+          )}
+          {i.sub ? (
+            <span className="min-w-0">
+              <span className="block">{i.text}</span>
+              <span className="block text-[13px] leading-snug font-bold text-edge">{i.sub}</span>
+            </span>
+          ) : (
+            i.text
+          )}
         </div>
       ))}
     </div>

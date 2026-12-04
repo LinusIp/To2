@@ -1,0 +1,82 @@
+[
+ {
+  "name": "Path",
+  "mock": "Path.dc.html",
+  "route": "/tower/kasrlar",
+  "status": 200,
+  "final": "/tower/kasrlar",
+  "errors": [],
+  "px": 62.2,
+  "block": 74.1,
+  "sizes": [
+   390,
+   844,
+   390,
+   844
+  ]
+ },
+ {
+  "name": "island-first",
+  "mock": "v5 darslar-island #first",
+  "route": "/tower/natural-sonlar",
+  "status": 200,
+  "final": "/tower/natural-sonlar",
+  "errors": [],
+  "px": 68.4,
+  "block": 77.7,
+  "sizes": [
+   390,
+   844,
+   390,
+   844
+  ]
+ },
+ {
+  "name": "island-progress",
+  "mock": "v5 darslar-island #progress",
+  "route": "/tower/natural-sonlar",
+  "status": 200,
+  "final": "/tower/natural-sonlar",
+  "errors": [],
+  "px": 73.3,
+  "block": 80.7,
+  "sizes": [
+   390,
+   844,
+   390,
+   844
+  ]
+ },
+ {
+  "name": "island-complete",
+  "mock": "v5 darslar-island #complete",
+  "route": "/tower/natural-sonlar",
+  "status": 200,
+  "final": "/tower/natural-sonlar",
+  "errors": [],
+  "px": 60.8,
+  "block": 69.4,
+  "sizes": [
+   390,
+   844,
+   390,
+   844
+  ]
+ },
+ {
+  "name": "island-locked",
+  "mock": "v5 darslar-island #locked",
+  "route": "/tower/natural-sonlar",
+  "status": 200,
+  "final": "/tower/natural-sonlar",
+  "errors": [],
+  "px": 69.7,
+  "block": 77.1,
+  "sizes": [
+   390,
+   844,
+   390,
+   844
+  ]
+ }
+]
