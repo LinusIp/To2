@@ -143,7 +143,7 @@ export default function Onboarding() {
         <TutorSays face={face} name={ch.name}>
           {sx.onb.tutorAsk}
         </TutorSays>
-        <div role="radiogroup" aria-label={sx.onb.tutorAsk} className="mt-7 flex flex-col gap-3">
+        <div role="radiogroup" aria-label={sx.onb.tutorAsk} className="mt-10 flex flex-col gap-3">
           {ORDER.map((id) => {
             const c = getCharacter(id);
             const on = id === tutor;
@@ -152,7 +152,7 @@ export default function Onboarding() {
                 <span className="v4s-portrait h-[68px] w-[68px]" aria-hidden>
                   <img src={tutorArt(id, "wave_half")} alt="" width={68} height={68} />
                 </span>
-                <button type="button" role="radio" aria-checked={on} onClick={() => setTutor(id)} className="ui-ring min-h-tap min-w-0 flex-1 rounded-sm border-0 bg-transparent p-0 text-left">
+                <button type="button" role="radio" aria-checked={on} onClick={() => setTutor(id)} className="ui-ring min-h-tap min-w-0 flex-1 rounded-sm border-0 bg-transparent p-0 text-left leading-[1.36]">
                   <span className="v4s-pick-name block text-[18px] font-black">{c.name}</span>
                   <span className="block text-[13px] font-bold text-mut">{sx.onb.tutors[id].mood}</span>
                   <span className="mt-0.5 block text-[12px] font-extrabold text-ink-2">{sx.onb.tutors[id].how}</span>
@@ -174,7 +174,7 @@ export default function Onboarding() {
         <TutorSays face={face} name={ch.name}>
           {sx.onb.gradeAsk}
         </TutorSays>
-        <div role="radiogroup" aria-label={sx.onb.gradeAsk} className="mt-7 flex flex-col gap-3">
+        <div role="radiogroup" aria-label={sx.onb.gradeAsk} className="mt-10 flex flex-col gap-2.5">
           {[5, 6, 7, 8, 9].map((g) => (
             <OptionRow key={g} selected={g === grade} onClick={() => setGrade(g)} label={<b className="text-[18px] font-black">{sx.onb.grade(g)}</b>} meta={sx.onb.age(g)} />
           ))}
@@ -191,7 +191,7 @@ export default function Onboarding() {
         <TutorSays face={face} name={ch.name}>
           {sx.onb.placementAsk}
         </TutorSays>
-        <ul className="v4s-card m-0 mt-7 list-none px-4 py-2 shadow-none!">
+        <ul className="v4s-card m-0 mt-10 list-none px-4 py-2 shadow-none!">
           {sx.onb.placementFacts.map((f, i) => (
             <li key={f} className="v4s-fact">
               <span className="v4s-fact-icon" aria-hidden>
@@ -222,12 +222,12 @@ export default function Onboarding() {
         <TutorSays face={face} name={ch.name}>
           {sx.onb.goalAsk}
         </TutorSays>
-        <div role="radiogroup" aria-label={sx.onb.goalAsk} className="mt-7 flex flex-col gap-3">
+        <div role="radiogroup" aria-label={sx.onb.goalAsk} className="mt-10 flex flex-col gap-2.5">
           {GOALS.map((g) => (
             <OptionRow key={g.id} selected={g.id === goal} onClick={() => {
                 touched.current.add("goal");
                 setGoal(g.id);
-              }} label={<b className="text-[17px] font-black">{sx.onb.goals[g.id]}</b>} meta={sx.onb.goalMeta(g.minutes, g.xp)} />
+              }} label={<b className="text-[17px] font-black">{sx.onb.goals[g.id]}</b>} meta={sx.onb.goalMeta(g.minutes, g.xp)} className="min-h-[60px]!" />
           ))}
         </div>
         <p className="m-0 mt-4 flex items-start gap-2.5 rounded-tile bg-ground-2 px-3.5 py-3 text-[13px] font-bold text-ink-2">
@@ -286,7 +286,7 @@ export default function Onboarding() {
         <TutorSays face={face} name={ch.name}>
           {sx.onb.profileAsk}
         </TutorSays>
-        <label className="mt-7 block">
+        <label className="mt-11 block">
           <span className="mb-2 block text-[14px] font-black text-ink-2">{sx.onb.name}</span>
           <input className="v4s-input" value={name} maxLength={24} autoComplete="off" placeholder={sx.onb.namePlaceholder} onChange={(e) => setName(e.target.value.slice(0, 24))} data-testid="onb-name" />
         </label>

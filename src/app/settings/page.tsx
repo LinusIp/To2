@@ -4,7 +4,9 @@
 //                     options (→ /qulaylik)
 //   OVOZ VA ESLATMA   sound effects, the tutor's voice speed (cycles slow → normal → fast), the daily reminder
 //   OTA-ONALAR UCHUN  the parent panel (PIN), reported answers
-//   + grade, change tutor, re-check, privacy, start over.
+//   HISOB             grade, change tutor, re-check
+//   MA’LUMOT          privacy
+//   (own group)       "Boshidan boshlash" in the danger tone → a confirm sheet (Bekor qilish / Boshidan boshlash)
 // Settings live in the a11y store (src/lib/a11y) and prefs; the reminder preference on the server (src/lib/progress).
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -12,6 +14,7 @@ import { ListGroup, ListRow, ScreenHeader, Stepper, SwitchRow } from "@/componen
 import { SegmentedControl } from "@/components/ui/Segmented";
 import { BottomSheet } from "@/components/ui/Sheet";
 import { MainButton, GhostButton } from "@/components/ui/Button";
+import { Icon } from "@/components/ui/icons";
 import { toast } from "@/components/ui/Toast";
 import { getCharacter } from "@/config/characters";
 import { useA11y, clampRate } from "@/lib/a11y/settings";
@@ -75,7 +78,8 @@ export default function SettingsPage() {
   return (
     <div className="min-h-dvh bg-ground-2 pb-8">
       <ScreenHeader title={sx.settings.title} back={() => (history.length > 1 ? router.back() : router.push("/profile"))} className="sticky top-0 z-20 bg-ground" />
-      <div className="px-4">
+      {/* rows as tall as the mockup's (min-height 60 + padding + edge = 76 px; .v4-row is unlayered → "!") */}
+      <div className="px-4 [&_.v4-row]:min-h-[76px]!">
         <ListGroup label={sx.settings.access}>
           <ListRow icon="eye" title={sx.settings.textSize} right={<Stepper label={sx.settings.textSize} value={`${Math.round(SCALES[scaleIx] * 100)}%`} canDecrease={scaleIx > 0} canIncrease={scaleIx < SCALES.length - 1} onDecrease={() => a.set({ textScale: SCALES[scaleIx - 1] })} onIncrease={() => a.set({ textScale: SCALES[scaleIx + 1] })} />} />
           <SwitchRow icon="eye" title={sx.settings.contrast} checked={a.highContrast} onChange={(v) => a.set({ highContrast: v })} />
@@ -102,15 +106,30 @@ export default function SettingsPage() {
           <ListRow icon="shield" title={sx.settings.parentPanel} subtitle={sx.settings.parentSub} href="/parent" />
         </ListGroup>
         {user && (
-          <ListGroup label={t.settings.grade}>
-            <div className="px-3 py-3">
-              <SegmentedControl label={t.settings.grade} options={[5, 6, 7, 8, 9].map((g) => ({ value: String(g), label: String(g) }))} value={String(user.grade)} onChange={(v) => void setGrade(Number(v))} />
-            </div>
-            <ListRow icon="hero" title={sx.settings.tutor} subtitle={getCharacter(v4Tutor(user.characterId)).name} href="/tutors" />
-            <ListRow icon="target" title={ui.profile.recheck} href="/diagnostic" />
-          <ListRow icon="shield" title={sx.settings.privacy} href="/maxfiylik" />
-          <ListRow icon="x" title={sx.settings.restart} subtitle={sx.settings.restartSub} onClick={() => setRestart(true)} />
-          </ListGroup>
+          <>
+            <ListGroup label={sx.settings.account}>
+              <div className="v4-row flex-col items-stretch! gap-2.5! py-3!">
+                <span className="text-[15px] leading-snug font-black" aria-hidden>
+                  {t.settings.grade}
+                </span>
+                <SegmentedControl label={t.settings.grade} options={[5, 6, 7, 8, 9].map((g) => ({ value: String(g), label: String(g) }))} value={String(user.grade)} onChange={(v) => void setGrade(Number(v))} />
+              </div>
+              <ListRow icon="hero" title={sx.settings.tutor} subtitle={getCharacter(v4Tutor(user.characterId)).name} href="/tutors" />
+              <ListRow icon="target" title={ui.profile.recheck} href="/diagnostic" />
+            </ListGroup>
+            <ListGroup label={sx.settings.info}>
+              <ListRow icon="shield" title={sx.settings.privacy} href="/maxfiylik" />
+            </ListGroup>
+            {/* destructive, so on its own at the very end, in the danger tone (amber, never red); it opens a confirm sheet */}
+            <ListGroup className="mt-6">
+              <ListRow
+                icon={<Icon name="x" size={22} strokeWidth={2.6} className="text-wrong-ink" />}
+                title={<span className="text-wrong-ink">{sx.settings.restart}</span>}
+                subtitle={sx.settings.restartSub}
+                onClick={() => setRestart(true)}
+              />
+            </ListGroup>
+          </>
         )}
       </div>
 
@@ -137,7 +156,7 @@ export default function SettingsPage() {
             <MainButton tone="blue" onClick={() => setRestart(false)}>
               {t.report.cancel}
             </MainButton>
-            <GhostButton tone="text" block className="text-subj-english-ink!" onClick={() => void startOver()}>
+            <GhostButton tone="text" block className="text-wrong-ink!" onClick={() => void startOver()} data-testid="settings-restart-confirm">
               {sx.settings.restart}
             </GhostButton>
           </>

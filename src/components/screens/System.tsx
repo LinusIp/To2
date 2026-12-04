@@ -11,7 +11,7 @@ import { useEffect, useState } from "react";
 import { MainButton, GhostButton } from "@/components/ui/Button";
 import { ProgressBar } from "@/components/ui/Progress";
 import { Icon } from "@/components/ui/icons";
-import { StateScreen } from "./Frame";
+import { StateScreen, waveFull } from "./Frame";
 import { tutorArt, v4Tutor } from "./art";
 import { brand } from "@/config/brand";
 import { getCharacter } from "@/config/characters";
@@ -56,8 +56,8 @@ export function OfflineScreen({ lessons, retry }: { lessons?: Act; retry?: Act }
     <StateScreen
       testId="offline"
       art={
-        <span className="grid h-[124px] w-[124px] place-items-center rounded-pill bg-ground-2 text-ink-2" aria-hidden>
-          <Icon name="globe" size={56} strokeWidth={2.2} />
+        <span className="grid h-[150px] w-[150px] place-items-center rounded-pill bg-ground-2 text-ink-2" aria-hidden>
+          <Icon name="globe" size={72} strokeWidth={2.2} />
         </span>
       }
       title={sx.system.offlineTitle}
@@ -99,7 +99,7 @@ export function UpdateScreen({ tutorId, update }: { tutorId?: string | null; upd
   return (
     <StateScreen
       testId="update"
-      art={<img src={tutorArt(v4Tutor(tutorId), "wave_half")} alt="" width={200} height={200} className="h-[200px] w-auto" />}
+      art={<img src={waveFull(v4Tutor(tutorId))} alt="" width={150} height={200} className="h-[200px] w-auto" />}
       title={sx.system.updateTitle}
       text={sx.system.updateText(brand.name)}
       primary={primary(update)}

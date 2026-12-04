@@ -29,22 +29,23 @@ export default function QulaylikPage() {
   };
   const fromSettings = next === "/settings";
   return (
-    <main className="mx-auto flex min-h-dvh max-w-2xl flex-col bg-paper pb-safe">
+    <main className={`mx-auto flex min-h-dvh w-full max-w-2xl flex-col bg-paper ${fromSettings ? "pb-safe" : ""}`}>
       <ScreenTop title={ui.v2.qulaylik} back={fromSettings ? "/settings" : "/home"} />
       <div className="flex flex-1 flex-col gap-stack px-gutter pb-gutter">
         <QuickSettings />
         <PresetCards sample="when-on" />
         <DeviceOnlyNote />
         <OptionsDisclosure />
-        {/* the one main button: back into the onboarding flow (from Sozlamalar, the back button is enough) */}
-        {!fromSettings && (
-          <div className="mt-auto">
-            <MainButton onClick={go} data-testid="a11y-continue">
-              {any ? t.a11y.done : t.a11y.allGood}
-            </MainButton>
-          </div>
-        )}
       </div>
+      {/* the one main button, in the shared sticky footer so it is on screen at 360×800 without scrolling (ui-audit
+          P1-5): back into the onboarding flow (from Sozlamalar, the back button is enough) */}
+      {!fromSettings && (
+        <footer className="v4s-foot">
+          <MainButton onClick={go} data-testid="a11y-continue">
+            {any ? t.a11y.done : t.a11y.allGood}
+          </MainButton>
+        </footer>
+      )}
     </main>
   );
 }
