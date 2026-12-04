@@ -91,7 +91,8 @@ test("exit: ✕ pauses and asks; Davom etish carries on; Chiqish goes to the map
   await expect(dialog).toBeVisible();
   await expect(dialog).toContainText("shu joyni eslab qoladi");
   // one way out of the sheet (mockup LessonExit): Davom etish (+ the handle / Esc / backdrop), no ✕ in the corner
-  await expect(dialog.getByRole("button", { name: "Yopish", exact: true })).toHaveCount(0);
+  // (the dimmed backdrop is also a "Yopish" button; the ✕ would sit inside the white sheet)
+  await expect(dialog.locator(".sheet").getByRole("button", { name: "Yopish", exact: true })).toHaveCount(0);
   // paused: the step does not move while the sheet is open
   const step = await lesson(page).getAttribute("data-step");
   await page.waitForTimeout(2500);
