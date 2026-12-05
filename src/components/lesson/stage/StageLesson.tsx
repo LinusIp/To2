@@ -26,7 +26,19 @@ import { readPref, writePref } from "@/lib/client/prefs";
 import { isCalm, useA11y } from "@/lib/a11y/settings";
 import { clearPrefetch, prefetchLine, speak, unlockAudio, type Speech } from "@/lib/audio/player";
 import { speakMath } from "@/lib/ai/speakMath";
-import { isRecording, micSupported, startRecording, stopRecording } from "@/lib/audio/recorder";
+import { getMic, micSupported } from "@/lib/audio/recorder";
+import { ALL_FILLER_LINES } from "@/lib/lesson/fillers";
+import { xpFor } from "@/lib/learning/mastery";
+
+/** the mathjs answer checker, loaded once per page (only when a lesson reaches its first question) */
+let checker: Promise<typeof import("@/lib/learning/checker")> | null = null;
+const loadChecker = () => {
+  checker ??= import("@/lib/learning/checker").catch((e) => {
+    checker = null; // a failed chunk load may succeed next time
+    throw e;
+  });
+  return checker;
+};
 import { LessonHeader } from "@/components/ui/v4";
 import { RoundButton } from "@/components/ui/RoundButton";
 import { BottomSheet } from "@/components/ui/Sheet";
@@ -165,7 +177,8 @@ export default function StageLesson({
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [exitOpen, setExitOpen] = useState(false);
   /** the listening card: for an answer to the open question, or a question mid-explanation */
-  const [listen, setListen] = useState<{ held: boolean; forAnswer: boolean; note?: string; sending?: boolean } | null>(null);
+  // starting: the mic is opening / the recorder hasn't started yet ("gapiring" only once it records)
+  const [listen, setListen] = useState<{ held: boolean; forAnswer: boolean; note?: string; sending?: boolean; starting?: boolean } | null>(null);
   const [heard, setHeard] = useState("");
   /** typing a question in the middle of the explanation (keyboard button on the talk bar) */
   const [asking, setAsking] = useState(false);
@@ -230,19 +243,29 @@ export default function StageLesson({
       },
       // the lesson ended / stopped: drop the lines loaded ahead that were never said
       clearPrefetch,
+      // the tutor reacts on the LOCAL mathjs check at once (the same checkAnswer + xpFor the server runs); the answer is
+      // recorded on the server in the background (mastery, XP, streak; attemptId: recorded once). Only if the checker
+      // chunk can't load does the reaction wait for the server's answer.
       check: async (step, answer, ctx) => {
+        const attemptId = typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+        const recorded = fetch("/api/answer", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ skillId: script.skillId, expect: step.expect, given: answer, hintUsed: ctx.hintUsed, source: "lesson", attemptId }),
+          keepalive: true,
+        })
+          .then((r) => (r.ok ? (r.json() as Promise<{ correct: boolean; xp?: number }>) : null))
+          .catch(() => null);
         try {
-          const res = await fetch("/api/answer", {
-            method: "POST",
-            headers: { "content-type": "application/json" },
-            body: JSON.stringify({ skillId: script.skillId, expect: step.expect, given: answer, hintUsed: ctx.hintUsed, source: "lesson" }),
-          });
-          if (!res.ok) throw new Error(String(res.status));
-          const j = (await res.json()) as { correct: boolean; xp?: number };
-          return { correct: !!j.correct, xp: j.xp ?? 0 };
+          const { checkAnswer } = await loadChecker();
+          const res = checkAnswer(step.expect, answer);
+          // "Istalgan mavzu" (t:…) lessons are checked but give no XP (api/answer)
+          const xp = res.correct && !script.skillId.startsWith("t:") ? xpFor(true, ctx.hintUsed, true) : 0;
+          return { correct: res.correct, xp };
         } catch {
-          const { checkAnswer } = await import("@/lib/learning/checker");
-          return { correct: checkAnswer(step.expect, answer).correct, xp: 0 };
+          const j = await recorded;
+          if (!j) throw new Error("check failed");
+          return { correct: !!j.correct, xp: j.xp ?? 0 };
         }
       },
       // the interrupt's meta.source (pinned / cache / llm / mock…) is read off a copy of the stream for reports
@@ -264,8 +287,9 @@ export default function StageLesson({
       spokenAnswer: speakMath,
       emit: (ev) => {
         if (ev.type === "thinking") lastQuestion.current = ev.question;
-        else if (ev.type === "caption" && ev.layer === "note" && !/^Tushunarli bo/.test(ev.text)) lastNoteLine.current = ev.text;
+        else if (ev.type === "caption" && ev.layer === "note" && !/^Tushunarli bo/.test(ev.text) && !ALL_FILLER_LINES.includes(ev.text)) lastNoteLine.current = ev.text;
         if (ev.type === "ask") {
+          void loadChecker(); // the answer is checked on the phone: mathjs loads while the question is said
           setTypeOpen(false);
           setHintOpen(false);
           setPicked(null);
@@ -293,7 +317,8 @@ export default function StageLesson({
       startExplain.current = false;
     }
     // {tutor} in every line = the tutor on screen and in the voice (the learner's), not the script's own tutorId (QA B1)
-    const r = runLesson(script, voiced, io, { calm: calmRef.current, from, confirmRight: true, tutorId });
+    // fillers: a pre-voiced "Yaxshi savol! Hozir tushuntiraman." the moment a question is sent (src/lib/lesson/fillers.ts)
+    const r = runLesson(script, voiced, io, { calm: calmRef.current, from, confirmRight: true, tutorId, fillers: true });
     setRun(r);
     (window as unknown as { __lesson?: LessonRun }).__lesson = r;
     return () => {
@@ -330,8 +355,11 @@ export default function StageLesson({
   useEffect(() => {
     if (!run) return;
     const onVis = () => {
-      if (document.hidden) run.pause();
-      else if (!exitRef.current) run.resume();
+      if (document.hidden) {
+        run.pause();
+        // the app in the background never keeps the mic: it opens again on the next press
+        if (!getMic().isRecording()) getMic().release();
+      } else if (!exitRef.current) run.resume();
     };
     document.addEventListener("visibilitychange", onVis);
     return () => document.removeEventListener("visibilitychange", onVis);
@@ -371,6 +399,35 @@ export default function StageLesson({
   const levelFn = useCallback(() => level.current, []);
   // an open question (even while the tutor is still saying it) takes the voice as its answer
   const answeringNow = !!st.ask && !st.awaitingNext && st.depth === 0;
+  // the mic stays open for the whole lesson after the first grant (recorder.ts keepOpen): the next press records at
+  // once, the first words are never lost to the mic starting up. Released on exit (and when the app is hidden, above).
+  useEffect(() => {
+    if (!micSupported()) return;
+    const mic = getMic();
+    mic.keepOpen(true);
+    void mic.warm(); // only when the mic is already allowed: never a permission prompt on its own
+    return () => {
+      mic.keepOpen(false);
+      mic.release();
+    };
+  }, []);
+  /** Record. The card says "gapiring" only once the recorder really runs (`starting` until then). The first press with
+   * a permission prompt (or a slow mic start) switches to tap-to-stop, so lifting the finger to answer the prompt
+   * doesn't end a recording that never started. */
+  const beginRecording = useCallback(async (forAnswer: boolean, held: boolean) => {
+    const mic = getMic();
+    setHeard("");
+    setListen({ held, forAnswer, starting: true });
+    try {
+      await mic.start();
+      if (!mic.isRecording()) return; // released / stopped before it started
+      level.current = 0.6;
+      setListen((l) => (l ? { ...l, starting: false, held: mic.wasPrompted() ? false : l.held } : l));
+    } catch {
+      level.current = 0;
+      setListen((l) => (l ? { ...l, held: false, starting: false, note: L.micBlocked } : l));
+    }
+  }, []);
   const talkStart = useCallback(async () => {
     if (!run) return;
     unlockAudio();
@@ -380,16 +437,8 @@ export default function StageLesson({
     }
     // an open question → the voice is an answer; otherwise a question mid-explanation (barge-in)
     if (!answeringNow && !run.bargeIn()) return;
-    setHeard("");
-    setListen({ held: true, forAnswer: answeringNow });
-    try {
-      await startRecording();
-      level.current = 0.6;
-    } catch {
-      level.current = 0;
-      setListen((l) => (l ? { ...l, held: false, note: L.micBlocked } : l));
-    }
-  }, [run, answeringNow]);
+    await beginRecording(answeringNow, true);
+  }, [run, answeringNow, beginRecording]);
 
   // the release can come from a handler created before the listening card replaced the talk bar: read the
   // current listening state from a ref, never from that stale closure
@@ -397,9 +446,11 @@ export default function StageLesson({
   listenRef.current = listen;
   const finishTalk = useCallback(async () => {
     const listen = listenRef.current;
-    if (!run || !listen) return;
+    if (!run || !listen || listen.sending) return;
     level.current = 0;
-    const rec = isRecording() ? await stopRecording() : null;
+    // "tushunyapman…" at once, while the audio goes to /api/stt
+    setListen((l) => (l ? { ...l, held: false, sending: true, starting: false } : l));
+    const rec = await getMic().stop();
     let text = "";
     if (rec) {
       try {
@@ -420,8 +471,7 @@ export default function StageLesson({
     }
     // LessonListen: show what was heard (“yigirma…”) for a moment, then send it
     setHeard(text);
-    setListen((l) => (l ? { ...l, held: false, sending: true } : l));
-    await new Promise((r) => setTimeout(r, 700));
+    await new Promise((r) => setTimeout(r, 250));
     setListen(null);
     if (forAnswer) {
       const ask = run.state().ask;
@@ -437,7 +487,8 @@ export default function StageLesson({
 
   const talkEnd = useCallback(
     (held: boolean) => {
-      if (held) void finishTalk();
+      // a release while the mic is still starting (the permission prompt, a slow start) is never the end: tap mode
+      if (held && !listenRef.current?.starting && listenRef.current?.held) void finishTalk();
       else setListen((l) => (l ? { ...l, held: false } : l));
     },
     [finishTalk],
@@ -521,7 +572,12 @@ export default function StageLesson({
                 : ask
                   ? "ask"
                   : "talk";
-  const mode: TutorMode = listen ? "listening" : st.activity === "idle" ? "waiting" : st.activity;
+  // a line whose voice is still loading (an uncached answer line takes seconds) is "o'ylayapti", not "gapirmoqda": the
+  // tutor isn't talking yet. Only after a moment, so cached lines (~0.3 s) don't flicker the label.
+  const voiceSlow = useDelayedFlag(st.voice === "loading" && (st.activity === "speaking" || st.activity === "writing"), 450);
+  const mode: TutorMode = listen ? "listening" : st.activity === "idle" ? "waiting" : voiceSlow ? "thinking" : st.activity;
+  /** the thinking state has a visible line too (caption + animated dots) while nothing is being said */
+  const thinkingLine = mode === "thinking" && !captionText;
   const total = Math.max(1, st.total);
   const value = Math.round((100 * Math.min(total, st.index + (panel === "right" || panel === "done" ? 1 : 0.5))) / total);
   const title = script?.title ?? "";
@@ -562,7 +618,16 @@ export default function StageLesson({
             {mode === "thinking" ? t.a11y.thinking : mode === "listening" ? t.a11y.listening : mode === "waiting" ? t.a11y.waiting : t.a11y.speaking}
           </div>
         )}
-        {panel !== "listen" &&
+        {panel !== "listen" && thinkingLine ? (
+          <p className="lesson-caption lesson-thinking m-0" data-testid="thinking" role="status" aria-live="polite">
+            {L.thinking}
+            <span className="lesson-dots" aria-hidden>
+              <span>.</span>
+              <span>.</span>
+              <span>.</span>
+            </span>
+          </p>
+        ) : panel !== "listen" &&
           (bigCaptions ? (
             <div data-testid="a11y-caption" className="lesson-caption-big">
               <Caption text={captionText} progress={progress} small={panel === "type"} />
@@ -588,7 +653,7 @@ export default function StageLesson({
         )}
 
         {panel === "listen" ? (
-          <ListenPanel heard={heard} level={levelFn} held={!!listen?.held || !!listen?.sending} note={listen?.note} onStop={() => void finishTalk()} />
+          <ListenPanel heard={heard} level={levelFn} held={!!listen?.held || !!listen?.sending} note={listen?.note ?? (listen?.sending ? L.understanding : listen?.starting ? L.micStarting : L.speakNow)} onStop={() => void finishTalk()} />
         ) : panel === "type" && ask ? (
           <TypePanel
             ask={ask.step}
@@ -691,11 +756,7 @@ export default function StageLesson({
                 const forAnswer = aiError.forAnswer;
                 setAiError(null);
                 if (forAnswer) void talkStart();
-                else if (run) {
-                  setHeard("");
-                  setListen({ held: false, forAnswer: false });
-                  void startRecording().then(() => (level.current = 0.6), () => setListen((l) => (l ? { ...l, note: L.micBlocked } : l)));
-                }
+                else if (run) void beginRecording(false, false);
               },
             }}
             type={{
@@ -768,4 +829,18 @@ export default function StageLesson({
       )}
     </div>
   );
+}
+
+/** `on`, but only once it has stayed true for `ms` (turns off at once) */
+function useDelayedFlag(on: boolean, ms: number): boolean {
+  const [late, setLate] = useState(false);
+  useEffect(() => {
+    if (!on) {
+      setLate(false);
+      return;
+    }
+    const id = setTimeout(() => setLate(true), ms);
+    return () => clearTimeout(id);
+  }, [on, ms]);
+  return on && late;
 }

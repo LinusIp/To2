@@ -906,3 +906,180 @@ describe("calm mode, skip / replay, pause, resume after refresh", () => {
     expect(f.spoken[0].stopped).toBe(true);
   });
 });
+
+// ── answer speed (fix/answer-speed): streaming answers, voices loaded in parallel, fillers, answers cut talk ──────────
+
+describe("answer speed", () => {
+  const LONG_LESSON = () => script([{ kind: "say", id: "s1", text: "Mana bu uzun tushuntirish." }, { kind: "say", id: "s2", text: "Tamom." }]);
+  const STEPS: Step[] = [
+    { kind: "say", id: "n1", text: "Birinchi qisqa gap.", emotion: "happy" },
+    { kind: "say", id: "n2", text: "Ikkinchi gap.", emotion: "neutral" },
+    { kind: "say", id: "n3", text: "Uchinchi gap." },
+  ];
+
+  /** an interrupt that streams STEPS one by one (onStep) and finishes only when told */
+  function streaming(f: Fake) {
+    let push!: (n: number) => void;
+    let finish!: () => void;
+    f.io.interrupt = (req) =>
+      new Promise<Step[]>((resolve) => {
+        let sent = 0;
+        push = (n) => {
+          for (; sent < n; sent++) req.onStep?.(STEPS[sent]);
+        };
+        finish = () => resolve(STEPS);
+      });
+    return { push: (n: number) => push(n), finish: () => finish() };
+  }
+
+  it("plays the first answer step as soon as it arrives, before the rest of the answer is written", async () => {
+    const f = fake({ speechTicks: 3 });
+    const s = streaming(f);
+    const run = runLesson(LONG_LESSON(), f.stage, f.io);
+    await until(run, (st) => st.activity === "speaking");
+    run.bargeIn();
+    void run.question("Nega?");
+    await until(run, (st) => st.status === "thinking");
+    s.push(1);
+    await until(run, (st) => st.status === "answering" && f.log.includes("say:note:Birinchi qisqa gap."));
+    expect(f.log).not.toContain("say:note:Ikkinchi gap.");
+    s.push(3);
+    s.finish();
+    await until(run, (st) => st.status === "checking");
+    const notes = f.log.filter((l) => l.startsWith("say:note:"));
+    expect(notes).toEqual(["say:note:Birinchi qisqa gap.", "say:note:Ikkinchi gap.", "say:note:Uchinchi gap.", `say:note:${CHECK_LINE}`]);
+    run.stop();
+  });
+
+  it("loads the voice of every answer step the moment it arrives (in parallel, same text + options as speak)", async () => {
+    const f = fake({ speechTicks: 40 });
+    const pre: { text: string; layer: string; emotion?: string; keep?: boolean }[] = [];
+    f.io.prefetch = (text, o) => void pre.push({ text, layer: o.layer, emotion: o.emotion, keep: o.keep });
+    const s = streaming(f);
+    const run = runLesson(LONG_LESSON(), f.stage, f.io);
+    await until(run, (st) => st.activity === "speaking");
+    run.bargeIn();
+    void run.question("Nega?");
+    s.push(3);
+    // the first line is still being said, all three are already loading
+    await until(run, () => f.log.includes("say:note:Birinchi qisqa gap."));
+    expect(f.log).not.toContain("say:note:Ikkinchi gap.");
+    const answer = pre.filter((p) => p.layer === "note" && /gap\.$/.test(p.text));
+    expect(answer.map((p) => p.text)).toEqual(["Birinchi qisqa gap.", "Ikkinchi gap.", "Uchinchi gap."]);
+    expect(answer[0]).toMatchObject({ emotion: "happy", keep: false });
+    s.finish();
+    run.stop();
+  });
+
+  it("a stream that breaks after part of the answer still plays that part (no error screen)", async () => {
+    const f = fake({ speechTicks: 2 });
+    f.io.interrupt = async (req) => {
+      req.onStep?.(STEPS[0]);
+      throw new Error("stream broke");
+    };
+    const run = runLesson(LONG_LESSON(), f.stage, f.io);
+    await until(run, (st) => st.activity === "speaking");
+    run.bargeIn();
+    void run.question("Nega?");
+    await until(run, (st) => st.status === "checking");
+    expect(f.log).toContain("say:note:Birinchi qisqa gap.");
+    expect(run.state().error ?? null).toBeNull();
+    run.stop();
+  });
+
+  it("fillers: a slow answer gets the tutor's pre-voiced filler at once (kept forever), outside the LLM history", async () => {
+    const f = fake({ speechTicks: 2 });
+    const pre: { text: string; keep?: boolean }[] = [];
+    f.io.prefetch = (text, o) => void pre.push({ text, keep: o.keep });
+    const reqs: { history: { text: string }[] }[] = [];
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    f.io.interrupt = async (req) => {
+      reqs.push(req);
+      await gate;
+      return [STEPS[0]];
+    };
+    const run = runLesson(LONG_LESSON(), f.stage, f.io, { tutorId: "lola", fillers: true });
+    await until(run, (st) => st.activity === "speaking");
+    run.bargeIn();
+    // loaded ahead while the learner speaks
+    expect(pre.some((p) => p.text === "Yaxshi savol! Hozir tushuntiraman." && p.keep)).toBe(true);
+    void run.question("Nega?");
+    await until(run, () => f.log.includes("say:note:Yaxshi savol! Hozir tushuntiraman."));
+    expect(run.state().activity).toBe("thinking");
+    release();
+    await until(run, (st) => st.status === "checking");
+    const notes = f.log.filter((l) => l.startsWith("say:note:"));
+    expect(notes.indexOf("say:note:Yaxshi savol! Hozir tushuntiraman.")).toBeLessThan(notes.indexOf("say:note:Birinchi qisqa gap."));
+    // the next question: the next filler, and the first filler is not in the history sent to the LLM
+    run.continue();
+    await until(run, (st) => st.status === "speaking");
+    run.bargeIn();
+    void run.question("Yana nega?");
+    await until(run, () => reqs.length === 2);
+    expect(reqs[1].history.some((h) => /Yaxshi savol/.test(h.text))).toBe(false);
+    run.stop();
+  });
+
+  it("fillers: an answer that is already there (pinned / cached) plays at once, without a filler", async () => {
+    const f = fake({ speechTicks: 2 });
+    f.io.sleep = (ms) => (ms >= 400 ? new Promise<void>((r) => setTimeout(r, 50)) : tick());
+    const run = runLesson(LONG_LESSON(), f.stage, f.io, { tutorId: "lola", fillers: true });
+    await until(run, (st) => st.activity === "speaking");
+    run.bargeIn();
+    void run.question("Nega?");
+    await until(run, (st) => st.status === "checking");
+    expect(f.log.some((l) => /Yaxshi savol|Juda yaxshi|Ajoyib|keling, birga/.test(l))).toBe(false);
+    run.stop();
+  });
+
+  it("the think pose is held while the answer is on its way, and a nod ends it with the first line", async () => {
+    const f = fake({ speechTicks: 2 });
+    const s = streaming(f);
+    const run = runLesson(LONG_LESSON(), f.stage, f.io);
+    await until(run, (st) => st.activity === "speaking");
+    run.bargeIn();
+    void run.question("Nega?");
+    await until(run, () => f.log.includes("gesture:ponder"));
+    s.push(1);
+    s.finish();
+    await until(run, (st) => st.status === "checking");
+    expect(f.log.indexOf("gesture:nod")).toBeGreaterThan(f.log.indexOf("gesture:ponder"));
+    run.stop();
+  });
+
+  it("an answer stops the WHOLE background talk: a stopped feedback line never lets its hint start", async () => {
+    const f = fake({ speechTicks: 40 });
+    const run = runLesson(script([ASK]), f.stage, f.io);
+    await until(run, (s) => s.status === "awaiting");
+    run.answer("2/5"); // wrong → feedback + hint start talking
+    await until(run, () => f.log.includes("say:main:Hechqisi yo'q."));
+    run.answer("5/6"); // answered during the feedback line
+    await run.done;
+    expect(f.log).not.toContain("say:main:Avval umumiy maxraj top.");
+  });
+
+  it("the distractors' feedback lines are loaded ahead with the question", async () => {
+    const f = fake({ speechTicks: 2 });
+    const pre: string[] = [];
+    f.io.prefetch = (text) => void pre.push(text);
+    const ask: Step = { ...ASK, distractors: [{ answer: "2/5", misconception: "add-denominators", feedback: "Maxrajlarni qo'shib bo'lmaydi." }] } as Step;
+    const run = runLesson(script([ask]), f.stage, f.io);
+    await until(run, (s) => s.status === "awaiting");
+    expect(pre).toContain("Maxrajlarni qo'shib bo'lmaydi.");
+    run.answer("5/6");
+    await run.done;
+  });
+
+  it("the question and its answer UI don't wait for the walk back to the front", async () => {
+    const f = fake({ speechTicks: 2, withStageWrite: true });
+    let walked!: () => void;
+    f.stage.toFront = () => new Promise<void>((r) => (walked = r));
+    const run = runLesson(script([{ kind: "write", id: "w", chalk: [W("a")] }, ASK]), f.stage, f.io);
+    await until(run, (s) => s.status === "awaiting");
+    expect(f.log).toContain(`say:main:${(ASK as { text: string }).text}`);
+    walked?.();
+    run.answer("5/6");
+    await run.done;
+  });
+});

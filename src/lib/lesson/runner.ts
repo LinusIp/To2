@@ -35,6 +35,7 @@ import { canBargeIn, initialPlayer, transition, type PlayerEvent, type PlayerSta
 import { ttsText } from "@/lib/ai/ttsText";
 import { hasTutorToken, NEUTRAL_TUTOR_NAME, scriptWithTutor, stepsWithTutor, tutorDisplayName } from "./tutorName";
 import { isRestartRequest } from "./intents";
+import { ALL_FILLER_LINES, FILLER_EMOTION, FILLER_GRACE_MS, FILLER_START_MS, WAIT_LINE_AFTER_MS, fillerFor, waitLineFor } from "./fillers";
 
 // ── the stage, as the runner needs it (structural: StageHandle from To2-scene is assignable) ─────────────────────
 
@@ -44,7 +45,8 @@ export type LessonEvent = "speakStart" | "speakEnd" | "writeStart" | "writeEnd" 
 export interface RunnerTutor<P> {
   say(text: string, audio?: HTMLAudioElement | null): Promise<void>;
   lookAt(target: P | LookTarget | null): void;
-  gesture(name: GestureName): Promise<void>;
+  /** "ponder" = the long think pose held while an answer is on its way (never in a script) */
+  gesture(name: GestureName | "ponder"): Promise<void>;
   walkTo(spot: P): Promise<void>;
   write(path: P[], durationMs: number): Promise<void>;
   penUp(): void;
@@ -118,6 +120,11 @@ export interface InterruptRequest {
   board: { id: string; op: string; text?: string; x: number; y: number }[];
   /** the last 6 turns */
   history: { role: "tutor" | "learner"; text: string }[];
+  /**
+   * Called with each answer step as it arrives (streaming): the runner starts playing the first one and loads the
+   * voice of every one at once. The returned Step[] is still the whole answer; steps not passed here are played from it.
+   */
+  onStep?(step: Step): void;
 }
 
 export interface Checkpoint {
@@ -217,7 +224,7 @@ export interface RunnerState {
  * Why the tutor couldn't go on (→ AIErrorScreen):
  * - "stt-failed"       /api/stt failed (the screen reports it with reportError)
  * - "empty-transcript" the mic heard nothing usable (reported by the screen)
- * - "llm-timeout"      the answer took too long (interruptVia aborts after 20 s)
+ * - "llm-timeout"      the answer took too long (interruptVia: no step within 34 s, or the stream silent for 20 s)
  * - "offline"          no network
  * - "llm-failed"       the server answered with an error / a broken stream with nothing in it
  */
@@ -263,6 +270,11 @@ export interface RunnerOptions {
   showAnswerAfter?: number;
   /** voice first, chalk this much later (CLAUDE.md §5b rule 6) */
   chalkLeadMs?: number;
+  /**
+   * Instant pre-voiced "I heard you" lines (src/lib/lesson/fillers.ts) for the tutor `tutorId` while an answer is being
+   * written (default false; the lesson screen turns it on).
+   */
+  fillers?: boolean;
 }
 
 export interface RunResult {
@@ -314,7 +326,7 @@ export const CHECK_LINE = "Tushunarli bo'ldimi? Davom etamizmi?";
 export const NO_ANSWER_LINE = "Kechirasan, hozir javob bera olmadim. Savolingni yana bir bor ber.";
 export const REVEAL_PREFIX = "To'g'ri javob:";
 /** runner lines that are the same in every lesson: kept forever like script lines (keep) */
-const FIXED_LINES = new Set<string>([CHECK_LINE, NO_ANSWER_LINE]);
+const FIXED_LINES = new Set<string>([CHECK_LINE, NO_ANSWER_LINE, ...ALL_FILLER_LINES]);
 const BIG_GESTURES = new Set<GestureName>(["cheer", "celebrate", "wave"]);
 
 // ── pure helpers (tested) ────────────────────────────────────────────────────────────────────────────────────────
@@ -419,6 +431,59 @@ function waiter<T>(): Waiter<T> {
 
 type AnswerInput = { kind: "answer"; text: string } | { kind: "show" } | { kind: "abort" };
 
+/**
+ * The steps of one interruption answer as they stream in: the runner plays step 1 while step 2 is still being written.
+ * `settled` resolves at the first step, or when the answer ends / fails without one.
+ */
+export class StepFeed {
+  private items: Step[] = [];
+  private pos = 0;
+  private closed = false;
+  private wakeW: Waiter<void> = waiter();
+  private settleW: Waiter<void> = waiter();
+  error: unknown = null;
+  readonly settled = this.settleW.promise;
+  /** steps received so far */
+  get count() {
+    return this.items.length;
+  }
+  get done() {
+    return this.closed;
+  }
+  push(s: Step) {
+    if (this.closed) return;
+    this.items.push(s);
+    this.settleW.resolve();
+    this.poke();
+  }
+  /** the whole answer is in: `all` (in order) adds the steps that never came through push */
+  end(all: readonly Step[] = []) {
+    for (const s of all.slice(this.items.length)) this.push(s);
+    this.closed = true;
+    this.settleW.resolve();
+    this.poke();
+  }
+  fail(e: unknown) {
+    this.error = e;
+    this.closed = true;
+    this.settleW.resolve();
+    this.poke();
+  }
+  /** the next step, or null once the answer is over */
+  async next(): Promise<Step | null> {
+    for (;;) {
+      if (this.pos < this.items.length) return this.items[this.pos++];
+      if (this.closed) return null;
+      await this.wakeW.promise;
+    }
+  }
+  private poke() {
+    const w = this.wakeW;
+    this.wakeW = waiter();
+    w.resolve();
+  }
+}
+
 const MAIN_STATUSES: PlayerStatus[] = ["speaking", "awaiting", "idle"];
 
 class Runner<P> implements LessonRun {
@@ -457,6 +522,14 @@ class Runner<P> implements LessonRun {
   private resumeAt: { i: number; text: string; ms: number } | null = null;
   /** status before a barge-in that happened inside an interruption answer */
   private preBarge: PlayerStatus = "idle";
+  /** bumped when the learner answers: the background talk() (question / feedback + hint) stops as a whole */
+  private talkGen = 0;
+  /** fillers said so far (they rotate) */
+  private fillerK = 0;
+  /** the answer (agen) the think pose belongs to (0 = none) */
+  private pondering = 0;
+  /** the answer (agen) whose first line is about to be / being voiced: the think pose stops once it plays */
+  private answerVoicing = 0;
   private readonly sleep: (ms: number) => Promise<void>;
   private readonly lead: number;
   private readonly tutorName: string;
@@ -665,13 +738,13 @@ class Runner<P> implements LessonRun {
   // ── speaking + chalk ──
 
   /** Start a line; resolves with its duration once the voice has started (or 0 if it ended first). */
-  private beginLine(text: string, layer: Layer, emotion?: Emotion, stepId?: string, fromMs = 0): { sp: RunnerSpeech; started: Promise<number> } {
+  private beginLine(text: string, layer: Layer, emotion?: Emotion, stepId?: string, fromMs = 0, remember = true): { sp: RunnerSpeech; started: Promise<number> } {
     const { tutor } = this.stage;
     // the voice gets the TTS text (‘ → ', one cache entry per line); the caption below keeps the original
     const sp = this.io.speak(ttsText(text), this.speakOpts(text, layer, emotion, stepId, fromMs));
     this.speech = sp;
     if (layer === "main") this.mainLine = text;
-    if (!fromMs) this.remember("tutor", text);
+    if (!fromMs && remember) this.remember("tutor", text);
     this.set({ caption: { text, layer, words: [], durationMs: 0, fromMs }, voice: "loading" });
     const started = (async () => {
       const dur = await Promise.race([sp.started, sp.ended.then(() => 0)]);
@@ -852,7 +925,8 @@ class Runner<P> implements LessonRun {
   private async ask(step: AskStep, i: number, g: number) {
     const { tutor } = this.stage;
     const mode = answerModeOf(step);
-    await this.toFront();
+    // the walk back to the front (up to ~3 s) runs WITH the question: the answer UI and the question's voice don't wait
+    void this.toFront().catch(() => {});
     await this.gate(g);
     tutor.lookAt("learner");
     tutor.event("askQuestion");
@@ -867,6 +941,8 @@ class Runner<P> implements LessonRun {
     this.prefetch(step.right, "main", "excited", step.id);
     this.prefetch(step.wrong, "main", "encouraging", step.id);
     this.prefetch(step.hints[0], "main", "encouraging", step.id);
+    // a wrong pick says ITS distractor's feedback (script v4.1): those lines load ahead too
+    for (const d of step.distractors ?? []) if (d.feedback) this.prefetch(d.feedback, "main", "encouraging", step.id);
     for (;;) {
       this.answerW = waiter<AnswerInput>();
       if (this.pendingAnswer) this.answerW.resolve(this.pendingAnswer);
@@ -874,6 +950,8 @@ class Runner<P> implements LessonRun {
       const input = await this.answerW.promise;
       this.answerW = null;
       await this.gate(g);
+      // the learner answered: whatever the tutor was saying (the question, a feedback + hint) ends here, all of it
+      this.talkGen++;
       this.speech?.stop();
       await talk;
       if (input.kind === "abort") throw new Aborted();
@@ -935,13 +1013,19 @@ class Runner<P> implements LessonRun {
     }
   }
 
-  /** Say lines one after another in the background (an answer may cut them short). Never throws. */
+  /**
+   * Say lines one after another in the background (an answer may cut them short: bumping talkGen ends the whole talk,
+   * not just the line playing — a stopped feedback line never lets its hint start). Never throws.
+   */
   private talk(lines: string[], g: number, emotion: Emotion, stepId: string): Promise<void> {
+    const t = ++this.talkGen;
     return (async () => {
       for (const line of lines) {
         await this.gate(g);
+        if (t !== this.talkGen) return;
         const { sp } = this.beginLine(line, "main", emotion, stepId);
         await sp.ended;
+        if (t !== this.talkGen) return;
       }
       if (g === this.gen && this.inMain()) this.set({ activity: "waiting" });
     })().catch(() => {});
@@ -975,6 +1059,9 @@ class Runner<P> implements LessonRun {
     this.stage.tutor.lookAt("learner");
     this.set({ activity: "listening" });
     this.emit({ type: "listening" });
+    // the filler for the question being asked loads now (while the learner speaks / types): it plays at once
+    const f = this.opts.fillers ? fillerFor(this.opts.tutorId, this.fillerK) : null;
+    if (f) this.prefetch(f, "note", FILLER_EMOTION, "filler");
     return true;
   }
 
@@ -1010,7 +1097,12 @@ class Runner<P> implements LessonRun {
     await this.answerQuestion(this.lastQuestion, true, true);
   }
 
-  /** the interruption: main step aborted (resumes at its chalk cursor), answer played on the note layer, then the check */
+  /**
+   * The interruption: main step aborted (resumes at its chalk cursor), answer played on the note layer, then the check.
+   * The answer STREAMS: its first step plays as soon as it arrives, and the voice of every step is loaded the moment it
+   * arrives (in parallel), so the lines follow each other without a gap. Meanwhile the tutor holds a think pose, says
+   * a short pre-voiced filler (opts.fillers), and the screen shows the thinking state.
+   */
   private async answerQuestion(q: string, simpler: boolean, already = false) {
     // the main line stops here; its in-flight chalk command finishes so nothing is half-drawn
     this.agen++;
@@ -1029,13 +1121,20 @@ class Runner<P> implements LessonRun {
     this.set({ activity: "thinking", ask: this.s.ask, caption: null });
     this.emit({ type: "thinking", question: q });
     this.stage.tutor.lookAt("learner");
-    void this.stage.tutor.gesture("think").catch(() => {});
+    void this.ponder(a);
     const i = Math.min(this.idx, this.script.steps.length - 1);
     const st = this.script.steps[i];
-    let steps: Step[] = [];
-    try {
-      if (this.io.interrupt) {
-        steps = await this.io.interrupt({
+    const feed = new StepFeed();
+    const take = (s: Step) => {
+      if (a !== this.agen) return;
+      // {tutor} filled once; the voice of this step starts loading NOW, while the earlier steps are still playing
+      const [step] = stepsWithTutor([s], this.tutorName);
+      this.prefetchAnswerStep(step);
+      feed.push(step);
+    };
+    if (this.io.interrupt) {
+      this.io
+        .interrupt({
           question: q,
           simpler,
           scriptId: this.script.id,
@@ -1046,23 +1145,39 @@ class Runner<P> implements LessonRun {
           segment: this.mainLine,
           board: describeBoard(this.stage.board.getState?.() ?? stateBeforeStep(this.script, i)),
           history: [...this.history],
-        });
-      }
-    } catch (e) {
-      if (this.stopped || a !== this.agen) return;
+          onStep: take,
+        })
+        .then(
+          (all) => {
+            for (const s of all.slice(feed.count)) take(s);
+            feed.end();
+          },
+          (e) => feed.fail(e),
+        );
+    } else feed.end();
+    // the filler (and, on a long wait, one wait line) — the answer plays after it, never over it
+    const filler = this.opts.fillers ? this.fillerLines(a, feed) : Promise.resolve();
+    await feed.settled;
+    if (this.stopped || a !== this.agen) return;
+    if (!feed.count && feed.error) {
       // no answer (timeout / offline / server error): back to listening with the AIErrorScreen, the lesson stays
       // stopped at its resume point; retry() sends the same question, dismissError() resumes the lesson
-      this.emit({ type: "error", where: "interrupt", message: (e as Error).message });
+      const e = feed.error;
+      this.pondering = 0; // the think pose ends
+      await filler;
+      if (this.stopped || a !== this.agen) return;
+      this.emit({ type: "error", where: "interrupt", message: (e as Error)?.message ?? String(e) });
       this.player = { status: "listening", resumeTo: this.player.resumeTo, depth: this.player.depth };
       this.raise({ reason: classifyError(e), context: "question", question: q, simpler, retry: "again" });
       return;
     }
-    if (this.stopped || a !== this.agen) return;
-    if (!steps.length) steps = [{ kind: "say", id: "no-answer", text: NO_ANSWER_LINE, emotion: "encouraging" }];
+    if (feed.error) this.emit({ type: "error", where: "interrupt", message: (feed.error as Error)?.message ?? String(feed.error) });
+    if (!feed.count) take({ kind: "say", id: "no-answer", text: NO_ANSWER_LINE, emotion: "encouraging" });
     this.fire({ type: "REPLY_READY" });
     this.prefetch(CHECK_LINE, "note", "encouraging", "check");
     try {
-      await this.playAnswer(steps, a);
+      await filler;
+      await this.playAnswer(feed, a);
       await this.agate(a);
       this.fire({ type: "REPLY_END" });
       this.set({ activity: "speaking" });
@@ -1073,14 +1188,84 @@ class Runner<P> implements LessonRun {
       if (a === this.agen && this.player.status === "checking") this.set({ activity: "waiting" });
     } catch (e) {
       if (!(e instanceof Aborted) && !(e instanceof Stopped)) throw e;
+    } finally {
+      if (this.pondering === a) this.pondering = 0;
     }
   }
 
-  private async playAnswer(answer: Step[], a: number) {
-    const steps = stepsWithTutor(answer, this.tutorName);
+  /** load an answer step's voice ahead, with exactly the text + options its speakWithChalk will use */
+  private prefetchAnswerStep(step: Step) {
+    if (step.kind === "pause") return;
+    if (step.kind === "ask") return this.prefetch(step.text, "note", "encouraging", step.id);
+    if (step.text) this.prefetch(step.text, "note", step.kind === "say" ? step.emotion : undefined, step.id);
+  }
+
+  /**
+   * The think pose for the whole wait: "ponder" (hand at the chin) again and again until the answer's first line
+   * plays (or the question is replaced / the lesson stops). A pose that returns at once (a stage without gestures,
+   * tests) is not repeated.
+   */
+  private async ponder(a: number) {
+    this.pondering = a;
+    const live = () => a === this.pondering && a === this.agen && !this.stopped && !(this.answerVoicing === a && this.s.voice === "playing");
+    for (let k = 0; k < 40 && live(); k++) {
+      const t0 = Date.now();
+      await this.stage.tutor.gesture("ponder").catch(() => {});
+      if (Date.now() - t0 < 1000) return;
+    }
+  }
+
+  /**
+   * The filler: if no answer step came within FILLER_GRACE_MS (a cached / pinned answer plays at once without one),
+   * the tutor says a short pre-voiced line; if there's still no answer after WAIT_LINE_AFTER_MS, one wait line.
+   * A line whose voice doesn't start within FILLER_START_MS is dropped. Never throws.
+   */
+  private async fillerLines(a: number, feed: StepFeed): Promise<void> {
+    const t0 = Date.now();
+    const tutorId = this.opts.tutorId;
+    try {
+      await Promise.race([this.sleep(FILLER_GRACE_MS), feed.settled]);
+      if (feed.count || feed.done || a !== this.agen || this.stopped) return;
+      const line = fillerFor(tutorId, this.fillerK);
+      if (!line) return;
+      this.fillerK++;
+      await this.sayAside(line, a);
+      const left = WAIT_LINE_AFTER_MS - (Date.now() - t0);
+      if (left > 0) await Promise.race([this.sleep(left), feed.settled]);
+      if (feed.count || feed.done || a !== this.agen || this.stopped) return;
+      const wait = waitLineFor(tutorId);
+      if (wait) await this.sayAside(wait, a);
+    } catch (e) {
+      console.warn("[runner] filler failed", e);
+    }
+  }
+
+  /** a filler line: said on the note layer, not part of the history sent to the LLM; the caption clears after it */
+  private async sayAside(line: string, a: number) {
+    const { sp, started } = this.beginLine(line, "note", FILLER_EMOTION, "filler", 0, false);
+    const ok = await Promise.race([started.then((d) => d > 0), this.sleep(FILLER_START_MS).then(() => false)]);
+    if (!ok) sp.stop();
+    await sp.ended;
+    if (a === this.agen && this.speech === sp) {
+      this.speech = null;
+      this.set({ caption: null, voice: "idle" });
+    }
+  }
+
+  private async playAnswer(feed: StepFeed, a: number) {
     const gate = (x: number) => this.agate(x);
-    for (const step of steps) {
+    let first = true;
+    for (;;) {
       await this.agate(a);
+      const step = await feed.next();
+      if (!step) return;
+      await this.agate(a);
+      if (first) {
+        first = false;
+        // the think pose ends when this line's voice starts (a nod crossfades it away, with the voice)
+        this.answerVoicing = a;
+        this.gesture("nod");
+      }
       if (step.kind === "pause") {
         await this.sleep(step.ms);
         continue;

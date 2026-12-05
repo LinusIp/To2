@@ -33,10 +33,11 @@ import {
 } from "./math";
 import { ARM_AMP, legAmpFor, newTurn, phaseAdvance, turnDip, turnDuration, turnYaw, walkBob, walkDuration, walkProgress, walkSpeed } from "./walk";
 
-export type GestureName = "wave" | "point" | "thumbsUp" | "cheer" | "think" | "nod" | "shake" | "shrug" | "celebrate" | "encourage";
+/** "ponder": the long think pose the lesson holds while an answer is being written (loops; never in lesson scripts) */
+export type GestureName = "wave" | "point" | "thumbsUp" | "cheer" | "think" | "nod" | "shake" | "shrug" | "celebrate" | "encourage" | "ponder";
 export type LessonEvent = "speakStart" | "speakEnd" | "writeStart" | "writeEnd" | "askQuestion" | "answerRight" | "answerWrong" | "idle";
 export type LookTarget = THREE.Vector3 | "learner" | "board" | "chalk" | "answers" | null;
-export const GESTURES: readonly GestureName[] = ["wave", "point", "thumbsUp", "cheer", "think", "nod", "shake", "shrug", "celebrate", "encourage"];
+export const GESTURES: readonly GestureName[] = ["wave", "point", "thumbsUp", "cheer", "think", "nod", "shake", "shrug", "celebrate", "encourage", "ponder"];
 export const LESSON_EVENTS: readonly LessonEvent[] = ["speakStart", "speakEnd", "writeStart", "writeEnd", "askQuestion", "answerRight", "answerWrong", "idle"];
 
 export interface TutorController {
