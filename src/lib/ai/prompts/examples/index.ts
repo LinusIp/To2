@@ -62,26 +62,23 @@ export const TOPIC_EXAMPLE_SEGMENTS: LessonSegment[] = [
 export const LESSON_EXAMPLE_TOPIC = compact(TOPIC_EXAMPLE_SEGMENTS);
 
 export const INTERRUPT_EXAMPLE_Q = "Nega maxrajlarni oltiga keltirdik?";
+// a live answer: a short, direct first line (no "Yaxshi savol!" opener: the tutor's filler said it), one reason line,
+// no check segment (the runner asks "Tushunarli bo'ldimi?" itself)
 export const INTERRUPT_EXAMPLE = JSON.stringify([
   {
     id: "n1",
     type: "explain",
     layer: "note",
     emotion: "thinking",
-    say: "Hmm… yaxshi savol! Bo'laklar bir xil o'lchamda bo'lsa, ularni sanab qo'shamiz.",
-    board: [
-      { op: "highlight", target: "fb1", color: "orange" },
-      { op: "highlight", target: "fb2", color: "orange" },
-      { op: "write", id: "nq", x: 600, y: 280, text: "bir xil bo'lak = oson sanash", size: "s", color: "orange" },
-    ],
+    say: "Bir xil bo'laklarni sanash oson.",
+    board: [{ op: "write", id: "nq", x: 0, y: 0, text: "bir xil bo'lak = oson", size: "s", color: "orange" }],
   },
   {
     id: "n2",
     type: "explain",
     layer: "note",
     emotion: "neutral",
-    say: "Olti, ikkiga ham, uchga ham bo'linadi. U eng kichigi. Shuning uchun ikkala kasrni oltidan birlarga aylantirdik.",
-    board: [{ op: "write", id: "n6", x: 600, y: 520, text: "6 : 2 = 3   6 : 3 = 2", size: "s", color: "orange" }],
+    say: "Olti ikkiga ham, uchga ham bo'linadi. Shuning uchun ikkala kasrni oltidan birlarga aylantirdik.",
+    board: [],
   },
-  { id: "n3", type: "check", layer: "note", emotion: "encouraging", say: "Tushunarli bo'ldimi? Davom etamizmi?", board: [] },
 ]);

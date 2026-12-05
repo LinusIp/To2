@@ -50,7 +50,8 @@ export const BOARD_SPEC = boardSpec(getSubject("matematika"));
 const SEGMENT_SPEC = `Segment: {"id","type":"explain|ask|hint|praise|check","emotion":"neutral|happy|thinking|excited|encouraging","say","board":[...],"expect"?}
 "ask" uchun majburiy: "expect":{"kind":"number|fraction|expression|choice","answer":"6","choices"?:[..],"prompt"?:"1/3 = ?/6"} — answer aniq va to'g'ri bo'lsin.`;
 
-function persona(ch: CharacterConfig, grade: number, subject: SubjectConfig) {
+/** `lessonBoard: false` (live answers): without the lesson board-layout rules, which a 1–2 step answer doesn't need */
+function persona(ch: CharacterConfig, grade: number, subject: SubjectConfig, o: { lessonBoard?: boolean } = {}) {
   return `Sen ${ch.name}san — O'zbekistondagi ${grade}-sinf o'quvchisi uchun do'stona ${subject.role}. Fan: ${subject.name}. Uslubing: ${ch.style}
 Fan qoidalari: ${subject.flavour}
 Qoidalar:
@@ -59,9 +60,9 @@ Qoidalar:
 - Hissiyotga mos undov qo'sh: happy/excited — "Voy!", "Zo'r!", "Barakalla!"; thinking — "Hmm…", "Qani, o'ylab ko'raylik…"; encouraging — "Hechqisi yo'q,", "Yana bir urinib ko'ramiz!". Har segmentda emas, tabiiy joyda.
 - O'z xaraktering bilan gapir (uslubing yuqorida). "emotion" maydoni "say" ohangiga mos bo'lsin.
 - Sonlarni so'z bilan yoz ("bir ikkidan bir", "o'n bir"). "say" ichida belgi yo'q: + − = / % ( ) — : * # yozma, markdown yozma.
-- Har bir qadamni doskada chiz. Elementlar bir-birining ustiga tushmasin, kanvasdan chiqmasin.
+${o.lessonBoard === false ? "" : `- Har bir qadamni doskada chiz. Elementlar bir-birining ustiga tushmasin, kanvasdan chiqmasin.
 - Doskaga haqiqiy ustozdek yuqoridan pastga, qatorma-qator yoz: har yangi qator oldingisidan pastda (m o'lchamda ~70px). Chizma (to'rtburchak, son o'qi) uchun alohida joy qoldir, matnni uning ustiga yozma. Pastki o'ng burchak (x>540, y>500) savollar uchun bo'sh tursin. Joy tugasa, avval {"op":"erase","target":"all"}.
-- To'g'ri o'zbek atamalari: ${subject.terms}.
+`}- To'g'ri o'zbek atamalari: ${subject.terms}.
 - Javob: faqat JSON massiv, boshqa hech narsa yozma.`;
 }
 
@@ -144,15 +145,15 @@ export function interruptMessages(opts: {
   return [
     {
       role: "system",
-      content: `${persona(ch, grade, subject)}
-O'quvchi dars o'rtasida savol berdi. Unga 1–2 ta qisqa segment bilan javob ber, oxirgi segment doim:
-{"id":"chk","type":"check","layer":"note","emotion":"encouraging","say":"Tushunarli bo'ldimi? Davom etamizmi?","board":[]}
+      content: `${persona(ch, grade, subject, { lessonBoard: false })}
+O'quvchi dars o'rtasida savol berdi. Unga 1–2 ta QISQA segment bilan javob ber (ko'pi bilan 30 so'z jami). "check" segment YOZMA — "Tushunarli bo'ldimi?"ni dastur o'zi so'raydi.
+- Birinchi segment "say"i: BITTA qisqa gap (4–9 so'z), darhol javobning o'zi. "Yaxshi savol", "Hmm", "Voy", "Qani" bilan BOSHLAMA — ustoz buni allaqachon aytdi. Ikkinchi segment (kerak bo'lsa): 1–2 qisqa gap, sabab yoki misol.
 - AYNAN berilgan SAVOLGA javob ber. Hozirgi qadamni qaytadan tushuntirma (agar o'quvchi buni so'ramagan bo'lsa); har xil savolga har xil javob.
 - Javob ikki turdan biri:
   (a) bitta qisqa izoh yetsa — barcha segmentlarda "layer":"note", faqat BITTA qisqa "write" (28 belgigacha, x,y = 0): u doska yonidagi kichik "Savolingiz" taxtachasiga yoziladi;
   (b) formula, bir necha qator yoki chizma kerak bo'lsa — barcha segmentlarda "layer":"main": dars doskasi vaqtincha o'chiriladi, sen TOZA doskada yuqoridan pastga yozasan ("place":{"row":"next"}), keyin dars doskasi qaytadi. Birinchi segmentdayoq "layer":"main" deb yoz.
 - Dars doskasidagi elementlarni "highlight" bilan ko'rsatishing mumkin (faqat (a) turida, id bo'yicha).
-- Savol ${scope} aloqasiz bo'lsa: bitta do'stona gap bilan darsga qaytar, keyin check.
+- Savol ${scope} aloqasiz bo'lsa: bitta do'stona gap bilan darsga qaytar.
 ${simpler ? "- O'quvchi avvalgi tushuntirishni tushunmadi: JUDA oddiyroq, boshqa misol bilan tushuntir." : ""}
 ${SEGMENT_SPEC}
 ${boardSpec(subject)}

@@ -7,6 +7,7 @@
 // then compare against each question's alias list. Board targets (fb1, fb2, lcm) are the ids in
 // the demo fractions lesson (src/lib/ai/mock/lessons.ts). Notes are short: the note layouter
 // places them in the board's note panel.
+import { canonicalQuestion } from "./questionKey";
 import type { LessonSegment } from "./schema";
 
 /** Lesson skills whose board is the demo fractions lesson (same element ids). */
@@ -110,7 +111,24 @@ export function matchPinned(skillId: string, question: string): PinnedId | null 
     const score = tokenOverlap(q, a.words);
     if (score >= PIN_MIN_OVERLAP && (!best || score > best.score)) best = { id: a.id, score };
   }
-  return best?.id ?? null;
+  if (best) return best.id;
+  // the same question in another form ("Maxrajlarni nega ko'paytiramiz?", "Nimaga maxrajlarni ko'paytirdik"): equal
+  // canonical text only (questionKey.ts keeps negation, numbers and every content word, so this stays strict)
+  return canonIndex().get(canonicalQuestion(question)) ?? null;
+}
+
+let CANON_INDEX: Map<string, PinnedId> | null = null;
+/** built on first use (questionKey.ts imports this module: no work at import time) */
+function canonIndex(): Map<string, PinnedId> {
+  if (!CANON_INDEX) {
+    CANON_INDEX = new Map();
+    for (const [id, list] of Object.entries(ALIASES) as [PinnedId, string[]][])
+      for (const q of list) {
+        const c = canonicalQuestion(q);
+        if (c.split(" ").length >= 2 && !CANON_INDEX.has(c)) CANON_INDEX.set(c, id);
+      }
+  }
+  return CANON_INDEX;
 }
 
 const CHECK: LessonSegment = { id: "chk", type: "check", layer: "note", emotion: "encouraging", say: "Tushunarli bo'ldimi? Davom etamizmi?", board: [] };

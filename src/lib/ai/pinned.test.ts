@@ -78,3 +78,16 @@ describe("pinned demo answers", () => {
     expect(Object.keys(CANONICAL)).toHaveLength(3);
   });
 });
+
+describe("pinned matching through the canonical question", () => {
+  it("other word orders and tenses of a demo question still get the reviewed answer", () => {
+    expect(matchPinned("frac-add-unlike", "Maxrajlarni nega ko'paytiramiz?")).toBe("why-multiply");
+    expect(matchPinned("frac-add-unlike", "Nimaga maxrajlarni ko'paytirdik")).toBe("why-multiply");
+    expect(matchPinned("frac-add-unlike", "EKUK o'zi nima degani?")).toBe("what-lcm");
+  });
+  it("…but never a question that means something else", () => {
+    expect(matchPinned("frac-add-unlike", "Nega maxrajlarni ko'paytirmadik?")).toBeNull();
+    expect(matchPinned("frac-add-unlike", "Nega suratlarni ko'paytiramiz?")).toBeNull();
+    expect(matchPinned("frac-add-unlike", "Nega yettiga?")).toBeNull();
+  });
+});
