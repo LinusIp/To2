@@ -2204,3 +2204,12 @@ Branch `worktree-agent-aac15f0da3e73f7a3` (base `claude/start-3e8a21`, merged up
   `pnpm dev` = 83/83, both `a11y › lesson-question` pass at the unchanged 120 s. release.mjs: vitest 1113 passed, build, deploy.
   Live: `/version` 1377a3c, 11 key routes 200, both CSS files processed, `.lesson-panel` padding 16/16 px and "Qayta" right edge
   374 at 390 px. 0 VoiceLab credits.
+
+## 🚀 Release 01c3b12 (orchestrator, 5 Dec 2026) — "SI ustoz" title + Android offline auto-retry
+- **Live:** `01c3b12` (`dirty:false`). Rollback: `1377a3c`.
+- **Ships:** page title / link preview "Buddy — SI matematika ustozi" → "Buddy — SI ustoz", same wording on `/maxfiylik`
+  (owner: Buddy is an AI teacher, not only maths). Also on main since `b62eaac` (Android only, not part of the web build):
+  `mobile/www/offline.html` retries by itself 3× (1/2/4 s) before showing "Internet aloqasi yo'q", because Capacitor shows
+  that page for ANY failed page load, HTTP 5xx included (e.g. a free-plan CPU-limit error on a cold start). APK via GitHub Actions.
+- **QA:** release.mjs vitest 1113 passed / 1 skipped, build, deploy 190 s. Live: `<title>Buddy — SI ustoz</title>`, key routes 200.
+- **Note:** the pre-voiced off-topic line still says "men matematika ustozingman" (changing it needs new TTS).
