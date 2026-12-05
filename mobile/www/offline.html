@@ -3,19 +3,67 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Buddy — internet yo'q</title>
+<title>Buddy — yuklanmoqda</title>
+<!--
+  Capacitor loads this page whenever the site's page load fails: no network, but also any HTTP error (4xx/5xx), e.g. a
+  Cloudflare CPU-limit 503 on a cold start. Most of those pass on a second try, so we retry by ourselves first
+  (1 s, 2 s, 4 s) and only show "no internet" after 3 misses in a row. Offline → wait for the "online" event instead.
+  The retry count lives in this page's own sessionStorage (https://localhost), forgotten after 60 s of no failures.
+-->
 <style>
   html,body{margin:0;height:100%;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
   body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#2563eb;color:#fff;text-align:center;padding:24px;box-sizing:border-box}
   h1{font-size:44px;margin:0;font-weight:900;letter-spacing:-1px}
   p{font-size:18px;font-weight:700;margin:0;max-width:300px;line-height:1.35}
   button{margin-top:8px;min-height:52px;padding:0 28px;border:0;border-radius:999px;background:#fff;color:#1d4ed8;font-size:17px;font-weight:900}
+  .dots{display:flex;gap:8px;height:12px}
+  .dots i{width:12px;height:12px;border-radius:50%;background:#fff;opacity:.35;animation:dot 1.2s infinite ease-in-out}
+  .dots i:nth-child(2){animation-delay:.2s}
+  .dots i:nth-child(3){animation-delay:.4s}
+  @keyframes dot{40%{opacity:1}}
+  @media (prefers-reduced-motion:reduce){.dots i{animation:none;opacity:.8}}
+  [hidden]{display:none!important}
 </style>
 <script src="config.js"></script>
 </head>
 <body>
   <h1>Buddy</h1>
-  <p>Internet aloqasi yo'q — qayta urinib ko'ring</p>
-  <button type="button" onclick="location.href = (window.TO2_URL || '/') + '/home'">Qayta urinish</button>
+  <div id="wait" class="dots" role="status" aria-label="Yuklanmoqda"><i></i><i></i><i></i></div>
+  <p id="msg" hidden>Internet aloqasi yo'q — qayta urinib ko'ring</p>
+  <button id="retry" type="button" hidden>Qayta urinish</button>
+<script>
+(function () {
+  var HOME = (window.TO2_URL || "") + "/home";
+  var KEY = "to2-retry";
+  var DELAYS = [1000, 2000, 4000]; // 3 automatic tries, then the message
+  var FORGET_MS = 60000;
+
+  function read() {
+    try {
+      var s = JSON.parse(sessionStorage.getItem(KEY) || "null");
+      if (s && Date.now() - s.at < FORGET_MS) return s.n;
+    } catch (e) {}
+    return 0;
+  }
+  function write(n) {
+    try { sessionStorage.setItem(KEY, JSON.stringify({ n: n, at: Date.now() })); } catch (e) {}
+  }
+  function go(n) { write(n); location.replace(HOME); }
+  function showMessage() {
+    document.title = "Buddy — internet yo'q";
+    document.getElementById("wait").hidden = true;
+    document.getElementById("msg").hidden = false;
+    document.getElementById("retry").hidden = false;
+  }
+
+  document.getElementById("retry").onclick = function () { go(0); };
+  window.addEventListener("online", function () { go(0); });
+
+  var n = read();
+  if (navigator.onLine === false) { showMessage(); return; } // the "online" event retries
+  if (n >= DELAYS.length) { write(n); showMessage(); return; }
+  setTimeout(function () { go(n + 1); }, DELAYS[n]);
+})();
+</script>
 </body>
 </html>
