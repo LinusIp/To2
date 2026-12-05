@@ -179,3 +179,53 @@ html[data-text] .lesson-choice:not(.long) { height: auto; min-height: 58px; padd
 @keyframes lesson-dot { 0%, 60%, 100% { opacity: 0.25; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-3px); } }
 @media (prefers-reduced-motion: reduce) { .lesson-dots > span { animation: none; opacity: 1; } }
 :root[data-calm="1"] .lesson-dots > span { animation: none; opacity: 1; }
+
+/* ── feat/lesson-fullscreen ────────────────────────────────────────────────────────────────────────────────────────
+   "To'liq ekran": the lesson covers the whole viewport and the app chrome (the sidebar on tablet / desktop / phones held
+   sideways) is hidden — html[data-lesson-fs] is set by the lesson while the mode is on. The browser's own full screen
+   (Fullscreen API, where there is one) comes on top. Captions, the mic, the answer input and the progress stay. */
+html[data-lesson-fs] .app-sidebar { display: none; }
+/* (not position: fixed — TabShell's .page-in wrapper keeps a transform after its slide-in, which would trap a fixed
+   box at 0 px height; the lesson is already 100dvh tall, and with the sidebar gone it is the whole width) */
+
+/* the HUD's right side: full screen · board only · settings (44 px each) — a little tighter so the progress keeps room */
+.lesson-stage-box > .v4-lesson-head.scene { gap: 8px; }
+/* full screen on: the same brand-soft look as a pressed toggle (board only uses aria-pressed itself) */
+.v2-exit[data-testid="view-fullscreen"][data-on] { background: var(--color-brand-soft); color: var(--color-brand); box-shadow: inset 0 0 0 2px var(--color-brand-line); }
+
+/* "Faqat doska": no tutor on the stage; his portrait in the bottom-left corner says who is talking. The ring pulses
+   while his voice plays (a steady ring in calm mode / reduced motion). */
+.lesson-face-badge {
+  position: absolute; left: 12px; bottom: 38px; z-index: 4; width: 60px; height: 60px; padding: 2px; border-radius: 50%;
+  background: var(--color-card); box-shadow: 0 0 0 3px var(--color-line), 0 4px 10px rgb(60 30 10 / 0.18); pointer-events: none;
+}
+.lesson-face-badge > img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; background: var(--color-ground-2); }
+.lesson-face-badge::after { content: ""; position: absolute; inset: -3px; border-radius: 50%; border: 3px solid var(--color-cta); opacity: 0; }
+.lesson-face-badge[data-speaking]::after { opacity: 1; animation: lesson-face-pulse 1.1s ease-out infinite; }
+@keyframes lesson-face-pulse { 0% { transform: scale(1); opacity: 1; } 100% { transform: scale(1.28); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .lesson-face-badge[data-speaking]::after { animation: none; opacity: 1; } }
+:root[data-calm="1"] .lesson-face-badge[data-speaking]::after { animation: none; opacity: 1; }
+.lesson-face-badge[data-speaking] { box-shadow: 0 0 0 3px var(--color-cta), 0 4px 10px rgb(60 30 10 / 0.18); }
+
+/* a phone held sideways (e.g. full screen turned it to landscape): the stage on the left, the panel as a column on the
+   right, like a tablet — stacked, the panel covered the whole 390 px tall stage. */
+@media (orientation: landscape) and (max-height: 560px) {
+  .lesson-v4 { --lesson-side-w: clamp(300px, 42vw, 380px); }
+  .lesson-caption { margin-top: 4px; min-height: 0; font-size: 18px; }
+  .lesson-choice { height: 50px; font-size: 21px; }
+  .lesson-talk { height: 50px; }
+  .lesson-square { width: 50px; height: 50px; }
+  .lesson-tip { display: none; }
+  .lesson-face-badge { bottom: 12px; }
+}
+@media (orientation: landscape) and (max-height: 560px) and (max-width: 1023.98px) {
+  .lesson-stage-box { right: var(--lesson-side-w); height: 100dvh; }
+  .lesson-panel {
+    left: auto; top: 0; width: var(--lesson-side-w); min-height: 0; max-height: none; border-radius: 0;
+    padding: 12px 12px max(10px, env(safe-area-inset-bottom)); box-shadow: -6px 0 20px rgb(60 30 10 / 0.12);
+  }
+  .lesson-sheet { margin-left: -12px; margin-right: -12px; margin-bottom: calc(-1 * max(10px, env(safe-area-inset-bottom))); }
+}
+@media (min-width: 1024px) {
+  .lesson-face-badge { bottom: 16px; left: 16px; }
+}

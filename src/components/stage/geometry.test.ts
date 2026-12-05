@@ -13,6 +13,7 @@ import {
   SPOTS_IMG,
   WALL_X,
   WRITE_REACH,
+  boardView,
   flatToImage,
   flatToWorldXYZ,
   frustum,
@@ -267,5 +268,41 @@ describe("the fixed lesson camera (one framing, user decision 1 Dec)", () => {
     expect(v.x).toBeLessThan(0); // side bands
     expect(v.y).toBeLessThanOrEqual(REST_REGION.y);
     expect(v.y + 720 / v.k).toBeGreaterThanOrEqual(REST_REGION.y + REST_REGION.h - 1e-9);
+  });
+});
+
+describe("board only framing (feat/lesson-fullscreen)", () => {
+  const bounds = { x0: 318, x1: 898, y0: 409, y1: 820 }; // BOARD_QUAD's bounds
+  it("the whole painted board is on screen and as large as the box allows, at every lesson box size", () => {
+    for (const [cw, ch] of [
+      [390, 532], // phone, 63 % stage
+      [504, 390], // phone held sideways, stage left of the panel
+      [624, 768], // tablet-ish stage
+      [1040, 900], // desktop stage
+      [1440, 900], // full width
+    ]) {
+      const v = boardView(cw, ch);
+      const [l, t] = imageToScreen(v, bounds.x0, bounds.y0);
+      const [r, b] = imageToScreen(v, bounds.x1, bounds.y1);
+      expect(l).toBeGreaterThanOrEqual(-1e-6);
+      expect(t).toBeGreaterThanOrEqual(-1e-6);
+      expect(r).toBeLessThanOrEqual(cw + 1e-6);
+      expect(b).toBeLessThanOrEqual(ch + 1e-6);
+      // it fills the width or the height (minus the thin margin)
+      expect(Math.max((r - l) / cw, (b - t) / ch)).toBeGreaterThan(0.9);
+      // and it is bigger than in the classroom framing
+      expect(v.k).toBeGreaterThan(restView(cw, ch).k);
+      // no empty band above or below the painting
+      expect(v.y).toBeGreaterThanOrEqual(-1e-6);
+      expect(v.y + ch / v.k).toBeLessThanOrEqual(IMG.h + 1e-6);
+    }
+  });
+
+  it("a phone held sideways sees the whole classroom (the phone frame would cut the tutor at the waist)", () => {
+    const v = restView(504, 390);
+    const feet = imageToScreen(v, SPOTS_IMG.front.x, SPOTS_IMG.front.y)[1];
+    expect(feet).toBeLessThanOrEqual(390);
+    const [, top] = imageToScreen(v, 0, BOARD_QUAD.tr[1]);
+    expect(top).toBeGreaterThanOrEqual(0);
   });
 });

@@ -248,9 +248,9 @@ export function createStage3D(canvas: HTMLCanvasElement): Stage3D {
         floor = { from, to: target, t0: performance.now(), ms, done };
         // finishes even if frames stop (hidden tab): snap to the end
         setTimeout(() => {
-          if (floor && floor.done === done && tutor) {
+          if (floor && floor.done === done) {
             feetY = target;
-            tutor.root.position.y = -target;
+            if (tutor) tutor.root.position.y = -target;
             floor = null;
             done();
           }
@@ -324,6 +324,9 @@ export function createStage3D(canvas: HTMLCanvasElement): Stage3D {
       disposed = true;
       setRunning(false);
       cancelAnimationFrame(raf);
+      // a floor move in progress ends now (a lesson awaiting it — "Faqat doska" switched on mid-walk — goes on)
+      floor?.done();
+      floor = null;
       if (tutor) {
         scene.remove(tutor.root);
         tutor.dispose();

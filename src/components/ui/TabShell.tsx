@@ -87,7 +87,7 @@ function Chrome({ spec, path, children }: { spec: ShellSpec; path: string; child
 
   return (
     <div className="min-h-dvh bg-ground md:flex md:bg-ground-2">
-      <aside className="sticky top-0 hidden h-dvh w-[232px] flex-none flex-col gap-2 bg-card px-4 py-6 shadow-sidebar md:flex">
+      <aside className="app-sidebar sticky top-0 hidden h-dvh w-[232px] flex-none flex-col gap-2 bg-card px-4 py-6 shadow-sidebar md:flex">
         {/* a 44 px tap target (it was 35 px tall: UI audit, tablet) */}
         <Link href="/home" className="ui-ring mb-4 flex min-h-tap items-center rounded-sm px-2 no-underline" aria-label={brand.name}>
           <Logo size={34} />
