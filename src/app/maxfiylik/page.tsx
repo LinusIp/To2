@@ -11,7 +11,7 @@ export default function Privacy() {
       </Link>
       <h1 className="font-black text-[30px] font-bold">{t.privacy.title}</h1>
       <p>
-        {brand.name} — 5–9-sinf o&apos;quvchilari uchun matematika ustozi. Biz bolalar ma&apos;lumotlarini juda ehtiyotkorlik bilan saqlaymiz va
+        {brand.name} — 5–9-sinf o&apos;quvchilari uchun SI ustoz. Biz bolalar ma&apos;lumotlarini juda ehtiyotkorlik bilan saqlaymiz va
         faqat o&apos;qitish uchun zarur bo&apos;lgan eng kam ma&apos;lumotni yig&apos;amiz.
       </p>
       <h2 className="font-black text-[22px]">Nimani saqlaymiz</h2>

@@ -5,7 +5,7 @@ export const productName = brand.name;
 
 export const t = {
   meta: {
-    title: "SI matematika ustozi",
+    title: "SI ustoz",
     description:
       "O'zbek tilida ishlaydigan, bilimdagi bo'shliqlarni aniqlab, individual o'quv trayektoriyasi tuzadigan SI-tyutor.",
   },
