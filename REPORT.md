@@ -2179,3 +2179,28 @@ Branch `worktree-agent-aac15f0da3e73f7a3` (base `claude/start-3e8a21`, merged up
   the physics question bank (hand-checked content for physics practice), the navy primitives (unused, later cleanup).
 - **DB:** `drizzle/0003_drop_games.sql` is written but **NOT applied**. It drops `progress_profile.race_wins`/`tower_best`
   and deletes the builder/fast badge rows and the `games:*` kv_store rows. Apply it only after this code is live, with the user's OK.
+
+## 🚀 Release f1faafc (orchestrator, 4 Dec 2026) — wave 1 without the bigger chalk
+- **Live:** `f1faafc` (`dirty:false`). Rollback: `0e759b2`.
+- **Ships** (`integration/v5-ui`, linear on main after release.mjs's rebase): games removed (focus on the tutor), the modular
+  Darslar island, learn screens, account screens, R2 → D1 fallback for cached TTS reads, Blokbek portraits re-rendered.
+- **Held back:** W6 bigger chalk (`5346965`, FONT_PX m 57 → 70) was reverted: it made `frac-add-unlike` about 2.4× slower to its
+  first question. The owner chose "chalk on hand first" (no speed from the chalk running ahead of the hand).
+- **DB (5 Dec, with the user's OK):** `drizzle/0003_drop_games.sql` **applied** to production after this code was live. The rows it
+  dropped (5 profiles' `race_wins`/`tower_best`, 1 badge row, 3 `games:` kv rows) were saved first to
+  `backups/d1-before-0003-2026-12-05.json` in the main checkout (not in git). D1 Time Travel can also restore to before it.
+
+## 🚀 Release 1377a3c (orchestrator, 5 Dec 2026) — bigger chalk back, chalk on the hand, Qayta chip
+- **Live:** `1377a3c` (`dirty:false`). Rollback: `f1faafc`.
+- **Ships** (`fix/lesson-pace`, report `docs/plan/wave1/lesson-pace/report.md`):
+  - W6 bigger chalk restored (revert of the revert) and the lesson pace fixed with the chalk kept on the hand: the tutor stays at the
+    board for a whole step, no extra steps in/back, hand at 0.9× the board, the hand budget is only a safety net;
+    `frac-add-unlike` first question 65 s vs 91.5 s for the pre-W6 base on the same machine; chalk-to-hand median 5 px, p95 37 px;
+  - `frac-add-unlike` step 5 no longer rewrites a second board (chalk only; spoken text unchanged, `voiced.test.ts` passes);
+  - production CSS: `scripts/css-fallback.mjs` gives every built CSS file the app's layer order, so route stylesheets (e.g.
+    `lesson.css`) are no longer beaten by Tailwind's layered reset. This fixes the clipped "Qayta" chip (lesson panel had 0 padding
+    in production) and matches the dev server on every route; the tutor row wraps cleanly at 150 % text.
+- **QA:** cloud: tsc 0 errors, vitest 1113/1114 (1 skipped), build ✅, e2e 78/83 on the built app + the 5 `/dev/*` specs on
+  `pnpm dev` = 83/83, both `a11y › lesson-question` pass at the unchanged 120 s. release.mjs: vitest 1113 passed, build, deploy.
+  Live: `/version` 1377a3c, 11 key routes 200, both CSS files processed, `.lesson-panel` padding 16/16 px and "Qayta" right edge
+  374 at 390 px. 0 VoiceLab credits.
