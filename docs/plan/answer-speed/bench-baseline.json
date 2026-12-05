@@ -1,0 +1,3484 @@
+{
+ "base": "https://to2.locallabs-io.workers.dev",
+ "set": "A",
+ "label": "baseline",
+ "at": "2026-12-05T10:28:06.324Z",
+ "version": {
+  "commit": "1377a3c158becc9f1d398dd8dd6ac5931f6309e4",
+  "short": "1377a3c",
+  "dirty": false,
+  "builtAt": "2026-12-05T05:37:24.781Z"
+ },
+ "credits": {
+  "before": {
+   "clips": 86,
+   "chars": 2814,
+   "credits": 4221
+  },
+  "after": {
+   "clips": 203,
+   "chars": 6352,
+   "credits": 9528
+  },
+  "spent": 5307,
+  "bySourceAfter": [
+   {
+    "k": "live",
+    "clips": 203,
+    "chars": 6352,
+    "credits": 9528
+   }
+  ]
+ },
+ "interrupt": [
+  {
+   "skillId": "frac-add-unlike",
+   "step": 2,
+   "question": "Nega bloklarni bir xil qilish kerak?",
+   "tutor": "blokbek",
+   "status": 200,
+   "firstStepMs": 9766,
+   "metaMs": 9766,
+   "doneMs": 10965,
+   "steps": [
+    {
+     "kind": "say",
+     "id": "n1",
+     "text": "Hmm… yaxshi savol! Tasavvur qil, bir olmaning katta bo'lagi va kichik bo'lagini qo'shmoqchimiz.",
+     "emotion": "thinking",
+     "chalk": [
+      {
+       "op": "write",
+       "id": "nq",
+       "x": 16,
+       "y": 132,
+       "text": "Bir xil bo'lak = oson sanash",
+       "size": "s",
+       "color": "orange"
+      }
+     ],
+     "atMs": 9766
+    },
+    {
+     "kind": "say",
+     "id": "n2",
+     "text": "Bo'laklar har xil o'lchamda bo'lsa, ularni shunchaki sanab bo'lmaydi. Shuning uchun ularni bir xil kichik bo'laklarga bo'lamiz!",
+     "emotion": "neutral",
+     "atMs": 10322
+    }
+   ],
+   "meta": {
+    "source": "llm",
+    "display": "main",
+    "norm": "nega bloklarni bir xil qilish kerak",
+    "key": "int:v4:matematika:frac-add-unlike:blokbek:0:2:5df490e09dfe2d1bb44fa9df",
+    "step": 2
+   },
+   "words": 30,
+   "firstWords": 13,
+   "tts": [
+    {
+     "text": "Hmm… yaxshi savol! Tasavvur qil, bir olmaning katta bo'lagi va kichik bo'lagini qo'shmoqchimiz.",
+     "tutor": "blokbek",
+     "chars": 95,
+     "wasCached": false,
+     "credits": 112.5,
+     "freshMs": 8715,
+     "freshStatus": 200,
+     "freshCache": "partial",
+     "againMs": 1310,
+     "againStatus": 200,
+     "againCache": "hit"
+    },
+    {
+     "text": "Bo'laklar har xil o'lchamda bo'lsa, ularni shunchaki sanab bo'lmaydi. Shuning uchun ularni bir xil kichik bo'laklarga bo'lamiz!",
+     "tutor": "blokbek",
+     "chars": 127,
+     "wasCached": false,
+     "credits": 189,
+     "freshMs": 6693,
+     "freshStatus": 200,
+     "freshCache": "miss",
+     "againMs": 874,
+     "againStatus": 200,
+     "againCache": "hit"
+    }
+   ],
+   "waitMs": 19680,
+   "firstVoiced": true
+  },
+  {
+   "skillId": "frac-add-unlike",
+   "step": 2,
+   "question": "Kasr nima o'zi?",
+   "tutor": "lola",
+   "status": 200,
+   "firstStepMs": 5848,
+   "metaMs": 5848,
+   "doneMs": 9123,
+   "steps": [
+    {
+     "kind": "say",
+     "id": "e1",
+     "text": "Voy, juda muhim savol! Kasr — bu butun narsaning bir qismi.",
+     "emotion": "happy",
+     "chalk": [
+      {
+       "op": "erase",
+       "target": "all"
+      },
+      {
+       "op": "write",
+       "id": "w1",
+       "x": 48,
+       "y": 132,
+       "text": "Kasr — bu butun narsaning bir qismi",
+       "size": "s",
+       "color": "ink"
+      },
+      {
+       "op": "rect",
+       "id": "r1",
+       "x": 59,
+       "y": 309,
+       "w": 200,
+       "h": 60,
+       "color": "blue",
+       "fill": "yellow"
+      },
+      {
+       "op": "line",
+       "id": "l1",
+       "from": [
+        200,
+        211
+       ],
+       "to": [
+        200,
+        271
+       ],
+       "color": "blue",
+       "arrow": false
+      },
+      {
+       "op": "write",
+       "id": "w2",
+       "x": 291,
+       "y": 224,
+       "text": "Butun (masalan, pitsa)",
+       "size": "s",
+       "color": "ink"
+      }
+     ],
+     "atMs": 5848
+    },
+    {
+     "kind": "say",
+     "id": "e2",
+     "text": "Masalan, bir butun pitsani ikkiga bo'lsak, har bir bo'lagi ikkidan bir bo'ladi.",
+     "emotion": "neutral",
+     "chalk": [
+      {
+       "op": "erase",
+       "target": "all"
+      },
+      {
+       "op": "fractionbar",
+       "id": "fb1",
+       "x": 56,
+       "y": 443,
+       "w": 200,
+       "parts": 2,
+       "filled": 1,
+       "color": "blue",
+       "label": "1/2"
+      },
+      {
+       "op": "write",
+       "id": "w3",
+       "x": 283,
+       "y": 423,
+       "text": "bir butunni ikkiga bo'ldik",
+       "size": "s",
+       "color": "ink"
+      },
+      {
+       "op": "latex",
+       "id": "lt1",
+       "x": 48,
+       "y": 121,
+       "tex": "\\frac{1}{2}",
+       "size": "l",
+       "color": "blue"
+      },
+      {
+       "op": "write",
+       "id": "w4",
+       "x": 169,
+       "y": 199,
+       "text": "surat: 1, maxraj: 2",
+       "size": "s",
+       "color": "ink"
+      }
+     ],
+     "atMs": 8389
+    }
+   ],
+   "meta": {
+    "source": "llm",
+    "display": "main",
+    "norm": "kasr nima o'zi",
+    "key": "int:v4:matematika:frac-add-unlike:lola:0:2:2e50b93f66a22c47892918cb",
+    "step": 2
+   },
+   "words": 23,
+   "firstWords": 11,
+   "tts": [
+    {
+     "text": "Voy, juda muhim savol! Kasr — bu butun narsaning bir qismi.",
+     "tutor": "lola",
+     "chars": 59,
+     "wasCached": false,
+     "credits": 121.5,
+     "freshMs": 6666,
+     "freshStatus": 200,
+     "freshCache": "miss",
+     "againMs": 1450,
+     "againStatus": 200,
+     "againCache": "hit"
+    },
+    {
+     "text": "Masalan, bir butun pitsani ikkiga bo'lsak, har bir bo'lagi ikkidan bir bo'ladi.",
+     "tutor": "lola",
+     "chars": 79,
+     "wasCached": false,
+     "credits": 117,
+     "freshMs": 6771,
+     "freshStatus": 200,
+     "freshCache": "miss",
+     "againMs": 1447,
+     "againStatus": 200,
+     "againCache": "hit"
+    }
+   ],
+   "waitMs": 15789,
+   "firstVoiced": true
+  },
+  {
+   "skillId": "frac-add-unlike",
+   "step": 2,
+   "question": "Tushunmadim, qaytadan tushuntiring",
+   "tutor": "ziyo",
+   "status": 200,
+   "firstStepMs": 6236,
+   "metaMs": 6236,
+   "doneMs": 8185,
+   "steps": [
+    {
+     "kind": "say",
+     "id": "e1",
+     "text": "Hechqisi yo'q, yana bir urinib ko'ramiz! Tasavvur qil, bizda ikkita har xil bo'lak bor.",
+     "emotion": "encouraging",
+     "chalk": [
+      {
+       "op": "erase",
+       "target": "all"
+      },
+      {
+       "op": "write",
+       "id": "t1",
+       "x": 48,
+       "y": 132,
+       "text": "Kasrlarni qo'shish uchun ularni bir\nxil 'tildagi' bo'laklarga bo'lamiz",
+       "size": "s",
+       "color": "ink"
+      },
+      {
+       "op": "fractionbar",
+       "id": "fb1",
+       "x": 56,
+       "y": 306,
+       "w": 200,
+       "parts": 2,
+       "filled": 1,
+       "color": "blue",
+       "label": "1/2"
+      },
+      {
+       "op": "fractionbar",
+       "id": "fb2",
+       "x": 292,
+       "y": 306,
+       "w": 200,
+       "parts": 3,
+       "filled": 1,
+       "color": "red",
+       "label": "1/3"
+      }
+     ],
+     "atMs": 6236
+    },
+    {
+     "kind": "say",
+     "id": "e2",
+     "text": "Hmm... lekin yarim va uchdan birni shunday qo'shib bo'lmaydi. Nega deb o'ylaysan?",
+     "emotion": "thinking",
+     "chalk": [
+      {
+       "op": "erase",
+       "target": "all"
+      },
+      {
+       "op": "write",
+       "id": "w1",
+       "x": 50,
+       "y": 393,
+       "text": "Bo'laklar o'lchami har xil!",
+       "size": "s",
+       "color": "red"
+      },
+      {
+       "op": "latex",
+       "id": "l1",
+       "x": 48,
+       "y": 134,
+       "tex": "\\frac{1}{2} + \\frac{1}{3} = ?",
+       "size": "l",
+       "color": "ink"
+      }
+     ],
+     "atMs": 7509
+    }
+   ],
+   "meta": {
+    "source": "llm",
+    "display": "main",
+    "norm": "tushunmadim qaytadan tushuntiring",
+    "key": "int:v4:matematika:frac-add-unlike:ziyo:0:2:e495fef2955a7c79812d1fdd",
+    "step": 2
+   },
+   "words": 26,
+   "firstWords": 14,
+   "tts": [
+    {
+     "text": "Hechqisi yo'q, yana bir urinib ko'ramiz! Tasavvur qil, bizda ikkita har xil bo'lak bor.",
+     "tutor": "ziyo",
+     "chars": 87,
+     "wasCached": false,
+     "credits": 168,
+     "freshMs": 9800,
+     "freshStatus": 200,
+     "freshCache": "miss",
+     "againMs": 1246,
+     "againStatus": 200,
+     "againCache": "hit"
+    },
+    {
+     "text": "Hmm... lekin yarim va uchdan birni shunday qo'shib bo'lmaydi. Nega deb o'ylaysan?",
+     "tutor": "ziyo",
+     "chars": 81,
+     "wasCached": false,
+     "credits": 115.5,
+     "freshMs": 6400,
+     "freshStatus": 200,
+     "freshCache": "miss",
+     "againMs": 692,
+     "againStatus": 200,
+     "againCache": "hit"
+    }
+   ],
+   "waitMs": 17985,
+   "firstVoiced": true
+  },
+  {
+   "skillId": "frac-add-unlike",
+   "step": 6,
+   "question": "Nega maxrajlarni ko'paytirdik?",
+   "tutor": "blokbek",
+   "status": 200,
+   "firstStepMs": 160,
+   "metaMs": 160,
+   "doneMs": 461,
+   "steps": [
+    {
+     "kind": "say",
+     "id": "p1",
+     "text": "Hmm… zo'r savol! Ikki va uchning umumiy bo'luvchisi yo'q, faqat bir.",
+     "emotion": "thinking",
+     "chalk": [
+      {
+       "op": "highlight",
+       "target": "fb1",
+       "color": "orange"
+      },
+      {
+       "op": "highlight",
+       "target": "fb2",
+       "color": "orange"
+      },
+      {
+       "op": "write",
+       "id": "pa1",
+       "x": 564,
+       "y": 516,
+       "text": "EKUB (2; 3) = 1",
+       "size": "s",
+       "color": "orange"
+      }
+     ],
+     "atMs": 160
+    },
+    {
+     "kind": "say",
+     "id": "p2",
+     "text": "Shunda EKUK ularning ko'paytmasi bo'ladi. Ikki karra uch, olti! Bloklar bir xil bo'ldi.",
+     "emotion": "happy",
+     "chalk": [
+      {
+       "op": "highlight",
+       "target": "lcm",
+       "color": "orange"
+      },
+      {
+       "op": "write",
+       "id": "pa2",
+       "x": 564,
+       "y": 560,
+       "text": "EKUK (2; 3) = 2 · 3 = 6",
+       "size": "s",
+       "color": "orange"
+      }
+     ],
+     "atMs": 160
+    }
+   ],
+   "meta": {
+    "source": "pinned",
+    "display": "note",
+    "norm": "nega maxrajlarni ko'paytirdik",
+    "key": "int:v4:matematika:frac-add-unlike:blokbek:0:6:0c218fda5b6fb8bfb92a34e3",
+    "step": 6
+   },
+   "words": 24,
+   "firstWords": 11,
+   "tts": [
+    {
+     "text": "Hmm… zo'r savol! Ikki va uchning umumiy bo'luvchisi yo'q, faqat bir.",
+     "tutor": "blokbek",
+     "chars": 68,
+     "wasCached": true,
+     "credits": 0,
+     "freshMs": 488,
+     "freshStatus": 200,
+     "freshCache": "hit",
+     "againMs": 714,
+     "againStatus": 200,
+     "againCache": "hit"
+    },
+    {
+     "text": "Shunda EKUK ularning ko'paytmasi bo'ladi. Ikki karra uch, olti! Bloklar bir xil bo'ldi.",
+     "tutor": "blokbek",
+     "chars": 87,
+     "wasCached": true,
+     "credits": 0,
+     "freshMs": 376,
+     "freshStatus": 200,
+     "freshCache": "hit",
+     "againMs": 459,
+     "againStatus": 200,
+     "againCache": "hit"
+    }
+   ],
+   "waitMs": 949,
+   "firstVoiced": true
+  },
+  {
+   "skillId": "frac-add-unlike",
+   "step": 6,
+   "question": "Nega oltiga keltirdik?",
+   "tutor": "lola",
+   "status": 200,
+   "firstStepMs": 156,
+   "metaMs": 156,
+   "doneMs": 642,
+   "steps": [
+    {
+     "kind": "say",
+     "id": "p1",
+     "text": "Yaxshi savol! Bo'laklar bir xil bo'lsagina ularni qo'shish mumkin.",
+     "emotion": "encouraging",
+     "chalk": [
+      {
+       "op": "highlight",
+       "target": "fb1",
+       "color": "orange"
+      },
+      {
+       "op": "highlight",
+       "target": "fb2",
+       "color": "orange"
+      },
+      {
+       "op": "write",
+       "id": "pa1",
+       "x": 564,
+       "y": 516,
+       "text": "bir xil bo'laklar kerak",
+       "size": "s",
+       "color": "orange"
+      }
+     ],
+     "atMs": 156
+    },
+    {
+     "kind": "say",
+     "id": "p2",
+     "text": "Olti ikkiga ham, uchga ham bo'linadi. Bu eng kichik shunday son, shuning uchun olti.",
+     "emotion": "happy",
+     "chalk": [
+      {
+       "op": "highlight",
+       "target": "lcm",
+       "color": "orange"
+      },
+      {
+       "op": "write",
+       "id": "pa2",
+       "x": 564,
+       "y": 560,
+       "text": "6 : 2 = 3 6 : 3 = 2",
+       "size": "s",
+       "color": "orange"
+      }
+     ],
+     "atMs": 156
+    }
+   ],
+   "meta": {
+    "source": "pinned",
+    "display": "note",
+    "norm": "nega oltiga keltirdik",
+    "key": "int:v4:matematika:frac-add-unlike:lola:0:6:b1b7abcf6357d6f24685cc95",
+    "step": 6
+   },
+   "words": 23,
+   "firstWords": 9,
+   "tts": [
+    {
+     "text": "Yaxshi savol! Bo'laklar bir xil bo'lsagina ularni qo'shish mumkin.",
+     "tutor": "lola",
+     "chars": 66,
+     "wasCached": true,
+     "credits": 0,
+     "freshMs": 1020,
+     "freshStatus": 200,
+     "freshCache": "hit",
+     "againMs": 435,
+     "againStatus": 200,
+     "againCache": "hit"
+    },
+    {
+     "text": "Olti ikkiga ham, uchga ham bo'linadi. Bu eng kichik shunday son, shuning uchun olti.",
+     "tutor": "lola",
+     "chars": 84,
+     "wasCached": true,
+     "credits": 0,
+     "freshMs": 712,
+     "freshStatus": 200,
+     "freshCache": "hit",
+     "againMs": 459,
+     "againStatus": 200,
+     "againCache": "hit"
+    }
+   ],
+   "waitMs": 1662,
+   "firstVoiced": true
+  },
+  {
+   "skillId": "frac-add-unlike",
+   "step": 6,
+   "question": "Surat nima?",
+   "tutor": "ziyo",
+   "status": 200,
+   "firstStepMs": 6863,
+   "metaMs": 6863,
+   "doneMs": 8672,
+   "steps": [
+    {
+     "kind": "say",
+     "id": "s1",
+     "text": "Voy, unutibman! Surat — bu kasrning tepasidagi son.",
+     "emotion": "happy",
+     "chalk": [
+      {
+       "op": "erase",
+       "target": "all"
+      },
+      {
+       "op": "latex",
+       "id": "k1",
+       "x": 48,
+       "y": 122,
+       "tex": "\\frac{3}{5}",
+       "size": "l",
+       "color": "ink"
+      },
+      {
+       "op": "write",
+       "id": "w1",
+       "x": 44,
+       "y": 42,
+       "text": "Surat",
+       "size": "m",
+       "color": "red"
+      },
+      {
+       "op": "line",
+       "id": "l1",
+       "from": [
+        200,
+        131
+       ],
+       "to": [
+        200,
+        181
+       ],
+       "color": "red",
+       "arrow": true
+      }
+     ],
+     "atMs": 6863
+    },
+    {
+     "kind": "say",
+     "id": "s2",
+     "text": "U butun narsadan necha bo'lak olganimizni ko'rsatadi.",
+     "emotion": "neutral",
+     "chalk": [
+      {
+       "op": "write",
+       "id": "w2",
+       "x": 47,
+       "y": 359,
+       "text": "Masalan: 5 bo'lakdan 3 tasi",
+       "size": "s",
+       "color": "ink"
+      },
+      {
+       "op": "fractionbar",
+       "id": "fb1",
+       "x": 56,
+       "y": 464,
+       "w": 200,
+       "parts": 5,
+       "filled": 3,
+       "color": "blue",
+       "label": "3/5"
+      }
+     ],
+     "atMs": 8040
+    }
+   ],
+   "meta": {
+    "source": "llm",
+    "display": "main",
+    "norm": "surat nima",
+    "key": "int:v4:matematika:frac-add-unlike:ziyo:0:6:f3ffd514168027990bdb6de5",
+    "step": 6
+   },
+   "words": 15,
+   "firstWords": 8,
+   "tts": [
+    {
+     "text": "Voy, unutibman! Surat — bu kasrning tepasidagi son.",
+     "tutor": "ziyo",
+     "chars": 51,
+     "wasCached": false,
+     "credits": 109.5,
+     "freshMs": 9508,
+     "freshStatus": 200,
+     "freshCache": "miss",
+     "againMs": 847,
+     "againStatus": 200,
+     "againCache": "hit"
+    },
+    {
+     "text": "U butun narsadan necha bo'lak olganimizni ko'rsatadi.",
+     "tutor": "ziyo",
+     "chars": 53,
+     "wasCached": false,
+     "credits": 79.5,
+     "freshMs": 6037,
+     "freshStatus": 200,
+     "freshCache": "miss",
+     "againMs": 645,
+     "againStatus": 200,
+     "againCache": "hit"
+    }
+   ],
+   "waitMs": 18180,
+   "firstVoiced": true
+  },
+  {
+   "skillId": "frac-add-unlike",
+   "step": 9,
+   "question": "Uchdan bir qanday qilib oltidan ikki bo'ldi?",
+   "tutor": "blokbek",
+   "status": 200,
+   "firstStepMs": 4154,
+   "metaMs": 4154,
+   "doneMs": 6665,
+   "steps": [
+    {
+     "kind": "say",
+     "id": "e1",
+     "text": "Hmm... keling, buni blokma-blok quramiz! Birinchi bo'lib, maxrajni qanday o'zgartirganimizni ko'ramiz.",
+     "emotion": "thinking",
+     "chalk": [
+      {
+       "op": "erase",
+       "target": "all"
+      },
+      {
+       "op": "latex",
+       "id": "f1",
+       "x": 48,
+       "y": 121,
+       "tex": "\\frac{1}{3}",
+       "size": "l",
+       "color": "ink"
+      },
+      {
+       "op": "write",
+       "id": "w1",
+       "x": 166,
+       "y": 199,
+       "text": "Maxrajni olti qilish uchun",
+       "size": "s",
+       "color": "blue"
+      }
+     ],
+     "atMs": 4154
+    },
+    {
+     "kind": "say",
+     "id": "e2",
+     "text": "Maxrajni uchdan oltiga aylantirish uchun uni ikki ga ko'paytirdik. Adolatli bo'lishi uchun suratni ham ikki ga ko'paytiramiz!",
+     "emotion": "happy",
+     "chalk": [
+      {
+       "op": "erase",
+       "target": "all"
+      },
+      {
+       "op": "latex",
+       "id": "f2",
+       "x": 48,
+       "y": 268,
+       "tex": "\\frac{1 \\times 2}{3 \\times 2} = \\frac{2}{6}",
+       "size": "l",
+       "color": "ink"
+      },
+      {
+       "op": "fractionbar",
+       "id": "fb1",
+       "x": 56,
+       "y": 166,
+       "w": 200,
+       "parts": 6,
+       "filled": 2,
+       "color": "green",
+       "label": "1/3 = 2/6"
+      }
+     ],
+     "atMs": 5925
+    }
+   ],
+   "meta": {
+    "source": "llm",
+    "display": "main",
+    "norm": "uchdan bir qanday qilib oltidan ikki bo'ldi",
+    "key": "int:v4:matematika:frac-add-unlike:blokbek:0:9:93a4428276300624bac7c337",
+    "step": 9
+   },
+   "words": 28,
+   "firstWords": 11,
+   "tts": [
+    {
+     "text": "Hmm... keling, buni blokma-blok quramiz! Birinchi bo'lib, maxrajni qanday o'zgartirganimizni ko'ramiz.",
+     "tutor": "blokbek",
+     "chars": 102,
+     "wasCached": false,
+     "credits": 138,
+     "freshMs": 9933,
+     "freshStatus": 200,
+     "freshCache": "partial",
+     "againMs": 788,
+     "againStatus": 200,
+     "againCache": "hit"
+    },
+    {
+     "text": "Maxrajni uchdan oltiga aylantirish uchun uni ikki ga ko'paytirdik. Adolatli bo'lishi uchun suratni ham ikki ga ko'paytiramiz!",
+     "tutor": "blokbek",
+     "chars": 125,
+     "wasCached": false,
+     "credits": 210,
+     "freshMs": 6918,
+     "freshStatus": 200,
+     "freshCache": "miss",
+     "againMs": 777,
+     "againStatus": 200,
+     "againCache": "hit"
+    }
+   ],
+   "waitMs": 16598,
+   "firstVoiced": true
+  },
+  {
+   "skillId": "frac-add-unlike",
+   "step": 9,
+   "question": "Suratni nechaga ko'paytiramiz?",
+   "tutor": "lola",
+   "status": 200,
+   "firstStepMs": 5348,
+   "metaMs": 5348,
+   "doneMs": 7353,
+   "steps": [
+    {
+     "kind": "say",
+     "id": "s1",
+     "text": "Hmm... Keling, birga hisoblaymiz! Maxrajni oltiga aylantirish uchun uchni nechga ko'paytirish kerak?",
+     "emotion": "thinking",
+     "chalk": [
+      {
+       "op": "erase",
+       "target": "all"
+      },
+      {
+       "op": "latex",
+       "id": "f1",
+       "x": 48,
+       "y": 121,
+       "tex": "\\frac{1}{3}",
+       "size": "l",
+       "color": "ink"
+      },
+      {
+       "op": "write",
+       "id": "w1",
+       "x": 167,
+       "y": 198,
+       "text": "maxrajni 6 qilamiz",
+       "size": "s",
+       "color": "blue"
+      }
+     ],
+     "atMs": 5348
+    },
+    {
+     "kind": "say",
+     "id": "s2",
+     "text": "Maxrajni ikki marta ko'paytirsak, olti bo'ladi. Shuning uchun suratni ham ikki marta ko'paytiramiz!",
+     "emotion": "happy",
+     "chalk": [
+      {
+       "op": "latex",
+       "id": "f2",
+       "x": 22,
+       "y": 356,
+       "tex": "\\frac{1 \\cdot 2}{3 \\cdot 2} = \\frac{2}{6}",
+       "size": "l",
+       "color": "ink"
+      },
+      {
+       "op": "highlight",
+       "target": "f2",
+       "color": "yellow"
+      }
+     ],
+     "atMs": 6606
+    }
+   ],
+   "meta": {
+    "source": "llm",
+    "display": "main",
+    "norm": "suratni nechaga ko'paytiramiz",
+    "key": "int:v4:matematika:frac-add-unlike:lola:0:9:b3bcece0343553b979666f91",
+    "step": 9
+   },
+   "words": 25,
+   "firstWords": 12,
+   "tts": [
+    {
+     "text": "Hmm... Keling, birga hisoblaymiz! Maxrajni oltiga aylantirish uchun uchni nechga ko'paytirish kerak?",
+     "tutor": "lola",
+     "chars": 100,
+     "wasCached": false,
+     "credits": 142.5,
+     "freshMs": 10883,
+     "freshStatus": 200,
+     "freshCache": "miss",
+     "againMs": 804,
+     "againStatus": 200,
+     "againCache": "hit"
+    },
+    {
+     "text": "Maxrajni ikki marta ko'paytirsak, olti bo'ladi. Shuning uchun suratni ham ikki marta ko'paytiramiz!",
+     "tutor": "lola",
+     "chars": 99,
+     "wasCached": false,
+     "credits": 171,
+     "freshMs": 6384,
+     "freshStatus": 200,
+     "freshCache": "miss",
+     "againMs": 678,
+     "againStatus": 200,
+     "againCache": "hit"
+    }
+   ],
+   "waitMs": 18236,
+   "firstVoiced": true
+  },
+  {
+   "skillId": "eq-two-step",
+   "step": 2,
+   "question": "Tenglama nima?",
+   "tutor": "ziyo",
+   "status": 200,
+   "firstStepMs": 5858,
+   "metaMs": 5858,
+   "doneMs": 8646,
+   "steps": [
+    {
+     "kind": "say",
+     "id": "e1",
+     "text": "Voy, juda muhim savol! Tasavvur qil, tenglama bu — ikki pallali tarozi.",
+     "emotion": "happy",
+     "chalk": [
+      {
+       "op": "erase",
+       "target": "all"
+      },
+      {
+       "op": "write",
+       "id": "w1",
+       "x": 49,
+       "y": 133,
+       "text": "Tenglama = Tarozi",
+       "size": "m",
+       "color": "ink"
+      },
+      {
+       "op": "rect",
+       "id": "r1",
+       "x": 59,
+       "y": 252,
+       "w": 400,
+       "h": 20,
+       "color": "blue"
+      },
+      {
+       "op": "write",
+       "id": "w2",
+       "x": 480,
+       "y": 252,
+       "text": "Chap tomon",
+       "size": "m",
+       "color": "blue"
+      }
+     ],
+     "atMs": 5858
+    },
+    {
+     "kind": "say",
+     "id": "e2",
+     "text": "Agar bir tomonga besh kilo yuk qo'shsak, ikkinchi tomonga ham qo'shishimiz kerak. Nega?",
+     "emotion": "thinking",
+     "chalk": [
+      {
+       "op": "erase",
+       "target": "all"
+      },
+      {
+       "op": "write",
+       "id": "w3",
+       "x": 44,
+       "y": 370,
+       "text": "x + 5 = 12",
+       "size": "l",
+       "color": "ink"
+      },
+      {
+       "op": "line",
+       "id": "l1",
+       "from": [
+        200,
+        300
+       ],
+       "to": [
+        300,
+        300
+       ],
+       "color": "red",
+       "arrow": true
+      },
+      {
+       "op": "write",
+       "id": "w4",
+       "x": 47,
+       "y": 211,
+       "text": "Muvozanatni saqlash uchun!",
+       "size": "s",
+       "color": "green"
+      }
+     ],
+     "atMs": 7867
+    }
+   ],
+   "meta": {
+    "source": "llm",
+    "display": "main",
+    "norm": "tenglama nima",
+    "key": "int:v4:matematika:eq-two-step:ziyo:0:2:93e473f9b68a3e0a1464250b",
+    "step": 2
+   },
+   "words": 25,
+   "firstWords": 12,
+   "tts": [
+    {
+     "text": "Voy, juda muhim savol! Tasavvur qil, tenglama bu — ikki pallali tarozi.",
+     "tutor": "ziyo",
+     "chars": 71,
+     "wasCached": false,
+     "credits": 150,
+     "freshMs": 6669,
+     "freshStatus": 200,
+     "freshCache": "miss",
+     "againMs": 838,
+     "againStatus": 200,
+     "againCache": "hit"
+    },
+    {
+     "text": "Agar bir tomonga besh kilo yuk qo'shsak, ikkinchi tomonga ham qo'shishimiz kerak. Nega?",
+     "tutor": "ziyo",
+     "chars": 87,
+     "wasCached": false,
+     "credits": 129,
+     "freshMs": 6766,
+     "freshStatus": 200,
+     "freshCache": "miss",
+     "againMs": 1377,
+     "againStatus": 200,
+     "againCache": "hit"
+    }
+   ],
+   "waitMs": 15315,
+   "firstVoiced": true
+  },
+  {
+   "skillId": "eq-two-step",
+   "step": 2,
+   "question": "Iks nima degani?",
+   "tutor": "blokbek",
+   "status": 200,
+   "firstStepMs": 7119,
+   "metaMs": 7119,
+   "doneMs": 9651,
+   "steps": [
+    {
+     "kind": "say",
+     "id": "s1",
+     "text": "Voy, eng muhim savol! Iks — bu bizga noma'lum bo'lgan son.",
+     "emotion": "happy",
+     "chalk": [
+      {
+       "op": "erase",
+       "target": "all"
+      },
+      {
+       "op": "write",
+       "id": "w1",
+       "x": 44,
+       "y": 135,
+       "text": "x = noma'lum son",
+       "size": "l",
+       "color": "ink"
+      },
+      {
+       "op": "rect",
+       "id": "box1",
+       "x": 59,
+       "y": 243,
+       "w": 200,
+       "h": 100,
+       "color": "blue",
+       "fill": "yellow"
+      },
+      {
+       "op": "write",
+       "id": "w2",
+       "x": 24,
+       "y": 372,
+       "text": "Bu yerda sirli son yashiringan!",
+       "size": "s",
+       "color": "blue"
+      }
+     ],
+     "atMs": 7119
+    },
+    {
+     "kind": "say",
+     "id": "s2",
+     "text": "Uni topish — xuddi detektivdek sirni ochishga o'xshaydi. Zo'r-a?",
+     "emotion": "neutral",
+     "chalk": [
+      {
+       "op": "latex",
+       "id": "l1",
+       "x": 44,
+       "y": 460,
+       "tex": "x + 5 = 12",
+       "size": "l",
+       "color": "ink"
+      },
+      {
+       "op": "write",
+       "id": "w3",
+       "x": 283,
+       "y": 292,
+       "text": "x qancha bo'lsa, 12 chiqadi?",
+       "size": "s",
+       "color": "green"
+      }
+     ],
+     "atMs": 8930
+    }
+   ],
+   "meta": {
+    "source": "llm",
+    "display": "main",
+    "norm": "iks nima degani",
+    "key": "int:v4:matematika:eq-two-step:blokbek:0:2:b99b30130c4eb48fd232bb39",
+    "step": 2
+   },
+   "words": 20,
+   "firstWords": 11,
+   "tts": [
+    {
+     "text": "Voy, eng muhim savol! Iks — bu bizga noma'lum bo'lgan son.",
+     "tutor": "blokbek",
+     "chars": 58,
+     "wasCached": false,
+     "credits": 120,
+     "freshMs": 6113,
+     "freshStatus": 200,
+     "freshCache": "miss",
+     "againMs": 958,
+     "againStatus": 200,
+     "againCache": "hit"
+    },
+    {
+     "text": "Uni topish — xuddi detektivdek sirni ochishga o'xshaydi. Zo'r-a?",
+     "tutor": "blokbek",
+     "chars": 64,
+     "wasCached": false,
+     "credits": 94.5,
+     "freshMs": 5620,
+     "freshStatus": 200,
+     "freshCache": "miss",
+     "againMs": 730,
+     "againStatus": 200,
+     "againCache": "hit"
+    }
+   ],
+   "waitMs": 15764,
+   "firstVoiced": true
+  },
+  {
+   "skillId": "eq-two-step",
+   "step": 2,
+   "question": "Nega tarozi deyapsiz?",
+   "tutor": "lola",
+   "status": 200,
+   "firstStepMs": 4886,
+   "metaMs": 4886,
+   "doneMs": 7097,
+   "steps": [
+    {
+     "kind": "say",
+     "id": "s1",
+     "text": "Voy, qiziq savol! Tasavvur qil, tarozi bor...",
+     "emotion": "happy",
+     "chalk": [
+      {
+       "op": "erase",
+       "target": "all"
+      },
+      {
+       "op": "write",
+       "id": "w1",
+       "x": 49,
+       "y": 133,
+       "text": "Tenglama = Tarozi",
+       "size": "m",
+       "color": "ink"
+      },
+      {
+       "op": "rect",
+       "id": "r1",
+       "x": 59,
+       "y": 252,
+       "w": 200,
+       "h": 100,
+       "color": "blue",
+       "fill": "yellow"
+      },
+      {
+       "op": "write",
+       "id": "w2",
+       "x": 674,
+       "y": 254,
+       "text": "=",
+       "size": "l",
+       "color": "red"
+      },
+      {
+       "op": "rect",
+       "id": "r2",
+       "x": 759,
+       "y": 256,
+       "w": 200,
+       "h": 100,
+       "color": "blue",
+       "fill": "yellow"
+      }
+     ],
+     "atMs": 4886
+    },
+    {
+     "kind": "say",
+     "id": "s2",
+     "text": "Agar chap tomondan bir olma olsak, o'ngdan ham olishimiz kerak. Shunda tarozi tekis turadi!",
+     "emotion": "neutral",
+     "chalk": [
+      {
+       "op": "erase",
+       "target": "all"
+      },
+      {
+       "op": "write",
+       "id": "w3",
+       "x": 22,
+       "y": 387,
+       "text": "chap tomon",
+       "size": "s",
+       "color": "blue"
+      },
+      {
+       "op": "write",
+       "id": "w4",
+       "x": 702,
+       "y": 387,
+       "text": "o'ng tomon",
+       "size": "s",
+       "color": "blue"
+      },
+      {
+       "op": "write",
+       "id": "w5",
+       "x": 50,
+       "y": 324,
+       "text": "Bir xil amal = Muvozanat",
+       "size": "s",
+       "color": "green"
+      }
+     ],
+     "atMs": 6436
+    }
+   ],
+   "meta": {
+    "source": "llm",
+    "display": "main",
+    "norm": "nega tarozi deyapsiz",
+    "key": "int:v4:matematika:eq-two-step:lola:0:2:b596608c88ff322b690500c6",
+    "step": 2
+   },
+   "words": 21,
+   "firstWords": 7,
+   "tts": [
+    {
+     "text": "Voy, qiziq savol! Tasavvur qil, tarozi bor...",
+     "tutor": "lola",
+     "chars": 45,
+     "wasCached": false,
+     "credits": 108,
+     "freshMs": 7140,
+     "freshStatus": 200,
+     "freshCache": "miss",
+     "againMs": 795,
+     "againStatus": 200,
+     "againCache": "hit"
+    },
+    {
+     "text": "Agar chap tomondan bir olma olsak, o'ngdan ham olishimiz kerak. Shunda tarozi tekis turadi!",
+     "tutor": "lola",
+     "chars": 91,
+     "wasCached": false,
+     "credits": 135,
+     "freshMs": 6455,
+     "freshStatus": 200,
+     "freshCache": "miss",
+     "againMs": 827,
+     "againStatus": 200,
+     "againCache": "hit"
+    }
+   ],
+   "waitMs": 14237,
+   "firstVoiced": true
+  },
+  {
+   "skillId": "eq-two-step",
+   "step": 4,
+   "question": "Nega uchni ayiramiz?",
+   "tutor": "ziyo",
+   "status": 200,
+   "firstStepMs": 5809,
+   "metaMs": 5809,
+   "doneMs": 7995,
+   "steps": [
+    {
+     "kind": "say",
+     "id": "n1",
+     "text": "Hmm... juda qiziq savol! Maqsadimiz nima edi?",
+     "emotion": "thinking",
+     "chalk": [
+      {
+       "op": "write",
+       "id": "nq",
+       "x": 564,
+       "y": 516,
+       "text": "Nega ayiramiz?",
+       "size": "s",
+       "color": "ink"
+      }
+     ],
+     "atMs": 5809
+    },
+    {
+     "kind": "say",
+     "id": "n2",
+     "text": "Noma'lumni yolg'iz qoldirishimiz kerak. Uning yonidagi uchni yo'qotish uchun teskari amalni, ya'ni ayirishni bajaramiz!",
+     "emotion": "happy",
+     "chalk": [
+      {
+       "op": "write",
+       "id": "nw",
+       "x": 564,
+       "y": 560,
+       "text": "+3 ning teskarisi -3",
+       "size": "s",
+       "color": "blue"
+      }
+     ],
+     "atMs": 7284
+    }
+   ],
+   "meta": {
+    "source": "llm",
+    "display": "note",
+    "norm": "nega uchni ayiramiz",
+    "key": "int:v4:matematika:eq-two-step:ziyo:0:4:98b781a378f1ff628c896df6",
+    "step": 4
+   },
+   "words": 21,
+   "firstWords": 7,
+   "tts": [
+    {
+     "text": "Hmm... juda qiziq savol! Maqsadimiz nima edi?",
+     "tutor": "ziyo",
+     "chars": 45,
+     "wasCached": false,
+     "credits": 61.5,
+     "freshMs": 6275,
+     "freshStatus": 200,
+     "freshCache": "miss",
+     "againMs": 730,
+     "againStatus": 200,
+     "againCache": "hit"
+    },
+    {
+     "text": "Noma'lumni yolg'iz qoldirishimiz kerak. Uning yonidagi uchni yo'qotish uchun teskari amalni, ya'ni ayirishni bajaramiz!",
+     "tutor": "ziyo",
+     "chars": 119,
+     "wasCached": false,
+     "credits": 201,
+     "freshMs": 6656,
+     "freshStatus": 200,
+     "freshCache": "miss",
+     "againMs": 717,
+     "againStatus": 200,
+     "againCache": "hit"
+    }
+   ],
+   "waitMs": 14270,
+   "firstVoiced": true
+  },
+  {
+   "skillId": "eq-two-step",
+   "step": 4,
+   "question": "Ikkala tomondan nega?",
+   "tutor": "blokbek",
+   "status": 200,
+   "firstStepMs": 3259,
+   "metaMs": 3258,
+   "doneMs": 5154,
+   "steps": [
+    {
+     "kind": "say",
+     "id": "n1",
+     "text": "Hmm... qani, o'ylab ko'raylik! Tenglama xuddi taroziga o'xshaydi.",
+     "emotion": "thinking",
+     "chalk": [
+      {
+       "op": "write",
+       "id": "nq",
+       "x": 25,
+       "y": 28,
+       "text": "Tenglik = Taroz",
+       "size": "s",
+       "color": "blue"
+      }
+     ],
+     "atMs": 3259
+    },
+    {
+     "kind": "say",
+     "id": "n2",
+     "text": "Agar faqat bir tomondan ayirsak, tarozining muvozanati buziladi. Shuning uchun ikki tomondan bir xil sonni ayiramiz.",
+     "emotion": "neutral",
+     "chalk": [
+      {
+       "op": "write",
+       "id": "nq2",
+       "x": 16,
+       "y": 133,
+       "text": "Muvozanat saqlanishi kerak",
+       "size": "s",
+       "color": "blue"
+      }
+     ],
+     "atMs": 4446
+    }
+   ],
+   "meta": {
+    "source": "llm",
+    "display": "main",
+    "norm": "ikkala tomondan nega",
+    "key": "int:v4:matematika:eq-two-step:blokbek:0:4:51db248dd1d5f630338fe76a",
+    "step": 4
+   },
+   "words": 24,
+   "firstWords": 8,
+   "tts": [
+    {
+     "text": "Hmm... qani, o'ylab ko'raylik! Tenglama xuddi taroziga o'xshaydi.",
+     "tutor": "blokbek",
+     "chars": 65,
+     "wasCached": false,
+     "credits": 84,
+     "freshMs": 10492,
+     "freshStatus": 200,
+     "freshCache": "partial",
+     "againMs": 845,
+     "againStatus": 200,
+     "againCache": "hit"
+    },
+    {
+     "text": "Agar faqat bir tomondan ayirsak, tarozining muvozanati buziladi. Shuning uchun ikki tomondan bir xil sonni ayiramiz.",
+     "tutor": "blokbek",
+     "chars": 116,
+     "wasCached": false,
+     "credits": 172.5,
+     "freshMs": 6528,
+     "freshStatus": 200,
+     "freshCache": "miss",
+     "againMs": 737,
+     "againStatus": 200,
+     "againCache": "hit"
+    }
+   ],
+   "waitMs": 15646,
+   "firstVoiced": true
+  },
+  {
+   "skillId": "eq-two-step",
+   "step": 8,
+   "question": "Nega ikkiga bo'lamiz?",
+   "tutor": "lola",
+   "status": 200,
+   "firstStepMs": 9234,
+   "metaMs": 9234,
+   "doneMs": 11733,
+   "steps": [
+    {
+     "kind": "say",
+     "id": "e1",
+     "text": "Hmm... qani, o'ylab ko'raylik! Bizga faqat bitta iks kerak, lekin hozir ikkita iks bor.",
+     "emotion": "thinking",
+     "chalk": [
+      {
+       "op": "erase",
+       "target": "all"
+      },
+      {
+       "op": "latex",
+       "id": "eq1",
+       "x": 43,
+       "y": 126,
+       "tex": "2x = 10",
+       "size": "l",
+       "color": "ink"
+      },
+      {
+       "op": "write",
+       "id": "w1",
+       "x": 45,
+       "y": 230,
+       "text": "ikki marta iks",
+       "size": "s",
+       "color": "blue"
+      }
+     ],
+     "atMs": 9234
+    },
+    {
+     "kind": "say",
+     "id": "e2",
+     "text": "Iksni yolg'iz qoldirish uchun, ko'paytirishning teskarisi bo'lgan bo'lishni ishlatamiz. Shunda ikkiga ikki bo'linib, birga aylanadi!",
+     "emotion": "happy",
+     "chalk": [
+      {
+       "op": "latex",
+       "id": "eq2",
+       "x": 44,
+       "y": 295,
+       "tex": "x = 10 : 2",
+       "size": "l",
+       "color": "ink"
+      },
+      {
+       "op": "latex",
+       "id": "eq3",
+       "x": 44,
+       "y": 402,
+       "tex": "x = 5",
+       "size": "l",
+       "color": "green"
+      }
+     ],
+     "atMs": 10994
+    }
+   ],
+   "meta": {
+    "source": "llm",
+    "display": "main",
+    "norm": "nega ikkiga bo'lamiz",
+    "key": "int:v4:matematika:eq-two-step:lola:0:8:9145b517aa9a908370c690c6",
+    "step": 8
+   },
+   "words": 29,
+   "firstWords": 14,
+   "tts": [
+    {
+     "text": "Hmm... qani, o'ylab ko'raylik! Bizga faqat bitta iks kerak, lekin hozir ikkita iks bor.",
+     "tutor": "lola",
+     "chars": 87,
+     "wasCached": false,
+     "credits": 123,
+     "freshMs": 6828,
+     "freshStatus": 200,
+     "freshCache": "miss",
+     "againMs": 684,
+     "againStatus": 200,
+     "againCache": "hit"
+    },
+    {
+     "text": "Iksni yolg'iz qoldirish uchun, ko'paytirishning teskarisi bo'lgan bo'lishni ishlatamiz. Shunda ikkiga ikki bo'linib, birga aylanadi!",
+     "tutor": "lola",
+     "chars": 132,
+     "wasCached": false,
+     "credits": 220.5,
+     "freshMs": 7016,
+     "freshStatus": 200,
+     "freshCache": "miss",
+     "againMs": 829,
+     "againStatus": 200,
+     "againCache": "hit"
+    }
+   ],
+   "waitMs": 18561,
+   "firstVoiced": true
+  },
+  {
+   "skillId": "eq-two-step",
+   "step": 8,
+   "question": "Ikki iks degani nima?",
+   "tutor": "ziyo",
+   "status": 200,
+   "firstStepMs": 5589,
+   "metaMs": 5589,
+   "doneMs": 8293,
+   "steps": [
+    {
+     "kind": "say",
+     "id": "e1",
+     "text": "Hmm... qiziq savol! Keling, buni birga kashf qilamiz.",
+     "emotion": "thinking",
+     "chalk": [
+      {
+       "op": "erase",
+       "target": "all"
+      },
+      {
+       "op": "write",
+       "id": "w1",
+       "x": 43,
+       "y": 133,
+       "text": "2x = 2 * x",
+       "size": "l",
+       "color": "ink"
+      }
+     ],
+     "atMs": 5589
+    },
+    {
+     "kind": "say",
+     "id": "e2",
+     "text": "Bu shunchaki ikkita bir xil sonning yig'indisi! Masalan, ikkita olma.",
+     "emotion": "happy",
+     "chalk": [
+      {
+       "op": "latex",
+       "id": "l1",
+       "x": 43,
+       "y": 236,
+       "tex": "2x = x + x",
+       "size": "l",
+       "color": "blue"
+      },
+      {
+       "op": "rect",
+       "id": "r1",
+       "x": 59,
+       "y": 347,
+       "w": 60,
+       "h": 60,
+       "color": "green",
+       "fill": "green"
+      },
+      {
+       "op": "rect",
+       "id": "r2",
+       "x": 159,
+       "y": 347,
+       "w": 60,
+       "h": 60,
+       "color": "green",
+       "fill": "green"
+      },
+      {
+       "op": "write",
+       "id": "w2",
+       "x": 50,
+       "y": 437,
+       "text": "iks",
+       "size": "s",
+       "color": "ink"
+      },
+      {
+       "op": "write",
+       "id": "w3",
+       "x": 150,
+       "y": 437,
+       "text": "iks",
+       "size": "s",
+       "color": "ink"
+      }
+     ],
+     "atMs": 7655
+    }
+   ],
+   "meta": {
+    "source": "llm",
+    "display": "main",
+    "norm": "ikki iks degani nima",
+    "key": "int:v4:matematika:eq-two-step:ziyo:0:8:462e0a82937ee205ab9b236d",
+    "step": 8
+   },
+   "words": 18,
+   "firstWords": 8,
+   "tts": [
+    {
+     "text": "Hmm... qiziq savol! Keling, buni birga kashf qilamiz.",
+     "tutor": "ziyo",
+     "chars": 53,
+     "wasCached": false,
+     "credits": 72,
+     "freshMs": 5889,
+     "freshStatus": 200,
+     "freshCache": "miss",
+     "againMs": 633,
+     "againStatus": 200,
+     "againCache": "hit"
+    },
+    {
+     "text": "Bu shunchaki ikkita bir xil sonning yig'indisi! Masalan, ikkita olma.",
+     "tutor": "ziyo",
+     "chars": 69,
+     "wasCached": false,
+     "credits": 136.5,
+     "freshMs": 10609,
+     "freshStatus": 200,
+     "freshCache": "miss",
+     "againMs": 614,
+     "againStatus": 200,
+     "againCache": "hit"
+    }
+   ],
+   "waitMs": 14182,
+   "firstVoiced": true
+  },
+  {
+   "skillId": "pct-of-number",
+   "step": 1,
+   "question": "Foiz nima?",
+   "tutor": "blokbek",
+   "status": 200,
+   "firstStepMs": 3930,
+   "metaMs": 3929,
+   "doneMs": 7048,
+   "steps": [
+    {
+     "kind": "say",
+     "id": "e1",
+     "text": "Voy, juda muhim savol! Keling, blokma-blok quramiz!",
+     "emotion": "happy",
+     "chalk": [
+      {
+       "op": "erase",
+       "target": "all"
+      },
+      {
+       "op": "write",
+       "id": "w1",
+       "x": 48,
+       "y": 130,
+       "text": "Foiz — bu yuzdan bir qism",
+       "size": "s",
+       "color": "ink"
+      },
+      {
+       "op": "latex",
+       "id": "l1",
+       "x": 37,
+       "y": 214,
+       "tex": "1\\% = \\frac{1}{100}",
+       "size": "l",
+       "color": "blue"
+      }
+     ],
+     "atMs": 3930
+    },
+    {
+     "kind": "say",
+     "id": "e2",
+     "text": "Tasavvur qiling, bitta katta kvadratni yuzta kichik bo'lakka bo'ldik. Mana shu bo'laklardan biri bir foiz bo'ladi.",
+     "emotion": "neutral",
+     "chalk": [
+      {
+       "op": "erase",
+       "target": "all"
+      },
+      {
+       "op": "rect",
+       "id": "sq1",
+       "x": 59,
+       "y": 452,
+       "w": 100,
+       "h": 100,
+       "color": "ink"
+      },
+      {
+       "op": "rect",
+       "id": "sq_part",
+       "x": 104,
+       "y": 408,
+       "w": 10,
+       "h": 10,
+       "color": "red",
+       "fill": "red"
+      },
+      {
+       "op": "write",
+       "id": "w2",
+       "x": 182,
+       "y": 419,
+       "text": "1 ta bo'lak = 1%",
+       "size": "m",
+       "color": "red"
+      }
+     ],
+     "atMs": 6280
+    }
+   ],
+   "meta": {
+    "source": "llm",
+    "display": "main",
+    "norm": "foiz nima",
+    "key": "int:v4:matematika:pct-of-number:blokbek:0:1:f9da6126238d8d7b0172ae40",
+    "step": 1
+   },
+   "words": 23,
+   "firstWords": 7,
+   "tts": [
+    {
+     "text": "Voy, juda muhim savol! Keling, blokma-blok quramiz!",
+     "tutor": "blokbek",
+     "chars": 51,
+     "wasCached": false,
+     "credits": 55.5,
+     "freshMs": 6865,
+     "freshStatus": 200,
+     "freshCache": "partial",
+     "againMs": 685,
+     "againStatus": 200,
+     "againCache": "hit"
+    },
+    {
+     "text": "Tasavvur qiling, bitta katta kvadratni yuzta kichik bo'lakka bo'ldik. Mana shu bo'laklardan biri bir foiz bo'ladi.",
+     "tutor": "blokbek",
+     "chars": 114,
+     "wasCached": false,
+     "credits": 168,
+     "freshMs": 6376,
+     "freshStatus": 200,
+     "freshCache": "miss",
+     "againMs": 1111,
+     "againStatus": 200,
+     "againCache": "hit"
+    }
+   ],
+   "waitMs": 13913,
+   "firstVoiced": true
+  },
+  {
+   "skillId": "pct-of-number",
+   "step": 1,
+   "question": "Yuzdan bir qism nima degani?",
+   "tutor": "lola",
+   "status": 200,
+   "firstStepMs": 5499,
+   "metaMs": 5499,
+   "doneMs": 7965,
+   "steps": [
+    {
+     "kind": "say",
+     "id": "e1",
+     "text": "Hmm... qani, birga tasavvur qilaylik! Tasavvur qil, bitta katta kvadrat bor...",
+     "emotion": "thinking",
+     "chalk": [
+      {
+       "op": "erase",
+       "target": "all"
+      },
+      {
+       "op": "rect",
+       "id": "sq",
+       "x": 59,
+       "y": 130,
+       "w": 200,
+       "h": 200,
+       "color": "ink"
+      },
+      {
+       "op": "write",
+       "id": "w1",
+       "x": 24,
+       "y": 363,
+       "text": "Butun kvadrat",
+       "size": "s",
+       "color": "ink"
+      }
+     ],
+     "atMs": 5499
+    },
+    {
+     "kind": "say",
+     "id": "e2",
+     "text": "Endi uni yuzta kichkina, bir xil bo'lakka bo'lamiz. Mana shu bir dona kichik bo'lak yuzdan bir qism bo'ladi!",
+     "emotion": "happy",
+     "chalk": [
+      {
+       "op": "latex",
+       "id": "l1",
+       "x": 42,
+       "y": 430,
+       "tex": "1\\% = \\frac{1}{100}",
+       "size": "m",
+       "color": "red"
+      }
+     ],
+     "atMs": 7239
+    }
+   ],
+   "meta": {
+    "source": "llm",
+    "display": "main",
+    "norm": "yuzdan bir qism nima degani",
+    "key": "int:v4:matematika:pct-of-number:lola:0:1:8d4b50640d84d89f43cb4887",
+    "step": 1
+   },
+   "words": 29,
+   "firstWords": 11,
+   "tts": [
+    {
+     "text": "Hmm... qani, birga tasavvur qilaylik! Tasavvur qil, bitta katta kvadrat bor...",
+     "tutor": "lola",
+     "chars": 78,
+     "wasCached": false,
+     "credits": 105,
+     "freshMs": 9725,
+     "freshStatus": 200,
+     "freshCache": "miss",
+     "againMs": 773,
+     "againStatus": 200,
+     "againCache": "hit"
+    },
+    {
+     "text": "Endi uni yuzta kichkina, bir xil bo'lakka bo'lamiz. Mana shu bir dona kichik bo'lak yuzdan bir qism bo'ladi!",
+     "tutor": "lola",
+     "chars": 108,
+     "wasCached": false,
+     "credits": 184.5,
+     "freshMs": 6724,
+     "freshStatus": 200,
+     "freshCache": "miss",
+     "againMs": 1115,
+     "againStatus": 200,
+     "againCache": "hit"
+    }
+   ],
+   "waitMs": 17690,
+   "firstVoiced": true
+  },
+  {
+   "skillId": "pct-of-number",
+   "step": 5,
+   "question": "Nega to'rtga bo'lamiz?",
+   "tutor": "ziyo",
+   "status": 200,
+   "firstStepMs": 6178,
+   "metaMs": 6178,
+   "doneMs": 8593,
+   "steps": [
+    {
+     "kind": "say",
+     "id": "s1",
+     "text": "Hmm... qani, o'ylab ko'raylik! Chunki yigirma besh foiz, bu butun sonning to'rtdan bir qismi degani.",
+     "emotion": "thinking",
+     "chalk": [
+      {
+       "op": "erase",
+       "target": "all"
+      },
+      {
+       "op": "latex",
+       "id": "f1",
+       "x": 46,
+       "y": 128,
+       "tex": "25\\% = \\frac{25}{100}",
+       "size": "m",
+       "color": "ink"
+      },
+      {
+       "op": "latex",
+       "id": "f2",
+       "x": 46,
+       "y": 310,
+       "tex": "25\\% = \\frac{1}{4}",
+       "size": "m",
+       "color": "blue"
+      }
+     ],
+     "atMs": 6178
+    },
+    {
+     "kind": "say",
+     "id": "s2",
+     "text": "Voy, qarang! Yuzni yigirma beshga bo'lsak, to'rt chiqadi. Shuning uchun to'rtga bo'lamiz!",
+     "emotion": "happy",
+     "chalk": [
+      {
+       "op": "fractionbar",
+       "id": "fb1",
+       "x": 56,
+       "y": 529,
+       "w": 200,
+       "parts": 4,
+       "filled": 1,
+       "color": "green",
+       "label": "1/4"
+      },
+      {
+       "op": "write",
+       "id": "w1",
+       "x": 20,
+       "y": 68,
+       "text": "100 : 25 = 4 bo'lak",
+       "size": "s",
+       "color": "ink"
+      }
+     ],
+     "atMs": 7842
+    }
+   ],
+   "meta": {
+    "source": "llm",
+    "display": "main",
+    "norm": "nega to'rtga bo'lamiz",
+    "key": "int:v4:matematika:pct-of-number:ziyo:0:5:ae92392b695233011272433b",
+    "step": 5
+   },
+   "words": 27,
+   "firstWords": 15,
+   "tts": [
+    {
+     "text": "Hmm... qani, o'ylab ko'raylik! Chunki yigirma besh foiz, bu butun sonning to'rtdan bir qismi degani.",
+     "tutor": "ziyo",
+     "chars": 100,
+     "wasCached": false,
+     "credits": 142.5,
+     "freshMs": 7030,
+     "freshStatus": 200,
+     "freshCache": "miss",
+     "againMs": 905,
+     "againStatus": 200,
+     "againCache": "hit"
+    },
+    {
+     "text": "Voy, qarang! Yuzni yigirma beshga bo'lsak, to'rt chiqadi. Shuning uchun to'rtga bo'lamiz!",
+     "tutor": "ziyo",
+     "chars": 89,
+     "wasCached": false,
+     "credits": 177,
+     "freshMs": 10065,
+     "freshStatus": 200,
+     "freshCache": "miss",
+     "againMs": 845,
+     "againStatus": 200,
+     "againCache": "hit"
+    }
+   ],
+   "waitMs": 15623,
+   "firstVoiced": true
+  },
+  {
+   "skillId": "pct-of-number",
+   "step": 5,
+   "question": "Yigirma besh foiz nega chorak?",
+   "tutor": "blokbek",
+   "status": 200,
+   "firstStepMs": 3171,
+   "metaMs": 3171,
+   "doneMs": 6813,
+   "steps": [
+    {
+     "kind": "say",
+     "id": "s1",
+     "text": "Hmm... qani, o'ylab ko'raylik! Foiz degani yuzdan bir qismi degani.",
+     "emotion": "thinking",
+     "chalk": [
+      {
+       "op": "erase",
+       "target": "all"
+      },
+      {
+       "op": "latex",
+       "id": "f1",
+       "x": 46,
+       "y": 128,
+       "tex": "25\\% = \\frac{25}{100}",
+       "size": "m",
+       "color": "ink"
+      }
+     ],
+     "atMs": 3171
+    },
+    {
+     "kind": "say",
+     "id": "s2",
+     "text": "Endi bu kasrni qisqartiramiz. Yigirma besh va yuz to'rtga bo'linadi!",
+     "emotion": "happy",
+     "chalk": [
+      {
+       "op": "latex",
+       "id": "f2",
+       "x": 50,
+       "y": 311,
+       "tex": "\\frac{25 \\div 25}{100 \\div 25} = \\frac{1}{4}",
+       "size": "m",
+       "color": "ink"
+      },
+      {
+       "op": "fractionbar",
+       "id": "fb1",
+       "x": 56,
+       "y": 537,
+       "w": 200,
+       "parts": 4,
+       "filled": 1,
+       "color": "blue",
+       "label": "1/4 (chorak)"
+      }
+     ],
+     "atMs": 4822
+    },
+    {
+     "kind": "say",
+     "id": "s3",
+     "text": "Voy, ko'rdingmi! To'rtdan bir qismni biz chorak deb ataymiz. Zo'r-a!",
+     "emotion": "excited",
+     "chalk": [
+      {
+       "op": "erase",
+       "target": "all"
+      },
+      {
+       "op": "write",
+       "id": "w1",
+       "x": 46,
+       "y": 132,
+       "text": "25 foiz = 1/4 = chorak",
+       "size": "m",
+       "color": "green"
+      }
+     ],
+     "atMs": 6065
+    }
+   ],
+   "meta": {
+    "source": "llm",
+    "display": "main",
+    "norm": "yigirma besh foiz nega chorak",
+    "key": "int:v4:matematika:pct-of-number:blokbek:0:5:18beccf27fb95850de640b20",
+    "step": 5
+   },
+   "words": 30,
+   "firstWords": 10,
+   "tts": [
+    {
+     "text": "Hmm... qani, o'ylab ko'raylik! Foiz degani yuzdan bir qismi degani.",
+     "tutor": "blokbek",
+     "chars": 67,
+     "wasCached": false,
+     "credits": 87,
+     "freshMs": 6821,
+     "freshStatus": 200,
+     "freshCache": "partial",
+     "againMs": 1037,
+     "againStatus": 200,
+     "againCache": "hit"
+    },
+    {
+     "text": "Endi bu kasrni qisqartiramiz. Yigirma besh va yuz to'rtga bo'linadi!",
+     "tutor": "blokbek",
+     "chars": 68,
+     "wasCached": false,
+     "credits": 124.5,
+     "freshMs": 5633,
+     "freshStatus": 200,
+     "freshCache": "miss",
+     "againMs": 679,
+     "againStatus": 200,
+     "againCache": "hit"
+    },
+    {
+     "text": "Voy, ko'rdingmi! To'rtdan bir qismni biz chorak deb ataymiz. Zo'r-a!",
+     "tutor": "blokbek",
+     "chars": 68,
+     "wasCached": false,
+     "credits": 136.5,
+     "freshMs": 10340,
+     "freshStatus": 200,
+     "freshCache": "partial",
+     "againMs": 796,
+     "againStatus": 200,
+     "againCache": "hit"
+    }
+   ],
+   "waitMs": 13634,
+   "firstVoiced": true
+  },
+  {
+   "skillId": "pct-of-number",
+   "step": 8,
+   "question": "Chorak nima?",
+   "tutor": "lola",
+   "status": 200,
+   "firstStepMs": 6723,
+   "metaMs": 6723,
+   "doneMs": 9933,
+   "steps": [
+    {
+     "kind": "say",
+     "id": "e1",
+     "text": "Voy, juda yaxshi savol! Chorak — bu butun narsaning to'rtdan bir qismi.",
+     "emotion": "happy",
+     "chalk": [
+      {
+       "op": "erase",
+       "target": "all"
+      },
+      {
+       "op": "write",
+       "id": "w1",
+       "x": 48,
+       "y": 132,
+       "text": "Chorak = To'rtdan bir qism",
+       "size": "s",
+       "color": "ink"
+      },
+      {
+       "op": "latex",
+       "id": "l1",
+       "x": 48,
+       "y": 207,
+       "tex": "\\frac{1}{4}",
+       "size": "l",
+       "color": "blue"
+      }
+     ],
+     "atMs": 6723
+    },
+    {
+     "kind": "say",
+     "id": "e2",
+     "text": "Tasavvur qil, bitta olma bor. Uni to'rtga teng bo'lsak, har bir bo'lagi chorak bo'ladi.",
+     "emotion": "neutral",
+     "chalk": [
+      {
+       "op": "rect",
+       "id": "r1",
+       "x": 59,
+       "y": 447,
+       "w": 200,
+       "h": 100,
+       "color": "green",
+       "fill": "yellow"
+      },
+      {
+       "op": "line",
+       "id": "ln1",
+       "from": [
+        251,
+        211
+       ],
+       "to": [
+        251,
+        295
+       ],
+       "color": "ink"
+      },
+      {
+       "op": "line",
+       "id": "ln2",
+       "from": [
+        167,
+        245
+       ],
+       "to": [
+        351,
+        245
+       ],
+       "color": "ink"
+      },
+      {
+       "op": "write",
+       "id": "w2",
+       "x": 287,
+       "y": 419,
+       "text": "1 ta bo'lagi = 1 chorak",
+       "size": "s",
+       "color": "green"
+      }
+     ],
+     "atMs": 9174
+    }
+   ],
+   "meta": {
+    "source": "llm",
+    "display": "main",
+    "norm": "chorak nima",
+    "key": "int:v4:matematika:pct-of-number:lola:0:8:5ba43439d0f14b5441524502",
+    "step": 8
+   },
+   "words": 26,
+   "firstWords": 12,
+   "tts": [
+    {
+     "text": "Voy, juda yaxshi savol! Chorak — bu butun narsaning to'rtdan bir qismi.",
+     "tutor": "lola",
+     "chars": 71,
+     "wasCached": false,
+     "credits": 139.5,
+     "freshMs": 6708,
+     "freshStatus": 200,
+     "freshCache": "miss",
+     "againMs": 770,
+     "againStatus": 200,
+     "againCache": "hit"
+    },
+    {
+     "text": "Tasavvur qil, bitta olma bor. Uni to'rtga teng bo'lsak, har bir bo'lagi chorak bo'ladi.",
+     "tutor": "lola",
+     "chars": 87,
+     "wasCached": false,
+     "credits": 127.5,
+     "freshMs": 6304,
+     "freshStatus": 200,
+     "freshCache": "miss",
+     "againMs": 811,
+     "againStatus": 200,
+     "againCache": "hit"
+    }
+   ],
+   "waitMs": 16641,
+   "firstVoiced": true
+  },
+  {
+   "skillId": "pct-of-number",
+   "step": 8,
+   "question": "Bir yuz yigirmani to'rtga qanday bo'lamiz?",
+   "tutor": "ziyo",
+   "status": 200,
+   "firstStepMs": 4072,
+   "metaMs": 4072,
+   "doneMs": 6135,
+   "steps": [
+    {
+     "kind": "say",
+     "id": "s1",
+     "text": "Hmm... keling, buni birgalikda oson yo'li bilan hisoblaymiz!",
+     "emotion": "thinking",
+     "chalk": [
+      {
+       "op": "erase",
+       "target": "all"
+      },
+      {
+       "op": "write",
+       "id": "w1",
+       "x": 37,
+       "y": 132,
+       "text": "120 : 4 =?",
+       "size": "l",
+       "color": "ink"
+      }
+     ],
+     "atMs": 4072
+    },
+    {
+     "kind": "say",
+     "id": "s2",
+     "text": "Bir yuz yigirmani ikki marta ikkiga bo'lsak ham bo'ladi. Qarang!",
+     "emotion": "happy",
+     "chalk": [
+      {
+       "op": "erase",
+       "target": "all"
+      },
+      {
+       "op": "write",
+       "id": "w2",
+       "x": 42,
+       "y": 240,
+       "text": "120 : 2 = 60",
+       "size": "m",
+       "color": "blue"
+      },
+      {
+       "op": "write",
+       "id": "w3",
+       "x": 44,
+       "y": 327,
+       "text": "60 : 2 = 30",
+       "size": "m",
+       "color": "blue"
+      },
+      {
+       "op": "latex",
+       "id": "res",
+       "x": 37,
+       "y": 133,
+       "tex": "120 : 4 = 30",
+       "size": "l",
+       "color": "red"
+      }
+     ],
+     "atMs": 5493
+    }
+   ],
+   "meta": {
+    "source": "llm",
+    "display": "main",
+    "norm": "bir yuz yigirmani to'rtga qanday bo'lamiz",
+    "key": "int:v4:matematika:pct-of-number:ziyo:0:8:aae5debee28cc13b4774c656",
+    "step": 8
+   },
+   "words": 18,
+   "firstWords": 8,
+   "tts": [
+    {
+     "text": "Hmm... keling, buni birgalikda oson yo'li bilan hisoblaymiz!",
+     "tutor": "ziyo",
+     "chars": 60,
+     "wasCached": false,
+     "credits": 84,
+     "freshMs": 6939,
+     "freshStatus": 200,
+     "freshCache": "miss",
+     "againMs": 772,
+     "againStatus": 200,
+     "againCache": "hit"
+    },
+    {
+     "text": "Bir yuz yigirmani ikki marta ikkiga bo'lsak ham bo'ladi. Qarang!",
+     "tutor": "ziyo",
+     "chars": 64,
+     "wasCached": false,
+     "credits": 118.5,
+     "freshMs": 5705,
+     "freshStatus": 200,
+     "freshCache": "miss",
+     "againMs": 708,
+     "againStatus": 200,
+     "againCache": "hit"
+    }
+   ],
+   "waitMs": 13074,
+   "firstVoiced": true
+  }
+ ],
+ "repeat": [
+  {
+   "question": "Nega bloklarni bir xil qilish kerak?",
+   "source": "interrupt-cache",
+   "firstStepMs": 302,
+   "doneMs": 466,
+   "steps": 2
+  },
+  {
+   "question": "Kasr nima o'zi?",
+   "source": "interrupt-cache",
+   "firstStepMs": 804,
+   "doneMs": 964,
+   "steps": 2
+  },
+  {
+   "question": "Tushunmadim, qaytadan tushuntiring",
+   "source": "interrupt-cache",
+   "firstStepMs": 600,
+   "doneMs": 759,
+   "steps": 2
+  },
+  {
+   "question": "Nega maxrajlarni ko'paytirdik?",
+   "source": "pinned",
+   "firstStepMs": 461,
+   "doneMs": 758,
+   "steps": 2
+  },
+  {
+   "question": "Nega oltiga keltirdik?",
+   "source": "pinned",
+   "firstStepMs": 167,
+   "doneMs": 456,
+   "steps": 2
+  },
+  {
+   "question": "Surat nima?",
+   "source": "interrupt-cache",
+   "firstStepMs": 311,
+   "doneMs": 464,
+   "steps": 2
+  },
+  {
+   "question": "Uchdan bir qanday qilib oltidan ikki bo'ldi?",
+   "source": "interrupt-cache",
+   "firstStepMs": 609,
+   "doneMs": 767,
+   "steps": 2
+  },
+  {
+   "question": "Suratni nechaga ko'paytiramiz?",
+   "source": "interrupt-cache",
+   "firstStepMs": 592,
+   "doneMs": 751,
+   "steps": 2
+  },
+  {
+   "question": "Tenglama nima?",
+   "source": "interrupt-cache",
+   "firstStepMs": 298,
+   "doneMs": 464,
+   "steps": 2
+  },
+  {
+   "question": "Iks nima degani?",
+   "source": "interrupt-cache",
+   "firstStepMs": 850,
+   "doneMs": 1017,
+   "steps": 2
+  },
+  {
+   "question": "Nega tarozi deyapsiz?",
+   "source": "interrupt-cache",
+   "firstStepMs": 923,
+   "doneMs": 1079,
+   "steps": 2
+  },
+  {
+   "question": "Nega uchni ayiramiz?",
+   "source": "interrupt-cache",
+   "firstStepMs": 922,
+   "doneMs": 1080,
+   "steps": 2
+  },
+  {
+   "question": "Ikkala tomondan nega?",
+   "source": "interrupt-cache",
+   "firstStepMs": 582,
+   "doneMs": 742,
+   "steps": 2
+  },
+  {
+   "question": "Nega ikkiga bo'lamiz?",
+   "source": "interrupt-cache",
+   "firstStepMs": 1028,
+   "doneMs": 1188,
+   "steps": 2
+  },
+  {
+   "question": "Ikki iks degani nima?",
+   "source": "interrupt-cache",
+   "firstStepMs": 617,
+   "doneMs": 775,
+   "steps": 2
+  },
+  {
+   "question": "Foiz nima?",
+   "source": "interrupt-cache",
+   "firstStepMs": 623,
+   "doneMs": 779,
+   "steps": 2
+  },
+  {
+   "question": "Yuzdan bir qism nima degani?",
+   "source": "interrupt-cache",
+   "firstStepMs": 937,
+   "doneMs": 1100,
+   "steps": 2
+  },
+  {
+   "question": "Nega to'rtga bo'lamiz?",
+   "source": "interrupt-cache",
+   "firstStepMs": 907,
+   "doneMs": 1071,
+   "steps": 2
+  },
+  {
+   "question": "Yigirma besh foiz nega chorak?",
+   "source": "interrupt-cache",
+   "firstStepMs": 606,
+   "doneMs": 755,
+   "steps": 3
+  },
+  {
+   "question": "Chorak nima?",
+   "source": "interrupt-cache",
+   "firstStepMs": 313,
+   "doneMs": 460,
+   "steps": 2
+  },
+  {
+   "question": "Bir yuz yigirmani to'rtga qanday bo'lamiz?",
+   "source": "interrupt-cache",
+   "firstStepMs": 634,
+   "doneMs": 796,
+   "steps": 2
+  }
+ ],
+ "paraphrase": [
+  {
+   "question": "nega bloklar bir xil bo'lishi kerak",
+   "source": "llm",
+   "firstStepMs": 6317,
+   "doneMs": 7783,
+   "steps": 2
+  },
+  {
+   "question": "kasr nima",
+   "source": "llm",
+   "firstStepMs": 4644,
+   "doneMs": 7354,
+   "steps": 2
+  },
+  {
+   "question": "tushunmadim qayta tushuntiring",
+   "source": "llm",
+   "firstStepMs": 5070,
+   "doneMs": 6887,
+   "steps": 2
+  },
+  {
+   "question": "nega maxrajlarni ko'paytirdik",
+   "source": "pinned",
+   "firstStepMs": 178,
+   "doneMs": 463,
+   "steps": 2
+  },
+  {
+   "question": "nega oltiga",
+   "source": "pinned",
+   "firstStepMs": 175,
+   "doneMs": 474,
+   "steps": 2
+  },
+  {
+   "question": "surat nima o'zi",
+   "source": "llm",
+   "firstStepMs": 3371,
+   "doneMs": 4962,
+   "steps": 2
+  },
+  {
+   "question": "uchdan bir qanday oltidan ikki bo'ldi",
+   "source": "llm",
+   "firstStepMs": 3318,
+   "doneMs": 5319,
+   "steps": 2
+  },
+  {
+   "question": "suratni nechaga ko'paytiramiz",
+   "source": "interrupt-cache",
+   "firstStepMs": 303,
+   "doneMs": 466,
+   "steps": 2
+  },
+  {
+   "question": "tenglama nima o'zi",
+   "source": "llm",
+   "firstStepMs": 5674,
+   "doneMs": 7437,
+   "steps": 2
+  },
+  {
+   "question": "iks nima",
+   "source": "llm",
+   "firstStepMs": 4121,
+   "doneMs": 5597,
+   "steps": 2
+  },
+  {
+   "question": "nega tarozi",
+   "source": "llm",
+   "firstStepMs": 4806,
+   "doneMs": 7009,
+   "steps": 2
+  },
+  {
+   "question": "nega uchni ayirdik",
+   "source": "llm",
+   "firstStepMs": 3545,
+   "doneMs": 6096,
+   "steps": 2
+  },
+  {
+   "question": "nega ikkala tomondan",
+   "source": "llm",
+   "firstStepMs": 5084,
+   "doneMs": 7408,
+   "steps": 2
+  },
+  {
+   "question": "nega ikkiga bo'ldik",
+   "source": "llm",
+   "firstStepMs": 6408,
+   "doneMs": 8356,
+   "steps": 2
+  },
+  {
+   "question": "ikki iks nima degani",
+   "source": "llm",
+   "firstStepMs": 4087,
+   "doneMs": 8083,
+   "steps": 3
+  },
+  {
+   "question": "foiz nima o'zi",
+   "source": "llm",
+   "firstStepMs": 3348,
+   "doneMs": 5771,
+   "steps": 2
+  },
+  {
+   "question": "yuzdan bir qism nima",
+   "source": "llm",
+   "firstStepMs": 4948,
+   "doneMs": 7362,
+   "steps": 2
+  },
+  {
+   "question": "nega to'rtga bo'ldik",
+   "source": "llm",
+   "firstStepMs": 5027,
+   "doneMs": 7362,
+   "steps": 2
+  },
+  {
+   "question": "yigirma besh foiz nega chorak",
+   "source": "interrupt-cache",
+   "firstStepMs": 303,
+   "doneMs": 460,
+   "steps": 3
+  },
+  {
+   "question": "chorak nima o'zi",
+   "source": "llm",
+   "firstStepMs": 3628,
+   "doneMs": 7253,
+   "steps": 2
+  },
+  {
+   "question": "bir yuz yigirmani to'rtga qanday bo'lamiz",
+   "source": "interrupt-cache",
+   "firstStepMs": 288,
+   "doneMs": 452,
+   "steps": 2
+  }
+ ],
+ "tts": [
+  {
+   "text": "Hmm… yaxshi savol! Tasavvur qil, bir olmaning katta bo'lagi va kichik bo'lagini qo'shmoqchimiz.",
+   "tutor": "blokbek",
+   "chars": 95,
+   "wasCached": false,
+   "credits": 112.5,
+   "freshMs": 8715,
+   "freshStatus": 200,
+   "freshCache": "partial",
+   "againMs": 1310,
+   "againStatus": 200,
+   "againCache": "hit"
+  },
+  {
+   "text": "Bo'laklar har xil o'lchamda bo'lsa, ularni shunchaki sanab bo'lmaydi. Shuning uchun ularni bir xil kichik bo'laklarga bo'lamiz!",
+   "tutor": "blokbek",
+   "chars": 127,
+   "wasCached": false,
+   "credits": 189,
+   "freshMs": 6693,
+   "freshStatus": 200,
+   "freshCache": "miss",
+   "againMs": 874,
+   "againStatus": 200,
+   "againCache": "hit"
+  },
+  {
+   "text": "Voy, juda muhim savol! Kasr — bu butun narsaning bir qismi.",
+   "tutor": "lola",
+   "chars": 59,
+   "wasCached": false,
+   "credits": 121.5,
+   "freshMs": 6666,
+   "freshStatus": 200,
+   "freshCache": "miss",
+   "againMs": 1450,
+   "againStatus": 200,
+   "againCache": "hit"
+  },
+  {
+   "text": "Masalan, bir butun pitsani ikkiga bo'lsak, har bir bo'lagi ikkidan bir bo'ladi.",
+   "tutor": "lola",
+   "chars": 79,
+   "wasCached": false,
+   "credits": 117,
+   "freshMs": 6771,
+   "freshStatus": 200,
+   "freshCache": "miss",
+   "againMs": 1447,
+   "againStatus": 200,
+   "againCache": "hit"
+  },
+  {
+   "text": "Hechqisi yo'q, yana bir urinib ko'ramiz! Tasavvur qil, bizda ikkita har xil bo'lak bor.",
+   "tutor": "ziyo",
+   "chars": 87,
+   "wasCached": false,
+   "credits": 168,
+   "freshMs": 9800,
+   "freshStatus": 200,
+   "freshCache": "miss",
+   "againMs": 1246,
+   "againStatus": 200,
+   "againCache": "hit"
+  },
+  {
+   "text": "Hmm... lekin yarim va uchdan birni shunday qo'shib bo'lmaydi. Nega deb o'ylaysan?",
+   "tutor": "ziyo",
+   "chars": 81,
+   "wasCached": false,
+   "credits": 115.5,
+   "freshMs": 6400,
+   "freshStatus": 200,
+   "freshCache": "miss",
+   "againMs": 692,
+   "againStatus": 200,
+   "againCache": "hit"
+  },
+  {
+   "text": "Hmm… zo'r savol! Ikki va uchning umumiy bo'luvchisi yo'q, faqat bir.",
+   "tutor": "blokbek",
+   "chars": 68,
+   "wasCached": true,
+   "credits": 0,
+   "freshMs": 488,
+   "freshStatus": 200,
+   "freshCache": "hit",
+   "againMs": 714,
+   "againStatus": 200,
+   "againCache": "hit"
+  },
+  {
+   "text": "Shunda EKUK ularning ko'paytmasi bo'ladi. Ikki karra uch, olti! Bloklar bir xil bo'ldi.",
+   "tutor": "blokbek",
+   "chars": 87,
+   "wasCached": true,
+   "credits": 0,
+   "freshMs": 376,
+   "freshStatus": 200,
+   "freshCache": "hit",
+   "againMs": 459,
+   "againStatus": 200,
+   "againCache": "hit"
+  },
+  {
+   "text": "Yaxshi savol! Bo'laklar bir xil bo'lsagina ularni qo'shish mumkin.",
+   "tutor": "lola",
+   "chars": 66,
+   "wasCached": true,
+   "credits": 0,
+   "freshMs": 1020,
+   "freshStatus": 200,
+   "freshCache": "hit",
+   "againMs": 435,
+   "againStatus": 200,
+   "againCache": "hit"
+  },
+  {
+   "text": "Olti ikkiga ham, uchga ham bo'linadi. Bu eng kichik shunday son, shuning uchun olti.",
+   "tutor": "lola",
+   "chars": 84,
+   "wasCached": true,
+   "credits": 0,
+   "freshMs": 712,
+   "freshStatus": 200,
+   "freshCache": "hit",
+   "againMs": 459,
+   "againStatus": 200,
+   "againCache": "hit"
+  },
+  {
+   "text": "Voy, unutibman! Surat — bu kasrning tepasidagi son.",
+   "tutor": "ziyo",
+   "chars": 51,
+   "wasCached": false,
+   "credits": 109.5,
+   "freshMs": 9508,
+   "freshStatus": 200,
+   "freshCache": "miss",
+   "againMs": 847,
+   "againStatus": 200,
+   "againCache": "hit"
+  },
+  {
+   "text": "U butun narsadan necha bo'lak olganimizni ko'rsatadi.",
+   "tutor": "ziyo",
+   "chars": 53,
+   "wasCached": false,
+   "credits": 79.5,
+   "freshMs": 6037,
+   "freshStatus": 200,
+   "freshCache": "miss",
+   "againMs": 645,
+   "againStatus": 200,
+   "againCache": "hit"
+  },
+  {
+   "text": "Hmm... keling, buni blokma-blok quramiz! Birinchi bo'lib, maxrajni qanday o'zgartirganimizni ko'ramiz.",
+   "tutor": "blokbek",
+   "chars": 102,
+   "wasCached": false,
+   "credits": 138,
+   "freshMs": 9933,
+   "freshStatus": 200,
+   "freshCache": "partial",
+   "againMs": 788,
+   "againStatus": 200,
+   "againCache": "hit"
+  },
+  {
+   "text": "Maxrajni uchdan oltiga aylantirish uchun uni ikki ga ko'paytirdik. Adolatli bo'lishi uchun suratni ham ikki ga ko'paytiramiz!",
+   "tutor": "blokbek",
+   "chars": 125,
+   "wasCached": false,
+   "credits": 210,
+   "freshMs": 6918,
+   "freshStatus": 200,
+   "freshCache": "miss",
+   "againMs": 777,
+   "againStatus": 200,
+   "againCache": "hit"
+  },
+  {
+   "text": "Hmm... Keling, birga hisoblaymiz! Maxrajni oltiga aylantirish uchun uchni nechga ko'paytirish kerak?",
+   "tutor": "lola",
+   "chars": 100,
+   "wasCached": false,
+   "credits": 142.5,
+   "freshMs": 10883,
+   "freshStatus": 200,
+   "freshCache": "miss",
+   "againMs": 804,
+   "againStatus": 200,
+   "againCache": "hit"
+  },
+  {
+   "text": "Maxrajni ikki marta ko'paytirsak, olti bo'ladi. Shuning uchun suratni ham ikki marta ko'paytiramiz!",
+   "tutor": "lola",
+   "chars": 99,
+   "wasCached": false,
+   "credits": 171,
+   "freshMs": 6384,
+   "freshStatus": 200,
+   "freshCache": "miss",
+   "againMs": 678,
+   "againStatus": 200,
+   "againCache": "hit"
+  },
+  {
+   "text": "Voy, juda muhim savol! Tasavvur qil, tenglama bu — ikki pallali tarozi.",
+   "tutor": "ziyo",
+   "chars": 71,
+   "wasCached": false,
+   "credits": 150,
+   "freshMs": 6669,
+   "freshStatus": 200,
+   "freshCache": "miss",
+   "againMs": 838,
+   "againStatus": 200,
+   "againCache": "hit"
+  },
+  {
+   "text": "Agar bir tomonga besh kilo yuk qo'shsak, ikkinchi tomonga ham qo'shishimiz kerak. Nega?",
+   "tutor": "ziyo",
+   "chars": 87,
+   "wasCached": false,
+   "credits": 129,
+   "freshMs": 6766,
+   "freshStatus": 200,
+   "freshCache": "miss",
+   "againMs": 1377,
+   "againStatus": 200,
+   "againCache": "hit"
+  },
+  {
+   "text": "Voy, eng muhim savol! Iks — bu bizga noma'lum bo'lgan son.",
+   "tutor": "blokbek",
+   "chars": 58,
+   "wasCached": false,
+   "credits": 120,
+   "freshMs": 6113,
+   "freshStatus": 200,
+   "freshCache": "miss",
+   "againMs": 958,
+   "againStatus": 200,
+   "againCache": "hit"
+  },
+  {
+   "text": "Uni topish — xuddi detektivdek sirni ochishga o'xshaydi. Zo'r-a?",
+   "tutor": "blokbek",
+   "chars": 64,
+   "wasCached": false,
+   "credits": 94.5,
+   "freshMs": 5620,
+   "freshStatus": 200,
+   "freshCache": "miss",
+   "againMs": 730,
+   "againStatus": 200,
+   "againCache": "hit"
+  },
+  {
+   "text": "Voy, qiziq savol! Tasavvur qil, tarozi bor...",
+   "tutor": "lola",
+   "chars": 45,
+   "wasCached": false,
+   "credits": 108,
+   "freshMs": 7140,
+   "freshStatus": 200,
+   "freshCache": "miss",
+   "againMs": 795,
+   "againStatus": 200,
+   "againCache": "hit"
+  },
+  {
+   "text": "Agar chap tomondan bir olma olsak, o'ngdan ham olishimiz kerak. Shunda tarozi tekis turadi!",
+   "tutor": "lola",
+   "chars": 91,
+   "wasCached": false,
+   "credits": 135,
+   "freshMs": 6455,
+   "freshStatus": 200,
+   "freshCache": "miss",
+   "againMs": 827,
+   "againStatus": 200,
+   "againCache": "hit"
+  },
+  {
+   "text": "Hmm... juda qiziq savol! Maqsadimiz nima edi?",
+   "tutor": "ziyo",
+   "chars": 45,
+   "wasCached": false,
+   "credits": 61.5,
+   "freshMs": 6275,
+   "freshStatus": 200,
+   "freshCache": "miss",
+   "againMs": 730,
+   "againStatus": 200,
+   "againCache": "hit"
+  },
+  {
+   "text": "Noma'lumni yolg'iz qoldirishimiz kerak. Uning yonidagi uchni yo'qotish uchun teskari amalni, ya'ni ayirishni bajaramiz!",
+   "tutor": "ziyo",
+   "chars": 119,
+   "wasCached": false,
+   "credits": 201,
+   "freshMs": 6656,
+   "freshStatus": 200,
+   "freshCache": "miss",
+   "againMs": 717,
+   "againStatus": 200,
+   "againCache": "hit"
+  },
+  {
+   "text": "Hmm... qani, o'ylab ko'raylik! Tenglama xuddi taroziga o'xshaydi.",
+   "tutor": "blokbek",
+   "chars": 65,
+   "wasCached": false,
+   "credits": 84,
+   "freshMs": 10492,
+   "freshStatus": 200,
+   "freshCache": "partial",
+   "againMs": 845,
+   "againStatus": 200,
+   "againCache": "hit"
+  },
+  {
+   "text": "Agar faqat bir tomondan ayirsak, tarozining muvozanati buziladi. Shuning uchun ikki tomondan bir xil sonni ayiramiz.",
+   "tutor": "blokbek",
+   "chars": 116,
+   "wasCached": false,
+   "credits": 172.5,
+   "freshMs": 6528,
+   "freshStatus": 200,
+   "freshCache": "miss",
+   "againMs": 737,
+   "againStatus": 200,
+   "againCache": "hit"
+  },
+  {
+   "text": "Hmm... qani, o'ylab ko'raylik! Bizga faqat bitta iks kerak, lekin hozir ikkita iks bor.",
+   "tutor": "lola",
+   "chars": 87,
+   "wasCached": false,
+   "credits": 123,
+   "freshMs": 6828,
+   "freshStatus": 200,
+   "freshCache": "miss",
+   "againMs": 684,
+   "againStatus": 200,
+   "againCache": "hit"
+  },
+  {
+   "text": "Iksni yolg'iz qoldirish uchun, ko'paytirishning teskarisi bo'lgan bo'lishni ishlatamiz. Shunda ikkiga ikki bo'linib, birga aylanadi!",
+   "tutor": "lola",
+   "chars": 132,
+   "wasCached": false,
+   "credits": 220.5,
+   "freshMs": 7016,
+   "freshStatus": 200,
+   "freshCache": "miss",
+   "againMs": 829,
+   "againStatus": 200,
+   "againCache": "hit"
+  },
+  {
+   "text": "Hmm... qiziq savol! Keling, buni birga kashf qilamiz.",
+   "tutor": "ziyo",
+   "chars": 53,
+   "wasCached": false,
+   "credits": 72,
+   "freshMs": 5889,
+   "freshStatus": 200,
+   "freshCache": "miss",
+   "againMs": 633,
+   "againStatus": 200,
+   "againCache": "hit"
+  },
+  {
+   "text": "Bu shunchaki ikkita bir xil sonning yig'indisi! Masalan, ikkita olma.",
+   "tutor": "ziyo",
+   "chars": 69,
+   "wasCached": false,
+   "credits": 136.5,
+   "freshMs": 10609,
+   "freshStatus": 200,
+   "freshCache": "miss",
+   "againMs": 614,
+   "againStatus": 200,
+   "againCache": "hit"
+  },
+  {
+   "text": "Voy, juda muhim savol! Keling, blokma-blok quramiz!",
+   "tutor": "blokbek",
+   "chars": 51,
+   "wasCached": false,
+   "credits": 55.5,
+   "freshMs": 6865,
+   "freshStatus": 200,
+   "freshCache": "partial",
+   "againMs": 685,
+   "againStatus": 200,
+   "againCache": "hit"
+  },
+  {
+   "text": "Tasavvur qiling, bitta katta kvadratni yuzta kichik bo'lakka bo'ldik. Mana shu bo'laklardan biri bir foiz bo'ladi.",
+   "tutor": "blokbek",
+   "chars": 114,
+   "wasCached": false,
+   "credits": 168,
+   "freshMs": 6376,
+   "freshStatus": 200,
+   "freshCache": "miss",
+   "againMs": 1111,
+   "againStatus": 200,
+   "againCache": "hit"
+  },
+  {
+   "text": "Hmm... qani, birga tasavvur qilaylik! Tasavvur qil, bitta katta kvadrat bor...",
+   "tutor": "lola",
+   "chars": 78,
+   "wasCached": false,
+   "credits": 105,
+   "freshMs": 9725,
+   "freshStatus": 200,
+   "freshCache": "miss",
+   "againMs": 773,
+   "againStatus": 200,
+   "againCache": "hit"
+  },
+  {
+   "text": "Endi uni yuzta kichkina, bir xil bo'lakka bo'lamiz. Mana shu bir dona kichik bo'lak yuzdan bir qism bo'ladi!",
+   "tutor": "lola",
+   "chars": 108,
+   "wasCached": false,
+   "credits": 184.5,
+   "freshMs": 6724,
+   "freshStatus": 200,
+   "freshCache": "miss",
+   "againMs": 1115,
+   "againStatus": 200,
+   "againCache": "hit"
+  },
+  {
+   "text": "Hmm... qani, o'ylab ko'raylik! Chunki yigirma besh foiz, bu butun sonning to'rtdan bir qismi degani.",
+   "tutor": "ziyo",
+   "chars": 100,
+   "wasCached": false,
+   "credits": 142.5,
+   "freshMs": 7030,
+   "freshStatus": 200,
+   "freshCache": "miss",
+   "againMs": 905,
+   "againStatus": 200,
+   "againCache": "hit"
+  },
+  {
+   "text": "Voy, qarang! Yuzni yigirma beshga bo'lsak, to'rt chiqadi. Shuning uchun to'rtga bo'lamiz!",
+   "tutor": "ziyo",
+   "chars": 89,
+   "wasCached": false,
+   "credits": 177,
+   "freshMs": 10065,
+   "freshStatus": 200,
+   "freshCache": "miss",
+   "againMs": 845,
+   "againStatus": 200,
+   "againCache": "hit"
+  },
+  {
+   "text": "Hmm... qani, o'ylab ko'raylik! Foiz degani yuzdan bir qismi degani.",
+   "tutor": "blokbek",
+   "chars": 67,
+   "wasCached": false,
+   "credits": 87,
+   "freshMs": 6821,
+   "freshStatus": 200,
+   "freshCache": "partial",
+   "againMs": 1037,
+   "againStatus": 200,
+   "againCache": "hit"
+  },
+  {
+   "text": "Endi bu kasrni qisqartiramiz. Yigirma besh va yuz to'rtga bo'linadi!",
+   "tutor": "blokbek",
+   "chars": 68,
+   "wasCached": false,
+   "credits": 124.5,
+   "freshMs": 5633,
+   "freshStatus": 200,
+   "freshCache": "miss",
+   "againMs": 679,
+   "againStatus": 200,
+   "againCache": "hit"
+  },
+  {
+   "text": "Voy, ko'rdingmi! To'rtdan bir qismni biz chorak deb ataymiz. Zo'r-a!",
+   "tutor": "blokbek",
+   "chars": 68,
+   "wasCached": false,
+   "credits": 136.5,
+   "freshMs": 10340,
+   "freshStatus": 200,
+   "freshCache": "partial",
+   "againMs": 796,
+   "againStatus": 200,
+   "againCache": "hit"
+  },
+  {
+   "text": "Voy, juda yaxshi savol! Chorak — bu butun narsaning to'rtdan bir qismi.",
+   "tutor": "lola",
+   "chars": 71,
+   "wasCached": false,
+   "credits": 139.5,
+   "freshMs": 6708,
+   "freshStatus": 200,
+   "freshCache": "miss",
+   "againMs": 770,
+   "againStatus": 200,
+   "againCache": "hit"
+  },
+  {
+   "text": "Tasavvur qil, bitta olma bor. Uni to'rtga teng bo'lsak, har bir bo'lagi chorak bo'ladi.",
+   "tutor": "lola",
+   "chars": 87,
+   "wasCached": false,
+   "credits": 127.5,
+   "freshMs": 6304,
+   "freshStatus": 200,
+   "freshCache": "miss",
+   "againMs": 811,
+   "againStatus": 200,
+   "againCache": "hit"
+  },
+  {
+   "text": "Hmm... keling, buni birgalikda oson yo'li bilan hisoblaymiz!",
+   "tutor": "ziyo",
+   "chars": 60,
+   "wasCached": false,
+   "credits": 84,
+   "freshMs": 6939,
+   "freshStatus": 200,
+   "freshCache": "miss",
+   "againMs": 772,
+   "againStatus": 200,
+   "againCache": "hit"
+  },
+  {
+   "text": "Bir yuz yigirmani ikki marta ikkiga bo'lsak ham bo'ladi. Qarang!",
+   "tutor": "ziyo",
+   "chars": 64,
+   "wasCached": false,
+   "credits": 118.5,
+   "freshMs": 5705,
+   "freshStatus": 200,
+   "freshCache": "miss",
+   "againMs": 708,
+   "againStatus": 200,
+   "againCache": "hit"
+  }
+ ],
+ "stt": [
+  {
+   "line": "Nega maxrajlarni ko'paytirdik?",
+   "ms": 1764,
+   "status": 200,
+   "text": "Nega mahrashlarni ko'paytirdik?",
+   "audioBytes": 45448
+  },
+  {
+   "line": "Foiz nima degani?",
+   "ms": 1538,
+   "status": 200,
+   "text": "Foiz nima degani?",
+   "audioBytes": 63430
+  },
+  {
+   "line": "Tenglama nima?",
+   "ms": 2511,
+   "status": 200,
+   "text": "Penglama nima?",
+   "audioBytes": 32214
+  },
+  {
+   "line": "Nega to'rtga bo'lamiz?",
+   "ms": 1456,
+   "status": 200,
+   "text": "Nega to'rtga bo'lamiz?",
+   "audioBytes": 53926
+  },
+  {
+   "line": "Tushunmadim, qaytadan tushuntiring.",
+   "ms": 8169,
+   "status": 200,
+   "text": "Tushunmadim, qaytadan tushuntiring.",
+   "audioBytes": 72132
+  }
+ ],
+ "filler": [],
+ "summary": {
+  "interrupt": {
+   "sources": {
+    "llm": 19,
+    "pinned": 2
+   },
+   "llm_firstStepMs": {
+    "n": 19,
+    "median": 5809,
+    "p90": 9234,
+    "max": 9766
+   },
+   "llm_doneMs": {
+    "n": 19,
+    "median": 8185,
+    "p90": 10965,
+    "max": 11733
+   },
+   "all_firstStepMs": {
+    "n": 21,
+    "median": 5589,
+    "p90": 7119,
+    "max": 9766
+   },
+   "all_doneMs": {
+    "n": 21,
+    "median": 7995,
+    "p90": 9933,
+    "max": 11733
+   },
+   "steps": {
+    "n": 21,
+    "median": 2,
+    "p90": 2,
+    "max": 3
+   },
+   "words": {
+    "n": 21,
+    "median": 24,
+    "p90": 29,
+    "max": 30
+   },
+   "firstLineWords": {
+    "n": 21,
+    "median": 11,
+    "p90": 14,
+    "max": 15
+   },
+   "waitBeforeVoiceMs": {
+    "n": 21,
+    "median": 15646,
+    "p90": 18236,
+    "max": 19680
+   },
+   "firstLineVoiced": "21/21"
+  },
+  "repeat": {
+   "sources": {
+    "interrupt-cache": 19,
+    "pinned": 2
+   },
+   "doneMs": {
+    "n": 21,
+    "median": 767,
+    "p90": 1080,
+    "max": 1188
+   }
+  },
+  "paraphrase": {
+   "sources": {
+    "llm": 16,
+    "pinned": 2,
+    "interrupt-cache": 3
+   },
+   "doneMs": {
+    "n": 21,
+    "median": 6887,
+    "p90": 7783,
+    "max": 8356
+   }
+  },
+  "tts": {
+   "freshMs": {
+    "n": 39,
+    "median": 6766,
+    "p90": 10340,
+    "max": 10883
+   },
+   "freshVoiced": "39/39",
+   "cachedMs": {
+    "n": 43,
+    "median": 788,
+    "p90": 1246,
+    "max": 1450
+   },
+   "creditsEstimated": 5131.5
+  },
+  "stt": {
+   "ms": {
+    "n": 5,
+    "median": 1764,
+    "p90": 8169,
+    "max": 8169
+   }
+  },
+  "filler": {
+   "cached": "0/0",
+   "ms": {
+    "n": 0,
+    "median": null,
+    "p90": null,
+    "max": null
+   }
+  }
+ }
+}

@@ -120,10 +120,19 @@ test("bug 4: every answer reports its source (browser console + /dev/answers)", 
   await typeQuestion(page, "Nega maxrajlarni ko'paytirdik?");
   await expect(page.getByRole("button", { name: "Davom et" })).toBeVisible({ timeout: 60_000 });
   await expect.poll(() => logs.join(" "), { timeout: 5000 }).toContain("pinned");
-  const r = await page.request.get("/dev/answers");
-  const j = (await r.json()) as { answers: { source: string; question: string; cache_key: string }[] };
-  expect(j.answers[0]).toMatchObject({ source: "pinned", question: "nega maxrajlarni ko'paytirdik" });
-  expect(j.answers[0].cache_key).toMatch(/^int:v4:matematika:frac-add-unlike:ziyo:0:\d+:[0-9a-f]{24}$/);
+  // the answer log row is written just after `done` (it never delays the answer): poll for it
+  type Row = { source: string; question: string; cache_key: string };
+  let row: Row | undefined;
+  await expect
+    .poll(async () => {
+      const j = (await (await page.request.get("/dev/answers")).json()) as { answers: Row[] };
+      row = j.answers[0];
+      return row?.source;
+    }, { timeout: 5000 })
+    .toBe("pinned");
+  expect(row).toMatchObject({ source: "pinned", question: "nega maxrajlarni ko'paytirdik" });
+  // the key the answer is cached under: v5 = the canonical question at this step (src/lib/ai/interruptKey.ts)
+  expect(row!.cache_key).toMatch(/^int:v5:matematika:frac-add-unlike:ziyo:0:\d+:[0-9a-f]{24}$/);
 });
 
 test("v4: 'Boshidan doskani o'chirib tushuntirib ber' restarts the lesson at step 1 — no LLM answer", async ({ page }) => {
