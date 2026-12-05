@@ -12,25 +12,30 @@
 import bpy, bmesh, math, os
 import numpy as np
 
-SRC = r"C:\Users\Progress service\Desktop\To2"
-DST = r"C:\Users\Progress service\Desktop\To2"   # ← set to your fix/3d-reexport checkout
-TOOLS = DST + r"\tools\blender"
+# Env overrides (Linux / cloud runs): TO2_SRC, TO2_ROOT. Defaults = the owner's Windows checkout.
+SRC = os.environ.get("TO2_SRC", r"C:\Users\Progress service\Desktop\To2")
+DST = os.environ.get("TO2_ROOT", r"C:\Users\Progress service\Desktop\To2")   # ← set to your fix/3d-reexport checkout
+TOOLS = os.path.join(DST, "tools", "blender")
 SCALE = 770.0            # metres → stage px (tripo_hinged.SCALE)
 TARGET = 30000           # M8
 NECK_PLUG_FOR = {"blokbek"}  # M3 was reported for Blokbek only
-RAW = {"blokbek": "blokbek_t", "lola": "lola_t", "ziyo": "ziyo_t"}   # T-pose sources in public/models/raw
+# T-pose sources: tools/blender/sources/<name>.glb (committed) or public/models/raw/<name>.glb (git-ignored).
+# 5 Dec 2026: Blokbek v2 = the new model tools/blender/sources/blokbek_t2_4k.glb (4096 px textures, bake source);
+# blokbek_t2.glb (same mesh, 512 px) is the fallback if the 4K file fails to load. Old raw: "blokbek_t".
+RAW = {"blokbek": "blokbek_t2_4k", "lola": "lola_t", "ziyo": "ziyo_t"}
+RAW_FALLBACK = {"blokbek": "blokbek_t2"}
 
 
 def _ns(name):
     ns = {}
-    exec(open(TOOLS + "\\" + name, encoding="utf-8").read(), ns)
+    exec(open(os.path.join(TOOLS, name), encoding="utf-8").read(), ns)
     return ns
 
 
 def _paths(*nss):
     for ns in nss:
-        if "RAW" in ns: ns["RAW"] = SRC + r"\public\models\raw"
-        if "OUT" in ns: ns["OUT"] = DST + r"\public\models\tripo"
+        if "RAW" in ns: ns["RAW"] = os.path.join(SRC, "public", "models", "raw")
+        if "OUT" in ns: ns["OUT"] = os.path.join(DST, "public", "models", "tripo")
         if "ROOT" in ns: ns["ROOT"] = DST
 
 
@@ -88,7 +93,7 @@ def dilate(img, mask, px=24, erode=1):
 # ---------------------------------------------------------------- numbers for REPORT.md
 def stats(cid, path=None):
     """Import a GLB into an empty scene and count triangles / open edges per part."""
-    path = path or DST + rf"\public\models\tripo\{cid}.glb"
+    path = path or os.path.join(DST, "public", "models", "tripo", f"{cid}.glb")
     _clear_scene()
     bpy.ops.import_scene.gltf(filepath=path)
     hg = _ns("tripo_hinged.py")
@@ -107,15 +112,20 @@ def stats(cid, path=None):
 # ---------------------------------------------------------------- Route A: rebuild from the raw T-pose
 def rebuild(cid, portraits=True):
     pl = _ns("tripo_pipeline.py"); hg = _ns("tripo_hinged.py"); _paths(pl, hg)
-    raw = pl["load_raw"](RAW[cid])
+    try:
+        raw = pl["load_raw"](RAW[cid])
+    except Exception as e:  # e.g. a 4K source the importer can't read → same mesh at a lower texture size
+        if cid not in RAW_FALLBACK: raise
+        print(f"{cid}: {RAW[cid]} failed to load ({e}); using {RAW_FALLBACK[cid]}")
+        raw = pl["load_raw"](RAW_FALLBACK[cid])
     low = pl["make_low"](raw, target_tris=int(TARGET * 0.8))         # M8 (+ weld); caps/fills add ~25 %
     img = pl["bake_colour"](raw, low, cid)                           # M4: 24 px Extend margin
     dilate(img, uv_mask([low], *img.size)); img.save()               # M4: extra dilation, re-save the JPEG
     bpy.data.objects.remove(raw, do_unlink=True)
     low.name = "low"
     res = hg["build_hinged"](cid)                                    # M1 M2 M3 M5 inside; raises if a part is open
-    os.makedirs(DST + r"\public\models\raw", exist_ok=True)   # git-ignored; never write into SRC
-    bpy.ops.wm.save_as_mainfile(filepath=DST + rf"\public\models\raw\{cid}_hinged_v2.blend", copy=True)
+    os.makedirs(os.path.join(DST, "public", "models", "raw"), exist_ok=True)   # git-ignored; never write into SRC
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(DST, "public", "models", "raw", f"{cid}_hinged_v2.blend"), copy=True)
     if portraits: res["portraits"] = render_portraits(cid)
     return res
 
@@ -132,8 +142,8 @@ def run_async(fn, *args, **kw):
             job["error"] = traceback.format_exc()[-3000:]; job["state"] = "error"
         job["sec"] = round(time.time() - job["t0"])
         try:  # status file for a watcher outside Blender (public/models/raw is git-ignored)
-            os.makedirs(DST + r"\public\models\raw", exist_ok=True)
-            with open(DST + r"\public\models\raw\_job.txt", "w", encoding="utf-8") as fh:
+            os.makedirs(os.path.join(DST, "public", "models", "raw"), exist_ok=True)
+            with open(os.path.join(DST, "public", "models", "raw", "_job.txt"), "w", encoding="utf-8") as fh:
                 fh.write(f"{job['state']} {job['fn']} {job['args']} {job['sec']}s\n{job.get('error', '')}")
         except Exception:
             pass
@@ -163,7 +173,7 @@ def fix_glb(cid, target=TARGET, src=None):
     hg = _ns("tripo_hinged.py"); _paths(hg)
     S = SCALE
     _clear_scene()
-    bpy.ops.import_scene.gltf(filepath=src or DST + rf"\public\models\tripo\{cid}.glb", merge_vertices=True)
+    bpy.ops.import_scene.gltf(filepath=src or os.path.join(DST, "public", "models", "tripo", f"{cid}.glb"), merge_vertices=True)
     root = bpy.data.objects["tutor"]
     parts = [o for o in bpy.data.objects if o.type == "MESH" and o.name.endswith("_mesh")]
     neck_z = bpy.data.objects["head"].matrix_world.translation.z
