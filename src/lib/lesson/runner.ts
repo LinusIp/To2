@@ -352,6 +352,24 @@ export function chalkSchedule(cmds: readonly BoardCommand[], audioMs: number, na
   });
 }
 
+/**
+ * After a step's chalk, the tutor stays at the board only if the line has less than this left (wall ms) and the next
+ * step writes too: a walk aside and back takes ~2 s, so a shorter rest is not worth it (he would turn round and come
+ * straight back).
+ */
+export const STAY_AT_BOARD_MS = 1500;
+
+/**
+ * Wall ms of a line still to be said: its length (`dur`, line ms) minus where it is now, at the rate the line has
+ * actually played since `elapsed` ms ago (speed / slow voice change the rate; the runner is not told it).
+ */
+export function voiceLeftMs(sp: Pick<RunnerSpeech, "position">, playing: boolean, dur: number, fromMs: number, elapsed: number): number {
+  if (!playing) return 0;
+  const pos = sp.position();
+  const rate = elapsed > 200 && pos > fromMs ? (pos - fromMs) / elapsed : 1;
+  return Math.max(0, (dur - pos) / Math.max(0.25, rate));
+}
+
 /** Chalk of a step on the main layer (say/write). */
 export function chalkOf(step: Step): BoardCommand[] {
   return step.kind === "say" ? (step.chalk ?? []) : step.kind === "write" ? step.chalk : [];
@@ -439,6 +457,15 @@ class Runner<P> implements LessonRun {
   private inflight: Promise<unknown> = Promise.resolve();
   private speech: RunnerSpeech | null = null;
   private atBoard = false;
+  /** the tutor is in board mode (writeStart sent, no writeEnd yet): kept across two written lines in a row */
+  private boardMode = false;
+  /**
+   * drawAll runs in progress. A question's answer can start its orange chalk while the main step's chalk in flight is
+   * still finishing: only the LAST one to finish ends the board mode and steps aside (else he walked off mid-answer).
+   */
+  private drawing = 0;
+  /** the step-aside walk in progress (the lesson's end waits for it: he celebrates beside the board, not on it) */
+  private aside: Promise<void> = Promise.resolve();
   private answerW: Waiter<AnswerInput> | null = null;
   /** an answer given while the question was being (re)opened: used as soon as it is */
   private pendingAnswer: AnswerInput | null = null;
@@ -606,6 +633,7 @@ class Runner<P> implements LessonRun {
         }
       }
       await this.toFront();
+      await Promise.race([this.aside, this.sleep(3500)]); // a walk is ≤ 3 s; never hold the end on a stuck one
       this.stage.tutor.event("idle");
       void this.stage.tutor.gesture(this.s.calm ? "nod" : "celebrate").catch(() => {});
       this.fire({ type: "FINISH" });
@@ -638,7 +666,8 @@ class Runner<P> implements LessonRun {
       case "say": {
         const chalk = step.chalk ?? [];
         if (!chalk.length) {
-          await this.toFront();
+          // he steps aside as the line starts (the walk overlaps the voice, it never delays it)
+          void this.toFront();
           this.stage.tutor.lookAt(step.look ?? "learner");
         }
         if (step.gesture) this.gesture(step.gesture);
@@ -753,7 +782,7 @@ class Runner<P> implements LessonRun {
       if (!todo.length) return;
       this.set({ activity: "writing" });
       const ms = todo.map((c) => (c.op === "pause" ? c.ms : (this.stage.board.durationMs?.(c, layer) ?? 0)));
-      await this.drawAll(todo, ms, layer, g, i, from, gate);
+      await this.drawAll(todo, ms, layer, g, i, from, gate, () => 0);
       return;
     }
     this.set({ activity: todo.length ? "writing" : "speaking" });
@@ -775,17 +804,41 @@ class Runner<P> implements LessonRun {
     // chalk starts with the REAL voice (+ lead), not before it; the player resolves `started` within its own start
     // timeout (captions-only after 13 s), so this cap only guards a broken io
     const dur = await Promise.race([started, this.sleep(16_000).then(() => fallbackMs + fromMs)]);
+    const voiceT0 = Date.now();
     await this.sleep(this.lead);
     await gate(g);
     const ms = chalkSchedule(todo, Math.max(0, dur - fromMs), natural, this.lead);
-    await Promise.all([sp.ended, this.drawAll(todo, ms, layer, g, i, from, gate)]);
+    await Promise.all([sp.ended, this.drawAll(todo, ms, layer, g, i, from, gate, () => voiceLeftMs(sp, this.speech === sp, dur, fromMs, Date.now() - voiceT0))]);
     await gate(g);
   }
 
-  private async drawAll(cmds: readonly BoardCommand[], ms: number[], layer: Layer, g: number, i: number, from: number, gate: (g: number) => Promise<void>) {
+  /**
+   * A step's chalk, with the tutor at the board. When it is done he steps aside at once (toFront: a spot clear of the
+   * chalk, facing the learner) while the rest of the line is said — everything without chalk happens from there. He
+   * stays at the board only when the next line writes straight away (the voice is nearly over and the next main step
+   * has chalk): stepping away and back would cost two walks and show nothing new. `voiceLeft` = wall ms of the line
+   * still to say.
+   */
+  private async drawAll(
+    cmds: readonly BoardCommand[],
+    ms: number[],
+    layer: Layer,
+    g: number,
+    i: number,
+    from: number,
+    gate: (g: number) => Promise<void>,
+    voiceLeft: () => number = () => 0,
+  ) {
     const { tutor } = this.stage;
     const epoch = this.chalkEpoch;
-    tutor.event("writeStart");
+    // only chalk that draws takes him to the board (an erase / highlight alone is done from where he stands)
+    const draws = cmds.some(isDraw);
+    if (draws) {
+      tutor.event("writeStart");
+      this.boardMode = true;
+    }
+    this.drawing++;
+    let finished = false;
     try {
       for (let k = 0; k < cmds.length; k++) {
         await gate(g);
@@ -800,9 +853,28 @@ class Runner<P> implements LessonRun {
         this.inflight = p.catch(() => {});
         await p;
       }
+      finished = true;
     } finally {
-      tutor.event("writeEnd");
+      this.drawing--;
+      const stay = this.drawing > 0 || (finished && layer === "main" && i >= 0 && this.atBoard && this.nextWrites(i) && voiceLeft() < STAY_AT_BOARD_MS);
+      if (!stay && (draws || this.boardMode)) {
+        this.boardMode = false;
+        tutor.event("writeEnd");
+        // aborted (a question, skip, replay): the chalk in flight is done, so he steps aside for what comes next
+        if (!this.stopped) void this.toFront();
+      }
     }
+  }
+
+  /** the next main step (pauses skipped) writes on the board */
+  private nextWrites(i: number): boolean {
+    for (let k = i + 1; k < this.script.steps.length; k++) {
+      const st = this.script.steps[k];
+      if (st.kind === "pause") continue;
+      if (st.kind === "ask") return false;
+      return (st.chalk ?? []).some(isDraw);
+    }
+    return false;
   }
 
   /** One chalk command: the stage's own write (walk + IK) or the §3 primitives. No camera moves (one framing). */
@@ -839,12 +911,28 @@ class Runner<P> implements LessonRun {
     await Promise.all([st.board.run(c, { layer, ms: ms > 0 ? ms : undefined }), follow]);
   }
 
+  /**
+   * Step aside: to a spot clear of the chalk (the stage picks it from what is written), facing the learner. Callers
+   * don't wait for the walk: it starts with the line it is for. Never throws.
+   */
   private async toFront() {
     const st = this.stage;
+    if (this.boardMode) {
+      this.boardMode = false;
+      st.tutor.event("writeEnd");
+    }
     if (!this.atBoard) return;
     this.atBoard = false;
-    if (st.toFront) return st.toFront();
-    await st.tutor.walkTo(st.spots.front);
+    const walk = (async () => {
+      try {
+        if (st.toFront) await st.toFront();
+        else await st.tutor.walkTo(st.spots.front);
+      } catch (e) {
+        console.warn("[runner] step aside failed", e);
+      }
+    })();
+    this.aside = walk;
+    await walk;
   }
 
   // ── ask ──
@@ -852,7 +940,7 @@ class Runner<P> implements LessonRun {
   private async ask(step: AskStep, i: number, g: number) {
     const { tutor } = this.stage;
     const mode = answerModeOf(step);
-    await this.toFront();
+    void this.toFront(); // the walk overlaps the question (it is said with the answer UI already up)
     await this.gate(g);
     tutor.lookAt("learner");
     tutor.event("askQuestion");
@@ -1028,6 +1116,10 @@ class Runner<P> implements LessonRun {
     if (!already) this.fire({ type: "QUESTION_SENT" });
     this.set({ activity: "thinking", ask: this.s.ask, caption: null });
     this.emit({ type: "thinking", question: q });
+    // he answers from beside the board: once the chalk in flight is done, he steps aside while he thinks
+    void this.inflight.then(() => {
+      if (a === this.agen && !this.stopped && !this.drawing) void this.toFront();
+    });
     this.stage.tutor.lookAt("learner");
     void this.stage.tutor.gesture("think").catch(() => {});
     const i = Math.min(this.idx, this.script.steps.length - 1);
@@ -1092,7 +1184,7 @@ class Runner<P> implements LessonRun {
       }
       const chalk = step.kind === "say" ? (step.chalk ?? []) : step.chalk;
       if (!chalk.length) {
-        await this.toFront();
+        void this.toFront();
         this.stage.tutor.lookAt("learner");
       }
       await this.speakWithChalk(step.text, chalk, "note", a, -1, step.kind === "say" ? step.emotion : undefined, step.id, gate);

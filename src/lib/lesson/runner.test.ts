@@ -906,3 +906,137 @@ describe("calm mode, skip / replay, pause, resume after refresh", () => {
     expect(f.spoken[0].stopped).toBe(true);
   });
 });
+
+describe("step aside (the tutor leaves the board as soon as his chalk is done)", () => {
+  const LONG = "Bu chiziq ikkita teng bo'lakka bo'lingan, qarab tur va eslab qol.";
+  const at = (f: Fake, l: string) => f.log.indexOf(l);
+
+  it("the chalk is done while the line goes on: he steps aside at once, during the voice", async () => {
+    const f = fake({ withStageWrite: true, speechTicks: 60, drawTicks: 2 });
+    await runLesson(script([{ kind: "write", id: "w", text: LONG, chalk: [W("x")] }, { kind: "say", id: "s", text: "Endi senga savol." }]), f.stage, f.io).done;
+    const aside = at(f, "stage.toFront");
+    expect(aside).toBeGreaterThan(f.log.lastIndexOf("draw:main:x"));
+    expect(aside).toBeGreaterThan(at(f, "event:writeEnd"));
+    expect(aside).toBeLessThan(at(f, "event:speakEnd")); // the line is still being said
+    expect(f.log.filter((l) => l === "stage.toFront")).toHaveLength(1); // once; the next line is said from there
+  });
+
+  it("two written lines in a row (the voice nearly over): he stays at the board, one writeStart … writeEnd", async () => {
+    const f = fake({ withStageWrite: true, speechTicks: 1, drawTicks: 2 });
+    await runLesson(
+      script([
+        { kind: "write", id: "w1", text: "Ha.", chalk: [W("x")] },
+        { kind: "write", id: "w2", text: "Yana.", chalk: [W("y", 40, 120)] },
+        { kind: "say", id: "s", text: "Tayyor." },
+      ]),
+      f.stage,
+      f.io,
+    ).done;
+    const ends = f.log.map((l, k) => (l === "event:writeEnd" ? k : -1)).filter((k) => k >= 0);
+    expect(ends).toHaveLength(1);
+    expect(ends[0]).toBeGreaterThan(at(f, "draw:main:y"));
+    expect(at(f, "stage.toFront")).toBeGreaterThan(at(f, "draw:main:y")); // not between the two lines
+  });
+
+  it("a line with chalk still to come after a long rest: steps aside, then back to write (next step has chalk)", async () => {
+    const f = fake({ withStageWrite: true, speechTicks: 60, drawTicks: 2 });
+    await runLesson(
+      script([
+        { kind: "write", id: "w1", text: LONG, chalk: [W("x")] },
+        { kind: "write", id: "w2", text: "Yana.", chalk: [W("y", 40, 120)] },
+      ]),
+      f.stage,
+      f.io,
+    ).done;
+    expect(at(f, "stage.toFront")).toBeGreaterThan(at(f, "draw:main:x"));
+    expect(at(f, "stage.toFront")).toBeLessThan(at(f, "draw:main:y"));
+  });
+
+  it("the step-aside walk never holds the line or the question (it starts with them)", async () => {
+    const f = fake({ withStageWrite: true, speechTicks: 2, drawTicks: 1 });
+    f.stage.toFront = () => {
+      f.log.push("stage.toFront");
+      return new Promise<void>(() => {}); // a walk that never ends
+    };
+    const run = runLesson(script([{ kind: "write", id: "w", text: "Ha.", chalk: [W("x")] }, { ...ASK }]), f.stage, f.io);
+    await until(run, (s) => s.status === "awaiting");
+    expect(f.log).toContain("stage.toFront");
+    expect(f.log.some((l) => l.startsWith(`say:main:${ASK.text}`))).toBe(true);
+    run.stop();
+  });
+
+  it("an erase-only step doesn't take him to the board (no writeStart)", async () => {
+    const f = fake({ withStageWrite: true, speechTicks: 2 });
+    await runLesson(script([{ kind: "write", id: "w", chalk: [W("x")] }, { kind: "say", id: "s", text: "O'chiramiz.", chalk: [{ op: "erase", target: "x" }] }]), f.stage, f.io).done;
+    expect(f.log.filter((l) => l === "event:writeStart")).toHaveLength(1);
+  });
+
+  it("a question: once the chalk in flight is done he answers from beside the board, and steps aside after the note chalk", async () => {
+    const f = fake({ withStageWrite: true, speechTicks: 30, drawTicks: 4 });
+    const run = runLesson(
+      script([
+        { kind: "say", id: "s1", text: "Mana uchta yozuv bor endi doskada.", chalk: [W("a", 40, 40), W("b", 40, 120), W("c", 40, 200)] },
+        { kind: "say", id: "s2", text: "Tamom." },
+      ]),
+      f.stage,
+      f.io,
+    );
+    // the answer takes a while (as the LLM does): the main chalk in flight finishes during "thinking"
+    const ask = f.io.interrupt!;
+    f.io.interrupt = async (req) => {
+      for (let k = 0; k < 40; k++) await tick();
+      return ask(req);
+    };
+    await until(run, () => f.drawn.length === 1);
+    run.bargeIn();
+    void run.question("Nega?");
+    await until(run, (s) => s.status === "checking");
+    const asides = f.log.map((l, k) => (l === "stage.toFront" ? k : -1)).filter((k) => k >= 0);
+    expect(asides.length).toBeGreaterThanOrEqual(2);
+    expect(asides[0]).toBeGreaterThan(at(f, "draw:main:b")); // thinking: once the chalk in flight is on the board → aside
+    expect(asides[0]).toBeLessThan(at(f, "draw:note:n-a"));
+    expect(asides.at(-1)).toBeGreaterThan(at(f, "draw:note:n-a")); // after the orange chalk → aside again
+    expect(asides.at(-1)).toBeLessThan(at(f, `say:note:${CHECK_LINE}`));
+    run.continue();
+    await run.done;
+    expect(f.drawn.filter((d) => d.layer === "main").map((d) => d.id)).toEqual(["a", "b", "c"]);
+  });
+
+  it("a quick answer whose orange chalk starts while the main chalk in flight still finishes: no walk away mid-answer", async () => {
+    const f = fake({ withStageWrite: true, speechTicks: 30, drawTicks: 4 });
+    const run = runLesson(
+      script([{ kind: "say", id: "s1", text: "Mana uchta yozuv bor endi doskada.", chalk: [W("a", 40, 40), W("b", 40, 120), W("c", 40, 200)] }]),
+      f.stage,
+      f.io,
+    );
+    await until(run, () => f.drawn.length === 1);
+    run.bargeIn();
+    void run.question("Nega?");
+    await until(run, (s) => s.status === "checking");
+    const from = f.log.indexOf("say:note:Chunki maxrajlar teng bo'lishi kerak.");
+    const note = f.log.indexOf("draw:note:n-a");
+    expect(f.log.indexOf("draw:main:b")).toBeLessThan(note); // the main chalk in flight finished during the answer's chalk
+    expect(f.log.slice(from, note)).not.toContain("stage.toFront");
+    expect(f.log.slice(from, note)).not.toContain("event:writeEnd");
+    expect(f.log.slice(note)).toContain("stage.toFront");
+    run.stop();
+  });
+
+  it("the lesson ends beside the board: the finish waits for the step-aside walk after the last chalk", async () => {
+    const f = fake({ withStageWrite: true, speechTicks: 1, drawTicks: 1 });
+    let arrive!: () => void;
+    f.stage.toFront = () => {
+      f.log.push("stage.toFront");
+      return new Promise<void>((r) => (arrive = () => (f.log.push("arrived"), r())));
+    };
+    // a real clock for the end's safety cap (the fake sleep is one tick)
+    f.io.sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+    const run = runLesson(script([{ kind: "write", id: "w", text: "Ha.", chalk: [W("x")] }]), f.stage, f.io);
+    await until(run, () => f.log.includes("stage.toFront"));
+    for (let k = 0; k < 10; k++) await tick();
+    expect(run.state().status).not.toBe("done");
+    arrive();
+    await run.done;
+    expect(f.log.indexOf("event:idle")).toBeGreaterThan(f.log.indexOf("arrived"));
+  });
+});
