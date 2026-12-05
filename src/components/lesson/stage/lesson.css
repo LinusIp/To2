@@ -56,7 +56,9 @@
 .lesson-tutor-row { flex-wrap: nowrap; }
 .lesson-tutor-mode { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: break-word; }
 html[data-text] .lesson-tutor-row { flex-wrap: wrap; }
-html[data-text] .lesson-tutor-mode { display: block; -webkit-line-clamp: unset; line-clamp: none; overflow: visible; }
+/* …and keeps room for its longest word ("javobingni"): it never shrinks to a sliver, so the row wraps and "Xabar" + "Qayta"
+   drop to their own line instead (QA M1) */
+html[data-text] .lesson-tutor-mode { display: block; -webkit-line-clamp: unset; line-clamp: none; overflow: visible; min-width: 11ch; }
 
 /* karaoke caption */
 /* karaoke: spoken words ink, the rest muted — the prototype's #c3c8d1 is 1.7:1, below WCAG AA; `mut` keeps 5.0:1 */

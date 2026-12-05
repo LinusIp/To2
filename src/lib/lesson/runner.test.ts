@@ -159,6 +159,7 @@ function fake(opts: { speechTicks?: number; drawTicks?: number; withStageWrite?:
   if (opts.withStageWrite) {
     stage.write = async (cmds, o) => {
       log.push("stage.write");
+      if (o?.ends === false) log.push("write:ends=false");
       for (const c of Array.isArray(cmds) ? cmds : [cmds]) await run(c as BoardCommand, o);
     };
     stage.toFront = async () => void log.push("stage.toFront");
@@ -359,6 +360,16 @@ describe("say / write / pause", () => {
     expect(f.log).toContain("stage.write");
     expect(f.log).toContain("stage.toFront");
     expect(f.log).not.toContain("tutor.write");
+  });
+
+  it("the stage's write never ends the writing itself: one writeStart / writeEnd around all of a step's chalk", async () => {
+    const f = fake({ withStageWrite: true });
+    await runLesson(script([{ kind: "write", id: "w", text: "Yozamiz.", chalk: [W("x"), W("y", 40, 120), W("z", 40, 200)] }]), f.stage, f.io).done;
+    // each command: ends=false, so the tutor stays at the board between lines (no arm drop / turn away and back)
+    expect(f.log.filter((l) => l === "write:ends=false")).toHaveLength(3);
+    const ev = f.log.filter((l) => l === "event:writeStart" || l === "event:writeEnd");
+    expect(ev).toEqual(["event:writeStart", "event:writeEnd"]);
+    expect(f.log.lastIndexOf("event:writeEnd")).toBeGreaterThan(f.log.lastIndexOf("draw:main:z"));
   });
 
   it("plays a whole demo lesson (answers every question right)", async () => {

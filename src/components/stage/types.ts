@@ -33,6 +33,11 @@ export interface StageWriteOpts {
    * voice has really started (the sound plays, or it went captions-only), so the chalk never writes ahead of the voice.
    */
   chalkGate?: () => Promise<void>;
+  /**
+   * Send writeEnd (the tutor leaves the board) after the last command (default true). The lesson runner passes false:
+   * it sends writeStart/writeEnd itself around all of a step's chalk, so between two commands he stays at the board.
+   */
+  ends?: boolean;
 }
 
 export interface StageHandle {

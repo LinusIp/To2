@@ -2,10 +2,10 @@ import { describe, expect, it } from "vitest";
 import { PenBudget, penSlackMs } from "./write";
 
 describe("the hand's time budget per chalk command", () => {
-  it("scales with the writing time, with a floor", () => {
-    expect(penSlackMs(0)).toBe(700);
-    expect(penSlackMs(1000)).toBe(700);
-    expect(penSlackMs(10_000)).toBe(3000);
+  it("is a safety net well above a normal lesson's waits (≈ 2.3× the writing time at most), with a floor", () => {
+    expect(penSlackMs(0)).toBe(4000);
+    expect(penSlackMs(1000)).toBe(4000);
+    expect(penSlackMs(10_000)).toBe(30_000);
   });
 
   it("is spent by the waits it times, and caps each wait by what is left", async () => {
