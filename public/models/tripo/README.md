@@ -6,7 +6,7 @@ with swappable mouth frames for lip-sync and eyelids for blinking.
 
 | id | file | status |
 |---|---|---|
-| blokbek | `public/models/tripo/blokbek.glb` (1.1 MB) | ✅ |
+| blokbek | `public/models/tripo/blokbek.glb` (314 KB, v2 5 Dec 2026: new Tripo model `tools/blender/sources/blokbek_t2_4k.glb`, 22.8k tris, closed-smile rest face, clean chin — `docs/plan/blokbek-v2/report.md`) | ✅ |
 | lola | `public/models/tripo/lola.glb` (1.3 MB) | ✅ |
 | ziyo (green hood) | `public/models/tripo/ziyo.glb` (1.2 MB) | ✅ |
 | the other 5 | — | MVP: locked ("Tez orada"), keep `makeChar` / sig art |
@@ -14,6 +14,8 @@ with swappable mouth frames for lip-sync and eyelids for blinking.
 Test renders: `public/models/raw/_B_*.png`, `_L_*.png`, `_d_*.png` (Ziyo) (talk, write, wave, walk, faces).
 Source: `tools/blender/tripo_pipeline.py` (decimate and bake) + `tools/blender/tripo_hinged.py` (cut,
 hinge, faces, export). Per-character measurements are in `P` there.
+Headless (no Blender UI, e.g. a cloud container): `python tools/blender/headless.py rebuild <id>` / `portraits <id>`
+(Blender 5.x as the `bpy` module), then `python tools/blender/fit_portraits.py <id>` to fit the renders into the old boxes.
 
 ## Node tree (same names and conventions as `makeChar`)
 

@@ -14,8 +14,8 @@ import bpy, bmesh, math, os
 import numpy as np
 from mathutils import Matrix, Vector as V
 
-ROOT = r"C:\Users\Progress service\Desktop\To2"
-OUT = ROOT + r"\public\models\tripo"
+ROOT = os.environ.get("TO2_ROOT", r"C:\Users\Progress service\Desktop\To2")   # env override for Linux / cloud runs
+OUT = os.path.join(ROOT, "public", "models", "tripo")
 SCALE = 770.0
 PLANES = []  # metres → stage px (matches makeChar proportions: shoulder ≈ 455, hips ≈ 232)
 
@@ -26,8 +26,23 @@ P = {
     "ziyo": dict(sw=0.14, arm=(0.54, 0.68), crotch=0.37, neck=0.668, tip=0.49, head_x=0.215, hood_to_body=False, hair_to_head=False,
                      mouth=(-0.036, 0.032, 0.712, 0.743), eyes=(-0.084, 0.084, 0.756, 0.803),
                      mouth_dark=(0.20, 0.10, 0.06), mouth_red=(0.80, 0.33, 0.28)),
-    "blokbek": dict(sw=0.152, arm=(0.56, 0.69), crotch=0.29, neck=0.685, hood_to_body=True, hair_to_head=False,
-                    mouth=(-0.039, 0.039, 0.709, 0.745), eyes=(-0.078, 0.076, 0.762, 0.801)),
+    # Blokbek v2 (5 Dec 2026): new Tripo model tools/blender/sources/blokbek_t2.glb (19.3k tris, ~0.99 m, arm span 1.0 m).
+    # Measured with measure() + analysis_renders() (docs/plan/blokbek-v2/). Head block = x -0.108..0.115, chin z 0.695,
+    # hairline 0.846, top 0.99; skin neck 0.659..0.695 inside the hood (hood up to ~0.735 at the back); torso half-width
+    # 0.131..0.138; sleeves z 0.579..0.713, hands |x| 0.425..0.50; legs split below z 0.30.
+    #   neck 0.657 = collar line (the skin neck goes with the head, the cut + neck plug stay hidden in the hood);
+    #   plug_band 0.02 = only the neck cap is extruded, never the chin underside (that stretched a dark wall = "shadowy chin");
+    #   chin = repaint the head block's underside / bottom edge in skin (Tripo baked it hair-brown, reads as a beard);
+    #   rest_smile = calm closed smile instead of the painted open smile with tongue (the 4 Dec approved look);
+    #   lid_grey = the lids also cover the grey eye whites.
+    "blokbek": dict(sw=0.155, arm=(0.58, 0.71), arm_pad=0.015, crotch=0.30, neck=0.657, tip=0.495,
+                    hood_to_body=True, hood_band=0.08, hair_to_head=False, plug_band=0.02,
+                    mouth=(-0.040, 0.042, 0.720, 0.757), eyes=(-0.077, 0.079, 0.775, 0.820),
+                    chin=dict(z=0.695, halfw=0.106), rest_smile=True, lid_grey=True, skin_cheeks=True, follow_face=True,
+                    local_fill=True, back_clean=dict(z=(0.50, 0.64), halfw=0.10)),
+    # Blokbek v1 (old model public/models/raw/blokbek_t.glb, until 5 Dec 2026):
+    # "blokbek": dict(sw=0.152, arm=(0.56, 0.69), crotch=0.29, neck=0.685, hood_to_body=True, hair_to_head=False,
+    #                 mouth=(-0.039, 0.039, 0.709, 0.745), eyes=(-0.078, 0.076, 0.762, 0.801)),
 }
 
 
@@ -45,6 +60,10 @@ def _face_colour(f, uvl, px):
 
 def _is_hoodie_black(c):
     return c.max() < 0.16 and abs(c[0] - c[2]) < 0.035
+
+
+def _is_skin(c):
+    return c[0] > 0.5 and c[0] > c[2] * 1.5
 
 
 def _is_hair(c):
@@ -93,9 +112,11 @@ def classify(low, p):
             part = "legL" if c.x < 0 else "legR"
         elif c.z >= neck:
             part = "head"
-            if p.get("hood_to_body") and c.z < neck + 0.06:
+            if p.get("hood_to_body") and c.z < neck + p.get("hood_band", 0.06):
                 col = _face_colour(f, uvl, px)
                 if _is_hoodie_black(col): part = "body"
+                # below the chin only the skin neck belongs to the head (dark collar edges would turn with it)
+                elif p.get("chin") and c.z < p["chin"]["z"] - 0.003 and abs(c.x) < 0.12 and not _is_skin(col): part = "body"
         else:
             part = "body"
         lab[f.index] = part
@@ -123,6 +144,31 @@ def _best_uv(bm, px):
     return lums[len(lums) // 8][1]
 
 
+LOCAL_FILL = False  # set per character by build_hinged (P[...]["local_fill"])
+
+
+def _uv_centre(f, uvl):
+    n = len(f.loops)
+    return (sum(l[uvl].uv.x for l in f.loops) / n, sum(l[uvl].uv.y for l in f.loops) / n)
+
+
+def _local_uvs(bm, new, uvl):
+    """local_fill: give each new fill face the colour of a real face next to it (not the part's darkest colour),
+    so a hole closed in the middle of the skin stays skin coloured."""
+    new = set(new); todo = list(new); done = {}
+    for _ in range(64):
+        rest = []
+        for f in todo:
+            nb = [g for e in f.edges for g in e.link_faces if g is not f and (g not in new or g in done)]
+            if nb: g = nb[0]; done[f] = done[g] if g in done else _uv_centre(g, uvl)
+            else: rest.append(f)
+        if not rest or len(rest) == len(todo): break
+        todo = rest
+    for f, uv in done.items():
+        for l in f.loops: l[uvl].uv = uv
+    return len(done)
+
+
 def _cap(bm, px, planes=(), all_open=False):
     """Close openings with a lid in the part's own dark colour (solid block ends, no hollow tubes).
     all_open=False: only loops lying on the cut planes. all_open=True (M2): EVERY remaining boundary loop."""
@@ -138,7 +184,9 @@ def _cap(bm, px, planes=(), all_open=False):
     if new:
         tri = bmesh.ops.triangulate(bm, faces=new)
         new = tri.get("faces", new)
-        if best:
+        if LOCAL_FILL and all_open:
+            _local_uvs(bm, new, uvl)
+        elif best:
             for f in new:
                 for l in f.loops: l[uvl].uv = best
     return len(new)
@@ -241,7 +289,10 @@ def fan_fill(bm, px):
                 f = bm.faces.new((b, a, c))
             except ValueError:
                 continue
-            if best:
+            if LOCAL_FILL:  # colour of the real face on this rim edge
+                uv = _uv_centre(l.face, uvl)
+                for fl in f.loops: fl[uvl].uv = uv
+            elif best:
                 for fl in f.loops: fl[uvl].uv = best
             n += 1
     return n
@@ -281,7 +332,7 @@ def clean_part(bm, px, name, p=None):
     dropped = drop_small_islands(bm)
     _cap(bm, px, PLANES)
     repair_manifold(bm, px)
-    plug = neck_plug(bm, p["neck"]) if (name == "head" and p and NECK_PLUG) else 0
+    plug = neck_plug(bm, p["neck"], band=p.get("plug_band", 0.07)) if (name == "head" and p and NECK_PLUG) else 0
     if plug: repair_manifold(bm, px)  # the extrude can touch a fan-filled loop → re-close
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
     return {"dropped": dropped, "plug": plug, "nonmanifold": nonmanifold(bm)}
@@ -358,7 +409,7 @@ def _render_face(head_ob, p):
     old = (sc.camera, sc.render.resolution_x, sc.render.resolution_y, sc.render.filepath, sc.view_settings.view_transform, sc.render.film_transparent)
     sc.camera = co; sc.render.resolution_x = sc.render.resolution_y = 1000
     sc.view_settings.view_transform = "Standard"; sc.render.film_transparent = True
-    path = OUT + r"\_face_tmp.png"; sc.render.filepath = path
+    path = os.path.join(OUT, "_face_tmp.png"); sc.render.filepath = path
     bpy.ops.render.render(write_still=True)
     sc.camera, sc.render.resolution_x, sc.render.resolution_y, sc.render.filepath, sc.view_settings.view_transform, sc.render.film_transparent = old
     nt.links.new(bsdf.outputs[0], out.inputs["Surface"]); nt.nodes.remove(em)
@@ -379,9 +430,11 @@ def _img_from(arr, name):
     return im
 
 
-def _quad(name, x0, x1, z0, z1, y, img, parent_col):
+def _quad(name, x0, x1, z0, z1, y, img, parent_col, y1=None):
+    """y = depth at the bottom edge (z0); y1 = depth at the top edge (default y: a vertical quad)."""
+    y1 = y if y1 is None else y1
     me = bpy.data.meshes.new(name)
-    me.from_pydata([(x0, y, z0), (x1, y, z0), (x1, y, z1), (x0, y, z1)], [], [(0, 1, 2, 3)])
+    me.from_pydata([(x0, y, z0), (x1, y, z0), (x1, y1, z1), (x0, y1, z1)], [], [(0, 1, 2, 3)])
     uv = me.uv_layers.new(name="UV")
     for i, (u, v) in enumerate([(0, 0), (1, 0), (1, 1), (0, 1)]): uv.data[i].uv = (u, v)
     mat = bpy.data.materials.new(name + "_mat"); mat.use_nodes = True
@@ -392,6 +445,128 @@ def _quad(name, x0, x1, z0, z1, y, img, parent_col):
     me.materials.append(mat)
     ob = bpy.data.objects.new(name, me); parent_col.objects.link(ob)
     return ob
+
+
+def _surface_y(head_ob, x0, x1, z0, z1, n=9):
+    """Depth of a plane that lies on the face skin over a rect, tilted with the face (it leans back toward the chin):
+    rays from the front on an n×n grid → least-squares y = k·z + b → pushed forward until every hit is behind it.
+    Returns (y at z0, y at z1)."""
+    from mathutils.bvhtree import BVHTree
+    bvh = BVHTree.FromObject(head_ob, bpy.context.evaluated_depsgraph_get())
+    zs, ys = [], []
+    for x in np.linspace(x0, x1, n):
+        for z in np.linspace(z0, z1, n):
+            hit = bvh.ray_cast(V((x, -2.0, z)), V((0, 1, 0)))
+            if hit[0] is not None: zs.append(z); ys.append(hit[0].y)
+    if len(zs) < 3: y = min(ys) if ys else 0.0; return y, y
+    zs, ys = np.array(zs), np.array(ys)
+    k, b = np.polyfit(zs, ys, 1)
+    b -= max(0.0, float((k * zs + b - ys).max()))   # every hit at or behind the plane
+    return float(k * z0 + b), float(k * z1 + b)
+
+
+def closed_smile(f, mw, u, ink):
+    """Calm closed smile (the 4 Dec approved look, blokbek_clean_face.py): a flat dark U, centred, one line thick.
+    f = skin-filled frame, mw = mouth width in px, u = one face pixel (~6 mm)."""
+    h, w = f.shape[:2]; cx, cy = w // 2, h // 2
+    t = max(2, int(round(u * 1.15)))            # line thickness ≈ the face's brow/eye lines
+    half = int(mw * 0.36); c = max(2, t)        # bottom bar half width, corner width
+    f[cy:cy + t, cx - half:cx + half, :3] = ink                       # bottom of the U
+    f[cy - t:cy, cx - half - c:cx - half, :3] = ink                   # raised left corner
+    f[cy - t:cy, cx + half:cx + half + c, :3] = ink                   # raised right corner
+    return f
+
+
+def fix_chin(low, p):
+    """Repaint the head block's underside and its bottom edge in skin colour, in the baked texture (at the source).
+    p["chin"] = {"z": chin height, "halfw": half width of the face block}. Faces facing down at the chin, in front of the
+    back of the neck, are filled with skin; dark texels on the face's bottom rows (within 1 cm) become skin too."""
+    ch = p["chin"]; z0, hw = ch["z"], ch["halfw"]
+    me = low.data; img = me.materials[0].node_tree.nodes["Image Texture"].image
+    W, H = img.size; a = _px_of(img).copy()
+    bm = bmesh.new(); bm.from_mesh(me); uvl = bm.loops.layers.uv.active; bm.normal_update()
+    # skin = median of the face front between the mouth and the chin
+    mx0, mx1, mz0, _ = p["mouth"]
+    neck_vs = [v.co for v in bm.verts if p["neck"] + 0.005 < v.co.z < z0 - 0.005 and abs(v.co.x) < 0.06]
+    y_back = max(v.y for v in neck_vs) if neck_vs else 0.0
+    fill_all, fill_dark = [], []
+    for f in bm.faces:
+        c = f.calc_center_median()
+        if abs(c.x) > hw or c.y > y_back + 0.002: continue
+        if f.normal.z < -0.6 and abs(c.z - z0) < 0.012: fill_all.append(f)
+        elif f.normal.y < -0.6 and z0 - 0.003 < c.z < z0 + 0.012: fill_dark.append(f)
+    def tri_px(fs):
+        out = []
+        for f in fs:
+            uv = [np.array(l[uvl].uv) * (W, H) for l in f.loops]
+            for k in range(1, len(uv) - 1):
+                t = np.array([uv[0], uv[k], uv[k + 1]])
+                x0, y0 = np.floor(t.min(0)).astype(int) - 1; x1, y1 = np.ceil(t.max(0)).astype(int) + 2
+                x0, y0, x1, y1 = max(0, x0), max(0, y0), min(W, x1), min(H, y1)
+                if x1 <= x0 or y1 <= y0: continue
+                xs, ys = np.meshgrid(np.arange(x0, x1) + 0.5, np.arange(y0, y1) + 0.5)
+                (ax, ay), (bx, by), (cx, cy) = t
+                d = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy)
+                if abs(d) < 1e-9: continue
+                l1 = ((by - cy) * (xs - cx) + (cx - bx) * (ys - cy)) / d
+                l2 = ((cy - ay) * (xs - cx) + (ax - cx) * (ys - cy)) / d
+                e = 1.5 / max(1.0, math.sqrt(abs(d)))
+                m = (l1 >= -e) & (l2 >= -e) & (1 - l1 - l2 >= -e)
+                out.append((y0, y1, x0, x1, m))
+        return out
+    # skin sample: texels of front faces between mouth and chin
+    sk = []
+    for f in bm.faces:
+        c = f.calc_center_median()
+        if f.normal.y < -0.6 and z0 + 0.012 < c.z < mz0 - 0.004 and mx0 < c.x < mx1: sk.append(_face_colour(f, uvl, a))
+    skin = np.median(np.array(sk), axis=0) if sk else np.array([0.968, 0.678, 0.35])
+    n_all = n_dark = 0
+    for y0, y1, x0, x1, m in tri_px(fill_all):
+        blk = a[y0:y1, x0:x1, :3]; blk[m] = skin; n_all += int(m.sum())
+    for y0, y1, x0, x1, m in tri_px(fill_dark):
+        blk = a[y0:y1, x0:x1, :3]; lum = blk.mean(2)
+        dk = m & (lum < skin.mean() * 0.8); blk[dk] = skin; n_dark += int(dk.sum())
+    bm.free()
+    img.pixels.foreach_set(a.ravel()); img.update()
+    if img.packed_file: img.pack()
+    elif img.filepath_raw: img.save()  # file-backed (rebuild saved <cid>_tex.jpg): copies/exports reload from disk
+    return {"under_faces": len(fill_all), "edge_faces": len(fill_dark), "px_under": n_all, "px_edge": n_dark,
+            "skin": [round(float(x), 3) for x in skin]}
+
+
+def paint_out_back(low, p):
+    """p["back_clean"] = {"z": (lo, hi), "halfw": w}: bright texels on the faces that look backwards (+Y) in that band
+    (Blokbek v2: a drawstring tip Tripo painted on the hoodie's back, z 0.54-0.58) become the band's median dark colour."""
+    bc = p["back_clean"]; (z0, z1), hw = bc["z"], bc["halfw"]
+    me = low.data; img = me.materials[0].node_tree.nodes["Image Texture"].image
+    W, H = img.size; a = _px_of(img).copy()
+    bm = bmesh.new(); bm.from_mesh(me); uvl = bm.loops.layers.uv.active; bm.normal_update()
+    fs = [f for f in bm.faces if f.normal.y > 0.6 and z0 < f.calc_center_median().z < z1 and abs(f.calc_center_median().x) < hw]
+    cols = np.array([_face_colour(f, uvl, a) for f in fs]) if fs else np.zeros((0, 3))
+    dark = cols[cols.mean(1) < 0.3]
+    base = np.median(dark, axis=0) if len(dark) else np.array([0.11, 0.09, 0.125])
+    n = 0
+    for f in fs:
+        uv = [np.array(l[uvl].uv) * (W, H) for l in f.loops]
+        for k in range(1, len(uv) - 1):
+            t = np.array([uv[0], uv[k], uv[k + 1]])
+            x0, y0 = np.floor(t.min(0)).astype(int) - 1; x1, y1 = np.ceil(t.max(0)).astype(int) + 2
+            x0, y0, x1, y1 = max(0, x0), max(0, y0), min(W, x1), min(H, y1)
+            if x1 <= x0 or y1 <= y0: continue
+            xs, ys = np.meshgrid(np.arange(x0, x1) + 0.5, np.arange(y0, y1) + 0.5)
+            (ax, ay), (bx, by), (cx, cy) = t
+            d = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy)
+            if abs(d) < 1e-9: continue
+            l1 = ((by - cy) * (xs - cx) + (cx - bx) * (ys - cy)) / d
+            l2 = ((cy - ay) * (xs - cx) + (ax - cx) * (ys - cy)) / d
+            e = 1.5 / max(1.0, math.sqrt(abs(d)))
+            m = (l1 >= -e) & (l2 >= -e) & (1 - l1 - l2 >= -e)
+            blk = a[y0:y1, x0:x1, :3]; hit = m & (blk.mean(2) > 0.3) & (blk.max(2) - blk.min(2) < 0.15); blk[hit] = base; n += int(hit.sum())
+    bm.free()
+    img.pixels.foreach_set(a.ravel()); img.update()
+    if img.packed_file: img.pack()
+    elif img.filepath_raw: img.save()
+    return {"faces": len(fs), "px": n, "colour": [round(float(x), 3) for x in base]}
 
 
 def face_parts(head_ob, p):
@@ -406,6 +581,12 @@ def face_parts(head_ob, p):
     skin_patch = a[sz_top:max(sz_top + 2, sz_bot), sx0:sx1, :3].reshape(-1, 3)
     skin_patch = skin_patch[skin_patch.mean(1) > 0.35]
     skin = np.median(skin_patch, axis=0)
+    if p.get("skin_cheeks"):  # cheeks beside the mouth: same rows, same light as the mouth quad (the chin is darker)
+        cz0, cz1 = to_px(0, mz1)[1], to_px(0, mz0)[1]
+        cl = a[cz0:cz1, to_px(mx0 - pad - 0.03, 0)[0]:to_px(mx0 - pad - 0.004, 0)[0], :3].reshape(-1, 3)
+        cr = a[cz0:cz1, to_px(mx1 + pad + 0.004, 0)[0]:to_px(mx1 + pad + 0.03, 0)[0], :3].reshape(-1, 3)
+        ck = np.concatenate([cl, cr]); ck = ck[(ck.mean(1) > 0.35) & (ck[:, 0] > ck[:, 2] * 1.5)]
+        if len(ck): skin = np.median(ck, axis=0)
     rgb = crop[:, :, :3].reshape(-1, 3); lum = rgb.mean(1)
     dark = rgb[np.argsort(lum)[: max(4, len(lum) // 50)]].mean(0)
     redness = rgb[:, 0] - rgb[:, 1]
@@ -434,18 +615,26 @@ def face_parts(head_ob, p):
     rect(f3, cx - int(mw * 0.42) + u // 2, cy - hw + u // 2, cx + int(mw * 0.42) - u // 2, cy - hw + u, white)
     rect(f3, cx - int(mw * 0.42) + u // 2, cy - hw + u, cx + int(mw * 0.42) - u // 2, cy + hw - u // 2, red)
     rest = crop.copy(); rest[:, :, 3] = 1.0
+    if p.get("rest_smile"):
+        rest = closed_smile(blank(), mw, u, dark)
     ex0, ex1, ez0, ez1 = p["eyes"]
     y = min(v.co.y for v in head_ob.data.vertices if abs(v.co.x) < 0.05 and ez0 < v.co.z < ez1) - 0.0015
     col = head_ob.users_collection[0]
     obs = []
     for k, f in enumerate([f0, f1, f2, f3, rest]):
         nm = f"mouth_{k}" if k < 4 else "mouth_rest"
+        if p.get("follow_face"):  # the face leans back toward the chin: tilt each quad to sit just on the skin
+            qa, qb = _surface_y(head_ob, mx0 - pad, mx1 + pad, mz0 - pad, mz1 + pad)
+            obs.append(_quad(nm, mx0 - pad, mx1 + pad, mz0 - pad, mz1 + pad, qa - 0.0015 - 0.0003 * (k + 1),
+                             _img_from(f, nm + "_tex"), col, y1=qb - 0.0015 - 0.0003 * (k + 1)))
+            continue
         obs.append(_quad(nm, mx0 - pad, mx1 + pad, mz0 - pad, mz1 + pad, y - 0.0003 * (k + 1), _img_from(f, nm + "_tex"), col))
     # eyelids: one tight quad per eye (dark blob), skin sampled just under that eye
     LX0, LZ1 = to_px(ex0, ez1); LX1, LZ0 = to_px(ex1, ez0)
     reg = a[LZ1:LZ0, LX0:LX1, :3]
     m_ = reg.mean(2); sat_ = reg.max(2) - reg.min(2)
     dk = (m_ < 0.3) | ((m_ > 0.8) & (sat_ < 0.12))  # pupils + eye whites
+    if p.get("lid_grey"): dk |= (sat_ < 0.08) & (m_ < 0.8)  # grey eye whites (skin is always saturated)
     # one eye per half of the face (split at x = 0): two runs that touch, or a faint eye, still give 2 lids
     mid = to_px(0, ez0)[0] - LX0
     runs = []
@@ -466,6 +655,10 @@ def face_parts(head_ob, p):
         X = lambda px_: (px_ - 500) / 2000
         zc = (p["eyes"][2] + p["mouth"][3]) / 2
         Z = lambda py_: zc + (500 - py_) / 2000
+        if p.get("follow_face"):
+            qa, qb = _surface_y(head_ob, X(x0p), X(x1p), Z(z1p), Z(z0p))
+            obs.append(_quad(f"lid_{'L' if i == 0 else 'R'}", X(x0p), X(x1p), Z(z1p), Z(z0p), qa - 0.0025, _img_from(lid, f"lid{i}_tex"), col, y1=qb - 0.0025))
+            continue
         obs.append(_quad(f"lid_{'L' if i == 0 else 'R'}", X(x0p), X(x1p), Z(z1p), Z(z0p), y - 0.0025, _img_from(lid, f"lid{i}_tex"), col))
     return obs
 
@@ -518,7 +711,7 @@ TEX_EXPORT = 1024  # M8: the web GLB gets a 1024 px body texture (2048 stays in 
 def export(cid, root):
     sel = [root] + list(root.children_recursive)
     for o in bpy.data.objects: o.select_set(o in sel)
-    out = f"{OUT}\\{cid}.glb"
+    out = os.path.join(OUT, f"{cid}.glb")
     swaps = []  # (node, original image) — body texture downscaled for the web only
     for o in sel:
         if o.type != "MESH" or not o.active_material or not o.active_material.node_tree: continue
@@ -540,9 +733,13 @@ def export(cid, root):
 
 def build_hinged(cid, p=None):
     p = p or P[cid]
+    global LOCAL_FILL
+    LOCAL_FILL = bool(p.get("local_fill"))
     src = bpy.data.objects["low"]
     low = src.copy(); low.data = src.data.copy(); bpy.context.scene.collection.objects.link(low)
     src.hide_render = True; src.hide_viewport = True; src.name = "low_src"
+    if p.get("chin"): CLEAN["chin_fix"] = fix_chin(src, p)
+    if p.get("back_clean"): CLEAN["back_clean"] = paint_out_back(src, p)  # before the copy is split: parts share this texture
     bisect(low, p)
     lab, xe = classify(low, p)
     parts = split_parts(low, lab, p)
@@ -553,7 +750,7 @@ def build_hinged(cid, p=None):
         raise RuntimeError(f"{cid}: face nodes missing: {sorted(need - {o.name for o in faces})}")
     root, E = assemble(parts, hinges, p, faces)
     harden(parts.values())  # M5 (face quads stay flat)
-    bad = {k: v["nonmanifold"] for k, v in CLEAN.items() if v["nonmanifold"]}
+    bad = {k: v["nonmanifold"] for k, v in CLEAN.items() if v.get("nonmanifold")}
     if bad:
         raise RuntimeError(f"{cid}: parts still open (non-manifold edges) — fix by hand before export: {bad}")
     out = export(cid, root)
@@ -592,7 +789,7 @@ def analysis_renders(low, prefix, zc=0.75):
     paths = []
     for nm, loc, rz, sc_ in (("front", (0, -3, zc), 0, 0.5), ("side", (3, 0, zc), 90, 0.5), ("full", (0, -3, 0.5), 0, 1.05)):
         cam.ortho_scale = sc_; co.location = loc; co.rotation_euler = (math.radians(90), 0, math.radians(rz))
-        p = ROOT + rf"\public\models\raw\_{prefix}_{nm}.png"; sc.render.filepath = p
+        p = os.path.join(ROOT, "public", "models", "raw", f"_{prefix}_{nm}.png"); sc.render.filepath = p
         bpy.ops.render.render(write_still=True); paths.append(p)
     nt.links.new(bsdf.outputs[0], out.inputs["Surface"]); nt.nodes.remove(em)
     bpy.data.objects.remove(co, do_unlink=True)

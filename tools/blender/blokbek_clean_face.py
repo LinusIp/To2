@@ -30,13 +30,16 @@ def smile_texture(w=188, h=104):
     return img
 
 
-def apply():
+def apply(smile=True):
+    """smile=False: keep the GLB's own mouth_rest (Blokbek v2, 5 Dec 2026: build_hinged already makes the closed smile
+    in the new face's colours, P["blokbek"]["rest_smile"]); only the warm skin + light clean-up are applied."""
     for n in ("Light", "Camera", "Cube"):
         o = bpy.data.objects.get(n)
         if o: bpy.data.objects.remove(o)
-    mat = bpy.data.objects["mouth_rest"].active_material
-    tex = next(n for n in mat.node_tree.nodes if n.type == "TEX_IMAGE")
-    tex.image = smile_texture(); tex.interpolation = "Closest"
+    if smile:
+        mat = bpy.data.objects["mouth_rest"].active_material
+        tex = next(n for n in mat.node_tree.nodes if n.type == "TEX_IMAGE")
+        tex.image = smile_texture(); tex.interpolation = "Closest"
     mats = {s.material for o in bpy.data.objects if o.type == "MESH" and o.name != "low_src"
             for s in o.material_slots if s.material}
     for m in mats:

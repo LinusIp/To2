@@ -2,7 +2,7 @@
 # public/characters/<id>_<pose>_{full 600x800, half 600x600, face 240x240}.png
 import bpy, math, os
 R = math.radians
-ROOT = r"C:\Users\Progress service\Desktop\To2"
+ROOT = os.environ.get("TO2_ROOT", r"C:\Users\Progress service\Desktop\To2")   # env override for Linux / cloud runs
 
 POSES = {
     "idle":   ({"shW": (0, 7, 0), "shP": (0, -7, 0), "head": (0, 0, 6)}, "rest"),
@@ -93,7 +93,7 @@ def render_all(cid, poses=None, yaw=-18, frames=None):
             co.data.ortho_scale = scale
             z = cz if cz is not None else head_z + 95
             co.location = (0, -4000, z); co.rotation_euler = (R(90), 0, 0)
-            p = rf"{ROOT}\public\characters\{cid}_{pose}_{fr}.png"
+            p = os.path.join(ROOT, "public", "characters", f"{cid}_{pose}_{fr}.png")
             sc.render.filepath = p; bpy.ops.render.render(write_still=True); out.append(p)
             # WebP twins: `node scripts/characters-manifest.mjs` (runs in `pnpm build`) remakes any WebP older than its PNG
     E["tutor"].rotation_euler = (0, 0, 0)

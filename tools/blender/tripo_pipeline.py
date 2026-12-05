@@ -9,9 +9,9 @@ from collections import Counter
 from mathutils import Vector as V
 import numpy as np
 
-ROOT = r"C:\Users\Progress service\Desktop\To2"
-RAW = ROOT + r"\public\models\raw"
-OUT = ROOT + r"\public\models\tripo"
+ROOT = os.environ.get("TO2_ROOT", r"C:\Users\Progress service\Desktop\To2")   # env override for Linux / cloud runs
+RAW = os.path.join(ROOT, "public", "models", "raw")
+OUT = os.path.join(ROOT, "public", "models", "tripo")
 TEX = 2048
 
 # Joint positions in Blender metres (Tripo models: feet at z=0, facing -Y, ~0.98 m tall).
@@ -64,7 +64,10 @@ def _clear():
 
 def load_raw(cid):
     _clear()
-    bpy.ops.import_scene.gltf(filepath=f"{RAW}\\{cid}.glb")
+    # committed source (tools/blender/sources) wins over the git-ignored public/models/raw copy
+    src = os.path.join(ROOT, "tools", "blender", "sources", f"{cid}.glb")
+    if not os.path.exists(src): src = os.path.join(RAW, f"{cid}.glb")
+    bpy.ops.import_scene.gltf(filepath=src)
     raw = [o for o in bpy.data.objects if o.type == "MESH"][0]
     raw.name = "raw"
     return raw
@@ -147,7 +150,7 @@ def bake_colour(raw, low, cid):
     with bpy.context.temp_override(**ctx):
         bpy.ops.object.bake(type="DIFFUSE")
     os.makedirs(OUT, exist_ok=True)
-    img.filepath_raw = f"{OUT}\\{cid}_tex.jpg"; img.file_format = "JPEG"; img.save()
+    img.filepath_raw = os.path.join(OUT, f"{cid}_tex.jpg"); img.file_format = "JPEG"; img.save()
     return img
 
 
@@ -282,7 +285,7 @@ def rig_smooth(low, cid, J, smooth_repeat=6, armpit_drop=0.07):
 def export(cid, ao, low):
     for o in bpy.context.view_layer.objects: o.select_set(False)
     ao.select_set(True); low.select_set(True)
-    out = f"{OUT}\\{cid}.glb"
+    out = os.path.join(OUT, f"{cid}.glb")
     bpy.ops.export_scene.gltf(filepath=out, use_selection=True, export_format="GLB", export_skins=True,
                               export_animations=False, export_image_format="JPEG", export_jpeg_quality=85,
                               export_draco_mesh_compression_enable=True, export_draco_mesh_compression_level=7,
@@ -298,7 +301,7 @@ def build(cid, J=None):
     bpy.data.objects.remove(raw, do_unlink=True)
     ao = rig_smooth(low, cid, J)
     out = export(cid, ao, low)
-    bpy.ops.wm.save_as_mainfile(filepath=f"{OUT}\\{cid}.blend")
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, f"{cid}.blend"))
     return {"glb": out, "bytes": os.path.getsize(out), "tris": sum(len(p.vertices) - 2 for p in low.data.polygons)}
 
 
@@ -307,7 +310,7 @@ def export_static(cid, low):
     """No skeleton: the tutor moves as one solid figure (turn, walk, bob, bounce) — nothing can tear."""
     low.name = f"{cid}_mesh"
     for o in bpy.data.objects: o.select_set(o == low)
-    out = f"{OUT}\\{cid}.glb"
+    out = os.path.join(OUT, f"{cid}.glb")
     bpy.ops.export_scene.gltf(filepath=out, use_selection=True, export_format="GLB", export_animations=False,
                               export_image_format="JPEG", export_jpeg_quality=88,
                               export_draco_mesh_compression_enable=True, export_draco_mesh_compression_level=7,
