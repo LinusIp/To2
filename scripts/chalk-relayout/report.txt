@@ -1,0 +1,20 @@
+FONT_PX {"s":36,"m":57,"l":78} → {"s":44,"m":70,"l":96}
+✓ en-alphabet  [p0:384]
+✓ en-articles  [p0:361 p1:278]  split at er-q1
+✓ en-plurals  [p0:257 p1:326]  split at el-q1
+✓ en-pronouns  [p0:573]
+✓ en-to-be  [p0:342 p1:212 p2:312]  split at eb-are
+✓ eq-two-step  [p0:374 p1:381]  split at e-divide
+✓ fiz-kuch  [p0:549]
+✓ fiz-masofa-vaqt  [p0:204 p1:313]  split at mv-bike
+✓ fiz-massa  [p0:162 p1:429 p2:162]  split at ms-mix, ms-inert
+✓ fiz-ortacha-tezlik  [p0:456 p1:320]
+✓ fiz-tezlik  [p0:461 p1:329]
+✓ frac-add-unlike  [p0:349 p1:471 p2:388]  split at f-lcm
+✓ geo-area-rect  [p0:330 p1:179]  split at a-try
+✓ nat-add-sub  [p0:331]
+✓ nat-div  [p0:355]
+✓ nat-mul  [p0:228 p1:191]  split at m-task2
+✓ nat-order-ops  [p0:548]
+✓ nat-place-value  [p0:264 p1:371]
+✓ pct-of-number  [p0:367 p1:389]  split at p-trap

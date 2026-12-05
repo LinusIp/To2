@@ -18,10 +18,10 @@
       "id": "a-room",
       "text": "Xona poli to‘g‘ri to‘rtburchak: bo‘yi besh metr, eni uch metr.",
       "chalk": [
-        { "op": "divider", "id": "div", "x": 640 },
-        { "op": "rect", "id": "room", "x": 670, "y": 70, "w": 216, "h": 130 },
-        { "op": "write", "id": "lb", "x": 755, "y": 212, "text": "5 m", "size": "s" },
-        { "op": "write", "id": "lh", "x": 900, "y": 118, "text": "3 m", "size": "s" }
+        { "op": "divider", "id": "div", "x": 572 },
+        { "op": "rect", "id": "room", "x": 599, "y": 43, "w": 216, "h": 130 },
+        { "op": "write", "id": "lb", "x": 684, "y": 187, "text": "5 m", "size": "s" },
+        { "op": "write", "id": "lh", "x": 834, "y": 102, "text": "3 m", "size": "s" }
       ]
     },
     {
@@ -32,12 +32,12 @@
       "gesture": "point",
       "look": "board",
       "chalk": [
-        { "op": "line", "id": "v1", "from": [713.2, 70], "to": [713.2, 200], "color": "blue" },
-        { "op": "line", "id": "v2", "from": [756.4, 70], "to": [756.4, 200], "color": "blue" },
-        { "op": "line", "id": "v3", "from": [799.6, 70], "to": [799.6, 200], "color": "blue" },
-        { "op": "line", "id": "v4", "from": [842.8, 70], "to": [842.8, 200], "color": "blue" },
-        { "op": "line", "id": "h1", "from": [670, 113.3], "to": [886, 113.3], "color": "blue" },
-        { "op": "line", "id": "h2", "from": [670, 156.6], "to": [886, 156.6], "color": "blue" }
+        { "op": "line", "id": "v1", "from": [642, 43], "to": [642, 173], "color": "blue" },
+        { "op": "line", "id": "v2", "from": [685, 43], "to": [685, 173], "color": "blue" },
+        { "op": "line", "id": "v3", "from": [729, 43], "to": [729, 173], "color": "blue" },
+        { "op": "line", "id": "v4", "from": [772, 43], "to": [772, 173], "color": "blue" },
+        { "op": "line", "id": "h1", "from": [599, 86], "to": [815, 86], "color": "blue" },
+        { "op": "line", "id": "h2", "from": [599, 130], "to": [815, 130], "color": "blue" }
       ]
     },
     {
@@ -68,8 +68,8 @@
       "id": "a-formula",
       "text": "Bunday qatorlar uchta. Demak, besh karra uch.",
       "chalk": [
-        { "op": "write", "id": "f", "x": 40, "y": 30, "text": "S = a · b", "size": "l" },
-        { "op": "write", "id": "calc", "x": 40, "y": 120, "text": "S = 5 · 3 =", "size": "m" }
+        { "op": "write", "id": "f", "x": 24, "y": 27, "text": "S = a · b", "size": "l" },
+        { "op": "write", "id": "calc", "x": 24, "y": 132, "text": "S = 5 · 3 =", "size": "m" }
       ]
     },
     {
@@ -103,9 +103,9 @@
       "id": "a-answer",
       "text": "Javob: o‘n besh kvadrat metr.",
       "chalk": [
-        { "op": "write", "id": "ans", "x": 370, "y": 120, "text": "15 m²", "size": "m", "color": "yellow" },
-        { "op": "ellipse", "id": "ring", "x": 350, "y": 100, "w": 200, "h": 86, "color": "yellow" },
-        { "op": "tick", "id": "ok", "x": 565, "y": 140 }
+        { "op": "write", "id": "ans", "x": 140, "y": 211, "text": "15 m²", "size": "m", "color": "yellow" },
+        { "op": "ellipse", "id": "ring", "x": 140, "y": 183, "w": 209, "h": 106, "color": "yellow" },
+        { "op": "tick", "id": "ok", "x": 364, "y": 233 }
       ]
     },
     {
@@ -115,7 +115,7 @@
       "emotion": "neutral",
       "gesture": "point",
       "look": "board",
-      "chalk": [{ "op": "write", "id": "u", "x": 670, "y": 290, "text": "1 m · 1 m = 1 m²", "size": "s", "color": "yellow" }]
+      "chalk": [{ "op": "write", "id": "u", "x": 599, "y": 242, "text": "1 m · 1 m = 1 m²", "size": "s", "color": "yellow" }]
     },
     {
       "kind": "say",
@@ -124,15 +124,16 @@
       "emotion": "thinking",
       "gesture": "point",
       "look": "board",
-      "chalk": [{ "op": "write", "id": "per", "x": 680, "y": 345, "text": "5+3+5+3 = 16 m", "size": "s" }]
+      "chalk": [{ "op": "write", "id": "per", "x": 609, "y": 293, "text": "5+3+5+3 = 16 m", "size": "s" }]
     },
     {
       "kind": "write",
       "id": "a-try",
       "text": "Endi o‘zing sinab ko‘r.",
       "chalk": [
-        { "op": "write", "id": "try", "x": 40, "y": 230, "text": "a = 8 m,  b = 4 m", "size": "m", "color": "yellow" },
-        { "op": "write", "id": "try2", "x": 40, "y": 310, "text": "S = 8 · 4 = ?", "size": "m" }
+        { "op": "erase", "target": "all" },
+        { "op": "write", "id": "try", "x": 24, "y": 28, "text": "a = 8 m,  b = 4 m", "size": "m", "color": "yellow" },
+        { "op": "write", "id": "try2", "x": 24, "y": 120, "text": "S = 8 · 4 = ?", "size": "m" }
       ]
     },
     {
@@ -165,7 +166,7 @@
       "emotion": "excited",
       "gesture": "celebrate",
       "look": "learner",
-      "chalk": [{ "op": "write", "id": "try2", "x": 40, "y": 310, "text": "S = 8 · 4 = 32 m²", "size": "m", "color": "green" }]
+      "chalk": [{ "op": "write", "id": "try2", "x": 24, "y": 120, "text": "S = 8 · 4 = 32 m²", "size": "m", "color": "green" }]
     }
   ]
 }

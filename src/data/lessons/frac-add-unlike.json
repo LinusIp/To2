@@ -17,7 +17,7 @@
       "kind": "write",
       "id": "f-task",
       "text": "Misol: ikkidan bir qo‘shuv uchdan bir.",
-      "chalk": [{ "op": "latex", "id": "q", "x": 40, "y": 20, "tex": "\\frac{1}{2} + \\frac{1}{3} = ?", "size": "m" }]
+      "chalk": [{ "op": "latex", "id": "q", "x": 24, "y": 28, "tex": "\\frac{1}{2} + \\frac{1}{3} = ?", "size": "m" }]
     },
     {
       "kind": "say",
@@ -28,15 +28,15 @@
       "look": "board",
       "chalk": [
         { "op": "divider", "id": "div", "x": 640 },
-        { "op": "fractionbar", "id": "fb1", "x": 670, "y": 80, "w": 300, "h": 44, "parts": 2, "filled": 1, "color": "blue", "label": "1/2" },
-        { "op": "fractionbar", "id": "fb2", "x": 670, "y": 190, "w": 300, "h": 44, "parts": 3, "filled": 1, "color": "red", "label": "1/3" }
+        { "op": "fractionbar", "id": "fb1", "x": 663, "y": 76, "w": 300, "h": 44, "parts": 2, "filled": 1, "color": "blue", "label": "1/2" },
+        { "op": "fractionbar", "id": "fb2", "x": 663, "y": 177, "w": 300, "h": 44, "parts": 3, "filled": 1, "color": "red", "label": "1/3" }
       ]
     },
     {
       "kind": "write",
       "id": "f-trap",
       "text": "Ko‘pchilik suratni suratga, maxrajni maxrajga qo‘shib yuboradi.",
-      "chalk": [{ "op": "latex", "id": "wrong", "x": 40, "y": 160, "tex": "\\frac{1}{2} + \\frac{1}{3} = \\frac{2}{5}", "size": "m" }]
+      "chalk": [{ "op": "latex", "id": "wrong", "x": 24, "y": 197, "tex": "\\frac{1}{2} + \\frac{1}{3} = \\frac{2}{5}", "size": "m" }]
     },
     {
       "kind": "say",
@@ -47,14 +47,21 @@
       "look": "board",
       "chalk": [
         { "op": "strike", "id": "strike-wrong", "target": "wrong", "color": "orange" },
-        { "op": "fractionbar", "id": "fb5", "x": 670, "y": 300, "w": 300, "h": 44, "parts": 5, "filled": 2, "color": "purple", "label": "2/5" }
+        { "op": "fractionbar", "id": "fb5", "x": 663, "y": 278, "w": 300, "h": 44, "parts": 5, "filled": 2, "color": "purple", "label": "2/5" }
       ]
     },
     {
       "kind": "write",
       "id": "f-lcm",
       "text": "Avval bo‘laklarni bir xil qilamiz, buning uchun umumiy maxraj kerak.",
-      "chalk": [{ "op": "write", "id": "lcm", "x": 40, "y": 305, "text": "EKUK(2; 3) = ?", "size": "m", "color": "yellow" }]
+      "chalk": [
+        { "op": "erase", "target": "all" },
+        { "op": "divider", "id": "div", "x": 640 },
+        { "op": "latex", "id": "q", "x": 24, "y": 28, "tex": "\\frac{1}{2} + \\frac{1}{3} = ?", "size": "m" },
+        { "op": "fractionbar", "id": "fb1", "x": 663, "y": 76, "w": 300, "h": 44, "parts": 2, "filled": 1, "color": "blue", "label": "1/2" },
+        { "op": "fractionbar", "id": "fb2", "x": 663, "y": 177, "w": 300, "h": 44, "parts": 3, "filled": 1, "color": "red", "label": "1/3" },
+        { "op": "write", "id": "lcm", "x": 24, "y": 225, "text": "EKUK(2; 3) = ?", "size": "m", "color": "yellow" }
+      ]
     },
     {
       "kind": "ask",
@@ -87,11 +94,10 @@
       "id": "f-sixths",
       "text": "Har bir chiziqni olti bo‘lakka bo‘lamiz. Ikkidan bir, bu oltidan uch.",
       "chalk": [
-        { "op": "erase", "target": "fb5" },
-        { "op": "write", "id": "lcm", "x": 40, "y": 305, "text": "EKUK(2; 3) = 6", "size": "m" },
-        { "op": "fractionbar", "id": "fb1", "x": 670, "y": 80, "w": 300, "h": 44, "parts": 6, "filled": 3, "color": "blue", "label": "3/6" },
-        { "op": "write", "id": "c1", "x": 670, "y": 270, "text": "6 : 2 = 3", "size": "s", "color": "yellow" },
-        { "op": "latex", "id": "eq1", "x": 40, "y": 385, "tex": "\\frac{1}{2} = \\frac{3}{6}", "size": "m" }
+        { "op": "write", "id": "lcm", "x": 24, "y": 225, "text": "EKUK(2; 3) = 6", "size": "m" },
+        { "op": "fractionbar", "id": "fb1", "x": 663, "y": 76, "w": 300, "h": 44, "parts": 6, "filled": 3, "color": "blue", "label": "3/6" },
+        { "op": "write", "id": "c1", "x": 663, "y": 239, "text": "6 : 2 = 3", "size": "s", "color": "yellow" },
+        { "op": "latex", "id": "eq1", "x": 24, "y": 319, "tex": "\\frac{1}{2} = \\frac{3}{6}", "size": "m" }
       ]
     },
     {
@@ -99,9 +105,9 @@
       "id": "f-third",
       "text": "Endi uchdan birni ham oltidan bo‘laklarga aylantiramiz.",
       "chalk": [
-        { "op": "write", "id": "c2", "x": 670, "y": 322, "text": "6 : 3 = 2", "size": "s", "color": "yellow" },
-        { "op": "latex", "id": "eq2", "x": 300, "y": 385, "tex": "\\frac{1}{3} = \\frac{?}{6}", "size": "m", "color": "yellow" },
-        { "op": "arrow", "id": "a1", "from": [660, 340], "to": [505, 420], "bend": 12, "color": "yellow" }
+        { "op": "write", "id": "c2", "x": 663, "y": 290, "text": "6 : 3 = 2", "size": "s", "color": "yellow" },
+        { "op": "latex", "id": "eq2", "x": 296, "y": 319, "tex": "\\frac{1}{3} = \\frac{?}{6}", "size": "m", "color": "yellow" },
+        { "op": "arrow", "id": "a1", "from": [651, 312], "to": [548, 362], "bend": 12, "color": "yellow" }
       ]
     },
     {
@@ -132,10 +138,10 @@
       "chalk": [
         { "op": "erase", "target": "all" },
         { "op": "divider", "id": "div", "x": 640 },
-        { "op": "fractionbar", "id": "fb1", "x": 670, "y": 80, "w": 300, "h": 44, "parts": 6, "filled": 3, "color": "blue", "label": "3/6" },
-        { "op": "fractionbar", "id": "fb2", "x": 670, "y": 190, "w": 300, "h": 44, "parts": 6, "filled": 2, "color": "red", "label": "2/6" },
-        { "op": "latex", "id": "chain", "x": 40, "y": 30, "tex": "\\frac{1}{2} + \\frac{1}{3} =", "size": "m" },
-        { "op": "latex", "id": "sum", "x": 40, "y": 190, "tex": "\\frac{3}{6} + \\frac{2}{6} =", "size": "m" }
+        { "op": "fractionbar", "id": "fb1", "x": 663, "y": 76, "w": 300, "h": 44, "parts": 6, "filled": 3, "color": "blue", "label": "3/6" },
+        { "op": "fractionbar", "id": "fb2", "x": 663, "y": 177, "w": 300, "h": 44, "parts": 6, "filled": 2, "color": "red", "label": "2/6" },
+        { "op": "latex", "id": "chain", "x": 24, "y": 28, "tex": "\\frac{1}{2} + \\frac{1}{3} =", "size": "m" },
+        { "op": "latex", "id": "sum", "x": 24, "y": 215, "tex": "\\frac{3}{6} + \\frac{2}{6} =", "size": "m" }
       ]
     },
     {
@@ -164,9 +170,9 @@
       "id": "f-answer",
       "text": "Javob: oltidan besh.",
       "chalk": [
-        { "op": "latex", "id": "ans", "x": 340, "y": 190, "tex": "\\frac{5}{6}", "size": "m", "color": "yellow" },
-        { "op": "ellipse", "id": "ring", "x": 318, "y": 176, "w": 112, "h": 150, "color": "yellow" },
-        { "op": "tick", "id": "ok", "x": 445, "y": 262 }
+        { "op": "latex", "id": "ans", "x": 386, "y": 215, "tex": "\\frac{5}{6}", "size": "m", "color": "yellow" },
+        { "op": "ellipse", "id": "ring", "x": 376, "y": 193, "w": 104, "h": 193, "color": "yellow" },
+        { "op": "tick", "id": "ok", "x": 495, "y": 301 }
       ]
     },
     {

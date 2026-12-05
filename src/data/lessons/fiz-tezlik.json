@@ -16,15 +16,15 @@
       "kind": "write",
       "id": "tz-what",
       "text": "Tezlik, bu bir soatda yoki bir sekundda bosib o‘tilgan yo‘l. Uni ve harfi bilan belgilaymiz.",
-      "chalk": [{ "op": "write", "id": "v", "x": 40, "y": 30, "text": "v — tezlik", "size": "m" }, { "op": "divider", "id": "div", "x": 640 }]
+      "chalk": [{ "op": "write", "id": "v", "x": 24, "y": 27, "text": "v — tezlik", "size": "m" }, { "op": "divider", "id": "div", "x": 704 }]
     },
     {
       "kind": "write",
       "id": "tz-car",
       "text": "Mashina ikki soatda bir yuz yigirma kilometr yurdi.",
       "chalk": [
-        { "op": "write", "id": "s", "x": 40, "y": 105, "text": "s = 120 km", "size": "m" },
-        { "op": "write", "id": "t", "x": 40, "y": 180, "text": "t = 2 soat", "size": "m" }
+        { "op": "write", "id": "s", "x": 24, "y": 113, "text": "s = 120 km", "size": "m" },
+        { "op": "write", "id": "t", "x": 24, "y": 199, "text": "t = 2 soat", "size": "m" }
       ]
     },
     {
@@ -34,7 +34,7 @@
       "emotion": "neutral",
       "gesture": "point",
       "look": "board",
-      "chalk": [{ "op": "write", "id": "f", "x": 40, "y": 255, "text": "v = s : t", "size": "m" }]
+      "chalk": [{ "op": "write", "id": "f", "x": 412, "y": 199, "text": "v = s : t", "size": "m" }]
     },
     {
       "kind": "ask",
@@ -64,10 +64,10 @@
       "id": "tz-answer",
       "text": "Javob: soatiga oltmish kilometr.",
       "chalk": [
-        { "op": "write", "id": "calc", "x": 40, "y": 330, "text": "v = 120 : 2 =", "size": "m" },
-        { "op": "write", "id": "ans", "x": 50, "y": 410, "text": "60 km/soat", "size": "m", "color": "yellow" },
-        { "op": "ellipse", "id": "ring", "x": 21, "y": 391, "w": 459, "h": 85, "color": "yellow" },
-        { "op": "tick", "id": "ok", "x": 488, "y": 421 }
+        { "op": "write", "id": "calc", "x": 24, "y": 291, "text": "v = 120 : 2 =", "size": "m" },
+        { "op": "write", "id": "ans", "x": 36, "y": 381, "text": "60 km/soat", "size": "m", "color": "yellow" },
+        { "op": "ellipse", "id": "ring", "x": 24, "y": 360, "w": 516, "h": 100, "color": "yellow" },
+        { "op": "tick", "id": "ok", "x": 548, "y": 368 }
       ]
     },
     {
@@ -78,8 +78,8 @@
       "gesture": "point",
       "look": "board",
       "chalk": [
-        { "op": "write", "id": "u1", "x": 660, "y": 40, "text": "km/soat", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "u2", "x": 660, "y": 92, "text": "m/s", "size": "s", "color": "yellow" }
+        { "op": "write", "id": "u1", "x": 721, "y": 36, "text": "km/soat", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "u2", "x": 721, "y": 87, "text": "m/s", "size": "s", "color": "yellow" }
       ]
     },
     {
@@ -88,10 +88,10 @@
       "text": "Endi yugurgan bola: u o‘n sekundda ellik metr yugurdi.",
       "chalk": [
         { "op": "erase", "target": "all" },
-        { "op": "divider", "id": "div", "x": 640 },
-        { "op": "write", "id": "s2", "x": 40, "y": 30, "text": "s = 50 m", "size": "m" },
-        { "op": "write", "id": "t2", "x": 40, "y": 105, "text": "t = 10 s", "size": "m" },
-        { "op": "write", "id": "u3", "x": 660, "y": 40, "text": "v = s : t", "size": "s", "color": "yellow" }
+        { "op": "divider", "id": "div", "x": 748 },
+        { "op": "write", "id": "s2", "x": 24, "y": 27, "text": "s = 50 m", "size": "m" },
+        { "op": "write", "id": "t2", "x": 24, "y": 113, "text": "t = 10 s", "size": "m" },
+        { "op": "write", "id": "u3", "x": 763, "y": 36, "text": "v = s : t", "size": "s", "color": "yellow" }
       ]
     },
     {
@@ -120,13 +120,13 @@
     {
       "kind": "write",
       "id": "tz-run-done",
-      "chalk": [{ "op": "write", "id": "calc2", "x": 40, "y": 180, "text": "v = 50 : 10 = 5 m/s", "size": "m", "color": "green" }]
+      "chalk": [{ "op": "write", "id": "calc2", "x": 24, "y": 199, "text": "v = 50 : 10 = 5 m/s", "size": "m", "color": "green" }]
     },
     {
       "kind": "write",
       "id": "tz-try",
       "text": "Endi o‘zing: velosipedchi uch soatda qirq besh kilometr yurdi.",
-      "chalk": [{ "op": "write", "id": "try", "x": 40, "y": 270, "text": "45 km : 3 soat = ?", "size": "s" }]
+      "chalk": [{ "op": "write", "id": "try", "x": 24, "y": 292, "text": "45 km : 3 soat = ?", "size": "s" }]
     },
     {
       "kind": "ask",
@@ -154,7 +154,7 @@
     {
       "kind": "write",
       "id": "tz-done",
-      "chalk": [{ "op": "write", "id": "try", "x": 40, "y": 270, "text": "45 km : 3 soat = 15 km/soat", "size": "s", "color": "green" }]
+      "chalk": [{ "op": "write", "id": "try", "x": 24, "y": 292, "text": "45 km : 3 soat = 15 km/soat", "size": "s", "color": "green" }]
     },
     {
       "kind": "say",

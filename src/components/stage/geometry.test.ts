@@ -221,7 +221,7 @@ describe("the fixed lesson camera (one framing, user decision 1 Dec)", () => {
     expect(ix - writeSpotX(1000, 300)).toBeLessThanOrEqual(WRITE_REACH.max);
   });
 
-  it("phone 390 px: a normal (m) chalk digit is ≈ 12.3 px tall on screen (≈ 11 px with the old framing)", () => {
+  it("phone 390 px: a normal (m) chalk digit is ≥ 15 px tall on screen (12.3 px before FONT_PX m 57 → 70)", () => {
     const v = restView(390, 532);
     // one handwritten m-size "5" warped onto the painting, on screen; averaged over 8 hands (±3° / ±4 % per glyph)
     const px = (x: number, y: number) => {
@@ -239,9 +239,11 @@ describe("the fixed lesson camera (one framing, user decision 1 Dec)", () => {
       }
       return sum / 8;
     };
-    // ≥ 15 px needs a bigger FONT_PX, which the hand-placed lesson scripts can't take yet (docs/plan/wave1/w1-lesson.md)
-    expect(px(40, 30)).toBeGreaterThanOrEqual(12); // the main column (left: the far side of the board's perspective)
-    expect(px(660, 50)).toBeGreaterThanOrEqual(13.5); // the side column
+    // owner decision 4 Dec 2026: m ≥ 15 px on a 390×844 phone (docs/plan/wave1/w6-chalk.md); the lessons were re-laid out
+    expect(px(40, 30)).toBeGreaterThanOrEqual(15); // the main column (left: the far side of the board's perspective)
+    expect(px(660, 50)).toBeGreaterThanOrEqual(15); // the side column
+    // the lowest main row is the smallest spot on the board (perspective): 14.5 px there
+    expect(px(40, 500)).toBeGreaterThanOrEqual(14.4);
   });
 
   it("a phone panel that changes height never moves the camera (same x and scale)", () => {
