@@ -12,12 +12,13 @@ import { Medal, StatTile } from "@/components/ui/v4";
 import { MEADOW, tutorArt, v4Tutor } from "@/components/screens/art";
 import { sx } from "@/i18n/uz-screens";
 import { t } from "@/i18n/uz";
+import { Main } from "@/components/ui/Landmark";
 
 type Act = { label: string; onClick: () => void; testId?: string; icon?: ReactNode };
 
 function Shell({ children, primary, secondary, testId }: { children: ReactNode; primary: Act; secondary?: Act; testId: string }) {
   return (
-    <main className="v4s-screen mx-auto w-full max-w-[640px]" data-testid={testId}>
+    <Main className="v4s-screen mx-auto w-full max-w-[640px]" data-testid={testId}>
       <div className="flex flex-1 flex-col items-center px-5 pt-[calc(24px+env(safe-area-inset-top))] text-center">{children}</div>
       <footer className="v4s-foot plain">
         <MainButton onClick={primary.onClick} data-testid={primary.testId}>
@@ -29,7 +30,7 @@ function Shell({ children, primary, secondary, testId }: { children: ReactNode; 
           </GhostButton>
         )}
       </footer>
-    </main>
+    </Main>
   );
 }
 
@@ -120,7 +121,7 @@ export function StreakScreen({ streak, best, week, next, remind }: { streak: num
 
 export function FailScreen({ tutorId, pct, toLesson, review }: { tutorId?: string | null; pct: number; toLesson: () => void; review: () => void }) {
   return (
-    <main className="v4s-screen mx-auto w-full max-w-[640px]" data-testid="quiz-fail" role="status">
+    <Main className="v4s-screen mx-auto w-full max-w-[640px]" data-testid="quiz-fail" role="status">
       <div className="flex flex-1 flex-col items-center px-6 pt-[calc(32px+env(safe-area-inset-top))] text-center">
         <img src={tutorArt(v4Tutor(tutorId), "think2")} alt="" width={220} height={220} className="h-[220px] w-auto" />
         <h1 className="m-0 mt-4 text-[24px] leading-tight font-black">{t.quiz.failTitle}</h1>
@@ -132,6 +133,6 @@ export function FailScreen({ tutorId, pct, toLesson, review }: { tutorId?: strin
           {t.quiz.review}
         </GhostButton>
       </footer>
-    </main>
+    </Main>
   );
 }

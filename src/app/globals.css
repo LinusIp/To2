@@ -334,6 +334,18 @@
     /* a solid app, not a web page: no rubber-band stretch at the ends, no pull-to-refresh */
     overscroll-behavior: none;
   }
+  /* app feel (wave 2): a long press doesn't select labels, buttons or captions like on a web page… */
+  body {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  /* …but anything the learner types in stays selectable (cursor, copy / paste, the iOS / Android handles) */
+  input,
+  textarea,
+  [contenteditable]:not([contenteditable="false"]) {
+    -webkit-user-select: text;
+    user-select: text;
+  }
   /* every scroll container: no bounce chaining into the page, and no visible scrollbar (scrolling still works) */
   * {
     overscroll-behavior: none;
@@ -743,8 +755,11 @@
   from { opacity: 0; }
   to { opacity: 1; }
 }
-/* page transition: slide + fade, 200 ms */
+/* page transition: a 16 px slide in from the right, 200 ms. Its parent (TabShell's main, .page-clip) clips the x axis, so
+   the slide never makes the page wider than the screen (no sideways wiggle / scroll during the transition). `clip`, not
+   `hidden`: it creates no scroll container, so sticky headers / footers inside the page keep sticking to the viewport. */
 .page-in { animation: page-in var(--dur-page) var(--ease-out) both; }
+.page-clip { overflow-x: clip; }
 /* list stagger: children rise in one after another (40 ms apart, first 10) */
 .stagger > * { animation: rise-in 320ms var(--ease-out) both; }
 .stagger > *:nth-child(2) { animation-delay: 40ms; }

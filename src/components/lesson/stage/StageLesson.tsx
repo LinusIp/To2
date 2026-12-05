@@ -528,6 +528,9 @@ export default function StageLesson({
 
   return (
     <div className="lesson-v4" data-panel={panel} data-testid="stage-lesson" data-step={st.index} data-ready={ready ? "1" : "0"} data-start={startAt} data-status={st.status}>
+      {/* the screen's one h1 (the v4 lesson shows no visible title). Not while a full-screen state (loading, offline,
+          AI error) covers the lesson: those bring their own h1 */}
+      {stage && script && !aiError && <h1 className="sr-only">{title}</h1>}
       <div className="lesson-stage-box" data-a11y-stage>
         <div className="lesson-stage-wrap">
           <Suspense fallback={<div className="lesson-stage" />}>

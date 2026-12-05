@@ -174,7 +174,7 @@ Settings (no per-learner report listing API yet).
 
 **Camera — FIXED (user decision, 1 Dec: "the camera stays the same all the time, no zooming in").** One framing for the whole
 lesson, in normal AND calm mode: no push-in while writing, no zoom on answer sheets, no reframing on panels. Phones (≤ 600 px wide):
-the painting fills the width from image x 0, top at y 230 (`geometry.ts` `PHONE_FRAME`). The stage is a constant 63 % of the
+the phone view shows image x 55 … 910 (`PHONE_FRAME`), top at y 230 (`geometry.ts`; W1, 4 Dec). The stage is a constant 63 % of the
 screen; the bottom panel overlays it when it needs more room (keypad), so the scene never resizes. Push-in / tween / easing / region
 helpers are **deleted**. Replaces QA #4 and #10.
 
@@ -221,9 +221,9 @@ on the writing). At the front spot the stage swaps the big arm swings for calm m
   events stay logged (a failed step is skipped, never a dead end).
 - Hearing mode (Qulaylik): a status strip (`a11y-indicator`), big captions (`a11y-caption`), a vibration cue on each new step.
 
-**Chalk size at the fixed framing: FONT_PX ×1.3** (s 36 / m 57 / l 78, the prototype's 80 px) in `src/lib/board/model.ts`, with
-To2-learning-content's re-laid-out lessons (d88fb59). On a 390×844 phone: m ≈ 14 px, l ≈ 19 px. Side-board note rows follow the
-size (`SIDE_ROW_H` = 1.25 × s).
+**Chalk size at the fixed framing: FONT_PX** s 44 / m 70 / l 96 in `src/lib/board/model.ts` (W6, 4 Dec: was s 36 / m 57 /
+l 78), with the 19 bundled lessons re-laid out by `scripts/chalk-relayout/`. On a 390×844 phone: an `m` digit ≈ 15.1 px (main
+column), `l` ≈ 20.7 px. Side-board note rows follow the size (`SIDE_ROW_H` = 1.25 × s).
 
 **Shared audio (QA M1, 2 Dec): `src/lib/audio/player.ts` `unlockAudio()` no longer touches the shared `<audio>` while a line
 is speaking.** It used to swap in the silent unlock clip on the first tap; on a lesson reached by in-app navigation (no
@@ -386,7 +386,7 @@ Branch `feat/games-v4`. Built from `mockup/games-v4/` (1 hub, 2 race start, 3 re
   - open asks may list common typed answers the same way.
 - **Runner (To2-ai-tutor / To2-scene):** on a miss, say `feedbackFor(step, given)` (the matching distractor's feedback, else `wrong`), then `hints[n]` as before. Report `distractorFor(step, given)?.misconception` to To2-plans with the attempt.
 - **Data:** `PATH_SCRIPTS` (the first 5 grade-5 path lessons, in order: `nat-place-value`, `nat-add-sub`, `nat-mul`, `nat-div`, `nat-order-ops`), `DEMO_SCRIPTS` (same 4 keys as before), `LESSON_SCRIPTS` (all 9), `scriptFor(skillId)`. `demoScriptFor` is now an alias of `scriptFor`.
-- **Board convention (unchanged):** main work x 40–600, top → down. A `divider` at x 640, with side calculations at x ≥ 660, y < 430, yellow, size `s`. The `SIDE_BOARD` slate (560,430) stays empty. The answer is yellow `ans`, with a yellow ellipse and a `tick`. At most 1 `strike`.
+- **Board convention (unchanged):** main work x 40–600, top → down. A `divider` at x 640, with side calculations at x ≥ 660, y < 391, yellow, size `s`. The `SIDE_BOARD` slate (560,391 432×227 since W6's bigger chalk; it still ends at y 618) stays empty. The answer is yellow `ans`, with a yellow ellipse and a `tick`. At most 1 `strike`.
 - **o‘/g‘ (QA #19, 1 Dec):**
   - Lesson captions and speech now write o‘/g‘ with the typographic `‘` (U+2018), like the UI. The tutuq belgisi in captions is `’` (U+2019: `ya’ni`, `fe’l`, `noma’lum`, `ba’zan`), never ASCII `'`. `speechText` maps both to ASCII `'`, so the voice and the audio cache keys did not change.
   - Ids, skill tags and misconception ids stay ASCII. The checker and voice matching (`spoken.ts`) already treat `‘` and `'` as the same.

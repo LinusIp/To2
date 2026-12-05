@@ -69,6 +69,22 @@ test("4 tabs only, and old game links (/games/*) land on home instead of a 404",
   for (const path of ["/games", "/games/speed?skill=frac-add-unlike", "/games/tower"]) {
     const res = await page.goto(path);
     expect(res?.status(), path).toBeLessThan(400);
-    await expect(page, path).toHaveURL(/\/home$/);
+    // a server redirect keeps the query string (Next.js redirects pass it through)
+    await expect(page, path).toHaveURL(/\/home(\?.*)?$/);
+  }
+});
+
+test("retired routes redirect ON THE SERVER with a 3xx (the Android shell shows its offline page for any 4xx/5xx)", async ({ page }) => {
+  const cases: [string, RegExp][] = [
+    ["/towns", /\/fan\/matematika$/],
+    ["/games", /\/home$/],
+    ["/games/speed?skill=frac-add-unlike", /\/home(\?.*)?$/],
+    ["/games/tower", /\/home$/],
+  ];
+  for (const [path, to] of cases) {
+    const res = await page.request.get(path, { maxRedirects: 0 });
+    expect(res.status(), path).toBeGreaterThanOrEqual(300);
+    expect(res.status(), path).toBeLessThan(400);
+    expect(res.headers()["location"] ?? "", path).toMatch(to);
   }
 });

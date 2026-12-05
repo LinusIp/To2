@@ -2,6 +2,7 @@
 // on /dev/reports. Mock mode, TTS stubbed (captions-only): 0 VoiceLab credits.
 //   E2E_BASE=http://localhost:5184 pnpm e2e report
 import { expect, test, type Page } from "@playwright/test";
+import { DEV_ONLY, hasDevRoutes } from "./devRoutes";
 
 const SKILL = "frac-add-unlike";
 // letters only: long digit runs in a comment are scrubbed as phone numbers
@@ -40,7 +41,8 @@ async function report(page: Page, reason: string, comment: string) {
   await expect(sheet).toHaveCount(0);
 }
 
-test("report a lesson line → it is on /dev/reports, with no personal data", async ({ page }) => {
+test("report a lesson line → it is on /dev/reports, with no personal data @dev", async ({ page }) => {
+  test.skip(!(await hasDevRoutes(page.request)), DEV_ONLY);
   await guest(page);
   await page.goto(`/lesson/${SKILL}?speed=3`);
   await lessonReady(page);
@@ -73,7 +75,8 @@ test("report a lesson line → it is on /dev/reports, with no personal data", as
   expect(JSON.stringify(row)).not.toContain("E2E"); // the nickname never reaches a report
 });
 
-test("report an answer to the learner's question → linked to its answer_log row", async ({ page }) => {
+test("report an answer to the learner's question → linked to its answer_log row @dev", async ({ page }) => {
+  test.skip(!(await hasDevRoutes(page.request)), DEV_ONLY);
   await guest(page);
   await page.goto(`/lesson/${SKILL}?speed=3`);
   await lessonReady(page);
@@ -95,7 +98,8 @@ test("report an answer to the learner's question → linked to its answer_log ro
 
 // production (404 without DEV_REPORTS_KEY, 200 with it) is covered in src/app/dev/reports/route.test.ts:
 // this server is the dev server, where the page stays open to an app session.
-test("/dev/reports on the dev server needs an app session (same rule as /dev/answers)", async ({ request }) => {
+test("/dev/reports on the dev server needs an app session (same rule as /dev/answers) @dev", async ({ request }) => {
+  test.skip(!(await hasDevRoutes(request)), DEV_ONLY);
   const r = await request.get("/dev/reports");
   expect(r.status()).toBe(401);
 });

@@ -20,6 +20,7 @@ import { MASTERED } from "@/lib/learning/mastery";
 import { useMe } from "@/lib/client/me";
 import { getProgress } from "@/lib/progress/client";
 import { ui } from "@/i18n/uz-ui";
+import { t } from "@/i18n/uz";
 import { sx } from "@/i18n/uz-screens";
 
 export default function HomePage() {
@@ -53,6 +54,8 @@ export default function HomePage() {
 
   return (
     <div className="bg-sky">
+      {/* the screen's one h1: the v4 Main mockup has no visible title (the HUD + the map say where you are) */}
+      <h1 className="sr-only">{t.tabs.world}</h1>
       <TopHud className="sticky top-0 z-20" left={<SubjectFlag label="Matematika" href="/fan/matematika" />} streak={streak} xp={user?.xp ?? 0} streakHref="/profile" xpHref="/rewards" />
 
       {/* the world: one painted map, the islands' labels are links */}

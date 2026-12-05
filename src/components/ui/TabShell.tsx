@@ -17,6 +17,7 @@ import { useMe } from "@/lib/client/me";
 import { Icon, Logo, type IconName } from "./icons";
 import TutorPortrait from "@/components/characters/TutorPortrait";
 import { Toaster } from "./Toast";
+import { Main } from "./Landmark";
 import SystemOverlay from "@/components/screens/SystemOverlay";
 import { brand } from "@/config/brand";
 import { groundFor, shellFor, tabActive, type ShellSpec } from "./shellRoutes";
@@ -35,7 +36,7 @@ export const TABS = [
   // a subject's topics (/fan/*) and its topic towers (/tower/*) are lessons
   // Darslar opens the current subject's units (v4 Subject); its towns, unit paths, lessons and practice light it too
   { href: "/fan/matematika", label: t.tabs.lessons, Icon: tabIcon("map"), match: ["/towns", "/town", "/tower", "/fan", "/map", "/roadmap", "/lesson", "/practice", "/review"] },
-  { href: "/tutors", label: t.tabs.tutor, Icon: tabIcon("hero"), match: ["/tutors"] },
+  { href: "/tutors", label: t.tabs.tutor, Icon: tabIcon("tutor"), match: ["/tutors"] },
   { href: "/profile", label: t.tabs.profile, Icon: tabIcon("user"), match: ["/profile", "/settings", "/progress", "/rewards", "/qulaylik", "/parent"] },
 ];
 
@@ -87,7 +88,8 @@ function Chrome({ spec, path, children }: { spec: ShellSpec; path: string; child
   return (
     <div className="min-h-dvh bg-ground md:flex md:bg-ground-2">
       <aside className="sticky top-0 hidden h-dvh w-[232px] flex-none flex-col gap-2 bg-card px-4 py-6 shadow-sidebar md:flex">
-        <Link href="/home" className="mb-4 px-2 no-underline" aria-label={brand.name}>
+        {/* a 44 px tap target (it was 35 px tall: UI audit, tablet) */}
+        <Link href="/home" className="ui-ring mb-4 flex min-h-tap items-center rounded-sm px-2 no-underline" aria-label={brand.name}>
           <Logo size={34} />
         </Link>
         <nav aria-label={t.nav.main} className="flex flex-col gap-1">
@@ -116,11 +118,11 @@ function Chrome({ spec, path, children }: { spec: ShellSpec; path: string; child
         )}
       </aside>
 
-      <main className={`min-w-0 flex-1 ${hideTabs ? "" : "pb-tabbar md:pb-0"}`}>
+      <Main className={`page-clip min-w-0 flex-1 ${hideTabs ? "" : "pb-tabbar md:pb-0"}`}>
         <div key={path} className={`page-in ${spec.wide ? "w-full" : "mx-auto w-full max-w-[760px]"}`}>
           {children}
         </div>
-      </main>
+      </Main>
 
       {!hideTabs && (
         <nav ref={bar} aria-label={t.nav.main} className="tabbar fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 gap-1 select-none md:hidden" data-testid="tabbar">

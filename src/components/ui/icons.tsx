@@ -120,6 +120,15 @@ const IC = {
       <path d="M3.5 12h17M12 3.5c2.6 2.6 2.6 14.4 0 17M12 3.5c-2.6 2.6-2.6 14.4 0 17" />
     </>
   ),
+  /** Ustoz (the tutor tab): a person in front of a chalkboard — Profil keeps the plain person (wave 2) */
+  tutor: (
+    <>
+      <path d="M9.5 4h10.5a1.5 1.5 0 0 1 1.5 1.5v7a1.5 1.5 0 0 1-1.5 1.5h-5.5" />
+      <path d="M14 9h4" />
+      <circle cx="6.5" cy="9" r="3.2" />
+      <path d="M2 21c.6-3.4 2.2-5.4 4.5-5.4s3.9 2 4.5 5.4" />
+    </>
+  ),
   user: (
     <>
       <circle cx="12" cy="8" r="4" />

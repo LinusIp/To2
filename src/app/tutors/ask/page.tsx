@@ -17,6 +17,7 @@ import { micSupported, startRecording, stopRecording } from "@/lib/audio/recorde
 import type { ReportTarget } from "@/components/report/ReportButton";
 import { ui } from "@/i18n/uz-ui";
 import { sx } from "@/i18n/uz-screens";
+import { Main } from "@/components/ui/Landmark";
 
 interface Msg {
   from: "me" | "tutor";
@@ -106,7 +107,7 @@ export default function AskTutorPage() {
   const send = text.trim().length > 0 || !canMic;
 
   return (
-    <main className="v4s-screen mx-auto h-dvh min-h-0 w-full max-w-[640px]" data-testid="ask-tutor-chat">
+    <Main className="v4s-screen mx-auto h-dvh min-h-0 w-full max-w-[640px]" data-testid="ask-tutor-chat">
       <header className="v4-header flex-none">
         <RoundButton tone="plain" icon={<Icon name="back" size={26} strokeWidth={2.6} />} label={ui.v4.back} onClick={() => (history.length > 1 ? router.back() : router.push("/tutors"))} />
         <img src={face} alt="" width={36} height={36} className="v4-avatar" style={{ width: 36, height: 36 }} />
@@ -158,7 +159,7 @@ export default function AskTutorPage() {
         )}
       </form>
       <ReportSheet open={!!report} onClose={() => setReport(null)} target={report} />
-    </main>
+    </Main>
   );
 }
 

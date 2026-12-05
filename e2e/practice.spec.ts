@@ -4,6 +4,7 @@
 // /api/practice is answered with fixed problems so every run sees the same screen; /api/answer is the real mathjs check.
 // TTS is stubbed: 0 credits.
 import { expect, test, type Page } from "@playwright/test";
+import { DEV_ONLY, hasDevRoutes } from "./devRoutes";
 
 const SKILL = "frac-add-unlike";
 const NUMBER = { skillId: SKILL, q: "7 · 8 = ?", expect: { kind: "number", answer: "56" }, hint: "7 ni 8 marta qo'shing.", key: "e2e#num" };
@@ -85,7 +86,7 @@ test("free answer: the keypad builds the answer; Tekshirish is the one main butt
   await expect(display(page)).toHaveValue("");
 });
 
-test("1st miss: an amber hint sheet (never red); 2nd miss: the answer + why, then Takrorlash", async ({ page }) => {
+test("1st miss: an amber hint sheet (never red); 2nd miss: the answer + why, then Takrorlash @dev", async ({ page }) => {
   await open(page, [NUMBER]);
   await key(page, "4").click();
   await key(page, "2").click();
@@ -107,8 +108,12 @@ test("1st miss: an amber hint sheet (never red); 2nd miss: the answer + why, the
   await rep.getByRole("button", { name: "Yuborish" }).click();
   await expect(page.getByText("Rahmat! Tekshirib chiqamiz.")).toBeVisible();
   await expect(page.getByRole("dialog")).toHaveCount(0);
-  const stored = ((await (await page.request.get("/dev/reports")).json()) as { reports: { comment: string | null; kind: string; reason: string; answer: string }[] }).reports.find((x) => x.comment === comment);
-  expect(stored).toMatchObject({ kind: "practice", reason: "unclear", answer: NUMBER.hint });
+  // the stored row is read back from /dev/reports, which only the dev server has: on a built app that one check is
+  // skipped (annotated), the rest of the test still runs
+  if (await hasDevRoutes(page.request)) {
+    const stored = ((await (await page.request.get("/dev/reports")).json()) as { reports: { comment: string | null; kind: string; reason: string; answer: string }[] }).reports.find((x) => x.comment === comment);
+    expect(stored).toMatchObject({ kind: "practice", reason: "unclear", answer: NUMBER.hint });
+  } else test.info().annotations.push({ type: "skipped check", description: `/dev/reports lookup — ${DEV_ONLY}` });
   // "Yana urinish" closes the hint; editing clears the wrong state
   await sheet(page, "hint").getByRole("button", { name: "Yana urinish" }).click();
   await expect(sheet(page, "hint")).toHaveCount(0);

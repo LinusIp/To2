@@ -17,6 +17,7 @@ import { getCharacter } from "@/config/characters";
 import { useMe } from "@/lib/client/me";
 import { getParentSummary, getPinStatus, lockParent, setParentPin, unlockParent, type ParentSummary, type PinStatus } from "@/lib/progress/client";
 import { sx } from "@/i18n/uz-screens";
+import { Main } from "@/components/ui/Landmark";
 
 const DEMO: ParentSummary = {
   nickname: "Aziz",
@@ -102,7 +103,7 @@ function Pin({ status, onOk, close }: { status: PinStatus | null | undefined; on
   const keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "back"];
   const lead = status === null ? sx.parent.offline : fresh ? sx.parent.pinNew : sx.parent.pinText;
   return (
-    <main className="v4s-screen mx-auto w-full max-w-[640px]" data-testid="parent-pin">
+    <Main className="v4s-screen mx-auto w-full max-w-[640px]" data-testid="parent-pin">
       <header className="v4s-top">
         <ExitButton tone="plain" label={sx.parent.close} onClick={close} />
       </header>
@@ -140,7 +141,7 @@ function Pin({ status, onOk, close }: { status: PinStatus | null | undefined; on
           ),
         )}
       </div>
-    </main>
+    </Main>
   );
 }
 

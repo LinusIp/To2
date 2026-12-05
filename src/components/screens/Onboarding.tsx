@@ -22,6 +22,7 @@ import { joinedAt } from "@/lib/client/device";
 import type { PublicUser } from "@/lib/server/repo";
 import { sx } from "@/i18n/uz-screens";
 import { loadSettings } from "@/lib/a11y/settings";
+import { Main } from "@/components/ui/Landmark";
 
 const STEPS = ["tutor", "grade", "placement", "test", "goal", "reminder", "profile", "ready"] as const;
 type Step = (typeof STEPS)[number];
@@ -140,7 +141,7 @@ export default function Onboarding() {
   if (step === "tutor")
     return (
       <StepFrame value={PCT.tutor} label={sx.onb.progress(1, 6)} back={back} footer={next(() => go("grade"))} testId="onb-tutor">
-        <TutorSays face={face} name={ch.name}>
+        <TutorSays face={face} name={ch.name} heading>
           {sx.onb.tutorAsk}
         </TutorSays>
         <div role="radiogroup" aria-label={sx.onb.tutorAsk} className="mt-10 flex flex-col gap-3">
@@ -171,7 +172,7 @@ export default function Onboarding() {
   if (step === "grade")
     return (
       <StepFrame value={PCT.grade} label={sx.onb.progress(2, 6)} back={back} footer={next(() => void ensureGuest("goal"))} testId="onb-grade">
-        <TutorSays face={face} name={ch.name}>
+        <TutorSays face={face} name={ch.name} heading>
           {sx.onb.gradeAsk}
         </TutorSays>
         <div role="radiogroup" aria-label={sx.onb.gradeAsk} className="mt-10 flex flex-col gap-2.5">
@@ -188,7 +189,7 @@ export default function Onboarding() {
   if (step === "placement")
     return (
       <StepFrame value={PCT.placement} label={sx.onb.progress(3, 6)} back={back} footer={next(() => go("test"))} testId="onb-placement">
-        <TutorSays face={face} name={ch.name}>
+        <TutorSays face={face} name={ch.name} heading>
           {sx.onb.placementAsk}
         </TutorSays>
         <ul className="v4s-card m-0 mt-10 list-none px-4 py-2 shadow-none!">
@@ -219,7 +220,7 @@ export default function Onboarding() {
         })}
         testId="onb-goal"
       >
-        <TutorSays face={face} name={ch.name}>
+        <TutorSays face={face} name={ch.name} heading>
           {sx.onb.goalAsk}
         </TutorSays>
         <div role="radiogroup" aria-label={sx.onb.goalAsk} className="mt-10 flex flex-col gap-2.5">
@@ -283,7 +284,7 @@ export default function Onboarding() {
   if (step === "profile")
     return (
       <StepFrame value={PCT.profile} label={sx.onb.progress(6, 6)} back={back} footer={next(() => void finishProfile(), sx.onb.ready)} testId="onb-profile">
-        <TutorSays face={face} name={ch.name}>
+        <TutorSays face={face} name={ch.name} heading>
           {sx.onb.profileAsk}
         </TutorSays>
         <label className="mt-11 block">
@@ -344,7 +345,7 @@ function Ready({ tutor, name, tested, roadmap, onStart }: { tutor: TripoTutor; n
   // "Sizga qanday qulay?" (docs/INCLUSIVE.md) is still offered once, between onboarding and the first lesson
   const start = loadSettings().asked ? lesson : `/qulaylik?next=${encodeURIComponent(lesson)}`;
   return (
-    <main className="v4s-screen mx-auto w-full max-w-[640px]" data-testid="onb-ready">
+    <Main className="v4s-screen mx-auto w-full max-w-[640px]" data-testid="onb-ready">
       <div className="v4s-body flex flex-col items-center pt-[calc(28px+env(safe-area-inset-top))] text-center">
         <img src={tutorArt(tutor, "cheer_half")} alt={ch.name} width={260} height={250} className="v4s-hero-img v4s-float h-[250px] w-auto" />
         <h1 className="m-0 mt-3 text-[28px] leading-tight font-black">{sx.onb.readyTitle(name)}</h1>
@@ -370,6 +371,6 @@ function Ready({ tutor, name, tested, roadmap, onStart }: { tutor: TripoTutor; n
           {sx.onb.firstLesson}
         </MainButton>
       </footer>
-    </main>
+    </Main>
   );
 }
