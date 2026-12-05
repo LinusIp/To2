@@ -1,0 +1,1930 @@
+{
+  "base": "https://to2.locallabs-io.workers.dev",
+  "label": "warm-prod-2",
+  "dry": false,
+  "at": "2026-12-05T15:24:56.258Z",
+  "version": {
+    "commit": "ff1444ab4cb828b14480d836a66532b6ab946d84",
+    "short": "ff1444a",
+    "dirty": false,
+    "builtAt": "2026-12-05T15:19:51.103Z"
+  },
+  "budget": 2000,
+  "credits": {
+    "before": {
+      "clips": 638,
+      "chars": 19295,
+      "credits": 28942.5
+    },
+    "after": {
+      "clips": 660,
+      "chars": 20137,
+      "credits": 30205.5
+    }
+  },
+  "fillers": [],
+  "answers": [
+    {
+      "skillId": "frac-add-unlike",
+      "step": 2,
+      "question": "Kasr nima o'zi?",
+      "tutor": "blokbek",
+      "source": "interrupt-cache",
+      "ms": 885,
+      "lines": [
+        {
+          "text": "Voy, juda muhim savol! Kasr — bu butun narsaning bir qismi.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        },
+        {
+          "text": "Masalan, bitta pitsani ikkiga bo'lsak, bir bo'lagi ikkidan bir bo'ladi.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        }
+      ]
+    },
+    {
+      "skillId": "frac-add-unlike",
+      "step": 2,
+      "question": "Kasr nima o'zi?",
+      "tutor": "lola",
+      "source": "interrupt-cache",
+      "ms": 669,
+      "lines": [
+        {
+          "text": "Voy, juda muhim savol! Kasr — bu butun narsaning bir qismi.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        },
+        {
+          "text": "Masalan, bir butun pitsani ikkiga bo'lsak, har bir bo'lagi ikkidan bir bo'ladi.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        }
+      ]
+    },
+    {
+      "skillId": "frac-add-unlike",
+      "step": 2,
+      "question": "Kasr nima o'zi?",
+      "tutor": "ziyo",
+      "source": "interrupt-cache",
+      "ms": 612,
+      "lines": [
+        {
+          "text": "Voy, qanday qiziqarli savol! Tasavvur qil, bitta katta pitsamiz bor.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        },
+        {
+          "text": "Agar uni ikki teng bo'lakka bo'lsak, har bir bo'lak ikkidan bir bo'ladi. Nega aynan ikki, bilasanmi?",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        }
+      ]
+    },
+    {
+      "skillId": "frac-add-unlike",
+      "step": 2,
+      "question": "Nega bloklarni bir xil qilish kerak?",
+      "tutor": "blokbek",
+      "source": "interrupt-cache",
+      "ms": 555,
+      "lines": [
+        {
+          "text": "Hmm… yaxshi savol! Tasavvur qil, bir olmaning katta bo'lagi va kichik bo'lagini qo'shmoqchimiz.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        },
+        {
+          "text": "Bo'laklar har xil o'lchamda bo'lsa, ularni shunchaki sanab bo'lmaydi. Shuning uchun ularni bir xil kichik bo'laklarga bo'lamiz!",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        }
+      ]
+    },
+    {
+      "skillId": "frac-add-unlike",
+      "step": 2,
+      "question": "Nega bloklarni bir xil qilish kerak?",
+      "tutor": "lola",
+      "source": "interrupt-cache",
+      "ms": 1144,
+      "lines": [
+        {
+          "text": "Hmm... juda qiziq savol! Tasavvur qil, bir olmaning katta bo'lagi va kichik bo'lagi bor.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        },
+        {
+          "text": "Ularni shunchaki qo'shib bo'lmaydi, chunki o'lchamlari har xil. Bo'laklar bir xil bo'lsa, sanash oson bo'ladi!",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        }
+      ]
+    },
+    {
+      "skillId": "frac-add-unlike",
+      "step": 2,
+      "question": "Nega bloklarni bir xil qilish kerak?",
+      "tutor": "ziyo",
+      "source": "interrupt-cache",
+      "ms": 521,
+      "lines": [
+        {
+          "text": "Hmm... qani, o'ylab ko'raylik! Agar bo'laklar har xil bo'lsa, ularni sanash qiyin bo'ladi, to'g'rimi?",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        },
+        {
+          "text": "Xuddi katta va kichik olmalarni emas, bir xil olmalarni sanagandek bo'ladi. Shunda javob aniq chiqadi!",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        }
+      ]
+    },
+    {
+      "skillId": "frac-add-unlike",
+      "step": 5,
+      "question": "Umumiy maxraj nima?",
+      "tutor": "blokbek",
+      "source": "interrupt-cache",
+      "ms": 623,
+      "lines": [
+        {
+          "text": "Hmm... qani, tushuntirib beraman! Tasavvur qil, bizda har xil o'lchamdagi bo'laklar bor.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        },
+        {
+          "text": "Ularni bir xil o'lchamga keltirish uchun, ikkala maxrajga ham bo'linadigan sonni topamiz. Masalan, olti!",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        }
+      ]
+    },
+    {
+      "skillId": "frac-add-unlike",
+      "step": 5,
+      "question": "Umumiy maxraj nima?",
+      "tutor": "lola",
+      "source": "interrupt-cache",
+      "ms": 1191,
+      "lines": [
+        {
+          "text": "Hmm... juda muhim savol! Tasavvur qil, bir olmani ikkiga, boshqasini to'rtta bo'lakka bo'ldik.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        },
+        {
+          "text": "Ularni qo'shish uchun bo'laklar o'lchami bir xil bo'lishi kerak. Mana shu bir xil o'lchamni umumiy maxraj deymiz!",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        }
+      ]
+    },
+    {
+      "skillId": "frac-add-unlike",
+      "step": 5,
+      "question": "Umumiy maxraj nima?",
+      "tutor": "ziyo",
+      "source": "interrupt-cache",
+      "ms": 580,
+      "lines": [
+        {
+          "text": "Hmm... qiziq savol! Tasavvur qil, bir olmani ikkiga, boshqasini to'rtta bo'lakka bo'ldik.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        },
+        {
+          "text": "Ularni bir xil o'lchamdagi bo'laklarga aylantirsak, sanash juda oson bo'ladi!",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        }
+      ]
+    },
+    {
+      "skillId": "frac-add-unlike",
+      "step": 6,
+      "question": "Nega maxrajlarni ko'paytirdik?",
+      "tutor": "blokbek",
+      "source": "pinned",
+      "ms": 464,
+      "lines": [
+        {
+          "text": "Hmm… zo'r savol! Ikki va uchning umumiy bo'luvchisi yo'q, faqat bir.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        },
+        {
+          "text": "Shunda EKUK ularning ko'paytmasi bo'ladi. Ikki karra uch, olti! Bloklar bir xil bo'ldi.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        }
+      ]
+    },
+    {
+      "skillId": "frac-add-unlike",
+      "step": 6,
+      "question": "Nega maxrajlarni ko'paytirdik?",
+      "tutor": "lola",
+      "source": "pinned",
+      "ms": 435,
+      "lines": [
+        {
+          "text": "Juda yaxshi savol! Ikki va uch hech qanday umumiy bo'luvchiga ega emas.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        },
+        {
+          "text": "Shuning uchun EKUK ikki karra uchga teng, ya'ni olti. Sekin-asta, birga tushundik!",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        }
+      ]
+    },
+    {
+      "skillId": "frac-add-unlike",
+      "step": 6,
+      "question": "Nega maxrajlarni ko'paytirdik?",
+      "tutor": "ziyo",
+      "source": "pinned",
+      "ms": 411,
+      "lines": [
+        {
+          "text": "Nega deysanmi? Qiziq-a! Ikki va uch faqat birga bo'linadi.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        },
+        {
+          "text": "Shunday sonlarda EKUK ularning ko'paytmasi. Ikki karra uch, olti! Tekshirib ko'ramiz!",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        }
+      ]
+    },
+    {
+      "skillId": "frac-add-unlike",
+      "step": 6,
+      "question": "Nega oltiga keltirdik?",
+      "tutor": "blokbek",
+      "source": "pinned",
+      "ms": 338,
+      "lines": [
+        {
+          "text": "Hmm… qara, bloklar har xil o'lchamda edi. Ularni sanab qo'shib bo'lmaydi.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        },
+        {
+          "text": "Olti ikkiga ham, uchga ham bo'linadi. U eng kichigi, shuning uchun oltini oldik!",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        }
+      ]
+    },
+    {
+      "skillId": "frac-add-unlike",
+      "step": 6,
+      "question": "Nega oltiga keltirdik?",
+      "tutor": "lola",
+      "source": "pinned",
+      "ms": 412,
+      "lines": [
+        {
+          "text": "Yaxshi savol! Bo'laklar bir xil bo'lsagina ularni qo'shish mumkin.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        },
+        {
+          "text": "Olti ikkiga ham, uchga ham bo'linadi. Bu eng kichik shunday son, shuning uchun olti.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        }
+      ]
+    },
+    {
+      "skillId": "frac-add-unlike",
+      "step": 6,
+      "question": "Nega oltiga keltirdik?",
+      "tutor": "ziyo",
+      "source": "pinned",
+      "ms": 899,
+      "lines": [
+        {
+          "text": "Nega aynan olti? Qani, o'ylab ko'raylik… bo'laklar bir xil bo'lishi kerak.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        },
+        {
+          "text": "Olti ikkiga ham, uchga ham bo'linadi. Undan kichigi yo'q, shuning uchun olti!",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        }
+      ]
+    },
+    {
+      "skillId": "frac-add-unlike",
+      "step": 6,
+      "question": "Surat nima?",
+      "tutor": "blokbek",
+      "source": "interrupt-cache",
+      "ms": 563,
+      "lines": [
+        {
+          "text": "Voy, juda muhim savol! Keling, blokma-blok quramiz!",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        },
+        {
+          "text": "Kasrning tepasidagi son surat deyiladi. U butun narsadan necha bo'lak olganimizni ko'rsatadi.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        },
+        {
+          "text": "Pastdagi son esa maxraj. U butun narsa necha teng bo'lakka bo'linganini bildiradi.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        }
+      ]
+    },
+    {
+      "skillId": "frac-add-unlike",
+      "step": 6,
+      "question": "Surat nima?",
+      "tutor": "lola",
+      "source": "interrupt-cache",
+      "ms": 601,
+      "lines": [
+        {
+          "text": "Voy, juda muhim savol! Keling, eslab olamiz.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        },
+        {
+          "text": "Kasr chizig'ining tepasidagi son surat deyiladi. U butun narsaning necha bo'lagini olganimizni ko'rsatadi.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        }
+      ]
+    },
+    {
+      "skillId": "frac-add-unlike",
+      "step": 6,
+      "question": "Surat nima?",
+      "tutor": "ziyo",
+      "source": "interrupt-cache",
+      "ms": 1592,
+      "lines": [
+        {
+          "text": "Voy, unutibman! Surat — bu kasrning tepasidagi son.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        },
+        {
+          "text": "U butun narsadan necha bo'lak olganimizni ko'rsatadi.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        }
+      ]
+    },
+    {
+      "skillId": "frac-add-unlike",
+      "step": 6,
+      "question": "Maxraj nima?",
+      "tutor": "blokbek",
+      "source": "interrupt-cache",
+      "ms": 563,
+      "lines": [
+        {
+          "text": "Voy, unutibman! Keling, eslatib o'taman. Kasrning pastki qismi maxraj deyiladi!",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        },
+        {
+          "text": "Maxraj butun narsa necha bo'lakka bo'linganini ko'rsatadi. Masalan, tort to'rt bo'lakka bo'lingan.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        }
+      ]
+    },
+    {
+      "skillId": "frac-add-unlike",
+      "step": 6,
+      "question": "Maxraj nima?",
+      "tutor": "lola",
+      "source": "interrupt-cache",
+      "ms": 546,
+      "lines": [
+        {
+          "text": "Voy, juda muhim savol! Keling, eslab olamiz.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        },
+        {
+          "text": "Kasr chizig'ining pastida turgan son maxraj deyiladi. U butun narsa nechta bo'lakka bo'linganini ko'rsatadi.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        }
+      ]
+    },
+    {
+      "skillId": "frac-add-unlike",
+      "step": 6,
+      "question": "Maxraj nima?",
+      "tutor": "ziyo",
+      "source": "interrupt-cache",
+      "ms": 570,
+      "lines": [
+        {
+          "text": "Hmm... To'g'ri, eslatib yuboraman! Kasrning pastki qismi maxraj deyiladi.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        },
+        {
+          "text": "U butun narsa nechta teng bo'lakka bo'linganini ko'rsatadi. Masalan, to'rtta bo'lakdan uchi!",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        }
+      ]
+    },
+    {
+      "skillId": "frac-add-unlike",
+      "step": 9,
+      "question": "Uchdan bir qanday qilib oltidan ikki bo'ldi?",
+      "tutor": "blokbek",
+      "source": "interrupt-cache",
+      "ms": 991,
+      "lines": [
+        {
+          "text": "Hmm... keling, buni blokma-blok quramiz! Birinchi bo'lib, maxrajni qanday o'zgartirganimizni ko'ramiz.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        },
+        {
+          "text": "Maxrajni uchdan oltiga aylantirish uchun uni ikki ga ko'paytirdik. Adolatli bo'lishi uchun suratni ham ikki ga ko'paytiramiz!",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        }
+      ]
+    },
+    {
+      "skillId": "frac-add-unlike",
+      "step": 9,
+      "question": "Uchdan bir qanday qilib oltidan ikki bo'ldi?",
+      "tutor": "lola",
+      "source": "interrupt-cache",
+      "ms": 570,
+      "lines": [
+        {
+          "text": "Hmm... qani, birga ko'ramiz! Kasrning maxrajini kengaytirishni o'rganamiz.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        },
+        {
+          "text": "Uchdan olti bo'lishi uchun, uni ikki marta ko'paytiramiz. Suratni ham ikki marta ko'paytiramiz!",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        }
+      ]
+    },
+    {
+      "skillId": "frac-add-unlike",
+      "step": 9,
+      "question": "Uchdan bir qanday qilib oltidan ikki bo'ldi?",
+      "tutor": "ziyo",
+      "source": "interrupt-cache",
+      "ms": 584,
+      "lines": [
+        {
+          "text": "Hmm... qani, birga ko'ramiz! Kasrni o'zgartirmaslik uchun surat va maxrajni bir xil songa ko'paytiramiz.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        },
+        {
+          "text": "Maxraj uchdan olti bo'lishi uchun, uni ikkiga ko'paytiramiz. Unda suratni ham ikkiga ko'paytiramiz!",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        }
+      ]
+    },
+    {
+      "skillId": "frac-add-unlike",
+      "step": 9,
+      "question": "Suratni nechaga ko'paytiramiz?",
+      "tutor": "blokbek",
+      "source": "interrupt-cache",
+      "ms": 643,
+      "lines": [
+        {
+          "text": "Hmm... Qani, birga o'ylab ko'ramiz! Maxrajni necha marta ko'paytirgan bo'lsak, suratni ham shuncha marta ko'paytiramiz.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        },
+        {
+          "text": "Voy, qarang! Olti uchdan ikki marta katta. Demak, suratni ham ikki marta ko'paytiramiz!",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        }
+      ]
+    },
+    {
+      "skillId": "frac-add-unlike",
+      "step": 9,
+      "question": "Suratni nechaga ko'paytiramiz?",
+      "tutor": "lola",
+      "source": "interrupt-cache",
+      "ms": 569,
+      "lines": [
+        {
+          "text": "Hmm... Keling, birga hisoblaymiz! Maxrajni oltiga aylantirish uchun uchni nechga ko'paytirish kerak?",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        },
+        {
+          "text": "Maxrajni ikki marta ko'paytirsak, olti bo'ladi. Shuning uchun suratni ham ikki marta ko'paytiramiz!",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        }
+      ]
+    },
+    {
+      "skillId": "frac-add-unlike",
+      "step": 9,
+      "question": "Suratni nechaga ko'paytiramiz?",
+      "tutor": "ziyo",
+      "source": "interrupt-cache",
+      "ms": 597,
+      "lines": [
+        {
+          "text": "Hmm... qani, birga o'ylab ko'ramiz! Maxrajni necha marta oshirdik?",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        },
+        {
+          "text": "Maxraj uchdan oltiga ikki marta oshdi. Shuning uchun suratni ham ikki marta ko'paytiramiz!",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        }
+      ]
+    },
+    {
+      "skillId": "frac-add-unlike",
+      "step": 10,
+      "question": "Nega faqat suratlarni qo'shamiz?",
+      "tutor": "blokbek",
+      "source": "interrupt-cache",
+      "ms": 539,
+      "lines": [
+        {
+          "text": "Hmm... qani, o'ylab ko'raylik! Maxraj bu — bo'laklarning o'lchami.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        },
+        {
+          "text": "Agar biz bir to'rtdan birga, yana bir to'rtdan birni qo'shsak, bo'laklar o'lchami o'zgarmaydi!",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        },
+        {
+          "text": "Voy, ko'ring! Faqat bo'laklar soni, ya'ni suratlar ko'paydi. Maxraj esa o'sha-o'sha qoldi!",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        }
+      ]
+    },
+    {
+      "skillId": "frac-add-unlike",
+      "step": 10,
+      "question": "Nega faqat suratlarni qo'shamiz?",
+      "tutor": "lola",
+      "source": "interrupt-cache",
+      "ms": 593,
+      "lines": [
+        {
+          "text": "Hmm... qani, o'ylab ko'raylik! Maxraj bu — bo'laklarning o'lchami.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        },
+        {
+          "text": "Bo'laklar o'lchami o'zgarmaydi, shunchaki ularning soni ko'payadi. Shuning uchun faqat suratlarni qo'shamiz!",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        }
+      ]
+    },
+    {
+      "skillId": "frac-add-unlike",
+      "step": 10,
+      "question": "Nega faqat suratlarni qo'shamiz?",
+      "tutor": "ziyo",
+      "source": "interrupt-cache",
+      "ms": 649,
+      "lines": [
+        {
+          "text": "Hmm... qiziq savol! Tasavvur qil, bizda bir xil o'lchamdagi bo'laklar bor.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        },
+        {
+          "text": "O'lcham o'zgarmaydi, biz faqat nechta bo'lak borligini sanaymiz. Shuning uchun faqat suratlarni qo'shamiz!",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        }
+      ]
+    },
+    {
+      "skillId": "eq-two-step",
+      "step": 2,
+      "question": "Tenglama nima?",
+      "tutor": "blokbek",
+      "source": "interrupt-cache",
+      "ms": 545,
+      "lines": [
+        {
+          "text": "Voy, juda muhim savol! Keling, blokma-blok quramiz!",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        },
+        {
+          "text": "Tasavvur qil, bu tarozi. Ikkala tomonda bir xil og'irlik bo'lishi kerak.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        }
+      ]
+    },
+    {
+      "skillId": "eq-two-step",
+      "step": 2,
+      "question": "Tenglama nima?",
+      "tutor": "lola",
+      "source": "interrupt-cache",
+      "ms": 717,
+      "lines": [
+        {
+          "text": "Voy, juda muhim savol! Tenglama — bu ikki tomoni teng bo'lgan ifoda.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        },
+        {
+          "text": "Buni tarozi deb tasavvur qil. Chap va o'ng tomonlar bir-biriga teng bo'lishi kerak!",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        }
+      ]
+    },
+    {
+      "skillId": "eq-two-step",
+      "step": 2,
+      "question": "Tenglama nima?",
+      "tutor": "ziyo",
+      "source": "interrupt-cache",
+      "ms": 547,
+      "lines": [
+        {
+          "text": "Voy, juda muhim savol! Tasavvur qil, tenglama bu — ikki pallali tarozi.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        },
+        {
+          "text": "Agar bir tomonga besh kilo yuk qo'shsak, ikkinchi tomonga ham qo'shishimiz kerak. Nega?",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        }
+      ]
+    },
+    {
+      "skillId": "eq-two-step",
+      "step": 2,
+      "question": "Iks nima degani?",
+      "tutor": "blokbek",
+      "source": "interrupt-cache",
+      "ms": 874,
+      "lines": [
+        {
+          "text": "Voy, eng muhim savol! Iks — bu bizga noma'lum bo'lgan son.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        },
+        {
+          "text": "Uni topish — xuddi detektivdek sirni ochishga o'xshaydi. Zo'r-a?",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        }
+      ]
+    },
+    {
+      "skillId": "eq-two-step",
+      "step": 2,
+      "question": "Iks nima degani?",
+      "tutor": "lola",
+      "source": "interrupt-cache",
+      "ms": 630,
+      "lines": [
+        {
+          "text": "Voy, juda muhim savol! Iks — bu biz hali bilmaydigan son.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        },
+        {
+          "text": "Uni 'noma'lum' deb ham ataymiz. Bizning vazifamiz esa shu sirni ochish!",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        }
+      ]
+    },
+    {
+      "skillId": "eq-two-step",
+      "step": 2,
+      "question": "Iks nima degani?",
+      "tutor": "ziyo",
+      "source": "interrupt-cache",
+      "ms": 569,
+      "lines": [
+        {
+          "text": "Voy, eng qiziq joyi shu! Iks — bu bizga noma'lum bo'lgan sirli son.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        },
+        {
+          "text": "Uni xuddi yashirin quti deb tasavvur qil. Bizning vazifamiz esa o'sha qutida qancha son borligini topish!",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        }
+      ]
+    },
+    {
+      "skillId": "eq-two-step",
+      "step": 2,
+      "question": "Nega tarozi deyapsiz?",
+      "tutor": "blokbek",
+      "source": "interrupt-cache",
+      "ms": 551,
+      "lines": [
+        {
+          "text": "Voy, qiziq savol! Tasavvur qil, tarozi bor... Agar bir tomonga olma qo'ysang, u egiladi!",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        },
+        {
+          "text": "Tenglamadagi tenglik belgisi tarozi o'qi kabi. Ikkala tomon bir-biriga teng bo'lishi shart!",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        }
+      ]
+    },
+    {
+      "skillId": "eq-two-step",
+      "step": 2,
+      "question": "Nega tarozi deyapsiz?",
+      "tutor": "lola",
+      "source": "interrupt-cache",
+      "ms": 528,
+      "lines": [
+        {
+          "text": "Voy, qiziq savol! Tasavvur qil, tarozi bor...",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        },
+        {
+          "text": "Agar chap tomondan bir olma olsak, o'ngdan ham olishimiz kerak. Shunda tarozi tekis turadi!",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        }
+      ]
+    },
+    {
+      "skillId": "eq-two-step",
+      "step": 2,
+      "question": "Nega tarozi deyapsiz?",
+      "tutor": "ziyo",
+      "source": "interrupt-cache",
+      "ms": 576,
+      "lines": [
+        {
+          "text": "Hmm... qiziq savol! Tasavvur qil, tarozi ikki tomoni teng bo'lsa, tekis turadi, to'g'rimi?",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        },
+        {
+          "text": "Agar bir tomonga besh gramm qo'shsak, tarozi qiyoshaydi. Shuning uchun ikkala tomonga besh gramm qo'shishimiz kerak!",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        }
+      ]
+    },
+    {
+      "skillId": "eq-two-step",
+      "step": 4,
+      "question": "Nega uchni ayiramiz?",
+      "tutor": "blokbek",
+      "source": "interrupt-cache",
+      "ms": 901,
+      "lines": [
+        {
+          "text": "Hmm... yaxshi savol! Maqsadimiz noma'lumni yolg'iz qoldirish.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        },
+        {
+          "text": "Tenglamaning bir tomonida uch bor edi. Uni yo'q qilish uchun qarama-qarshi amalni, ya'ni ayirishni bajaramiz.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        }
+      ]
+    },
+    {
+      "skillId": "eq-two-step",
+      "step": 4,
+      "question": "Nega uchni ayiramiz?",
+      "tutor": "lola",
+      "source": "interrupt-cache",
+      "ms": 634,
+      "lines": [
+        {
+          "text": "Hmm... yaxshi savol! Maqsadimiz noma'lumni yolg'iz qoldirish.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        },
+        {
+          "text": "Uchinni yo'qotish uchun, uning teskari amalini, ya'ni ayirishni bajaramiz!",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        }
+      ]
+    },
+    {
+      "skillId": "eq-two-step",
+      "step": 4,
+      "question": "Nega uchni ayiramiz?",
+      "tutor": "ziyo",
+      "source": "interrupt-cache",
+      "ms": 1123,
+      "lines": [
+        {
+          "text": "Hmm... juda qiziq savol! Maqsadimiz nima edi?",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        },
+        {
+          "text": "Noma'lumni yolg'iz qoldirishimiz kerak. Uning yonidagi uchni yo'qotish uchun teskari amalni, ya'ni ayirishni bajaramiz!",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        }
+      ]
+    },
+    {
+      "skillId": "eq-two-step",
+      "step": 4,
+      "question": "Ikkala tomondan nega?",
+      "tutor": "blokbek",
+      "source": "interrupt-cache",
+      "ms": 568,
+      "lines": [
+        {
+          "text": "Hmm... qani, o'ylab ko'raylik! Tenglama xuddi taroziga o'xshaydi.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        },
+        {
+          "text": "Agar faqat bir tomondan ayirsak, tarozining muvozanati buziladi. Shuning uchun ikki tomondan bir xil sonni ayiramiz.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        }
+      ]
+    },
+    {
+      "skillId": "eq-two-step",
+      "step": 4,
+      "question": "Ikkala tomondan nega?",
+      "tutor": "lola",
+      "source": "interrupt-cache",
+      "ms": 597,
+      "lines": [
+        {
+          "text": "Hmm... juda qiziq savol! Tenglama xuddi taroziga o'xshaydi.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        },
+        {
+          "text": "Agar tarozining bir tomonidan narsani olib tashlasak, u qiyashaydi. Shuning uchun ikkala tomondan bir xil sonni ayiramiz.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        }
+      ]
+    },
+    {
+      "skillId": "eq-two-step",
+      "step": 4,
+      "question": "Ikkala tomondan nega?",
+      "tutor": "ziyo",
+      "source": "interrupt-cache",
+      "ms": 1004,
+      "lines": [
+        {
+          "text": "Hmm... juda qiziq savol! Tenglama xuddi taroziga o'xshaydi.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        },
+        {
+          "text": "Agar bir tomondan uchni olib tashlasak, tarozining muvozanati buziladi. Shuning uchun ikkala tomondan bir xil ishni bajaramiz!",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        }
+      ]
+    },
+    {
+      "skillId": "eq-two-step",
+      "step": 8,
+      "question": "Nega ikkiga bo'lamiz?",
+      "tutor": "blokbek",
+      "source": "interrupt-cache",
+      "ms": 515,
+      "lines": [
+        {
+          "text": "Hmm... qani, o'ylab ko'raylik! Bizning maqsadimiz iksni yolg'iz qoldirish.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        },
+        {
+          "text": "Ko'paytirishning teskarisi bo'lish! Ikki karra iksni, ikkiga bo'lsak, faqat bitta iks qoladi. Zo'r-a!",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        }
+      ]
+    },
+    {
+      "skillId": "eq-two-step",
+      "step": 8,
+      "question": "Nega ikkiga bo'lamiz?",
+      "tutor": "lola",
+      "source": "interrupt-cache",
+      "ms": 563,
+      "lines": [
+        {
+          "text": "Hmm... qani, o'ylab ko'raylik! Bizga faqat bitta iks kerak, lekin hozir ikkita iks bor.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        },
+        {
+          "text": "Iksni yolg'iz qoldirish uchun, ko'paytirishning teskarisi bo'lgan bo'lishni ishlatamiz. Shunda ikkiga ikki bo'linib, birga aylanadi!",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        }
+      ]
+    },
+    {
+      "skillId": "eq-two-step",
+      "step": 8,
+      "question": "Nega ikkiga bo'lamiz?",
+      "tutor": "ziyo",
+      "source": "interrupt-cache",
+      "ms": 540,
+      "lines": [
+        {
+          "text": "Hmm... qani, o'ylab ko'raylik! Bizga faqat bitta iks kerak, lekin hozir ikkita iks bor.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        },
+        {
+          "text": "Agar ikkala tomonni ikkiga bo'lsak, iks yolg'iz qoladi. Shunda javobni topamiz!",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        }
+      ]
+    },
+    {
+      "skillId": "eq-two-step",
+      "step": 8,
+      "question": "Ikki iks degani nima?",
+      "tutor": "blokbek",
+      "source": "interrupt-cache",
+      "ms": 704,
+      "lines": [
+        {
+          "text": "Voy, juda muhim savol! Keling, blokma-blok quramiz!",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        },
+        {
+          "text": "Masalan, agar iks uch bo'lsa, ikki iks bu ikki karra uch, ya'ni olti bo'ladi.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        }
+      ]
+    },
+    {
+      "skillId": "eq-two-step",
+      "step": 8,
+      "question": "Ikki iks degani nima?",
+      "tutor": "lola",
+      "source": "interrupt-cache",
+      "ms": 555,
+      "lines": [
+        {
+          "text": "Hmm... qani, o'ylab ko'raylik! Ikki iks deganda, ikkita iksning yig'indisi tushuniladi.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        },
+        {
+          "text": "Ya'ni, bu iksni ikki marta qo'shish yoki ikkiga ko'paytirish bilan bir xil gap!",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        }
+      ]
+    },
+    {
+      "skillId": "eq-two-step",
+      "step": 8,
+      "question": "Ikki iks degani nima?",
+      "tutor": "ziyo",
+      "source": "interrupt-cache",
+      "ms": 434,
+      "lines": [
+        {
+          "text": "Hmm... qiziq savol! Keling, buni birga kashf qilamiz.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        },
+        {
+          "text": "Bu shunchaki ikkita bir xil sonning yig'indisi! Masalan, ikkita olma.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        }
+      ]
+    },
+    {
+      "skillId": "pct-of-number",
+      "step": 1,
+      "question": "Foiz nima?",
+      "tutor": "blokbek",
+      "source": "interrupt-cache",
+      "ms": 587,
+      "lines": [
+        {
+          "text": "Voy, juda muhim savol! Keling, blokma-blok quramiz!",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        },
+        {
+          "text": "Tasavvur qiling, bitta katta kvadratni yuzta kichik bo'lakka bo'ldik. Mana shu bo'laklardan biri bir foiz bo'ladi.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        }
+      ]
+    },
+    {
+      "skillId": "pct-of-number",
+      "step": 1,
+      "question": "Foiz nima?",
+      "tutor": "lola",
+      "source": "interrupt-cache",
+      "ms": 520,
+      "lines": [
+        {
+          "text": "Voy, juda muhim savol! Keling, buni oddiyroq tushuntiraman.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        },
+        {
+          "text": "Tasavvur qiling, birta katta shokoladni yuzta teng bo'lakka bo'ldik. Bir dona bo'lagi — bu bir foiz bo'ladi!",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        }
+      ]
+    },
+    {
+      "skillId": "pct-of-number",
+      "step": 1,
+      "question": "Foiz nima?",
+      "tutor": "ziyo",
+      "source": "interrupt-cache",
+      "ms": 763,
+      "lines": [
+        {
+          "text": "Hmm... qiziq savol! Tasavvur qil, bitta katta kvadratni yuzta kichkina bo'lakka bo'ldik.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        },
+        {
+          "text": "Agar shulardan bittasini olsak, bu yuzdan bir qism, ya'ni bir foiz bo'ladi! Zo'r-a?",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        }
+      ]
+    },
+    {
+      "skillId": "pct-of-number",
+      "step": 1,
+      "question": "Yuzdan bir qism nima degani?",
+      "tutor": "blokbek",
+      "source": "interrupt-cache",
+      "ms": 531,
+      "lines": [
+        {
+          "text": "Hmm... qani, buni bloklar bilan ko'ramiz! Tasavvur qil, bitta katta kvadratimiz bor.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        },
+        {
+          "text": "Endi uni yuzta kichik, bir xil bo'lakka bo'lamiz. Mana shu kichik bo'laklardan bittasi yuzdan bir bo'ladi!",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        }
+      ]
+    },
+    {
+      "skillId": "pct-of-number",
+      "step": 1,
+      "question": "Yuzdan bir qism nima degani?",
+      "tutor": "lola",
+      "source": "interrupt-cache",
+      "ms": 1124,
+      "lines": [
+        {
+          "text": "Hmm... qani, birga tasavvur qilaylik! Tasavvur qil, bitta katta kvadrat bor...",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        },
+        {
+          "text": "Endi uni yuzta kichkina, bir xil bo'lakka bo'lamiz. Mana shu bir dona kichik bo'lak yuzdan bir qism bo'ladi!",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        }
+      ]
+    },
+    {
+      "skillId": "pct-of-number",
+      "step": 1,
+      "question": "Yuzdan bir qism nima degani?",
+      "tutor": "ziyo",
+      "source": "interrupt-cache",
+      "ms": 577,
+      "lines": [
+        {
+          "text": "Hmm... qani, tasavvur qilaylik! Bir butun narsani yuzta teng bo'lakka bo'lamiz.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        },
+        {
+          "text": "Mana shu bitta kichkina bo'lak yuzdan bir qism deyiladi. Uni bir foiz deb ataymiz!",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        }
+      ]
+    },
+    {
+      "skillId": "pct-of-number",
+      "step": 5,
+      "question": "Nega to'rtga bo'lamiz?",
+      "tutor": "blokbek",
+      "source": "interrupt-cache",
+      "ms": 596,
+      "lines": [
+        {
+          "text": "Hmm... qani, o'ylab ko'raylik! To'rtga bo'lishimizning sababi juda oddiy.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        },
+        {
+          "text": "Voy, ko'rdingmi! Yuz foizni to'rtga bo'lsak, yigirma besh chiqadi. Shuning uchun to'rtga bo'lamiz!",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        }
+      ]
+    },
+    {
+      "skillId": "pct-of-number",
+      "step": 5,
+      "question": "Nega to'rtga bo'lamiz?",
+      "tutor": "lola",
+      "source": "interrupt-cache",
+      "ms": 538,
+      "lines": [
+        {
+          "text": "Hmm... qani, o'ylab ko'raylik! Chunki yigirma besh foiz, bu butun sonning to'rtdan bir qismi degani.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        },
+        {
+          "text": "Voy, qarang! Yuzni yigirma beshga bo'lsak, to'rt chiqadi. Shuning uchun to'rtga bo'lamiz!",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        }
+      ]
+    },
+    {
+      "skillId": "pct-of-number",
+      "step": 5,
+      "question": "Nega to'rtga bo'lamiz?",
+      "tutor": "ziyo",
+      "source": "interrupt-cache",
+      "ms": 528,
+      "lines": [
+        {
+          "text": "Hmm... qani, o'ylab ko'raylik! Chunki yigirma besh foiz, bu butun sonning to'rtdan bir qismi degani.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        },
+        {
+          "text": "Voy, qarang! Yuzni yigirma beshga bo'lsak, to'rt chiqadi. Shuning uchun to'rtga bo'lamiz!",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        }
+      ]
+    },
+    {
+      "skillId": "pct-of-number",
+      "step": 5,
+      "question": "Yigirma besh foiz nega chorak?",
+      "tutor": "blokbek",
+      "source": "interrupt-cache",
+      "ms": 555,
+      "lines": [
+        {
+          "text": "Hmm... qani, o'ylab ko'raylik! Foiz degani yuzdan bir qismi degani.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        },
+        {
+          "text": "Endi bu kasrni qisqartiramiz. Yigirma besh va yuz to'rtga bo'linadi!",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        },
+        {
+          "text": "Voy, ko'rdingmi! To'rtdan bir qismni biz chorak deb ataymiz. Zo'r-a!",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        }
+      ]
+    },
+    {
+      "skillId": "pct-of-number",
+      "step": 5,
+      "question": "Yigirma besh foiz nega chorak?",
+      "tutor": "lola",
+      "source": "interrupt-cache",
+      "ms": 525,
+      "lines": [
+        {
+          "text": "Hmm... qani, birga ko'raylik! Foiz degani, butun narsani yuzta bo'lakka bo'lish demakdir.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        },
+        {
+          "text": "Endi bu kasrni qisqartiramiz. Yigirma besh va yuzni yigirma beshga bo'lsak, bir va to'rt chiqadi!",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        }
+      ]
+    },
+    {
+      "skillId": "pct-of-number",
+      "step": 5,
+      "question": "Yigirma besh foiz nega chorak?",
+      "tutor": "ziyo",
+      "source": "interrupt-cache",
+      "ms": 514,
+      "lines": [
+        {
+          "text": "Hmm... qani, o'ylab ko'raylik! Foiz degani yuzdan bir bo'lagi degani.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        },
+        {
+          "text": "Endi bu kasrni qisqartiramiz. Yigirma beshni to'rt marta qo'shsak, yuz bo'ladi!",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        }
+      ]
+    },
+    {
+      "skillId": "pct-of-number",
+      "step": 8,
+      "question": "Chorak nima?",
+      "tutor": "blokbek",
+      "source": "interrupt-cache",
+      "ms": 548,
+      "lines": [
+        {
+          "text": "Voy, juda muhim savol! Chorak — bu butun narsaning to'rtdan bir qismi.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        },
+        {
+          "text": "Tasavvur qil, bitta pitsani to'rtga teng bo'lak qildik. Mana shu bir bo'lagi — chorak bo'ladi!",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        }
+      ]
+    },
+    {
+      "skillId": "pct-of-number",
+      "step": 8,
+      "question": "Chorak nima?",
+      "tutor": "lola",
+      "source": "interrupt-cache",
+      "ms": 583,
+      "lines": [
+        {
+          "text": "Voy, juda yaxshi savol! Chorak — bu butun narsaning to'rtdan bir qismi.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        },
+        {
+          "text": "Tasavvur qil, bitta olma bor. Uni to'rtga teng bo'lsak, har bir bo'lagi chorak bo'ladi.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        }
+      ]
+    },
+    {
+      "skillId": "pct-of-number",
+      "step": 8,
+      "question": "Chorak nima?",
+      "tutor": "ziyo",
+      "source": "interrupt-cache",
+      "ms": 762,
+      "lines": [
+        {
+          "text": "Voy, juda qiziq savol! Chorak — bu butun narsaning to'rtdan bir qismi.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        },
+        {
+          "text": "Tasavvur qil, bitta pitsani to'rtga bo'lsak, har bir bo'lagi chorak bo'ladi!",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        }
+      ]
+    },
+    {
+      "skillId": "pct-of-number",
+      "step": 8,
+      "question": "Bir yuz yigirmani to'rtga qanday bo'lamiz?",
+      "tutor": "blokbek",
+      "source": "interrupt-cache",
+      "ms": 934,
+      "lines": [
+        {
+          "text": "Voy, juda oson! Keling, blokma-blok quramiz!",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        },
+        {
+          "text": "Avval bir yuz yigirma ni ikkiga bo'lamiz, keyin yana ikkiga.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        }
+      ]
+    },
+    {
+      "skillId": "pct-of-number",
+      "step": 8,
+      "question": "Bir yuz yigirmani to'rtga qanday bo'lamiz?",
+      "tutor": "lola",
+      "source": "interrupt-cache",
+      "ms": 569,
+      "lines": [
+        {
+          "text": "Voy, juda oson! Keling, birgalikda hisoblaymiz.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        },
+        {
+          "text": "Avval bir yuzni to'rtga bo'lamiz, keyin yigirmani. Yoki shunchaki o'n ikki va to'rtni o'ylaymiz!",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        }
+      ]
+    },
+    {
+      "skillId": "pct-of-number",
+      "step": 8,
+      "question": "Bir yuz yigirmani to'rtga qanday bo'lamiz?",
+      "tutor": "ziyo",
+      "source": "interrupt-cache",
+      "ms": 526,
+      "lines": [
+        {
+          "text": "Hmm... keling, buni birgalikda oson yo'li bilan hisoblaymiz!",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        },
+        {
+          "text": "Bir yuz yigirmani ikki marta ikkiga bo'lsak ham bo'ladi. Qarang!",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        }
+      ]
+    },
+    {
+      "skillId": "geo-area-rect",
+      "step": 2,
+      "question": "Yuz nima degani?",
+      "tutor": "blokbek",
+      "source": "interrupt-cache",
+      "ms": 643,
+      "lines": [
+        {
+          "text": "Hmm... Yuz nima ekanligini tasavvur qilamiz! Tasavvur qil, stolingni qog'ozlar bilan to'ldirmoqchisan.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        },
+        {
+          "text": "Shakl ichiga nechta bir xil kvadrat sig'ishini sanasak, yuzini topamiz. Voy, qarang, juda oddiy!",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        }
+      ]
+    },
+    {
+      "skillId": "geo-area-rect",
+      "step": 2,
+      "question": "Yuz nima degani?",
+      "tutor": "lola",
+      "source": "interrupt-cache",
+      "ms": 554,
+      "lines": [
+        {
+          "text": "Hmm... qani, oddiyroq tushuntiraman! Tasavvur qil, stoling ustiga kvadrat qog'ozlar teryapmiz.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        },
+        {
+          "text": "Ya'ni, shaklning ichiga nechta bir xil kvadrat sig'ishini hisoblasak, yuzini topamiz. Zo'r-a!",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        }
+      ]
+    },
+    {
+      "skillId": "geo-area-rect",
+      "step": 2,
+      "question": "Yuz nima degani?",
+      "tutor": "ziyo",
+      "source": "interrupt-cache",
+      "ms": 613,
+      "lines": [
+        {
+          "text": "Hmm... qiziq savol! Tasavvur qil, stolingni qog'ozlar bilan to'ldirmoqchisan.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        },
+        {
+          "text": "Ya'ni, shaklning ichiga nechta kichik kvadrat sig'ishini sanashdir. Voy, qiziq-a!",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        }
+      ]
+    },
+    {
+      "skillId": "geo-area-rect",
+      "step": 4,
+      "question": "Nega besh karra uch?",
+      "tutor": "blokbek",
+      "source": "interrupt-cache",
+      "ms": 763,
+      "lines": [
+        {
+          "text": "Hmm... Qani, blokma-blok quramiz! Tasavvur qil, har bir qatorda beshta kvadrat bor.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        },
+        {
+          "text": "Bizda beshtadan uchta qator bor. Bu beshni uch marta qo'shish bilan bir xil!",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        }
+      ]
+    },
+    {
+      "skillId": "geo-area-rect",
+      "step": 4,
+      "question": "Nega besh karra uch?",
+      "tutor": "lola",
+      "source": "interrupt-cache",
+      "ms": 614,
+      "lines": [
+        {
+          "text": "Hmm... Qani, birga ko'raylik! Tasavvur qil, bizda beshtadan iborat qatorlar bor.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        },
+        {
+          "text": "Mana shunday beshtadan uchta qator bor. Ya'ni beshni uch marta qo'shamiz!",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        }
+      ]
+    },
+    {
+      "skillId": "geo-area-rect",
+      "step": 4,
+      "question": "Nega besh karra uch?",
+      "tutor": "ziyo",
+      "source": "interrupt-cache",
+      "ms": 565,
+      "lines": [
+        {
+          "text": "Hmm... Qani, birga qaraylik! Tasavvur qil, har bir qatorda beshta kvadrat bor.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        },
+        {
+          "text": "Bizda shunday qatorlardan uchta bor! Demak, beshni uch marta qo'shamiz.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        }
+      ]
+    },
+    {
+      "skillId": "geo-area-rect",
+      "step": 7,
+      "question": "Kvadrat metr nima?",
+      "tutor": "blokbek",
+      "source": "interrupt-cache",
+      "ms": 532,
+      "lines": [
+        {
+          "text": "Hmm... Kvadrat metrni tasavvur qilamiz! Tasavvur qil, tomonlari bir metrdan bo'lgan katta kvadrat bor.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        },
+        {
+          "text": "Mana shu kvadratning ichidagi butun joy kvadrat metr deyiladi. Zo'r-a!",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        }
+      ]
+    },
+    {
+      "skillId": "geo-area-rect",
+      "step": 7,
+      "question": "Kvadrat metr nima?",
+      "tutor": "lola",
+      "source": "interrupt-cache",
+      "ms": 561,
+      "lines": [
+        {
+          "text": "Voy, juda qiziqarli savol! Tasavvur qil, bir tomoni bir metr bo'lgan kvadrat shaklidagi polni.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        },
+        {
+          "text": "Mana shu kvadratning ichki maydoni bir kvadrat metr deyiladi. Uni qisqacha bir kvadrat metr deb yozamiz.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        }
+      ]
+    },
+    {
+      "skillId": "geo-area-rect",
+      "step": 7,
+      "question": "Kvadrat metr nima?",
+      "tutor": "ziyo",
+      "source": "interrupt-cache",
+      "ms": 590,
+      "lines": [
+        {
+          "text": "Hmm... qiziq savol! Tasavvur qil, bir tomoni bir metr bo'lgan kvadrat bor.",
+          "cached": true,
+          "ok": true,
+          "credits": 0
+        },
+        {
+          "text": "Mana shu kvadratning ichidagi joyni bir kvadrat metr deymiz. Voy, oddiy-ku!",
+          "cached": false,
+          "ok": true,
+          "credits": 145.5,
+          "ms": 7634
+        }
+      ]
+    },
+    {
+      "skillId": "geo-area-rect",
+      "step": 8,
+      "question": "Perimetr nima?",
+      "tutor": "blokbek",
+      "source": "llm",
+      "ms": 9401,
+      "lines": [
+        {
+          "text": "Perimetr bu shaklning hamma tomonlari yig'indisi.",
+          "cached": false,
+          "ok": true,
+          "credits": 85.5,
+          "ms": 6148
+        },
+        {
+          "text": "Tasavvur qil, to'rtburchak atrofini ip bilan o'rading. Mana shu ipning uzunligi perimetr bo'ladi!",
+          "cached": false,
+          "ok": true,
+          "credits": 174,
+          "ms": 7041
+        }
+      ]
+    },
+    {
+      "skillId": "geo-area-rect",
+      "step": 8,
+      "question": "Perimetr nima?",
+      "tutor": "lola",
+      "source": "llm",
+      "ms": 5189,
+      "lines": [
+        {
+          "text": "Perimetr bu shaklning hamma tomonlari yig'indisi.",
+          "cached": false,
+          "ok": true,
+          "credits": 73.5,
+          "ms": 7171
+        },
+        {
+          "text": "Xuddi to'rtburchakning atrofini ip bilan o'ragandek tasavvur qil!",
+          "cached": false,
+          "ok": true,
+          "credits": 109.5,
+          "ms": 6337
+        }
+      ]
+    },
+    {
+      "skillId": "geo-area-rect",
+      "step": 8,
+      "question": "Perimetr nima?",
+      "tutor": "ziyo",
+      "source": "llm",
+      "ms": 8183,
+      "lines": [
+        {
+          "text": "Bu shaklning hamma tomonlari yig'indisi.",
+          "cached": false,
+          "ok": true,
+          "credits": 60,
+          "ms": 6962
+        },
+        {
+          "text": "Tasavvur qil, shakl atrofida yurib chiqding. Mana shu yo'l uzunligi perimetr bo'ladi!",
+          "cached": false,
+          "ok": true,
+          "credits": 124.5,
+          "ms": 7421
+        }
+      ]
+    },
+    {
+      "skillId": "geo-area-rect",
+      "step": 8,
+      "question": "Yuz bilan perimetrning farqi nima?",
+      "tutor": "blokbek",
+      "source": "llm",
+      "ms": 8031,
+      "lines": [
+        {
+          "text": "Perimetr — bu chegarasi, yuz esa ichki joyi.",
+          "cached": false,
+          "ok": true,
+          "credits": 66,
+          "ms": 5592
+        },
+        {
+          "text": "Tasavvur qil, perimetr — bu devor, yuz esa — gilam!",
+          "cached": false,
+          "ok": true,
+          "credits": 99,
+          "ms": 6020
+        }
+      ]
+    },
+    {
+      "skillId": "geo-area-rect",
+      "step": 8,
+      "question": "Yuz bilan perimetrning farqi nima?",
+      "tutor": "lola",
+      "source": "llm",
+      "ms": 7968,
+      "lines": [
+        {
+          "text": "Perimetr bu chegara, yuz esa ichki joy.",
+          "cached": false,
+          "ok": true,
+          "credits": 58.5,
+          "ms": 6475
+        },
+        {
+          "text": "Tasavvur qil, hovli devori perimetr, o'zi esa yuz!",
+          "cached": false,
+          "ok": true,
+          "credits": 97.5,
+          "ms": 7678
+        }
+      ]
+    },
+    {
+      "skillId": "geo-area-rect",
+      "step": 8,
+      "question": "Yuz bilan perimetrning farqi nima?",
+      "tutor": "ziyo",
+      "source": "llm",
+      "ms": 6076,
+      "lines": [
+        {
+          "text": "Perimetr — bu chegarasi, yuz esa ichki maydoni.",
+          "cached": false,
+          "ok": true,
+          "credits": 70.5,
+          "ms": 7018
+        },
+        {
+          "text": "Tasavvur qil, perimetr — bu devor, yuz esa — gilam!",
+          "cached": false,
+          "ok": true,
+          "credits": 99,
+          "ms": 6767
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "stop": null,
+    "fillers": {
+      "total": 0,
+      "cachedBefore": 0,
+      "voiced": 0
+    },
+    "answers": {
+      "total": 84,
+      "sources": {
+        "interrupt-cache": 72,
+        "pinned": 6,
+        "llm": 6
+      }
+    },
+    "answerLines": {
+      "total": 171,
+      "cachedBefore": 158,
+      "voiced": 13
+    },
+    "creditsEstimated": 1263,
+    "creditsTodayDelta": 1263
+  }
+}
