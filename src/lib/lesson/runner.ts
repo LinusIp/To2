@@ -71,7 +71,7 @@ export interface RunnerStage<P = unknown> {
   flatToWorld(x: number, y: number): P;
   spots: { board: P; front: P };
   /** To2-scene's short API: walk + IK write for a list of commands. Used instead of the primitives when present. */
-  write?(cmds: BoardCommand | readonly BoardCommand[], opts?: { layer?: Layer; walk?: boolean; ms?: number }): Promise<void>;
+  write?(cmds: BoardCommand | readonly BoardCommand[], opts?: { layer?: Layer; walk?: boolean; ms?: number; ends?: boolean }): Promise<void>;
   /** Walk back to the front spot facing the learner. */
   toFront?(opts?: { ms?: number }): Promise<void>;
 }
@@ -810,7 +810,8 @@ class Runner<P> implements LessonRun {
     const st = this.stage;
     if (st.write) {
       this.atBoard = this.atBoard || isDraw(c);
-      await st.write(c, { layer, ms: ms > 0 ? ms : undefined });
+      // ends: false — drawAll sends writeEnd itself after the step's last command (he stays at the board in between)
+      await st.write(c, { layer, ms: ms > 0 ? ms : undefined, ends: false });
       return;
     }
     if (!isDraw(c)) {

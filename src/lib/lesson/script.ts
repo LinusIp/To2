@@ -506,7 +506,7 @@ export function validateLessonScript(script: LessonScript, opts: ValidateOptions
         else drawn.delete(c.target);
       }
       if (isDraw(c)) {
-        if (c.op !== "strike") drawn.add(c.id);
+        drawn.add(c.id); // a strike is an element too (its own id): it can be erased with what it crossed out
         if (c.op !== "divider" && c.op !== "strike" && !(c.op === "arrow" && (typeof c.from === "string" || typeof c.to === "string"))) {
           const b = bbox(c);
           if (b.x < 0 || b.y < 0 || b.x + b.w > SCRIPT_BOARD.w || b.y + b.h > SCRIPT_BOARD.h)

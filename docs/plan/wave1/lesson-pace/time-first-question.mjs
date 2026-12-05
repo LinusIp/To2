@@ -10,6 +10,7 @@ const browser = await chromium.launch({ executablePath: "/opt/pw-browsers/chromi
 const ctx = await browser.newContext({ ...devices["Pixel 7"], viewport: { width: 375, height: 812 }, baseURL: base });
 const page = await ctx.newPage();
 if (process.env.SLACK) await page.addInitScript((v) => { globalThis.__slack = JSON.parse(v); }, process.env.SLACK);
+if (process.env.TUNE) await page.addInitScript((v) => { Object.assign(globalThis, JSON.parse(v)); }, process.env.TUNE);
 const logs = [];
 page.on("console", (m) => { const t = m.text(); if (t.startsWith("[pace]")) logs.push(t); });
 page.on("pageerror", (e) => console.log("pageerror", e.message));
@@ -68,6 +69,6 @@ await page.locator('[data-testid="stage-lesson"][data-panel="ask"], [data-testid
 clearInterval(fpsT);
 const s = (Date.now() - t0) / 1000;
 const st = await page.evaluate(() => { window.__tipStop = true; const d = [...window.__tipD].sort((a, b) => a - b); const q = (p) => d[Math.min(d.length - 1, Math.floor(d.length * p))]; return { n: d.length, med: q(0.5), p90: q(0.9), p95: q(0.95), max: d[d.length - 1], over40: d.filter((x) => x > 40).length / d.length, over100: d.filter((x) => x > 100).length / d.length }; });
-console.log(`${skill} speed=${speed}${process.env.SLACK ? " slack " + process.env.SLACK : ""}: ready -> first question ${s.toFixed(1)} s | chalk-to-tip (image px, ${st.n} pen-down frames) median ${st.med?.toFixed(0)} p90 ${st.p90?.toFixed(0)} p95 ${st.p95?.toFixed(0)} max ${st.max?.toFixed(0)} | >40px ${(st.over40 * 100).toFixed(0)}% >100px ${(st.over100 * 100).toFixed(0)}%`);
+console.log(`${skill} speed=${speed}${process.env.SLACK ? " slack " + process.env.SLACK : ""}${process.env.TUNE ? " " + process.env.TUNE : ""}: ready -> first question ${s.toFixed(1)} s | chalk-to-tip (image px, ${st.n} pen-down frames) median ${st.med?.toFixed(0)} p90 ${st.p90?.toFixed(0)} p95 ${st.p95?.toFixed(0)} max ${st.max?.toFixed(0)} | >40px ${(st.over40 * 100).toFixed(0)}% >100px ${(st.over100 * 100).toFixed(0)}%`);
 if (logs.length) console.log(logs.join("\n"));
 await browser.close();

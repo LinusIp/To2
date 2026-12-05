@@ -33,6 +33,9 @@ export const SPLITS: Record<string, Record<string, Cmd[]>> = {
   // "2000 g + 500 g =" is wider than any main column: the sum gets a board without a side column, inertia its own board
   "fiz-massa": { "ms-mix": [WIPE], "ms-inert": [WIPE] },
   // the common denominator starts a new board that shows the task and the two bars again
+  // NOTE (5 Dec 2026, fix/lesson-pace): src/data/lessons/frac-add-unlike.json was hand-edited after this re-layout —
+  // f-lcm no longer wipes and rewrites the board; it erases the crossed-out sum and fb5 and writes "EKUK(2; 3) = ?" under
+  // the question (same board after the step, ~30 s less hand time). The JSON is the source of truth (README).
   "frac-add-unlike": {
     "f-lcm": [
       WIPE,
