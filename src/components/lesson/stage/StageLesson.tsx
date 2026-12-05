@@ -154,14 +154,17 @@ export default function StageLesson({
   // remembered full screen: our chrome is hidden at once; the browser's full screen needs a tap, so it comes with the next one
   useEffect(() => {
     if (!full || !fullscreenSupported()) return;
-    const once = () => {
+    const once = (e: MouseEvent) => {
+      // the full-screen button's own tap decides by itself (no on-then-off flash)
+      if ((e.target as Element | null)?.closest?.('[data-testid="view-fullscreen"]')) return;
+      window.removeEventListener("click", once, { capture: true });
       if (useLessonView.getState().fullscreen && !fullscreenElement()) void enterBrowserFull();
     };
-    window.addEventListener("click", once, { once: true, capture: true });
+    window.addEventListener("click", once, { capture: true });
     return () => window.removeEventListener("click", once, { capture: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [viewLoaded]);
-  // full screen hides the app chrome (sidebar; globals.css html[data-lesson-fs]); leaving the lesson always exits it
+  // full screen hides the app chrome (the sidebar: lesson.css html[data-lesson-fs]); leaving the lesson always exits it
   useEffect(() => {
     const d = document.documentElement.dataset;
     if (full) d.lessonFs = "1";
