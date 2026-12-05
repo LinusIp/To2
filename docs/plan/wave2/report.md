@@ -66,7 +66,19 @@ Redirects, built app: `/towns` 200 → **307** `/fan/matematika`; `/games`, `/ga
 
 ## Checks
 
-RESULTS
+All in this cloud container, mock mode, TTS/STT stubbed, Playwright 1.56 with the preinstalled Chromium 1243 through a
+scratch config that only adds `launchOptions.executablePath` (not committed, as in wave 1).
+
+| Check | Result |
+|---|---|
+| `pnpm exec tsc --noEmit` | ✅ 0 errors |
+| `pnpm exec vitest run` | ✅ 84 files, 1119 passed / 1 skipped (+6: `exists.test.ts`) |
+| `pnpm build` | ✅ (the new rules — `.page-clip`, `user-select`, `max-md:hidden!`, the badge / flag utilities — checked in the built CSS after `css-fallback.mjs`) |
+| Full e2e, **built app** (`pnpm start`, 1 worker) | ✅ **87 passed, 4 skipped, 0 failed** (17.1 min, 91 tests). The 4 skipped are the `@dev` ones, each with the reason; `practice` "1st miss" ran and only skipped its `/dev/reports` read-back. Before this branch the same run was 78 / 83 with the 5 `/dev/*` failures (lesson-pace report). New: `app-feel` 7/7, `tabbar` server-3xx test. |
+| `@dev` specs on **`pnpm dev`** (`--grep @dev`, 1 worker) | ✅ **5 / 5 passed** (practice 89, report 44 / 78 / 101, stage-lesson 153) |
+| Re-run after the last commit (Splash h1), rebuilt app: `a11y`, `app-feel`, `tabbar` | ✅ 28 / 28 |
+| Lesson pace (`docs/plan/wave1/lesson-pace/time-first-question.mjs`, `frac-add-unlike` speed 4, built apps, same container) | base `81c3134` **65.6 s**, chalk-to-hand median 5 / p95 39 px · this branch **65.1 s**, median 5 / p95 36 px → no regression (lesson-pace: 64.9–65.3 s). Tutor row / Qayta chip: `stage-lesson` e2e (one-line row at 390 / 100 %, no overflow at 360 / 150 %) passes. |
+| VoiceLab | 0 calls (mock; `/api/tts` + `/api/stt` → 204) |
 
 ## Skipped / left open
 
