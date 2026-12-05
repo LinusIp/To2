@@ -70,7 +70,9 @@ export const CHARACTERS: CharacterConfig[] = [
     status: "playable",
     tts: { model: "lison-v2", speed: 1.28 }, // Javohir — friendly builder
     color: "#2f6bff",
-    voxel: { skin: "#c98b5e", hair: "#2b1d14", hairStyle: "messy", top: { c: "#24262d", side: "#1b1d22", kind: "hoodie", print: "To2", hem: true, cuff: "#e0873a" }, pants: ["#34446a", "#3d5080"], shoes: "#f2f2f2", sole: "#3b6fd9", acc: ["neckphones"] },
+    // fallback / silhouette look = the t4 model (5 Dec 2026): red curly hair, light grey hoodie (no print), dark
+    // cargo pants, light sneakers, black over-ear headphones (colours sampled from blokbek_t4.glb's texture)
+    voxel: { skin: "#c98b5e", hair: "#b63a16", hairStyle: "volume", top: { c: "#c4b6ba", side: "#a8999e", kind: "hoodie", cuff: "#2f1f27" }, pants: ["#2f1f27", "#3a2a32"], shoes: "#e6dfe2", sole: "#cbbec3", acc: ["headphones"] },
   }),
   C({
     id: "agent-shox",

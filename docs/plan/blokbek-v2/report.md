@@ -1,5 +1,7 @@
 # Blokbek v2: new model in lessons and portraits (5 Dec 2026)
 
+> Superseded the same day by the t4 look: see `t4-report.md`. This file documents v2 (kept for the history).
+
 Branch `art/blokbek-v2`. Source: `tools/blender/sources/blokbek_t2_4k.glb` (Tripo T-pose, one mesh, 19,308 tris,
 4096 px textures, feet at z = 0, facing −Y, 0.99 m tall, arm span 1.00 m). The 512 px twin `blokbek_t2.glb` is only
 the fallback if the 4K file fails to load (it loaded fine).

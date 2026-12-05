@@ -6,7 +6,7 @@ with swappable mouth frames for lip-sync and eyelids for blinking.
 
 | id | file | status |
 |---|---|---|
-| blokbek | `public/models/tripo/blokbek.glb` (314 KB, v2 5 Dec 2026: new Tripo model `tools/blender/sources/blokbek_t2_4k.glb`, 22.8k tris, closed-smile rest face, clean chin — `docs/plan/blokbek-v2/report.md`) | ✅ |
+| blokbek | `public/models/tripo/blokbek.glb` (725 KB, t4 5 Dec 2026: NEW LOOK from `tools/blender/sources/blokbek_t4.glb` — red curly hair, over-ear headphones, light grey hoodie; Route C = the source's own UVs + 4096 px texture, shipped at 2048 px; 17.7k tris — `docs/plan/blokbek-v2/t4-report.md`) | ✅ |
 | lola | `public/models/tripo/lola.glb` (1.3 MB) | ✅ |
 | ziyo (green hood) | `public/models/tripo/ziyo.glb` (1.2 MB) | ✅ |
 | the other 5 | — | MVP: locked ("Tez orada"), keep `makeChar` / sig art |

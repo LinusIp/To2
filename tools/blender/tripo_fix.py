@@ -20,10 +20,11 @@ SCALE = 770.0            # metres → stage px (tripo_hinged.SCALE)
 TARGET = 30000           # M8
 NECK_PLUG_FOR = {"blokbek"}  # M3 was reported for Blokbek only
 # T-pose sources: tools/blender/sources/<name>.glb (committed) or public/models/raw/<name>.glb (git-ignored).
-# 5 Dec 2026: Blokbek v2 = the new model tools/blender/sources/blokbek_t2_4k.glb (4096 px textures, bake source);
-# blokbek_t2.glb (same mesh, 512 px) is the fallback if the 4K file fails to load. Old raw: "blokbek_t".
-RAW = {"blokbek": "blokbek_t2_4k", "lola": "lola_t", "ziyo": "ziyo_t"}
-RAW_FALLBACK = {"blokbek": "blokbek_t2"}
+# 5 Dec 2026 (later): Blokbek's NEW LOOK = tools/blender/sources/blokbek_t4.glb (red curly hair, headphones, light grey
+# hoodie; 13.8k tris, 4096 px). Earlier: v2 "blokbek_t2_4k" (fallback "blokbek_t2"), v1 "blokbek_t".
+# blokbek_t3_segmented.glb is NOT used (its rig is broken).
+RAW = {"blokbek": "blokbek_t4", "lola": "lola_t", "ziyo": "ziyo_t"}
+RAW_FALLBACK = {}
 
 
 def _ns(name):
@@ -111,6 +112,7 @@ def stats(cid, path=None):
 
 # ---------------------------------------------------------------- Route A: rebuild from the raw T-pose
 def rebuild(cid, portraits=True):
+    if ROUTE.get(cid) == "own_uv": return rebuild_own_uv(cid, portraits)
     pl = _ns("tripo_pipeline.py"); hg = _ns("tripo_hinged.py"); _paths(pl, hg)
     try:
         raw = pl["load_raw"](RAW[cid])
@@ -125,6 +127,53 @@ def rebuild(cid, portraits=True):
     low.name = "low"
     res = hg["build_hinged"](cid)                                    # M1 M2 M3 M5 inside; raises if a part is open
     os.makedirs(os.path.join(DST, "public", "models", "raw"), exist_ok=True)   # git-ignored; never write into SRC
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(DST, "public", "models", "raw", f"{cid}_hinged_v2.blend"), copy=True)
+    if portraits: res["portraits"] = render_portraits(cid)
+    return res
+
+
+# ---------------------------------------------------------------- Route C: the source's OWN UVs and texture (t4)
+ROUTE = {"blokbek": "own_uv"}   # 5 Dec 2026: t4 is only 13.8k tris with a 4096 px texture split into thousands of tiny
+                                # UV pieces; fresh UVs + a re-bake + a 1024 px web copy smeared them (flat orange hair)
+
+
+def fill_gaps(img, mask, erode=1):
+    """Fill every texel outside the UV pieces with the colour of the nearest texel inside one (in the texture itself,
+    like Route B's dilate, but in one pass: scipy's distance transform), after shaving `erode` mixed edge texels."""
+    from scipy import ndimage
+    W, H = img.size
+    a = np.empty(W * H * 4, dtype=np.float32); img.pixels.foreach_get(a); a = a.reshape(H, W, 4)
+    m = ndimage.binary_erosion(mask, iterations=erode) if erode else mask
+    _, (iy, ix) = ndimage.distance_transform_edt(~m, return_indices=True)
+    out = a[iy, ix]; out[..., 3] = 1.0
+    img.pixels.foreach_set(out.ravel()); img.update(); img.pack()
+    return int((~m).sum())
+
+
+def rebuild_own_uv(cid, portraits=True):
+    """Route C: raw → weld (UVs are per loop, so they survive) → keep its UVs + texture → fill the texture's gaps →
+    build_hinged (cut parts keep the UVs; caps take a neighbouring face's UV) → GLB with P[cid]["tex_export"] px."""
+    pl = _ns("tripo_pipeline.py"); hg = _ns("tripo_hinged.py"); _paths(pl, hg)
+    low = pl["load_raw"](RAW[cid])
+    ref = low.copy(); ref.data = low.data.copy(); ref.name = "low_ref"  # untouched: its own split normals
+    bpy.context.scene.collection.objects.link(ref); ref.hide_render = True; ref.hide_viewport = True
+    bm = bmesh.new(); bm.from_mesh(low.data)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=0.0001)
+    bm.to_mesh(low.data); bm.free()
+    while len(low.data.materials) > 1: low.data.materials.pop()
+    mat = low.data.materials[0]; nt = mat.node_tree
+    bsdf = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
+    tex = next(l.from_node for l in nt.links if l.to_node == bsdf and l.to_socket.name == "Base Color")
+    tex.name = "Image Texture"                      # what classify / _render_face look up
+    for l in list(nt.links):                          # base colour only (the web material is a colour map)
+        if l.to_node == bsdf and l.to_socket.name != "Base Color": nt.links.remove(l)
+    bsdf.inputs["Roughness"].default_value = 0.85; bsdf.inputs["Metallic"].default_value = 0.0
+    img = tex.image
+    gaps = fill_gaps(img, uv_mask([low], *img.size))
+    low.name = "low"
+    res = hg["build_hinged"](cid)
+    res["route"] = "own_uv"; res["texture"] = list(img.size); res["filled_texels"] = gaps
+    os.makedirs(os.path.join(DST, "public", "models", "raw"), exist_ok=True)
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(DST, "public", "models", "raw", f"{cid}_hinged_v2.blend"), copy=True)
     if portraits: res["portraits"] = render_portraits(cid)
     return res
