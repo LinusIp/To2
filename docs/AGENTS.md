@@ -4,7 +4,7 @@ Snapshot **2026-11-30**, written by To2-Orchestrator v2 right before the user mo
 **None of the sessions below carry over.** A new account starts with fresh sessions and no memory of these chats. This file plus
 `docs/HANDOFF.md` (priorities, release process, rules) are the whole context; read both before doing anything.
 
-- **Production:** https://to2.locallabs-io.workers.dev, live commit **`ff1444a`** (5 Dec: tutor speed + mic, step aside, wave 2, Blokbek v2; first release via GitHub Actions; rollback `01c3b12`). Migration `0003_drop_games` applied 5 Dec.
+- **Production:** https://to2.locallabs-io.workers.dev, live commit **`9318e4a`** (5 Dec: Blokbek's new look; before it `ff1444a` tutor speed + mic, step aside, wave 2; rollback `ff1444a`). Releases run on GitHub Actions (`node scripts/release.mjs`). Migration `0003_drop_games` applied 5 Dec.
 - **main:** `origin/main` = production + docs (this handoff). Nothing on main is waiting to deploy.
 - **Repo:** github.com/LinusIp/To2 · **machine:** the user's Windows PC, `C:\Users\Progress service\Desktop\To2`.
 

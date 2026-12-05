@@ -2231,3 +2231,16 @@ Branch `worktree-agent-aac15f0da3e73f7a3` (base `claude/start-3e8a21`, merged up
   Warmed / repeated / reworded questions: 0.4–0.8 s (bench-after-warm). Still to do: re-warm (`warm-answers.mjs --only answers
   --label warm-prod-2`, 0 credits) so the warmed v4 answers fill the v5 keys.
 - **Pending:** the cold-start CPU session never pushed a branch. Blokbek's new look (t4 source, f296265) is being rebuilt on `art/blokbek-v2`.
+
+## 🚀 Release 9318e4a (orchestrator, 5 Dec 2026) — Blokbek's new look (t4)
+- **Live:** `9318e4a` (`dirty:false`). Rollback: `ff1444a`. Released through GitHub Actions (`release.mjs --ci-only`, deploy 74 s).
+- **Ships:** `art/blokbek-v2` c7d7f38. Owner's new Blokbek model (`tools/blender/sources/blokbek_t4.glb`): red curly hair,
+  over-ear headphones, light grey hoodie, dark cargo pants. Same id, name, voice, lessons and voiced audio. Route C (the source's
+  own UVs + texture, no re-bake), shipped at 2048 px: `public/models/tripo/blokbek.glb` 725 KB, 17.7k tris. All 17 hinge nodes.
+  Portraits in `public/ui` and `public/characters` re-rendered; the voxel fallback colours in `src/config/characters.ts`
+  match. Report: `docs/plan/blokbek-v2/t4-report.md`. The segmented t3 source was not used (its Tripo rig was broken above the waist).
+- **QA:** GitHub: tsc (known errors only), vitest 86 files, build, stamp, deploy, /version. Live: `blokbek.glb` 725,076 B,
+  new portraits served; `/`, `/home`, `/lesson/frac-add-unlike`, `/api/health` → 200.
+- **Note:** the new look is close to Ravshan's design (red hair, headphones, light jacket; locked tutor). Owner may restyle Ravshan later.
+- **Voice provider:** blind test 5 Dec (VoiceLab vs ElevenLabs v4 Turbo / v4): ElevenLabs first sound 0.27 s vs ~7 s, but the owner
+  chose VoiceLab for Uzbek quality. Speed for new questions must come from VoiceLab streaming, caching and UI.
