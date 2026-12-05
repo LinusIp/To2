@@ -2213,3 +2213,21 @@ Branch `worktree-agent-aac15f0da3e73f7a3` (base `claude/start-3e8a21`, merged up
   that page for ANY failed page load, HTTP 5xx included (e.g. a free-plan CPU-limit error on a cold start). APK via GitHub Actions.
 - **QA:** release.mjs vitest 1113 passed / 1 skipped, build, deploy 190 s. Live: `<title>Buddy — SI ustoz</title>`, key routes 200.
 - **Note:** the pre-voiced off-topic line still says "men matematika ustozingman" (changing it needs new TTS).
+
+## 🚀 Release ff1444a (orchestrator, 5 Dec 2026) — tutor speed + mic, step aside, wave 2, Blokbek v2 — first release from GitHub Actions
+- **Live:** `ff1444a` (`dirty:false`). Rollback: `01c3b12`. First release built and deployed by `.github/workflows/release.yml`
+  (`node scripts/release.mjs --ci-only`), nothing built on the owner's laptop. Secrets `CLOUDFLARE_API_TOKEN` (custom token:
+  Workers Scripts / D1 / Workers KV Storage Edit + Account Settings Read, one account) and `CLOUDFLARE_ACCOUNT_ID` added by the owner.
+- **Ships:** `fix/answer-speed` (streamed answers, parallel voices, filler lines + held think pose, local answer check, mic kept
+  open in lessons, canonical question keys, 28 s server budget; report `docs/plan/answer-speed/report.md`), `fix/tutor-step-aside`
+  (steps aside after his chalk; chalk covered while still 7–11 % → 1–2 %), `fix/app-feel-sweep` (wave 2), `art/blokbek-v2`
+  (Blokbek rebuilt from the 4K Tripo source, chin repainted in skin, portraits re-rendered).
+- **Merge:** step-aside and answer-speed both edited `runner.ts` / `runner.test.ts`; kept both (answer-speed's `ask()` line, both test blocks).
+- **QA:** GitHub: tsc (only the known worker-type errors), vitest 86 files / 1162 passed / 1 skipped, build, stamp, deploy, /version.
+  Live: `/`, `/home`, `/lesson/frac-add-unlike`, `/maxfiylik`, `/api/health` → 200. D1 108 MB / 500 MB.
+- **Brand-new questions measured on production after the release** (6 unwarmed questions, 3 tutors, all answered by the LLM):
+  first answer step median 6.0 s (4.8–9.6 s); fresh voice of the first line median 7.2 s (5.9–13.1 s, same for 4-word lines);
+  so the answer's voice starts at median 12.1 s (12.0–21.3 s). The pre-voiced filler plays at ~0.4 s to cover the wait.
+  Warmed / repeated / reworded questions: 0.4–0.8 s (bench-after-warm). Still to do: re-warm (`warm-answers.mjs --only answers
+  --label warm-prod-2`, 0 credits) so the warmed v4 answers fill the v5 keys.
+- **Pending:** the cold-start CPU session never pushed a branch. Blokbek's new look (t4 source, f296265) is being rebuilt on `art/blokbek-v2`.
