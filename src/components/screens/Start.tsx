@@ -53,7 +53,8 @@ export function Splash() {
     <Main className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-brand px-8 text-center text-white" data-testid="splash" aria-busy="true">
       {/* the mockup's full-body wave, 190 px wide (600×800 art → 253 px tall) */}
       <img src={waveFull("ziyo")} alt="" width={190} height={253} className="v4s-float h-auto w-[190px]" />
-      <div className="mt-[18px] text-[56px] leading-none font-black tracking-tight lowercase">{brand.name}</div>
+      {/* the screen's one h1 (Splash replaces Welcome, never shows with it) */}
+      <h1 className="m-0 mt-[18px] text-[56px] leading-none font-black tracking-tight lowercase">{brand.name}</h1>
       <p className="m-0 mt-4 text-[17px] font-extrabold text-white">{sx.splash.tagline}</p>
       <div className="absolute bottom-[calc(72px+env(safe-area-inset-bottom))] h-1.5 w-[90px] overflow-hidden rounded-pill bg-white/30" role="progressbar" aria-label={sx.splash.loading}>
         <span className="block h-full w-1/2 rounded-pill bg-white" />
