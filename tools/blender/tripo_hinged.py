@@ -26,20 +26,39 @@ P = {
     "ziyo": dict(sw=0.14, arm=(0.54, 0.68), crotch=0.37, neck=0.668, tip=0.49, head_x=0.215, hood_to_body=False, hair_to_head=False,
                      mouth=(-0.036, 0.032, 0.712, 0.743), eyes=(-0.084, 0.084, 0.756, 0.803),
                      mouth_dark=(0.20, 0.10, 0.06), mouth_red=(0.80, 0.33, 0.28)),
-    # Blokbek v2 (5 Dec 2026): new Tripo model tools/blender/sources/blokbek_t2.glb (19.3k tris, ~0.99 m, arm span 1.0 m).
-    # Measured with measure() + analysis_renders() (docs/plan/blokbek-v2/). Head block = x -0.108..0.115, chin z 0.695,
-    # hairline 0.846, top 0.99; skin neck 0.659..0.695 inside the hood (hood up to ~0.735 at the back); torso half-width
-    # 0.131..0.138; sleeves z 0.579..0.713, hands |x| 0.425..0.50; legs split below z 0.30.
-    #   neck 0.657 = collar line (the skin neck goes with the head, the cut + neck plug stay hidden in the hood);
-    #   plug_band 0.02 = only the neck cap is extruded, never the chin underside (that stretched a dark wall = "shadowy chin");
-    #   chin = repaint the head block's underside / bottom edge in skin (Tripo baked it hair-brown, reads as a beard);
-    #   rest_smile = calm closed smile instead of the painted open smile with tongue (the 4 Dec approved look);
-    #   lid_grey = the lids also cover the grey eye whites.
-    "blokbek": dict(sw=0.155, arm=(0.58, 0.71), arm_pad=0.015, crotch=0.30, neck=0.657, tip=0.495,
-                    hood_to_body=True, hood_band=0.08, hair_to_head=False, plug_band=0.02,
-                    mouth=(-0.040, 0.042, 0.720, 0.757), eyes=(-0.077, 0.079, 0.775, 0.820),
-                    chin=dict(z=0.695, halfw=0.106), rest_smile=True, lid_grey=True, skin_cheeks=True, follow_face=True,
-                    local_fill=True, back_clean=dict(z=(0.50, 0.64), halfw=0.10)),
+    # Blokbek t4 (5 Dec 2026, NEW LOOK): tools/blender/sources/blokbek_t4.glb — red curly hair, black over-ear headphones,
+    # light grey hoodie with the hood lying around the neck, dark cargo pants. 13,825 tris, own UVs + 4096 px texture.
+    # Built by tripo_fix.rebuild_own_uv (Route C: no decimate, no new UVs, no re-bake). Measured (analysis_*_t4.png):
+    # face block x -0.105..0.103, chin z 0.672, skin neck |x| < 0.045 down to 0.625; ear cups |x| 0.135..0.187,
+    # z 0.706..0.87 (+ headband over the top) → above the arm band, so they stay with the head; hair up to |x| 0.157.
+    # Sleeves z 0.536..0.660 (hands 0.597..0.641, to |x| 0.466); torso half-width 0.12..0.133; hood + dark lining
+    # around the neck z 0.60..0.70, |x| <= 0.153; legs split below z 0.31. Painted mouth = a closed smile:
+    # x -0.030..0.029, z 0.707..0.720 (used as mouth_rest as painted); eyes z 0.746..0.794 (white whites).
+    #   hood_grey_top 0.71 = grey hood faces above the neck cut go to the body; below_chin 0.669 = under the chin only the
+    #   skin neck stays with the head (the dark collar lining goes to the body); local_caps = cut caps take the colour
+    #   of the faces next to them (own UVs: a nearby patch of the same colour), tex_export 2048 = 2048 px in the GLB.
+    "blokbek": dict(sw=0.158, arm=(0.54, 0.66), arm_pad=0.01, crotch=0.31, neck=0.63, tip=0.46,
+                    hood_to_body=False, hair_to_head=False, hood_grey_top=0.71, below_chin=0.669, plug_band=0.015,
+                    mouth=(-0.034, 0.034, 0.703, 0.723), eyes=(-0.080, 0.080, 0.746, 0.794),
+                    mouth_dark=(0.25, 0.11, 0.085), mouth_red=(0.78, 0.32, 0.26),
+                    skin_cheeks=True, follow_face=True, local_fill=True, local_caps=True,
+                    tex_export=2048, jpeg_q=(85, 80), max_bytes=1_300_000,
+                    island_min=0.004, drop_walls=True, keep_orient=True, src_normals=True,
+                    collar_sink=(0.62, 0.10)),  # t4's curls, pockets and laces are small separate blocks: keep all but specks
+    # # Blokbek v2 (5 Dec 2026): new Tripo model tools/blender/sources/blokbek_t2.glb (19.3k tris, ~0.99 m, arm span 1.0 m).
+    # # Measured with measure() + analysis_renders() (docs/plan/blokbek-v2/). Head block = x -0.108..0.115, chin z 0.695,
+    # # hairline 0.846, top 0.99; skin neck 0.659..0.695 inside the hood (hood up to ~0.735 at the back); torso half-width
+    # # 0.131..0.138; sleeves z 0.579..0.713, hands |x| 0.425..0.50; legs split below z 0.30.
+    # #   neck 0.657 = collar line (the skin neck goes with the head, the cut + neck plug stay hidden in the hood);
+    # #   plug_band 0.02 = only the neck cap is extruded, never the chin underside (that stretched a dark wall = "shadowy chin");
+    # #   chin = repaint the head block's underside / bottom edge in skin (Tripo baked it hair-brown, reads as a beard);
+    # #   rest_smile = calm closed smile instead of the painted open smile with tongue (the 4 Dec approved look);
+    # #   lid_grey = the lids also cover the grey eye whites.
+    # "blokbek": dict(sw=0.155, arm=(0.58, 0.71), arm_pad=0.015, crotch=0.30, neck=0.657, tip=0.495,
+    #                 hood_to_body=True, hood_band=0.08, hair_to_head=False, plug_band=0.02,
+    #                 mouth=(-0.040, 0.042, 0.720, 0.757), eyes=(-0.077, 0.079, 0.775, 0.820),
+    #                 chin=dict(z=0.695, halfw=0.106), rest_smile=True, lid_grey=True, skin_cheeks=True, follow_face=True,
+    #                 local_fill=True, back_clean=dict(z=(0.50, 0.64), halfw=0.10)),
     # Blokbek v1 (old model public/models/raw/blokbek_t.glb, until 5 Dec 2026):
     # "blokbek": dict(sw=0.152, arm=(0.56, 0.69), crotch=0.29, neck=0.685, hood_to_body=True, hair_to_head=False,
     #                 mouth=(-0.039, 0.039, 0.709, 0.745), eyes=(-0.078, 0.076, 0.762, 0.801)),
@@ -60,6 +79,10 @@ def _face_colour(f, uvl, px):
 
 def _is_hoodie_black(c):
     return c.max() < 0.16 and abs(c[0] - c[2]) < 0.035
+
+
+def _is_grey(c):
+    return (c.max() - c.min()) < 0.12 and c.mean() > 0.35
 
 
 def _is_skin(c):
@@ -112,6 +135,10 @@ def classify(low, p):
             part = "legL" if c.x < 0 else "legR"
         elif c.z >= neck:
             part = "head"
+            if p.get("hood_grey_top") and c.z < p["hood_grey_top"]:
+                col = _face_colour(f, uvl, px)
+                if _is_grey(col): part = "body"
+                elif p.get("below_chin") and c.z < p["below_chin"] and abs(c.x) < 0.12 and not _is_skin(col): part = "body"
             if p.get("hood_to_body") and c.z < neck + p.get("hood_band", 0.06):
                 col = _face_colour(f, uvl, px)
                 if _is_hoodie_black(col): part = "body"
@@ -145,6 +172,13 @@ def _best_uv(bm, px):
 
 
 LOCAL_FILL = False  # set per character by build_hinged (P[...]["local_fill"])
+LOCAL_CAPS = False  # P[...]["local_caps"]: the cut-plane caps too (else they get the part's dark colour)
+ORIENT = None       # P[...]["keep_orient"]: (BVH, normals) of the source; recalc_face_normals guesses wrong on
+                    # self-intersecting blocks (hair), so faces still on the source surface take the source's side
+NORMALS = None      # P[...]["src_normals"]: (BVH, per-face corners) of the source: every part keeps the source's
+                    # own split normals (its weld + Auto Smooth would smear them into diagonal shading on the hair)
+DROP_WALLS = False  # P[...]["drop_walls"]: closed blocks that touch along an edge are split apart (_split_fins)
+                    # before the fin cut, which would otherwise delete their outer faces (holes on the hair)
 
 
 def _uv_centre(f, uvl):
@@ -184,7 +218,7 @@ def _cap(bm, px, planes=(), all_open=False):
     if new:
         tri = bmesh.ops.triangulate(bm, faces=new)
         new = tri.get("faces", new)
-        if LOCAL_FILL and all_open:
+        if LOCAL_FILL and (all_open or LOCAL_CAPS):
             _local_uvs(bm, new, uvl)
         elif best:
             for f in new:
@@ -273,6 +307,33 @@ def _boundary_loops(bm):
     return out
 
 
+def sunk_fill(bm, px, zmin, dz, min_w=0.15):
+    """Body collar (P["collar_sink"] = (zmin, dz)): the wide open loop around the neck (centre above zmin, wider
+    than min_w) is closed with a fan to a point dz BELOW its centre, in the part's dark lid colour: it reads as the
+    hood's dark lining, like the source's V under the chin. holes_fill would stretch a flat grey sheet across the
+    collar opening, right in front of the neck."""
+    uvl = bm.loops.layers.uv.active
+    best = _best_uv(bm, px)
+    n = 0
+    for loop in _boundary_loops(bm):
+        vs = {v for e in loop for v in e.verts}
+        c = sum((v.co for v in vs), V()) / len(vs)
+        xs = [v.co.x for v in vs]
+        if c.z < zmin or max(xs) - min(xs) < min_w: continue
+        cv = bm.verts.new(c - V((0, 0, dz)))
+        for e in loop:
+            l = e.link_loops[0]
+            a, b = l.vert, l.link_loop_next.vert
+            try:
+                f = bm.faces.new((b, a, cv))
+            except ValueError:
+                continue
+            if best:
+                for fl in f.loops: fl[uvl].uv = best
+            n += 1
+    return n
+
+
 def fan_fill(bm, px):
     """Close every open loop with a fan to its centre. Unlike holes_fill this never fails (twisted loops along
     colour-based cuts such as Lola's hair); the fan sits inside the part, where nobody sees it."""
@@ -298,8 +359,37 @@ def fan_fill(bm, px):
     return n
 
 
+def _split_fins(bm):
+    """Two closed blocks that touch along an edge (or a vertex) share it after the weld: the edge gets 4 faces and
+    the fin cut would delete the blocks' big outer faces (holes). Instead give every solid its own copy: faces
+    connected through ordinary (2-face) edges form one solid; each solid that touches a fin is split off."""
+    fin = [e for e in bm.edges if len(e.link_faces) > 2]
+    bow = [v for v in bm.verts if v.link_faces and not v.is_manifold and all(len(e.link_faces) <= 2 for e in v.link_edges)]
+    if not fin and not bow: return 0
+    bm.faces.index_update()
+    comp, n = {}, 0
+    for f0 in bm.faces:
+        if f0 in comp: continue
+        stack = [f0]; comp[f0] = n
+        while stack:
+            f = stack.pop()
+            for e in f.edges:
+                if len(e.link_faces) != 2: continue
+                for g in e.link_faces:
+                    if g not in comp: comp[g] = n; stack.append(g)
+        n += 1
+    touch = {comp[f] for e in fin for f in e.link_faces} | {comp[f] for v in bow for f in v.link_faces}
+    groups = {}
+    for f, c in comp.items():
+        if c in touch: groups.setdefault(c, []).append(f)
+    for c, fs in list(groups.items())[1:]:
+        bmesh.ops.split(bm, geom=fs, use_only_faces=False)
+    return len(groups)
+
+
 def repair_manifold(bm, px, rounds=8):
     """M2: dedupe faces, cut away fins (edges with >2 faces) and bow-tie verts, then close every loop."""
+    if DROP_WALLS: _split_fins(bm)
     for _ in range(rounds):
         bm.verts.index_update()
         seen = set(); dup = []
@@ -317,10 +407,10 @@ def repair_manifold(bm, px, rounds=8):
             nb = sum(1 for e in v.link_edges if e.is_boundary)
             if nb not in (0, 2) or (nb == 0 and not v.is_manifold): bad.update(v.link_faces)
         if bad: bmesh.ops.delete(bm, geom=list(bad), context="FACES")
-        weld(bm)
+        weld(bm); _split_fins(bm) if DROP_WALLS else None
         if not any(e.is_boundary for e in bm.edges) and nonmanifold(bm) == 0: break
         _cap(bm, px, all_open=True)
-        weld(bm)
+        weld(bm); _split_fins(bm) if DROP_WALLS else None
         fan_fill(bm, px)
         if nonmanifold(bm) == 0: break
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
@@ -329,13 +419,66 @@ def repair_manifold(bm, px, rounds=8):
 def clean_part(bm, px, name, p=None):
     """Weld → drop slivers → cap the cut planes → close everything else → (head) neck plug → outward normals."""
     weld(bm)
-    dropped = drop_small_islands(bm)
+    dropped = drop_small_islands(bm, (p or {}).get("island_min", ISLAND_MIN))
     _cap(bm, px, PLANES)
+    sunk = 0
+    if name == "body" and p and p.get("collar_sink"):
+        sunk = sunk_fill(bm, px, *p["collar_sink"])
     repair_manifold(bm, px)
     plug = neck_plug(bm, p["neck"], band=p.get("plug_band", 0.07)) if (name == "head" and p and NECK_PLUG) else 0
     if plug: repair_manifold(bm, px)  # the extrude can touch a fan-filled loop → re-close
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
-    return {"dropped": dropped, "plug": plug, "nonmanifold": nonmanifold(bm)}
+    flipped = _orient(bm) if ORIENT else 0
+    return {"dropped": dropped, "plug": plug, "nonmanifold": nonmanifold(bm), "flipped": flipped, "sunk": sunk}
+
+
+def _orient(bm, tol=0.0005):
+    tree, normals = ORIENT
+    bm.normal_update(); n = 0
+    for f in bm.faces:
+        loc, _, i, d = tree.find_nearest(f.calc_center_median())
+        if i is not None and d < tol and f.normal.dot(normals[i]) < -0.5:
+            f.normal_flip(); n += 1
+    bm.normal_update()
+    return n
+
+
+def _src_normals(ob, tol=0.0005):
+    """Custom split normals from the source: a face on the source surface takes, per corner, the normal of the
+    nearest corner of the nearest source face; faces added by the clean-up (caps, fills) stay flat."""
+    tree, polys = NORMALS
+    me, mw = ob.data, ob.matrix_world
+    me.shade_smooth()
+    out = [None] * len(me.loops); hit = 0
+    for poly in me.polygons:
+        loc, _, i, d = tree.find_nearest(mw @ poly.center)
+        ok = i is not None and d < tol and polys[i][0].dot(poly.normal) > 0.5
+        hit += ok
+        for li in poly.loop_indices:
+            if not ok: out[li] = poly.normal.copy(); continue
+            co = mw @ me.vertices[me.loops[li].vertex_index].co
+            out[li] = min(polys[i][1], key=lambda c: (c[0] - co).length_squared)[1]
+    me.normals_split_custom_set([tuple(n) for n in out])
+    return hit
+
+
+def _match_normals(quads, head_ob):
+    """With src_normals the face under the mouth/lid quads is shaded by the source's own normals; a flat quad then
+    reads as a lighter box. Each quad corner takes the head's corner normal nearest to it."""
+    from mathutils.bvhtree import BVHTree
+    me, mw = head_ob.data, head_ob.matrix_world
+    tree = BVHTree.FromPolygons([mw @ v.co for v in me.vertices], [pl.vertices[:] for pl in me.polygons])
+    cn = me.corner_normals; rot = mw.to_3x3().inverted().transposed()
+    for q in quads:
+        qm, qw = q.data, q.matrix_world; qrot = qw.to_3x3().transposed()  # world → quad local (rotation only)
+        q.data.shade_smooth(); out = []
+        for l in qm.loops:
+            co = qw @ qm.vertices[l.vertex_index].co
+            _, _, i, _ = tree.find_nearest(co)
+            pl = me.polygons[i]
+            li = min(pl.loop_indices, key=lambda k: (mw @ me.vertices[me.loops[k].vertex_index].co - co).length_squared)
+            out.append(tuple((qrot @ (rot @ cn[li].vector)).normalized()))
+        qm.normals_split_custom_set(out)
 
 
 def harden(obs, angle=30.0):
@@ -362,6 +505,7 @@ def split_parts(low, lab, p=None):
         bmesh.ops.delete(bm, geom=[f for f in bm.faces if lab[f.index] != name], context="FACES")
         CLEAN[name] = clean_part(bm, px, name, p)
         bm.to_mesh(ob.data); bm.free()
+        if NORMALS: CLEAN[name]["src_normals"] = _src_normals(ob)
         parts[name] = ob
     bpy.data.objects.remove(low, do_unlink=True)
     return parts
@@ -649,6 +793,7 @@ def face_parts(head_ob, p):
         below = a[min(a.shape[0] - 1, z1p + 3):min(a.shape[0], z1p + 9), x0p:x1p, :3].reshape(-1, 3)
         below = below[below.mean(1) > 0.35]
         sk = np.median(below, axis=0) if len(below) else skin
+        if p.get("skin_cheeks"): sk = skin  # same cheek skin as the mouth frames (no lighter square on a blink)
         lh, lw = z1p - z0p, x1p - x0p
         lid = np.ones((lh, lw, 4), dtype=np.float32); lid[:, :, :3] = sk
         ly = int(lh * 0.6); lid[max(0, ly - u // 2):ly + u // 2 + 1, 1:lw - 1, :3] = dark if not p.get("mouth_dark") else np.array(p["mouth_dark"])
@@ -708,7 +853,24 @@ def assemble(parts, hinges, p, faces):
 TEX_EXPORT = 1024  # M8: the web GLB gets a 1024 px body texture (2048 stays in the scene for the portraits)
 
 
-def export(cid, root):
+def _resize_lanczos(img, size, name):
+    """Downscale a Blender image with Pillow's Lanczos filter (Blender's image.scale smears tiny UV pieces together)."""
+    from PIL import Image as PImage
+    W, H = img.size
+    a = np.empty(W * H * 4, dtype=np.float32); img.pixels.foreach_get(a)
+    rgb = (np.clip(a.reshape(H, W, 4)[::-1, :, :3], 0, 1) * 255 + 0.5).astype(np.uint8)
+    pim = PImage.fromarray(rgb, "RGB").resize((size, size), PImage.LANCZOS)
+    out = np.ones((size, size, 4), dtype=np.float32); out[:, :, :3] = np.asarray(pim, dtype=np.float32)[::-1] / 255
+    small = bpy.data.images.get(name) or bpy.data.images.new(name, size, size, alpha=False)
+    if tuple(small.size) != (size, size): small.scale(size, size)
+    small.pixels.foreach_set(out.ravel()); small.update(); small.pack()
+    return small, pim
+
+
+def export(cid, root, p=None):
+    p = p or {}
+    if p.get("tex_export"):
+        return _export_sized(cid, root, p)
     sel = [root] + list(root.children_recursive)
     for o in bpy.data.objects: o.select_set(o in sel)
     out = os.path.join(OUT, f"{cid}.glb")
@@ -731,11 +893,56 @@ def export(cid, root):
     return out
 
 
+def _export_sized(cid, root, p):
+    """tex_export px body texture (Lanczos), JPEG quality p["jpeg_q"][0], then the next one while the GLB is over max_bytes."""
+    sel = [root] + list(root.children_recursive)
+    for o in bpy.data.objects: o.select_set(o in sel)
+    out = os.path.join(OUT, f"{cid}.glb"); size = p["tex_export"]
+    swaps = []
+    for o in sel:
+        if o.type != "MESH" or not o.active_material or not o.active_material.node_tree: continue
+        for n in o.active_material.node_tree.nodes:
+            if n.type == "TEX_IMAGE" and n.image and n.image.size[0] > size:
+                nm = n.image.name + f"_web{size}"
+                small = bpy.data.images.get(nm)
+                if not small:
+                    small, pim = _resize_lanczos(n.image, size, nm)
+                    pim.save(os.path.join(OUT, f"{cid}_tex.jpg"), quality=90)  # reference copy of the shipped texture
+                swaps.append((n, n.image)); n.image = small
+    try:
+        for q in p.get("jpeg_q", (85,)):
+            bpy.ops.export_scene.gltf(filepath=out, use_selection=True, export_format="GLB", export_animations=False,
+                                      export_image_format="JPEG", export_jpeg_quality=q, export_yup=True,
+                                      export_draco_mesh_compression_enable=True, export_draco_mesh_compression_level=7,
+                                      export_draco_position_quantization=14, export_draco_texcoord_quantization=12)
+            CLEAN["export"] = {"jpeg_q": q, "bytes": os.path.getsize(out), "tex": size}
+            if os.path.getsize(out) <= p.get("max_bytes", 1 << 40): break
+    finally:
+        for n, im in swaps: n.image = im
+    return out
+
+
 def build_hinged(cid, p=None):
     p = p or P[cid]
-    global LOCAL_FILL
-    LOCAL_FILL = bool(p.get("local_fill"))
+    global LOCAL_FILL, LOCAL_CAPS, DROP_WALLS, ORIENT, NORMALS
+    LOCAL_FILL = bool(p.get("local_fill")); LOCAL_CAPS = bool(p.get("local_caps")); DROP_WALLS = bool(p.get("drop_walls"))
     src = bpy.data.objects["low"]
+    ORIENT = None
+    if p.get("keep_orient"):
+        from mathutils.bvhtree import BVHTree
+        sb = bmesh.new(); sb.from_mesh(src.data); sb.transform(src.matrix_world); sb.normal_update()
+        ORIENT = (BVHTree.FromBMesh(sb), [f.normal.copy() for f in sb.faces]); sb.free()
+    NORMALS = None
+    if p.get("src_normals"):
+        from mathutils.bvhtree import BVHTree
+        ref = bpy.data.objects.get("low_ref", src)  # tripo_fix.rebuild_own_uv keeps an unwelded copy
+        me, mw = ref.data, ref.matrix_world
+        rot = mw.to_3x3().inverted().transposed()
+        cn = me.corner_normals
+        polys = [((rot @ pl.normal).normalized(),
+                  [(mw @ me.vertices[me.loops[li].vertex_index].co, (rot @ cn[li].vector).normalized()) for li in pl.loop_indices])
+                 for pl in me.polygons]
+        NORMALS = (BVHTree.FromPolygons([mw @ v.co for v in me.vertices], [pl.vertices[:] for pl in me.polygons]), polys)
     low = src.copy(); low.data = src.data.copy(); bpy.context.scene.collection.objects.link(low)
     src.hide_render = True; src.hide_viewport = True; src.name = "low_src"
     if p.get("chin"): CLEAN["chin_fix"] = fix_chin(src, p)
@@ -745,15 +952,16 @@ def build_hinged(cid, p=None):
     parts = split_parts(low, lab, p)
     hinges = hang_arms(parts, p, xe)
     faces = face_parts(parts["head"], p)
+    if NORMALS: _match_normals(faces, parts["head"])
     need = {"mouth_rest", "mouth_0", "mouth_1", "mouth_2", "mouth_3", "lid_L", "lid_R"}  # glbTutor.ts REQUIRED
     if need - {o.name for o in faces}:
         raise RuntimeError(f"{cid}: face nodes missing: {sorted(need - {o.name for o in faces})}")
     root, E = assemble(parts, hinges, p, faces)
-    harden(parts.values())  # M5 (face quads stay flat)
+    if not p.get("src_normals"): harden(parts.values(), p.get("smooth_angle", 30.0))  # M5 (face quads stay flat)
     bad = {k: v["nonmanifold"] for k, v in CLEAN.items() if v.get("nonmanifold")}
     if bad:
         raise RuntimeError(f"{cid}: parts still open (non-manifold edges) — fix by hand before export: {bad}")
-    out = export(cid, root)
+    out = export(cid, root, p)
     tris = {k: sum(len(pl.vertices) - 2 for pl in v.data.polygons) for k, v in parts.items()}
     return {"glb": out, "bytes": os.path.getsize(out), "tris": sum(tris.values()), "parts": tris, "clean": dict(CLEAN)}
 

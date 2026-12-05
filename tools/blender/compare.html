@@ -1,0 +1,72 @@
+<!doctype html>
+<!-- To2 — source GLB vs shipped tutor GLB in three.js, same lights / tone / scale as the lesson (tutor3d.ts "neutral").
+     Serve the repo root (e.g. `python3 -m http.server 8765`) and open /tools/blender/compare.html?id=blokbek&src=blokbek_t4
+     window.shot(model, view) renders one 600×600 close-up: model "src" | "glb"; view "front" | "side" | "back" | "hand";
+     optional at = [x, y, half, [dx, dy, dz]] in stage px for any other close-up. -->
+<html><head><meta charset="utf-8"><title>tutor compare</title>
+<style>body{margin:0;background:#2c2f38}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
+const q = new URLSearchParams(location.search);
+const id = q.get("id") ?? "blokbek", srcName = q.get("src") ?? "blokbek_t4";
+const S = 770; // metres → stage px (tripo_hinged.SCALE)
+const W = 600;
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W, W); renderer.setPixelRatio(1);
+renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.18;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x2c2f38);
+const PI = Math.PI;
+scene.add(new THREE.HemisphereLight(0xf7f6f3, 0x8a8580, 1.45 * PI));
+const key = new THREE.DirectionalLight(0xfff3e4, 0.6 * PI); key.position.set(-700, 900, 900);
+const fill = new THREE.DirectionalLight(0x9fc3ff, 0.32 * PI); fill.position.set(900, 200, 600);
+const rim = new THREE.DirectionalLight(0xffffff, 0.4 * PI); rim.position.set(300, 600, -900);
+scene.add(key, fill, rim);
+const loader = new GLTFLoader().setDRACOLoader(new DRACOLoader().setDecoderPath("/public/draco/"));
+function prep(root) {
+  root.traverse((o) => {
+    if (!o.isMesh) return;
+    o.frustumCulled = false;
+    for (const m of [].concat(o.material)) {
+      if (q.get("flat")) m.flatShading = true;
+      if ("roughness" in m) { m.roughness = 0.85; m.metalness = 0; m.roughnessMap = null; m.metalnessMap = null; m.normalMap = null; m.needsUpdate = true; }
+      if (m.map) { m.map.colorSpace = THREE.SRGBColorSpace; if (/^(mouth_|lid_)/.test(o.name) || /^(mouth_|lid_)/.test(o.parent?.name ?? "")) m.map.magFilter = THREE.NearestFilter; }
+    }
+  });
+  // as in the lesson at rest: only mouth_rest of the face frames is shown (glbTutor.ts toggles the others)
+  root.traverse((o) => { if (/^(mouth_[0-3]|lid_[LR])$/.test(o.name)) o.visible = false; });
+  return root;
+}
+const [src, glb] = await Promise.all([
+  loader.loadAsync(`/tools/blender/sources/${srcName}.glb`), loader.loadAsync(`/public/models/tripo/${id}.glb`),
+]);
+const M = { src: prep(src.scene), glb: prep(glb.scene) };
+M.src.scale.setScalar(S);
+for (const r of Object.values(M)) { r.visible = false; scene.add(r); }
+const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 10000);
+const wp = (r, n) => { const o = r.getObjectByName(n); return o ? o.getWorldPosition(new THREE.Vector3()) : null; };
+window.M = M;
+window.shot = (model, view, at) => {
+  for (const [k, r] of Object.entries(M)) r.visible = k === model;
+  const r = M[model]; r.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(r); const top = box.max.y;
+  let c = new THREE.Vector3(0, top - 150, 0), half = 160, dir = new THREE.Vector3(0, 0, 1);
+  if (view === "side") dir.set(1, 0, 0);
+  if (view === "back") { dir.set(0, 0, -1); c.y = top - 260; half = 200; }
+  if (view === "hand") {
+    half = 70;
+    if (model === "glb") { c = wp(r, "chalkW").add(wp(r, "elW")).multiplyScalar(0.5); c.y = wp(r, "chalkW").y + 25; }
+    else { c.set(-0.40 * S, 0.62 * S, 0); } // T-pose: the screen-left hand
+  }
+  if (at) { c.set(at[0], at[1], 0); half = at[2]; dir.set(...(at[3] ?? [0, 0, 1])); } // stage px: x, y (up), half-size, view dir
+  cam.left = -half; cam.right = half; cam.top = half; cam.bottom = -half; cam.updateProjectionMatrix();
+  cam.position.copy(c).addScaledVector(dir, 3000); cam.lookAt(c);
+  renderer.render(scene, cam);
+  return true;
+};
+window.ready = true;
+</script></body></html>
