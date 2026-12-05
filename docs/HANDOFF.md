@@ -131,23 +131,55 @@ reason} with NO personal data.
    - full e2e on its OWN mock dev server: `.claude/launch.json` config `to2-integration-mock` = `pnpm dev --port 5181 --strictPort` in
      a folder with NO `.dev.vars`, then `E2E_BASE=http://localhost:5181 pnpm e2e` (44 tests incl. a11y and tower)
    - phone check at 390×844 (browser pane or `scripts/v2-compare.mjs`)
-3. `git merge origin/main` (fast-forward check), then `git push origin HEAD:main`.
-4. **`node scripts/release.mjs`**:
-   - `git pull --rebase`
-   - clean worktree of HEAD
-   - `pnpm install --frozen-lockfile`
-   - vitest
-   - `git push`
-   - `pnpm build`
-   - `scripts/deploy.mjs` (wrangler, this machine's `wrangler login`)
-   - polls `/version` until it shows HEAD with `dirty:false`
+   - Laptop-light alternative for tsc + vitest + build: push the integration branch and run
+     `gh workflow run release.yml --ref <branch> -f dry_run=true` (GitHub builds it, nothing is deployed; `gh run watch` to follow).
+3. `git merge origin/main` (the release refuses anything that is not a fast-forward of origin/main).
+4. **`node scripts/release.mjs`** — GitHub builds and deploys, the laptop only pushes and waits (since 5 Dec 2026):
+   - checks `gh auth status` and that origin/main is an ancestor of HEAD (fast-forward)
+   - `git push origin HEAD:main`
+   - `gh workflow run release.yml --ref main -f expected_sha=<HEAD>` and `gh run watch` until it ends
+   - the workflow (`.github/workflows/release.yml`, ubuntu runner): checks main is still `<HEAD>` → `pnpm install --frozen-lockfile`
+     (pnpm 12.21.0, Node 24) → `node scripts/tsc-ci.mjs` (tsc; the 2 known worker-type files are allowed, any other error fails)
+     → `pnpm vitest run` → `pnpm build` → checks the bundle carries the commit and the tree is clean → `scripts/deploy.mjs`
+     (wrangler with the repo secrets) → polls `<production.json url>/version` until it shows the commit with `dirty:false`
+   - then one more `/version` check from the laptop
+   - `concurrency: release-production`: a second release waits for the running one (never two deploys at once)
+   - options: `--dry-run` (push + everything except the deploy), `--no-push` (release origin/main, HEAD must equal it),
+     `--ci-only` (release origin/main as it is, no checks of this folder)
+   - **Emergency only** (Actions down / secrets missing): `node scripts/release.mjs --local` = the old laptop path (pull --rebase →
+     clean worktree → install → vitest → push → build → deploy with this machine's `wrangler login` → `/version`). Heavy: avoid.
+   - `/version` stamping is unchanged: `vite.config.ts` writes `git rev-parse HEAD` + `git status` of the clean checkout.
 5. Free production checks:
    - `curl …/version`
    - the key routes return 200
    - `node scripts/demo-check.mjs 1 --no-gen=blokbek,lola,ziyo` (cached audio only; expect 72/72 cached-v2)
    - `curl …/dev/credits` (spend today, by source)
 6. Record it in REPORT.md (a release section) and docs/AGENTS.md (production commit, statuses), then push (docs-only, no redeploy).
-- **Rollback:** check out the last good commit (currently `63ccea8`; before it `916f359`) and run release.mjs from there.
+- **Rollback:** fastest, no build: `pnpm wrangler rollback` (previous Cloudflare deployment; or dashboard → Workers → to2 →
+  Deployments → Rollback), then check `/version`. Then fix forward: `git revert <bad commits>` and `node scripts/release.mjs`
+  (an old commit is not a fast-forward of main, so the CI release won't deploy it directly). Last known good: `63ccea8`, before it `916f359`.
+
+### 2a. One-time setup for CI releases (the owner does this; agents never see or set the values)
+1. **Cloudflare API token** — dash.cloudflare.com → My Profile → API Tokens → Create Token → **Create Custom Token**:
+   - Name: `to2-github-release`
+   - Permissions (all **Account** level):
+     - `Workers Scripts` → **Edit** — required: uploads the worker + static assets, keeps the workers.dev route
+     - `D1` → **Edit** — the `DB` binding (and `wrangler d1 migrations apply --remote` if CI ever runs migrations)
+     - `Workers KV Storage` → **Edit** — the `KV` binding
+     - `Account Settings` → **Read** — wrangler reads the account
+   - Account Resources: **Include → only the To2 account**. Zone Resources: none (we deploy to `*.workers.dev`, no custom domain).
+   - Client IP filtering: leave empty (GitHub runners change IPs). TTL: optional (e.g. 6 months; renew = replace the secret).
+   - Not needed: R2 (not enabled), Pages, Zone/DNS, Workers Routes, User Details, Memberships.
+   - Copy the token once (it is shown only once).
+2. **Account ID** — dashboard → Workers & Pages → right column "Account ID" (or `pnpm wrangler whoami`).
+3. **Add the 2 repository secrets** (github.com/LinusIp/To2 → Settings → Secrets and variables → Actions → New repository secret,
+   or `gh secret set CLOUDFLARE_API_TOKEN` / `gh secret set CLOUDFLARE_ACCOUNT_ID`, which ask for the value without echoing it):
+   - `CLOUDFLARE_API_TOKEN` = the token
+   - `CLOUDFLARE_ACCOUNT_ID` = the account id
+4. The workflow must be on `main` before `gh workflow run` can start it. First run: `node scripts/release.mjs --dry-run`
+   (proves install/tsc/tests/build on Linux, deploys nothing), then a real `node scripts/release.mjs`.
+- App secrets (`VOICELAB_API_KEY`, `DEV_REPORTS_KEY`, …) are **not** in GitHub: they stay Worker secrets on Cloudflare
+  (`pnpm wrangler secret put`), and `wrangler deploy` keeps them.
 
 ## 3. Budget, secrets and data rules
 - **VoiceLab credits:**

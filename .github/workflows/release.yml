@@ -1,0 +1,159 @@
+# Production release of To2 (Cloudflare Workers), built and deployed by GitHub instead of the owner's laptop.
+#
+# Manual only. Started by `node scripts/release.mjs` (which pushes main, runs
+#   gh workflow run release.yml --ref main -f expected_sha=<HEAD>
+# and waits for this run), or by hand: Actions → Release → Run workflow (branch: main).
+#
+# Steps: frozen-lockfile install → tsc (scripts/tsc-ci.mjs) → vitest → build → scripts/deploy.mjs (wrangler)
+#        → poll <production.json url>/version until it shows this run's commit with dirty:false.
+# The /version stamp is unchanged: vite.config.ts writes `git rev-parse HEAD` + `git status` of this
+# clean checkout into the build, exactly as for a laptop release.
+#
+# Needs two repository secrets (Settings → Secrets and variables → Actions), see docs/HANDOFF.md §2:
+#   CLOUDFLARE_API_TOKEN   custom API token, account-scoped (Workers Scripts Edit, D1 Edit, Workers KV Storage Edit, Account Settings Read)
+#   CLOUDFLARE_ACCOUNT_ID  the account id of to2.locallabs-io.workers.dev
+# App secrets (VOICELAB_API_KEY, DEV_REPORTS_KEY, ...) stay as Worker secrets on Cloudflare; `wrangler deploy` keeps them.
+#
+# dry_run=true: everything except the real deploy (wrangler deploy --dry-run, no Cloudflare secrets used).
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      expected_sha:
+        description: "Commit that must be at the tip of main (scripts/release.mjs fills it in). Empty = whatever main is."
+        required: false
+        default: ""
+        type: string
+      dry_run:
+        description: "Test run: install, tsc, vitest, build, wrangler deploy --dry-run. Nothing is deployed."
+        required: false
+        default: false
+        type: boolean
+
+# Two releases never overlap: a second one waits for the first (it is not cancelled mid-deploy).
+# GitHub keeps only the newest waiting run in a group; an older waiting one is cancelled (not deployed).
+concurrency:
+  group: release-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: ${{ inputs.dry_run && 'Release (dry run)' || 'Release to production' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      WRANGLER_SEND_METRICS: "false"
+    steps:
+      - name: Only main is deployed
+        if: ${{ !inputs.dry_run && github.ref != 'refs/heads/main' }}
+        run: |
+          echo "::error::Release runs only on main (this run is on $GITHUB_REF). Use dry_run for other branches."
+          exit 1
+
+      - name: Main is still the expected commit
+        if: ${{ inputs.expected_sha != '' }}
+        env:
+          EXPECTED: ${{ inputs.expected_sha }}
+        run: |
+          if [ "$GITHUB_SHA" != "$EXPECTED" ]; then
+            echo "::error::main is at $GITHUB_SHA but the release was started for $EXPECTED (someone pushed in between). Start the release again."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24" # the laptop's major
+
+      # package.json has "packageManager": "pnpm" without a version, so pnpm/action-setup and corepack
+      # can't pin it: install the laptop's pnpm (the one that wrote pnpm-lock.yaml) directly
+      - name: pnpm 12.21.0
+        run: |
+          npm install -g pnpm@12.21.0 --no-audit --no-fund
+          pnpm --version
+          echo "PNPM_STORE=$(pnpm store path)" >> "$GITHUB_ENV"
+
+      - uses: actions/cache@v4
+        with:
+          path: ${{ env.PNPM_STORE }}
+          key: pnpm-store-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: pnpm-store-${{ runner.os }}-
+
+      # same flags as the laptop release: sharp ships prebuilt binaries, its (unapproved) install hook is not needed
+      - name: Install (frozen lockfile)
+        run: pnpm install --frozen-lockfile --reporter=append-only --config.strict-dep-builds=false
+
+      - name: Type check (known worker-type errors allowed, see scripts/tsc-ci.mjs)
+        run: node scripts/tsc-ci.mjs
+
+      - name: Tests
+        run: pnpm vitest run
+
+      - name: Build
+        run: pnpm build
+
+      - name: Build is stamped with this commit and clean
+        run: |
+          # the same paths vite.config.ts leaves out of `dirty` (the build regenerates them)
+          DIRTY=$(git status --porcelain --untracked-files=no -- . ":(exclude)src/config/characterModels.json" ":(exclude)src/config/characterRenders.json" ":(exclude)public/draco")
+          if [ -n "$DIRTY" ]; then
+            echo "::error::install/build changed tracked files, production would show dirty:true:"
+            echo "$DIRTY"
+            exit 1
+          fi
+          if ! grep -rqF "$GITHUB_SHA" .cloudflare/output/v0/workers/default/bundle; then
+            echo "::error::the worker bundle does not contain the build stamp $GITHUB_SHA"
+            exit 1
+          fi
+          echo "stamp ok: $GITHUB_SHA, clean tree"
+
+      - name: Deploy (dry run)
+        if: ${{ inputs.dry_run }}
+        run: |
+          node scripts/deploy.mjs --config-only
+          pnpm wrangler deploy -c .cloudflare/deploy/wrangler.json --dry-run
+
+      - name: Deploy to Cloudflare Workers
+        if: ${{ !inputs.dry_run }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::Repository secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID are not set (docs/HANDOFF.md §2)."
+            exit 1
+          fi
+          node scripts/deploy.mjs
+
+      - name: Production /version shows this commit, dirty:false
+        if: ${{ !inputs.dry_run }}
+        run: |
+          URL=$(node -p "require('./production.json').url")
+          for i in $(seq 1 40); do
+            BODY=$(curl -fsS -H "cache-control: no-cache" "$URL/version?ci=$GITHUB_RUN_ID-$i" || true)
+            COMMIT=$(node -e 'try { const v = JSON.parse(process.argv[1]); console.log(v.commit + " " + v.dirty) } catch { console.log("none") }' "$BODY")
+            echo "try $i: $COMMIT"
+            if [ "$COMMIT" = "$GITHUB_SHA false" ]; then
+              echo "✔ live: $URL → $BODY"
+              {
+                echo "### Released ${GITHUB_SHA::7}"
+                echo ""
+                echo "\`$URL/version\` → \`$BODY\`"
+              } >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            if [ "$COMMIT" = "$GITHUB_SHA true" ]; then
+              echo "::error::production shows this commit but dirty:true — it was not built from a clean checkout"
+              exit 1
+            fi
+            sleep 5
+          done
+          echo "::error::after 200 s production still shows '$COMMIT', expected $GITHUB_SHA dirty:false"
+          exit 1
