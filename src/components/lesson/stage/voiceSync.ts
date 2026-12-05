@@ -106,7 +106,8 @@ export function voiceSync(t: TutorController, opts: { windowMs?: number } = {}):
       return L.start.then((ok) => (ok ? mouthOn(L) : undefined));
     },
     lookAt: (target) => t.lookAt(target),
-    gesture: (name) => (name === "think" ? t.gesture(name) : react({ kind: "gesture", name })),
+    // the think poses cover the wait for the AI / a voice: at once, never deferred to the next line
+    gesture: (name) => (name === "think" || name === "ponder" ? t.gesture(name) : react({ kind: "gesture", name })),
     walkTo: (spot) => t.walkTo(spot),
     write: (path, ms) => t.write(path, ms),
     penUp: () => t.penUp(),

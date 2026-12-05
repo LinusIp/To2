@@ -109,6 +109,20 @@ export const CLIPS: Record<GestureName, Clip> = {
       [C.lean, [[0, 0], [600, -0.02, "inOut"], [1850, -0.02], [2300, 0, "inOut"]]],
     ],
   },
+  // the think pose held for a whole wait (an answer being written, its voice loading): hand at the chin, small finger
+  // taps and slow head sways; the lesson runner plays it again while the wait lasts and a nod crossfades it away
+  ponder: {
+    dur: 7000,
+    tracks: [
+      [C.pFwd, [[0, 0], [150, -0.08, "inOut"], [520, 0.4, "out"], [6550, 0.38], [6900, -0.03, "inOut"], [7000, 0, "out"]]],
+      [C.pElb, [[0, 0], [150, 0.1], [520, 2.25, "out"], [2400, 2.15, "sine"], [2600, 2.3, "sine"], [4600, 2.15, "sine"], [4800, 2.3, "sine"], [6550, 2.2], [6900, 0, "inOut"], [7000, 0]]],
+      [C.pOut, [[0, 0], [520, -0.2, "out"], [6550, -0.2], [6900, 0, "inOut"], [7000, 0]]],
+      [C.headPitch, [[0, 0], [600, -0.13, "inOut"], [3500, -0.1, "sine"], [6550, -0.12], [7000, 0, "inOut"]]],
+      [C.headRoll, [[0, 0], [600, 0.09, "inOut"], [3500, 0.05, "sine"], [6550, 0.1], [7000, 0, "inOut"]]],
+      [C.headYaw, [[0, 0], [600, 0.12, "inOut"], [2000, 0.04, "sine"], [3600, 0.14, "sine"], [5200, 0.05, "sine"], [6550, 0.12, "sine"], [7000, 0, "inOut"]]],
+      [C.lean, [[0, 0], [600, -0.02, "inOut"], [6550, -0.02], [7000, 0, "inOut"]]],
+    ],
+  },
   nod: {
     dur: 950,
     tracks: [

@@ -5,6 +5,7 @@ import { parseSteps, type Step } from "@/lib/lesson/script";
 import { DEMO_SCRIPTS, LESSON_SCRIPTS } from "@/data/lessons";
 import { stepsWithTutor } from "@/lib/lesson/tutorName";
 import { PERSONAL_LINE, UNSAFE_LINE, OFFTOPIC_LINE } from "@/lib/ai/safety";
+import { LLM_FAILED_LINE } from "@/lib/ai/answers";
 
 const store = new Map<string, string>();
 const llm = {
@@ -13,6 +14,8 @@ const llm = {
   completes: 0,
   stream: [] as string[],
   complete: "",
+  /** the stream never yields (a stalled upstream) */
+  stall: false,
 };
 
 vi.mock("@/lib/env", () => ({ getEnv: () => ({}), isMock: () => llm.mock }));
@@ -36,6 +39,7 @@ vi.mock("@/lib/ai", () => ({
     llm: {
       async *stream() {
         llm.calls++;
+        if (llm.stall) await new Promise(() => {});
         for (const d of llm.stream) yield d;
       },
       complete: async () => {
@@ -71,7 +75,7 @@ const ask = {
 describe("/api/tutor format steps — lesson", () => {
   beforeEach(() => {
     store.clear();
-    Object.assign(llm, { mock: false, calls: 0, completes: 0, stream: [], complete: "" });
+    Object.assign(llm, { mock: false, calls: 0, completes: 0, stream: [], complete: "", stall: false });
   });
 
   it("a demo skill streams its lesson SCRIPT as valid steps (no LLM)", async () => {
@@ -203,7 +207,7 @@ describe("/api/tutor format steps — lesson", () => {
 describe("/api/tutor format steps — interrupt", () => {
   beforeEach(() => {
     store.clear();
-    Object.assign(llm, { mock: false, calls: 0, completes: 0, stream: [], complete: "" });
+    Object.assign(llm, { mock: false, calls: 0, completes: 0, stream: [], complete: "", stall: false });
   });
   const q = (question: string, skillId = "frac-add-unlike") => tutor({ mode: "interrupt", skillId, question, step: 2, board: [], history: [] });
 
@@ -226,6 +230,60 @@ describe("/api/tutor format steps — interrupt", () => {
     const again = await q("Maxraj nima o'zi?", "nat-add-sub");
     expect(again.meta[0]).toMatchObject({ source: "interrupt-cache" });
     expect(llm.calls).toBe(1);
+  });
+
+  it("a variant of a cached question hits the same answer (canonical key); a self-contained one at any step", async () => {
+    llm.stream = [JSON.stringify([{ id: "a1", type: "explain", layer: "note", emotion: "neutral", say: "Maxraj pastdagi son.", board: [] }])];
+    await q("Maxraj nima o'zi?", "nat-add-sub");
+    const variant = await q("maxraj degani nima", "nat-add-sub");
+    expect(variant.meta[0]).toMatchObject({ source: "interrupt-cache" });
+    const otherStep = await tutor({ mode: "interrupt", skillId: "nat-add-sub", question: "Ustoz, maxraj nima?", step: 7, board: [], history: [] });
+    expect(otherStep.meta[0]).toMatchObject({ source: "interrupt-cache" });
+    const different = await q("Surat nima o'zi?", "nat-add-sub");
+    expect(different.meta[0]).toMatchObject({ source: "llm" });
+    expect(llm.calls).toBe(2);
+  });
+
+  it("an answer that points at the lesson board is never shared with other steps", async () => {
+    llm.stream = [JSON.stringify([{ id: "a1", type: "explain", layer: "note", emotion: "neutral", say: "Mana shu son.", board: [{ op: "highlight", target: "fb1" }] }])];
+    await q("Maxraj nima o'zi?", "nat-add-sub");
+    const otherStep = await tutor({ mode: "interrupt", skillId: "nat-add-sub", question: "Maxraj nima o'zi?", step: 7, board: [], history: [] });
+    expect(otherStep.meta[0]).toMatchObject({ source: "llm" });
+  });
+
+  it("an answer cached under the old (v4) key still hits, and is copied to the new keys", async () => {
+    const { interruptKey, interruptKeys } = await import("@/lib/ai/interruptKey");
+    const k = { skillId: "nat-add-sub", characterId: "blokbek", simpler: false, step: 2, question: "Maxraj nima o'zi?" };
+    const segs = [{ id: "a1", type: "explain", layer: "note", emotion: "neutral", say: "Eski javob.", board: [] }];
+    store.set(await interruptKey(k), JSON.stringify({ display: "note", segs }));
+    const r = await q("Maxraj nima o'zi?", "nat-add-sub");
+    expect(r.meta[0]).toMatchObject({ source: "interrupt-cache" });
+    expect((r.steps[0] as { text: string }).text).toBe("Eski javob.");
+    const keys = await interruptKeys(k);
+    expect(store.has(keys.step!)).toBe(true);
+    expect(store.has(keys.skill!)).toBe(true);
+    expect(llm.calls).toBe(0);
+  });
+
+  it("a stalled LLM is cut at the server budget: the learner gets the 'couldn't answer' line, never a hang", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
+    try {
+      llm.stall = true;
+      let settled = false;
+      const p = q("Bu qanday chiqdi?", "nat-add-sub").finally(() => (settled = true));
+      // real async work (crypto digest) runs between the fake ticks: advance in small steps until the answer is out
+      for (let i = 0; i < 400 && !settled; i++) {
+        await vi.advanceTimersByTimeAsync(100);
+        await new Promise((r) => setImmediate(r));
+      }
+      const r = await p;
+      expect(r.done).toBe(true);
+      expect(r.meta[0]).toMatchObject({ source: "llm-failed" });
+      expect(llm.completes).toBe(0); // no time left for the retry
+      expect((r.steps[0] as { text: string }).text).toBe(LLM_FAILED_LINE);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("{tutor} in an interrupt answer becomes the requested tutor's name", async () => {

@@ -19,7 +19,7 @@ import { getAI } from "@/lib/ai";
 import { LessonSegment, parseSegments, type LessonSegment as Seg } from "@/lib/ai/schema";
 import { continuationMessages, segmentFromLLM } from "@/lib/ai/llmSegments";
 import { INTERRUPT_LIMIT_PER_HOUR, LLM_FAILED_LINE, RATE_LIMIT_LINE, answerDisplay, type AnswerDisplay } from "@/lib/ai/answers";
-import { interruptKey } from "@/lib/ai/interruptKey";
+import { interruptKey, interruptKeys } from "@/lib/ai/interruptKey";
 import { logAnswer } from "@/lib/server/answerLog";
 import { createObjectSplitter } from "@/lib/ai/streamJson";
 import { interruptMessages, lessonMessages } from "@/lib/ai/prompts/tutor.uz";
@@ -79,6 +79,22 @@ const PHONE_BACK = { x: 0, y: 0, w: 92, h: 76 };
 /** a main-board answer's first row (below that band) */
 const ANSWER_TOP = 122;
 
+/**
+ * A live answer must reach the learner before the runner gives up (src/lib/lesson/tutorClient.ts: no step within 34 s).
+ * Past INTERRUPT_BUDGET_MS the LLM stream is cut and whatever arrived is played (or the "couldn't answer" line); the
+ * one retry only runs if there is time for it (a fresh call takes ~6–10 s).
+ */
+const INTERRUPT_BUDGET_MS = 28_000;
+const INTERRUPT_RETRY_BEFORE_MS = 17_000;
+/** 1–2 short steps fit easily (a 2-step answer is ~250–400 tokens); fewer tokens = the model is told to stop sooner */
+const INTERRUPT_MAX_TOKENS = 600;
+const INTERRUPT_TTL_SEC = 60 * 60 * 24 * 7;
+
+/** an answer that may be shared by every step of a lesson: on the side slate, pointing at nothing on the lesson board */
+function shareableAnswer(display: AnswerDisplay, segs: Seg[]): boolean {
+  return display === "note" && segs.every((s) => s.board.every((c) => c.op !== "highlight" && c.op !== "erase"));
+}
+
 const CHECK: Seg = { id: "chk", type: "check", layer: "note", emotion: "encouraging", say: "Tushunarli bo'ldimi? Davom etamizmi?", board: [] };
 
 function sse() {
@@ -100,7 +116,7 @@ function sse() {
 async function streamLLM(
   messages: Msg[],
   emit: (s: Seg) => Promise<void>,
-  opts: { note: boolean; maxTokens: number; prior?: Seg[] },
+  opts: { note: boolean; maxTokens: number; prior?: Seg[]; stop?: () => boolean },
 ): Promise<{ count: number; raw: string; error?: string }> {
   const { llm } = getAI();
   const split = createObjectSplitter();
@@ -109,6 +125,8 @@ async function streamLLM(
   let lastErr: string | undefined;
   const st = { count: opts.prior?.length ?? 0, seen: new Set((opts.prior ?? []).map((s) => s.id)), note: opts.note };
   for await (const delta of llm.stream(messages, { maxTokens: opts.maxTokens })) {
+    // out of time: stop reading (ends the upstream request); what was emitted stays
+    if (opts.stop?.()) return { count, raw, error: lastErr ?? "time budget" };
     raw += delta;
     for (const obj of split(delta)) {
       const r = segmentFromLLM(obj, st, fitToBoard);
@@ -292,6 +310,8 @@ export async function POST(req: Request) {
   const t0 = Date.now();
   /** what answered this question (logged to D1 answer_log, shown in /dev/answers and the console) */
   const ans = { source: "", reason: "", question: "", key: "", display: "note" as AnswerDisplay, segments: 0 };
+  /** cache writes and the answer log: run after `done`, so they never delay the learner (the stream stays open for them) */
+  const later: (() => Promise<unknown>)[] = [];
   const run = async () => {
     try {
       if (b.mode === "lesson" && steps) {
@@ -377,7 +397,8 @@ export async function POST(req: Request) {
         await send("segment", CHECK);
         return;
       }
-      ans.key = await interruptKey({ skillId: skill.id, characterId: ch.id, simpler: !!b.simpler, step, question });
+      const keys = await interruptKeys({ skillId: skill.id, characterId: ch.id, simpler: !!b.simpler, step, question });
+      ans.key = keys.step ?? keys.exact;
       /** send the answer's meta (once) + its segments, laid out for the chosen display */
       let metaSent = false;
       let lay: ((s: Seg) => Seg) | null = null;
@@ -418,7 +439,9 @@ export async function POST(req: Request) {
         for (const s of pinnedAnswer(pin, ch.id)) sent.push(await emitAnswer(s, "note"));
         const key = await interruptKey({ skillId: skill.id, characterId: ch.id, simpler: false, step: 0, question: CANONICAL[pin] });
         const json = JSON.stringify({ display: "note", segs: sent });
-        if ((await storeGetText(key)) !== json) await storePut(key, json); // no TTL: pinned
+        later.push(async () => {
+          if ((await storeGetText(key)) !== json) await storePut(key, json); // no TTL: pinned
+        });
         return;
       }
       if (ai.mock) {
@@ -427,11 +450,22 @@ export async function POST(req: Request) {
         for (const s of mockInterrupt(question, skill.id)) await emitAnswer(s);
         return;
       }
-      // Same question at the same step → the cached answer (LLM response cache)
-      const cachedInt = await storeGetJson<{ display: AnswerDisplay; segs: Seg[] }>(ans.key);
-      if (cachedInt?.segs?.length) {
+      // The same question (or a variant of it: src/lib/ai/questionKey.ts) at this step, or a self-contained one anywhere
+      // in the lesson → the cached answer. All three keys are read at once; an older (v4) hit is copied to the v5 keys.
+      type Cached = { display: AnswerDisplay; segs: Seg[] };
+      const get = (k: string | null) => (k ? storeGetJson<Cached>(k).catch(() => null) : Promise.resolve(null));
+      const [byExact, byStep, bySkill] = await Promise.all([get(keys.exact), get(keys.step), get(keys.skill)]);
+      const shared = bySkill?.segs?.length && shareableAnswer(bySkill.display, bySkill.segs) ? bySkill : null;
+      const cachedInt = [byStep, byExact, shared].find((c) => c?.segs?.length) ?? null;
+      if (cachedInt) {
         ans.source = "interrupt-cache";
+        ans.reason = cachedInt === byStep ? "step" : cachedInt === byExact ? "exact" : "lesson";
         for (const s of cachedInt.segs) await emitAnswer(s, cachedInt.display);
+        const json = JSON.stringify(cachedInt);
+        later.push(async () => {
+          if (!byStep?.segs?.length && keys.step) await storePut(keys.step, json, { ttlSec: INTERRUPT_TTL_SEC });
+          if (!bySkill?.segs?.length && keys.skill && shareableAnswer(cachedInt.display, cachedInt.segs)) await storePut(keys.skill, json, { ttlSec: INTERRUPT_TTL_SEC });
+        });
         return;
       }
       if (!(await rateLimit(`llm-int:${clientKey(req, userId)}`, INTERRUPT_LIMIT_PER_HOUR, 3600)))
@@ -454,8 +488,9 @@ export async function POST(req: Request) {
         free: boardDesc.some((e) => e.x > 560) ? { x: 600, y: 520 } : free,
       });
       let sawCheck = false;
+      const outOfTime = () => Date.now() - t0 > INTERRUPT_BUDGET_MS;
       const emit = async (s: Seg) => {
-        if (sawCheck) return;
+        if (sawCheck || outOfTime()) return;
         if (s.type === "check") sawCheck = true;
         sent.push(await emitAnswer(s));
       };
@@ -464,15 +499,24 @@ export async function POST(req: Request) {
         const display: AnswerDisplay = prior[0]?.layer === "main" ? "main" : "note";
         for (const s of prior) await emitAnswer(s, display); // skipped by send(), keeps layout state
         sawCheck = prior.some((s) => s.type === "check");
-        if (!sawCheck) await streamLLM(continuationMessages(msgs, prior), emit, { note: false, maxTokens: 900, prior }).catch((e) => console.warn("[tutor] continuation failed", (e as Error).message));
+        if (!sawCheck) await streamLLM(continuationMessages(msgs, prior), emit, { note: false, maxTokens: INTERRUPT_MAX_TOKENS, prior, stop: outOfTime }).catch((e) => console.warn("[tutor] continuation failed", (e as Error).message));
         if (!sawCheck) await emitAnswer(CHECK);
         return;
       }
-      let r = await streamLLM(msgs, emit, { note: false, maxTokens: 900 }).catch((e) => ({ count: 0, raw: "", error: (e as Error).message }));
-      if (!sent.length) {
+      // a stream that stalls (no delta at all) is also cut at the budget: the watchdog wins the race, emit drops the rest
+      let watchdog: ReturnType<typeof setTimeout> | undefined;
+      const expired = new Promise<{ count: number; raw: string; error?: string }>((res) => {
+        watchdog = setTimeout(() => res({ count: sent.length, raw: "", error: "time budget (stalled)" }), Math.max(0, INTERRUPT_BUDGET_MS - (Date.now() - t0)));
+      });
+      let r = await Promise.race([
+        streamLLM(msgs, emit, { note: false, maxTokens: INTERRUPT_MAX_TOKENS, stop: outOfTime }).catch((e) => ({ count: 0, raw: "", error: (e as Error).message })),
+        expired,
+      ]);
+      clearTimeout(watchdog);
+      if (!sent.length && Date.now() - t0 < INTERRUPT_RETRY_BEFORE_MS) {
         // one retry with the error appended (like lessons), then say so — never a canned explanation
         const retry = [...msgs, { role: "assistant" as const, content: r.raw.slice(0, 1500) }, { role: "user" as const, content: `Xato: ${r.error ?? "JSON emas"}. Faqat to'g'ri JSON massiv qaytar.` }];
-        const text = await ai.llm.complete(retry, { maxTokens: 900 }).catch((e) => {
+        const text = await ai.llm.complete(retry, { maxTokens: INTERRUPT_MAX_TOKENS }).catch((e) => {
           r = { ...r, error: (e as Error).message };
           return "";
         });
@@ -481,14 +525,25 @@ export async function POST(req: Request) {
       }
       if (!sent.length) return say("llm-failed", LLM_FAILED_LINE, r.error ?? "no valid segment");
       if (!sawCheck) sent.push(await emitAnswer(CHECK));
-      if (sent.length >= 2) await storePut(ans.key, JSON.stringify({ display: ans.display, segs: sent }), { ttlSec: 60 * 60 * 24 * 7 });
+      if (sent.length >= 2) {
+        const json = JSON.stringify({ display: ans.display, segs: sent });
+        const display = ans.display;
+        later.push(async () => {
+          if (keys.step) await storePut(keys.step, json, { ttlSec: INTERRUPT_TTL_SEC });
+          else await storePut(keys.exact, json, { ttlSec: INTERRUPT_TTL_SEC });
+          if (keys.skill && shareableAnswer(display, sent)) await storePut(keys.skill, json, { ttlSec: INTERRUPT_TTL_SEC });
+        });
+      }
     } catch (e) {
       console.error("[tutor]", (e as Error).message);
       await send("error", { message: "tutor_failed" }).catch(() => {});
     } finally {
-      if (b.mode === "interrupt") await logAnswer({ ...ans, userId, skillId: skill.id, tutor: ch.id, step: b.step ?? 0, ms: Date.now() - t0 });
-      // ALWAYS end with done (the client treats a stream that closes without it as broken → retry)
+      // ALWAYS end with done (the client treats a stream that closes without it as broken → retry). The client stops
+      // reading at `done`, so the cache writes and the answer log after it cost the learner nothing.
       await sendRaw("done", { segments: segIndex }).catch(() => {});
+      const ms = Date.now() - t0;
+      for (const f of later) await f().catch((e) => console.warn("[tutor] cache write failed", (e as Error).message));
+      if (b.mode === "interrupt") await logAnswer({ ...ans, userId, skillId: skill.id, tutor: ch.id, step: b.step ?? 0, ms }).catch(() => {});
       await close();
     }
   };

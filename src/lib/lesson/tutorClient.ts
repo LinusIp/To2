@@ -22,7 +22,7 @@ export interface FetchedLesson {
 
 type FetchLike = (input: string, init?: RequestInit) => Promise<Response>;
 
-async function postSteps(body: Record<string, unknown>, fetchImpl: FetchLike, signal?: AbortSignal) {
+async function postSteps(body: Record<string, unknown>, fetchImpl: FetchLike, signal?: AbortSignal, onStep?: (s: ScriptStep) => void) {
   const res = await fetchImpl("/api/tutor", {
     method: "POST",
     headers: { "content-type": "application/json" },
@@ -37,8 +37,14 @@ async function postSteps(body: Record<string, unknown>, fetchImpl: FetchLike, si
       onMeta: (m) => void (meta = { ...meta, ...m }),
       onStep: (s) => {
         const ok = Step.safeParse(s);
-        if (ok.success) steps.push(ok.data);
-        else console.warn("[tutorClient] dropped an invalid step", ok.error.issues[0]?.message);
+        if (ok.success) {
+          steps.push(ok.data);
+          try {
+            onStep?.(ok.data);
+          } catch (e) {
+            console.warn("[tutorClient] onStep failed", e);
+          }
+        } else console.warn("[tutorClient] dropped an invalid step", ok.error.issues[0]?.message);
       },
     });
     return { steps, meta, complete: r.done };
@@ -97,15 +103,39 @@ export interface InterruptAnswer {
 }
 
 /**
+ * How long the client waits for an answer. The server always ends an interrupt within its own budget
+ * (src/app/api/tutor/route.ts INTERRUPT_BUDGET_MS: the answer, or the "couldn't answer" line), so the first-step wait is
+ * a little longer than that: a slow LLM answer that is still coming never shows the "Ustoz eshitmadi" error screen.
+ * Once steps flow, only a stream that goes silent for IDLE_MS is cut (the part that arrived still plays).
+ */
+export const INTERRUPT_FIRST_STEP_MS = 34_000;
+export const INTERRUPT_IDLE_MS = 20_000;
+
+/**
  * RunnerIO.interrupt backed by /api/tutor { mode: "interrupt", format: "steps" }.
+ * Steps STREAM: each validated step goes to `req.onStep` as it arrives (the runner plays the first while the rest is
+ * still being written); the promise resolves with the whole answer.
  * `onAnswer` gets every answer with its `complete` flag and `meta` (a stream with NO answer throws instead → the
  * runner's AIErrorScreen state).
  */
-export function interruptVia(t: TutorTarget, opts: { fetchImpl?: FetchLike; timeoutMs?: number; onAnswer?: (a: InterruptAnswer) => void } = {}) {
+export function interruptVia(
+  t: TutorTarget,
+  opts: { fetchImpl?: FetchLike; timeoutMs?: number; idleMs?: number; onAnswer?: (a: InterruptAnswer) => void } = {},
+) {
   const f = opts.fetchImpl ?? ((i, init) => fetch(i, init));
   return async (req: InterruptRequest): Promise<ScriptStep[]> => {
     const ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
-    const timer = ctl ? setTimeout(() => ctl.abort(), opts.timeoutMs ?? 20_000) : null;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const arm = (ms: number) => {
+      if (!ctl) return;
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => ctl.abort(), ms);
+    };
+    arm(opts.timeoutMs ?? INTERRUPT_FIRST_STEP_MS);
+    const onStep = (s: ScriptStep) => {
+      arm(opts.idleMs ?? INTERRUPT_IDLE_MS);
+      req.onStep?.(s);
+    };
     try {
       const { steps, complete, meta } = await postSteps(
         {
@@ -122,6 +152,7 @@ export function interruptVia(t: TutorTarget, opts: { fetchImpl?: FetchLike; time
         },
         f,
         ctl?.signal,
+        onStep,
       );
       // a stream that broke before any answer arrived is an error (the runner shows the AIErrorScreen), not silence
       if (!complete && !steps.length) throw new TutorStreamError("tutor stream ended without an answer");

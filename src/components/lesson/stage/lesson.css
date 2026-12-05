@@ -169,3 +169,13 @@ html[data-text] .lesson-choice:not(.long) { height: auto; min-height: 58px; padd
   .lesson-square:active, .lesson-choice:active, .lesson-key:active { transform: none; }
 }
 :root[data-calm="1"] .lesson-bars.live > span { animation: none; }
+
+/* fix/answer-speed: the thinking state's line ("O‘ylayapman...") while an answer is on its way: three dots that pulse
+   one after another (static in calm / reduced motion) */
+.lesson-thinking { color: var(--color-mut); }
+.lesson-dots > span { display: inline-block; animation: lesson-dot 1.2s ease-in-out infinite; }
+.lesson-dots > span:nth-child(2) { animation-delay: 0.2s; }
+.lesson-dots > span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes lesson-dot { 0%, 60%, 100% { opacity: 0.25; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) { .lesson-dots > span { animation: none; opacity: 1; } }
+:root[data-calm="1"] .lesson-dots > span { animation: none; opacity: 1; }

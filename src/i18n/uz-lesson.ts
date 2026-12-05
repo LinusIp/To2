@@ -29,6 +29,12 @@ export const lessonUz = {
   tapToSend: "Tugatish uchun bos",
   heardNothing: "Eshitmadim. Yana bir bor ayt yoki yozib yubor.",
   micBlocked: "Mikrofon ishlamayapti. Javobni yozib yubor.",
+  /** the listening card before the recorder really runs, while it records, and while /api/stt works */
+  micStarting: "Mikrofon yoqilmoqda…",
+  speakNow: "Gapiring…",
+  understanding: "Tushunyapman…",
+  /** the thinking state's line (animated dots follow it) while an answer is on its way */
+  thinking: "O‘ylayapman",
   goOn: "Davom et",
   streamBroken: "Ustoz gapini tugatmadi. Davom etamizmi?",
   explainAgain: "Yana tushuntir",
