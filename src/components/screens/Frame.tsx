@@ -11,6 +11,7 @@ import { Icon } from "@/components/ui/icons";
 import { SpeechBubble } from "@/components/ui/v4";
 import { ui } from "@/i18n/uz-ui";
 import type { TripoTutor } from "./art";
+import { Main } from "@/components/ui/Landmark";
 
 /** the full-body wave pose (public/characters, 600×800) that the v4 Splash / Welcome / Update mockups draw */
 export const waveFull = (id: TripoTutor) => `/characters/${id}_wave_full.webp`;
@@ -39,7 +40,7 @@ export function StepFrame({
   testId?: string;
 }) {
   return (
-    <main className="v4s-screen mx-auto w-full max-w-[640px]" data-testid={testId}>
+    <Main className="v4s-screen mx-auto w-full max-w-[640px]" data-testid={testId}>
       <header className="v4s-top">
         {close ? (
           <ExitButton label={close.label} onClick={close.onClick} tone="plain" />
@@ -57,14 +58,14 @@ export function StepFrame({
         <div>{children}</div>
       </div>
       {footer && <footer className="v4s-foot">{footer}</footer>}
-    </main>
+    </Main>
   );
 }
 
-export function TutorSays({ face, name, children, size = 72 }: { face: string; name: string; children: ReactNode; size?: number }) {
+export function TutorSays({ face, name, children, size = 72, heading = false }: { face: string; name: string; children: ReactNode; size?: number; /** the bubble is the screen's h1 (onboarding steps: the question is the title) */ heading?: boolean }) {
   return (
     <SpeechBubble avatar={<img src={face} alt={name} width={size} height={size} className="v4-avatar" style={{ width: size, height: size }} />}>
-      {children}
+      {heading ? <h1 className="m-0 [font:inherit]">{children}</h1> : children}
     </SpeechBubble>
   );
 }
@@ -87,7 +88,7 @@ export function StateScreen({
   className?: string;
 }) {
   return (
-    <main className={`v4s-screen mx-auto w-full max-w-[640px] ${className}`} data-testid={testId}>
+    <Main className={`v4s-screen mx-auto w-full max-w-[640px] ${className}`} data-testid={testId}>
       <div className="flex flex-1 flex-col items-center justify-center px-8 pt-[calc(24px+env(safe-area-inset-top))] pb-20 text-center">
         {art}
         <h1 className="m-0 mt-5 text-[24px] leading-tight font-black">{title}</h1>
@@ -99,6 +100,6 @@ export function StateScreen({
           {secondary}
         </footer>
       )}
-    </main>
+    </Main>
   );
 }

@@ -16,6 +16,7 @@ import { tutorArt, v4Tutor } from "./art";
 import { brand } from "@/config/brand";
 import { getCharacter } from "@/config/characters";
 import { sx } from "@/i18n/uz-screens";
+import { Main } from "@/components/ui/Landmark";
 
 type Act = { label: string; href?: string; onClick?: () => void };
 const primary = (a?: Act) => a && <MainButton tone="blue" href={a.href} onClick={a.onClick}>{a.label}</MainButton>;
@@ -37,7 +38,7 @@ export function LessonLoading({ tutorId, progress }: { tutorId?: string | null; 
     return () => clearInterval(t);
   }, [progress]);
   return (
-    <main className="fixed inset-0 z-40 grid place-items-center overflow-hidden bg-ground-2 px-6" data-testid="lesson-loading" aria-busy="true">
+    <Main className="fixed inset-0 z-40 grid place-items-center overflow-hidden bg-ground-2 px-6" data-testid="lesson-loading" aria-busy="true">
       <img src={`/ui/class_${id}.webp`} alt="" width={780} height={900} className="absolute inset-0 h-full w-full scale-110 object-cover blur-xl" />
       <div className="relative w-full max-w-[340px] rounded-[24px] border-2 border-line bg-card px-5 pt-6 pb-5 text-center shadow-[0_6px_0_var(--color-line)]">
         <img src={tutorArt(id, "idle_face")} alt="" width={72} height={72} className="v4-avatar mx-auto" style={{ width: 72, height: 72 }} />
@@ -47,7 +48,7 @@ export function LessonLoading({ tutorId, progress }: { tutorId?: string | null; 
         <p className="m-0 mt-1.5 text-[13px] font-bold text-mut">{fact}</p>
         <ProgressBar value={progress ?? fake} label={sx.loading.coming(name)} height={12} className="mt-4" />
       </div>
-    </main>
+    </Main>
   );
 }
 

@@ -3,6 +3,7 @@
 // (captions-only): 0 VoiceLab credits.
 //   E2E_BASE=http://localhost:5212 pnpm e2e stage-lesson
 import { expect, test, type Page } from "@playwright/test";
+import { DEV_ONLY, hasDevRoutes } from "./devRoutes";
 
 const SKILL = "frac-add-unlike";
 const URL = `/lesson/${SKILL}?speed=4`;
@@ -149,7 +150,8 @@ test("tutor row: one line at 390 px / 100 % text (Xabar + Qayta beside the name)
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
 
-test("the stage's handle: write / tutor — and the camera never moves (zoom is a no-op)", async ({ page }) => {
+test("the stage's handle: write / tutor — and the camera never moves (zoom is a no-op) @dev", async ({ page }) => {
+  test.skip(!(await hasDevRoutes(page.request)), DEV_ONLY);
   await guest(page);
   await page.goto("/dev/stage");
   await page.waitForFunction(() => !!(window as unknown as { __stage?: unknown }).__stage, null, { timeout: 30_000 });

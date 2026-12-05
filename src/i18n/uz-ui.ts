@@ -75,11 +75,10 @@ export const ui = {
     presets: {
       vision: { title: "Ko‘rishda qiyinchilik", short: "ovozli o‘qish, katta yozuv" },
       hearing: { title: "Eshitishda qiyinchilik", short: "katta subtitrlar" },
-      motor: { title: "Harakatda qiyinchilik", short: "ovozli buyruqlar, vaqtsiz o‘yinlar" },
+      motor: { title: "Harakatda qiyinchilik", short: "ovozli buyruqlar, vaqtsiz mashqlar" },
       focus: { title: "Diqqat / disleksiya", short: "tinch rejim, bosma doska" },
     },
     deviceOnly: "Sozlamalar faqat shu qurilmada saqlanadi.",
-    worldsLabel: "Mening dunyolarim: o‘yinlar",
     dayLit: (d: string) => `${d}: o‘qildi`,
     dayOff: (d: string) => `${d}: o‘qilmadi`,
     qulaylikRow: "Qulaylik",

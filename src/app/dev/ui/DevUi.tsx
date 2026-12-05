@@ -428,7 +428,7 @@ export default function DevUi() {
       <Section id="switch" title="Switch" note="The whole row is the switch (≥ 56 px). Off = grey track with a 3:1 ring, on = brand blue (v4 Settings).">
         <Card className="flex flex-col px-3 py-1">
           <Switch label="Yuqori kontrast" checked={sw.a} onChange={(v) => setSw((s) => ({ ...s, a: v }))} />
-          <Switch label="Vaqtsiz o‘yinlar" description="Taymer o‘chadi" checked={sw.b} onChange={(v) => setSw((s) => ({ ...s, b: v }))} />
+          <Switch label="Vaqtsiz mashqlar" description="Taymer o‘chadi" checked={sw.b} onChange={(v) => setSw((s) => ({ ...s, b: v }))} />
           <Switch label="Tebranish (o‘chirilgan)" checked={false} onChange={() => undefined} disabled />
           <div className="force-ring">
             <Switch label="Fokusda (klaviatura)" checked onChange={() => undefined} />
@@ -507,7 +507,7 @@ export default function DevUi() {
       {/* ───────── v4 shared components ───────── */}
       <Section id="hud" title="TopHud · HudStat · SubjectFlag · ScreenHeader" note="Main: subject flag + streak + XP. scene = chips over art; navy = dark tone (unused).">
         <div className="-mx-gutter border-y-2 border-line">
-          <TopHud left={<SubjectFlag label="Matematika" href="/towns" />} streak={5} xp={320} streakHref="/profile" />
+          <TopHud left={<SubjectFlag label="Matematika" href="/fan/matematika" />} streak={5} xp={320} streakHref="/profile" />
         </div>
         <div className="-mx-gutter">
           <TopHud surface="navy" title="Navy" xp={320} />
@@ -560,7 +560,7 @@ export default function DevUi() {
         </div>
       </Section>
 
-      <Section id="voxel" title="PathNode · ChestNode · VoxelBlock" note="Voxel blocks: a flat top, a thick edge, a grass lip; they sink on press. aria-label says the lesson and its state.">
+      <Section id="voxel" title="PathNode · ChestNode · VoxelBlock" note="Voxel blocks: a flat top, a thick edge, a grass lip; they sink on press. aria-label says the lesson and its state. v5 unit path (w2-island): the FIRST locked lesson is orange (locked = next-locked), the ones after it brown stone (later); the unit test is slate + lock until every lesson is done, then green + ring (boss open).">
         <div className="relative -mx-gutter h-[300px] overflow-hidden bg-world-grass">
           {[
             [70, 250],
@@ -587,14 +587,35 @@ export default function DevUi() {
             <PathNode state="locked" index={5} />
           </div>
           <div className="absolute" style={{ left: 270, top: 30 }}>
-            <PathNode state="boss" index={6} onClick={() => undefined} />
+            <PathNode state="later" index={6} />
           </div>
         </div>
+        {/* every v5 state once, with its name (tower.ts lockTier: "next" → locked, "later" → later) */}
+        <ul className="m-0 flex list-none flex-wrap items-end gap-x-4 gap-y-5 rounded-md bg-sky p-4" data-testid="pathnode-states">
+          {(
+            [
+              ["done", "done"],
+              ["now", "now"],
+              ["next", "next (open)"],
+              ["locked", "locked · next-locked"],
+              ["later", "later"],
+              ["boss", "boss (locked)"],
+              ["boss-open", "boss open"],
+              ["chest", "chest"],
+              ["chest-open", "chest open"],
+            ] as const
+          ).map(([k, name], i) => (
+            <li key={k} className="flex flex-col items-center gap-2">
+              {k === "boss-open" ? <PathNode state="boss" open index={i + 1} onClick={() => undefined} /> : k === "chest-open" ? <ChestNode open /> : <PathNode state={k} index={i + 1} onClick={k === "locked" || k === "later" ? undefined : () => undefined} />}
+              <span className="text-caption font-bold text-ink-2">{name}</span>
+            </li>
+          ))}
+        </ul>
         <div className="flex flex-wrap items-end gap-5 rounded-md bg-sky px-4 pt-4 pb-6">
           <PathNode state="done" index={1} onClick={() => undefined} className="" />
           <VoxelBlock size={60} top="var(--color-node-lock)" side="var(--color-node-lock-edge)" icon="lock" iconColor="var(--color-node-lock-icon)" label="Yopiq blok" />
           <ChestNode open />
-          <VoxelBlock size={72} top="var(--color-brand)" side="var(--color-brand-pressed)" icon={<TopicGlyph kind="kasr" color="var(--color-brand-pressed)" size={44} />} label="Kasrlar" href="/towns" />
+          <VoxelBlock size={72} top="var(--color-brand)" side="var(--color-brand-pressed)" icon={<TopicGlyph kind="kasr" color="var(--color-brand-pressed)" size={44} />} label="Kasrlar" href="/fan/matematika" />
         </div>
         <div className="text-caption text-mut">done · a plain (non-interactive) block · chest (open) · a subject block with a topic glyph</div>
       </Section>

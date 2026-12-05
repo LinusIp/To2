@@ -1,5 +1,6 @@
 "use client";
-// v4 Report — "Nima noto‘g‘ri?": a bottom sheet over the lesson / practice / ask-tutor screen. A flag title, four
+// v4 Report — "Nima noto‘g‘ri?": a bottom sheet over the lesson / practice / ask-tutor screen. A flag title (the
+// mockup's 40 px wrong-soft tile; no ✕ on phones), four
 // reason tiles (Noto‘g‘ri · Tushunarsiz · Bolalarga emas · Boshqa), an optional comment (the mockup's dashed
 // "Ovozli izoh" — written, not recorded: STT would spend credits and store a child's voice), and the blue "Yuborish".
 // Posts to /api/report exactly like ReportButton (no personal data; the server scrubs phones / e-mails).
@@ -68,7 +69,16 @@ export default function ReportSheet({ open, onClose, target }: { open: boolean; 
     <BottomSheet
       open={open}
       onClose={onClose}
-      title={sx.report.title}
+      // one closing affordance on phones (handle + backdrop + Esc); the ✕ only on the centred tablet dialog (v4 Report)
+      closeButton="wide"
+      title={
+        <span className="flex items-center gap-2.5">
+          <span className="grid size-10 flex-none place-items-center rounded-[12px] bg-wrong-soft text-wrong" aria-hidden>
+            <Icon name="flag" size={22} strokeWidth={2.5} />
+          </span>
+          {sx.report.title}
+        </span>
+      }
       footer={
         <MainButton tone="blue" onClick={() => void send()} disabled={!reason || busy} data-testid="report-send">
           {sx.report.send}

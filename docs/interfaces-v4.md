@@ -191,8 +191,8 @@ Step =
 - **Data:** `src/data/lessons/{frac-add-unlike,eq-two-step,pct-of-number,geo-area-rect}.json`, parsed at import by `src/data/lessons/index.ts` (`DEMO_SCRIPTS`, `demoScriptFor(skillId)`).
 - **Board layout convention used by the demo scripts** (the tests enforce it with real handwriting strokes):
   - Main work runs top-left → down in x 40–600.
-  - A `divider` at x = 640. Side calculations go in the right column (x ≥ 660, y < 430), in yellow, size `s`.
-  - The default interruption slate (`SIDE_BOARD`, 560,430 432×188) stays empty.
+  - A `divider` at x = 640. Side calculations go in the right column (x ≥ 660, y < 391), in yellow, size `s`.
+  - The default interruption slate (`SIDE_BOARD`, 560,391 432×227 since W6's bigger chalk, 4 Dec) stays empty.
   - The answer is yellow, ringed with a yellow `ellipse`, with a green `tick`.
 - **Found for To2-scene:** the handwriting engine has no `<` / `>` glyphs, although CLAUDE.md §5b lists them. Chalk containing them draws a gap. The demo scripts avoid them, and a test checks that every chalk character has a glyph.
 

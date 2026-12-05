@@ -4,7 +4,7 @@ export const sx = {
   splash: { tagline: "Ustozing har doim yoningda", loading: "Yuklanmoqda" },
   welcome: {
     title: "Ustozing bilan har kuni bir qadam.",
-    text: "Matematika, fizika va ingliz tili — o‘yin kabi, o‘zbek tilida.",
+    text: "Matematika, fizika va ingliz tili — qiziqarli, o‘zbek tilida.",
     start: "Boshlash",
     haveAccount: "Menda hisob bor",
     art: (app: string) => `${app} dunyosi: fanlar orollari`,
@@ -17,7 +17,7 @@ export const sx = {
     hear: (name: string) => `${name} ovozini eshitish`,
     tutors: {
       lola: { mood: "Mehribon va sabrli", how: "Kasrlarni pitsa bilan tushuntiradi" },
-      blokbek: { mood: "Quvnoq va tez", how: "Har bir misolni o‘yinga aylantiradi" },
+      blokbek: { mood: "Quvnoq va tez", how: "Har bir misolni blokma-blok quradi" },
       ziyo: { mood: "Sokin va aniq", how: "Fizikani tajriba bilan ko‘rsatadi" },
     },
     gradeAsk: "Nechanchi sinfda o‘qiysan?",

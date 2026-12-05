@@ -16,6 +16,7 @@ import { uzDecimal } from "@/lib/format/uzNum";
 import type { Expect } from "@/lib/ai/schema";
 import { sx } from "@/i18n/uz-screens";
 import { t } from "@/i18n/uz";
+import { Main } from "@/components/ui/Landmark";
 
 interface DProblem {
   index: number;
@@ -78,7 +79,7 @@ export default function PlacementQuiz({ onDone, onExit }: { onDone: (r: Placemen
   const i = p ? p.index + 1 : 1;
 
   return (
-    <main className="v4s-screen mx-auto w-full max-w-[640px]" data-testid="placement">
+    <Main className="v4s-screen mx-auto w-full max-w-[640px]" data-testid="placement">
       <header className="v4s-top">
         <ExitButton label={sx.placement.exit} onClick={onExit} tone="plain" />
         <ProgressBar value={p ? p.index : 0} max={n} tone="brand" label={sx.placement.progress} className="min-w-0 flex-1" />
@@ -116,6 +117,6 @@ export default function PlacementQuiz({ onDone, onExit }: { onDone: (r: Placemen
           </MainButton>
         </div>
       </form>
-    </main>
+    </Main>
   );
 }

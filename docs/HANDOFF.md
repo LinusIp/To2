@@ -128,8 +128,13 @@ reason} with NO personal data.
    - `pnpm tsc --noEmit` (the only known errors are `src/lib/env.ts` / `src/db/client.ts` worker types)
    - `pnpm vitest run` (380 tests)
    - `pnpm build`
-   - full e2e on its OWN mock dev server: `.claude/launch.json` config `to2-integration-mock` = `pnpm dev --port 5181 --strictPort` in
-     a folder with NO `.dev.vars`, then `E2E_BASE=http://localhost:5181 pnpm e2e` (44 tests incl. a11y and tower)
+   - full e2e, 1 worker, mock mode (a folder with NO `.dev.vars`, or one that only says `MOCK_AI=1`), in TWO runs (wave 2):
+     1. on the **built app**: `pnpm build`, `pnpm start --port 5182 --strictPort`, then `E2E_BASE=http://localhost:5182 pnpm e2e`.
+        The tests tagged `@dev` need the `/dev/*` routes, which a production build answers with 404 by design: they show as
+        **skipped** with the reason (`e2e/devRoutes.ts`), never as failures. Anything that FAILS here is real.
+     2. the `@dev` tests on its OWN mock **dev server**: `.claude/launch.json` config `to2-integration-mock` =
+        `pnpm dev --port 5181 --strictPort`, then `E2E_BASE=http://localhost:5181 pnpm e2e --grep @dev` (today: the 3 report
+        specs, the practice hint/report spec and the `/dev/stage` handle spec).
    - phone check at 390×844 (browser pane or `scripts/v2-compare.mjs`)
    - Laptop-light alternative for tsc + vitest + build: push the integration branch and run
      `gh workflow run release.yml --ref <branch> -f dry_run=true` (GitHub builds it, nothing is deployed; `gh run watch` to follow).
