@@ -2244,3 +2244,18 @@ Branch `worktree-agent-aac15f0da3e73f7a3` (base `claude/start-3e8a21`, merged up
 - **Note:** the new look is close to Ravshan's design (red hair, headphones, light jacket; locked tutor). Owner may restyle Ravshan later.
 - **Voice provider:** blind test 5 Dec (VoiceLab vs ElevenLabs v4 Turbo / v4): ElevenLabs first sound 0.27 s vs ~7 s, but the owner
   chose VoiceLab for Uzbek quality. Speed for new questions must come from VoiceLab streaming, caching and UI.
+
+## 🚀 Release 3202a3d (orchestrator, 6 Dec 2026) — lesson full screen + board only
+- **Live:** `3202a3d` (`dirty:false`, built 2026-12-06 05:31 UTC). Rollback: `9318e4a`. Released through GitHub Actions
+  (dry run first, then `release.mjs --ci-only`, deploy 75 s).
+- **Ships:** `feat/lesson-fullscreen` 6f7d00d. Two round buttons in the lesson's top-right corner: **To‘liq ekran** (hides the
+  app sidebar, asks the browser for full screen on `<html>`, an upright phone locks to landscape) and **Faqat doska** (no 3D
+  tutor, no three.js / WebGL / rAF; the board fills the stage, the tutor's portrait in a corner pulses while he speaks; voice,
+  captions, chalk timing, questions and barge-in unchanged). Both remembered per device (`localStorage["to2-lesson-view"]`).
+  Plus a landscape layout for phones held sideways (stage left, panel right). Report + before/after sheets + fps:
+  `docs/plan/lesson-fullscreen/`.
+- **QA:** cloud session: tsc, vitest 1,182 passed, build, e2e 63/63 (1 worker). GitHub: tsc (known errors only), vitest, build,
+  stamp, deploy, /version. Live: `/`, `/home`, `/map`, `/tutors`, `/roadmap`, `/profile`, `/lesson/frac-add-unlike` → 200;
+  the lesson page carries both new buttons.
+- **Not verified on real devices:** Android Chrome full screen + landscape lock, iPhone Safari (no Fullscreen API: only our
+  chrome hides), iPad Safari (`webkit` path), the Capacitor Android WebView. 0 VoiceLab credits.
