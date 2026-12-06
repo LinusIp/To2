@@ -1,0 +1,58 @@
+[
+  {
+    "size": "390x844",
+    "mode": "normal",
+    "fps": 31.3,
+    "busyPct": 101.4,
+    "canvases": 1,
+    "stage3d": {
+      "fps": 28.796205676428773,
+      "ms": 1.3104575163398693,
+      "calls": 11,
+      "triangles": 30010,
+      "dpr": 1.75
+    }
+  },
+  {
+    "size": "844x390",
+    "mode": "normal",
+    "fps": 47.7,
+    "busyPct": 100.9,
+    "canvases": 1,
+    "stage3d": {
+      "fps": 45.945890509301556,
+      "ms": 0.8651785714277399,
+      "calls": 11,
+      "triangles": 30010,
+      "dpr": 1.75
+    }
+  },
+  {
+    "size": "1024x768",
+    "mode": "normal",
+    "fps": 32,
+    "busyPct": 100.9,
+    "canvases": 1,
+    "stage3d": {
+      "fps": 28.929423477918842,
+      "ms": 1.4714285714337119,
+      "calls": 11,
+      "triangles": 30010,
+      "dpr": 1.75
+    }
+  },
+  {
+    "size": "1440x900",
+    "mode": "normal",
+    "fps": 12.9,
+    "busyPct": 103.1,
+    "canvases": 1,
+    "stage3d": {
+      "fps": 11.89626457292402,
+      "ms": 3.2025000000168804,
+      "calls": 11,
+      "triangles": 30010,
+      "dpr": 1.75
+    }
+  }
+]

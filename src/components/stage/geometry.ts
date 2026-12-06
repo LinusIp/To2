@@ -143,13 +143,15 @@ function centred(cx: number, cy: number, k: number, cw: number, ch: number): Vie
  * x 55 is about as far right as the frame can start without the reading spot (frontSpot, pushed left by low chalk) ever
  * putting part of him past the left edge in any bundled lesson (tutorChalk.test.ts). The top is at PHONE_FRAME.y: the
  * HUD sits on the wall above the board, and the reading spot can step forward far enough to keep his hands under it.
- * It depends on the width only, so a panel that changes height never moves the camera. Wider boxes (tablet / desktop):
- * REST_REGION fits.
+ * It depends on the width only, so a panel that changes height never moves the camera. Wider boxes (tablet / desktop) and
+ * landscape boxes (a phone held sideways): REST_REGION fits.
  */
 export const PHONE_FRAME = { x: 55, x1: 910, y: 230, maxW: 600 } as const;
 export function restView(cw: number, ch: number, region: Rect = REST_REGION): View {
   if (!(cw > 0 && ch > 0)) return { x: 0, y: 0, k: 1 };
-  if (cw <= PHONE_FRAME.maxW) {
+  // (a phone-width box that is wider than tall — a phone held sideways, feat/lesson-fullscreen — shows the whole
+  // classroom like a tablet: the phone frame would cut the tutor at the waist)
+  if (cw <= PHONE_FRAME.maxW && ch >= cw * 0.8) {
     let k = cw / (PHONE_FRAME.x1 - PHONE_FRAME.x);
     let x: number = PHONE_FRAME.x;
     // a box taller than the whole painting at this scale (a full-screen /dev page, not the lesson's 63 % stage):
@@ -209,4 +211,26 @@ export function frontSpot(boxes: readonly { x0: number; x1: number; y0: number; 
   const visibleBottom = view.y + (ch * 0.94) / view.k; // keep feet + shadow above the panel's rounded top
   const y = Math.max(FRONT_FEET.min, Math.min(FRONT_FEET.max, visibleBottom - 40));
   return { x: clearFrontX(boxes, TUTOR_HEIGHT, SPOTS_IMG.front.x, y), y };
+}
+
+/** "Faqat doska" (board only, no tutor): the painted board fills the stage, with this much wall around it (share of the board). */
+export const BOARD_VIEW_MARGIN = 0.04;
+/**
+ * The board-only framing: the painted board (BOARD_QUAD's bounds + a thin margin) as large as the box allows, centred.
+ * Still one fixed framing per box size (nothing moves during the lesson); a box with another shape shows more wall
+ * above / below or beside the board.
+ */
+export function boardView(cw: number, ch: number): View {
+  if (!(cw > 0 && ch > 0)) return { x: 0, y: 0, k: 1 };
+  const xs = [BOARD_QUAD.tl[0], BOARD_QUAD.tr[0], BOARD_QUAD.br[0], BOARD_QUAD.bl[0]];
+  const ys = [BOARD_QUAD.tl[1], BOARD_QUAD.tr[1], BOARD_QUAD.br[1], BOARD_QUAD.bl[1]];
+  const x0 = Math.min(...xs);
+  const x1 = Math.max(...xs);
+  const y0 = Math.min(...ys);
+  const y1 = Math.max(...ys);
+  const w = (x1 - x0) * (1 + 2 * BOARD_VIEW_MARGIN);
+  const h = (y1 - y0) * (1 + 2 * BOARD_VIEW_MARGIN);
+  let k = Math.min(cw / w, ch / h);
+  if (IMG.h * k < ch) k = ch / IMG.h; // never an empty band above / below the painting
+  return centred((x0 + x1) / 2, (y0 + y1) / 2, k, cw, ch);
 }

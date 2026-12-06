@@ -151,6 +151,15 @@ const IC = {
     </>
   ),
   snow: <path d="M12 2.5v19M3.8 7.2l16.4 9.6M3.8 16.8l16.4-9.6" />,
+  // feat/lesson-fullscreen: full screen on / off, and the board-only switch (a chalkboard on its stand)
+  expand: <path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" />,
+  shrink: <path d="M9 4v5H4M15 4v5h5M15 20v-5h5M9 20v-5H4" />,
+  board: (
+    <>
+      <rect x="3" y="4" width="18" height="12" rx="2" />
+      <path d="M7 9.5l2-2 2 2M13 8h4M13 11.5h3M8 20l2-4M16 20l-2-4" />
+    </>
+  ),
 } satisfies Record<string, ReactNode>;
 export type IconName = keyof typeof IC;
 export const ICON_NAMES = Object.keys(IC) as IconName[];

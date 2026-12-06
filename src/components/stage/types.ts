@@ -79,4 +79,10 @@ export interface ClassroomStageProps {
   className?: string;
   /** accessible name of the stage (default "Sinfxona: doska va ustoz") */
   label?: string;
+  /**
+   * "Faqat doska": no 3D tutor — three.js is not loaded (or the running scene is disposed: no canvas, no rAF loop), the
+   * board fills the stage, and the handle's walks / step-aside / turns resolve at once. The handle stays the same
+   * object when this changes during a lesson (onReady is not called again).
+   */
+  boardOnly?: boolean;
 }

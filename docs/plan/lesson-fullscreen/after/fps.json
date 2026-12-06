@@ -1,0 +1,226 @@
+[
+  {
+    "size": "390x844",
+    "mode": "normal",
+    "fps": 31.4,
+    "busyPct": 102.5,
+    "canvases": 1,
+    "stage3d": {
+      "fps": 28.37392645630455,
+      "ms": 1.5093959731443616,
+      "calls": 11,
+      "triangles": 30010,
+      "dpr": 1.75
+    }
+  },
+  {
+    "size": "390x844",
+    "mode": "fs",
+    "fps": 30.8,
+    "busyPct": 102,
+    "canvases": 1,
+    "stage3d": {
+      "fps": 29.920021481038923,
+      "ms": 1.416025641033999,
+      "calls": 11,
+      "triangles": 30010,
+      "dpr": 1.75
+    }
+  },
+  {
+    "size": "390x844",
+    "mode": "board",
+    "fps": 60.3,
+    "busyPct": 18.2,
+    "canvases": 0,
+    "stage3d": {
+      "fps": 0,
+      "ms": 0,
+      "calls": 0,
+      "triangles": 0,
+      "dpr": 0
+    }
+  },
+  {
+    "size": "390x844",
+    "mode": "both",
+    "fps": 60.4,
+    "busyPct": 17.2,
+    "canvases": 0,
+    "stage3d": {
+      "fps": 0,
+      "ms": 0,
+      "calls": 0,
+      "triangles": 0,
+      "dpr": 0
+    }
+  },
+  {
+    "size": "844x390",
+    "mode": "normal",
+    "fps": 42.6,
+    "busyPct": 100.4,
+    "canvases": 1,
+    "stage3d": {
+      "fps": 39.96834993609197,
+      "ms": 1.3076142132031698,
+      "calls": 11,
+      "triangles": 30010,
+      "dpr": 1.75
+    }
+  },
+  {
+    "size": "844x390",
+    "mode": "fs",
+    "fps": 30.6,
+    "busyPct": 101.2,
+    "canvases": 1,
+    "stage3d": {
+      "fps": 30.150549025199012,
+      "ms": 1.2283783783771198,
+      "calls": 13,
+      "triangles": 30014,
+      "dpr": 1.75
+    }
+  },
+  {
+    "size": "844x390",
+    "mode": "board",
+    "fps": 60.1,
+    "busyPct": 19.5,
+    "canvases": 0,
+    "stage3d": {
+      "fps": 0,
+      "ms": 0,
+      "calls": 0,
+      "triangles": 0,
+      "dpr": 0
+    }
+  },
+  {
+    "size": "844x390",
+    "mode": "both",
+    "fps": 58.8,
+    "busyPct": 19.2,
+    "canvases": 0,
+    "stage3d": {
+      "fps": 0,
+      "ms": 0,
+      "calls": 0,
+      "triangles": 0,
+      "dpr": 0
+    }
+  },
+  {
+    "size": "1024x768",
+    "mode": "normal",
+    "fps": 30.1,
+    "busyPct": 102.2,
+    "canvases": 1,
+    "stage3d": {
+      "fps": 28.763563507963998,
+      "ms": 1.5165517241212314,
+      "calls": 13,
+      "triangles": 30014,
+      "dpr": 1.75
+    }
+  },
+  {
+    "size": "1024x768",
+    "mode": "fs",
+    "fps": 18.3,
+    "busyPct": 102.8,
+    "canvases": 1,
+    "stage3d": {
+      "fps": 17.70318834422167,
+      "ms": 2.196999999983236,
+      "calls": 11,
+      "triangles": 30010,
+      "dpr": 1.75
+    }
+  },
+  {
+    "size": "1024x768",
+    "mode": "board",
+    "fps": 60.2,
+    "busyPct": 14.9,
+    "canvases": 0,
+    "stage3d": {
+      "fps": 0,
+      "ms": 0,
+      "calls": 0,
+      "triangles": 0,
+      "dpr": 0
+    }
+  },
+  {
+    "size": "1024x768",
+    "mode": "both",
+    "fps": 60.4,
+    "busyPct": 16.2,
+    "canvases": 0,
+    "stage3d": {
+      "fps": 0,
+      "ms": 0,
+      "calls": 0,
+      "triangles": 0,
+      "dpr": 0
+    }
+  },
+  {
+    "size": "1440x900",
+    "mode": "normal",
+    "fps": 13.7,
+    "busyPct": 102.4,
+    "canvases": 1,
+    "stage3d": {
+      "fps": 13.955443463640185,
+      "ms": 2.7686746988097677,
+      "calls": 11,
+      "triangles": 30010,
+      "dpr": 1.75
+    }
+  },
+  {
+    "size": "1440x900",
+    "mode": "fs",
+    "fps": 11.2,
+    "busyPct": 101,
+    "canvases": 1,
+    "stage3d": {
+      "fps": 10.850526250523464,
+      "ms": 3.750000000039914,
+      "calls": 11,
+      "triangles": 30010,
+      "dpr": 1.75
+    }
+  },
+  {
+    "size": "1440x900",
+    "mode": "board",
+    "fps": 59,
+    "busyPct": 16.1,
+    "canvases": 0,
+    "stage3d": {
+      "fps": 0,
+      "ms": 0,
+      "calls": 0,
+      "triangles": 0,
+      "dpr": 0
+    }
+  },
+  {
+    "size": "1440x900",
+    "mode": "both",
+    "fps": 58.6,
+    "busyPct": 15.3,
+    "canvases": 0,
+    "stage3d": {
+      "fps": 0,
+      "ms": 0,
+      "calls": 0,
+      "triangles": 0,
+      "dpr": 0
+    }
+  }
+]

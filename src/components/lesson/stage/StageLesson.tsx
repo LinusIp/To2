@@ -29,6 +29,8 @@ import { speakMath } from "@/lib/ai/speakMath";
 import { getMic, micSupported } from "@/lib/audio/recorder";
 import { ALL_FILLER_LINES } from "@/lib/lesson/fillers";
 import { xpFor } from "@/lib/learning/mastery";
+import { useLessonView } from "@/lib/lesson/viewPrefs";
+import { enterFullscreen, exitFullscreen, fullscreenElement, fullscreenSupported, isPortraitPhone, lockLandscape, onFullscreenChange, unlockOrientation } from "@/lib/client/fullscreen";
 
 /** the mathjs answer checker, loaded once per page (only when a lesson reaches its first question) */
 let checker: Promise<typeof import("@/lib/learning/checker")> | null = null;
@@ -109,6 +111,74 @@ export default function StageLesson({
   // typed board (dyslexia / low vision / text 125–150 %): the board's writing again as large typed text
   const typedOn = useA11y((a) => a.typedBoard || a.textScale > 1);
   useEffect(() => void load(), [load]);
+
+  // ── view: "To‘liq ekran" + "Faqat doska" (remembered per device, src/lib/lesson/viewPrefs.ts) ──────────────
+  const viewLoaded = useLessonView((v) => v.loaded);
+  const full = useLessonView((v) => v.fullscreen);
+  const boardOnly = useLessonView((v) => v.boardOnly);
+  const setView = useLessonView((v) => v.set);
+  useEffect(() => useLessonView.getState().hydrate(), []);
+  /** we put the browser in full screen (so leaving it — Esc, the back gesture — ends our mode too) */
+  const browserFull = useRef(false);
+  const enterBrowserFull = useCallback(async () => {
+    if (!fullscreenSupported() || fullscreenElement()) return;
+    // a phone held upright turns to landscape inside full screen (only allowed there; failures are ignored)
+    const turn = isPortraitPhone();
+    // <html>, not the lesson root: the lesson's sheets (exit, settings, report) are portalled to <body> and must stay visible
+    if (await enterFullscreen(document.documentElement)) {
+      browserFull.current = true;
+      if (turn) void lockLandscape();
+    }
+  }, []);
+  const toggleFull = () => {
+    const on = !full;
+    setView({ fullscreen: on });
+    if (on) void enterBrowserFull();
+    else {
+      browserFull.current = false;
+      unlockOrientation();
+      void exitFullscreen();
+    }
+  };
+  // the browser left full screen (Esc, back gesture, F11…): our mode ends with it
+  useEffect(
+    () =>
+      onFullscreenChange((on) => {
+        if (on || !browserFull.current) return;
+        browserFull.current = false;
+        unlockOrientation();
+        useLessonView.getState().set({ fullscreen: false });
+      }),
+    [],
+  );
+  // remembered full screen: our chrome is hidden at once; the browser's full screen needs a tap, so it comes with the next one
+  useEffect(() => {
+    if (!full || !fullscreenSupported()) return;
+    const once = (e: MouseEvent) => {
+      // the full-screen button's own tap decides by itself (no on-then-off flash)
+      if ((e.target as Element | null)?.closest?.('[data-testid="view-fullscreen"]')) return;
+      window.removeEventListener("click", once, { capture: true });
+      if (useLessonView.getState().fullscreen && !fullscreenElement()) void enterBrowserFull();
+    };
+    window.addEventListener("click", once, { capture: true });
+    return () => window.removeEventListener("click", once, { capture: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [viewLoaded]);
+  // full screen hides the app chrome (the sidebar: lesson.css html[data-lesson-fs]); leaving the lesson always exits it
+  useEffect(() => {
+    const d = document.documentElement.dataset;
+    if (full) d.lessonFs = "1";
+    else delete d.lessonFs;
+    return () => void delete d.lessonFs;
+  }, [full]);
+  useEffect(
+    () => () => {
+      if (browserFull.current || fullscreenElement()) void exitFullscreen();
+      browserFull.current = false;
+      unlockOrientation();
+    },
+    [],
+  );
 
   const [script, setScript] = useState<LessonScript | null>(given ?? null);
   // the learner's tutor when it has a 3D model, else the script's, else Ziyo
@@ -527,6 +597,9 @@ export default function StageLesson({
     run?.resume();
   };
   const leave = () => {
+    if (browserFull.current || fullscreenElement()) void exitFullscreen();
+    browserFull.current = false;
+    unlockOrientation();
     run?.stop(); // the runner's last checkpoint stays: "shu joyni eslab qoladi"
     router.push(backHref);
   };
@@ -583,16 +656,36 @@ export default function StageLesson({
   const title = script?.title ?? "";
 
   return (
-    <div className="lesson-v4" data-panel={panel} data-testid="stage-lesson" data-step={st.index} data-ready={ready ? "1" : "0"} data-start={startAt} data-status={st.status}>
+    <div
+      className="lesson-v4"
+      data-panel={panel}
+      data-testid="stage-lesson"
+      data-step={st.index}
+      data-ready={ready ? "1" : "0"}
+      data-start={startAt}
+      data-status={st.status}
+      data-fs={full ? "1" : undefined}
+      data-board-only={boardOnly ? "1" : undefined}
+    >
       {/* the screen's one h1 (the v4 lesson shows no visible title). Not while a full-screen state (loading, offline,
           AI error) covers the lesson: those bring their own h1 */}
       {stage && script && !aiError && <h1 className="sr-only">{title}</h1>}
       <div className="lesson-stage-box" data-a11y-stage>
         <div className="lesson-stage-wrap">
-          <Suspense fallback={<div className="lesson-stage" />}>
-            <ClassroomStage className="lesson-stage" tutorId={tutorId} calm={calm} onReady={onReady} label={L.stage(tutor.name, title)} />
-          </Suspense>
+          {/* after the device's view is read: board only never loads three.js at all */}
+          {viewLoaded && (
+            <Suspense fallback={<div className="lesson-stage" />}>
+              <ClassroomStage className="lesson-stage" tutorId={tutorId} calm={calm} onReady={onReady} label={L.stage(tutor.name, title)} boardOnly={boardOnly} />
+            </Suspense>
+          )}
         </div>
+        {/* board only: who is talking — the tutor's portrait in a corner, its ring pulses while the voice plays */}
+        {boardOnly && (
+          <div className="lesson-face-badge" data-speaking={st.voice === "playing" ? "1" : undefined} data-testid="board-only-face" aria-hidden>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={face} alt="" width={56} height={56} />
+          </div>
+        )}
         <LessonHeader
           surface="scene"
           value={value}
@@ -600,7 +693,13 @@ export default function StageLesson({
           onExit={openExit}
           exitLabel={L.exit}
           combo={st.combo}
-          right={<RoundButton icon={<Icon name="more" size={22} />} label={L.settings} onClick={openSettings} className="flex-none" />}
+          right={
+            <>
+              <RoundButton icon={<Icon name={full ? "shrink" : "expand"} size={22} />} label={full ? L.fullscreenExit : L.fullscreen} onClick={toggleFull} className="flex-none" testId="view-fullscreen" data-on={full ? "1" : undefined} />
+              <RoundButton icon={<Icon name="board" size={22} />} label={L.boardOnly} pressed={boardOnly} onClick={() => setView({ boardOnly: !boardOnly })} className="flex-none" testId="view-board-only" />
+              <RoundButton icon={<Icon name="more" size={22} />} label={L.settings} onClick={openSettings} className="flex-none" />
+            </>
+          }
         />
       </div>
 

@@ -17,9 +17,11 @@ import { BoardInk } from "@/components/board/Board";
 import type { BoardCommand } from "@/lib/ai/schema";
 import type { BoardState } from "@/lib/board/model";
 import { createBoardSurface, type BoardStore } from "./boardSurface";
-import { BOARD_MATRIX3D, FLAT, FLOOR_Z, IMG, SPOTS_IMG, flatToImage, frontSpot, flatToWorldXYZ, restView, worldTransform, type View } from "./geometry";
+import { BOARD_MATRIX3D, FLAT, FLOOR_Z, IMG, SPOTS_IMG, boardView, flatToImage, frontSpot, flatToWorldXYZ, restView, worldTransform, type View } from "./geometry";
 import type { Stage3D } from "./scene3d";
-import type { ClassroomStageProps, StageHandle, TutorController } from "./types";
+import type { ClassroomStageProps, StageHandle, TripoId, TutorController } from "./types";
+import { switchTutor } from "./switchTutor";
+import { boardOnlyWrite } from "@/lib/lesson/boardOnly";
 import type { GestureName } from "@/lib/tutor/controller";
 import { backToFront, writeAll } from "./write";
 
@@ -129,11 +131,17 @@ function frontSafeTutor(t: TutorController): TutorController {
   };
 }
 
-export default function ClassroomStage({ tutorId, calm, onReady, className, label = DEFAULT_LABEL }: ClassroomStageProps) {
+/** what the stage's tutor `root` reads while there is no 3D tutor (board only, or not loaded yet): a plain stand-in */
+const offRoot = (): TutorController["root"] =>
+  ({ position: { x: SPOTS_IMG.front.x, y: -SPOTS_IMG.front.y, z: FLOOR_Z }, rotation: { x: 0, y: 0, z: 0 }, visible: false, getObjectByName: () => undefined }) as unknown as TutorController["root"];
+
+export default function ClassroomStage({ tutorId, calm, onReady, className, label = DEFAULT_LABEL, boardOnly = false }: ClassroomStageProps) {
   const boxRef = useRef<HTMLDivElement>(null);
   const worldRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [store] = useState(() => createBoardSurface());
+  /** the lesson's ONE tutor object: forwards to the 3D tutor, or to nobody (board only / not loaded yet) */
+  const [sw] = useState(() => switchTutor(offRoot()));
   const [restK, setRestK] = useState(0.45);
   /** wide boxes show the painting with side bands: fade its left/right edges into the blurred backdrop */
   const [bands, setBands] = useState(false);
@@ -146,10 +154,14 @@ export default function ClassroomStage({ tutorId, calm, onReady, className, labe
     view: { x: 0, y: 0, k: 0.45 } as View,
     rest: { x: 0, y: 0, k: 0.45 } as View,
     calm,
+    boardOnly,
     s3d: null as Stage3D | null,
+    /** the 3D chunk, once loaded (THREE for the handle's points) */
+    mod: null as typeof import("./scene3d") | null,
     onReady,
   });
   live.current.calm = calm;
+  live.current.boardOnly = boardOnly;
   live.current.onReady = onReady;
 
   // ── camera ────────────────────────────────────────────────────────────────────────────
@@ -162,6 +174,8 @@ export default function ClassroomStage({ tutorId, calm, onReady, className, labe
   const handleRef = useRef<StageHandle | null>(null);
 
   // ── layout (before paint, so the first frame is already placed) ─────────────────────
+  // one fixed framing per box: the classroom with the tutor, or (board only) the board as large as it fits
+  const measureRef = useRef<() => void>(() => {});
   useLayoutEffect(() => {
     const box = boxRef.current;
     if (!box) return;
@@ -171,17 +185,20 @@ export default function ClassroomStage({ tutorId, calm, onReady, className, labe
       if (!r.width || !r.height) return;
       L.cw = r.width;
       L.ch = r.height;
-      L.rest = restView(r.width, r.height);
+      L.rest = L.boardOnly ? boardView(r.width, r.height) : restView(r.width, r.height);
       setRestK(L.rest.k);
       setBands(L.rest.x < 0);
       apply(L.rest);
     };
+    measureRef.current = measure;
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(box);
     return () => ro.disconnect();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  // board only on / off: the other framing at once
+  useLayoutEffect(() => measureRef.current(), [boardOnly]);
 
   useEffect(() => {
     handleRef.current?.tutor.setCalm(calm);
@@ -222,11 +239,66 @@ export default function ClassroomStage({ tutorId, calm, onReady, className, labe
     };
   }, []);
 
-  // create the 3D stage once (when near), dispose on unmount
-  const [s3dReady, setS3dReady] = useState(false);
-  const stageMod = useRef<typeof import("./scene3d") | null>(null);
+  // ── the handle (one per tutor id; stable while board only goes on and off) ─────────────
+  const handles = useRef<{ id: TripoId; h: StageHandle; ready: boolean } | null>(null);
+  const handleFor = (id: TripoId) => {
+    if (handles.current?.id === id) return handles.current;
+    // the 3D tutor writes with his hand when he is there; otherwise the board writes on its own and nobody walks
+    const hand = () => !live.current.boardOnly && sw.current !== null;
+    const vec = (x: number, y: number, z: number) => {
+      const M = live.current.mod;
+      return M ? new M.THREE.Vector3(x, y, z) : ({ x, y, z } as unknown as ReturnType<StageHandle["flatToWorld"]>);
+    };
+    // the camera is fixed: these stay in the §3 handle for callers (the runner) but never move it
+    const still = () => Promise.resolve();
+    const tutor = frontSafeTutor(sw);
+    const h: StageHandle = {
+      tutor,
+      board: store,
+      camera: { pushIn: still, reset: still },
+      flatToWorld: (x, y) => vec(...flatToWorldXYZ(x, y)),
+      get spots() {
+        return { board: vec(SPOTS_IMG.board.x, -SPOTS_IMG.board.y, FLOOR_Z), front: vec(SPOTS_IMG.front.x, -SPOTS_IMG.front.y, FLOOR_Z) };
+      },
+      write: (strokes, opts) => {
+        const list = Array.isArray(strokes) ? strokes : [strokes as BoardCommand];
+        return hand() ? writeAll(h, list, opts) : boardOnlyWrite(store, list, opts);
+      },
+      zoom: still,
+      // while the learner reads: a step towards the class and aside, covering no chalk (QA B4). Nobody there: done.
+      toFront: () => {
+        if (!hand()) return Promise.resolve();
+        const L = live.current;
+        const spot = frontSpot(chalkBoxes(store), L.view, L.cw, L.ch);
+        return backToFront(h, spot.x, spot.y);
+      },
+      tutorFallback: true,
+      stats: () => live.current.s3d?.stats() ?? { fps: 0, ms: 0, calls: 0, triangles: 0, dpr: 0 },
+      tutorBox: () => live.current.s3d?.tutorBox() ?? null,
+      moveFloor: (feetY, ms) => {
+        const s3d = live.current.s3d;
+        return s3d && hand() ? s3d.moveFloor(feetY, live.current.calm ? 0 : ms) : Promise.resolve();
+      },
+      tutorBands: (edges) => live.current.s3d?.tutorBands(edges) ?? edges.slice(1).map(() => null),
+    };
+    handles.current = { id, h, ready: false };
+    return handles.current;
+  };
+  /** the stage is ready for this tutor id: hand the handle to the lesson (once per id) */
+  const announce = (id: TripoId) => {
+    const c = handleFor(id);
+    if (c.ready) return;
+    c.ready = true;
+    handleRef.current = c.h;
+    live.current.onReady(c.h);
+  };
+
+  // create the 3D stage (when near, and not in board only); dispose it on unmount or when board only goes on
+  /** > 0 once a 3D stage was made for this mount of the canvas (0 = none yet / disposed) */
+  const [s3dKey, setS3dKey] = useState(0);
+  const s3dSeq = useRef(0);
   useEffect(() => {
-    if (!near) return;
+    if (!near || boardOnly) return;
     let alive = true;
     let s3d: Stage3D | null = null;
     import("./scene3d")
@@ -239,90 +311,84 @@ export default function ClassroomStage({ tutorId, calm, onReady, className, labe
           s3d = null;
         }
         live.current.s3d = s3d;
+        live.current.mod = m;
         if (s3d) {
           apply(live.current.view);
           (live.current as { sync?: () => void }).sync?.();
         }
-        stageMod.current = m;
-        setS3dReady(true);
+        setS3dKey(++s3dSeq.current);
       })
       .catch((err) => console.warn("[stage] 3D chunk failed to load", err));
     return () => {
       alive = false;
       live.current.s3d = null;
-      s3d?.dispose();
+      sw.use(null); // waits on the old tutor end now; nobody walks until a new one is in
+      s3d?.dispose(); // its rAF loop stops, the GPU memory is freed
+      setS3dKey(0);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [near]);
-  // load the tutor (again when tutorId changes) → onReady(handle)
+  }, [near, boardOnly]);
+
+  // load the tutor (again when tutorId changes) → onReady(handle). Board only: ready at once, three.js never loads.
   useEffect(() => {
-    const m = stageMod.current;
-    if (!s3dReady || !m) return;
+    if (boardOnly) {
+      announce(tutorId);
+      return;
+    }
+    const m = live.current.mod;
+    if (!s3dKey || !m) return;
     let alive = true;
     const s3d = live.current.s3d;
-    const V = m.THREE.Vector3;
-    const make = (rawTutor: StageHandle["tutor"], fallback: boolean): StageHandle => {
-      const tutor = frontSafeTutor(rawTutor);
-      // the camera is fixed: these stay in the §3 handle for callers (the runner) but never move it
-      const still = () => Promise.resolve();
-      const camera: StageHandle["camera"] = { pushIn: still, reset: still };
-      const h: StageHandle = {
-        tutor,
-        board: store,
-        camera,
-        flatToWorld: (x, y) => new V(...flatToWorldXYZ(x, y)),
-        spots: {
-          board: new V(SPOTS_IMG.board.x, -SPOTS_IMG.board.y, FLOOR_Z),
-          front: new V(SPOTS_IMG.front.x, -SPOTS_IMG.front.y, FLOOR_Z),
-        },
-        write: (strokes, opts) => writeAll(h, Array.isArray(strokes) ? strokes : [strokes as BoardCommand], opts),
-        zoom: still,
-        // while the learner reads: a step towards the class and aside, covering no chalk (QA B4)
-        toFront: () => {
-          const L = live.current;
-          const spot = frontSpot(chalkBoxes(store), L.view, L.cw, L.ch);
-          return backToFront(h, spot.x, spot.y);
-        },
-        tutorFallback: fallback,
-        stats: () => s3d?.stats() ?? { fps: 0, ms: 0, calls: 0, triangles: 0, dpr: 0 },
-        tutorBox: () => s3d?.tutorBox() ?? null,
-        moveFloor: (feetY, ms) => (s3d ? s3d.moveFloor(feetY, live.current.calm ? 0 : ms) : Promise.resolve()),
-        tutorBands: (edges) => s3d?.tutorBands(edges) ?? edges.slice(1).map(() => null),
-      };
-      return h;
-    };
-    const ready = (h: StageHandle) => {
-      if (!alive) return;
-      handleRef.current = h;
-      live.current.onReady(h);
+    const c = handleFor(tutorId);
+    const use = (t: TutorController, fallback: boolean) => {
+      sw.use(t);
+      c.h.tutorFallback = fallback;
     };
     if (!s3d) {
-      ready(make(m.nullTutor(), true));
+      use(m.nullTutor(), true);
+      announce(tutorId);
       return () => {
         alive = false;
       };
     }
     // a slow GLB (cold cache, slow phone) must not hold the lesson: after TUTOR_WAIT_MS the stage is ready with a
-    // stand-in that the real tutor replaces, at the same spot, when it arrives
-    let readied = false;
+    // stand-in that the real tutor replaces, at the same spot, when it arrives. A lesson already running (board only
+    // was on) needs no stand-in: it goes on without a tutor until he is back.
     const proxy = m.delegatingTutor(m.nullTutor());
-    const early = window.setTimeout(() => {
-      readied = true;
-      ready(make(proxy, true));
-    }, TUTOR_WAIT_MS);
+    const early = c.ready
+      ? 0
+      : window.setTimeout(() => {
+          use(proxy, true);
+          announce(tutorId);
+        }, TUTOR_WAIT_MS);
     s3d.setTutor(tutorId, live.current.calm).then(
       (ctl) => {
         clearTimeout(early);
-        if (readied) {
+        if (!alive) return;
+        if (sw.current === proxy) {
           proxy.swap(ctl);
-          if (handleRef.current) handleRef.current.tutorFallback = false; // the handle wraps the proxy (frontSafeTutor)
-        } else ready(make(ctl, false));
+          c.h.tutorFallback = false; // the handle wraps the proxy (frontSafeTutor)
+          return;
+        }
+        if (c.ready) {
+          // back from board only in the middle of a lesson: he comes in beside the board, covering no chalk
+          const L = live.current;
+          const spot = frontSpot(chalkBoxes(store), L.view, L.cw, L.ch);
+          ctl.root.position.x = spot.x;
+          void s3d.moveFloor(spot.y, 0);
+          ctl.lookAt("learner");
+        }
+        use(ctl, false);
+        announce(tutorId);
       },
       (err: Error) => {
         clearTimeout(early);
         if (err?.message === "superseded" || !alive) return;
         console.warn("[stage] tutor failed to load", err);
-        if (!readied) ready(make(m.nullTutor(), true));
+        if (!c.ready || !sw.current) {
+          use(m.nullTutor(), true);
+          announce(tutorId);
+        }
       },
     );
     return () => {
@@ -330,7 +396,7 @@ export default function ClassroomStage({ tutorId, calm, onReady, className, labe
       clearTimeout(early);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [s3dReady, tutorId]);
+  }, [s3dKey, tutorId, boardOnly]);
 
   // unmount: free the board store
   useEffect(
@@ -394,7 +460,8 @@ export default function ClassroomStage({ tutorId, calm, onReady, className, labe
         />
         <BoardLayers store={store} r={chalkRasterScale(restK)} />
       </div>
-      <canvas ref={canvasRef} aria-hidden style={{ position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none" }} />
+      {/* board only: no canvas at all (no WebGL context, no rAF loop) */}
+      {!boardOnly && <canvas ref={canvasRef} aria-hidden style={{ position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none" }} />}
     </div>
   );
 }

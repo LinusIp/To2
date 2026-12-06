@@ -5,6 +5,7 @@ import { applyCommand, emptyBoard, type BoardState, type Layer } from "@/lib/boa
 import { checkAnswer } from "@/lib/learning/checker";
 import { DEMO_SCRIPTS } from "@/data/lessons";
 import type { LessonScript, Step } from "./script";
+import { boardOnlyStage, boardOnlyWrite } from "./boardOnly";
 import {
   CHECK_LINE,
   chalkSchedule,
@@ -1215,5 +1216,110 @@ describe("step aside (the tutor leaves the board as soon as his chalk is done)",
     arrive();
     await run.done;
     expect(f.log.indexOf("event:idle")).toBeGreaterThan(f.log.indexOf("arrived"));
+  });
+});
+
+// ── "Faqat doska": the lesson with no tutor (feat/lesson-fullscreen) ───────────────────────────────────────────────
+
+describe("board only (no tutor): same steps, same order, no waits", () => {
+  /** answer every question right, as soon as it is asked */
+  const answerAll = (run: ReturnType<typeof runLesson>) =>
+    run.subscribe(() => {
+      const st = run.state();
+      if (st.status === "awaiting" && st.ask && st.ask.misses === 0) queueMicrotask(() => run.answer(st.ask!.step.expect.answer));
+    });
+  const order = (f: Fake) => f.log.filter((l) => l.startsWith("say:") || l.startsWith("draw:"));
+
+  it("a whole demo lesson: the same lines and chalk in the same order as with the tutor", async () => {
+    const s = DEMO_SCRIPTS["frac-add-unlike"];
+    const withTutor = fake({ speechTicks: 2, drawTicks: 1, withStageWrite: true });
+    const a = runLesson(s, withTutor.stage, withTutor.io, { tutorId: "ziyo" });
+    const stopA = answerAll(a);
+    const ra = await a.done;
+    stopA();
+    const noTutor = fake({ speechTicks: 2, drawTicks: 1, withStageWrite: true });
+    const b = runLesson(s, boardOnlyStage(noTutor.stage), noTutor.io, { tutorId: "ziyo" });
+    const stopB = answerAll(b);
+    const rb = await b.done;
+    stopB();
+    expect(rb).toEqual(ra);
+    expect(order(noTutor)).toEqual(order(withTutor));
+    expect(noTutor.events.map((e) => e.type)).toEqual(withTutor.events.map((e) => e.type));
+    // nobody walked, turned, gestured or stepped aside (the fake tutor logs every call it gets)
+    expect(withTutor.log.some((l) => l === "stage.toFront" || l.startsWith("look:") || l.startsWith("event:"))).toBe(true);
+    expect(noTutor.log.filter((l) => l === "walk" || l === "tutor.write" || l === "stage.toFront" || l === "stage.write" || /^(look|gesture|event):/.test(l))).toEqual([]);
+  });
+
+  it("never waits for a walk: a tutor whose walks, gestures and step-aside never end can't hold the lesson", async () => {
+    const f = fake({ speechTicks: 2, drawTicks: 1, withStageWrite: true });
+    const never = () => new Promise<void>(() => {});
+    f.stage.toFront = never;
+    f.stage.tutor.walkTo = never;
+    f.stage.tutor.gesture = never;
+    f.stage.tutor.say = never;
+    const run = runLesson(
+      script([
+        { kind: "say", id: "s0", text: "Salom!", gesture: "wave" },
+        { kind: "write", id: "w", text: "Yozamiz.", chalk: [W("x"), W("y", 40, 120)] },
+        { ...ASK },
+        { kind: "say", id: "s1", text: "Tamom." },
+      ]),
+      boardOnlyStage(f.stage),
+      f.io,
+    );
+    const stop = answerAll(run);
+    // the runner's own sleeps are one tick each here: a held walk would show as a timeout, not as slowness
+    await expect(Promise.race([run.done, new Promise((_, no) => setTimeout(() => no(new Error("the lesson waited")), 2000))])).resolves.toMatchObject({ finished: true, right: 1 });
+    stop();
+    expect(order(f)).toEqual(["say:main:Salom!", "say:main:Yozamiz.", "draw:main:x", "draw:main:y", `say:main:${ASK.kind === "ask" ? ASK.text : ""}`, "say:main:Barakalla!", "say:main:Tamom."]);
+  });
+
+  it("barge-in still works: question → orange note answer → Davom et → the main chalk goes on, once each", async () => {
+    const f = fake({ speechTicks: 30, drawTicks: 4, withStageWrite: true });
+    const run = runLesson(
+      script([
+        { kind: "say", id: "s0", text: "Salom!" },
+        { kind: "say", id: "s1", text: "Mana uchta yozuv bor endi doskada.", chalk: [W("a", 40, 40), W("b", 40, 120), W("c", 40, 200)] },
+        { kind: "say", id: "s2", text: "Tamom." },
+      ]),
+      boardOnlyStage(f.stage),
+      f.io,
+    );
+    await until(run, (s) => s.index === 1 && f.drawn.length === 1);
+    expect(run.bargeIn()).toBe(true);
+    await run.question("Nega?");
+    await until(run, (s) => s.status === "checking");
+    expect(f.drawn.filter((d) => d.layer === "note").map((d) => d.id)).toEqual(["n-a"]);
+    run.continue();
+    await run.done;
+    expect(f.drawn.filter((d) => d.layer === "main").map((d) => d.id)).toEqual(["a", "b", "c"]);
+    expect(f.board().els.some((e) => e.layer === "note")).toBe(false);
+  });
+});
+
+describe("boardOnlyWrite", () => {
+  it("draws the commands in order, each after its voice gate and a running board; ms shared by natural length", async () => {
+    const log: string[] = [];
+    let held = true;
+    let release!: () => void;
+    const running = new Promise<void>((r) => (release = r));
+    const board = {
+      run: async (c: BoardCommand, o?: { layer?: Layer; ms?: number }) => void log.push(`run:${"id" in c ? c.id : c.op}:${o?.layer}:${o?.ms}`),
+      durationMs: (c: BoardCommand) => ("id" in c && c.id === "a" ? 300 : 100),
+      whenRunning: () => (held ? running : Promise.resolve()),
+    };
+    const p = boardOnlyWrite(board, [W("a"), W("b")], { layer: "note", ms: 800, chalkGate: async () => void log.push("gate") });
+    await tick();
+    expect(log).toEqual([]); // the lesson is held: nothing starts
+    held = false;
+    release();
+    await p;
+    expect(log).toEqual(["gate", "run:a:note:600", "gate", "run:b:note:200"]);
+  });
+
+  it("one command, no options: the board's own speed, main layer", async () => {
+    const log: string[] = [];
+    await boardOnlyWrite({ run: async (c, o) => void log.push(`${"id" in c ? c.id : c.op}:${o?.layer}:${o?.ms}`) }, W("x"));
+    expect(log).toEqual(["x:main:undefined"]);
   });
 });

@@ -140,8 +140,11 @@ export async function writeOnBoard(stage: StageHandle, cmd: BoardCommand, opts: 
   // stroke's first point — stepping along the board first if the stroke is past his comfortable reach — then hand and
   // board draw the stroke together. A real teacher's chalk never draws where his hand isn't.
   const chalk = tutor.root.getObjectByName?.("chalkW") ?? null;
+  // "Faqat doska" switched on mid-command (feat/lesson-fullscreen): the stage's tutor now forwards to nobody (another
+  // root) and the 3D hand is gone — from then on nothing waits for it, the board finishes the command on its own
+  const root0 = tutor.root;
   const chalkXY = () => {
-    if (!chalk) return null;
+    if (!chalk || tutor.root !== root0) return null;
     chalk.updateWorldMatrix(true, false);
     const m = chalk.matrixWorld.elements;
     return { x: m[12], y: m[13] };

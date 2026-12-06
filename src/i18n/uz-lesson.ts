@@ -4,6 +4,11 @@ export const lessonUz = {
   progress: "Dars",
   exit: "Darsni yopish",
   settings: "Dars sozlamalari",
+  // feat/lesson-fullscreen: the two view switches in the lesson's top-right corner (remembered per device)
+  fullscreen: "To‘liq ekran",
+  /** the same button while full screen is on */
+  fullscreenExit: "To‘liq ekrandan chiqish",
+  boardOnly: "Faqat doska",
   stage: (tutor: string, title: string) => `Sinfxona: ${tutor} doskada “${title}” mavzusini tushuntirmoqda`,
   mode: {
     speaking: "gapirmoqda",
