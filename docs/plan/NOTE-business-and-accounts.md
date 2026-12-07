@@ -71,6 +71,59 @@ The child never sees a price. A limit shows a calm "come back tomorrow" screen, 
 limits it. The fix: only lines `/api/tutor` actually sent get a fresh voice (signed "voice tickets"); cached audio still plays.
 It is phase 0 of the business plan (§5.4).
 
+## Launch estimate: 10,000 free users (7 Dec 2026)
+
+**VoiceLab prices** (owner's billing page, 7 Dec 2026):
+
+| Plan | Price / month | Credits / month | so'm per credit |
+|---|---|---|---|
+| Starter | 60,000 so'm | 60,000 | 1.00 |
+| Creator (current, renews 17 Dec) | 240,000 so'm | 250,000 | 0.96 |
+| Pro | 1,080,000 so'm | 1,200,000 | 0.90 |
+| Startup | ≈ 3,555,000 so'm | 4,000,000 | ≈ 0.89 |
+| Scale | ≈ 10,788,000 so'm | 13,000,000 | ≈ 0.83 |
+
+All services share one balance. Voice costs ≈ 16.5 credits per second of speech; transcription ≈ 1.65 credits per second.
+On 7 Dec, 215,000 of 250,000 credits were already used.
+
+**Cost per action** (from the business plan):
+
+| Action | Credits |
+|---|---|
+| Lesson or answer already in our cache | 0 |
+| Brand-new answer, voiced | ≈ 180 |
+| Brand-new answer, text only (AI only) | ≈ 15 |
+| A 4-second spoken question (speech-to-text) | ≈ 7 |
+
+**Per month for 10,000 free users.** Assumptions (the business plan's typical free user): 8 active days a month, 2 questions a
+day, half of the questions already cached.
+
+| | All 10,000 active each month | ≈ 3,000 active (realistic, month 1) |
+|---|---|---|
+| Every new answer voiced | ≈ 15M credits → beyond Scale, ≈ 12.5M so'm | ≈ 4.5M → Startup + top-up, ≈ 4M so'm |
+| New answers as text + a daily voice budget of 10,000 credits | ≈ 2.1M → Startup, ≈ 3.55M so'm | ≈ 0.85M → Pro, 1.08M so'm |
+
+Plus:
+- **One time:** ≈ 260,000 credits (≈ 250,000 so'm) to voice the AI-generated lessons ahead.
+- **Cloudflare Workers Paid:** $5 ≈ 60,000 so'm a month. The free plan allows 100,000 requests a day and a 500 MB D1
+  database, which ≈ 3,000 daily users outgrow. Audio moves from D1 to R2.
+
+**Recommendation for the launch month:**
+- VoiceLab **Pro (1.08M so'm)** + Cloudflare Workers Paid (≈ 60,000 so'm).
+- New free answers are text-only with a small daily voice budget; cached answers stay voiced.
+- Move up to Startup only if real usage passes ≈ 3,000 monthly active users.
+- Voicing every new answer for free users costs 4–12× more.
+
+**Before a launch, check:**
+1. Credits: only ≈ 35,000 were left on 7 Dec until the renewal on 17 Dec. Don't launch before the renewal or an upgrade.
+2. Today's code has no per-user limits and no free voice budget. The only brake is the global voice cap of 60,000 credits a
+   day (`HARD_CAP` in `src/lib/server/credits.ts`). It caps voice at ≈ 1.8M credits a month, but when it runs out everyone
+   gets captions only until midnight. AI answers are not capped. Building the limits takes a few days.
+3. Google Play: a *new personal* developer account must run a closed test (12+ testers, 14 days) before a public release.
+   An organisation account or an older account can skip it. Check the current rule (the Play Store session reports it).
+
+All volumes are estimates. Re-check against real usage after the first week (`/dev/answers`, `credits_log`).
+
 ## Agreed between the two plans (to apply when building)
 - Pro is attached to the payer account and covers its linked learners: `entitlementFor(userId)` and `GET /api/entitlements`.
 - Daily limits count per learner. Guests get the same Free limits, plus a per-device and per-IP guard.
