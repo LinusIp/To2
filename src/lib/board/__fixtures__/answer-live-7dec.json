@@ -1,0 +1,119 @@
+{
+  "_note": "Live 'Savol berish' check, 7 Dec 2026 (real LLM through /api/tutor in-process, answers played with placeAnswerChalk over stateBeforeStep(script, 6)). Two answers wiped the lesson's work (wipe=main) on their first step although the left column had room: frac-add-unlike@6 (blokbek, 'Kasrni qanday qisqartiramiz?', latex ex2 size s) and nat-div@6 (ziyo, 'Qoldiq nima degani?', latex r1 size s). Each answer: 2 steps, the first a short write + one latex. The check kept the shape and ids, not the exact chalk; these are rebuilt in that shape with the model's raw x/y (the server lays an answer out for an EMPTY board, so its two lines land far apart, and the runner moved them as one board-wide block that fit nowhere).",
+  "cases": [
+    {
+      "skillId": "frac-add-unlike",
+      "characterId": "blokbek",
+      "question": "Kasrni qanday qisqartiramiz?",
+      "step": 6,
+      "segments": [
+        {
+          "id": "a1",
+          "type": "explain",
+          "layer": "note",
+          "emotion": "thinking",
+          "say": "Surat va maxrajni bir xil songa bo'lamiz.",
+          "board": [
+            {
+              "op": "write",
+              "id": "ex1",
+              "x": 600,
+              "y": 400,
+              "text": "2 ga bo'lamiz"
+            },
+            {
+              "op": "latex",
+              "id": "ex2",
+              "x": 600,
+              "y": 460,
+              "tex": "\\frac{2}{4} = \\frac{1}{2}",
+              "size": "s"
+            }
+          ]
+        },
+        {
+          "id": "a2",
+          "type": "explain",
+          "layer": "note",
+          "emotion": "neutral",
+          "say": "Kasr qisqardi, qiymati o'zgarmadi.",
+          "board": [
+            {
+              "op": "write",
+              "id": "ex3",
+              "x": 600,
+              "y": 520,
+              "text": "qisqardi"
+            }
+          ]
+        }
+      ],
+      "expectWipes": [
+        "main",
+        "none"
+      ],
+      "_why": "A real no-room case: at step 6 the fraction bars and the side divider take the right of the board, and the free left column under the LCM line is ~283 px tall. This answer stacked in one column (the line, the stacked fraction 2/4 = 1/2, then 'qisqardi' under it) needs ~326 px even with the fraction at the small size the model sent, so the lesson's work is set aside and comes back on 'Davom et'. Its first step alone (~213 px) would fit; it is the room kept for the second step that does not.",
+      "expectWipesAsSent": [
+        "main",
+        "none"
+      ]
+    },
+    {
+      "skillId": "nat-div",
+      "characterId": "ziyo",
+      "question": "Qoldiq nima degani?",
+      "step": 6,
+      "segments": [
+        {
+          "id": "a1",
+          "type": "explain",
+          "layer": "note",
+          "emotion": "thinking",
+          "say": "Qoldiq, bo'lgandan keyin ortib qolgan son.",
+          "board": [
+            {
+              "op": "write",
+              "id": "r0",
+              "x": 600,
+              "y": 400,
+              "text": "Qoldiq = ortib qolgan son"
+            },
+            {
+              "op": "latex",
+              "id": "r1",
+              "x": 600,
+              "y": 460,
+              "tex": "17 : 5 = 3 (2)",
+              "size": "s"
+            }
+          ]
+        },
+        {
+          "id": "a2",
+          "type": "explain",
+          "layer": "note",
+          "emotion": "neutral",
+          "say": "Qoldiq har doim bo'luvchidan kichik.",
+          "board": [
+            {
+              "op": "write",
+              "id": "r2",
+              "x": 600,
+              "y": 520,
+              "text": "2 < 5"
+            }
+          ]
+        }
+      ],
+      "expectWipes": [
+        "none",
+        "none"
+      ],
+      "expectWipesAsSent": [
+        "none",
+        "none"
+      ],
+      "_why": "Fixed: the two lines were moved as one ~800 px block (the server set them far apart on an empty board) that fit nowhere; stacked in one column they fit under the lesson's work on the left."
+    }
+  ]
+}

@@ -91,6 +91,8 @@ export function boardRepairer(opts: RepairOpts = {}) {
   const plotted = new Set<string>();
   /** a function graph is on the board (it draws its own axes): written points don't bring a plane */
   let plot = false;
+  /** every plane drawn in this lesson, by id (as the LLM wrote it): a point on an erased plane brings it back */
+  const known = new Map<string, Extract<Cmd, { op: "plane" }>>();
 
   const forget = (target: string) => {
     if (target === "all") {
@@ -136,9 +138,27 @@ export function boardRepairer(opts: RepairOpts = {}) {
     // the LLM drew its own plane in this list: that one is THE plane
     const own = list.find((c) => c.op === "plane");
     if (own && "id" in own) plane = own.id;
+    if (list.some((c) => c.op === "plot")) plot = true;
+    // a `point` whose plane is not on this page (the real LLM, 7 Dec: "erase all" on the next step, then A, B, C plotted
+    // on the erased "main-plane" → nothing plotted): the plane comes back — same id, size and ranges, laid out afresh —
+    // right before the first such point. A point naming another plane while one is on the page goes on that one.
+    const firstPt = list.findIndex((c) => c.op === "point");
+    const ownAt = list.findIndex((c) => c.op === "plane");
+    let revived: Cmd | null = null;
+    if (firstPt >= 0 && !(ownAt >= 0 && ownAt < firstPt)) {
+      if (plane) {
+        list = list.map((c) => (c.op === "point" && c.plane && c.plane !== plane ? { ...c, plane: plane! } : c));
+      } else if (!(plot && !known.has((list[firstPt] as Extract<Cmd, { op: "point" }>).plane ?? ""))) {
+        // (a function graph on the page draws its own axes: a point on an unknown plane does not bring a second set)
+        const ref = (list[firstPt] as Extract<Cmd, { op: "point" }>).plane;
+        const id = ref ?? `plane${++planeN}`;
+        const spec = known.get(id);
+        revived = { ...(spec ?? { op: "plane", id }), x: 0, y: 0, place: { row: "next" } } as Cmd;
+        plane = id;
+      }
+    }
     const yHere = [...local.values(), ...lines.values()].includes("y");
     const points = list.flatMap((c) => (c.op === "write" || c.op === "latex" ? [{ c, p: parsePointText(textOf(c)) }] : [])).filter((x) => x.p);
-    if (list.some((c) => c.op === "plot")) plot = true;
     const trigger = !plane && (yHere || (opts.coordinates === true && !plot && points.length > 0));
 
     for (const c of list) if (c.op === "point") plotted.add(`${c.x};${c.y}`);
@@ -171,6 +191,7 @@ export function boardRepairer(opts: RepairOpts = {}) {
     const at = trigger ? list.findIndex((c) => (isNumberline(c) && drop.has(c.id)) || points.some((x) => x.c === c)) : -1;
     const planeCmd = { op: "plane", id: plane, x: 0, y: 0, place: { row: "next" } } as Cmd;
     list.forEach((c, i) => {
+      if (revived && i === firstPt) out.push(revived);
       if (trigger && i === at) out.push(planeCmd);
       if ("id" in c && drop.has(c.id)) return;
       out.push(c);
@@ -185,7 +206,11 @@ export function boardRepairer(opts: RepairOpts = {}) {
     // keep the state in step with what this list leaves on the board
     for (const c of list) {
       if (c.op === "erase") forget(c.target);
-      else if (c.op === "plane") plane = c.id;
+      else if (c.op === "plot") plot = true; // (in order: "erase all" + a new graph on one page leaves a graph)
+      else if (c.op === "plane") {
+        plane = c.id;
+        if (!known.has(c.id)) known.set(c.id, c);
+      }
       else if (isNumberline(c)) lines.set(c.id, local.get(c.id) ?? lines.get(c.id) ?? null);
       else if ((c.op === "write" || c.op === "latex") && (Y_AXIS.test(textOf(c)) || X_AXIS.test(textOf(c))) && textOf(c).length <= 24) axisLabels.add(c.id);
     }

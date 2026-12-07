@@ -1,0 +1,214 @@
+{
+ "_note": "The real VoiceLab LLM's coord-plane lesson (Ziyo), 7 Dec 2026, as the branch's route sent it (owner-approved LLM-only check, no TTS): step 2 erases the board (plane included), steps 4/6/9 then plot A, B, C on \"main-plane\" — which is gone. Replayed for free in repair.test.ts / audit.test.ts.",
+ "steps": [
+  {
+   "kind": "say",
+   "id": "coord-1",
+   "text": "Salom! Bugun biz sehrli xaritani, ya'ni koordinata tekisligini o'rganamiz!",
+   "emotion": "happy",
+   "gesture": "wave",
+   "look": "learner"
+  },
+  {
+   "kind": "write",
+   "id": "coord-2",
+   "text": "Keling, avval koordinata tekisligi nimalardan iboratligini ko'ramiz.",
+   "chalk": [
+    {
+     "op": "erase",
+     "target": "all"
+    },
+    {
+     "op": "plane",
+     "id": "main-plane",
+     "x": 50,
+     "y": 40,
+     "xRange": [
+      -5,
+      5
+     ],
+     "yRange": [
+      -5,
+      5
+     ]
+    },
+    {
+     "op": "write",
+     "id": "plane-desc",
+     "x": 49,
+     "y": 471,
+     "text": "X o'qi (gorizontal) va Y o'qi (vertikal)",
+     "size": "s"
+    }
+   ]
+  },
+  {
+   "kind": "say",
+   "id": "coord-3",
+   "text": "Hmm... Nuqtaning manzili qanday yoziladi? Uni (x; y) ko'rinishida yozamiz.",
+   "emotion": "thinking",
+   "gesture": "think",
+   "look": "board",
+   "chalk": [
+    {
+     "op": "erase",
+     "target": "all"
+    },
+    {
+     "op": "write",
+     "id": "coord-rule",
+     "x": 48,
+     "y": 49,
+     "text": "Nuqta = (abssissa; ordinata)",
+     "size": "s",
+     "color": "blue"
+    }
+   ]
+  },
+  {
+   "kind": "say",
+   "id": "coord-4",
+   "text": "Abssissa — bu x o'qi bo'ylab yurish, ordinata esa y o'qi bo'ylab yuqoriga yoki pastga!",
+   "emotion": "neutral",
+   "gesture": "point",
+   "look": "board"
+  },
+  {
+   "kind": "write",
+   "id": "coord-5",
+   "text": "Masalan, A nuqtani belgilaymiz: x ikkita, y uchta.",
+   "chalk": [
+    {
+     "op": "point",
+     "id": "pA",
+     "plane": "main-plane",
+     "x": 2,
+     "y": 3,
+     "label": "A"
+    },
+    {
+     "op": "write",
+     "id": "labelA",
+     "x": 44,
+     "y": 146,
+     "text": "A(2; 3)",
+     "size": "m",
+     "color": "green"
+    }
+   ]
+  },
+  {
+   "kind": "ask",
+   "id": "coord-6",
+   "text": "Endi sen harakat qil! Agar x minus uch bo'lsa va y ikki bo'lsa, nuqta qayerda bo'ladi?",
+   "expect": {
+    "kind": "expression",
+    "answer": "(-3; 2)"
+   },
+   "hints": [
+    "Avval chapga (minus x) yur, keyin yuqoriga (plyus y) ko'taril.",
+    "X koordinatasi minus uch, Y koordinatasi ikki. Qavs ichida yoz."
+   ],
+   "right": "Barakalla! To'ppa-to'g'ri, chap tomondagi ikkinchi chorakda!",
+   "wrong": "Hechqisi yo'q, yana bir urinib ko'ramiz! X o'qiga e'tibor ber.",
+   "answerMode": "type"
+  },
+  {
+   "kind": "write",
+   "id": "coord-7",
+   "text": "Mana B nuqtasi: minus uch va ikki.",
+   "chalk": [
+    {
+     "op": "point",
+     "id": "pB",
+     "plane": "main-plane",
+     "x": -3,
+     "y": 2,
+     "label": "B"
+    },
+    {
+     "op": "write",
+     "id": "labelB",
+     "x": 48,
+     "y": 252,
+     "text": "B(-3; 2)",
+     "size": "m",
+     "color": "green"
+    }
+   ]
+  },
+  {
+   "kind": "say",
+   "id": "coord-8",
+   "text": "Voy! Qiziq, agar nuqta faqat X o'qida yotsa, uning Y koordinatasi necha bo'ladi?",
+   "emotion": "excited",
+   "gesture": "think",
+   "look": "learner"
+  },
+  {
+   "kind": "ask",
+   "id": "coord-9",
+   "text": "X o'qidagi har qanday nuqtaning ordinatasi (y) qanday bo'ladi?",
+   "expect": {
+    "kind": "choice",
+    "answer": "0",
+    "choices": [
+     "0",
+     "1",
+     "-1"
+    ]
+   },
+   "hints": [
+    "Nuqta yuqoriga ham, pastga ham ko'tarilmagan, u aynan chiziq ustida.",
+    "Y o'qi bo'ylab harakat nolga teng bo'ladi."
+   ],
+   "right": "Zo'r! Aynan shunday, u yerda y har doim nolga teng.",
+   "wrong": "O'ylab ko'r, nuqta na yuqorida, na pastda. Demak y qancha?",
+   "answerMode": "choice",
+   "distractors": [
+    {
+     "answer": "1",
+     "misconception": "digit-face-value",
+     "feedback": "Bir bo'lsa, nuqta bir qadam yuqoriga ko'tarilgan bo'lar edi."
+    },
+    {
+     "answer": "-1",
+     "misconception": "digit-face-value",
+     "feedback": "Minus bir bo'lsa, nuqta bir qadam pastga tushgan bo'lar edi."
+    }
+   ]
+  },
+  {
+   "kind": "write",
+   "id": "coord-10",
+   "text": "Keling, buni doskada ko'rsatamiz.",
+   "chalk": [
+    {
+     "op": "point",
+     "id": "pC",
+     "plane": "main-plane",
+     "x": 4,
+     "y": 0,
+     "label": "C"
+    },
+    {
+     "op": "write",
+     "id": "labelC",
+     "x": 46,
+     "y": 358,
+     "text": "C(4; 0)",
+     "size": "m",
+     "color": "green"
+    }
+   ]
+  },
+  {
+   "kind": "say",
+   "id": "coord-11",
+   "text": "Bugun juda yaxshi ishlading! Koordinatalar endi senga tanish, shundaymi?",
+   "emotion": "happy",
+   "gesture": "thumbsUp",
+   "look": "learner"
+  }
+ ]
+}

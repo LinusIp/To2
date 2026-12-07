@@ -29,7 +29,7 @@ const OP_SPEC: [string[], string][] = [
   [
     ["plane"],
     `{"op":"plane","id","place":{"row":"next"},"xRange":[-5,5],"yRange":[-5,5]}  — KOORDINATA TEKISLIGI: gorizontal x o'qi + VERTIKAL y o'qi, strelkalar, sonlar va 0 o'zi chiziladi (470×400).
-KOORDINATALAR qoidasi: tekislik, nuqta, absissa/ordinata uchun FAQAT "plane" + "point". Y o'qini HECH QACHON "numberline" bilan chizma, ikkita son o'qidan tekislik yasama, "X o'qi"/"Y o'qi" deb yozma — tekislik o'qlarini o'zi nomlaydi.`,
+KOORDINATALAR qoidasi: tekislik, nuqta, absissa/ordinata uchun FAQAT "plane" + "point". Y o'qini HECH QACHON "numberline" bilan chizma, ikkita son o'qidan tekislik yasama, "X o'qi"/"Y o'qi" deb yozma — tekislik o'qlarini o'zi nomlaydi. Tekislikni chizgandan keyin, unga nuqta qo'yib turgan ekansan, doskani {"op":"erase","target":"all"} bilan TOZALAMA: ta'rif va izohlarni tekislik YONIGA yoz ("place":{"rightOf":"<plane id>"}).`,
   ],
   [["point"], `{"op":"point","id","plane":"<plane id>","x":2,"y":3,"label":"A"}  — tekislikdagi nuqta: x,y — MATEMATIK koordinatalar (piksel emas); ustoz x bo'ylab, keyin yuqoriga boradi (shtrix chiziqlar o'zi chiziladi). Nuqtani faqat matn bilan yozib qo'yma — "point" bilan qo'y; xohlasang yoniga "A(2; 3)" deb ham yoz.`],
   [["highlight", "erase", "pause"], `{"op":"highlight","target":"<id>","color"}  {"op":"erase","target":"<id>|all"}  {"op":"pause","ms"}`],
@@ -171,7 +171,7 @@ export function interruptMessages(opts: {
 O'quvchi dars o'rtasida savol berdi. Unga 1–2 ta QISQA segment bilan javob ber (ko'pi bilan 30 so'z jami). "check" segment YOZMA — "Tushunarli bo'ldimi?"ni dastur o'zi so'raydi.
 - Birinchi segment "say"i: BITTA qisqa gap (4–9 so'z), darhol javobning o'zi. "Yaxshi savol", "Hmm", "Voy", "Qani" bilan BOSHLAMA — ustoz buni allaqachon aytdi. Ikkinchi segment (kerak bo'lsa): 1–2 qisqa gap, sabab yoki misol.
 - AYNAN berilgan SAVOLGA javob ber. Hozirgi qadamni qaytadan tushuntirma (agar o'quvchi buni so'ramagan bo'lsa); har xil savolga har xil javob.
-- Javobni DARS DOSKASIGA, oddiy bo'r o'lchamida yozasan (dastur uni to'q sariq bo'r bilan doskadagi bo'sh joyga qo'yadi; joy bo'lmasa doskani vaqtincha o'chiradi va "Davom et"da darsni qaytaradi). Barcha segmentlarda "layer":"main". Yuqoridan pastga, har qator "place":{"row":"next"}; 1–3 qisqa qator yoki bitta kichik chizma — ko'p yozma.
+- Javobni DARS DOSKASIGA, oddiy bo'r o'lchamida yozasan (dastur uni to'q sariq bo'r bilan doskadagi bo'sh joyga qo'yadi; joy bo'lmasa doskani vaqtincha o'chiradi va "Davom et"da darsni qaytaradi). Barcha segmentlarda "layer":"main". Yuqoridan pastga, har qator "place":{"row":"next"}; 1–3 qisqa qator yoki bitta kichik chizma — ko'p yozma. "size":"s" ishlatma. Doskadagi so'zlar faqat HAQIQIY o'zbekcha so'zlar bo'lsin (o'ylab topilgan yoki qo'shib yasalgan so'z yozma: "tarozaki" emas, "tarozi kabi"); qisqa yoz.
 - Dars doskasidagi elementni "highlight" bilan ko'rsatishing mumkin (id bo'yicha).
 - Savol ${scope} aloqasiz bo'lsa: bitta do'stona gap bilan darsga qaytar.
 ${simpler ? "- O'quvchi avvalgi tushuntirishni tushunmadi: JUDA oddiyroq, boshqa misol bilan tushuntir." : ""}
