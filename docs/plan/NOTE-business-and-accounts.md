@@ -153,6 +153,47 @@ Pro covers ≈ 3,000 active users a month plus the one-time voicing of the AI-ge
 **Timing:** upgrade VoiceLab right before launch. The Creator plan renews on 17 Dec, so switching then avoids paying for two plans
 in one month.
 
+## Is $500 enough for the first 100 paid users? (7 Dec 2026)
+
+Short answer: **not from ads alone.** It is possible if about half of the 100 come from free channels. **First blocker:**
+nobody can pay yet. Payments are not built, and Payme/Click need a legal entity.
+
+**Rough maths** (estimates, not measured):
+
+| Step | Estimate |
+|---|---|
+| Free users who become paying (new app, parents pay) | 1–3 % in the first months |
+| Active free users needed for 100 payers | ≈ 3,000–10,000 |
+| Installs needed (≈ half stay active) | ≈ 5,000–15,000 |
+| Cost per install from ads in Uzbekistan (Android) | ≈ $0.15–0.50 (guess, test it) |
+| Ad budget for 100 payers from ads only | ≈ $750 to several thousand |
+
+**$500 split:**
+- ≈ $120 is month 1's running cost (VoiceLab Pro + Cloudflare + the Play account).
+- ≈ $380 is left for marketing. From ads alone that realistically gives 20–60 payers.
+
+**How to reach 100 with $500:**
+1. **Schools and teachers (free):** a free term for 3–5 classes. Teachers recommend the app to parents.
+2. **Telegram:** parent and school chats (free); paid posts in Uzbek education channels (≈ $20–100 per post, est.).
+3. **Short videos:** the tutor drawing and talking in Uzbek, on Reels, TikTok and YouTube Shorts, plus 1–2 Uzbek education
+   bloggers.
+4. **Referrals:** "invite a friend, you both get 7 days of Pro" (needs the trial feature).
+5. **Ads as a test:** ≈ $150 first across Telegram posts, Instagram and Google App campaigns. Measure the cost per install
+   and per paying parent, then spend the rest on the best channel.
+
+**At 100 payers:** ≈ 4,900,000 so'm (≈ $410) a month at 49,000 so'm, which covers the ≈ 1,140,000 so'm running cost.
+
+**Before anyone can pay:**
+- A legal entity (YaTT or MChJ) with an Uzbek bank account.
+- A Payme/Click merchant account.
+- The simple version of the payment build: prepaid 30-day passes on the website (≈ 1–2 weeks of work).
+- Until then: a free launch plus a "Pro tez orada" parent waitlist. The waitlist becomes the first payers when payments open.
+
+**Order:**
+1. Free launch.
+2. ≈ $150 channel test.
+3. The rest on the best channel + school pilots, while the entity and payments are set up.
+
 ## Agreed between the two plans (to apply when building)
 - Pro is attached to the payer account and covers its linked learners: `entitlementFor(userId)` and `GET /api/entitlements`.
 - Daily limits count per learner. Guests get the same Free limits, plus a per-device and per-IP guard.
