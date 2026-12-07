@@ -27,3 +27,7 @@ playwright-report/
 *.blend
 *.blend1
 public/**/_*.png
+
+# Android signing keys: never in git (the repo is public); see docs/play-store/signing.md
+*.jks
+*.keystore

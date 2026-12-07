@@ -105,7 +105,8 @@ for (const dir of readdirSync(res).filter((n) => n.startsWith("drawable"))) {
 
 // 4) Play Store listing graphics
 if (!existsSync(graphics)) mkdirSync(graphics, { recursive: true });
-await sharp(await iconSquare(512, "square")).removeAlpha().png().toFile(join(graphics, "icon-512.png"));
+// Play: 512×512 32-bit PNG (alpha channel present, fully opaque)
+await sharp(await iconSquare(512, "square")).removeAlpha().ensureAlpha().png().toFile(join(graphics, "icon-512.png"));
 const fgW = 1024, fgH = 500;
 await blue(fgW, fgH)
   .composite([
@@ -117,6 +118,8 @@ await blue(fgW, fgH)
       top: 270, left: 20,
     },
   ])
-  .png().toFile(join(graphics, "feature-graphic.png"));
+  // Play: 1024×500 JPEG or 24-bit PNG (no alpha)
+  .png().toBuffer()
+  .then((b) => sharp(b).removeAlpha().png().toFile(join(graphics, "feature-graphic.png")));
 
 console.log("icons, splash and Play graphics written");

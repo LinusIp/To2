@@ -2259,3 +2259,18 @@ Branch `worktree-agent-aac15f0da3e73f7a3` (base `claude/start-3e8a21`, merged up
   the lesson page carries both new buttons.
 - **Not verified on real devices:** Android Chrome full screen + landscape lock, iPhone Safari (no Fullscreen API: only our
   chrome hides), iPad Safari (`webkit` path), the Capacitor Android WebView. 0 VoiceLab credits.
+
+## 📱 Play Store prep (feat/play-store-prep, 7 Dec 2026) — not released, waiting for the orchestrator
+- **Android shell:** Capacitor 6.2.0 → **8.6.3**, compile/target SDK 34 → **36** (Play requires API 36 for new apps and updates
+  since 31 Aug 2026), minSdk 22 → 24, AGP 8.13.0, Gradle 8.14.3, JDK 21, Node 22 in CI. Android 15+ edge-to-edge handled
+  (`MainActivity` paints a blue status strip + white gesture strip). Back-button fix: after leaving from home and returning,
+  back skipped the in-app history (callback stayed disabled).
+- **CI:** `android.yml` builds a debug APK + the **release AAB** (signed with the owner's upload key once the 4 secrets exist,
+  unsigned until then), versionCode = run number + 100, versionName = `mobile/package.json` version; emulator smoke on API 30 + 36.
+- **Art:** new launcher icon (adaptive), Android 12+ splash icon, legacy splash, Play icon 512 + feature graphic, all from
+  Blokbek's new look (`mobile/scripts/make-assets.mjs`). Old "To2" wordmark icon removed.
+- **Docs:** `docs/play-store/` (checklist with rules/sources/timeline/risks, signing, listing uz/ru/en, Data safety, Families +
+  content rating, `/maxfiylik` gaps, graphics plan).
+- **Must happen before the first upload** (checklist steps 0–9): package name decision (permanent), owner's developer account +
+  upload key + secrets, `deleteUser` gaps, `/maxfiylik` fixes + `answer_log` retention, VoiceLab data terms check.
+- No website code changed, nothing deployed, 0 VoiceLab credits.
