@@ -186,3 +186,15 @@ describe("number line labels", () => {
     expect(minus).toBeGreaterThan(hyphen);
   });
 });
+
+describe("plane writing time (the owner's top priority is lesson speed)", () => {
+  // hand speed and pen-lift gap of the board (boardSurface.ts HAND_PX_PER_S / PEN_GAP)
+  const ms = (ss: Stroke[]) => (ss.reduce((a, s) => a + s.len + 18, 0) / 500) * 1000;
+  it("a default plane (no grid) takes about as long as one written sentence (< 9 s)", () => {
+    expect(ms(strokesFor(plane(), rngFrom(1)))).toBeLessThan(9000);
+  });
+  it("a point with its guides and name is quick (< 2.5 s)", () => {
+    const b = applyAll(emptyBoard(), parseBoard([{ op: "plane", id: "p", x: 60, y: 60 }, { op: "point", id: "a", x: 2, y: 3, label: "A" }]));
+    expect(ms(strokesFor(b.els[1].cmd, rngFrom(1)))).toBeLessThan(2500);
+  });
+});

@@ -167,7 +167,7 @@ export function boardRepairer(opts: RepairOpts = {}) {
     }
     // the new plane goes where the first replaced axis was, else before the first point (points need it), else last
     const at = trigger ? list.findIndex((c) => (isNumberline(c) && drop.has(c.id)) || points.some((x) => x.c === c)) : -1;
-    const planeCmd = { op: "plane", id: plane, x: 0, y: 0, place: { row: "next" }, grid: true } as Cmd;
+    const planeCmd = { op: "plane", id: plane, x: 0, y: 0, place: { row: "next" } } as Cmd;
     list.forEach((c, i) => {
       if (trigger && i === at) out.push(planeCmd);
       if ("id" in c && drop.has(c.id)) return;

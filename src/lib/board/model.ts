@@ -37,8 +37,8 @@ export const LINE_GAP = 1.2;
 export type PlaneCommand = Extract<DrawCommand, { op: "plane" }>;
 export type PointCommand = Extract<DrawCommand, { op: "point" }>;
 
-/** default plane: 440×400 board px (room for every number −5…5 on both axes), x and y from −5 to 5 */
-export const PLANE_DEFAULT = { w: 440, h: 400, range: [-5, 5] as [number, number] } as const;
+/** default plane: 470×400 board px (room for every number −5…5 on both axes), x and y from −5 to 5 */
+export const PLANE_DEFAULT = { w: 470, h: 400, range: [-5, 5] as [number, number] } as const;
 /** a plane smaller than this can't hold readable tick labels (the 7 Dec bug's squeezed number line) */
 export const PLANE_MIN = 260;
 

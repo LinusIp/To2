@@ -96,6 +96,7 @@ export const PlaneCmd = z.object({
   h: num.optional().catch(undefined),
   xRange: point.optional().catch(undefined),
   yRange: point.optional().catch(undefined),
+  /** faint unit grid — off by default: every grid line is chalk at hand speed (~13 s for −5…5) */
   grid: z.boolean().optional().catch(undefined),
 });
 /**

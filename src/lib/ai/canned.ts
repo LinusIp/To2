@@ -36,7 +36,7 @@ function cannedCoordPlane(): LessonSegment[] {
       type: "explain",
       emotion: "neutral",
       say: "Tekislikda ikkita o'q bor. Gorizontal x o'qi va vertikal y o'qi. Ular nolda kesishadi.",
-      board: [{ op: "plane", id: "tek", x: 0, y: 0, place: { row: "next" }, xRange: [-5, 5], yRange: [-5, 5], grid: true }],
+      board: [{ op: "plane", id: "tek", x: 0, y: 0, place: { row: "next" }, xRange: [-5, 5], yRange: [-5, 5] }],
     },
     {
       id: "k3",

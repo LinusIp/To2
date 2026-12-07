@@ -3,30 +3,12 @@ import { parseBoard, type BoardCommand } from "@/lib/ai/schema";
 import { NL_MAX_MARKS, NL_MIN_W, X_AXIS, Y_AXIS, boardRepairer, fixNumberline, parsePointText } from "./repair";
 import { mainLayouter, measure } from "./layout";
 import { applyAll, emptyBoard, isDraw, BOARD_W, BOARD_H } from "./model";
+import bug from "./__fixtures__/coord-bug-7dec.json";
 
 const ops = (cmds: BoardCommand[]) => cmds.map((c) => ("id" in c ? `${c.op}:${c.id}` : c.op === "erase" ? `erase:${c.target}` : c.op));
 
 /** The 7 Dec production board (owner's phone, Ziyo, "Koordinata tekisligi"), as the LLM most likely wrote it. */
-const BUG_STEPS: unknown[][] = [
-  [{ op: "write", id: "t1", place: { row: "next" }, text: "Nuqta = (absissa; ordinata)", size: "s" }],
-  [
-    { op: "numberline", id: "nx", place: { row: "next" }, w: 360, min: -5, max: 5, marks: [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5] },
-    { op: "write", id: "lx", place: { rightOf: "nx" }, text: "X o'qi", color: "blue" },
-  ],
-  [
-    { op: "arrow", id: "ar1", from: [160, 800], to: [160, 735] },
-    { op: "write", id: "ly", place: { row: "next" }, text: "Y o'qi", color: "purple" },
-  ],
-  [
-    { op: "write", id: "A", place: { row: "next" }, text: "A(2;3)", color: "purple" },
-    { op: "arrow", id: "a1", from: [340, 905], to: [400, 905], color: "blue" },
-    { op: "arrow", id: "a2", from: [405, 900], to: [405, 840], color: "red" },
-  ],
-  [
-    { op: "numberline", id: "n2", place: { row: "next" }, w: 180, min: -5, max: 5, marks: [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5] },
-    { op: "write", id: "B", place: { rightOf: "n2" }, text: "B(-3; 2)", color: "green" },
-  ],
-];
+const BUG_STEPS: unknown[][] = bug.steps;
 
 describe("axis / point text recognition", () => {
   it("knows the axis labels the LLM writes", () => {

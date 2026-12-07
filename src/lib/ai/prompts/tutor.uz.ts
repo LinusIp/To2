@@ -28,7 +28,7 @@ const OP_SPEC: [string[], string][] = [
   [["plot"], `{"op":"plot","id","x","y","w","h","fn":"2*x+1","xRange":[-5,5],"yRange":[-5,5]}`],
   [
     ["plane"],
-    `{"op":"plane","id","place":{"row":"next"},"xRange":[-5,5],"yRange":[-5,5],"grid":true}  — KOORDINATA TEKISLIGI: gorizontal x o'qi + VERTIKAL y o'qi, strelkalar, sonlar va 0 o'zi chiziladi (440×400).
+    `{"op":"plane","id","place":{"row":"next"},"xRange":[-5,5],"yRange":[-5,5]}  — KOORDINATA TEKISLIGI: gorizontal x o'qi + VERTIKAL y o'qi, strelkalar, sonlar va 0 o'zi chiziladi (470×400).
 KOORDINATALAR qoidasi: tekislik, nuqta, absissa/ordinata uchun FAQAT "plane" + "point". Y o'qini HECH QACHON "numberline" bilan chizma, ikkita son o'qidan tekislik yasama, "X o'qi"/"Y o'qi" deb yozma — tekislik o'qlarini o'zi nomlaydi.`,
   ],
   [["point"], `{"op":"point","id","plane":"<plane id>","x":2,"y":3,"label":"A"}  — tekislikdagi nuqta: x,y — MATEMATIK koordinatalar (piksel emas); ustoz x bo'ylab, keyin yuqoriga boradi (shtrix chiziqlar o'zi chiziladi). Nuqtani faqat matn bilan yozib qo'yma — "point" bilan qo'y; xohlasang yoniga "A(2; 3)" deb ham yoz.`],
@@ -52,8 +52,8 @@ ${BOARD_TAIL}`;
 
 /** few-shot for coordinates: a real plane with two points (the 7 Dec bug drew the y axis as a number line) */
 export const COORD_EXAMPLE = JSON.stringify([
-  { op: "write", id: "t1", place: { row: "next" }, text: "Nuqta = (absissa; ordinata)", size: "s" },
-  { op: "plane", id: "tek", place: { row: "next" }, xRange: [-5, 5], yRange: [-5, 5], grid: true },
+  { op: "write", id: "t1", place: { row: "next" }, text: "Nuqta = (abssissa; ordinata)", size: "s" },
+  { op: "plane", id: "tek", place: { row: "next" }, xRange: [-5, 5], yRange: [-5, 5] },
   { op: "point", id: "pA", plane: "tek", x: 2, y: 3, label: "A" },
   { op: "write", id: "tA", place: { rightOf: "tek" }, text: "A(2; 3)", size: "s", color: "yellow" },
   { op: "point", id: "pB", plane: "tek", x: -3, y: 2, label: "B" },

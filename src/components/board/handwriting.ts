@@ -351,10 +351,10 @@ const labelW = (t: string, fs: number) => writeText(t, 0, 0, fs, "ink", rngFrom(
 function centredLabel(t: string, x: number, top: number, fs: number, color: Stroke["color"], r: Rng) {
   return writeText(t, x - labelW(t, fs) / 2, top, fs, color, r, 3).strokes;
 }
-/** number-line tick labels (board px) */
-export const NL_LABEL_PX = 24;
-/** plane tick labels (board px): ~10 css px on a 390-wide phone */
-export const PLANE_LABEL_PX = 26;
+/** number-line tick labels (board px): ~10.5 css px on a 390-wide phone */
+export const NL_LABEL_PX = 28;
+/** plane tick labels (board px): ~10.5 css px on a 390-wide phone (board ≈ 375 css px wide) */
+export const PLANE_LABEL_PX = 28;
 /** clear space between two neighbouring labels */
 const LABEL_GAP = 6;
 const STEPS = [1, 2, 5];
@@ -484,7 +484,7 @@ export function planeLabels(cmd: Extract<DrawCommand, { op: "plane" }>): PlaneLa
     out.push({ axis: "y", v, t, fs, x: g.ox - 10 - labelW(t, fs), top: py - fs * 0.42 });
   }
   // a little smaller, so it fits in the corner between the x axis and the y axis's −1
-  if (originIn) out.push({ axis: "0", v: 0, t: "0", fs: fs * 0.85, x: g.ox - 6 - labelW("0", fs * 0.85), top: g.oy + 4 });
+  if (originIn) out.push({ axis: "0", v: 0, t: "0", fs: fs * 0.8, x: g.ox - 6 - labelW("0", fs * 0.8), top: g.oy + 3 });
   // safety net for tight planes: a number that would touch one already placed is left out
   // (placed in this order: the axis names, the y numbers, the 0, the x numbers)
   const box = (l: PlaneLabel) => {

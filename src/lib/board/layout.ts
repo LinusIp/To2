@@ -446,7 +446,11 @@ export function mainLayouter(opts: { top?: number; reserve?: Box[]; repair?: Rep
         // this segment's annotations stay where they are, so nothing else may land on them
         if (strict) for (const it of items) if (it.anchored) obs.push(it.box);
         const boxes = cl.map((it) => it.box);
-        const spot = findSpot(boxes, obs, cur) ?? (strict ? null : clampOffset(union(boxes)));
+        // on a fresh page with no room left (a wide title + the phone toolbar band), the bottom-right note panel is
+        // given up before writing on top of writing: the "Savolingiz" slate finds its own free spot (model.sideSpot)
+        // or the answer goes on the main board (board monitor, 7 Dec 2026: geo-perimeter title × definition)
+        const spot =
+          findSpot(boxes, obs, cur) ?? (strict ? null : (findSpot(boxes, obs.filter((o) => o !== NOTE_BOX), cur) ?? clampOffset(union(boxes))));
         if (!spot) return null;
         if (cl.some((it) => CONTENT.has(it.cmd.op))) cur = Math.max(cur, union(boxes).y + spot[1]);
         for (const it of cl) {
