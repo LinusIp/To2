@@ -298,6 +298,40 @@ describe("/api/tutor format steps — interrupt", () => {
     }
   });
 
+  it("an answer's small chalk (\"s\", the old slate size) is written full size: write AND latex (live check 7 Dec)", async () => {
+    // frac-add-unlike@6 (blokbek, "Kasrni qanday qisqartiramiz?"): the latex line kept size "s" on the main board
+    llm.stream = [
+      JSON.stringify([
+        {
+          id: "a1",
+          type: "explain",
+          layer: "note",
+          emotion: "neutral",
+          say: "Surat va maxrajni bir xil songa bo'lamiz.",
+          board: [
+            { op: "write", id: "ex1", x: 620, y: 420, text: "ikkalasini 2 ga bo'lamiz", size: "s" },
+            { op: "latex", id: "ex2", x: 620, y: 470, tex: "\frac{2}{4} = \frac{1}{2}", size: "s" },
+          ],
+        },
+      ]),
+    ];
+    const r = await q("Kasrni qanday qisqartiramiz?", "nat-add-sub");
+    expect(r.meta[0]).toMatchObject({ source: "llm" });
+    const chalk = r.steps.flatMap((st) => ("chalk" in st && st.chalk ? st.chalk : [])) as { op: string; id?: string; size?: string }[];
+    const text = chalk.filter((c) => c.op === "write" || c.op === "latex");
+    expect(text.map((c) => c.id).sort()).toEqual(["ex1", "ex2"]);
+    expect(text.every((c) => c.size !== "s")).toBe(true);
+  });
+
+  it("the interrupt prompt asks for real, short Uzbek words on the board and no small chalk (live check 7 Dec)", async () => {
+    const { interruptMessages } = await import("@/lib/ai/prompts/tutor.uz");
+    const { getCharacter } = await import("@/config/characters");
+    const { getSkill } = await import("@/data/skills");
+    const m = interruptMessages({ ch: getCharacter("lola"), skill: getSkill("eq-two-step")!, grade: 6, question: "Nega ikkala tomonga?", segment: "", board: [], history: [], simpler: false });
+    expect(m[0].content).toContain("HAQIQIY o'zbekcha so'zlar");
+    expect(m[0].content).toContain('"size":"s" ishlatma');
+  });
+
   it("{tutor} in an interrupt answer becomes the requested tutor's name", async () => {
     llm.stream = [JSON.stringify([{ id: "a1", type: "explain", layer: "note", emotion: "neutral", say: "{tutor} aytadi: maxraj pastda.", board: [] }])];
     const r = await tutor({ mode: "interrupt", skillId: "nat-add-sub", characterId: "lola", question: "Maxraj qayerda?", step: 1, board: [], history: [] });

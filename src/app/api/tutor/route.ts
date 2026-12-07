@@ -99,8 +99,15 @@ function shareableAnswer(_display: AnswerDisplay, segs: Seg[]): boolean {
   return segs.every((s) => s.board.every((c) => c.op !== "highlight" && c.op !== "erase"));
 }
 
-/** a note laid out for the old corner slate (size "s") is written at the board's normal size in the v4 lesson */
-const fullSize = (s: Seg): Seg => ({ ...s, board: s.board.map((c) => (c.op === "write" && c.size === "s" ? (({ size: _s, ...rest }) => rest)(c) : c)) });
+/**
+ * An answer in the v4 lesson is written at the board's normal size: the small "s" left from the old corner slate is
+ * dropped from every text command (write AND latex — live check 7 Dec: the LLM's latex lines kept "s" and came out
+ * small on the main board).
+ */
+const fullSize = (s: Seg): Seg => ({
+  ...s,
+  board: s.board.map((c) => ("size" in c && c.size === "s" ? (({ size: _s, ...rest }) => rest)(c) : c) as typeof c),
+});
 
 const CHECK: Seg = { id: "chk", type: "check", layer: "note", emotion: "encouraging", say: "Tushunarli bo'ldimi? Davom etamizmi?", board: [] };
 
@@ -424,7 +431,7 @@ export async function POST(req: Request) {
           // corner slate was too small and dropped every drawing). v2 player: the slate for a short note, as before.
           lay =
             ans.display === "main" || steps
-              ? (x: Seg) => main({ ...(steps && ans.display === "note" ? fullSize(x) : x), layer: "main" })
+              ? (x: Seg) => main({ ...(steps ? fullSize(x) : x), layer: "main" })
               : (x: Seg) => note({ ...x, layer: "note" });
           await send("meta", { source: ans.source, display: ans.display, norm: ans.question, key: ans.key, step, ...(skip ? { resumedAt: skip } : {}) });
           metaSent = true;

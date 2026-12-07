@@ -10,6 +10,7 @@ import { stateBeforeStep } from "@/lib/lesson/runner";
 import { placeAnswerChalk, type AnswerWipe } from "./answerPlace";
 import { measure, mainLayouter, type Box } from "./layout";
 import { BOARD_H, BOARD_W, applyAll, applyCommand, emptyBoard, type BoardState } from "./model";
+import liveAnswers from "./__fixtures__/answer-live-7dec.json";
 
 const overlaps = (a: Box, b: Box) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 const inside = (b: Box) => b.x >= 0 && b.y >= 0 && b.x + b.w <= BOARD_W && b.y + b.h <= BOARD_H;
@@ -124,6 +125,45 @@ describe("placeAnswerChalk", () => {
     const r = placeAnswerChalk([{ op: "highlight", target: "c" }, W("n1", 50, 130, "6")], lesson);
     expect(r.cmds[0]).toEqual({ op: "highlight", target: "c" });
   });
+});
+
+describe("the live check's two wiped answers (7 Dec, real LLM: a short write + a latex at step 6)", () => {
+  /** route.ts fullSize: no "s" left on any text of an answer in the v4 lesson */
+  const full = (s: LessonSegment): LessonSegment =>
+    ({ ...s, board: s.board.map((c) => ("size" in c && c.size === "s" ? (({ size: _s, ...rest }) => rest)(c) : c)) }) as LessonSegment;
+  for (const c of liveAnswers.cases) {
+    it(`${c.skillId}@${c.step} (${c.characterId}, "${c.question}"): stacked in one column, wiped only when it really does not fit`, () => {
+      const lesson = stateBeforeStep(LESSON_SCRIPTS[c.skillId], c.step);
+      const segs = c.segments as unknown as LessonSegment[];
+      // as the live check played it (the model's sizes): the server's layout (an empty board) sets the two lines far
+      // apart, wider than the free column as one block — they are stacked now, and the answer stays beside the lesson
+      const asSent = serverAnswer(segs);
+      const first = asSent[0].filter((x) => x.op === "write" || x.op === "latex").map((x) => measure(x as never));
+      if (c.expectWipesAsSent[0] === "none") expect(Math.max(...first.map((b) => b.x + b.w)) - Math.min(...first.map((b) => b.x))).toBeGreaterThan(500);
+      expect(playAnswer(lesson, asSent).wipes).toEqual(c.expectWipesAsSent);
+      // full size (route.ts): beside the lesson unless the column is really taller than the free space (see _why)
+      const steps = serverAnswer(segs.map(full));
+      const { st, wipes } = playAnswer(lesson, steps);
+      expect(wipes).toEqual(c.expectWipes);
+      expect(problems(st)).toEqual([]);
+      const notes = st.els.filter((e) => e.layer === "note");
+      expect(notes).toHaveLength(3);
+      // the model's small latex is gone; a line is small only where the server's layout stepped it down to fit the
+      // board's width (the runner never writes smaller than it was sent; it breaks lines instead)
+      const sent = new Map(steps.flat().map((x) => [(x as { id?: string }).id, (x as { size?: string }).size]));
+      for (const e of notes) {
+        const size = (e.cmd as { size?: string }).size;
+        if (e.cmd.op === "latex") expect(size).not.toBe("s");
+        if (size === "s") expect(sent.get(e.id)).toBe("s");
+      }
+      // read top to bottom, left edges aligned: the write, its latex under it, then the second step under both
+      const bs = notes.map((e) => measure(e.cmd));
+      for (let i = 1; i < bs.length; i++) {
+        expect(bs[i].y).toBeGreaterThanOrEqual(bs[i - 1].y + bs[i - 1].h);
+        expect(Math.abs(bs[i].x - bs[0].x)).toBeLessThan(2);
+      }
+    });
+  }
 });
 
 describe("a question at EVERY step of EVERY bundled lesson (one typical answer each)", () => {

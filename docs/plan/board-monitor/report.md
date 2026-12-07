@@ -241,6 +241,21 @@ Fixes:
 - **Prompt** (`tutor.uz.ts`, coordinates rule): once the plane is drawn and you are still plotting on it, don't `erase all`; write definitions and notes beside it (`"place":{"rightOf":"<plane id>"}`).
 - **Tests.** The live steps are a fixture (`__fixtures__/coord-live-7dec.json`). The step-by-step repair is tested in `repair.test.ts`, and the graph cases and the prompt rule there too. In `audit.test.ts`, before shows no plane and no points; after shows one "main-plane" with ranges −5…5, A, B and C plotted, and a clean audit.
 
+## 5e. Live "Savol berish" check: small latex, two wiped lessons, a made-up word
+The orchestrator ran 5 real-LLM questions through `/api/tutor` (all `source=llm`, 3–7.5 s, 2 steps each) and played the answers with `placeAnswerChalk`. Three were clean. It found three problems:
+
+1. **A latex answer stayed small.** `fullSize` in `src/app/api/tutor/route.ts` dropped the old slate's `"size":"s"` only from `write`. The model's latex lines kept it (frac-add-unlike@6 `ex2`, nat-div@6 `r1`). It now drops "s" from every text command (write and latex), and for every answer in the v4 lesson, not only "note" ones. The interrupt prompt also says `"size":"s" ishlatma`. Covered by a route test.
+2. **Two answers wiped the lesson's work.** Cause: the server lays an answer out for an *empty* board, so a step's two lines (a short write and a latex) can land far apart, for example one at the right and the next at the lower left. The runner moved a step as one block, 550–800 px wide, which fits nowhere beside the lesson. Only a single-line step was ever broken onto more lines. Fix (`src/lib/board/answerPlace.ts`): a step made only of text can now be written several ways before anything is wiped:
+   - as it came, when its lines already read in order;
+   - stacked in one left-aligned column in the model's order, full size, with long lines unbroken, in two, or in three;
+   - the same at the size it came in.
+   Later steps count at their shortest way of being written for each column width. A diagram with its labels still moves as one block.
+   - **nat-div@6** (Ziyo, "Qoldiq nima degani?") was wiped on the old code. It is now answered beside the lesson, under its work on the left.
+   - **frac-add-unlike@6** (Blokbek, "Kasrni qanday qisqartiramiz?") is a real no-room case. At step 6 the fraction bars and the divider take the right side, and the free left column is about 283 px tall. The answer (a line, the stacked fraction 2/4 = 1/2, then a second line) needs about 326 px, even at the small size, so the lesson is set aside and comes back on "Davom et". Its first step alone would fit; the room kept for the second step does not.
+   - Fixture: `__fixtures__/answer-live-7dec.json`, tested in `answerPlace.test.ts`. **These are rebuilt in the shape the check recorded** (ids, a short write plus a latex size "s", 2 steps, the model's raw x/y), not the exact chalk, which the check did not keep. If the exact steps are saved later, they drop into the same fixture.
+   - The 19-lesson sweep is unchanged (223 beside, 27 lesson wiped, 0 whole board), and so are the pinned answers (310 / 95 / 0).
+3. **"tenglik = tarozaki"** (eq-two-step@5, Lola) is not a real word ("tarozi kabi"). The interrupt prompt's board rule now says that board words must be real Uzbek words, with no made-up or glued-together words, and kept short. Prompt only, so it is not verified against the real LLM.
+
 ## 6. Still not right (listed, not fixed)
 1. **The legacy few-shots use raw x,y coordinates written before the 4 Dec bigger chalk** (`DEMO_LESSONS` frac / pct / fiz-tezlik / en-to-be, and the topic few-shot). Played raw, they overlap or run off the board. Learners are not affected: every segment goes through the server layout, and v4 steps use the clean bundled scripts as few-shots. But they teach the LLM raw coordinates while the prompt asks for `place`. Rewriting them with `place` is a small, separate job.
 2. **On a phone the plane's numbers are small.** They are 28 board px, about 11 CSS px at 390 px wide. "−1" sits close to the "0" at the origin. They are readable but tight. A bigger font means a bigger plane and less room on the board.
@@ -255,6 +270,8 @@ Fixes:
 11. **Within one step, two labels the model puts on the very same spot stay overlapped** (§5).
 12. **A point's label can sit right against the axis name.** In the real LLM lesson, "C" at (4; 0) lands next to the x axis's "x" (see §5d). It is readable, but tight.
 13. **A point plotted next to a function graph (`plot`) is still not drawn**, because a graph has no plane to put it on. The repair deliberately doesn't add a second set of axes, so only the written "A(…)" text shows.
+14. **A long answer on a full board still wipes the lesson's work** (frac-add-unlike@6 in §5e). Answers are full size now, so a 3-line answer needs about 300 px of free height. On boards with a side column, the left column under the work is often shorter than that.
+15. **The server's layout can still step a long answer line down to "s"** when, at full size, it is wider than the whole board. The runner then breaks it at that size if full size does not fit beside the lesson.
 
 ## 7. Tests and how to re-run
 - `pnpm vitest run --maxWorkers=1 src/lib/board src/components/board`: plane and point geometry, strokes, no label overlap at several sizes, every unit labelled, writing time (plane < 9 s, point < 2.5 s), repair cases (the 7 Dec board, coordinates mode, the LLM's own plane, erase-all, the canned lesson), and the full audit.
