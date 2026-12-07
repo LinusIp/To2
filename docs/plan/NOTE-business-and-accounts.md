@@ -124,6 +124,35 @@ Plus:
 
 All volumes are estimates. Re-check against real usage after the first week (`/dev/answers`, `credits_log`).
 
+### Launch budget (free launch, no payments yet)
+
+| Item | Cost | When |
+|---|---|---|
+| VoiceLab **Pro** (1.2M credits) | 1,080,000 so'm | monthly |
+| Cloudflare Workers Paid | ≈ 60,000 so'm ($5) | monthly |
+| Google Play developer account | ≈ 300,000 so'm ($25) | once |
+| **First month** | **≈ 1,440,000 so'm (≈ $120)** | |
+| **Each month after** | **≈ 1,140,000 so'm** | |
+
+Pro covers ≈ 3,000 active users a month plus the one-time voicing of the AI-generated lessons (≈ 260,000 credits).
+
+**This budget assumes two changes before launch:**
+1. New free answers are text-only with a small daily voice budget; cached answers keep their voice (a few days of work).
+2. The global daily voice cap (`HARD_CAP` in `src/lib/server/credits.ts`) goes from 60,000 to ≈ 35,000 credits (a one-line
+   change). At 60,000 a day the cap alone could spend 1.8M credits a month, more than Pro has.
+
+**More headroom:**
+- **Safe budget:** if all 10,000 users are active, take VoiceLab **Startup** instead. The first month is ≈ 3,900,000 so'm (≈ $325).
+- **Every new answer voiced for everyone:** ≈ 12,500,000 so'm a month or more. Not recommended for free users.
+
+**Not included:**
+- A legal entity, Payme/Click and a lawyer (needed only once we charge).
+- Advertising and marketing.
+- An iPhone app (Apple $99/year; iPhone users use the website for now).
+
+**Timing:** upgrade VoiceLab right before launch. The Creator plan renews on 17 Dec, so switching then avoids paying for two plans
+in one month.
+
 ## Agreed between the two plans (to apply when building)
 - Pro is attached to the payer account and covers its linked learners: `entitlementFor(userId)` and `GET /api/entitlements`.
 - Daily limits count per learner. Guests get the same Free limits, plus a per-device and per-IP guard.
