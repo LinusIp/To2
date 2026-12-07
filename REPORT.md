@@ -2259,3 +2259,19 @@ Branch `worktree-agent-aac15f0da3e73f7a3` (base `claude/start-3e8a21`, merged up
   the lesson page carries both new buttons.
 - **Not verified on real devices:** Android Chrome full screen + landscape lock, iPhone Safari (no Fullscreen API: only our
   chrome hides), iPad Safari (`webkit` path), the Capacitor Android WebView. 0 VoiceLab credits.
+
+## 🚀 Release 0ce8e86 (orchestrator, 7 Dec 2026) — board drawing in every lesson
+- **Live:** `0ce8e86` (`dirty:false`, built 2026-12-07 18:53 UTC). Rollback: `3202a3d`. Released through GitHub Actions
+  (dry run first, then `release.mjs --no-push`, deploy 1 m 26 s).
+- **Ships:** `fix/board-drawing` (board monitor, report `docs/plan/board-monitor/report.md`):
+  - coordinates: new `plane` + `point` ops (vertical y axis, never two number lines); a point on an erased or missing plane
+    brings the plane back (real-LLM coord-plane lesson, 7 Dec);
+  - "Savol berish" answers go on the main board at full size (write and latex), beside the lesson's work, stacked or
+    broken onto lines before the lesson is wiped; the lesson comes back on "Davom et";
+  - layout repair + audit for every lesson (19 checked, 11 fixed); cached LLM lesson steps go through the layout too;
+  - prompt rules: keep the plane while plotting; real Uzbek words on the board; no `size "s"` in answers.
+- **QA:** local tsc-ci (no new errors), vitest board/tutor/lesson 365 passed. GitHub: tsc (known errors only), vitest, build,
+  deploy, /version. Live: `/`, `/version`, `/lesson/coord-plane`, `/lesson/frac-add-unlike` → 200.
+- **Real-LLM check (owner-approved, LLM only, no TTS, ≈ 240 credits):** coord-plane lesson + 5 questions on 0ce8e86's
+  predecessor; findings fixed in 5553a23 / 28f5a2a. The two newest prompt rules are not yet re-checked against the real LLM.
+- **Known:** frac-add-unlike step 6 question still sets the lesson aside (the answer needs ≈ 326 px, ≈ 283 px free).
