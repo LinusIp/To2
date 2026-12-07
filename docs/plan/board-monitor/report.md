@@ -72,7 +72,115 @@ Planes of other sizes and ranges (default 470×400, −5…5; a 300×300 first-q
 
 ![planes](shots/plane-variants.png)
 
-## 3. Still not right (listed, not fixed)
+## 3. Bug 2: a question's answer was written on a small slate in the corner
+Owner (production, many lessons): *"when user asking smth it is making a new small board in right bottom corner instead of writing in main board"*.
+
+Static renders: the same question asked at the same step, before and after the fix, plus the board after "Davom et":
+
+![Bug 2 before and after](shots/bug2-before-after.png)
+
+Live, mock mode, board-only (`/lesson/frac-add-unlike`, Blokbek, typed question "Nega maxrajlarni ko'paytirdik?" while he writes `EKUK(2; 3) = ?`):
+
+| 390×844: the lesson | 390×844: the answer | 390×844: after "Davom et" | 1024×768: the answer |
+|---|---|---|---|
+| ![](shots/live-question-390-1-lesson.png) | ![](shots/live-question-390-2-answer.png) | ![](shots/live-question-390-3-resumed.png) | ![](shots/live-question-1024-2-answer.png) |
+
+### Cause
+The v4 lesson runner sent every answer to the board's note layer. The note layer is the old v2 "Savolingiz" slate (`placeNote` in `src/lib/board/model.ts`). It forced every line to size "s" in yellow, stacked the lines in rows in the bottom-right corner, and dropped every drawing (fraction bars, shapes, planes). The server also laid answers out for that slate (`noteLayouter`, size "s").
+
+### Fix
+- **Model** (`model.ts`): new `notesOnBoard` flag. With the flag on, note-layer commands are drawn on the main board, where they are placed, at their own size. White chalk turns orange, and drawings are kept. With the flag off (the v2 player), the slate works as before.
+- **Placement** (`src/lib/board/answerPlace.ts`, new): only the client knows what is on the board, so the runner places each answer step just before it is written:
+  1. In free space beside or under the lesson's work, with a wider gap (30 px) than between lesson lines, so it reads as separate. The first step keeps room under it for the steps that follow. A later step goes straight under the one before, at the same left edge.
+  2. A long line that does not fit there is broken onto two lines (before the "=" when that splits it evenly), then onto three. The chalk size stays the same.
+  3. Still no room: the lesson's work is wiped with the normal wipe animation and kept aside. The answer is written full size on the cleared board. On "Davom et" the answer is wiped and the lesson's work comes back as it was, before the lesson resumes at the same step.
+  4. A later answer step that no longer fits under the earlier ones wipes the whole board. This does not happen in any lesson or pinned answer we checked.
+  A step's drawings move as one block, so a diagram keeps its labels. Points move with their plane. Highlights, strikes and arrows that point at an id are not moved. A side-calculation divider in an answer is dropped.
+- **Runner** (`src/lib/lesson/runner.ts`): `placeAnswer` waits for the lesson's chalk still in flight, places the step, and on a wipe stashes the lesson's elements and emits `answerWipe`. `clearAnswer` (on "Davom et" or after an error) wipes the answer and, if something was stashed, puts the lesson back (`boardRestored`) before anything else is drawn. Pause → answer → "Davom et" → resume at the same step is unchanged.
+- **Server** (`src/app/api/tutor/route.ts`): for the v4 lesson every answer is laid out full size by the main layouter, pinned demo answers included (size "s" is dropped). The v2 player still gets the slate layout.
+- **Prompt** (`tutor.uz.ts` + the interrupt few-shot): the slate rules are replaced with "write the answer on the lesson board, normal chalk size, every segment `layer: main`, top to bottom, `place: {row: next}`, 1–3 short lines or one small drawing; highlight the lesson's elements by id".
+- **Board.tsx / TutorCanvas.tsx**: the slate frame is drawn only for real slate notes (v2), not for answers on the board.
+
+### My choice: keep the lesson visible when there is room, otherwise wipe it and bring it back
+The brief allowed keeping the main work visible over full size. I chose to keep **both whenever the board allows**: full size is never given up, and the lesson stays visible whenever the answer fits beside it. In most questions the learner is asking about what is on the board ("why did we multiply *these*?"), so seeing both at once matters. Shrinking the answer is what made the slate unreadable on a phone. When the free space is too small even after breaking a long line, the lesson's work is wiped and comes back on "Davom et", as the owner described. Across the 19 lessons, with a typical two-line answer asked after every step, **223 of 250 questions are answered beside the lesson and 27 wipe the lesson's work first. None wipes the whole board.** The pinned demo answers (3 questions × every tutor × every step of the fractions lesson) are answered beside the lesson in 310 of 405 steps. Blokbek's are never wiped on the first boards.
+
+### Found by the live check and fixed
+The first live run wiped the half-empty fractions board for the pinned answer. There were two causes, both fixed with tests:
+- The room kept for the answer's second line used that line's full one-line width, although it will be broken in two.
+- A line moved to the board margin measured 0.02 px past it after the shift. The "straight under it" spot for the next line then failed the margin check, which forced a whole-board wipe. The check now allows 1 px of slack.
+
+### Tests
+- `src/lib/lesson/runner.test.ts`: an answer written on the main board beside the lesson (full size, orange, the lesson kept, wiped on "Davom et"); no room → the lesson is wiped, the answer stacks at the top, the board is empty right after "Davom et", nothing is drawn before `boardRestored`, and the lesson is back with its keys and order.
+- `src/lib/board/answerPlace.test.ts`: the model (orange, no slate row, drawings kept, the v2 slate unchanged); the placement rules; two typical answers asked at **every step of every lesson** (no overlap with the lesson, nothing off the board, no size "s"); and every pinned demo answer at every step of the fractions lesson.
+
+## 4. Recheck: every lesson, step by step
+`src/lib/board/lessonCheck.ts` (new) plays each of the 19 bundled lessons through the board model, step by step, with no browser. At every step it checks:
+- the board audit (off the board, writing on writing, side calculations behind the divider, number lines, Y axis);
+- wrong maths (each `a = b = c` chain on the board is evaluated with mathjs);
+- unreadable size;
+- two equations run together on one line;
+- writing within 8 px of the board edge;
+- an arrow crossing writing;
+- writing on a line;
+- a question's answer asked after that step (Bug 2: placed on the board, nothing on the lesson).
+
+Over the whole lesson it also checks that the final answer is circled and ticked. `src/lib/board/lessonCheck.test.ts` fails on any issue. The mock segment lessons (`src/lib/ai/mock/lessons.ts`, incl. `physics.ts`) and their `NEAREST` aliases (frac-add-like, frac-sub-unlike, frac-equivalent, frac-compare, lcm → fractions; eq-one-step, eq-both-sides, eq-word → equations; pct-intro, pct-find-whole → percentages; geo-perimeter, geo-area-triangle → area) are covered by the audit in §2. An alias plays the same segments as its lesson.
+
+Screenshots: one contact sheet per lesson, with every step that changes the board, plus a question asked mid-lesson and after the last step. The board is a fixed 1000×625 viewBox, so the layout is the same at 390×844 and 1024×768, only scaled. The live shots in §3 show both sizes. On a 390 px phone the board is about 360 CSS px wide, so size "m" chalk is about 15 CSS px and size "s" about 11 CSS px.
+
+| Lesson | Steps | Status | Answer circled + ticked | A question after each step | Problems found (all fixed) | Screenshots |
+|---|---|---|---|---|---|---|
+| nat-place-value | 13 | OK | yes | 13 beside · 0 lesson wiped | — | [sheet](shots/lessons/path-nat-place-value.png) |
+| nat-add-sub | 12 | OK | yes | 12 beside · 0 lesson wiped | — (the answer ring sits close under the "=", but readable) | [sheet](shots/lessons/path-nat-add-sub.png) |
+| nat-mul | 14 | OK | yes | 14 beside · 0 lesson wiped | — | [sheet](shots/lessons/path-nat-mul.png) |
+| nat-div | 13 | OK | yes | 11 beside · 2 lesson wiped | — | [sheet](shots/lessons/path-nat-div.png) |
+| nat-order-ops | 14 | OK | yes | 7 beside · 7 lesson wiped | — (a full board: wiped and restored) | [sheet](shots/lessons/path-nat-order-ops.png) |
+| frac-add-unlike | 14 | **fixed** | yes | 10 beside · 4 lesson wiped | step 9: `1/2 = 3/6` and `1/3 = ?/6` ran together on one line (eq2 moved right, the side-calc arrow re-aimed at it) | [sheet](shots/lessons/demo-frac-add-unlike.png) |
+| eq-two-step | 12 | **fixed** | yes | 10 beside · 2 lesson wiped | step 8: the side check `2 · 6 = 12 ≠ 8` was written across the scale's pole (moved under it) | [sheet](shots/lessons/demo-eq-two-step.png) |
+| pct-of-number | 14 | **fixed** | yes | 13 beside · 1 lesson wiped | the arrow from the side calc crossed the task line (re-aimed); side calc 3 px from the right edge (moved in) | [sheet](shots/lessons/demo-pct-of-number.png) |
+| geo-area-rect | 12 | **fixed** | yes | 12 beside · 0 lesson wiped | side calc at the right edge (moved in) | [sheet](shots/lessons/demo-geo-area-rect.png) |
+| fiz-masofa-vaqt | 14 | **fixed** | yes | 14 beside · 0 lesson wiped | side calc (units) at the right edge (moved in) | [sheet](shots/lessons/path-fiz-masofa-vaqt.png) |
+| fiz-tezlik | 14 | **fixed** | yes | 12 beside · 2 lesson wiped | `t = 2 soat` and the formula `v = s : t` ran together (the formula moved to the side column) | [sheet](shots/lessons/path-fiz-tezlik.png) |
+| fiz-ortacha-tezlik | 13 | **fixed** | yes | 13 beside · 0 lesson wiped | side calc at the right edge (moved in) | [sheet](shots/lessons/path-fiz-ortacha-tezlik.png) |
+| fiz-massa | 12 | **fixed** | yes | 12 beside · 0 lesson wiped | side calc at the right edge (moved in) | [sheet](shots/lessons/path-fiz-massa.png) |
+| fiz-kuch | 12 | OK | yes | 12 beside · 0 lesson wiped | — | [sheet](shots/lessons/path-fiz-kuch.png) |
+| en-alphabet | 11 | **fixed** | yes | 9 beside · 2 lesson wiped | side note `cat – mushuk` at the right edge (moved in) | [sheet](shots/lessons/path-en-alphabet.png) |
+| en-pronouns | 14 | OK | yes | 7 beside · 7 lesson wiped | — (a full board: wiped and restored) | [sheet](shots/lessons/path-en-pronouns.png) |
+| en-to-be | 14 | **fixed** | yes | 14 beside · 0 lesson wiped | side note at the right edge (moved in) | [sheet](shots/lessons/path-en-to-be.png) |
+| en-articles | 14 | **fixed** | yes | 14 beside · 0 lesson wiped | side notes at the right edge (moved in) | [sheet](shots/lessons/path-en-articles.png) |
+| en-plurals | 14 | OK | yes | 14 beside · 0 lesson wiped | — | [sheet](shots/lessons/path-en-plurals.png) |
+
+No wrong maths, no doubly printed labels, no unreadable sizes and no side calculation in front of its divider were found in the bundled lessons.
+
+## 5. Skills with no authored lesson (drawn live by the LLM)
+36 of the 47 maths skills and 4 of the 9 physics skills have no authored lesson. The same holds for 4 of the 9 English skills. They are drawn live by the LLM, or by a canned lesson in mock mode or as a fallback:
+- **Maths:**
+  - Natural sonlar: nat-powers.
+  - Bo'linish: div-rules, primes, gcd, lcm.
+  - Kasrlar: frac-intro, frac-add-like, frac-equivalent, frac-compare, frac-sub-unlike, frac-mixed, frac-mul, frac-div.
+  - O'nli kasrlar: dec-intro, dec-add-sub, dec-mul-div, frac-to-dec.
+  - Foizlar: pct-intro, pct-find-whole, ratio.
+  - Manfiy sonlar: int-intro, int-add-sub, int-mul-div.
+  - Ifodalar: expr-eval, expr-like-terms, expr-distribute.
+  - Tenglamalar: eq-one-step, eq-both-sides, eq-word, eq-system.
+  - Geometriya: geo-perimeter, geo-area-triangle, geo-circle, geo-pythagoras.
+  - Koordinatalar va grafiklar: coord-plane, lin-func, lin-graph, quad-func.
+- **Fizika:** fiz-zichlik, fiz-bosim, fiz-ish, fiz-quvvat.
+- **Ingliz tili:** en-have-got, en-present-simple, en-present-continuous, en-past-simple.
+
+How each kind of drawing is handled:
+
+| Kind | Prompt | Server guard (every step, cached ones too) |
+|---|---|---|
+| Coordinates | `plane` + `point` only; never an axis as a number line; plot every point you name; a coordinates few-shot for koordinat/grafik/funksiya skills | repair: a Y axis drawn as a number line → a plane; a written `A(2; 3)` in a coordinates lesson → plotted; axis stubs and duplicate labels dropped |
+| Graphs | `plot` with `fn`, `xRange`, `yRange` | layout moves the graph clear of other writing; a graph keeps written points from bringing a second plane |
+| Geometry shapes | `rect`/`circle`/`ellipse` with labels by `place` (`below`, `rightOf`) | layout moves a shape and its labels as one block and keeps triangle labels off the sides |
+| Number lines | horizontal only, w ≥ 340, 1–3 marks | widened to 340; more than 4 marks dropped; each number printed once |
+| Fractions | `fractionbar` with a label, and fractions written as `a/b` | layout as one block; covered by the canned lessons for every fractions skill |
+
+New test (`audit.test.ts`, "what the LLM draws live"): a typical board for each kind (coord-plane, lin-graph, geo-area-triangle, int-add-sub, frac-compare) is laid out like the route and audited clean, nothing dropped. Each board is sent once the way the prompt asks (`place`) and once the careless way (raw x/y, every step at the same spot). The canned lessons for all 47 maths skills are audited in §2. **No real LLM samples were taken (no VoiceLab calls).** One gap the test showed: if the model puts two of its *own* labels in one step on exactly the same spot, they stay overlapped, because a step moves as one block. The audit of saved real LLM output has not shown this.
+
+## 6. Still not right (listed, not fixed)
 1. **The legacy few-shots use raw x,y coordinates written before the 4 Dec bigger chalk** (`DEMO_LESSONS` frac / pct / fiz-tezlik / en-to-be, and the topic few-shot). Played raw, they overlap or run off the board. Learners are not affected: every segment goes through the server layout, and v4 steps use the clean bundled scripts as few-shots. But they teach the LLM raw coordinates while the prompt asks for `place`. Rewriting them with `place` is a small, separate job.
 2. **On a phone the plane's numbers are small.** They are 28 board px, about 11 CSS px at 390 px wide. "−1" sits close to the "0" at the origin. They are readable but tight. A bigger font means a bigger plane and less room on the board.
 3. **Fraction-bar labels are 30 board px** (about 11 CSS px on a phone): the same issue.
@@ -80,10 +188,16 @@ Planes of other sizes and ranges (default 470×400, −5…5; a 300×300 first-q
 5. **The LLM sometimes writes a hyphen "-" instead of "−"** in point texts ("B(-3; 2)"). The plane's own numbers use "−". The repair does not rewrite LLM text.
 6. **The answer field's placeholder is cut off on a 390 px phone** ("A ning abssissas…", visible in the after shot). This is UI, not the board, and is out of scope here.
 7. **Not checked against the real LLM.** No VoiceLab calls were allowed, so the new prompt rules and the few-shot are untested with VoiceLab's model. The server repair covers the old failure either way. Suggested check once approved: one LLM coordinates lesson (about 1 LLM call, 0 TTS), audited with `auditLesson`.
+8. **When the lesson's work comes back after "Davom et", it appears at once.** It is not rewritten stroke by stroke. That is quick, and it looks like the board was uncovered rather than rewritten.
+9. **The v2 player (`?ui=v2`) still uses the corner slate.** Only the v4 lesson was changed.
+10. **The new answer prompt is not checked against the real LLM.** No VoiceLab calls were allowed. The client placement covers any position the model sends, but the model's own line lengths and sizes are untested. Suggested check once approved: about 5 interrupt calls (no TTS) on 3 lessons, audited with `answerPlace.test.ts`'s helpers.
+11. **Within one step, two labels the model puts on the very same spot stay overlapped** (§5).
 
-## 4. Tests and how to re-run
+## 7. Tests and how to re-run
 - `pnpm vitest run --maxWorkers=1 src/lib/board src/components/board`: plane and point geometry, strokes, no label overlap at several sizes, every unit labelled, writing time (plane < 9 s, point < 2.5 s), repair cases (the 7 Dec board, coordinates mode, the LLM's own plane, erase-all, the canned lesson), and the full audit.
 - `node scripts/tsc-ci.mjs`: no new errors.
 - Screenshots (0 credits, board-only, DSF 1):
   1. `BOARD_SHOTS=<dir> pnpm vitest run src/lib/board/audit.shots.test.ts` renders the boards to HTML;
   2. `node scripts/board-monitor-shots.mjs <dir> [http://localhost:<mock port>]` makes the PNGs. With the URL it also shoots `/lesson/coord-plane` on a **mock** dev server (TTS stubbed). Never use port 5173.
+- Per-lesson table and contact sheets, plus the Bug 2 before/after: `BOARD_CHECK=<file> BOARD_SHOTS=<dir> pnpm vitest run --maxWorkers=1 src/lib/board/lessonCheck.test.ts`, then `node scripts/board-monitor-shots.mjs <dir> "" <out>`. This writes `<out>/lessons/*.png` and `<out>/bug2.png`.
+- Live question shots: `node scripts/board-monitor-shots.mjs <empty dir> http://localhost:<mock port> <out>`. It types a question into `/lesson/frac-add-unlike` at 390×844 and 1024×768 (board-only, TTS stubbed), shoots the answer, taps "Davom et" and shoots again.

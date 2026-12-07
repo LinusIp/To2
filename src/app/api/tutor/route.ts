@@ -90,10 +90,17 @@ const INTERRUPT_RETRY_BEFORE_MS = 17_000;
 const INTERRUPT_MAX_TOKENS = 600;
 const INTERRUPT_TTL_SEC = 60 * 60 * 24 * 7;
 
-/** an answer that may be shared by every step of a lesson: on the side slate, pointing at nothing on the lesson board */
-function shareableAnswer(display: AnswerDisplay, segs: Seg[]): boolean {
-  return display === "note" && segs.every((s) => s.board.every((c) => c.op !== "highlight" && c.op !== "erase"));
+/**
+ * An answer that may be shared by every step of a lesson: it points at nothing on the lesson board (no highlight, no
+ * erase). Where it is written does not matter any more: the v4 runner places it in the board's free space itself
+ * (lib/board/answerPlace.ts), the v2 player writes it on the slate or a wiped board.
+ */
+function shareableAnswer(_display: AnswerDisplay, segs: Seg[]): boolean {
+  return segs.every((s) => s.board.every((c) => c.op !== "highlight" && c.op !== "erase"));
 }
+
+/** a note laid out for the old corner slate (size "s") is written at the board's normal size in the v4 lesson */
+const fullSize = (s: Seg): Seg => ({ ...s, board: s.board.map((c) => (c.op === "write" && c.size === "s" ? (({ size: _s, ...rest }) => rest)(c) : c)) });
 
 const CHECK: Seg = { id: "chk", type: "check", layer: "note", emotion: "encouraging", say: "Tushunarli bo'ldimi? Davom etamizmi?", board: [] };
 
@@ -412,7 +419,13 @@ export async function POST(req: Request) {
           // a main-board answer is written on a wiped (empty) board, below the phone toolbar band
           const main = mainLayouter({ top: ANSWER_TOP, reserve: [PHONE_TOOLBAR], repair });
           const note = noteLayouter();
-          lay = ans.display === "main" ? (x: Seg) => main({ ...x, layer: "main" }) : (x: Seg) => note({ ...x, layer: "note" });
+          // v4 lesson (steps): EVERY answer is laid out full-size like main-board writing — the runner then finds it a
+          // free spot on the lesson's board, or wipes the board for it (board monitor 7 Dec 2026, owner's Bug 2: the
+          // corner slate was too small and dropped every drawing). v2 player: the slate for a short note, as before.
+          lay =
+            ans.display === "main" || steps
+              ? (x: Seg) => main({ ...(steps && ans.display === "note" ? fullSize(x) : x), layer: "main" })
+              : (x: Seg) => note({ ...x, layer: "note" });
           await send("meta", { source: ans.source, display: ans.display, norm: ans.question, key: ans.key, step, ...(skip ? { resumedAt: skip } : {}) });
           metaSent = true;
         }

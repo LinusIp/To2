@@ -8,7 +8,7 @@ import { checkAnswer } from "@/lib/learning/checker";
 import { buildPath } from "@/lib/learning/path";
 import { SKILLS, SKILL_BY_ID } from "@/data/skills";
 import { CURRICULA } from "@/data/curricula";
-import { BOARD_H, BOARD_W, applyCommand, emptyBoard, isDraw, SIDE_BOARD, type BoardState } from "@/lib/board/model";
+import { BOARD_H, BOARD_W, applyCommand, emptyBoard, isDraw, type BoardState } from "@/lib/board/model";
 import { rngFrom, strokesFor } from "@/components/board/handwriting";
 import type { BoardCommand, DrawCommand } from "@/lib/ai/schema";
 import { CHARACTERS } from "@/config/characters";
@@ -437,7 +437,7 @@ const SOLID = new Set(["write", "latex", "fractionbar", "rect", "numberline", "p
 
 describe("lesson board layout", () => {
   for (const s of scripts) {
-    it(`${s.skillId}: every stroke stays in the ${SCRIPT_BOARD.w}×${SCRIPT_BOARD.h} box, nothing overlaps, the interruption slate stays free`, () => {
+    it(`${s.skillId}: every stroke stays in the ${SCRIPT_BOARD.w}×${SCRIPT_BOARD.h} box, nothing overlaps`, () => {
       let board: BoardState = emptyBoard();
       for (const step of s.steps) {
         if (step.kind !== "say" && step.kind !== "write") continue;
@@ -455,8 +455,8 @@ describe("lesson board layout", () => {
           for (let i = 0; i < solid.length; i++)
             for (let j = i + 1; j < solid.length; j++)
               expect(overlaps(solid[i].b, solid[j].b), `${step.id}: ${solid[i].id} overlaps ${solid[j].id}`).toBe(false);
-          const slate: Box = { x1: SIDE_BOARD.x, y1: SIDE_BOARD.y, x2: SIDE_BOARD.x + SIDE_BOARD.w, y2: SIDE_BOARD.y + SIDE_BOARD.h };
-          for (const { id, op, b } of boxes) if (op !== "divider") expect(overlaps(b, slate, 0), `${step.id}/${id} is on the side slate`).toBe(false);
+          // (no "Savolingiz" slate to keep free any more: since 7 Dec 2026 a live answer is written on the lesson board
+          // itself, in its free space, or the lesson's work makes room — lib/board/answerPlace.ts, lessonCheck.test.ts)
         }
       }
     });

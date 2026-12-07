@@ -34,7 +34,7 @@
       "emotion": "neutral",
       "gesture": "point",
       "look": "board",
-      "chalk": [{ "op": "write", "id": "f", "x": 412, "y": 199, "text": "v = s : t", "size": "m" }]
+      "chalk": [{ "op": "write", "id": "f", "x": 721, "y": 36, "text": "v = s : t", "size": "s", "color": "yellow" }]
     },
     {
       "kind": "ask",
@@ -78,8 +78,8 @@
       "gesture": "point",
       "look": "board",
       "chalk": [
-        { "op": "write", "id": "u1", "x": 721, "y": 36, "text": "km/soat", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "u2", "x": 721, "y": 87, "text": "m/s", "size": "s", "color": "yellow" }
+        { "op": "write", "id": "u1", "x": 721, "y": 100, "text": "km/soat", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "u2", "x": 721, "y": 151, "text": "m/s", "size": "s", "color": "yellow" }
       ]
     },
     {

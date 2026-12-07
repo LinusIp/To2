@@ -2,6 +2,7 @@
 import { describe, expect, it } from "vitest";
 import type { BoardCommand } from "@/lib/ai/schema";
 import { applyCommand, emptyBoard, type BoardState, type Layer } from "@/lib/board/model";
+import { measure } from "@/lib/board/layout";
 import { checkAnswer } from "@/lib/learning/checker";
 import { DEMO_SCRIPTS } from "@/data/lessons";
 import type { LessonScript, Step } from "./script";
@@ -653,6 +654,70 @@ describe("barge-in", () => {
     expect(lines[1].fromMs).toBeGreaterThan(0);
     expect(f.log).toContain("say:main:Tamom.");
     expect(run.state().status).toBe("done");
+  });
+
+  // Bug 2 (board monitor, 7 Dec 2026): answers used to go to a small "Savolingiz" slate in the bottom-right corner
+  it("an answer is written on the MAIN board beside the lesson, full size, orange; Davom et wipes it, the lesson stays", async () => {
+    const f = fake({ speechTicks: 30, drawTicks: 2, answer: [{ kind: "say", id: "n1", text: "Chunki teng bo'lishi kerak.", chalk: [{ op: "write", id: "n-a", x: 50, y: 130, text: "6 : 2 = 3", size: "m" }] }] });
+    const run = runLesson(LESSON(), f.stage, f.io);
+    await until(run, (s) => s.index === 1 && f.drawn.length === 1);
+    run.bargeIn();
+    void run.question("Nega?");
+    await until(run, (s) => s.status === "checking");
+    const b = f.board();
+    const note = b.els.find((e) => e.layer === "note")!;
+    expect(b.notesOnBoard).toBe(true);
+    expect(note.row).toBeUndefined(); // not a slate row
+    expect(note.cmd).toMatchObject({ op: "write", size: "m", color: "orange" });
+    const nb = measure(note.cmd);
+    for (const m of b.els.filter((e) => e.layer === "main")) {
+      const mb = measure(m.cmd);
+      expect(nb.x < mb.x + mb.w && mb.x < nb.x + nb.w && nb.y < mb.y + mb.h && mb.y < nb.y + nb.h).toBe(false);
+    }
+    expect(f.events.some((e) => e.type === "answerWipe")).toBe(false); // there was room: the lesson stayed
+    run.continue();
+    await run.done;
+    expect(f.board().els.some((e) => e.layer === "note")).toBe(false);
+    expect(f.board().notesOnBoard).toBe(false);
+    expect(f.drawn.filter((d) => d.layer === "main").map((d) => d.id)).toEqual(["a", "b", "c"]);
+  });
+
+  it("no room beside the lesson: its work is wiped for the answer, and Davom et wipes the answer and puts the work back before resuming", async () => {
+    const full: BoardCommand = { op: "rect", id: "full", x: 20, y: 20, w: 960, h: 585 };
+    const lesson = script([
+      { kind: "say", id: "s0", text: "Salom!", chalk: [full] },
+      { kind: "say", id: "s1", text: "Mana uchta yozuv bor endi doskada.", chalk: [W("a", 40, 40), W("b", 40, 120), W("c", 40, 200)] },
+      { kind: "say", id: "s2", text: "Tamom." },
+    ]);
+    const answer: Step[] = [
+      { kind: "say", id: "n1", text: "Birinchi.", chalk: [{ op: "write", id: "n-a", x: 50, y: 130, text: "bir xil bo'lak = oson", size: "m" }] },
+      { kind: "say", id: "n2", text: "Ikkinchi.", chalk: [{ op: "write", id: "n-b", x: 50, y: 230, text: "6 : 2 = 3", size: "m" }] },
+    ];
+    const f = fake({ speechTicks: 30, drawTicks: 2, answer });
+    const run = runLesson(lesson, f.stage, f.io);
+    await until(run, (s) => s.index === 1 && f.drawn.filter((d) => d.layer === "main").length === 2);
+    run.bargeIn();
+    void run.question("Nega?");
+    await until(run, (s) => s.status === "checking");
+    // what the lesson had written by then (the chalk in flight at the question finished first)
+    const before = f.drawn.filter((d) => d.layer === "main").map((d) => `main:${d.id}`);
+    // the lesson's work made room: only the answer is on the board, both lines, full size, the second under the first
+    expect(f.events.filter((e) => e.type === "answerWipe")).toEqual([{ type: "answerWipe", wipe: "main" }]);
+    const els = f.board().els;
+    expect(els.every((e) => e.layer === "note")).toBe(true);
+    const [na, nb] = ["n-a", "n-b"].map((id) => measure(els.find((e) => e.id === id)!.cmd));
+    expect(nb.y).toBeGreaterThanOrEqual(na.y + na.h);
+    expect(Math.abs(nb.x - na.x)).toBeLessThan(1); // same left edge (whole board px)
+    run.continue();
+    // the answer wipes out first; the lesson waits until its work is back
+    expect(f.board().els).toEqual([]);
+    const drawnAt = f.drawn.length;
+    await until(run, () => f.events.some((e) => e.type === "boardRestored"));
+    expect(f.drawn.length).toBe(drawnAt); // nothing was written on the half-restored board
+    expect(f.board().els.filter((e) => e.layer === "main").map((e) => e.key)).toEqual(before);
+    await run.done;
+    expect(f.drawn.filter((d) => d.layer === "main").map((d) => d.id)).toEqual(["full", "a", "b", "c"]);
+    expect(f.board().els.map((e) => e.id)).toEqual(["full", "a", "b", "c"]);
   });
 
   it("barge-in during an ask comes back to the same question (misses kept)", async () => {

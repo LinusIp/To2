@@ -89,3 +89,32 @@ describe("board audit: the 7 Dec coordinates board", () => {
     expect(r.pages.at(-1)!.els.filter((e) => e.cmd.op === "plane")).toHaveLength(1);
   });
 });
+
+// Skills with no authored lesson are drawn live by the LLM (board monitor recheck, 7 Dec 2026). No VoiceLab calls: a
+// typical board for each kind of drawing, written the way the prompt asks ("place") and the way a careless model writes
+// it (raw x/y, everything on top of each other at the top-left), laid out like the route, must come out clean.
+describe("board audit: what the LLM draws live for skills with no authored lesson", () => {
+  const W = (id: string, text: string, place: Record<string, string>, size: "s" | "m" = "m") => ({ op: "write", id, text, size, place });
+  const row = { row: "next" };
+  const KINDS: [string, string, Record<string, unknown>[][]][] = [
+    ["coordinates", "coord-plane", [[W("t", "Koordinata tekisligi", row)], [{ op: "plane", id: "tek", place: row, xRange: [-5, 5], yRange: [-5, 5] }, { op: "point", id: "pA", plane: "tek", x: 2, y: 3, label: "A" }], [W("a", "A(2; 3)", { rightOf: "tek" })]]],
+    ["a function graph", "lin-graph", [[W("f", "y = 2x + 1", row)], [{ op: "plot", id: "g", place: row, w: 360, h: 260, fn: "2*x+1", xRange: [-3, 3], yRange: [-5, 7] }], [W("v", "x = 1 bo'lsa, y = 3", { rightOf: "g" }, "s")]]],
+    ["geometry shapes", "geo-area-triangle", [[{ op: "rect", id: "r", place: row, w: 260, h: 150 }, W("w", "6 sm", { below: "r" }, "s"), W("h", "4 sm", { rightOf: "r" }, "s")], [W("s", "S = 6 · 4 = 24", row)], [{ op: "circle", id: "c", place: row, w: 160, h: 160 }, W("rr", "r = 3 sm", { rightOf: "c" }, "s")]]],
+    ["a number line", "int-add-sub", [[W("q", "−3 + 5 = ?", row)], [{ op: "numberline", id: "nl", place: row, w: 200, min: -5, max: 5, marks: [-3, -2, -1, 0, 1, 2] }], [W("a", "−3 + 5 = 2", row)]]],
+    ["fractions", "frac-compare", [[W("q", "3/4 va 2/3", row)], [{ op: "fractionbar", id: "b1", place: row, w: 320, parts: 4, filled: 3, color: "blue", label: "3/4" }, { op: "fractionbar", id: "b2", place: row, w: 320, parts: 3, filled: 2, color: "red", label: "2/3" }], [W("a", "9/12 > 8/12, demak 3/4 > 2/3", row)]]],
+  ];
+  /** the same boards with raw coordinates instead of "place": every step starts at the same top-left spot, a step's
+   *  drawings side by side (two of a step's own labels on the very same spot stay there: a step moves as one block) */
+  const raw = (steps: Record<string, unknown>[][]) => steps.map((s) => s.map(({ place: _p, ...c }, j) => (c.op === "point" ? c : { ...c, x: 40 + j * 420, y: 130 })));
+  for (const [kind, skillId, steps] of KINDS)
+    for (const [how, list] of [["place", steps], ["raw x/y", raw(steps)]] as const)
+      it(`${kind} (${skillId}), ${how}`, () => {
+        const sk = SKILLS.find((s) => s.id === skillId)!;
+        const lay = mainLayouter({ reserve: [PHONE_TOOLBAR, PHONE_BACK], repair: { coordinates: coords(sk) } });
+        const r = auditLesson(list.map((b) => lay({ board: parseBoard(b) })));
+        expect(show(r.issues)).toEqual([]);
+        // nothing the model drew was dropped (a fixed number line is still there, a plane still has its point)
+        const ids = new Set(r.pages.flatMap((p) => p.els.map((e) => e.id)));
+        for (const c of list.flat()) if (typeof c.id === "string") expect(ids.has(c.id), `${c.id} kept`).toBe(true);
+      });
+});

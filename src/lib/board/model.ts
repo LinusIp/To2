@@ -24,6 +24,12 @@ export interface BoardState {
   noteDim: boolean;
   /** where the side slate hangs for the current answer (top-left corner); default SIDE_BOARD */
   side?: { x: number; y: number };
+  /**
+   * Interruption answers are written ON the main board (v4 lesson runner, board monitor 7 Dec 2026): note-layer
+   * commands keep their own place and size (the runner found free space for them, lib/board/answerPlace.ts), shapes
+   * included, in orange chalk. Off (the v2 player): note text goes to the small "Savolingiz" slate, shapes are dropped.
+   */
+  notesOnBoard?: boolean;
 }
 
 export const emptyBoard = (): BoardState => ({ els: [], noteDim: false });
@@ -95,9 +101,10 @@ export function applyCommand(state: BoardState, cmd: BoardCommand, layer: Layer 
       .reverse();
     return { ...state, els };
   }
-  // interruption answers: text goes to the next free row of the side board (never on top of a note)
-  if (layer === "note" && (cmd.op === "write" || cmd.op === "latex")) return placeNote(state, cmd);
-  if (layer === "note" && cmd.op !== "arrow" && cmd.op !== "strike") return state; // shapes don't fit the side board
+  // interruption answers (v2 player): text goes to the next free row of the side board (never on top of a note)
+  const slate = layer === "note" && !state.notesOnBoard;
+  if (slate && (cmd.op === "write" || cmd.op === "latex")) return placeNote(state, cmd);
+  if (slate && cmd.op !== "arrow" && cmd.op !== "strike") return state; // shapes don't fit the side board
   let draw: DrawCommand = cmd;
   // resolve target ids for arrows / strikes into board coordinates
   const center = (t: string): [number, number] | null => {
@@ -129,10 +136,11 @@ export function applyCommand(state: BoardState, cmd: BoardCommand, layer: Layer 
     const b = bbox(e.cmd);
     draw = { ...cmd, from: [b.x - 8, b.y + b.h * 0.62], to: [b.x + b.w + 8, b.y + b.h * 0.38] };
   }
-  const withColor: DrawCommand =
-    layer === "note" && draw.op !== "numberline" && draw.op !== "divider" && draw.op !== "plane" && !(draw as { color?: Color }).color
-      ? ({ ...draw, color: "yellow" } as DrawCommand)
-      : draw;
+  // answer chalk: orange on the main board (white "ink" too, so it never reads as the lesson's own work), yellow
+  // on the slate
+  const own = (draw as { color?: Color }).color;
+  const recolor = layer === "note" && draw.op !== "numberline" && draw.op !== "divider" && draw.op !== "plane" && (!own || (state.notesOnBoard && own === "ink"));
+  const withColor: DrawCommand = recolor ? ({ ...draw, color: state.notesOnBoard ? "orange" : "yellow" } as DrawCommand) : draw;
   const key = `${layer}:${cmd.id}`;
   const els = state.els.filter((e) => e.key !== key);
   els.push({ key, id: cmd.id, cmd: withColor, layer });

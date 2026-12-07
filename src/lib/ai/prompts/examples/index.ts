@@ -68,17 +68,17 @@ export const INTERRUPT_EXAMPLE = JSON.stringify([
   {
     id: "n1",
     type: "explain",
-    layer: "note",
+    layer: "main",
     emotion: "thinking",
     say: "Bir xil bo'laklarni sanash oson.",
-    board: [{ op: "write", id: "nq", x: 0, y: 0, text: "bir xil bo'lak = oson", size: "s", color: "orange" }],
+    board: [{ op: "write", id: "nq", place: { row: "next" }, text: "bir xil bo'lak = oson", color: "orange" }],
   },
   {
     id: "n2",
     type: "explain",
-    layer: "note",
+    layer: "main",
     emotion: "neutral",
     say: "Olti ikkiga ham, uchga ham bo'linadi. Shuning uchun ikkala kasrni oltidan birlarga aylantirdik.",
-    board: [],
+    board: [{ op: "write", id: "nr", place: { row: "next" }, text: "6 : 2 = 3     6 : 3 = 2", color: "orange" }],
   },
 ]);

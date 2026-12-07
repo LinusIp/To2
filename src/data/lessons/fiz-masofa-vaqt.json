@@ -25,7 +25,7 @@
       "emotion": "neutral",
       "gesture": "point",
       "look": "board",
-      "chalk": [{ "op": "write", "id": "u1", "x": 617, "y": 37, "text": "1 km = 1000 m", "size": "s", "color": "yellow" }]
+      "chalk": [{ "op": "write", "id": "u1", "x": 612, "y": 37, "text": "1 km = 1000 m", "size": "s", "color": "yellow" }]
     },
     {
       "kind": "ask",
@@ -55,9 +55,9 @@
       "id": "mv-time",
       "text": "Vaqtni te harfi bilan belgilaymiz. Bir soatda oltmish daqiqa bor.",
       "chalk": [
-        { "op": "write", "id": "u2", "x": 617, "y": 89, "text": "2 km = 2000 m", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "u2", "x": 612, "y": 89, "text": "2 km = 2000 m", "size": "s", "color": "yellow" },
         { "op": "write", "id": "t", "x": 24, "y": 112, "text": "t — vaqt", "size": "m" },
-        { "op": "write", "id": "u3", "x": 617, "y": 140, "text": "1 soat = 60 min", "size": "s", "color": "yellow" }
+        { "op": "write", "id": "u3", "x": 612, "y": 140, "text": "1 soat = 60 min", "size": "s", "color": "yellow" }
       ]
     },
     {

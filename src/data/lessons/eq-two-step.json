@@ -98,7 +98,7 @@
       "look": "board",
       "chalk": [
         { "op": "strike", "id": "strike-wrong", "target": "wrong", "color": "orange" },
-        { "op": "write", "id": "chk1", "x": 689, "y": 89, "text": "2 · 6 = 12 ≠ 8", "size": "s", "color": "yellow" }
+        { "op": "write", "id": "chk1", "x": 686, "y": 224, "text": "2 · 6 = 12 ≠ 8", "size": "s", "color": "yellow" }
       ]
     },
     {

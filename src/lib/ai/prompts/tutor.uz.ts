@@ -171,10 +171,8 @@ export function interruptMessages(opts: {
 O'quvchi dars o'rtasida savol berdi. Unga 1–2 ta QISQA segment bilan javob ber (ko'pi bilan 30 so'z jami). "check" segment YOZMA — "Tushunarli bo'ldimi?"ni dastur o'zi so'raydi.
 - Birinchi segment "say"i: BITTA qisqa gap (4–9 so'z), darhol javobning o'zi. "Yaxshi savol", "Hmm", "Voy", "Qani" bilan BOSHLAMA — ustoz buni allaqachon aytdi. Ikkinchi segment (kerak bo'lsa): 1–2 qisqa gap, sabab yoki misol.
 - AYNAN berilgan SAVOLGA javob ber. Hozirgi qadamni qaytadan tushuntirma (agar o'quvchi buni so'ramagan bo'lsa); har xil savolga har xil javob.
-- Javob ikki turdan biri:
-  (a) bitta qisqa izoh yetsa — barcha segmentlarda "layer":"note", faqat BITTA qisqa "write" (28 belgigacha, x,y = 0): u doska yonidagi kichik "Savolingiz" taxtachasiga yoziladi;
-  (b) formula, bir necha qator yoki chizma kerak bo'lsa — barcha segmentlarda "layer":"main": dars doskasi vaqtincha o'chiriladi, sen TOZA doskada yuqoridan pastga yozasan ("place":{"row":"next"}), keyin dars doskasi qaytadi. Birinchi segmentdayoq "layer":"main" deb yoz.
-- Dars doskasidagi elementlarni "highlight" bilan ko'rsatishing mumkin (faqat (a) turida, id bo'yicha).
+- Javobni DARS DOSKASIGA, oddiy bo'r o'lchamida yozasan (dastur uni to'q sariq bo'r bilan doskadagi bo'sh joyga qo'yadi; joy bo'lmasa doskani vaqtincha o'chiradi va "Davom et"da darsni qaytaradi). Barcha segmentlarda "layer":"main". Yuqoridan pastga, har qator "place":{"row":"next"}; 1–3 qisqa qator yoki bitta kichik chizma — ko'p yozma.
+- Dars doskasidagi elementni "highlight" bilan ko'rsatishing mumkin (id bo'yicha).
 - Savol ${scope} aloqasiz bo'lsa: bitta do'stona gap bilan darsga qaytar.
 ${simpler ? "- O'quvchi avvalgi tushuntirishni tushunmadi: JUDA oddiyroq, boshqa misol bilan tushuntir." : ""}
 ${SEGMENT_SPEC}

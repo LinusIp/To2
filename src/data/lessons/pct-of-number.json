@@ -61,10 +61,10 @@
       "chalk": [
         { "op": "latex", "id": "p1", "x": 10, "y": 216, "tex": "25\\% = \\frac{25}{100} = \\frac{1}{4}", "size": "m" },
         { "op": "divider", "id": "div", "x": 697 },
-        { "op": "write", "id": "c1", "x": 720, "y": 38, "text": "25 : 25 = 1", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "c2", "x": 720, "y": 89, "text": "100 : 25 = 4", "size": "s", "color": "yellow" },
-        { "op": "arrow", "id": "a1", "from": [705, 113], "to": [538, 272], "bend": 10, "color": "yellow" },
-        { "op": "fractionbar", "id": "bar", "x": 720, "y": 179, "w": 240, "h": 44, "parts": 4, "filled": 1, "color": "green", "label": "1/4" }
+        { "op": "write", "id": "c1", "x": 713, "y": 38, "text": "25 : 25 = 1", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "c2", "x": 713, "y": 89, "text": "100 : 25 = 4", "size": "s", "color": "yellow" },
+        { "op": "arrow", "id": "a1", "from": [705, 178], "to": [548, 268], "bend": 10, "color": "yellow" },
+        { "op": "fractionbar", "id": "bar", "x": 713, "y": 179, "w": 240, "h": 44, "parts": 4, "filled": 1, "color": "green", "label": "1/4" }
       ]
     },
     {

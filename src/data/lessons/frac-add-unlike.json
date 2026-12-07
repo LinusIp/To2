@@ -104,8 +104,8 @@
       "text": "Endi uchdan birni ham oltidan bo‘laklarga aylantiramiz.",
       "chalk": [
         { "op": "write", "id": "c2", "x": 663, "y": 290, "text": "6 : 3 = 2", "size": "s", "color": "yellow" },
-        { "op": "latex", "id": "eq2", "x": 296, "y": 319, "tex": "\\frac{1}{3} = \\frac{?}{6}", "size": "m", "color": "yellow" },
-        { "op": "arrow", "id": "a1", "from": [651, 312], "to": [548, 362], "bend": 12, "color": "yellow" }
+        { "op": "latex", "id": "eq2", "x": 340, "y": 319, "tex": "\\frac{1}{3} = \\frac{?}{6}", "size": "m", "color": "yellow" },
+        { "op": "arrow", "id": "a1", "from": [651, 312], "to": [592, 362], "bend": 12, "color": "yellow" }
       ]
     },
     {

@@ -267,7 +267,8 @@ export function BoardInk({ state, active, reportTip = false, part = "all", exclu
   const skip = part === "done" ? exclude : null;
   const main = state.els.filter((e) => e.layer === "main" && e.key !== skip);
   const notes = state.els.filter((e) => e.layer === "note" && e.key !== skip);
-  const hasNoteText = state.els.some((e) => e.layer === "note" && (e.cmd.op === "write" || e.cmd.op === "latex"));
+  // the "Savolingiz" slate only frames slate notes (v2 player); answers written on the main board have no slate
+  const hasNoteText = state.els.some((e) => e.layer === "note" && e.row !== undefined && (e.cmd.op === "write" || e.cmd.op === "latex"));
   const pOf = (el: BoardEl) => (part === "all" && active?.key === el.key ? active.p : 1);
 
   // the live element gets its own filter, its region sized to its strokes (in user space, so the

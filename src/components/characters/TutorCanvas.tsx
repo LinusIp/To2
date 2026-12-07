@@ -29,7 +29,7 @@ const FLOOR = 860;
 /** What is written on the board right now (main, notes and the side slate) — the tutor must not cover it. */
 function boardBoxes(b: BoardState): Box[] {
   const boxes: Box[] = b.els.map((e) => measure(e.cmd));
-  if (!b.noteDim && b.els.some((e) => e.layer === "note")) {
+  if (!b.noteDim && b.els.some((e) => e.layer === "note" && e.row !== undefined)) {
     const p = b.side ?? SIDE_BOARD;
     boxes.push({ x: p.x - 10, y: p.y - 40, w: SIDE_BOARD.w + 20, h: SIDE_BOARD.h + 50 });
   }
