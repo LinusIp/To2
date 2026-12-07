@@ -157,6 +157,8 @@ export function boardRepairer(opts: RepairOpts = {}) {
       for (const [id, axis] of local) if (axis || trigger || points.length) drop.add(id);
       for (const l of labels) drop.add(l.id);
       // tiny direction arrows/lines next to a written point (the LLM's "2 right, 3 up") — the point's guides show it
+      // in the list that brings the plane, short arrows/lines were the LLM's hand-drawn axis stubs: the plane has axes
+      if (trigger) for (const c of list) if ((c.op === "arrow" || c.op === "line") && lineLen(c) <= 160) drop.add(c.id);
       if (points.length) {
         const pid = new Set(points.map((x) => (x.c as { id: string }).id));
         for (const c of list) {

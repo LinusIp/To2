@@ -62,6 +62,7 @@ describe("boardRepairer: the 7 Dec coordinates board", () => {
     expect(ops(out[2])).toContain("erase:lx");
     expect(ops(out[2]).filter((o) => o.startsWith("plane:"))).toHaveLength(1);
     expect(ops(out[2])).not.toContain("write:ly");
+    expect(ops(out[2])).not.toContain("arrow:ar1"); // the hand-drawn axis stub
     // step 4: the written point is kept AND plotted; the tiny "2 right, 3 up" arrows go
     expect(ops(out[3])).toEqual(["write:A", "point:A-pt"]);
     const p = out[3][1] as Extract<BoardCommand, { op: "point" }>;
