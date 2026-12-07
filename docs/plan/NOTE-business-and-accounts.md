@@ -1,0 +1,82 @@
+# Note — business model + user registration (parked, 7 Dec 2026)
+
+**Status: saved as a note. Nothing is built.** The owner read the review and said "it is good, but for now save it as a note".
+Before building anything here, the owner must confirm the decisions below.
+
+Full plans:
+- Registration and accounts: [`docs/plan/registration/plan.md`](registration/plan.md)
+- Business model (Free / Pro, costs, prices, payments): [`docs/plan/business-model/plan.md`](business-model/plan.md)
+  (it also updated `docs/pitch/business.md` B2/B4)
+
+## The plan in short
+
+**Sign-up**
+- Kids start as guests, as today (3 taps to the tutor).
+- After the 1st lesson a soft card asks "Yutuqlaringni saqlaymizmi?".
+- Saving = a **parent confirms in our Telegram bot** ("Roziman"). That tap creates the account and records parental
+  consent (under 16). It is free and works on the web and in the Android WebView. **SMS code** comes later as a fallback.
+- **Family account:** the parent's Telegram/phone is the account; children are profiles under it; a new device links with a
+  6-digit code from the parent. Kids never have a password.
+- On sign-in, guest progress **merges automatically**: XP adds up, mastery keeps the best, the streak is recounted.
+
+**Free vs Pro**
+
+| | Free | Pro |
+|---|---|---|
+| Subjects | 1 (switch once a month after a free first week; one sample lesson in each other subject) | all |
+| Lessons | 2 new a day | unlimited |
+| Own questions ("Savol berish") | 3 a day | unlimited (fair use: 40 fresh voiced answers a day) |
+| Practice, review, roadmap | unlimited | unlimited |
+| Price | 0 | 49,000 so'm / 30 days · 399,000 / year |
+
+Other plans:
+- Oila (up to 3 children): 79,000 / 30 days · 649,000 / year.
+- Maktab: 120,000 per learner per school year.
+- 7-day trial, started by a parent.
+
+The child never sees a price. A limit shows a calm "come back tomorrow" screen, never mid-lesson.
+
+**Costs:**
+- Lessons are nearly free per user: they are voiced once, then the audio is shared.
+- The marginal cost is **brand-new questions**, about 175 so'm each (LLM + new voice).
+- A typical Pro user costs ≈ 7,000 so'm a month.
+- The trap: if every Free question gets a fresh voice, free users cost about the whole Pro price per payer. So Free fresh
+  answers are voiced from a **daily budget**, and are text once it is used up.
+
+## Decisions waiting for the owner (recommendation first)
+
+| # | Decision | Recommendation | Alternative |
+|---|---|---|---|
+| 1 | First login method | Parent confirms in Telegram; SMS later | SMS first, or both at once |
+| 2 | Account model | Family account, kids as profiles linked by code | Each child has their own login |
+| 3 | Free limits | 1 subject, 2 lessons + 3 questions a day | 3 lessons / 5 questions; maths-only Free |
+| 4 | Fresh voice for Free questions | Daily budget, text when used up | Always voiced (costly) / never voiced |
+| 5 | Prices | Pro 49,000 / 399,000 · Oila 79,000 / 649,000 · Maktab 120,000 · 7-day trial | 39,000 / 349,000; school-year pass |
+| 6 | How parents pay | Prepaid 30-day / 1-year passes; auto-renew opt-in later | Auto-renew from day 1 |
+| 7 | Buying inside the Android app | No: Pro is bought on the web and works in the app | Google Play Billing now (15 % fee) |
+| 8 | Cloudflare | Workers Paid ($5/month) + audio to R2 before limits ship | Stay free until the first payments |
+
+## Needed outside the code
+- A legal entity (MChJ or YaTT) with an Uzbek bank account; check IT Park residency.
+- Payme and Click merchant accounts, plus a fiscal MXIK code for receipts.
+- A lawyer:
+  - is a Telegram tap valid parental consent;
+  - must personal data be stored in Uzbekistan;
+  - refund rules for passes;
+  - registering as a personal-data operator.
+- VoiceLab's real price per credit in so'm (from the invoice). All the cost maths depends on it.
+
+## Worth doing even before the plan starts
+`/api/tts` voices **any text anyone sends** at our cost. Today only the global daily cap (60,000 credits, `src/lib/server/credits.ts`)
+limits it. The fix: only lines `/api/tutor` actually sent get a fresh voice (signed "voice tickets"); cached audio still plays.
+It is phase 0 of the business plan (§5.4).
+
+## Agreed between the two plans (to apply when building)
+- Pro is attached to the payer account and covers its linked learners: `entitlementFor(userId)` and `GET /api/entitlements`.
+- Daily limits count per learner. Guests get the same Free limits, plus a per-device and per-IP guard.
+- Still to fold into the registration plan when building:
+  - seats (Pro 1, Oila 3, Maktab N);
+  - the merge keeps today's usage counters and the chosen subject;
+  - one trial per verified Telegram id or phone;
+  - an install id per device;
+  - account deletion on a web page too (a Google Play requirement).
