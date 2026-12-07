@@ -1,0 +1,398 @@
+// One-shot gesture clips for the speaking tutor. Same format and channels as the board tutor's clips
+// (src/lib/tutor/gestures.ts: semantic channels, keys [ms, value, easing], every track starts and ends
+// at 0), plus two face tracks the hinged GLB can show: `mouth` (0..1, fed to the lip-sync like a voice
+// level, for laughs and "yeah!") and `lids` (> 0.5 = eyes shut, for a laugh squint or a wince).
+// Each cue has 2 variants; the animator also mirrors them (other arm) and scales size and speed a
+// little on every play, so the same cue never looks the same twice in a row.
+import { C, CLIPS, N_CH, type Clip, type Key } from "@/lib/tutor/gestures";
+import type { OneShotCue } from "./cues";
+
+export { C, N_CH };
+export type { Key };
+
+export interface SpeakClip extends Clip {
+  /** short id for the dev page and tests */
+  name: string;
+  /** mouth opening 0..1 while he isn't talking (laugh, "yeah!") */
+  mouth?: readonly Key[];
+  /** eyelids: > 0.5 = closed */
+  lids?: readonly Key[];
+  /** false: never mirrored (default true) */
+  mirror?: boolean;
+  /** played with { hold: true }: the clip stops at this time (ms) until released, then plays to the end */
+  holdAt?: number;
+}
+
+// oscillation helper (built once at module load)
+function wag(t0: number, t1: number, n: number, a: number, base: number, decay = 1): Key[] {
+  const out: Key[] = [];
+  for (let i = 1; i <= n; i++) {
+    const k = decay === 1 ? 1 : Math.pow(decay, i - 1);
+    out.push([t0 + ((t1 - t0) * i) / n, base + (i % 2 ? a : -a) * k, "sine"]);
+  }
+  return out;
+}
+const named = (name: string, c: Clip, extra: Partial<SpeakClip> = {}): SpeakClip => ({ ...c, name, ...extra });
+
+const WAVE_CASUAL: SpeakClip = {
+  name: "wave.casual",
+  dur: 1350,
+  tracks: [
+    [C.pOut, [[0, 0], [120, -0.05, "inOut"], [380, 1.35, "out"], [1000, 1.3], [1250, -0.03, "inOut"], [1350, 0, "out"]]],
+    [C.pElbIn, [[0, 0], [380, 1.25, "out"], ...wag(380, 1000, 3, 0.22, 1.25), [1000, 1.25], [1250, 0.03, "inOut"], [1350, 0]]],
+    [C.pFwd, [[0, 0], [380, 0.25, "out"], [1000, 0.25], [1350, 0, "inOut"]]],
+    [C.headRoll, [[0, 0], [380, 0.1, "out"], [1000, 0.08], [1350, 0, "inOut"]]],
+    [C.headPitch, [[0, 0], [300, -0.06, "out"], [600, 0.03, "inOut"], [1350, 0, "inOut"]]],
+  ],
+};
+
+const NOD_SINGLE: SpeakClip = {
+  name: "nod.single",
+  dur: 760,
+  tracks: [
+    [C.headPitch, [[0, 0], [120, -0.05, "inOut"], [340, 0.24, "inOut"], [570, -0.02, "inOut"], [760, 0, "inOut"]]],
+    [C.lean, [[0, 0], [340, 0.025], [760, 0, "inOut"]]],
+  ],
+};
+
+const SHAKE_GENTLE: SpeakClip = {
+  name: "head_shake.gentle",
+  dur: 900,
+  tracks: [
+    [C.headYaw, [[0, 0], [100, 0.04, "inOut"], ...wag(100, 760, 3, 0.2, 0, 0.7), [900, 0, "inOut"]]],
+    [C.headRoll, [[0, 0], [300, 0.06, "inOut"], [760, 0.04], [900, 0, "inOut"]]],
+    [C.headPitch, [[0, 0], [200, 0.04], [760, 0.04], [900, 0, "inOut"]]],
+  ],
+};
+
+const SHRUG_ONE: SpeakClip = {
+  name: "shrug.palm",
+  dur: 1100,
+  tracks: [
+    [C.rootY, [[0, 0], [150, -4, "inOut"], [380, 6, "out"], [760, 5], [980, -1, "inOut"], [1100, 0, "out"]]],
+    [C.pOut, [[0, 0], [380, 0.32, "out"], [760, 0.3], [1050, 0, "inOut"], [1100, 0]]],
+    [C.pElb, [[0, 0], [380, 0.85, "out"], [760, 0.8], [1050, 0, "inOut"], [1100, 0]]],
+    [C.pElbIn, [[0, 0], [380, -0.55, "out"], [760, -0.5], [1050, 0, "inOut"], [1100, 0]]],
+    [C.headRoll, [[0, 0], [380, 0.14, "out"], [760, 0.12], [1100, 0, "inOut"]]],
+    [C.headYaw, [[0, 0], [380, 0.08, "out"], [760, 0.08], [1100, 0, "inOut"]]],
+    [C.lean, [[0, 0], [380, -0.02, "out"], [760, -0.02], [1100, 0, "inOut"]]],
+  ],
+  mouth: [[0, 0], [300, 0], [420, 0.28, "out"], [700, 0.22], [850, 0]],
+};
+
+const LAUGH_BIG: SpeakClip = {
+  name: "laugh.big",
+  dur: 1700,
+  tracks: [
+    [C.lean, [[0, 0], [150, -0.03, "inOut"], [400, -0.07, "out"], [900, 0.05, "inOut"], [1400, 0.02], [1700, 0, "inOut"]]],
+    [C.rootY, [[0, 0], [200, 0], ...wag(200, 1300, 6, 3, 1.5), [1500, 0, "inOut"], [1700, 0]]],
+    [C.squash, [[0, 0], [200, 0], ...wag(200, 1300, 6, 0.015, 0), [1500, 0, "inOut"]]],
+    [C.headPitch, [[0, 0], [400, -0.16, "out"], [900, 0.06, "inOut"], [1300, -0.06, "sine"], [1700, 0, "inOut"]]],
+    [C.headRoll, [[0, 0], [500, 0.08, "out"], [1300, 0.05], [1700, 0, "inOut"]]],
+    // hand to the belly
+    [C.wFwd, [[0, 0], [400, 0.35, "out"], [1300, 0.33], [1650, 0, "inOut"], [1700, 0]]],
+    [C.wElb, [[0, 0], [400, 1.5, "out"], [1300, 1.45], [1650, 0, "inOut"], [1700, 0]]],
+    [C.wOut, [[0, 0], [400, -0.22, "out"], [1300, -0.2], [1650, 0, "inOut"], [1700, 0]]],
+    [C.wElbIn, [[0, 0], [400, -0.6, "out"], [1300, -0.55], [1650, 0, "inOut"], [1700, 0]]],
+    [C.pOut, [[0, 0], [400, 0.15, "out"], [1300, 0.12], [1700, 0, "inOut"]]],
+  ],
+  // "ha – ha – ha"
+  mouth: [[0, 0], [150, 0.9, "out"], [300, 0.3], [450, 0.9], [600, 0.3], [750, 0.85], [900, 0.25], [1050, 0.7], [1250, 0.2], [1450, 0.5], [1700, 0]],
+  lids: [[0, 0], [280, 0, "linear"], [300, 1, "linear"], [1150, 1], [1170, 0, "linear"]],
+};
+
+const LAUGH_GIGGLE: SpeakClip = {
+  name: "laugh.giggle",
+  dur: 1450,
+  tracks: [
+    // hand in front of the mouth
+    [C.pFwd, [[0, 0], [150, -0.06, "inOut"], [420, 1.2, "out"], [1100, 1.17], [1400, 0, "inOut"], [1450, 0]]],
+    [C.pElb, [[0, 0], [420, 1.9, "out"], [1100, 1.85], [1400, 0, "inOut"], [1450, 0]]],
+    [C.pOut, [[0, 0], [420, -0.35, "out"], [1100, -0.33], [1400, 0, "inOut"], [1450, 0]]],
+    [C.pElbIn, [[0, 0], [420, -0.95, "out"], [1100, -0.92], [1400, 0, "inOut"], [1450, 0]]],
+    [C.rootY, [[0, 0], [300, 0], ...wag(300, 1100, 5, 2, 1), [1300, 0, "inOut"], [1450, 0]]],
+    [C.headPitch, [[0, 0], [420, 0.08, "out"], [1100, 0.06], [1450, 0, "inOut"]]],
+    [C.headRoll, [[0, 0], [420, 0.1, "out"], [1100, 0.09], [1450, 0, "inOut"]]],
+    [C.twist, [[0, 0], [420, 0.08, "out"], [1100, 0.07], [1450, 0, "inOut"]]],
+  ],
+  mouth: [[0, 0], [300, 0.5, "out"], [450, 0.15], [600, 0.5], [750, 0.15], [900, 0.45], [1100, 0]],
+  lids: [[0, 0], [330, 0, "linear"], [350, 1, "linear"], [950, 1], [970, 0, "linear"]],
+};
+
+// Hand to the chin. On a front view the hinged arm needs the forearm turned in (pElbIn) to reach the chin.
+const THINK_CHIN: SpeakClip = {
+  name: "think.chin",
+  dur: 2300,
+  holdAt: 1300,
+  tracks: [
+    [C.pFwd, [[0, 0], [150, -0.08, "inOut"], [560, 1.15, "out"], [1850, 1.12], [2200, -0.03, "inOut"], [2300, 0, "out"]]],
+    [C.pElb, [[0, 0], [150, 0.1], [560, 1.85, "out"], [1300, 1.75, "sine"], [1500, 1.88, "sine"], [1850, 1.82], [2200, 0, "inOut"], [2300, 0]]],
+    [C.pOut, [[0, 0], [560, -0.35, "out"], [1850, -0.34], [2200, 0, "inOut"], [2300, 0]]],
+    [C.pElbIn, [[0, 0], [560, -0.95, "out"], [1850, -0.92], [2200, 0, "inOut"], [2300, 0]]],
+    [C.headPitch, [[0, 0], [600, -0.13, "inOut"], [1850, -0.12], [2300, 0, "inOut"]]],
+    [C.headRoll, [[0, 0], [600, 0.09, "inOut"], [1850, 0.1], [2300, 0, "inOut"]]],
+    [C.headYaw, [[0, 0], [600, 0.14, "inOut"], [1200, 0.08, "sine"], [1850, 0.16, "sine"], [2300, 0, "inOut"]]],
+    [C.lean, [[0, 0], [600, -0.02, "inOut"], [1850, -0.02], [2300, 0, "inOut"]]],
+  ],
+};
+
+const THINK_SCRATCH: SpeakClip = {
+  name: "think.scratch",
+  dur: 2000,
+  holdAt: 1600,
+  tracks: [
+    // hand to the back of the head, a few scratches
+    [C.pOut, [[0, 0], [150, -0.05, "inOut"], [520, 1.85, "out"], [1600, 1.8], [1900, 0, "inOut"], [2000, 0]]],
+    [C.pElbIn, [[0, 0], [520, 1.9, "out"], ...wag(600, 1300, 6, 0.12, 1.9), [1600, 1.85], [1900, 0, "inOut"], [2000, 0]]],
+    [C.pFwd, [[0, 0], [520, 0.3, "out"], [1600, 0.28], [2000, 0, "inOut"]]],
+    [C.headRoll, [[0, 0], [600, 0.12, "inOut"], [1600, 0.12], [2000, 0, "inOut"]]],
+    [C.headPitch, [[0, 0], [600, -0.08, "inOut"], [1600, -0.06], [2000, 0, "inOut"]]],
+    [C.headYaw, [[0, 0], [600, -0.1, "inOut"], [1300, -0.05, "sine"], [1600, -0.1], [2000, 0, "inOut"]]],
+  ],
+};
+
+// "now you": both palms open toward the learner (the scripts ask for an open palm, never a finger)
+const POINT_YOU: SpeakClip = {
+  name: "point_to_you.both_palms",
+  dur: 1500,
+  tracks: [
+    [C.pFwd, [[0, 0], [150, -0.06, "inOut"], [450, 0.7, "out"], [1100, 0.68], [1400, 0, "inOut"], [1500, 0]]],
+    [C.pElb, [[0, 0], [450, 0.75, "out"], [1100, 0.7], [1400, 0, "inOut"], [1500, 0]]],
+    [C.pElbIn, [[0, 0], [450, -0.25, "out"], [1100, -0.22], [1400, 0, "inOut"], [1500, 0]]],
+    [C.wFwd, [[0, 0], [180, -0.06, "inOut"], [480, 0.7, "out"], [1100, 0.68], [1420, 0, "inOut"], [1500, 0]]],
+    [C.wElb, [[0, 0], [480, 0.75, "out"], [1100, 0.7], [1420, 0, "inOut"], [1500, 0]]],
+    [C.wElbIn, [[0, 0], [480, -0.25, "out"], [1100, -0.22], [1420, 0, "inOut"], [1500, 0]]],
+    [C.headPitch, [[0, 0], [450, 0.08, "out"], [650, -0.02, "inOut"], [1500, 0, "inOut"]]],
+    [C.headRoll, [[0, 0], [450, 0.08, "out"], [1100, 0.07], [1500, 0, "inOut"]]],
+    [C.lean, [[0, 0], [450, 0.06, "out"], [1100, 0.05], [1500, 0, "inOut"]]],
+  ],
+};
+
+const POINT_PALM: SpeakClip = {
+  name: "point_to_you.palm",
+  dur: 1500,
+  tracks: [
+    // "your turn": an open hand offered to the learner
+    [C.pFwd, [[0, 0], [150, -0.06, "inOut"], [450, 0.85, "out"], [1100, 0.82], [1400, 0, "inOut"], [1500, 0]]],
+    [C.pElb, [[0, 0], [450, 0.55, "out"], [1100, 0.5], [1400, 0, "inOut"], [1500, 0]]],
+    [C.pOut, [[0, 0], [450, 0.12, "out"], [1100, 0.1], [1500, 0, "inOut"]]],
+    [C.pElbIn, [[0, 0], [450, -0.3, "out"], [1100, -0.28], [1500, 0, "inOut"]]],
+    [C.headRoll, [[0, 0], [450, 0.12, "out"], [1100, 0.1], [1500, 0, "inOut"]]],
+    [C.headPitch, [[0, 0], [450, 0.06, "out"], [650, -0.02, "inOut"], [1500, 0, "inOut"]]],
+    [C.lean, [[0, 0], [450, 0.06, "out"], [1100, 0.05], [1500, 0, "inOut"]]],
+  ],
+};
+
+const FIST_PUMP: SpeakClip = {
+  name: "celebrate.pump",
+  dur: 1450,
+  tracks: [
+    [C.pOut, [[0, 0], [140, -0.06, "inOut"], [320, 2.2, "out"], [1100, 2.15], [1380, 0, "inOut"], [1450, 0]]],
+    [C.pElbIn, [[0, 0], [320, 1.4, "out"], [480, 0.85, "inOut"], [640, 1.4, "inOut"], [800, 0.85, "inOut"], [960, 1.35, "inOut"], [1100, 1.3], [1380, 0, "inOut"], [1450, 0]]],
+    [C.rootY, [[0, 0], [140, -5, "inOut"], [320, 6, "out"], [480, 0, "inOut"], [640, 6, "inOut"], [800, 0, "inOut"], [960, 5, "inOut"], [1200, 0, "inOut"]]],
+    [C.headPitch, [[0, 0], [320, -0.1, "out"], [1100, -0.06], [1450, 0, "inOut"]]],
+    [C.headRoll, [[0, 0], [320, 0.06, "out"], [1100, 0.05], [1450, 0, "inOut"]]],
+  ],
+  mouth: [[0, 0], [250, 0.85, "out"], [700, 0.75], [1000, 0.3], [1200, 0]],
+};
+
+const FACEPALM: SpeakClip = {
+  name: "oops.facepalm",
+  dur: 1700,
+  tracks: [
+    [C.pFwd, [[0, 0], [150, -0.06, "inOut"], [450, 1.25, "out"], [1300, 1.22], [1600, 0, "inOut"], [1700, 0]]],
+    [C.pElb, [[0, 0], [450, 1.95, "out"], [1300, 1.9], [1600, 0, "inOut"], [1700, 0]]],
+    [C.pOut, [[0, 0], [450, -0.35, "out"], [1300, -0.33], [1600, 0, "inOut"], [1700, 0]]],
+    [C.pElbIn, [[0, 0], [450, -0.9, "out"], [1300, -0.88], [1600, 0, "inOut"], [1700, 0]]],
+    [C.headPitch, [[0, 0], [300, -0.04, "inOut"], [520, 0.2, "out"], [1300, 0.18], [1700, 0, "inOut"]]],
+    [C.headYaw, [[0, 0], [550, 0, "inOut"], ...wag(550, 1200, 4, 0.1, 0, 0.8), [1300, 0], [1700, 0]]],
+    [C.lean, [[0, 0], [500, 0.04, "out"], [1300, 0.04], [1700, 0, "inOut"]]],
+    [C.rootY, [[0, 0], [500, -4, "out"], [1300, -3], [1700, 0, "inOut"]]],
+  ],
+  lids: [[0, 0], [430, 0, "linear"], [450, 1, "linear"], [1250, 1], [1270, 0, "linear"]],
+};
+
+const WINCE: SpeakClip = {
+  name: "oops.wince",
+  dur: 1250,
+  tracks: [
+    [C.squash, [[0, 0], [180, -0.03, "out"], [800, -0.025], [1250, 0, "inOut"]]],
+    [C.lean, [[0, 0], [180, -0.04, "out"], [800, -0.035], [1250, 0, "inOut"]]],
+    [C.headPitch, [[0, 0], [180, -0.06, "out"], [800, -0.04], [1250, 0, "inOut"]]],
+    [C.headYaw, [[0, 0], [180, 0.22, "out"], [800, 0.18], [1250, 0, "inOut"]]],
+    [C.headRoll, [[0, 0], [180, 0.12, "out"], [800, 0.1], [1250, 0, "inOut"]]],
+    // both hands come up in front of the chest: "eek"
+    [C.pFwd, [[0, 0], [200, 0.35, "out"], [800, 0.33], [1200, 0, "inOut"], [1250, 0]]],
+    [C.pElb, [[0, 0], [200, 1.3, "out"], [800, 1.25], [1200, 0, "inOut"], [1250, 0]]],
+    [C.pOut, [[0, 0], [200, -0.15, "out"], [800, -0.14], [1200, 0, "inOut"], [1250, 0]]],
+    [C.pElbIn, [[0, 0], [200, -0.45, "out"], [800, -0.42], [1200, 0, "inOut"], [1250, 0]]],
+    [C.wFwd, [[0, 0], [230, 0.35, "out"], [800, 0.33], [1220, 0, "inOut"], [1250, 0]]],
+    [C.wElb, [[0, 0], [230, 1.3, "out"], [800, 1.25], [1220, 0, "inOut"], [1250, 0]]],
+    [C.wOut, [[0, 0], [230, -0.15, "out"], [800, -0.14], [1220, 0, "inOut"], [1250, 0]]],
+    [C.wElbIn, [[0, 0], [230, -0.45, "out"], [800, -0.42], [1220, 0, "inOut"], [1250, 0]]],
+  ],
+  mouth: [[0, 0], [150, 0.4, "out"], [600, 0.35], [800, 0]],
+  lids: [[0, 0], [150, 0, "linear"], [170, 1, "linear"], [650, 1], [670, 0, "linear"]],
+};
+
+// Three claps at chest height. Hand positions measured on blokbek: "in" puts the hands ~60 px apart
+// (touching, the hand blocks are ~40 wide), "out" ~150 px apart.
+const clapKeys = (inV: number, outV: number): Key[] => [
+  [0, 0], [220, outV, "out"], [340, inV, "in"], [470, outV, "out"], [590, inV, "in"], [720, outV, "out"], [840, inV, "in"],
+  [1050, outV, "inOut"], [1300, 0, "inOut"], [1350, 0],
+];
+const CLAP: SpeakClip = {
+  name: "clap.three",
+  dur: 1350,
+  mirror: false,
+  tracks: [
+    [C.pFwd, clapKeys(1.0, 0.75)],
+    [C.wFwd, clapKeys(1.0, 0.75)],
+    [C.pOut, clapKeys(-0.8, -0.25)], // over-aimed: the springs round the quick claps off
+    [C.wOut, clapKeys(-0.8, -0.25)],
+    [C.pElb, clapKeys(0.1, 0.6)],
+    [C.wElb, clapKeys(0.1, 0.6)],
+    [C.pElbIn, clapKeys(-0.6, -0.85)],
+    [C.wElbIn, clapKeys(-0.6, -0.85)],
+    [C.headPitch, [[0, 0], [340, 0.05], [590, 0.0, "sine"], [840, 0.05, "sine"], [1350, 0, "inOut"]]],
+    [C.rootY, [[0, 0], [340, 2], [470, 0], [590, 2], [720, 0], [840, 2], [1100, 0, "inOut"]]],
+  ],
+  mouth: [[0, 0], [250, 0.45, "out"], [900, 0.4], [1150, 0]],
+};
+
+const CLAP_HIGH: SpeakClip = {
+  ...CLAP,
+  name: "clap.high",
+  // the same claps a little higher, in front of the face
+  tracks: CLAP.tracks.map(([ch, keys]) => [ch, ch === C.pFwd || ch === C.wFwd ? keys.map(([t, v, e]) => [t, v * 1.25, e] as Key) : keys] as const),
+};
+
+const CUP_EAR: SpeakClip = {
+  name: "cup_ear.lean",
+  dur: 1800,
+  tracks: [
+    // hand up beside the ear, leans in, ear turned to the learner
+    // measured on blokbek: hand ends beside the headphone at ear height
+    [C.pOut, [[0, 0], [150, -0.05, "inOut"], [450, 1.75, "out"], [1400, 1.72], [1700, 0, "inOut"], [1800, 0]]],
+    [C.pElbIn, [[0, 0], [450, 1.7, "out"], [1400, 1.66], [1700, 0, "inOut"], [1800, 0]]],
+    [C.pFwd, [[0, 0], [450, 0.3, "out"], [1400, 0.3], [1800, 0, "inOut"]]],
+    [C.lean, [[0, 0], [500, 0.08, "out"], [1400, 0.07], [1800, 0, "inOut"]]],
+    [C.headYaw, [[0, 0], [500, -0.28, "out"], [1400, -0.25], [1800, 0, "inOut"]]],
+    [C.headRoll, [[0, 0], [500, 0.08, "out"], [1400, 0.07], [1800, 0, "inOut"]]],
+  ],
+};
+
+const CUP_EAR_QUICK: SpeakClip = {
+  ...CUP_EAR,
+  name: "cup_ear.quick",
+  dur: 1400,
+  tracks: CUP_EAR.tracks.map(([ch, keys]) => [ch, keys.map(([t, v, e]) => [t <= 450 ? t : Math.round(450 + (t - 450) * (950 / 1350)), v, e] as Key)] as const),
+};
+
+// right hand on the heart (the character's right arm is the shW side), small bow: the Uzbek greeting gesture
+const HAND_ON_HEART: SpeakClip = {
+  name: "hand_on_heart.bow",
+  dur: 1700,
+  mirror: false,
+  tracks: [
+    // measured on blokbek: the hand ends flat on the chest, just right of the centre
+    [C.wFwd, [[0, 0], [150, -0.05, "inOut"], [450, 0.05, "out"], [1350, 0.05], [1650, 0, "inOut"], [1700, 0]]],
+    [C.wElb, [[0, 0], [450, 0.6, "out"], [1350, 0.6], [1650, 0, "inOut"], [1700, 0]]],
+    [C.wOut, [[0, 0], [450, -0.3, "out"], [1350, -0.3], [1650, 0, "inOut"], [1700, 0]]],
+    [C.wElbIn, [[0, 0], [450, -1.3, "out"], [1350, -1.28], [1650, 0, "inOut"], [1700, 0]]],
+    [C.headPitch, [[0, 0], [450, 0.02], [750, 0.18, "inOut"], [1100, 0.12, "inOut"], [1500, 0, "inOut"], [1700, 0]]],
+    [C.lean, [[0, 0], [450, 0.01], [750, 0.07, "inOut"], [1100, 0.05, "inOut"], [1500, 0, "inOut"], [1700, 0]]],
+  ],
+};
+
+const HAND_ON_HEART_SMILE: SpeakClip = {
+  ...HAND_ON_HEART,
+  name: "hand_on_heart.nod",
+  dur: 1500,
+  tracks: HAND_ON_HEART.tracks.map(([ch, keys]) =>
+    [ch, ch === C.headPitch ? ([[0, 0], [450, 0.02], [650, 0.12, "inOut"], [850, 0.02, "inOut"], [1050, 0.1, "inOut"], [1500, 0, "inOut"]] as Key[]) : keys.map(([t, v, e]) => [Math.round(t * (1500 / 1700)), v, e] as Key)] as const,
+  ),
+};
+
+// pretend phone at the ear; held while a phone role-play line lasts
+const PHONE: SpeakClip = {
+  name: "phone_call.ear",
+  dur: 1500,
+  holdAt: 600,
+  tracks: [
+    // measured on blokbek: the hand ends at the ear (beside the headphone)
+    [C.pFwd, [[0, 0], [150, -0.05, "inOut"], [500, 1.6, "out"], [600, 1.6], [1200, 1.55], [1450, 0, "inOut"], [1500, 0]]],
+    [C.pElb, [[0, 0], [500, 1.5, "out"], [600, 1.5], [1200, 1.45], [1450, 0, "inOut"], [1500, 0]]],
+    [C.pOut, [[0, 0], [500, 0.2, "out"], [600, 0.2], [1200, 0.2], [1500, 0, "inOut"]]],
+    [C.pElbIn, [[0, 0], [500, -0.35, "out"], [600, -0.35], [1200, -0.33], [1450, 0, "inOut"], [1500, 0]]],
+    [C.headRoll, [[0, 0], [500, 0.13, "out"], [600, 0.13], [1200, 0.12], [1500, 0, "inOut"]]],
+    [C.headYaw, [[0, 0], [500, 0.08, "out"], [600, 0.08], [1200, 0.06], [1500, 0, "inOut"]]],
+  ],
+};
+
+const PHONE_LEAN: SpeakClip = {
+  ...PHONE,
+  name: "phone_call.lean",
+  tracks: [...PHONE.tracks, [C.lean, [[0, 0], [500, -0.03, "out"], [600, -0.03], [1200, -0.03], [1500, 0, "inOut"]]], [C.twist, [[0, 0], [500, 0.08, "out"], [600, 0.08], [1200, 0.07], [1500, 0, "inOut"]]]],
+};
+
+// "over there": arm out to the side, looks there, then back to the learner
+const POINT_AWAY: SpeakClip = {
+  name: "point_away.side",
+  dur: 1900,
+  tracks: [
+    [C.pOut, [[0, 0], [150, -0.06, "inOut"], [450, 1.45, "out"], [1350, 1.42], [1750, 0, "inOut"], [1900, 0]]],
+    [C.pFwd, [[0, 0], [450, 0.4, "out"], [1350, 0.38], [1800, 0, "inOut"]]],
+    [C.pElb, [[0, 0], [150, 0.3], [450, 0.08, "out"], [1350, 0.1], [1800, 0, "inOut"]]],
+    [C.headYaw, [[0, 0], [400, 0.45, "out"], [1100, 0.42], [1400, 0.05, "inOut"], [1900, 0, "inOut"]]],
+    [C.twist, [[0, 0], [450, 0.12, "out"], [1300, 0.1], [1900, 0, "inOut"]]],
+  ],
+};
+
+const POINT_AHEAD: SpeakClip = {
+  name: "point_away.ahead",
+  dur: 1800,
+  tracks: [
+    // "go straight": arm forward and a bit out, looks past the learner's shoulder
+    [C.pFwd, [[0, 0], [150, -0.08, "inOut"], [450, 1.35, "out"], [1300, 1.32], [1700, 0, "inOut"], [1800, 0]]],
+    [C.pOut, [[0, 0], [450, 0.45, "out"], [1300, 0.43], [1800, 0, "inOut"]]],
+    [C.pElb, [[0, 0], [150, 0.3], [450, 0.06, "out"], [1300, 0.08], [1800, 0, "inOut"]]],
+    [C.headYaw, [[0, 0], [400, 0.3, "out"], [1050, 0.28], [1350, 0, "inOut"], [1800, 0]]],
+    [C.lean, [[0, 0], [450, 0.03, "out"], [1300, 0.03], [1800, 0, "inOut"]]],
+  ],
+};
+
+const YEAH: Key[] = [[0, 0], [400, 0.85, "out"], [1000, 0.7], [1400, 0.2], [1700, 0]];
+
+/** Every one-shot cue → its variants (at least 2). */
+export const SPEAK_CLIPS: Record<OneShotCue, readonly SpeakClip[]> = {
+  wave: [named("wave.big", CLIPS.wave), WAVE_CASUAL],
+  nod: [named("nod.double", CLIPS.nod, { mirror: false }), { ...NOD_SINGLE, mirror: false }],
+  head_shake: [named("head_shake.firm", CLIPS.shake), SHAKE_GENTLE],
+  shrug: [named("shrug.both", CLIPS.shrug), SHRUG_ONE],
+  thumbs_up: [named("thumbs_up.up", CLIPS.thumbsUp), named("thumbs_up.pump", CLIPS.encourage)],
+  laugh: [LAUGH_BIG, LAUGH_GIGGLE],
+  think: [THINK_CHIN, THINK_SCRATCH],
+  point_to_you: [POINT_YOU, POINT_PALM],
+  celebrate: [named("celebrate.jump", CLIPS.celebrate, { mouth: YEAH }), FIST_PUMP],
+  oops: [FACEPALM, WINCE],
+  clap: [CLAP, CLAP_HIGH],
+  cup_ear: [CUP_EAR, CUP_EAR_QUICK],
+  hand_on_heart: [HAND_ON_HEART, HAND_ON_HEART_SMILE],
+  phone_call: [PHONE, PHONE_LEAN],
+  point_away: [POINT_AWAY, POINT_AHEAD],
+};
+
+/** Arm channels: a clip that animates one of these REPLACES the base pose there (no stacked angles). */
+export const ARM_CHANNELS: readonly number[] = [C.pOut, C.pFwd, C.pElb, C.pElbIn, C.wOut, C.wFwd, C.wElb, C.wElbIn];
+
+/** Channel pairs swapped by a mirror; channels negated by a mirror. */
+export const MIRROR_SWAP: readonly (readonly [number, number])[] = [
+  [C.pOut, C.wOut],
+  [C.pFwd, C.wFwd],
+  [C.pElb, C.wElb],
+  [C.pElbIn, C.wElbIn],
+  [C.legL, C.legR],
+  [C.legLOut, C.legROut],
+];
+export const MIRROR_NEGATE: readonly number[] = [C.roll, C.twist, C.headYaw, C.headRoll];

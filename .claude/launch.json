@@ -94,6 +94,17 @@
         "--strictPort"
       ],
       "port": 5219
+    },
+    {
+      "name": "speaking-anim-mock",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "dev",
+        "--port",
+        "5233",
+        "--strictPort"
+      ],
+      "port": 5233
     }
   ]
 }
