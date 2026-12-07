@@ -12,7 +12,7 @@ export const RATE_LIMIT_LINE = "Hozir juda ko'p savol berildi, bir daqiqadan key
 /** said when the LLM gave no usable answer (after one retry) */
 export const LLM_FAILED_LINE = "Kechirasan, hozir javob bera olmadim. Savolingni yana bir bor ber.";
 
-const SHAPES = new Set(["rect", "circle", "ellipse", "line", "arrow", "numberline", "fractionbar", "plot", "divider", "tick"]);
+const SHAPES = new Set(["rect", "circle", "ellipse", "line", "arrow", "numberline", "fractionbar", "plot", "divider", "tick", "plane", "point"]);
 /** looks like maths that needs room: an equation, an operation, a fraction */
 const FORMULA = /[=+×·÷]|\d\s*[-−:/]\s*\d|\\frac/;
 

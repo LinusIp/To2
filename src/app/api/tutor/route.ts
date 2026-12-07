@@ -182,7 +182,9 @@ export async function POST(req: Request) {
   // lessons; note-layer (interrupt) segments pass through and keep using noteLayouter.
   // lessons keep the phone's toolbar band (top-right) and back button (top-left) free, so the
   // first heading and lines are never hidden under them
-  const layMain = mainLayouter({ reserve: [PHONE_TOOLBAR, PHONE_BACK] });
+  // board repair (src/lib/board/repair.ts): in a coordinates lesson a written point "A(2; 3)" brings a real plane
+  const repair = { coordinates: /koordinat/i.test(`${skill.section} ${skill.title_uz}`) };
+  const layMain = mainLayouter({ reserve: [PHONE_TOOLBAR, PHONE_BACK], repair });
   // Retry after a broken stream: the client already has the first `skip` segments. They still go
   // through the layouter (so the board state matches what the client shows) but aren't re-sent.
   const prior = (b.resume?.prior ?? []).map((p) => LessonSegment.safeParse(p)).flatMap((r) => (r.success ? [r.data] : []));
@@ -207,7 +209,7 @@ export async function POST(req: Request) {
   // every step that goes out names the learner's tutor: {tutor} → ch.name (bundled, cached, LLM, canned, answers)
   const tutorStep = (st: ScriptStep): ScriptStep => stepWithTutor(st, ch.name);
   // v4 stage: no phone toolbar over the board, and scripts write their own heading
-  const layStep = mainLayouter();
+  const layStep = mainLayouter({ repair });
   const send = (ev: string, data: unknown) => {
     if (ev === "step") {
       // generated lesson steps: chalk through the auto-layout (main layer), validated once more on the way out
@@ -270,7 +272,9 @@ export async function POST(req: Request) {
     const cachedOk = cached?.length ? parseSteps(cached) : null;
     if (cachedOk?.ok) {
       await send("meta", { source: "cache", format: "steps", scriptId: `gen-${skill.id}` });
-      for (const s of cachedOk.value) if (segIndex++ >= skip) await sendRaw("step", tutorStep(s));
+      // through the layout like a fresh LLM lesson, so lessons cached before a board repair (e.g. the 7 Dec
+      // coordinates lesson with its Y axis drawn as a number line) are repaired too; laid-out steps come out the same
+      for (const s of cachedOk.value) await send("step", s);
       return;
     }
     if (ai.mock || !(await rateLimit(`llm:${clientKey(req, userId)}`, 20))) {
@@ -406,7 +410,7 @@ export async function POST(req: Request) {
         if (!metaSent) {
           ans.display = display ?? answerDisplay(s, ans.source === "pinned");
           // a main-board answer is written on a wiped (empty) board, below the phone toolbar band
-          const main = mainLayouter({ top: ANSWER_TOP, reserve: [PHONE_TOOLBAR] });
+          const main = mainLayouter({ top: ANSWER_TOP, reserve: [PHONE_TOOLBAR], repair });
           const note = noteLayouter();
           lay = ans.display === "main" ? (x: Seg) => main({ ...x, layer: "main" }) : (x: Seg) => note({ ...x, layer: "note" });
           await send("meta", { source: ans.source, display: ans.display, norm: ans.question, key: ans.key, step, ...(skip ? { resumedAt: skip } : {}) });

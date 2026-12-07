@@ -31,7 +31,7 @@ export interface SubjectConfig {
   boardOps: string[];
 }
 
-const ALL_OPS = ["write", "latex", "line", "rect", "circle", "ellipse", "numberline", "fractionbar", "plot", "highlight", "erase", "pause"];
+const ALL_OPS = ["write", "latex", "line", "rect", "circle", "ellipse", "numberline", "fractionbar", "plot", "plane", "point", "highlight", "erase", "pause"];
 
 export const SUBJECTS: SubjectConfig[] = [
   {
