@@ -333,6 +333,10 @@ export function mainLayouter(opts: { top?: number; reserve?: Box[]; repair?: Rep
             return onEdge(c.from) && onEdge(c.to);
           }
           if (!frame) return hit(box, b, 4);
+          // a shape drawn INSIDE an earlier shape is part of that diagram (a shaded cell of a hundred-square, a
+          // board monitor 7 Dec 2026 find: the cell was pushed out of its square onto the divider)
+          const within = box.x >= b.x - 6 && box.y >= b.y - 6 && box.x + box.w <= b.x + b.w + 6 && box.y + box.h <= b.y + b.h + 6;
+          if (SHAPE_OPS.has(op) && op !== "line" && within) return true;
           // frames go around content (an answer, a number), never around another line or shape
           if (!CONTENT.has(op)) return false;
           const cx = b.x + b.w / 2;
@@ -488,6 +492,10 @@ export function mainLayouter(opts: { top?: number; reserve?: Box[]; repair?: Rep
         out.push(c);
         continue;
       }
+      // a side-calculation divider that would cut through writing already on the board (a long first line,
+      // then "divider" in a later step: the 7 Dec percentages board) is left out — the writing stays readable,
+      // and the side column's work keeps its place
+      if (c.op === "divider" && [...placed].some(([id, b]) => CONTENT.has(opOf.get(id) ?? "") && b.x + 4 < c.x && c.x < b.x + b.w - 4)) continue;
       const o = res.off.get(i);
       const d = resized.get(i) ?? c;
       out.push(o ? shift(d, o[0], o[1]) : d);

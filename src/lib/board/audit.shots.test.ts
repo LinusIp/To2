@@ -10,6 +10,7 @@ import { auditLesson } from "./audit";
 import { mainLayouter } from "./layout";
 import { applyAll, emptyBoard, type BoardEl } from "./model";
 import bug from "./__fixtures__/coord-bug-7dec.json";
+import pctBug from "./__fixtures__/pct-intro-cache-7dec.json";
 
 const OUT = process.env.BOARD_SHOTS;
 // the board's chalk colours (Board.tsx CHALK)
@@ -58,5 +59,10 @@ it.skipIf(!OUT)("board monitor shots", () => {
     { op: "plane", id: "b", x: 520, y: 40, w: 300, h: 300, xRange: [0, 8], yRange: [0, 6] },
     { op: "point", id: "pc", plane: "b", x: 5, y: 4, label: "C" },
   ]);
+  // 5. the owner's 7 Dec percentages board (cached LLM steps): as main sent it (raw) and through the route's layout
+  const pct = (pctBug.steps as { chalk?: unknown[] }[]).map((s) => ({ board: parseBoard(s.chalk ?? []) }));
+  page("pct-cache-before", "7 Dec percentages board (pct-intro, Ziyo, from the step cache) — as main sent it, no layout", play(pct));
+  const lpct = mainLayouter({ repair: { coordinates: false } });
+  page("pct-cache-after", "Same cached steps through the route's layout (this branch)", play(pct.map((l) => lpct(l))));
   page("plane-variants", "Planes: default 470×400, −5…5 (A, B) · 300×300, 0…8 × 0…6 (C)", play([{ board: planes }]));
 });

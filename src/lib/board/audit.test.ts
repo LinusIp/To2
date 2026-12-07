@@ -14,6 +14,7 @@ import { SKILLS } from "@/data/skills";
 import { auditLesson, type BoardIssue } from "./audit";
 import { mainLayouter } from "./layout";
 import bug from "./__fixtures__/coord-bug-7dec.json";
+import pctBug from "./__fixtures__/pct-intro-cache-7dec.json";
 
 // the route's phone reserves (src/app/api/tutor/route.ts)
 const PHONE_TOOLBAR = { x: 470, y: 0, w: 530, h: 112 };
@@ -117,4 +118,27 @@ describe("board audit: what the LLM draws live for skills with no authored lesso
         const ids = new Set(r.pages.flatMap((p) => p.els.map((e) => e.id)));
         for (const c of list.flat()) if (typeof c.id === "string") expect(ids.has(c.id), `${c.id} kept`).toBe(true);
       });
+});
+
+// The owner's 7 Dec percentages screenshot (Ziyo, pct-intro, a live LLM lesson served from the step cache): on main the
+// route sent cached steps as they were stored — raw LLM coordinates, no layout. Rebuilt from the screenshot in
+// __fixtures__/pct-intro-cache-7dec.json; the route's cached path is tested end to end in route.steps.test.ts.
+describe("board audit: the 7 Dec percentages board (cached LLM steps)", () => {
+  const chalk = (pctBug.steps as { chalk?: unknown[] }[]).map((s) => ({ board: parseBoard(s.chalk ?? []) }));
+  it("before (as main sent it, no layout): what the owner saw", () => {
+    const kinds = show(auditLesson(chalk).issues);
+    expect(kinds.some((k) => k.includes("off-board def"))).toBe(true); // "= Yuzdan b…" past the right edge
+    expect(kinds.some((k) => k.includes("overlap def+one"))).toBe(true); // "1 bo'lak = 1%" on the definition
+    expect(kinds.some((k) => k.includes("overlap def+eq"))).toBe(true); // "1% = 1/100" on the definition
+    expect(kinds.some((k) => k.includes("divider def+div"))).toBe(true); // the side column cut through it
+  });
+  it("after (the route's layout for steps): clean, the shaded cell stays inside its square", () => {
+    const lay = mainLayouter({ repair: { coordinates: false } });
+    const r = auditLesson(chalk.map((l) => lay(l)));
+    expect(show(r.issues)).toEqual([]);
+    const els = r.pages.at(-1)!.els;
+    for (const id of ["def", "one", "eq", "sq", "cell"]) expect(els.some((e) => e.id === id), id).toBe(true);
+    const [sq, cell] = ["sq", "cell"].map((id) => els.find((e) => e.id === id)!.cmd as { x: number; y: number });
+    expect([cell.x - sq.x, cell.y - sq.y]).toEqual([0, 0]);
+  });
 });

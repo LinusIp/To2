@@ -196,6 +196,23 @@ describe("the fixed lesson camera (one framing, user decision 1 Dec)", () => {
     expect(boardPx).toBeGreaterThanOrEqual((BOARD_QUAD.tr[0] - BOARD_QUAD.tl[0]) * (cw / IMG.w) - 1e-9);
   });
 
+  it("every portrait phone (320–600 px wide, any stage height): the whole chalk area is on screen, right edge included", () => {
+    // board monitor 7 Dec 2026: the owner's normal-mode screenshot looked cropped on the right. Measured live: the board's
+    // chalk area ends 5 px inside a 390 px screen (only the wooden frame's last few px are cut) — the cut-off text was
+    // writing past the board's own edge (raw cached LLM steps, fixed in the route). This pins the framing.
+    for (let cw = 320; cw <= 600; cw += 10)
+      for (const ratio of [0.8, 1, 1.36, 1.6, 2.2]) {
+        const ch = Math.round(cw * ratio);
+        const v = restView(cw, ch);
+        for (const [fx, fy] of [[0, 0], [FLAT.w, 0], [FLAT.w, FLAT.h], [0, FLAT.h], [FLAT.w, FLAT.h / 2]]) {
+          const [ix, iy] = flatToImage(fx, fy);
+          const [sx] = imageToScreen(v, ix, iy);
+          expect(sx, `${cw}×${ch} flat (${fx}, ${fy})`).toBeGreaterThanOrEqual(0);
+          expect(sx, `${cw}×${ch} flat (${fx}, ${fy})`).toBeLessThanOrEqual(cw - 2);
+        }
+      }
+  });
+
   it("phone 390×532: framed like the v4 mockup — board ≈ 2/3+ of the width, tutor ≈ 300 px in the left foreground", () => {
     const cw = 390;
     const v = restView(cw, 532);

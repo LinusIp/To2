@@ -180,6 +180,54 @@ How each kind of drawing is handled:
 
 New test (`audit.test.ts`, "what the LLM draws live"): a typical board for each kind (coord-plane, lin-graph, geo-area-triangle, int-add-sub, frac-compare) is laid out like the route and audited clean, nothing dropped. Each board is sent once the way the prompt asks (`place`) and once the careless way (raw x/y, every step at the same spot). The canned lessons for all 47 maths skills are audited in §2. **No real LLM samples were taken (no VoiceLab calls).** One gap the test showed: if the model puts two of its *own* labels in one step on exactly the same spot, they stay overlapped, because a step moves as one block. The audit of saved real LLM output has not shown this.
 
+## 5b. The owner's 7 Dec percentages screenshot (cached LLM lesson)
+The board in the owner's screenshot is not the authored `pct-of-number.json`. It is a live LLM lesson, `pct-intro` with Ziyo, served from the step cache (`lesson-steps:v1:pct-intro:ziyo`). On `main` the route sent cached steps exactly as they were stored: raw LLM coordinates with no layout (`sendRaw` in the cached branch of `lessonSteps`). On this branch they go through the same layout as fresh LLM steps.
+
+I rebuilt the board from the screenshot as the model writes it (`src/lib/board/__fixtures__/pct-intro-cache-7dec.json`, raw x/y):
+- "Foiz (%) = Yuzdan bir ulush" at the top-left, running past the right edge;
+- a divider, and a hundred-square in the right column;
+- one shaded cell, with "1 bo'lak = 1%" at the same top-left spot;
+- "1% = 1/100" in blue, at the same spot again;
+- the question "…elliktasini olsak-chi?".
+
+I sent it through the real route handler with the step cache seeded, once with **production `main`'s `route.ts`** (a temporary copy, not committed) and once with this branch's:
+
+| Production `main` (as the owner saw it) | This branch |
+|---|---|
+| ![](shots/pct-cache-before.png) | ![](shots/pct-cache-after.png) |
+| audit: `off-board def`, `divider def+div`, `overlap def+one`, `overlap def+eq` | audit: clean |
+
+The replay through `main` matches the owner's screenshot: the three lines on top of each other, "Yuzdan b…" cut at the edge, and the side column through the definition. Two more layout fixes came out of it (`src/lib/board/layout.ts`):
+- **A divider that would cut through writing already on the board is left out.** Here a long first line came first and the divider only in a later step. The writing stays readable, and the side column keeps its diagram. I didn't move the divider instead: moving it right of the line would leave the hundred-square no room.
+- **A shape drawn inside an earlier shape stays inside it.** The shaded cell of the hundred-square had been pushed out of its square onto the divider.
+
+Regression tests:
+- `audit.test.ts` "the 7 Dec percentages board": before = all four issues, after = clean, nothing dropped, the cell inside its square.
+- `route.steps.test.ts` "cached LLM steps go through the layout": the route serves the seeded cache (`source: cache`, no LLM call) and the steps come out clean.
+
+## 5c. Normal mode (3D tutor) on a portrait phone: is the board cropped?
+Checked in the real app (mock server, normal mode, software 3D, DSF 1) at 390×844 and 360×800. I compared the on-screen box of the board's chalk layer, and of every chalk stroke drawn, with the viewport:
+
+| Size | Lesson, time | Board's chalk area on screen | Right-most chalk stroke |
+|---|---|---|---|
+| 390×844 | frac-add-unlike, 4 / 9 / 15 s | 120–385 px | 374 px |
+| 390×844 | en-articles, 5 / 12 s | 120–385 px | 363 / 380 px |
+| 390×844 | pct-of-number, 5 / 12 s | 120–385 px | 335 px |
+| 360×800 | frac-add-unlike, 9 s | 111–355 px | 345 px |
+
+| 390: fractions | 390: articles (writing) | 390: percentages | 360: fractions |
+|---|---|---|---|
+| ![](shots/normal-390-frac-add-unlike-9s.png) | ![](shots/normal-390-en-articles-12s.png) | ![](shots/normal-390-pct-of-number-12s.png) | ![](shots/normal-360-frac-add-unlike-9s.png) |
+
+**The fixed phone camera already shows the whole chalk area.** Its right edge is 5 px inside the screen; only the last few pixels of the wooden frame are cut, which is why it can look cropped. The text cut off in the owner's screenshot was writing *past the board's own edge* (§5b: "Foiz (%) = Yuzdan bir ulush" written at x 40 in size m runs past x 1000, the board's own edge). The owner's other screenshot (13.jpg, coordinates) is board-only mode, where the whole board is framed.
+
+So I left the camera as it is: one fixed, tight framing, the chalk on the tutor's hand, the tutor stepping aside after writing.
+- **Panning to follow the chalk** would break the fixed camera.
+- **Framing wider** would only make the tutor and the board smaller, and nothing is hidden today.
+- **Restricting the layout to a visible part of the board** isn't needed, because all of it is visible.
+
+A new test pins this (`geometry.test.ts`): for every portrait phone stage from 320 to 600 px wide, at five aspect ratios, every point of the 1000×625 chalk area lands on screen. The left part of the board is covered by the tutor's body only while he writes there, by design; he steps aside after writing.
+
 ## 6. Still not right (listed, not fixed)
 1. **The legacy few-shots use raw x,y coordinates written before the 4 Dec bigger chalk** (`DEMO_LESSONS` frac / pct / fiz-tezlik / en-to-be, and the topic few-shot). Played raw, they overlap or run off the board. Learners are not affected: every segment goes through the server layout, and v4 steps use the clean bundled scripts as few-shots. But they teach the LLM raw coordinates while the prompt asks for `place`. Rewriting them with `place` is a small, separate job.
 2. **On a phone the plane's numbers are small.** They are 28 board px, about 11 CSS px at 390 px wide. "−1" sits close to the "0" at the origin. They are readable but tight. A bigger font means a bigger plane and less room on the board.
@@ -201,3 +249,4 @@ New test (`audit.test.ts`, "what the LLM draws live"): a typical board for each 
   2. `node scripts/board-monitor-shots.mjs <dir> [http://localhost:<mock port>]` makes the PNGs. With the URL it also shoots `/lesson/coord-plane` on a **mock** dev server (TTS stubbed). Never use port 5173.
 - Per-lesson table and contact sheets, plus the Bug 2 before/after: `BOARD_CHECK=<file> BOARD_SHOTS=<dir> pnpm vitest run --maxWorkers=1 src/lib/board/lessonCheck.test.ts`, then `node scripts/board-monitor-shots.mjs <dir> "" <out>`. This writes `<out>/lessons/*.png` and `<out>/bug2.png`.
 - Live question shots: `node scripts/board-monitor-shots.mjs <empty dir> http://localhost:<mock port> <out>`. It types a question into `/lesson/frac-add-unlike` at 390×844 and 1024×768 (board-only, TTS stubbed), shoots the answer, taps "Davom et" and shoots again.
+- Normal-mode check (3D, slow in software, keep it short): `NORMAL=1 node scripts/board-monitor-shots.mjs <empty dir> http://localhost:<mock port> <out>`. It logs the chalk area and the right-most stroke per shot.
