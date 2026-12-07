@@ -1,0 +1,228 @@
+# Speaking section — scripts and data (speaking-scripts, 8 Dec 2026)
+
+A new English **speaking** section for absolute beginners up to A1 (Uzbek-speaking kids, grades 5–9). A new tutor,
+working id **`speaking-buddy`**, is a friendly, upbeat American teen. He does **not** use a board. He suggests phrases,
+says where and how to use them, plays the other person in everyday scenes, and lets the learner say the lines.
+
+**Status:** data, schema, character script, role-play prompt (with a mock) and tests are done. No pages or UI, no model
+or animation code, no VoiceLab calls, nothing deployed.
+
+| What | Where |
+|---|---|
+| Format (zod schema + types) | `src/config/courses/english/speaking/schema.ts` |
+| Course map + helpers | `src/config/courses/english/speaking/index.ts` |
+| Units (24) | `src/config/courses/english/speaking/units/{firstSteps,myWorld,outAndAbout,smallTalk}.ts` |
+| Common mistakes (21) | `src/config/courses/english/speaking/mistakes.ts` |
+| Character script | `src/config/courses/english/speaking/character.ts` |
+| Animation cues (one list) | `src/config/courses/english/speaking/cues.ts` |
+| Loose speech-to-text check | `src/config/courses/english/speaking/match.ts` |
+| Role-play LLM prompt + mock | `src/config/courses/english/speakingPrompt.ts` (next to `prompt.ts`) |
+| Tests (21) | `src/config/courses/english/speaking/speaking.test.ts` |
+| Registration | `src/config/courses/english/index.ts` re-exports `SPEAKING`, `SPEAKING_UNITS`, `SPEAKING_SITUATIONS`, `speakingUnit`, `speakingPath` |
+
+**Not registered on purpose:**
+- Not in `src/config/subjects.ts`: an entry there would show a home tile with no page behind it.
+- Not in `src/config/characters.ts`: that list feeds the tutor picker and the board-tutor 3D rig.
+
+Do both in the UI step.
+
+Totals:
+- 12 situations, 24 units, 116 key phrases
+- 72 learner turns and 96 Buddy lines
+- 39 mistake traps and 21 common mistakes
+- 22 catchphrases and 16 animation cues
+
+## 1. Course map
+
+The order is survival first: say hello, say who you are, and ask "say that again?". Then the learner's own world (school,
+family, feelings, hobbies). Then the world outside (food, shops, directions, small talk, phone and chat). Each situation
+has 2 units: unit 1 is mostly **pre-A1**, unit 2 is **A1**.
+
+| # | Situation | Unit 1 | Unit 2 |
+|---|---|---|---|
+| 1 | Greetings and goodbyes · *Salomlashish va xayrlashish* | `sp-greet-hello` Hi! How are you? (pre-A1) | `sp-greet-bye` Bye! See you! (pre-A1) |
+| 2 | Introducing yourself · *O'zingni tanishtirish* | `sp-intro-name` My name is... (pre-A1) | `sp-intro-about-me` I'm twelve. I'm from Uzbekistan. (A1) |
+| 3 | Asking for help / to repeat · *Yordam va qayta aytishni so'rash* | `sp-help-repeat` Sorry, can you say that again? (pre-A1) | `sp-help-how-say` How do you say it in English? (A1) |
+| 4 | At school · *Maktabda* | `sp-school-class` May I come in? (pre-A1) | `sp-school-subjects` What's your favorite subject? (A1) |
+| 5 | Family and friends · *Oila va do'stlar* | `sp-family` This is my family. (pre-A1) | `sp-friends` My best friend (A1) |
+| 6 | Feelings · *His-tuyg'ular* | `sp-feelings-me` I'm happy! I'm tired. (pre-A1) | `sp-feelings-friend` Are you okay? (A1) |
+| 7 | Hobbies and free time · *Qiziqishlar* | `sp-hobbies-like` I like drawing. (pre-A1) | `sp-hobbies-invite` Do you want to play? (A1) |
+| 8 | Food and ordering · *Ovqat va buyurtma* | `sp-food-like` I'm hungry! (pre-A1) | `sp-food-order` Can I get a burger, please? (A1) |
+| 9 | Shopping · *Xarid qilish* | `sp-shop-how-much` How much is this? (pre-A1) | `sp-shop-clothes` Do you have it in blue? (A1) |
+| 10 | Asking the way · *Yo'l so'rash* | `sp-way-where` Excuse me, where is the library? (pre-A1) | `sp-way-directions` Go straight and turn left. (A1) |
+| 11 | Weather and small talk · *Ob-havo va kichik suhbat* | `sp-weather` It's sunny today! (pre-A1) | `sp-smalltalk-weekend` How was your weekend? (A1) |
+| 12 | Phone and online chat · *Telefon va onlayn chat* | `sp-chat-phone` Hello? Who's calling? (A1) | `sp-chat-online` Online chat: brb, gg! (A1) |
+
+`sp-chat-online` also teaches online safety: "Sorry, I can't share that." when someone asks which school you go to.
+
+## 2. Format (short version; the full comments are in `schema.ts`)
+
+```
+SpeakingCourse { id: "ingliz-speaking", characterId: "speaking-buddy", situations[], units[], mistakes[] }
+Situation      { id, order, title_en, title_uz, why_uz }
+SpeakingUnit   { id: "sp-…", situationId, order, level: "pre-A1"|"A1", title_en, title_uz, goal_uz,
+                 phrases: KeyPhrase[4–8], dialogue, mistakes: mistakeId[] }
+KeyPhrase      { id, en, uz, register: informal|neutral|polite, audience: [friends|family|teacher|adult|stranger|anyone],
+                 when_uz, how: { sounds, tune: fall|rise|rise-fall, tip_uz? }, explain_uz, variants[1–2] }
+Dialogue       { setting_uz, partner (who Buddy plays, English, for the LLM), lines: (BuddyLine | LearnerTurn)[] }
+BuddyLine      { kind: "buddy", id, en, uz, cue }
+LearnerTurn    { kind: "learner", id, prompt_uz, prompt_en, accept[2–16], traps?[], hint_uz, model, model_sounds }
+Trap           { said, mistake }            // a typical wrong form → counts as said, Buddy recasts it
+CommonMistake  { id, wrong, right, why_uz, fix_en, fix_uz, cue }
+```
+
+- **Pronunciation hints** (`how.sounds`, `model_sounds`) are written in Uzbek letters.
+  - CAPITALS mark the stressed syllable: "nays tu MIIT yu".
+  - `(th)` is the th sound (tongue between the teeth). `w` stays `w` (round lips, not v). `ii`/`uu` are long vowels.
+  - `tune` is the melody: ↘ fall for statements and wh-questions, ↗ rise for yes/no questions, ↗↘ rise-fall for warm greetings.
+- **Checking a spoken answer** (`matchSpoken` in `match.ts`) is forgiving on purpose. Beginners plus speech-to-text give
+  messy text.
+  - Both sides are normalised: lower case, contractions expanded (also without the apostrophe: "dont", "whats", "lets"),
+    punctuation dropped, fillers dropped (um, uh).
+  - An `accept` entry passes when all its words appear **in order**, with other words allowed in between.
+  - Words of 4+ letters may be off by one letter.
+  - Traps are checked first, as an **exact** run of words, so "two apples" never fires the "two apple" trap.
+  - A trap still counts as success: communication comes first, and Buddy recasts the line ("Almost! Just say: I agree.").
+  - An empty transcript or fillers only gives `silent`, which plays the "I can't hear you" reaction, not a correction.
+- `{name}` in a model answer is the learner's own name. Accept entries stop before the name.
+- Uzbek text uses the ASCII apostrophe (o', g'), like the English course config. `speechText()` handles both.
+- The Uzbek glosses are captions. Whether they are also spoken is an open question (§6).
+
+## 3. Character script (`character.ts`)
+
+- **Personality:** a friendly, upbeat American teen (about 15). He is like a cool older friend, not a strict teacher.
+  - He laughs *with* the learner, never at them.
+  - His sentences are short: ≤ 8 words at pre-A1, ≤ 12 at A1.
+  - He loves sports, games, music and food, and he is curious about Uzbekistan.
+- **Rules** (also fed to the LLM):
+  - He never says "wrong!" or "no!": a mistake is "a tiny fix".
+  - Praise first, then show the better form once, then move on. One fix per turn.
+  - Uzbek only for short explanations.
+  - Kid-safe: no personal-data questions, no dating, no violence, no brands.
+- **Reaction lines** (3–5 each, every one with a cue):
+  - `greet`, `praise`, `goodbye`
+  - `recast` (understood, but here is a nicer way)
+  - `correct` (a miss: model + hint)
+  - `stuck`, `silent`, `repeat_after_me`, `your_turn`
+  - `{model}` is filled with the model answer. `reaction(kind, n, model)` picks the n-th line, cycling.
+- **22 catchphrases** in simple English with an Uzbek gloss, e.g. "You got this!" (*Sen uddalaysan!*), "Mistakes are
+  cool. They help you learn!", "Practice makes progress!", "Rahmat... I mean, thank you!"
+
+### Name ideas (the owner picks one)
+| Name | Say it | Why |
+|---|---|---|
+| **Tyler** | TAY-ler | A very common US teen name, two clear syllables, no famous kids' character with that name. |
+| **Jamie** | JEY-mi | Friendly and soft, easy to say and remember. |
+| **Casey** | KEY-si | Upbeat and short, easy spelling. |
+
+My pick is **Tyler**: it sounds like an American teen right away and is easy to read in Uzbek letters. Until the
+owner picks, lines use the working name **Buddy** (`WORKING_NAME`). Two dialogue lines in `sp-intro-name` (`in-1`
+"I'm Buddy" and `in-4`, which spells B-U-D-D-Y) must be updated with the chosen name. A quick check that the name has
+no trademark clash in kids' apps is advised.
+
+## 4. Animation cues (for the speaking-anim agent)
+
+There is one exported list: `SPEAKING_CUES` in `cues.ts`. Every Buddy line, mistake fix, reaction and catchphrase
+carries exactly one cue, and the tests enforce that. `CUE_SPECS` adds, for each cue:
+- the motion;
+- when it is used;
+- loop vs one-shot;
+- a fallback on today's board-tutor rig;
+- the face;
+- `nearest`: the closest name in the speaking animator's own cue set (snapshot of its branch, 8 Dec).
+
+| Cue | Motion | Used for | Loop | Nearest animator cue |
+|---|---|---|---|---|
+| `wave` | hand up, 2–3 waves, smile | hello, bye | – | `wave` |
+| `nod` | two small nods | agreeing, mild praise | – | `nod` |
+| `shrug` | shoulders up, palms out | "no big deal", light "I don't know" | – | `shrug` |
+| `thumbs_up` | thumb toward the learner | good answer | – | `thumbs_up` |
+| `laugh` | short friendly laugh | jokes; always laughing *with* | – | `laugh` |
+| `think` | hand to chin, eyes up | "hmm", waiting for the AI | loop | `think` |
+| `listen` | leans in, brows up, small nods, mouth closed | mic open | loop | `listen` |
+| `point_to_you` | **open palm** to the learner (not a finger) | "your turn" | – | `point_to_you` |
+| `celebrate` | fists up, small jump | unit done, hard phrase right | – | `celebrate` |
+| `talk_casual` | loose talking hands | default while speaking | loop | `talk_casual` |
+| `oops` | hand to forehead, then smile; playful | gentle correction, his own slip | – | `oops` |
+| `clap` | three quick claps | great sentence, new phrase tried | – | `celebrate` *(new clip wanted)* |
+| `cup_ear` | hand behind ear, leans in | silence / too quiet | – | `listen` *(new clip wanted)* |
+| `hand_on_heart` | hand on chest, small bow | nice to meet you, thank you, sorry | – | `nod` *(new clip wanted)* |
+| `phone_call` | hand to ear like a phone | phone scenes | loop | `talk_casual` *(new clip wanted)* |
+| `point_away` | points off to the side, looks there, looks back | directions, "over there" | – | `point_to_you` *(new clip wanted)* |
+
+- The scripts never use `head_shake`. Shaking the head at a child's answer reads as "no" and feels harsh. Corrections use
+  `oops` / `nod` / `talk_casual` instead.
+- Lines per cue in the data (for priorities):
+  - talk_casual 25, wave 19, thumbs_up 18, think 18, nod 17
+  - point_to_you 13, celebrate 13, oops 9, laugh 9, shrug 7
+  - hand_on_heart 6, point_away 5, clap 4, phone_call 3, cup_ear 2, listen 1
+
+  `listen` and `think` are mostly driven by the mic and AI-wait states, not by lines.
+
+## 5. Free role-play (`speakingPrompt.ts`)
+
+- `speakingRolePlayPrompt({ unit, grade, name })` is the system prompt.
+  - Buddy plays `unit.dialogue.partner` in the unit's scene and asks one simple question per turn.
+  - It lists the unit's phrases (to nudge toward), its typical mistakes, and the rules above.
+  - It tells the model that the input is a messy transcript.
+  - The answer is **one JSON object**:
+    `{"reply","reply_uz","cue","better":{"try","why_uz"}|null,"tip_uz"|null,"done"}`.
+- `speakingRolePlayMessages(ctx, history, learnerText)` builds system + the last 10 turns + the new line.
+- `rolePlayTurn({ …, mock, llm })` runs one turn:
+  - **mock** (or no LLM): a canned reply. It never calls the network.
+  - **live:** `llm.complete` → zod → one retry with the error → canned fallback.
+  - An unknown `cue` becomes `talk_casual`.
+- `mockRolePlayReply(unit, step, text)` is deterministic. It walks the unit's own dialogue and checks the line with
+  `matchSpoken`:
+  - right → Buddy's next scripted line;
+  - trap → the mistake's friendly fix + `better` + the next line;
+  - miss → a `correct` reaction with the model answer + the Uzbek hint;
+  - silence → `cup_ear` "I can't hear you!".
+
+  So the whole section can be demoed with `MOCK_AI=1`.
+- `rolePlayOpening(unit)` gives Buddy's first line(s).
+
+## 6. Open questions for the owner
+
+1. **Which English voice?** The VoiceLab TTS catalog on our key has Uzbek only: `GET /v1/tts/languages` listed only
+   `uz`, custom voices are fixed to `uz` (REPORT.md "Expressive tutor voices"), and the tutor voices are Uzbek. An Uzbek
+   voice reading English sounds wrong for a speaking teacher, so Buddy needs another English source. No API call was made
+   to check further. Options already in the codebase:
+   - (a) **Gemini TTS** (`/api/english/say`, voice Kore, cached in D1). `GEMINI_API_KEY` is **not set** in production, so
+     it is off today. Its limit is ≤ 60 characters of A–Z: long replies need a higher cap, and replies with numbers need
+     the whitelist widened.
+   - (b) the **browser's own voice** (`speechSynthesis` en-US). Free and instant, but the quality depends on the phone.
+   - (c) another provider. That is a new paid service, so it needs your OK.
+
+   My suggestion is (a) for scripted lines, pre-generated and cached, plus (b) as the fallback.
+2. **English speech recognition.** VoiceLab STT is called with `language=uz`, and how well it hears English is
+   unverified. The free option is the browser's `SpeechRecognition` with `lang = "en-US"`. The app already uses it for
+   Uzbek voice commands (`src/lib/a11y/recognition.ts`). It works in Chrome on Android, and the forgiving matcher handles
+   its messy output. Which one should we use?
+3. **The Uzbek glosses:** captions only, or also spoken by an Uzbek voice? Two voices for one character may feel odd.
+   My suggestion: English is spoken, Uzbek is shown.
+4. **The tutor's name:** Tyler, Jamie or Casey (§3). Is he only the speaking tutor, or should he also appear in the
+   tutor picker later?
+5. **Progress and XP:** should speaking units feed mastery / XP like `en-*` skills (e.g. one "skill" per situation),
+   or stay a free practice section at first?
+6. **Where the section lives:** a second tab inside Ingliz tili, or its own home tile ("Inglizcha gapirish")?
+7. **Content review:** an English teacher (ideally a native speaker) and an Uzbek school teacher should read the units
+   once. Things to check: American vs British choices (mom, favorite, bathroom, "to go"), the Uzbek pronunciation hints,
+   and that the "why" notes about Russian interference fit today's learners.
+
+## 7. Checks run (light, mock only)
+- `tsc --noEmit`: no new errors (only the known worker-type ones).
+- `vitest run --maxWorkers=1 src/config/courses/english src/config/subjects.test.ts`: 4 files, 50 tests pass. 21 of
+  them are new and check:
+  - the schema is valid;
+  - 10–12 situations with 2–3 units each;
+  - no duplicate ids;
+  - every unit is complete;
+  - every model and accept passes the matcher, and no model hits a trap;
+  - every cue is in the list, and every `nearest` is an animator cue;
+  - the character script is valid;
+  - the matcher cases;
+  - the prompt contents;
+  - the mock walks every unit to the end;
+  - the LLM retry and fallback.
+- No VoiceLab or Gemini calls, no TTS, no deploy, no dev server.

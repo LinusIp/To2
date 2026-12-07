@@ -45,3 +45,6 @@ export const EN_UI = {
 };
 
 export { EN_PAIRS, generateEnglishProblem, type WordPair } from "./practice";
+
+/** The speaking section (data only; no pages yet): course map, units, `speaking-buddy` script. */
+export { SPEAKING, SPEAKING_UNITS, SITUATIONS as SPEAKING_SITUATIONS, speakingUnit, speakingPath } from "./speaking";
