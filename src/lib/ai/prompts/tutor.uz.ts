@@ -23,9 +23,15 @@ const OP_SPEC: [string[], string][] = [
   [["latex"], `{"op":"latex","id","x","y","tex","size","color"}  — kasrlar uchun: "\\\\frac{1}{2} + \\\\frac{1}{3}"`],
   [["line"], `{"op":"line","id","from":[x,y],"to":[x,y],"color","arrow":true}`],
   [["rect", "circle", "ellipse"], `{"op":"rect|circle|ellipse","id","x","y","w","h","color","fill"}`],
-  [["numberline"], `{"op":"numberline","id","x","y","w","min","max","marks":[..]}`],
+  [["numberline"], `{"op":"numberline","id","x","y","w","min","max","marks":[..]}  — faqat GORIZONTAL son o'qi; w kamida 340; "marks" — 1–3 ta ajratiladigan son (hamma sonni emas, sonlarni o'zi yozadi)`],
   [["fractionbar"], `{"op":"fractionbar","id","x","y","w","parts","filled","color","label"}`],
   [["plot"], `{"op":"plot","id","x","y","w","h","fn":"2*x+1","xRange":[-5,5],"yRange":[-5,5]}`],
+  [
+    ["plane"],
+    `{"op":"plane","id","place":{"row":"next"},"xRange":[-5,5],"yRange":[-5,5]}  — KOORDINATA TEKISLIGI: gorizontal x o'qi + VERTIKAL y o'qi, strelkalar, sonlar va 0 o'zi chiziladi (470×400).
+KOORDINATALAR qoidasi: tekislik, nuqta, absissa/ordinata uchun FAQAT "plane" + "point". Y o'qini HECH QACHON "numberline" bilan chizma, ikkita son o'qidan tekislik yasama, "X o'qi"/"Y o'qi" deb yozma — tekislik o'qlarini o'zi nomlaydi.`,
+  ],
+  [["point"], `{"op":"point","id","plane":"<plane id>","x":2,"y":3,"label":"A"}  — tekislikdagi nuqta: x,y — MATEMATIK koordinatalar (piksel emas); ustoz x bo'ylab, keyin yuqoriga boradi (shtrix chiziqlar o'zi chiziladi). Nuqtani faqat matn bilan yozib qo'yma — "point" bilan qo'y; xohlasang yoniga "A(2; 3)" deb ham yoz.`],
   [["highlight", "erase", "pause"], `{"op":"highlight","target":"<id>","color"}  {"op":"erase","target":"<id>|all"}  {"op":"pause","ms"}`],
 ];
 
@@ -43,6 +49,22 @@ export function boardSpec(subject: SubjectConfig) {
 ${lines.join("\n")}
 ${BOARD_TAIL}`;
 }
+
+/** few-shot for coordinates: a real plane with two points (the 7 Dec bug drew the y axis as a number line) */
+export const COORD_EXAMPLE = JSON.stringify([
+  { op: "write", id: "t1", place: { row: "next" }, text: "Nuqta = (abssissa; ordinata)", size: "s" },
+  { op: "plane", id: "tek", place: { row: "next" }, xRange: [-5, 5], yRange: [-5, 5] },
+  { op: "point", id: "pA", plane: "tek", x: 2, y: 3, label: "A" },
+  { op: "write", id: "tA", place: { rightOf: "tek" }, text: "A(2; 3)", size: "s", color: "yellow" },
+  { op: "point", id: "pB", plane: "tek", x: -3, y: 2, label: "B" },
+  { op: "write", id: "tB", place: { below: "tA" }, text: "B(−3; 2)", size: "s", color: "yellow" },
+]);
+const isCoordSkill = (skill: Skill) => /koordinat|grafik|funksiya/i.test(`${skill.section} ${skill.title_uz}`);
+/** the coordinates few-shot for skills about the plane and graphs (the chalk of one step / one segment's board) */
+const coordExample = (skill: Skill, subject: SubjectConfig) =>
+  subject.boardOps.includes("plane") && isCoordSkill(skill)
+    ? `\nNamuna doska (Koordinata tekisligi, bitta qadamning "chalk"/"board"i): ${COORD_EXAMPLE}`
+    : "";
 
 /** maths board spec */
 export const BOARD_SPEC = boardSpec(getSubject("matematika"));
@@ -86,7 +108,7 @@ ${SEGMENT_SPEC}
 ${boardSpec(subject)}
 Dars 6–9 segmentdan iborat: 1) qiziqarli kirish, 2–3 ta tushuntirish, kamida 2 ta "ask", har "ask"dan keyin "praise", oxirida yakun.
 
-${examples}`,
+${examples}${coordExample(skill, subject)}`,
     },
     {
       role: "user",
@@ -149,10 +171,8 @@ export function interruptMessages(opts: {
 O'quvchi dars o'rtasida savol berdi. Unga 1–2 ta QISQA segment bilan javob ber (ko'pi bilan 30 so'z jami). "check" segment YOZMA — "Tushunarli bo'ldimi?"ni dastur o'zi so'raydi.
 - Birinchi segment "say"i: BITTA qisqa gap (4–9 so'z), darhol javobning o'zi. "Yaxshi savol", "Hmm", "Voy", "Qani" bilan BOSHLAMA — ustoz buni allaqachon aytdi. Ikkinchi segment (kerak bo'lsa): 1–2 qisqa gap, sabab yoki misol.
 - AYNAN berilgan SAVOLGA javob ber. Hozirgi qadamni qaytadan tushuntirma (agar o'quvchi buni so'ramagan bo'lsa); har xil savolga har xil javob.
-- Javob ikki turdan biri:
-  (a) bitta qisqa izoh yetsa — barcha segmentlarda "layer":"note", faqat BITTA qisqa "write" (28 belgigacha, x,y = 0): u doska yonidagi kichik "Savolingiz" taxtachasiga yoziladi;
-  (b) formula, bir necha qator yoki chizma kerak bo'lsa — barcha segmentlarda "layer":"main": dars doskasi vaqtincha o'chiriladi, sen TOZA doskada yuqoridan pastga yozasan ("place":{"row":"next"}), keyin dars doskasi qaytadi. Birinchi segmentdayoq "layer":"main" deb yoz.
-- Dars doskasidagi elementlarni "highlight" bilan ko'rsatishing mumkin (faqat (a) turida, id bo'yicha).
+- Javobni DARS DOSKASIGA, oddiy bo'r o'lchamida yozasan (dastur uni to'q sariq bo'r bilan doskadagi bo'sh joyga qo'yadi; joy bo'lmasa doskani vaqtincha o'chiradi va "Davom et"da darsni qaytaradi). Barcha segmentlarda "layer":"main". Yuqoridan pastga, har qator "place":{"row":"next"}; 1–3 qisqa qator yoki bitta kichik chizma — ko'p yozma.
+- Dars doskasidagi elementni "highlight" bilan ko'rsatishing mumkin (id bo'yicha).
 - Savol ${scope} aloqasiz bo'lsa: bitta do'stona gap bilan darsga qaytar.
 ${simpler ? "- O'quvchi avvalgi tushuntirishni tushunmadi: JUDA oddiyroq, boshqa misol bilan tushuntir." : ""}
 ${SEGMENT_SPEC}
@@ -206,7 +226,7 @@ Doska tartibi: asosiy ish chapda (x 40–600) yuqoridan pastga; x=640 da "divide
 Dars 10–16 qadam: salomlashish, masala doskada, 2–3 tushuntirish, kamida 2 ta "ask" (har biri 2 ta hint bilan), har "ask"dan keyin matnsiz "write" (javobni doskaga yozish), oxirida yakun.
 
 Namuna (Kasrlarni qo'shish): ${scriptExample("frac-add-unlike", 9, ch.name)}
-Namuna (Tenglama): ${scriptExample("eq-two-step", 7, ch.name)}`,
+Namuna (Tenglama): ${scriptExample("eq-two-step", 7, ch.name)}${coordExample(skill, subject)}`,
     },
     {
       role: "user",

@@ -28,6 +28,13 @@ export function narrateFormula(input: string): string {
   return out.replace(/\s+/g, " ").trim();
 }
 
+/** where an element sits on the board, for reading order (a point's x/y are maths coordinates: use its resolved `at`) */
+function boardXY(cmd: BoardEl["cmd"]): { x: number; y: number } {
+  const c = cmd as unknown as { x?: number; y?: number; from?: [number, number]; at?: [number, number] };
+  if (cmd.op === "point") return { x: num(c.at?.[0]), y: num(c.at?.[1]) };
+  return { x: num(c.x ?? c.from?.[0]), y: num(c.y ?? c.from?.[1]) };
+}
+
 /** One board element → a short phrase ("" = nothing worth saying, e.g. a divider). */
 export function narrateEl(el: Pick<BoardEl, "cmd">): string {
   const c = el.cmd as unknown as Record<string, unknown> & { op: string };
@@ -47,6 +54,10 @@ export function narrateEl(el: Pick<BoardEl, "cmd">): string {
     }
     case "plot":
       return `grafik: igrek teng ${narrateFormula(String(c.fn ?? ""))}`;
+    case "plane":
+      return "koordinata tekisligi: gorizontal x o'qi va vertikal y o'qi";
+    case "point":
+      return `${c.label ? `${String(c.label)} ` : ""}nuqta: x ${narrateFormula(String(c.x))}, y ${narrateFormula(String(c.y))}`;
     case "rect":
       return "to'g'ri to'rtburchak";
     case "circle":
@@ -66,7 +77,7 @@ export function narrateEl(el: Pick<BoardEl, "cmd">): string {
 export function narrateBoard(els: Pick<BoardEl, "cmd" | "layer" | "id">[], opts: { only?: Set<string> } = {}): string {
   const rows = els
     .filter((e) => !opts.only || opts.only.has(e.id))
-    .map((e) => ({ e, y: num((e.cmd as unknown as { y?: number; from?: [number, number] }).y ?? (e.cmd as { from?: [number, number] }).from?.[1]), x: num((e.cmd as unknown as { x?: number }).x) }))
+    .map((e) => ({ e, ...boardXY(e.cmd) }))
     .sort((a, b) => (Math.abs(a.y - b.y) < 30 ? a.x - b.x : a.y - b.y));
   const main = rows.filter((r) => r.e.layer !== "note").map((r) => narrateEl(r.e)).filter(Boolean);
   const notes = rows.filter((r) => r.e.layer === "note").map((r) => narrateEl(r.e)).filter(Boolean);
@@ -84,13 +95,14 @@ export function typedEl(el: Pick<BoardEl, "cmd">): string {
   if (c.op === "fractionbar") return `▭ ${c.filled}/${c.parts}`;
   if (c.op === "plot") return `y = ${c.fn}`;
   if (c.op === "numberline") return `${c.min} … ${c.max}`;
+  if (c.op === "point") return `${c.label ?? ""}(${c.x}; ${c.y})`;
   return "";
 }
 
 /** The board as typed lines in reading order (top → bottom, left → right; same row = one line). */
 export function boardLines(els: Pick<BoardEl, "cmd" | "layer" | "id">[]): { main: string[]; note: string[] } {
   const rows = els
-    .map((e) => ({ e, y: num((e.cmd as unknown as { y?: number }).y), x: num((e.cmd as unknown as { x?: number }).x), text: typedEl(e) }))
+    .map((e) => ({ e, ...boardXY(e.cmd), text: typedEl(e) }))
     .filter((r) => r.text)
     .sort((a, b) => (Math.abs(a.y - b.y) < 30 ? a.x - b.x : a.y - b.y));
   const join = (rs: typeof rows) => {

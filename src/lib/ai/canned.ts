@@ -17,8 +17,71 @@ function cannedOther(skill: Skill): LessonSegment[] {
   ];
 }
 
+/**
+ * "Koordinata tekisligi" (board monitor, 7 Dec 2026): a real plane with A(2; 3) and B(−3; 2) plotted — the board the
+ * owner's live lesson should have drawn (it drew the y axis as a second horizontal number line). Mock mode and the
+ * LLM fallback for this skill. Positions are `place`d: the server layout puts them on the board.
+ */
+function cannedCoordPlane(): LessonSegment[] {
+  return [
+    {
+      id: "k1",
+      type: "explain",
+      emotion: "happy",
+      say: "Salom! Bugun koordinata tekisligini o'rganamiz. Har bir nuqtaning o'z manzili bor!",
+      board: [{ op: "write", id: "rule", x: 0, y: 0, place: { row: "next" }, text: "Nuqta = (abssissa; ordinata)", size: "s" }],
+    },
+    {
+      id: "k2",
+      type: "explain",
+      emotion: "neutral",
+      say: "Tekislikda ikkita o'q bor. Gorizontal x o'qi va vertikal y o'qi. Ular nolda kesishadi.",
+      board: [{ op: "plane", id: "tek", x: 0, y: 0, place: { row: "next" }, xRange: [-5, 5], yRange: [-5, 5] }],
+    },
+    {
+      id: "k3",
+      type: "explain",
+      emotion: "thinking",
+      say: "A nuqta: avval x bo'ylab o'ngga ikki qadam, keyin yuqoriga uch qadam. Demak, A ikki, uch.",
+      board: [
+        { op: "point", id: "pA", plane: "tek", x: 2, y: 3, label: "A" },
+        { op: "write", id: "tA", x: 0, y: 0, place: { rightOf: "tek" }, text: "A(2; 3)", size: "s", color: "yellow" },
+      ],
+    },
+    {
+      id: "k4",
+      type: "explain",
+      emotion: "encouraging",
+      say: "B nuqta: chapga uch qadam, yuqoriga ikki qadam. Chapga yursak, son manfiy bo'ladi!",
+      board: [
+        { op: "point", id: "pB", plane: "tek", x: -3, y: 2, label: "B" },
+        { op: "write", id: "tB", x: 0, y: 0, place: { below: "tA" }, text: "B(−3; 2)", size: "s", color: "yellow" },
+      ],
+    },
+    {
+      id: "k5",
+      type: "ask",
+      emotion: "encouraging",
+      say: "Qani, ayt-chi: A nuqtaning abssissasi nechaga teng?",
+      board: [{ op: "highlight", target: "pA" }],
+      expect: { kind: "number", answer: "2", prompt: "A ning abssissasi =" },
+    },
+    { id: "k6", type: "praise", emotion: "excited", say: "Barakalla! Abssissa — birinchi son, ikki.", board: [{ op: "write", id: "ans1", x: 0, y: 0, place: { below: "tB" }, text: "abssissa = 2", size: "s", color: "green" }] },
+    {
+      id: "k7",
+      type: "ask",
+      emotion: "thinking",
+      say: "B nuqta qaysi chorakda yotadi? x manfiy, y musbat.",
+      board: [{ op: "highlight", target: "pB" }],
+      expect: { kind: "choice", answer: "II", choices: ["I", "II", "III", "IV"] },
+    },
+    { id: "k8", type: "praise", emotion: "excited", say: "Zo'r! Ikkinchi chorak. Endi nuqtalarni o'zing topa olasan!", board: [{ op: "write", id: "ans2", x: 0, y: 0, place: { below: "ans1" }, text: "B — II chorak", size: "s", color: "green" }] },
+  ];
+}
+
 export function cannedLesson(skill: Skill, seed = 7): LessonSegment[] {
   if (skill.subject && skill.subject !== "matematika") return cannedOther(skill);
+  if (skill.id === "coord-plane") return cannedCoordPlane();
   const r = seeded(seed);
   const p1 = generateProblem(skill.id, r);
   const p2 = generateProblem(skill.id, r);

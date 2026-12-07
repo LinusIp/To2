@@ -1,0 +1,49 @@
+{
+  "_note": "The 7 Dec 2026 production board (owner's phone, Ziyo, normal mode, a live LLM lesson served from the step cache `lesson-steps:v1:pct-intro:ziyo`; caption 'Agar biz yuzta bo'lakning elliktasini olsak-chi? Bu necha foiz bo'ladi?'), reconstructed from the screenshot as the model writes it: raw x/y, every line started at the same top-left spot, a long definition running past the right edge, a hundred-square drawn in the right column straight through that line. On main the cache path sent these steps as they are (no layout).",
+  "steps": [
+    { "kind": "say", "id": "s1", "text": "Salom! Bugun foiz bilan tanishamiz.", "emotion": "happy", "gesture": "wave", "look": "learner" },
+    {
+      "kind": "write",
+      "id": "s2",
+      "text": "Foiz, bu yuzdan bir ulush.",
+      "chalk": [{ "op": "write", "id": "def", "x": 40, "y": 40, "text": "Foiz (%) = Yuzdan bir ulush", "size": "m" }]
+    },
+    {
+      "kind": "say",
+      "id": "s3",
+      "text": "Mana yuzta bo'lakdan iborat kvadrat.",
+      "look": "board",
+      "gesture": "point",
+      "chalk": [
+        { "op": "divider", "id": "div", "x": 620 },
+        { "op": "rect", "id": "sq", "x": 660, "y": 60, "w": 300, "h": 300 }
+      ]
+    },
+    {
+      "kind": "say",
+      "id": "s4",
+      "text": "Bitta bo'lak, bu bir foiz.",
+      "look": "board",
+      "gesture": "point",
+      "chalk": [
+        { "op": "rect", "id": "cell", "x": 660, "y": 60, "w": 30, "h": 30, "color": "red", "fill": "red" },
+        { "op": "write", "id": "one", "x": 40, "y": 40, "text": "1 bo'lak = 1%", "size": "s" }
+      ]
+    },
+    {
+      "kind": "write",
+      "id": "s5",
+      "text": "Demak, bir foiz yuzdan birga teng.",
+      "chalk": [{ "op": "latex", "id": "eq", "x": 40, "y": 60, "tex": "1\\% = \\frac{1}{100}", "size": "m", "color": "blue" }]
+    },
+    {
+      "kind": "ask",
+      "id": "q1",
+      "text": "Agar biz yuzta bo'lakning elliktasini olsak-chi? Bu necha foiz bo'ladi?",
+      "expect": { "kind": "number", "answer": "50", "prompt": "50 bo'lak =" },
+      "hints": ["Bitta bo'lak bir foiz. Ellikta bo'lak nechta foiz?"],
+      "right": "Barakalla, ellik foiz!",
+      "wrong": "Hechqisi yo'q. Har bir bo'lak bir foiz."
+    }
+  ]
+}

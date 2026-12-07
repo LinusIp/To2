@@ -124,7 +124,7 @@
       "emotion": "thinking",
       "gesture": "point",
       "look": "board",
-      "chalk": [{ "op": "write", "id": "per", "x": 609, "y": 293, "text": "5+3+5+3 = 16 m", "size": "s" }]
+      "chalk": [{ "op": "write", "id": "per", "x": 603, "y": 293, "text": "5+3+5+3 = 16 m", "size": "s" }]
     },
     {
       "kind": "write",

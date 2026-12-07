@@ -67,7 +67,7 @@
       "emotion": "neutral",
       "gesture": "point",
       "look": "board",
-      "chalk": [{ "op": "write", "id": "c1", "x": 645, "y": 134, "text": "2 kg = 2000 g", "size": "s", "color": "yellow" }]
+      "chalk": [{ "op": "write", "id": "c1", "x": 642, "y": 134, "text": "2 kg = 2000 g", "size": "s", "color": "yellow" }]
     },
     {
       "kind": "ask",

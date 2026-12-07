@@ -24,6 +24,12 @@ export interface BoardState {
   noteDim: boolean;
   /** where the side slate hangs for the current answer (top-left corner); default SIDE_BOARD */
   side?: { x: number; y: number };
+  /**
+   * Interruption answers are written ON the main board (v4 lesson runner, board monitor 7 Dec 2026): note-layer
+   * commands keep their own place and size (the runner found free space for them, lib/board/answerPlace.ts), shapes
+   * included, in orange chalk. Off (the v2 player): note text goes to the small "Savolingiz" slate, shapes are dropped.
+   */
+  notesOnBoard?: boolean;
 }
 
 export const emptyBoard = (): BoardState => ({ els: [], noteDim: false });
@@ -33,6 +39,35 @@ export const BOARD_H = 625;
 export const FONT_PX = { s: 44, m: 70, l: 96 } as const;
 /** line spacing of a multi-line write (× font size) */
 export const LINE_GAP = 1.2;
+
+export type PlaneCommand = Extract<DrawCommand, { op: "plane" }>;
+export type PointCommand = Extract<DrawCommand, { op: "point" }>;
+
+/** default plane: 470×400 board px (room for every number −5…5 on both axes), x and y from −5 to 5 */
+export const PLANE_DEFAULT = { w: 470, h: 400, range: [-5, 5] as [number, number] } as const;
+/** a plane smaller than this can't hold readable tick labels (the 7 Dec bug's squeezed number line) */
+export const PLANE_MIN = 260;
+
+/** A plane's resolved geometry: its box, ranges, and math → board px mapping. */
+export function planeGeom(c: PlaneCommand) {
+  const w = Math.max(PLANE_MIN, c.w ?? PLANE_DEFAULT.w);
+  const h = Math.max(PLANE_MIN, c.h ?? PLANE_DEFAULT.h);
+  const okRange = (r: [number, number] | undefined): [number, number] =>
+    r && Number.isFinite(r[0]) && Number.isFinite(r[1]) && r[1] - r[0] >= 1 ? r : [...PLANE_DEFAULT.range];
+  const xr = okRange(c.xRange);
+  const yr = okRange(c.yRange);
+  // room inside the box for the arrow heads and the axis names; an axis on the left/bottom edge (0 not inside the
+  // range) also needs room for its numbers, which are written left of / below it
+  const pad = 26;
+  const padL = xr[0] >= 0 ? 56 : pad;
+  const padB = yr[0] >= 0 ? 46 : pad;
+  const X = (v: number) => c.x + padL + ((v - xr[0]) / (xr[1] - xr[0])) * (w - padL - pad);
+  const Y = (v: number) => c.y + h - padB - ((v - yr[0]) / (yr[1] - yr[0])) * (h - padB - pad);
+  // axes sit at 0, or on the edge of the box when 0 is out of range
+  const ox = X(Math.min(Math.max(0, xr[0]), xr[1]));
+  const oy = Y(Math.min(Math.max(0, yr[0]), yr[1]));
+  return { x: c.x, y: c.y, w, h, xr, yr, X, Y, ox, oy, pad };
+}
 
 export function isDraw(cmd: BoardCommand): cmd is DrawCommand {
   return cmd.op !== "highlight" && cmd.op !== "erase" && cmd.op !== "pause";
@@ -66,9 +101,10 @@ export function applyCommand(state: BoardState, cmd: BoardCommand, layer: Layer 
       .reverse();
     return { ...state, els };
   }
-  // interruption answers: text goes to the next free row of the side board (never on top of a note)
-  if (layer === "note" && (cmd.op === "write" || cmd.op === "latex")) return placeNote(state, cmd);
-  if (layer === "note" && cmd.op !== "arrow" && cmd.op !== "strike") return state; // shapes don't fit the side board
+  // interruption answers (v2 player): text goes to the next free row of the side board (never on top of a note)
+  const slate = layer === "note" && !state.notesOnBoard;
+  if (slate && (cmd.op === "write" || cmd.op === "latex")) return placeNote(state, cmd);
+  if (slate && cmd.op !== "arrow" && cmd.op !== "strike") return state; // shapes don't fit the side board
   let draw: DrawCommand = cmd;
   // resolve target ids for arrows / strikes into board coordinates
   const center = (t: string): [number, number] | null => {
@@ -83,16 +119,28 @@ export function applyCommand(state: BoardState, cmd: BoardCommand, layer: Layer 
     if (!from || !to) return state;
     draw = { ...cmd, from, to };
   }
+  if (cmd.op === "point") {
+    // math coordinates → board px on its plane (the named one, else the last plane on the board)
+    const pl = [...state.els].reverse().find((x) => x.cmd.op === "plane" && (!cmd.plane || x.id === cmd.plane)) ??
+      [...state.els].reverse().find((x) => x.cmd.op === "plane");
+    if (!pl) return state;
+    const g = planeGeom(pl.cmd as PlaneCommand);
+    // a point outside the plane's range is drawn on its edge rather than off the plane
+    const cx = Math.min(Math.max(cmd.x, g.xr[0]), g.xr[1]);
+    const cy = Math.min(Math.max(cmd.y, g.yr[0]), g.yr[1]);
+    draw = { ...cmd, plane: pl.id, at: [g.X(cx), g.Y(cy)], guide: { ox: g.ox, oy: g.oy, right: g.x + g.w } };
+  }
   if (cmd.op === "strike") {
     const e = [...state.els].reverse().find((x) => x.id === cmd.target);
     if (!e) return state;
     const b = bbox(e.cmd);
     draw = { ...cmd, from: [b.x - 8, b.y + b.h * 0.62], to: [b.x + b.w + 8, b.y + b.h * 0.38] };
   }
-  const withColor: DrawCommand =
-    layer === "note" && draw.op !== "numberline" && draw.op !== "divider" && !(draw as { color?: Color }).color
-      ? ({ ...draw, color: "yellow" } as DrawCommand)
-      : draw;
+  // answer chalk: orange on the main board (white "ink" too, so it never reads as the lesson's own work), yellow
+  // on the slate
+  const own = (draw as { color?: Color }).color;
+  const recolor = layer === "note" && draw.op !== "numberline" && draw.op !== "divider" && draw.op !== "plane" && (!own || (state.notesOnBoard && own === "ink"));
+  const withColor: DrawCommand = recolor ? ({ ...draw, color: state.notesOnBoard ? "orange" : "yellow" } as DrawCommand) : draw;
   const key = `${layer}:${cmd.id}`;
   const els = state.els.filter((e) => e.key !== key);
   els.push({ key, id: cmd.id, cmd: withColor, layer });
@@ -127,6 +175,10 @@ export function commandWeight(cmd: BoardCommand): number {
       return 2;
     case "plot":
       return 3;
+    case "plane":
+      return 4;
+    case "point":
+      return 1.2;
     case "highlight":
       return 0.6;
     case "arrow":
@@ -207,6 +259,15 @@ export function bbox(cmd: DrawCommand): { x: number; y: number; w: number; h: nu
       return { x: cmd.x, y: cmd.y, w: cmd.w, h: cmd.h };
     case "numberline":
       return { x: cmd.x, y: cmd.y - 20, w: cmd.w, h: 70 };
+    case "plane": {
+      const g = planeGeom(cmd);
+      return { x: g.x, y: g.y, w: g.w, h: g.h };
+    }
+    case "point": {
+      // unresolved (no plane yet): an empty box at the origin of nothing
+      const [px, py] = cmd.at ?? [0, 0];
+      return { x: px - 12, y: py - 40, w: 60, h: 52 };
+    }
     case "fractionbar":
       return { x: cmd.x, y: cmd.y - (cmd.label ? 40 : 0), w: cmd.w, h: (cmd.h ?? 54) + (cmd.label ? 40 : 0) };
     case "arrow": {
@@ -231,7 +292,15 @@ export function describeBoard(state: BoardState): { id: string; op: string; text
   return state.els.map((e) => {
     const b = bbox(e.cmd);
     const text =
-      e.cmd.op === "write" ? e.cmd.text : e.cmd.op === "latex" ? e.cmd.tex : e.cmd.op === "fractionbar" ? `${e.cmd.filled}/${e.cmd.parts}` : undefined;
+      e.cmd.op === "write"
+        ? e.cmd.text
+        : e.cmd.op === "latex"
+          ? e.cmd.tex
+          : e.cmd.op === "fractionbar"
+            ? `${e.cmd.filled}/${e.cmd.parts}`
+            : e.cmd.op === "point"
+              ? `${e.cmd.label ?? ""}(${e.cmd.x}; ${e.cmd.y})`
+              : undefined;
     return { id: e.id, op: e.cmd.op, text, x: Math.round(b.x), y: Math.round(b.y) };
   });
 }
@@ -390,6 +459,12 @@ export function fitToBoard(cmd: BoardCommand): BoardCommand {
     const x = Math.min(Math.max(M, c.x), Math.max(M, BOARD_W - M - b.w));
     const y = Math.min(Math.max(M, c.y), Math.max(M, BOARD_H - M - b.h));
     return { ...c, x, y };
+  }
+  if (cmd.op === "plane") {
+    const g = planeGeom(cmd);
+    const w = Math.min(g.w, BOARD_W - 2 * M);
+    const h = Math.min(g.h, BOARD_H - 2 * M);
+    return { ...cmd, w, h, x: Math.min(Math.max(M, cmd.x), BOARD_W - M - w), y: Math.min(Math.max(M, cmd.y), BOARD_H - M - h) };
   }
   if (cmd.op === "rect" || cmd.op === "circle" || cmd.op === "ellipse" || cmd.op === "plot") {
     const w = Math.min(cmd.w, BOARD_W - 2 * M);

@@ -15,6 +15,7 @@
 import type { BoardCommand, DrawCommand, Place } from "@/lib/ai/schema";
 import { strokesFor, rngFrom } from "@/components/board/handwriting";
 import { BOARD_H, BOARD_W, NOTE_PANEL, bbox, isDraw } from "./model";
+import { boardRepairer, type RepairOpts } from "./repair";
 
 export interface Box {
   x: number;
@@ -27,7 +28,7 @@ const M = 16; // board margin
 const GAP = 14; // min clear space between drawings
 const CLUSTER_GAP = 34; // drawings closer than this in one segment belong together
 
-const CONTENT = new Set(["write", "latex", "numberline", "fractionbar", "plot"]);
+const CONTENT = new Set(["write", "latex", "numberline", "fractionbar", "plot", "plane"]);
 const ANNOT = new Set(["rect", "circle", "ellipse", "line", "arrow", "tick"]);
 // a text this small is a label ("5 sm", "a") and belongs to the shape next to it;
 // anything bigger is a line of its own and must never sit on the shape
@@ -90,7 +91,9 @@ export function fitWidth(cmd: DrawCommand): DrawCommand {
 /** Exact-ish box of a drawing from its chalk strokes (falls back to the model estimate). */
 export function measure(cmd: DrawCommand): Box {
   if (cmd.op === "divider") return { x: cmd.x - 4, y: 40, w: 10, h: 550 };
-  if ((cmd.op === "arrow" && (typeof cmd.from === "string" || typeof cmd.to === "string")) || cmd.op === "strike") return bbox(cmd);
+  if ((cmd.op === "arrow" && (typeof cmd.from === "string" || typeof cmd.to === "string")) || cmd.op === "strike" || cmd.op === "point") return bbox(cmd);
+  // a plane's frame is its declared box (its strokes stay inside it)
+  if (cmd.op === "plane") return bbox(cmd);
   let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
   try {
     for (const s of strokesFor(cmd, rngFrom(7)))
@@ -129,6 +132,7 @@ export function shift(cmd: DrawCommand, dx: number, dy: number): DrawCommand {
     case "arrow":
       return { ...cmd, from: typeof cmd.from === "string" ? cmd.from : p(cmd.from), to: typeof cmd.to === "string" ? cmd.to : p(cmd.to) };
     case "strike":
+    case "point": // math coordinates on its plane: moves with the plane
       return cmd;
     case "divider":
       return { ...cmd, x: Math.round(cmd.x + dx) };
@@ -147,8 +151,10 @@ const NOTE_BOX: Box = { x: NOTE_PANEL.x - 6, y: NOTE_PANEL.y - 6, w: NOTE_PANEL.
  * `opts.top`: y of the first row (a live answer on the wiped board starts below the phone toolbar);
  * `opts.reserve`: extra areas kept free (the toolbar that sits over the board top-right on phones).
  */
-export function mainLayouter(opts: { top?: number; reserve?: Box[] } = {}) {
+/** `opts.repair`: the board repair pass (repair.ts) that runs before the layout; `false` = off */
+export function mainLayouter(opts: { top?: number; reserve?: Box[]; repair?: RepairOpts | false } = {}) {
   const TOP = opts.top ?? 40;
+  const repair = opts.repair === false ? (c: BoardCommand[]) => c : boardRepairer(opts.repair ?? {});
   // what is on the board right now (main layer), by element id
   let placed = new Map<string, Box>();
   // what kind of drawing each id is (an op never changes for an id within a lesson)
@@ -270,7 +276,7 @@ export function mainLayouter(opts: { top?: number; reserve?: Box[] } = {}) {
 
   return <T extends { board: BoardCommand[]; layer?: string }>(seg: T): T => {
     if (seg.layer === "note") return seg;
-    const cmds = resolvePlace(seg.board);
+    const cmds = resolvePlace(repair(seg.board));
 
     // erases that come before the first drawing apply first ("erase all" = new page)
     const firstDraw = cmds.findIndex((c) => isDraw(c));
@@ -287,7 +293,7 @@ export function mainLayouter(opts: { top?: number; reserve?: Box[] } = {}) {
     for (let i = 0; i < cmds.length; i++) {
       const c0 = cmds[i];
       if (!isDraw(c0)) continue;
-      if (c0.op === "strike" || c0.op === "divider" || (c0.op === "arrow" && (typeof c0.from === "string" || typeof c0.to === "string"))) continue;
+      if (c0.op === "strike" || c0.op === "divider" || c0.op === "point" || (c0.op === "arrow" && (typeof c0.from === "string" || typeof c0.to === "string"))) continue;
       const c = fitWidth(c0);
       if (c !== c0) resized.set(i, c);
       if (placed.has(c.id)) replaced.add(c.id); // same id = rewrite in place
@@ -327,6 +333,10 @@ export function mainLayouter(opts: { top?: number; reserve?: Box[] } = {}) {
             return onEdge(c.from) && onEdge(c.to);
           }
           if (!frame) return hit(box, b, 4);
+          // a shape drawn INSIDE an earlier shape is part of that diagram (a shaded cell of a hundred-square, a
+          // board monitor 7 Dec 2026 find: the cell was pushed out of its square onto the divider)
+          const within = box.x >= b.x - 6 && box.y >= b.y - 6 && box.x + box.w <= b.x + b.w + 6 && box.y + box.h <= b.y + b.h + 6;
+          if (SHAPE_OPS.has(op) && op !== "line" && within) return true;
           // frames go around content (an answer, a number), never around another line or shape
           if (!CONTENT.has(op)) return false;
           const cx = b.x + b.w / 2;
@@ -440,7 +450,11 @@ export function mainLayouter(opts: { top?: number; reserve?: Box[] } = {}) {
         // this segment's annotations stay where they are, so nothing else may land on them
         if (strict) for (const it of items) if (it.anchored) obs.push(it.box);
         const boxes = cl.map((it) => it.box);
-        const spot = findSpot(boxes, obs, cur) ?? (strict ? null : clampOffset(union(boxes)));
+        // on a fresh page with no room left (a wide title + the phone toolbar band), the bottom-right note panel is
+        // given up before writing on top of writing: the "Savolingiz" slate finds its own free spot (model.sideSpot)
+        // or the answer goes on the main board (board monitor, 7 Dec 2026: geo-perimeter title × definition)
+        const spot =
+          findSpot(boxes, obs, cur) ?? (strict ? null : (findSpot(boxes, obs.filter((o) => o !== NOTE_BOX), cur) ?? clampOffset(union(boxes))));
         if (!spot) return null;
         if (cl.some((it) => CONTENT.has(it.cmd.op))) cur = Math.max(cur, union(boxes).y + spot[1]);
         for (const it of cl) {
@@ -478,6 +492,10 @@ export function mainLayouter(opts: { top?: number; reserve?: Box[] } = {}) {
         out.push(c);
         continue;
       }
+      // a side-calculation divider that would cut through writing already on the board (a long first line,
+      // then "divider" in a later step: the 7 Dec percentages board) is left out — the writing stays readable,
+      // and the side column's work keeps its place
+      if (c.op === "divider" && [...placed].some(([id, b]) => CONTENT.has(opOf.get(id) ?? "") && b.x + 4 < c.x && c.x < b.x + b.w - 4)) continue;
       const o = res.off.get(i);
       const d = resized.get(i) ?? c;
       out.push(o ? shift(d, o[0], o[1]) : d);

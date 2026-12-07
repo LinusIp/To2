@@ -1,0 +1,23 @@
+{
+  "_note": "The 7 Dec 2026 production board (owner's phone, Ziyo, Koordinata tekisligi, board-only mode), reconstructed as the LLM most likely wrote it: the X and Y axes as two HORIZONTAL number lines, every number marked (written twice), a squeezed 180-px number line, the points only as text with tiny direction arrows.",
+  "steps": [
+    [{ "op": "write", "id": "t1", "place": { "row": "next" }, "text": "Nuqta = (absissa; ordinata)", "size": "s" }],
+    [
+      { "op": "numberline", "id": "nx", "place": { "row": "next" }, "w": 360, "min": -5, "max": 5, "marks": [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5] },
+      { "op": "write", "id": "lx", "place": { "rightOf": "nx" }, "text": "X o'qi", "color": "blue" }
+    ],
+    [
+      { "op": "arrow", "id": "ar1", "from": [160, 800], "to": [160, 735] },
+      { "op": "write", "id": "ly", "place": { "row": "next" }, "text": "Y o'qi", "color": "purple" }
+    ],
+    [
+      { "op": "write", "id": "A", "place": { "row": "next" }, "text": "A(2;3)", "color": "purple" },
+      { "op": "arrow", "id": "a1", "from": [340, 905], "to": [400, 905], "color": "blue" },
+      { "op": "arrow", "id": "a2", "from": [405, 900], "to": [405, 840], "color": "red" }
+    ],
+    [
+      { "op": "numberline", "id": "n2", "place": { "row": "next" }, "w": 180, "min": -5, "max": 5, "marks": [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5] },
+      { "op": "write", "id": "B", "place": { "rightOf": "n2" }, "text": "B(-3; 2)", "color": "green" }
+    ]
+  ]
+}

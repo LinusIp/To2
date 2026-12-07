@@ -19,7 +19,7 @@
       "id": "eb-forms",
       "text": "Hozirgi zamonda uning uchta shakli bor. Doskaga qara.",
       "chalk": [
-        { "op": "write", "id": "t1", "x": 603, "y": 37, "text": "to be — bo‘lmoq", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "t1", "x": 597, "y": 37, "text": "to be — bo‘lmoq", "size": "s", "color": "yellow" },
         { "op": "write", "id": "forms", "x": 12, "y": 112, "text": "am / is / are", "size": "m" }
       ]
     },

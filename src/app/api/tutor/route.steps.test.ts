@@ -111,6 +111,18 @@ describe("/api/tutor format steps — lesson", () => {
     expect(fresh.meta[0]).toMatchObject({ source: "llm" });
   });
 
+  it("cached LLM steps go through the layout (the owner's 7 Dec percentages board: main sent them raw)", async () => {
+    const { auditLesson } = await import("@/lib/board/audit");
+    const bug = (await import("@/lib/board/__fixtures__/pct-intro-cache-7dec.json")).default;
+    store.set("lesson-steps:v1:pct-intro:ziyo", JSON.stringify(bug.steps));
+    const r = await tutor({ mode: "lesson", skillId: "pct-intro", characterId: "ziyo" });
+    expect(r.meta[0]).toMatchObject({ source: "cache" });
+    expect(llm.calls).toBe(0);
+    expect(r.steps).toHaveLength(bug.steps.length);
+    const boards = r.steps.map((s) => ({ board: (s.kind === "say" || s.kind === "write" ? s.chalk : undefined) ?? [] }));
+    expect(auditLesson(boards).issues).toEqual([]);
+  });
+
   it("LLM steps: each object validated (bad ones dropped), made safe, laid out; cached for next time", async () => {
     const steps = [
       say("a", "Salom! Batafsil: https://example.com saytiga kir.", { chalk: [{ op: "write", id: "t", x: 40, y: 40, text: "2 + 3", size: "m" }] }),

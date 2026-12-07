@@ -3,7 +3,7 @@
 // Pure functions — no DOM — so stroke lengths and the chalk-tip position are exact and testable.
 import glyphData from "./glyphs.json";
 import type { BoardCommand, Color, DrawCommand } from "@/lib/ai/schema";
-import { FONT_PX, LINE_GAP, bbox } from "@/lib/board/model";
+import { FONT_PX, LINE_GAP, bbox, planeGeom } from "@/lib/board/model";
 import { tokenizeTex } from "./chalkTex";
 
 export type Pt = [number, number];
@@ -269,22 +269,28 @@ export function strokesFor(cmd: DrawCommand, r: Rng, plotFn: PlotFn = null): Str
     case "numberline": {
       const out: Stroke[] = [mk(wobblyLine([cmd.x, cmd.y], [cmd.x + cmd.w, cmd.y], r, 2), "ink")];
       out.push(mk(arrowHead([cmd.x, cmd.y], [cmd.x + cmd.w + 8, cmd.y], 14), "ink"));
-      const step = niceStep(cmd.max - cmd.min);
       const X = (v: number) => cmd.x + ((v - cmd.min) / (cmd.max - cmd.min || 1)) * cmd.w;
+      // labels never touch: the step grows (1 → 2 → 5 → 10…) until the widest label fits between two ticks
+      const step = labelStep(cmd.min, cmd.max, cmd.w, NL_LABEL_PX);
+      const labelled = new Set<number>();
       for (let v = Math.ceil(cmd.min / step) * step; v <= cmd.max + 1e-9; v += step) {
         const vv = Math.round(v * 1e6) / 1e6;
+        labelled.add(vv);
         out.push(mk([[X(vv), cmd.y - 10], [X(vv) + between(r, -1, 1), cmd.y + 10]], "ink", 3));
-        const lbl = String(vv);
-        const L = writeText(lbl, 0, 0, 24, "ink", rngFrom(3));
-        out.push(...writeText(lbl, X(vv) - L.width / 2, cmd.y + 18, 24, "ink", r, 3).strokes);
+        out.push(...centredLabel(numLabel(vv), X(vv), cmd.y + 18, NL_LABEL_PX, "ink", r));
       }
+      // marks: a yellow ring on the line; its number is written above ONLY if the tick below has no label
+      // (labels once: the 7 Dec bug wrote every number twice, above and below)
       for (const m of cmd.marks ?? []) {
         out.push(mk(chalkEllipse(X(m), cmd.y, 8, 8, r), "yellow", 4));
-        const L = writeText(String(m), 0, 0, 26, "yellow", rngFrom(4));
-        out.push(...writeText(String(m), X(m) - L.width / 2, cmd.y - 46, 26, "yellow", r, 3).strokes);
+        if (!labelled.has(Math.round(m * 1e6) / 1e6)) out.push(...centredLabel(numLabel(m), X(m), cmd.y - 46, 26, "yellow", r));
       }
       return out;
     }
+    case "plane":
+      return planeStrokes(cmd, r);
+    case "point":
+      return pointStrokes(cmd, r);
     case "plot": {
       const { x, y, w, h, xRange, yRange } = cmd;
       const ax = x + ((0 - xRange[0]) / (xRange[1] - xRange[0])) * w;
@@ -335,6 +341,191 @@ export function strokesFor(cmd: DrawCommand, r: Rng, plotFn: PlotFn = null): Str
       return [mk(wobblyLine(cmd.from, cmd.to, r, 3), cmd.color ?? "orange", 5)];
     }
   }
+}
+
+/** numbers on the board use the real minus sign (the "-" glyph is a short hyphen) */
+const numLabel = (v: number) => String(Math.round(v * 1e6) / 1e6).replace("-", "−");
+/** width of a label at a font size (no jitter: measured with a fixed seed) */
+const labelW = (t: string, fs: number) => writeText(t, 0, 0, fs, "ink", rngFrom(3)).width;
+/** a label centred on x, top at y */
+function centredLabel(t: string, x: number, top: number, fs: number, color: Stroke["color"], r: Rng) {
+  return writeText(t, x - labelW(t, fs) / 2, top, fs, color, r, 3).strokes;
+}
+/** number-line tick labels (board px): ~10.5 css px on a 390-wide phone */
+export const NL_LABEL_PX = 28;
+/** plane tick labels (board px): ~10.5 css px on a 390-wide phone (board ≈ 375 css px wide) */
+export const PLANE_LABEL_PX = 28;
+/** clear space between two neighbouring labels */
+const LABEL_GAP = 6;
+const STEPS = [1, 2, 5];
+
+/**
+ * The smallest "nice" step (…0.1, 0.2, 0.5, 1, 2, 5, 10…) at which the widest label of [min, max] fits between two
+ * ticks `px` apart. Starts at the usual ~10 ticks for a range (niceStep) and only ever grows from there.
+ */
+export function labelStep(min: number, max: number, px: number, fs: number): number {
+  const range = max - min || 1;
+  let step = niceStep(range);
+  for (let i = 0; i < 40; i++) {
+    const widest = Math.max(labelW(numLabel(min), fs), labelW(numLabel(max), fs), labelW(numLabel(-step), fs));
+    if ((step / range) * px >= widest + LABEL_GAP) return step;
+    step = nextNice(step);
+  }
+  return step;
+}
+
+/** the next "nice" step: 1 → 2 → 5 → 10 → 20 … (and 0.1 → 0.2 → 0.5 → 1) */
+function nextNice(step: number): number {
+  const mag = 10 ** Math.floor(Math.log10(step) + 1e-9);
+  const k = STEPS.indexOf(Math.round(step / mag));
+  return k >= 0 && k < STEPS.length - 1 ? STEPS[k + 1] * mag : 10 * mag;
+}
+
+/** dashed chalk line (quick short dashes, like a tutor draws a guide) */
+function dashed(a: Pt, b: Pt, color: Stroke["color"], r: Rng, dash = 12, gap = 9): Stroke[] {
+  const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  const out: Stroke[] = [];
+  for (let d = 0; d < len - 2; d += dash + gap) {
+    const t0 = d / len;
+    const t1 = Math.min(1, (d + dash) / len);
+    const p = (t: number): Pt => [a[0] + (b[0] - a[0]) * t + between(r, -0.6, 0.6), a[1] + (b[1] - a[1]) * t + between(r, -0.6, 0.6)];
+    out.push(mk([p(t0), p(t1)], color, 3));
+  }
+  return out;
+}
+
+/**
+ * Coordinate plane, in the order a tutor draws it: (faint grid), x axis left → right with its arrow, y axis
+ * bottom → top with its arrow, the axis names, ticks + numbers along x (below the axis), along y (left of the axis),
+ * and one "0" at the origin. Every number is written ONCE.
+ */
+export function planeStrokes(cmd: Extract<DrawCommand, { op: "plane" }>, r: Rng): Stroke[] {
+  const g = planeGeom(cmd);
+  const out: Stroke[] = [];
+  const left = g.x + 6;
+  const right = g.x + g.w - 6;
+  const top = g.y + 6;
+  const bottom = g.y + g.h - 6;
+  const xs: number[] = [];
+  const ys: number[] = [];
+  for (let v = Math.ceil(g.xr[0]); v <= g.xr[1] + 1e-9; v++) xs.push(v);
+  for (let v = Math.ceil(g.yr[0]); v <= g.yr[1] + 1e-9; v++) ys.push(v);
+  // unit ticks only while they are at least 12 px apart (a wide range gets ticks at the label step)
+  const xUnit = (g.X(1) - g.X(0)) >= 12;
+  const yUnit = (g.Y(0) - g.Y(1)) >= 12;
+  if (cmd.grid) {
+    for (const v of xUnit ? xs : []) if (Math.abs(g.X(v) - g.ox) > 2) out.push(mk([[g.X(v), g.Y(g.yr[0])], [g.X(v), g.Y(g.yr[1])]], "dim", 1.6));
+    for (const v of yUnit ? ys : []) if (Math.abs(g.Y(v) - g.oy) > 2) out.push(mk([[g.X(g.xr[0]), g.Y(v)], [g.X(g.xr[1]), g.Y(v)]], "dim", 1.6));
+  }
+  // axes
+  out.push(mk(wobblyLine([left, g.oy], [right, g.oy], r, 1.5), "ink"));
+  out.push(mk(arrowHead([left, g.oy], [right + 4, g.oy], 14), "ink"));
+  out.push(mk(wobblyLine([g.ox, bottom], [g.ox, top], r, 1.5), "ink"));
+  out.push(mk(arrowHead([g.ox, bottom], [g.ox, top - 4], 14), "ink"));
+  // ticks, then the numbers (each written once: x below its axis, y left of its axis, one "0" at the origin)
+  const labels = planeLabels(cmd);
+  for (const v of xs) {
+    const px = g.X(v);
+    if (Math.abs(px - g.ox) < 2 || (!xUnit && !labels.some((l) => l.axis === "x" && l.v === v))) continue;
+    out.push(mk([[px, g.oy - 7], [px + between(r, -0.8, 0.8), g.oy + 7]], "ink", 3));
+  }
+  for (const v of ys) {
+    const py = g.Y(v);
+    if (Math.abs(py - g.oy) < 2 || (!yUnit && !labels.some((l) => l.axis === "y" && l.v === v))) continue;
+    out.push(mk([[g.ox - 7, py], [g.ox + 7, py + between(r, -0.8, 0.8)]], "ink", 3));
+  }
+  for (const l of labels) out.push(...writeText(l.t, l.x, l.top, l.fs, "ink", r, l.axis === "name" ? 3.5 : 3).strokes);
+  return out;
+}
+
+export interface PlaneLabel {
+  /** "name" = the axis names x and y */
+  axis: "x" | "y" | "0" | "name";
+  v: number;
+  t: string;
+  fs: number;
+  /** top-left of the text (writeText convention) */
+  x: number;
+  top: number;
+}
+/**
+ * Where a plane's numbers go. x: centred under each labelled tick; y: right-aligned left of the axis, centred on its
+ * tick; "0" once, just below-left of the origin. The label step grows until neighbours can't touch, and no number
+ * sits under an arrow head or on the origin's "0".
+ */
+export function planeLabels(cmd: Extract<DrawCommand, { op: "plane" }>): PlaneLabel[] {
+  const g = planeGeom(cmd);
+  const fs = PLANE_LABEL_PX;
+  const out: PlaneLabel[] = [];
+  const at = (step: number, v: number) => Math.abs(v / step - Math.round(v / step)) < 1e-9;
+  const xStep = labelStep(g.xr[0], g.xr[1], g.X(g.xr[1]) - g.X(g.xr[0]), fs);
+  // vertically, a label needs its cap height (+ the gap), not its width
+  const ySpan = g.Y(g.yr[0]) - g.Y(g.yr[1]);
+  let yStep = 1;
+  while ((yStep / (g.yr[1] - g.yr[0])) * ySpan < fs * 0.8 + LABEL_GAP && yStep < 1e6) yStep = nextNice(yStep);
+  const originIn = g.xr[0] <= 0 && g.xr[1] >= 0 && g.yr[0] <= 0 && g.yr[1] >= 0;
+  const right = g.x + g.w - 6;
+  const top = g.y + 6;
+  // the axis names: x above the end of its arrow, y right of the top of its arrow (the numbers go below / left)
+  out.push({ axis: "name", v: 0, t: "x", fs: 34, x: right - 26, top: g.oy - 40 });
+  out.push({ axis: "name", v: 0, t: "y", fs: 34, x: g.ox + 12, top: top - 6 });
+  for (let v = Math.ceil(g.xr[0]); v <= g.xr[1] + 1e-9; v++) {
+    const px = g.X(v);
+    if (!at(xStep, v) || Math.abs(px - g.ox) < 2 || px > right - 14) continue;
+    const t = numLabel(v);
+    // the DIGITS sit under the tick, a minus hangs to their left (like a textbook axis)
+    const digits = t.replace("−", "");
+    out.push({ axis: "x", v, t, fs, x: Math.max(g.x + 2, px - labelW(digits, fs) / 2 - (labelW(t, fs) - labelW(digits, fs))), top: g.oy + 12 });
+  }
+  for (let v = Math.ceil(g.yr[0]); v <= g.yr[1] + 1e-9; v++) {
+    const py = g.Y(v);
+    if (!at(yStep, v) || Math.abs(py - g.oy) < 2 || py < top + 8) continue;
+    const t = numLabel(v);
+    out.push({ axis: "y", v, t, fs, x: g.ox - 10 - labelW(t, fs), top: py - fs * 0.42 });
+  }
+  // a little smaller, so it fits in the corner between the x axis and the y axis's −1
+  if (originIn) out.push({ axis: "0", v: 0, t: "0", fs: fs * 0.8, x: g.ox - 6 - labelW("0", fs * 0.8), top: g.oy + 3 });
+  // safety net for tight planes: a number that would touch one already placed is left out
+  // (placed in this order: the axis names, the y numbers, the 0, the x numbers)
+  const box = (l: PlaneLabel) => {
+    const pts = writeText(l.t, l.x, l.top, l.fs, "ink", rngFrom(3)).strokes.flatMap((st) => st.pts);
+    return { x0: Math.min(...pts.map((p) => p[0])) - 1, x1: Math.max(...pts.map((p) => p[0])) + 1, y0: Math.min(...pts.map((p) => p[1])) - 1, y1: Math.max(...pts.map((p) => p[1])) + 1 };
+  };
+  const rank = { name: 0, y: 1, "0": 2, x: 3 } as const;
+  const kept: { l: PlaneLabel; b: ReturnType<typeof box> }[] = [];
+  for (const l of [...out].sort((a, b) => rank[a.axis] - rank[b.axis])) {
+    const b = box(l);
+    if (!kept.some(({ b: k }) => b.x0 < k.x1 && k.x0 < b.x1 && b.y0 < k.y1 && k.y0 < b.y1)) kept.push({ l, b });
+  }
+  // back in writing order
+  return out.filter((l) => kept.some((k) => k.l === l));
+}
+
+/**
+ * A point on a plane (resolved to board px by the board model): dashed guide up from the x axis (x steps along, then
+ * up), dashed guide across from the y axis, the dot, then its name. Unresolved (no plane on the board) = nothing.
+ */
+export function pointStrokes(cmd: Extract<DrawCommand, { op: "point" }>, r: Rng): Stroke[] {
+  if (!cmd.at) return [];
+  const [px, py] = cmd.at;
+  const color = cmd.color ?? "yellow";
+  const out: Stroke[] = [];
+  const g = cmd.guide;
+  if (cmd.guides !== false && g) {
+    if (Math.abs(py - g.oy) > 6) out.push(...dashed([px, g.oy], [px, py], "dim", r));
+    if (Math.abs(px - g.ox) > 6) out.push(...dashed([g.ox, py], [px, py], "dim", r));
+  }
+  // the dot: a small ring and a filled centre
+  out.push(mk(chalkEllipse(px, py, 7, 7, r), color, 4));
+  out.push(mk(chalkEllipse(px, py, 3, 3, r), color, 5));
+  if (cmd.label) {
+    const fs = 32;
+    const w = labelW(cmd.label, fs);
+    // name up-right of the dot; up-left when it would run past the plane's right edge
+    const lx = g && px + 10 + w > g.right ? px - 10 - w : px + 10;
+    out.push(...writeText(cmd.label, lx, py - fs - 4, fs, color, r, 3.5).strokes);
+  }
+  return out;
 }
 
 /** Chalk shading: quick diagonal strokes inside a box. */

@@ -20,7 +20,7 @@
         { "op": "write", "id": "t", "x": 24, "y": 27, "text": "a / an / the", "size": "m" },
         { "op": "divider", "id": "div", "x": 593 },
         { "op": "write", "id": "ab", "x": 24, "y": 113, "text": "a book", "size": "m" },
-        { "op": "write", "id": "s1", "x": 609, "y": 37, "text": "a book: kitob", "size": "s", "color": "yellow" }
+        { "op": "write", "id": "s1", "x": 602, "y": 37, "text": "a book: kitob", "size": "s", "color": "yellow" }
       ],
       "english": [{ "word": "a", "say": "e" }, { "word": "book", "say": "buk" }]
     },
@@ -30,7 +30,7 @@
       "text": "So‘z unli tovush bilan boshlansa, artikl en bo‘ladi.",
       "chalk": [
         { "op": "write", "id": "an", "x": 24, "y": 199, "text": "an apple", "size": "m" },
-        { "op": "write", "id": "s2", "x": 609, "y": 85, "text": "a e i o u: an", "size": "s", "color": "yellow" }
+        { "op": "write", "id": "s2", "x": 602, "y": 85, "text": "a e i o u: an", "size": "s", "color": "yellow" }
       ],
       "english": [{ "word": "an", "say": "en" }]
     },
@@ -43,7 +43,7 @@
       "look": "board",
       "chalk": [
         { "op": "write", "id": "the", "x": 24, "y": 303, "text": "the sun", "size": "m" },
-        { "op": "write", "id": "s3", "x": 609, "y": 137, "text": "the sun: quyosh", "size": "s", "color": "yellow" }
+        { "op": "write", "id": "s3", "x": 602, "y": 137, "text": "the sun: quyosh", "size": "s", "color": "yellow" }
       ],
       "english": [{ "word": "the", "say": "ze" }, { "word": "sun", "say": "san" }]
     },
@@ -54,9 +54,9 @@
       "chalk": [
         { "op": "erase", "target": "all" },
         { "op": "divider", "id": "div", "x": 593 },
-        { "op": "write", "id": "s1", "x": 609, "y": 37, "text": "a book: kitob", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "s2", "x": 609, "y": 85, "text": "a e i o u: an", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "s3", "x": 609, "y": 137, "text": "the sun: quyosh", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "s1", "x": 602, "y": 37, "text": "a book: kitob", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "s2", "x": 602, "y": 85, "text": "a e i o u: an", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "s3", "x": 602, "y": 137, "text": "the sun: quyosh", "size": "s", "color": "yellow" },
         { "op": "write", "id": "q1", "x": 24, "y": 9, "text": "___ egg", "size": "m" }
       ],
       "english": [{ "word": "egg", "say": "eg" }]

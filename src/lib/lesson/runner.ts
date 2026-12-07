@@ -30,7 +30,8 @@
 import type { AskStep, LessonScript, Step } from "./script";
 import { answerModeOf, distractorFor, feedbackFor, type AnswerMode, type GestureName, type LookTarget } from "./script";
 import type { BoardCommand, Emotion } from "@/lib/ai/schema";
-import { applyCommand, clearNotes, commandWeight, describeBoard, emptyBoard, isDraw, LEAD_MS, type BoardState, type Layer } from "@/lib/board/model";
+import { applyCommand, clearNotes, commandWeight, describeBoard, emptyBoard, isDraw, LEAD_MS, type BoardEl, type BoardState, type Layer } from "@/lib/board/model";
+import { placeAnswerChalk } from "@/lib/board/answerPlace";
 import { canBargeIn, initialPlayer, transition, type PlayerEvent, type PlayerState, type PlayerStatus } from "./player";
 import { ttsText } from "@/lib/ai/ttsText";
 import { hasTutorToken, NEUTRAL_TUTOR_NAME, scriptWithTutor, stepsWithTutor, tutorDisplayName } from "./tutorName";
@@ -180,6 +181,10 @@ export type RunnerEvent =
   | { type: "thinking"; question: string }
   | { type: "check"; text: string }
   | { type: "noteCleared" }
+  /** a live answer needed the room: "main" = the lesson's work was wiped (comes back on "Davom et"), "all" = everything */
+  | { type: "answerWipe"; wipe: "main" | "all" }
+  /** the lesson's work is back on the board after an answer that had wiped it */
+  | { type: "boardRestored" }
   | { type: "restart" }
   | { type: "done"; xp: number; right: number; asked: number }
   | { type: "error"; where: string; message: string }
@@ -468,6 +473,10 @@ export class StepFeed {
   get done() {
     return this.closed;
   }
+  /** the steps that have arrived but not been taken yet */
+  ahead(): readonly Step[] {
+    return this.items.slice(this.pos);
+  }
   push(s: Step) {
     if (this.closed) return;
     this.items.push(s);
@@ -504,10 +513,20 @@ export class StepFeed {
 
 const MAIN_STATUSES: PlayerStatus[] = ["speaking", "awaiting", "idle"];
 
+/** the board's wipe-out animation (BoardInk / boardSurface WIPE_MS): an answer waits for it before writing */
+export const ANSWER_WIPE_MS = 520;
+
 class Runner<P> implements LessonRun {
   readonly done: Promise<RunResult>;
   private s: RunnerState;
   private player: PlayerState = initialPlayer;
+  /**
+   * The lesson's own board work while a live answer has it wiped (no room beside it for the answer): put back on
+   * "Davom et" (board monitor, 7 Dec 2026 — answers are written on the main board, lib/board/answerPlace.ts).
+   */
+  private answerStash: BoardEl[] | null = null;
+  /** "Davom et" after a wiped board: the answer wipes out, then the lesson's work comes back; the lesson waits */
+  private boardComingBack = false;
   private subs = new Set<() => void>();
   private stopped = false;
   /** main-step generation: bumping it aborts the step that is running */
@@ -624,7 +643,7 @@ class Runner<P> implements LessonRun {
 
   // ── gates ──
   private inMain() {
-    return MAIN_STATUSES.includes(this.player.status) && !this.s.held;
+    return MAIN_STATUSES.includes(this.player.status) && !this.s.held && !this.boardComingBack;
   }
   /** throws if the main step was taken away; waits while held / during a barge-in */
   private async gate(g: number) {
@@ -1367,13 +1386,62 @@ class Runner<P> implements LessonRun {
         await this.speakWithChalk(step.text, [], "note", a, -1, "encouraging", step.id, gate);
         continue;
       }
-      const chalk = step.kind === "say" ? (step.chalk ?? []) : step.chalk;
-      if (!chalk.length) {
+      const raw = step.kind === "say" ? (step.chalk ?? []) : step.chalk;
+      if (!raw.length) {
         void this.toFront();
         this.stage.tutor.lookAt("learner");
       }
+      // the answer's later steps that have already arrived: the first one keeps room for them under it
+      const chalk = await this.placeAnswer(raw, feed.ahead().map((x) => (x.kind === "say" ? (x.chalk ?? []) : x.kind === "write" ? x.chalk : [])));
+      await this.agate(a);
       await this.speakWithChalk(step.text, chalk, "note", a, -1, step.kind === "say" ? step.emotion : undefined, step.id, gate);
     }
+  }
+
+  /**
+   * An answer step's chalk goes on the MAIN board at its own size (never the old "Savolingiz" corner slate): beside
+   * the lesson's work when there is room, else the lesson's work is wiped (and kept for "Davom et"), else the whole
+   * board. A board without getState/setState (tests' minimal stages) writes the chalk as it came.
+   */
+  private async placeAnswer(chalk: readonly BoardCommand[], following: readonly (readonly BoardCommand[])[] = []): Promise<BoardCommand[]> {
+    const b = this.stage.board;
+    if (!b.getState || !b.setState || !chalk.some(isDraw)) return [...chalk];
+    // the lesson's chalk that was in flight when the question came finishes first: it is part of what is kept aside
+    await this.inflight;
+    let st = b.getState();
+    if (!st.notesOnBoard) b.setState((st = { ...st, notesOnBoard: true, side: undefined }));
+    const r = placeAnswerChalk(chalk, st, following);
+    if (r.wipe !== "none") {
+      if (!this.answerStash) this.answerStash = st.els.filter((e) => e.layer === "main");
+      b.setState({ ...st, els: r.wipe === "main" ? st.els.filter((e) => e.layer === "note") : [] });
+      this.emit({ type: "answerWipe", wipe: r.wipe });
+      await this.sleep(ANSWER_WIPE_MS);
+    }
+    return r.cmds;
+  }
+
+  /**
+   * The answer leaves the board ("Davom et", the error screen's "back to the lesson"): it wipes out, and if the
+   * lesson's work had to make room for it, that work comes back exactly as it was once the wipe is over. The lesson
+   * itself waits for it (inMain), so its next chalk never lands on a board that is still being put back.
+   */
+  private clearAnswer() {
+    const b = this.stage.board;
+    const back = this.answerStash;
+    this.answerStash = null;
+    if (!b.getState || !b.setState) return;
+    b.setState({ ...clearNotes(b.getState()), notesOnBoard: false });
+    if (!back) return;
+    this.boardComingBack = true;
+    void this.sleep(ANSWER_WIPE_MS).then(() => {
+      this.boardComingBack = false;
+      if (!this.stopped && b.getState && b.setState) {
+        const now = b.getState();
+        b.setState({ ...now, els: [...back, ...now.els.filter((e) => !back.some((x) => x.key === e.key))] });
+        this.emit({ type: "boardRestored" });
+      }
+      this.poke();
+    });
   }
 
   private raise(error: RunnerError) {
@@ -1406,8 +1474,7 @@ class Runner<P> implements LessonRun {
     if (e.context === "answer") return this.set({ activity: "waiting" });
     if (!e.question) return this.cancel(); // nothing was sent: resume exactly where it froze
     // the question was sent and the main step stopped at its resume point: go back to the lesson (like "Davom et")
-    const b = this.stage.board;
-    if (b.getState && b.setState) b.setState(clearNotes(b.getState()));
+    this.clearAnswer();
     this.player = { status: this.player.resumeTo ?? "speaking", resumeTo: null, depth: 0 };
     this.set({ status: this.player.status, depth: 0, activity: "speaking", caption: null });
     this.poke();
@@ -1419,8 +1486,7 @@ class Runner<P> implements LessonRun {
     this.hush();
     this.checkW?.resolve("continue");
     this.checkW = null;
-    const b = this.stage.board;
-    if (b.getState && b.setState) b.setState(clearNotes(b.getState()));
+    this.clearAnswer();
     this.emit({ type: "noteCleared" });
     this.fire({ type: "CONTINUE" });
     this.set({ activity: "speaking", caption: null });
@@ -1430,6 +1496,7 @@ class Runner<P> implements LessonRun {
   /** "boshidan" / "doskani o'chir": the lesson starts over (never a note answer) */
   private async restart() {
     this.agen++;
+    this.answerStash = null; // the board starts over: nothing of the old lesson comes back
     this.hush();
     this.idx = 0;
     this.chalkEpoch++;

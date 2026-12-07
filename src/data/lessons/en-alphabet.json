@@ -137,7 +137,7 @@
       "id": "ea-answer",
       "text": "Javob: ket, ya’ni mushuk.",
       "chalk": [
-        { "op": "write", "id": "tr", "x": 655, "y": 221, "text": "cat — mushuk", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "tr", "x": 649, "y": 221, "text": "cat — mushuk", "size": "s", "color": "yellow" },
         { "op": "write", "id": "ans", "x": 298, "y": 304, "text": "cat", "size": "m", "color": "yellow" },
         { "op": "ellipse", "id": "ring", "x": 299, "y": 285, "w": 146, "h": 98, "color": "yellow" },
         { "op": "tick", "id": "ok", "x": 454, "y": 323 }
