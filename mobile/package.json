@@ -2,19 +2,21 @@
   "name": "to2-mobile",
   "private": true,
   "version": "1.0.0",
-  "description": "To2 Android app (Capacitor shell around the production site). Separate from the web build.",
+  "description": "Buddy Android app (Capacitor 8 shell around the production site). Separate from the web build. \"version\" = the app's versionName.",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "prepare": "node scripts/prepare.mjs",
     "sync": "node scripts/prepare.mjs && cap sync android",
-    "assets": "capacitor-assets generate --android --iconBackgroundColor '#2563eb' --splashBackgroundColor '#2563eb'"
+    "assets": "node scripts/make-assets.mjs"
   },
   "dependencies": {
-    "@capacitor/android": "6.2.0",
-    "@capacitor/core": "6.2.0"
+    "@capacitor/android": "8.6.3",
+    "@capacitor/core": "8.6.3"
   },
   "devDependencies": {
-    "@capacitor/assets": "3.0.5",
-    "@capacitor/cli": "6.2.0",
+    "@capacitor/cli": "8.6.3",
     "typescript": "5.6.3"
   }
 }

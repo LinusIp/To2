@@ -1,23 +1,32 @@
 apply plugin: 'com.android.application'
 
+// Version scheme (docs/play-store/checklist.md §Versions):
+//  - versionName = mobile/package.json "version" (semver, shown in the Play listing; bump it by hand per release)
+//  - versionCode = TO2_VERSION_CODE from CI (= the GitHub Actions run number + 100, always growing), 1 for local builds.
+//    Play refuses an upload whose versionCode was used before, so it must only go up; never reuse or reset it.
+def mobilePackage = new groovy.json.JsonSlurper().parse(file("../../package.json"))
+def ciVersionCode = System.getenv("TO2_VERSION_CODE")
+
 android {
-    namespace "uz.to2.app"
-    compileSdk rootProject.ext.compileSdkVersion
+    namespace = "uz.to2.app"
+    compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
+        // FINAL: Play never lets an app change its applicationId after the first upload.
         applicationId "uz.to2.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0"
+        versionCode ciVersionCode ? ciVersionCode.toInteger() : 1
+        versionName mobilePackage.version
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
              // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
-            ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+            ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
-    // Release signing from CI secrets (.github/workflows/android.yml decodes the keystore to this path).
-    // Without them, assembleRelease is simply not run — debug builds never need them.
+    // Release signing with the UPLOAD key from CI secrets (.github/workflows/android.yml decodes the keystore to this
+    // path). Play App Signing re-signs with Google's app signing key. Without the secrets the release AAB is built
+    // unsigned (fine for checking the build, Play refuses it).
     def ks = System.getenv("TO2_KEYSTORE_FILE")
     signingConfigs {
         if (ks != null && new File(ks).exists()) {

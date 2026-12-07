@@ -19,6 +19,12 @@ const config: CapacitorConfig = {
   android: {
     backgroundColor: "#2563eb",
   },
+  plugins: {
+    // Capacitor 8 core plugin (no install). The site has no viewport-fit=cover, so the WebView is padded by the
+    // status/navigation bars and MainActivity paints those strips (blue top, white bottom). "css" also sets
+    // --safe-area-inset-* on the page for later use.
+    SystemBars: { insetsHandling: "css" },
+  },
 };
 
 export default config;
