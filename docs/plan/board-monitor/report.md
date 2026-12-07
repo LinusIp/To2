@@ -228,6 +228,19 @@ So I left the camera as it is: one fixed, tight framing, the chalk on the tutor'
 
 A new test pins this (`geometry.test.ts`): for every portrait phone stage from 320 to 600 px wide, at five aspect ratios, every point of the 1000×625 chalk area lands on screen. The left part of the board is covered by the tutor's body only while he writes there, by design; he steps aside after writing.
 
+## 5d. Real LLM check: points on an erased plane (coord-plane, Ziyo)
+The owner-approved real-LLM check (LLM only, no TTS) found a gap in the coordinates fix. The model drew `plane` "main-plane" on step 1 and then wiped the board on step 2 (`erase all`, plane included) to write "Nuqta = (abssissa; ordinata)". On steps 4, 6 and 9 it plotted A(2; 3), B(−3; 2) and C(4; 0) on "main-plane", which was no longer there. The board model drops a point that has no plane, and the old repair had nothing to add: in its "a plane was drawn" check, the erased plane still counted, so the board showed only the three texts. I replayed the saved steps through the pre-fix repair: it added a new "plane1" after A's point in the same step, so A was dropped and only B and C were plotted. Either way, the board was wrong.
+
+| Last page, no repair (what the learner saw: no axes, nothing plotted) | Last page, repaired |
+|---|---|
+| ![](shots/coord-live-before.png) | ![](shots/coord-live-after.png) |
+
+Fixes:
+- **Repair, per page** (`src/lib/board/repair.ts`). A `point` whose plane is not on the current page, because it was erased or never drawn, brings that plane back right before the first such point. It keeps the same id, size and ranges, and the layout places it clear of the texts. A point that names a different plane while one is on the page goes on that one, so no second plane is drawn. Written "A(2; 3)" texts next to plotted points are not plotted twice.
+- **Graphs** (part 4 of the request). A function graph on the page draws its own axes, so a point on an unknown plane next to it does not bring a second set of axes. A new page after `erase all` with a new `plot` is left alone. After the graph is erased, a written point in a coordinates lesson brings a plane again, as before. I also fixed a bug found here: a page with both `erase all` and a new graph used to forget it had a graph, because the erase was replayed after the graph was noted.
+- **Prompt** (`tutor.uz.ts`, coordinates rule): once the plane is drawn and you are still plotting on it, don't `erase all`; write definitions and notes beside it (`"place":{"rightOf":"<plane id>"}`).
+- **Tests.** The live steps are a fixture (`__fixtures__/coord-live-7dec.json`). The step-by-step repair is tested in `repair.test.ts`, and the graph cases and the prompt rule there too. In `audit.test.ts`, before shows no plane and no points; after shows one "main-plane" with ranges −5…5, A, B and C plotted, and a clean audit.
+
 ## 6. Still not right (listed, not fixed)
 1. **The legacy few-shots use raw x,y coordinates written before the 4 Dec bigger chalk** (`DEMO_LESSONS` frac / pct / fiz-tezlik / en-to-be, and the topic few-shot). Played raw, they overlap or run off the board. Learners are not affected: every segment goes through the server layout, and v4 steps use the clean bundled scripts as few-shots. But they teach the LLM raw coordinates while the prompt asks for `place`. Rewriting them with `place` is a small, separate job.
 2. **On a phone the plane's numbers are small.** They are 28 board px, about 11 CSS px at 390 px wide. "−1" sits close to the "0" at the origin. They are readable but tight. A bigger font means a bigger plane and less room on the board.
@@ -240,6 +253,8 @@ A new test pins this (`geometry.test.ts`): for every portrait phone stage from 3
 9. **The v2 player (`?ui=v2`) still uses the corner slate.** Only the v4 lesson was changed.
 10. **The new answer prompt is not checked against the real LLM.** No VoiceLab calls were allowed. The client placement covers any position the model sends, but the model's own line lengths and sizes are untested. Suggested check once approved: about 5 interrupt calls (no TTS) on 3 lessons, audited with `answerPlace.test.ts`'s helpers.
 11. **Within one step, two labels the model puts on the very same spot stay overlapped** (§5).
+12. **A point's label can sit right against the axis name.** In the real LLM lesson, "C" at (4; 0) lands next to the x axis's "x" (see §5d). It is readable, but tight.
+13. **A point plotted next to a function graph (`plot`) is still not drawn**, because a graph has no plane to put it on. The repair deliberately doesn't add a second set of axes, so only the written "A(…)" text shows.
 
 ## 7. Tests and how to re-run
 - `pnpm vitest run --maxWorkers=1 src/lib/board src/components/board`: plane and point geometry, strokes, no label overlap at several sizes, every unit labelled, writing time (plane < 9 s, point < 2.5 s), repair cases (the 7 Dec board, coordinates mode, the LLM's own plane, erase-all, the canned lesson), and the full audit.

@@ -15,6 +15,7 @@ import { auditLesson, type BoardIssue } from "./audit";
 import { mainLayouter } from "./layout";
 import bug from "./__fixtures__/coord-bug-7dec.json";
 import pctBug from "./__fixtures__/pct-intro-cache-7dec.json";
+import coordLive from "./__fixtures__/coord-live-7dec.json";
 
 // the route's phone reserves (src/app/api/tutor/route.ts)
 const PHONE_TOOLBAR = { x: 470, y: 0, w: 530, h: 112 };
@@ -140,5 +141,31 @@ describe("board audit: the 7 Dec percentages board (cached LLM steps)", () => {
     for (const id of ["def", "one", "eq", "sq", "cell"]) expect(els.some((e) => e.id === id), id).toBe(true);
     const [sq, cell] = ["sq", "cell"].map((id) => els.find((e) => e.id === id)!.cmd as { x: number; y: number });
     expect([cell.x - sq.x, cell.y - sq.y]).toEqual([0, 0]);
+  });
+});
+
+// The real VoiceLab LLM's coord-plane lesson (owner-approved LLM-only check, 7 Dec): step 2 erases the board, plane
+// included, then A, B, C are plotted on the erased "main-plane" — without the repair nothing is plotted at all.
+describe("board audit: the real LLM's coordinates lesson (points on an erased plane)", () => {
+  const chalk = (coordLive.steps as { chalk?: unknown[] }[]).filter((s) => s.chalk?.length).map((s) => ({ board: parseBoard(s.chalk!) }));
+  const final = (repair: boolean) => {
+    const lay = mainLayouter({ repair: repair ? { coordinates: true } : false });
+    const r = auditLesson(chalk.map((l) => lay(l)));
+    return { r, els: r.pages.at(-1)!.els };
+  };
+  it("before (no repair): the last page has no plane and no plotted point — only the texts", () => {
+    const { els } = final(false);
+    expect(els.filter((e) => e.cmd.op === "plane" || e.cmd.op === "point")).toEqual([]);
+    expect(els.map((e) => e.id)).toEqual(expect.arrayContaining(["labelA", "labelB", "labelC"]));
+  });
+  it("after: the plane comes back (same id, size, ranges) and A, B, C are plotted on it; the audit is clean", () => {
+    const { r, els } = final(true);
+    expect(show(r.issues)).toEqual([]);
+    const planes = els.filter((e) => e.cmd.op === "plane");
+    expect(planes.map((p) => p.id)).toEqual(["main-plane"]);
+    expect(planes[0].cmd).toMatchObject({ xRange: [-5, 5], yRange: [-5, 5] });
+    const pts = els.filter((e) => e.cmd.op === "point").map((e) => e.cmd as { x: number; y: number; label?: string });
+    expect(pts.map((p) => [p.label, p.x, p.y])).toEqual([["A", 2, 3], ["B", -3, 2], ["C", 4, 0]]);
+    expect(els.find((e) => e.id === "coord-rule")).toBeTruthy(); // the definition stays, beside the plane
   });
 });

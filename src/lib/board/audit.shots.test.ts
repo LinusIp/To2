@@ -11,6 +11,7 @@ import { mainLayouter } from "./layout";
 import { applyAll, emptyBoard, type BoardEl } from "./model";
 import bug from "./__fixtures__/coord-bug-7dec.json";
 import pctBug from "./__fixtures__/pct-intro-cache-7dec.json";
+import coordLive from "./__fixtures__/coord-live-7dec.json";
 
 const OUT = process.env.BOARD_SHOTS;
 // the board's chalk colours (Board.tsx CHALK)
@@ -64,5 +65,12 @@ it.skipIf(!OUT)("board monitor shots", () => {
   page("pct-cache-before", "7 Dec percentages board (pct-intro, Ziyo, from the step cache) — as main sent it, no layout", play(pct));
   const lpct = mainLayouter({ repair: { coordinates: false } });
   page("pct-cache-after", "Same cached steps through the route's layout (this branch)", play(pct.map((l) => lpct(l))));
+  // 6. the real LLM's coordinates lesson: its last page (the plane was erased on page 2), without and with the repair
+  const live = (coordLive.steps as { chalk?: unknown[] }[]).filter((s) => s.chalk?.length).map((s) => ({ board: parseBoard(s.chalk!) }));
+  for (const repair of [false, true]) {
+    const lay = mainLayouter({ repair: repair ? { coordinates: true } : false });
+    const r = auditLesson(live.map((l) => lay(l)));
+    page(`coord-live-${repair ? "after" : "before"}`, `Real LLM coord-plane lesson, last page — ${repair ? "repaired: main-plane comes back, A, B, C plotted" : "no repair: the plane was erased, nothing plotted"}`, r.pages.at(-1)!.els);
+  }
   page("plane-variants", "Planes: default 470×400, −5…5 (A, B) · 300×300, 0…8 × 0…6 (C)", play([{ board: planes }]));
 });

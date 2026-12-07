@@ -4,6 +4,8 @@ import { NL_MAX_MARKS, NL_MIN_W, X_AXIS, Y_AXIS, boardRepairer, fixNumberline, p
 import { mainLayouter, measure } from "./layout";
 import { applyAll, emptyBoard, isDraw, BOARD_W, BOARD_H } from "./model";
 import bug from "./__fixtures__/coord-bug-7dec.json";
+import live from "./__fixtures__/coord-live-7dec.json";
+import { BOARD_SPEC } from "@/lib/ai/prompts/tutor.uz";
 
 const ops = (cmds: BoardCommand[]) => cmds.map((c) => ("id" in c ? `${c.op}:${c.id}` : c.op === "erase" ? `erase:${c.target}` : c.op));
 
@@ -161,4 +163,43 @@ describe("the canned coordinates lesson (mock mode / LLM fallback)", () => {
       expect(t.b.y + t.b.h, t.id).toBeLessThanOrEqual(BOARD_H);
     }
   });
+});
+
+describe("boardRepairer: points on a plane that is not on the page (real LLM, 7 Dec)", () => {
+  it("the live lesson: 'erase all' removed main-plane; A's step brings it back (same id, ranges), B and C use it", () => {
+    const fix = boardRepairer({ coordinates: true });
+    const out = (live.steps as { chalk?: unknown[] }[]).filter((s) => s.chalk?.length).map((s) => fix(parseBoard(s.chalk!)));
+    expect(ops(out[1])).toEqual(["erase:all", "write:coord-rule"]);
+    expect(ops(out[2])).toEqual(["plane:main-plane", "point:pA", "write:labelA"]);
+    expect(out[2][0]).toMatchObject({ xRange: [-5, 5], yRange: [-5, 5], place: { row: "next" } });
+    expect(ops(out[3])).toEqual(["point:pB", "write:labelB"]); // on the page now: not drawn twice
+    expect(ops(out[4])).toEqual(["point:pC", "write:labelC"]);
+    expect(out.flat().filter((c) => c.op === "point" && c.id.endsWith("-pt"))).toEqual([]); // texts not plotted twice
+  });
+  it("a point on a plane that was never drawn gets one with that id", () => {
+    const out = boardRepairer()(parseBoard([{ op: "point", id: "p1", plane: "tek", x: 1, y: 1, label: "A" }]));
+    expect(ops(out)).toEqual(["plane:tek", "point:p1"]);
+  });
+  it("a point naming another plane while one is on the page goes on that one (no second plane)", () => {
+    const fix = boardRepairer();
+    fix(parseBoard([{ op: "plane", id: "p", x: 40, y: 40 }]));
+    const out = fix(parseBoard([{ op: "point", id: "q", plane: "old", x: 1, y: 1 }]));
+    expect(out).toEqual([expect.objectContaining({ op: "point", id: "q", plane: "p" })]);
+  });
+  it("graphs: a new page after 'erase all' with a new plot is left alone; an old plot does not keep a plane alive", () => {
+    const fix = boardRepairer({ coordinates: true });
+    fix(parseBoard([{ op: "plot", id: "g", x: 40, y: 40, w: 400, h: 300, fn: "2*x+1", xRange: [-3, 3], yRange: [-5, 7] }]));
+    const page2 = fix(parseBoard([{ op: "erase", target: "all" }, { op: "plot", id: "g2", x: 40, y: 40, w: 400, h: 300, fn: "x^2", xRange: [-3, 3], yRange: [0, 9] }]));
+    expect(ops(page2)).toEqual(["erase:all", "plot:g2"]);
+    // a point on an unknown plane next to a graph: no second set of axes is drawn
+    expect(ops(fix(parseBoard([{ op: "point", id: "p", plane: "nope", x: 1, y: 1 }])))).toEqual(["point:p"]);
+    // after the graph is erased, a written point in this coordinates lesson brings a plane again
+    const page3 = fix(parseBoard([{ op: "erase", target: "all" }, { op: "write", id: "A", x: 40, y: 40, text: "A(1; 3)" }]));
+    expect(ops(page3)).toEqual(["erase:all", "plane:plane1", "write:A", "point:A-pt"]);
+  });
+});
+
+it("the prompt tells the model not to wipe the plane while it still plots on it", () => {
+  expect(BOARD_SPEC).toContain("TOZALAMA");
+  expect(BOARD_SPEC).toContain('"rightOf":"<plane id>"');
 });

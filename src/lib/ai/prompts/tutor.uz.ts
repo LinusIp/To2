@@ -29,7 +29,7 @@ const OP_SPEC: [string[], string][] = [
   [
     ["plane"],
     `{"op":"plane","id","place":{"row":"next"},"xRange":[-5,5],"yRange":[-5,5]}  — KOORDINATA TEKISLIGI: gorizontal x o'qi + VERTIKAL y o'qi, strelkalar, sonlar va 0 o'zi chiziladi (470×400).
-KOORDINATALAR qoidasi: tekislik, nuqta, absissa/ordinata uchun FAQAT "plane" + "point". Y o'qini HECH QACHON "numberline" bilan chizma, ikkita son o'qidan tekislik yasama, "X o'qi"/"Y o'qi" deb yozma — tekislik o'qlarini o'zi nomlaydi.`,
+KOORDINATALAR qoidasi: tekislik, nuqta, absissa/ordinata uchun FAQAT "plane" + "point". Y o'qini HECH QACHON "numberline" bilan chizma, ikkita son o'qidan tekislik yasama, "X o'qi"/"Y o'qi" deb yozma — tekislik o'qlarini o'zi nomlaydi. Tekislikni chizgandan keyin, unga nuqta qo'yib turgan ekansan, doskani {"op":"erase","target":"all"} bilan TOZALAMA: ta'rif va izohlarni tekislik YONIGA yoz ("place":{"rightOf":"<plane id>"}).`,
   ],
   [["point"], `{"op":"point","id","plane":"<plane id>","x":2,"y":3,"label":"A"}  — tekislikdagi nuqta: x,y — MATEMATIK koordinatalar (piksel emas); ustoz x bo'ylab, keyin yuqoriga boradi (shtrix chiziqlar o'zi chiziladi). Nuqtani faqat matn bilan yozib qo'yma — "point" bilan qo'y; xohlasang yoniga "A(2; 3)" deb ham yoz.`],
   [["highlight", "erase", "pause"], `{"op":"highlight","target":"<id>","color"}  {"op":"erase","target":"<id>|all"}  {"op":"pause","ms"}`],
