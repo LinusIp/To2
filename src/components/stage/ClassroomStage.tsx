@@ -19,7 +19,7 @@ import type { BoardState } from "@/lib/board/model";
 import { createBoardSurface, type BoardStore } from "./boardSurface";
 import { BOARD_MATRIX3D, FLAT, FLOOR_Z, IMG, SPOTS_IMG, boardView, flatToImage, frontSpot, flatToWorldXYZ, restView, worldTransform, type View } from "./geometry";
 import type { Stage3D } from "./scene3d";
-import type { ClassroomStageProps, StageHandle, TripoId, TutorController } from "./types";
+import type { ClassroomStageProps, CustomTutor, StageHandle, TripoId, TutorController } from "./types";
 import { switchTutor } from "./switchTutor";
 import { boardOnlyWrite } from "@/lib/lesson/boardOnly";
 import type { GestureName } from "@/lib/tutor/controller";
@@ -135,7 +135,11 @@ function frontSafeTutor(t: TutorController): TutorController {
 const offRoot = (): TutorController["root"] =>
   ({ position: { x: SPOTS_IMG.front.x, y: -SPOTS_IMG.front.y, z: FLOOR_Z }, rotation: { x: 0, y: 0, z: 0 }, visible: false, getObjectByName: () => undefined }) as unknown as TutorController["root"];
 
-export default function ClassroomStage({ tutorId, calm, onReady, className, label = DEFAULT_LABEL, boardOnly = false }: ClassroomStageProps) {
+export default function ClassroomStage({ tutorId, customTutor, onTutorFallback, calm, onReady, className, label = DEFAULT_LABEL, boardOnly = false }: ClassroomStageProps) {
+  /** who stands in the scene: the custom tutor (speaking lessons; null = none) or the board tutor `tutorId` */
+  const who: TripoId | CustomTutor | null = customTutor === undefined ? tutorId : customTutor;
+  /** one handle per tutor key */
+  const whoKey = who === null ? "none" : typeof who === "string" ? who : who.id;
   const boxRef = useRef<HTMLDivElement>(null);
   const worldRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -159,10 +163,12 @@ export default function ClassroomStage({ tutorId, calm, onReady, className, labe
     /** the 3D chunk, once loaded (THREE for the handle's points) */
     mod: null as typeof import("./scene3d") | null,
     onReady,
+    onTutorFallback,
   });
   live.current.calm = calm;
   live.current.boardOnly = boardOnly;
   live.current.onReady = onReady;
+  live.current.onTutorFallback = onTutorFallback;
 
   // ── camera ────────────────────────────────────────────────────────────────────────────
   const apply = (v: View) => {
@@ -240,8 +246,8 @@ export default function ClassroomStage({ tutorId, calm, onReady, className, labe
   }, []);
 
   // ── the handle (one per tutor id; stable while board only goes on and off) ─────────────
-  const handles = useRef<{ id: TripoId; h: StageHandle; ready: boolean } | null>(null);
-  const handleFor = (id: TripoId) => {
+  const handles = useRef<{ id: string; h: StageHandle; ready: boolean } | null>(null);
+  const handleFor = (id: string) => {
     if (handles.current?.id === id) return handles.current;
     // the 3D tutor writes with his hand when he is there; otherwise the board writes on its own and nobody walks
     const hand = () => !live.current.boardOnly && sw.current !== null;
@@ -285,7 +291,7 @@ export default function ClassroomStage({ tutorId, calm, onReady, className, labe
     return handles.current;
   };
   /** the stage is ready for this tutor id: hand the handle to the lesson (once per id) */
-  const announce = (id: TripoId) => {
+  const announce = (id: string) => {
     const c = handleFor(id);
     if (c.ready) return;
     c.ready = true;
@@ -329,24 +335,26 @@ export default function ClassroomStage({ tutorId, calm, onReady, className, labe
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [near, boardOnly]);
 
-  // load the tutor (again when tutorId changes) → onReady(handle). Board only: ready at once, three.js never loads.
+  // load the tutor (again when the tutor key changes) → onReady(handle). Board only: ready at once, three.js never loads.
   useEffect(() => {
     if (boardOnly) {
-      announce(tutorId);
+      announce(whoKey);
       return;
     }
     const m = live.current.mod;
     if (!s3dKey || !m) return;
     let alive = true;
     const s3d = live.current.s3d;
-    const c = handleFor(tutorId);
+    const c = handleFor(whoKey);
     const use = (t: TutorController, fallback: boolean) => {
       sw.use(t);
       c.h.tutorFallback = fallback;
+      live.current.onTutorFallback?.(fallback);
     };
-    if (!s3d) {
+    // no WebGL, or a custom tutor with no model (speaking-buddy before his 3D hook is wired): an invisible stand-in
+    if (!s3d || who === null) {
       use(m.nullTutor(), true);
-      announce(tutorId);
+      announce(whoKey);
       return () => {
         alive = false;
       };
@@ -359,15 +367,16 @@ export default function ClassroomStage({ tutorId, calm, onReady, className, labe
       ? 0
       : window.setTimeout(() => {
           use(proxy, true);
-          announce(tutorId);
+          announce(whoKey);
         }, TUTOR_WAIT_MS);
-    s3d.setTutor(tutorId, live.current.calm).then(
+    s3d.setTutor(who, live.current.calm).then(
       (ctl) => {
         clearTimeout(early);
         if (!alive) return;
         if (sw.current === proxy) {
           proxy.swap(ctl);
           c.h.tutorFallback = false; // the handle wraps the proxy (frontSafeTutor)
+          live.current.onTutorFallback?.(false);
           return;
         }
         if (c.ready) {
@@ -379,7 +388,7 @@ export default function ClassroomStage({ tutorId, calm, onReady, className, labe
           ctl.lookAt("learner");
         }
         use(ctl, false);
-        announce(tutorId);
+        announce(whoKey);
       },
       (err: Error) => {
         clearTimeout(early);
@@ -387,7 +396,7 @@ export default function ClassroomStage({ tutorId, calm, onReady, className, labe
         console.warn("[stage] tutor failed to load", err);
         if (!c.ready || !sw.current) {
           use(m.nullTutor(), true);
-          announce(tutorId);
+          announce(whoKey);
         }
       },
     );
@@ -396,7 +405,7 @@ export default function ClassroomStage({ tutorId, calm, onReady, className, labe
       clearTimeout(early);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [s3dKey, tutorId, boardOnly]);
+  }, [s3dKey, whoKey, boardOnly]);
 
   // unmount: free the board store
   useEffect(

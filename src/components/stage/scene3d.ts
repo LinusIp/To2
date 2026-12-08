@@ -5,7 +5,8 @@
 // floor shadow. One rAF loop; it stops when the stage is hidden or off-screen.
 import * as THREE from "three";
 import { loadTripoRig, type TripoId } from "@/lib/tutor/load";
-import { createTutorController, type TutorController } from "@/lib/tutor/controller";
+import { createTutorController, type TutorController, type TutorControllerEx } from "@/lib/tutor/controller";
+import type { CustomTutor } from "./types";
 import { newDpr, resetDpr, stepDpr } from "@/lib/anim/pixelRatio";
 import { FLAT, FLOOR_Z, IMG, SPOTS_IMG, TUTOR_HEIGHT, flatToWorldXYZ, frustum, type View } from "./geometry";
 
@@ -14,7 +15,7 @@ export { THREE };
 export interface Stage3D {
   setView(v: View, cw: number, ch: number): void;
   /** load a tutor (replaces the current one); resolves with its controller, placed at the front spot */
-  setTutor(id: TripoId, calm: boolean): Promise<TutorController>;
+  setTutor(id: TripoId | CustomTutor, calm: boolean): Promise<TutorController>;
   setRunning(on: boolean): void;
   /**
    * Move the tutor's floor line (image y of his feet) over `ms`, eased. The controller walks only along its floor (it keeps
@@ -204,20 +205,33 @@ export function createStage3D(canvas: HTMLCanvasElement): Stage3D {
 
     async setTutor(id, calm) {
       const seq = ++loadSeq;
-      const rig = await loadTripoRig(id);
-      if (disposed || seq !== loadSeq) {
-        rig.dispose();
-        throw new Error("superseded");
+      let ctl: TutorController;
+      let height: number;
+      if (typeof id === "string") {
+        const rig = await loadTripoRig(id);
+        if (disposed || seq !== loadSeq) {
+          rig.dispose();
+          throw new Error("superseded");
+        }
+        ctl = createTutorController(rig, { calm });
+        height = rig.height;
+      } else {
+        // a custom tutor (speaking-buddy): it builds its own controller; placed exactly like a board tutor
+        const made = await id.load(calm);
+        if (disposed || seq !== loadSeq) {
+          made.ctl.dispose();
+          throw new Error("superseded");
+        }
+        ({ ctl, height } = made);
       }
-      const ctl = createTutorController(rig, { calm });
-      tutorScale = TUTOR_HEIGHT / (rig.height || 750);
+      tutorScale = TUTOR_HEIGHT / (height || 750);
       ctl.root.scale.setScalar(tutorScale);
       ctl.root.position.set(SPOTS_IMG.front.x, -SPOTS_IMG.front.y, FLOOR_Z);
       feetY = SPOTS_IMG.front.y;
       floor?.done();
       floor = null;
       // where "learner" / "board" / "answers" are in this scene (the camera looks down −Z)
-      ctl.setAnchors({
+      (ctl as Partial<TutorControllerEx>).setAnchors?.({
         learner: new THREE.Vector3(IMG.w / 2, -SPOTS_IMG.front.y + TUTOR_HEIGHT * 0.85, 3000),
         board: new THREE.Vector3(...flatToWorldXYZ(FLAT.w / 2, FLAT.h / 2)),
         answers: new THREE.Vector3(IMG.w / 2, -IMG.h, 1500),

@@ -72,8 +72,39 @@ export interface StageHandle {
   stats(): { fps: number; ms: number; calls: number; triangles: number; dpr: number };
 }
 
+/**
+ * A 3D tutor that is not one of the Tripo board tutors (the speaking section's `speaking-buddy`): it builds its own
+ * controller. The stage scales it to the usual tutor height, places it at the front spot and adds it to the scene.
+ */
+export interface CustomTutor {
+  /** a stable key (one stage handle per key), e.g. "speaking-buddy" */
+  id: string;
+  /** load the model; `height` = its standing height in its own units (the stage scales it to TUTOR_HEIGHT) */
+  load(calm: boolean): Promise<{ ctl: TutorController; height: number }>;
+}
+
+/**
+ * A fixed tutor for a lesson section (speaking: `speaking-buddy`): the learner's own tutor is never used there. Plain
+ * data (a server page passes it); the 3D model comes from the section's hook (speaking: speaking/tutor3d.ts).
+ */
+export interface StageCast {
+  /** character id: the voice (/api/tts ?voice=), reports, fillers */
+  id: string;
+  /** display name ({tutor}, tutor row, exit sheet) */
+  name: string;
+  /** portraits: `face` (tutor row, corner badge, loading), `think` (AI error), `cheer` (lesson done) */
+  art: { face: string; think: string; cheer: string };
+}
+
 export interface ClassroomStageProps {
   tutorId: TripoId;
+  /**
+   * Play this tutor instead of `tutorId` (speaking lessons). `null` = no 3D tutor at all: the stage runs with an
+   * invisible stand-in and reports `onTutorFallback(true)` so the lesson shows the tutor's portrait. Unset = `tutorId`.
+   */
+  customTutor?: CustomTutor | null;
+  /** true while no 3D tutor is on screen (no WebGL, model missing / failed, or still loading past the wait) */
+  onTutorFallback?: (fallback: boolean) => void;
   calm: boolean;
   onReady: (h: StageHandle) => void;
   className?: string;

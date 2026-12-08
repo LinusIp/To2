@@ -17,7 +17,7 @@
 // &src=warm|… labels the spend (default: prefetch for wait=long, answer for lead=1, else live).
 import { after } from "next/server";
 import { getEnv } from "@/lib/env";
-import { getAI, voiceIdFor } from "@/lib/ai";
+import { EXTRA_TUTOR_TTS, getAI, voiceIdFor } from "@/lib/ai";
 import { AUDIO_TTL_SEC, audioKey, deleteCached, getCachedAudio, getStoredAudio, persistCached, putCachedAudio } from "@/lib/ai/audioCache";
 import { compactWav, estimateStoredBytes, expandWav, isCompact } from "@/lib/ai/audioCompact";
 import { ttsText } from "@/lib/ai/ttsText";
@@ -153,7 +153,7 @@ export async function GET(req: Request) {
 
   const env = getEnv();
   const voiceId = voiceIdFor(voice, env);
-  const cfg = CHARACTER_BY_ID[voice as CharacterId]?.tts ?? DEFAULT_TTS;
+  const cfg = CHARACTER_BY_ID[voice as CharacterId]?.tts ?? EXTRA_TUTOR_TTS[voice] ?? DEFAULT_TTS;
   const model = cfg.model as TtsModel;
   const plan = prosodyPlan(text, emotion, model, cfg.speed, { answerLead });
 

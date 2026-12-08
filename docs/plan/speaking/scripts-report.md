@@ -417,7 +417,7 @@ re-check after any prompt change.
 | Tower page lookup | `src/components/tower/PathScreen.tsx` (`findCourseSection`) |
 | Lesson route | `src/app/speaking/[unitId]/page.tsx` (server page → `StageLesson`, back to the tower) |
 | Typed English answers | `StageLesson.tsx` (sends the typed text for `expect.kind "phrase"`), `panels.tsx` (`TypePanel`: text box, `lang="en"`, no number keypad) |
-| The one tutor switch | `src/config/courses/english/speaking/tutor.ts` → `SPEAKING_TUTOR` (`null` = the learner's own tutor) |
+| The fixed tutor (speaking-buddy) | `src/config/courses/english/speaking/tutor.ts` → `SPEAKING_CAST`; 3D hook `tutor3d.ts` → `SPEAKING_TUTOR_3D` (see below) |
 | Tests (11) | `src/config/courses/english/speaking/island.test.ts` |
 
 **Why a separate curriculum and a chain rule:**
@@ -434,9 +434,35 @@ re-check after any prompt change.
 - Maths, grammar towers and the other islands do not change: a test checks that their hrefs stay on `/lesson/` and
   `/practice/`, and that `CURRICULA.matematika`/`ingliz` contain no `sp-` ids.
 
-**Tutor switch:** the speaking-buddy model has landed on `origin/art/speaking-buddy`, but it is not merged here. When it
-is merged, set `SPEAKING_TUTOR = "speaking-buddy"` (its `TripoId`) in `tutor.ts`. That one line is the only change
-needed: the route passes it to `StageLesson` as a `tutor` override.
+**Tutor: always speaking-buddy** (owner, 8 Dec; this replaces the earlier "default tutor for now" switch). Speaking has
+no tutor picker, and the learner's maths tutor is never used there. speaking-buddy is not added to the picker
+(`src/config/characters.ts`), nor to the board tutors (`TRIPO_IDS`) or any other subject; tests check both directions.
+
+- The route passes `cast={SPEAKING_CAST}` to `StageLesson`. A *cast* (`StageCast` in `src/components/stage/types.ts`)
+  is plain data: id `speaking-buddy`, name "Buddy" (working name until the owner picks one), and his portraits
+  `public/characters/speaking-buddy_{idle_face,think1_half,cheer_half}.webp`. Those portrait files live on
+  `origin/art/speaking-buddy`; they are **not** on this branch, so they appear once that branch is merged.
+- **Voice:** `/api/tts?voice=speaking-buddy` uses Mirzaev on `lison-v2` (`DEFAULT_VOICES` and `EXTRA_TUTOR_TTS` in
+  `src/lib/ai/index.ts`).
+- **Reactions:** the lessons' praise lines come from `SPEAKING_BUDDY.reactions.praise`. After a miss he recasts with
+  the model said the Uzbek-voice way (`retryLine`), for example "Voy, deyarli! Mana bunday ayt: hay."
+- His name and portraits are also used on the tutor row, the corner badge, the loading screen, the AI-error screen,
+  the exit sheet and the success screen.
+- **★ 3D hook:** `SPEAKING_TUTOR_3D` in `src/config/courses/english/speaking/tutor3d.ts`. It is `null` today.
+  - Set it to `{ id: "speaking-buddy", load: (calm) => … }`. `load` resolves `{ ctl, height }`: a `TutorController`
+    plus his standing height.
+  - The 3D stage (`scene3d.ts setTutor`, which now takes a `CustomTutor`) scales him, places him at the front spot and
+    adds him to the scene. The comment in that file shows the expected adapter call into `src/lib/speaking/*`.
+- **No model → his portrait, never another tutor:**
+  - while the hook is `null`, and also when `load` rejects or WebGL is missing, `ClassroomStage` runs an invisible
+    stand-in and reports `onTutorFallback(true)`;
+  - the lesson then shows his face badge in the corner (the same badge as board-only view).
+  - Maths lessons are unchanged: no cast means the learner's own board tutor, exactly as before.
+- Browser check (mock mode, his three portraits copied in temporarily and then removed):
+  - "Buddy" on the tutor row with his face;
+  - the classroom with no other tutor and his face in the corner;
+  - a wrong typed answer gave "Voy, deyarli! Mana bunday ayt: hay.";
+  - screenshot: ![buddy](shots/desktop-4-buddy-portrait.jpg)
 
 **Browser check (mock mode, local dev on port 5231, stopped afterwards):**
 - island → Gapirish 1 tower → stop 1 "Hozir" → lesson starts;
@@ -461,7 +487,7 @@ default, and the quote-aware split is used only inside the role-play `tidyReply`
 **Known notes / not done:**
 - Mic answers go through `/api/stt`, which asks VoiceLab for language `uz`. With real AI, English mic answers are not
   verified yet. Typed answers and mock mode work. Next step: pass `language: "en"` for phrase asks.
-- The lesson still speaks with the board tutor's voice. Mirzaev (`voice.ts`) is in config only and not wired to the stage.
+- The voice is Mirzaev with language `uz` for every line, including the English phrases (the scripts spell them the Uzbek-voice way, e.g. "hay"). Reading English lines with language `en` is a later step.
 - `present_board`, `point_board` and `ta_da` are ready in `cues.ts`. The stage plays the existing nearest cues until
   the animation agent's clips land.
 

@@ -15,6 +15,8 @@ import type { AskStep, GestureName, LessonScript, Step } from "@/lib/lesson/scri
 import type { BoardCommand, Expect } from "@/lib/ai/schema";
 import { caseCard, chalkText, phraseCard, S_CHARS, textHeight, wrap } from "./board";
 import { cueFallback, type SpeakingCue } from "./cues";
+import { SPEAKING_BUDDY } from "./character";
+import { countSentences } from "@/lib/lesson/script";
 import type { KeyPhrase, LearnerTurn, PlaceKind, SpeakingUnit, UseCase } from "./schema";
 
 /** Uzbek caption style: o‘/g‘ with ‘ (U+2018), the tutuq belgisi with ’ (U+2019); speechText() maps both back */
@@ -71,8 +73,20 @@ export function turnExpect(t: LearnerTurn): Expect {
   return { kind: "phrase", answer: fillName(t.model), accept: [...t.accept, ...(t.traps ?? []).map((x) => x.said)], prompt: TYPE_HINT };
 }
 
-const PRAISE = ["Zo‘r! Xuddi shunday.", "Ajoyib, juda tabiiy chiqdi!", "Barakalla, aynan shunday deyiladi."];
+/** speaking-buddy's own reactions (character.ts SPEAKING_BUDDY, Uzbek side): praise after a right answer */
+const PRAISE = SPEAKING_BUDDY.reactions.praise.map((r) => uzLine(r.uz));
 const RETRY = "Yaqin! Yana bir bor ayt.";
+
+/** after a miss: his "correct" reaction with the model said the Uzbek-voice way ("Yaqin! Eshit: hay."), ≤ 2 sentences */
+export function retryLine(modelSounds: string, k: number): string {
+  const model = ensureEnd(firstSentences(modelSounds, 1));
+  const list = SPEAKING_BUDDY.reactions.correct;
+  for (let j = 0; j < list.length; j++) {
+    const line = uzLine(list[(k + j) % list.length].uz).replace("{model}", model);
+    if (countSentences(line) <= 2) return line;
+  }
+  return RETRY;
+}
 
 function phraseSteps(unit: SpeakingUnit, p: KeyPhrase, i: number, cases: UseCase[]): Step[] {
   const id = `p${i + 1}`;
@@ -107,7 +121,7 @@ function phraseSteps(unit: SpeakingUnit, p: KeyPhrase, i: number, cases: UseCase
     expect: phraseExpect(p),
     hints: [say(p.how.tip_uz ?? p.when_uz), say(`Sekin, bo'g'inma-bo'g'in: ${r}.`)],
     right: PRAISE[i % PRAISE.length],
-    wrong: RETRY,
+    wrong: retryLine(r, i),
     answerMode: "voice",
     skills: [unit.id],
   };
@@ -156,7 +170,7 @@ function dialogueSteps(unit: SpeakingUnit, startIndex: number): Step[] {
         expect: turnExpect(l),
         hints: [say(l.hint_uz), say(`Masalan: ${reading(fillName(l.model_sounds))}.`)],
         right: PRAISE[k % PRAISE.length],
-        wrong: RETRY,
+        wrong: retryLine(reading(fillName(l.model_sounds)), k),
         answerMode: "voice",
         skills: [unit.id],
       });
@@ -196,7 +210,7 @@ export function speakingFinalScript(units: SpeakingUnit[], last: SpeakingUnit): 
       expect: turnExpect(turn),
       hints: [say(turn.hint_uz), say(`Masalan: ${reading(fillName(turn.model_sounds))}.`)],
       right: PRAISE[k % PRAISE.length],
-      wrong: RETRY,
+      wrong: retryLine(reading(fillName(turn.model_sounds)), k),
       answerMode: "voice",
       skills: [u.id],
     });

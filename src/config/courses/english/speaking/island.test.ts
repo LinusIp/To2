@@ -1,12 +1,24 @@
-// The speaking units on the English island: skill list, stops, unlocks, links. Maths and the other islands unchanged.
-import { describe, expect, it } from "vitest";
+// The speaking units on the English island: skill list, stops, unlocks, links (maths and the other islands unchanged),
+// and their one fixed tutor, speaking-buddy.
+import { describe, expect, it, vi } from "vitest";
+
+// @/lib/ai → @/lib/env → cloudflare:workers: only the voice lookup is used here
+vi.mock("@/lib/env", () => ({ getEnv: () => ({}), isMock: () => true }));
 import { CURRICULA, SPEAKING_CURRICULUM, findCourseSection } from "@/data/curricula";
 import { SKILL_GRAPHS, SKILLS, ENGLISH_SKILLS, getSkill } from "@/data/skills";
 import { TOWER_KASRLAR } from "@/config/towers";
 import { buildTower, finalHref, lessonHref, sectionSlug } from "@/lib/learning/tower";
-import { speakingPath } from ".";
 import { SPEAKING_SECTIONS, SPEAKING_SKILLS, speakingSectionOf } from "./skills";
-import { SPEAKING_TUTOR } from "./tutor";
+import { SPEAKING_CAST, SPEAKING_TUTOR_ID } from "./tutor";
+import { SPEAKING_TUTOR_3D } from "./tutor3d";
+import { SPEAKING_BUDDY, SPEAKING_CHARACTER_ID } from "./character";
+import { SPEAKING_VOICES } from "./voice";
+import { casesOf, speakingPath, speakingUnit } from ".";
+import { retryLine, speakingScript, uzLine } from "./lesson";
+import { EXTRA_TUTOR_TTS, voiceIdFor } from "@/lib/ai";
+import type { AppEnv } from "@/lib/env";
+import { CHARACTERS } from "@/config/characters";
+import { TRIPO_IDS, countSentences } from "@/lib/lesson/script";
 
 const ingliz = SPEAKING_CURRICULUM;
 const [S1, S2, S3] = SPEAKING_SECTIONS;
@@ -36,8 +48,43 @@ describe("speaking skills", () => {
     expect(getSkill("sp-greet-hello")?.subject).toBe("ingliz");
   });
 
-  it("the default tutor plays them (the one switch is off)", () => {
-    expect(SPEAKING_TUTOR).toBeNull();
+});
+
+describe("speaking tutor: always speaking-buddy", () => {
+  it("the cast is speaking-buddy: his id, working name and his own portraits", () => {
+    expect(SPEAKING_TUTOR_ID).toBe(SPEAKING_CHARACTER_ID);
+    expect(SPEAKING_CAST.id).toBe("speaking-buddy");
+    expect(SPEAKING_CAST.name).toBe(SPEAKING_BUDDY.workingName);
+    for (const src of Object.values(SPEAKING_CAST.art)) expect(src).toMatch(/^\/characters\/speaking-buddy_[a-z0-9]+_(face|half)\.webp$/);
+  });
+
+  it("the 3D hook is empty until the animation branch plugs in (his portrait stands in)", () => {
+    expect(SPEAKING_TUTOR_3D).toBeNull();
+  });
+
+  it("he speaks with Mirzaev on lison-v2, never another tutor's voice", () => {
+    expect(voiceIdFor("speaking-buddy", {} as AppEnv)).toBe(SPEAKING_VOICES.uz.voiceId);
+    expect(EXTRA_TUTOR_TTS["speaking-buddy"]).toEqual({ model: "lison-v2", speed: 1 });
+    // the board tutors keep their own voices
+    expect(voiceIdFor("lola", {} as AppEnv)).not.toBe(SPEAKING_VOICES.uz.voiceId);
+  });
+
+  it("he is not in the tutor picker nor a board (Tripo) tutor", () => {
+    expect(CHARACTERS.some((c) => (c.id as string) === "speaking-buddy")).toBe(false);
+    expect((TRIPO_IDS as readonly string[]).includes("speaking-buddy")).toBe(false);
+  });
+
+  it("lessons praise and recast with his own lines (≤ 2 sentences, the model said the Uzbek-voice way)", () => {
+    const praise = SPEAKING_BUDDY.reactions.praise.map((r) => uzLine(r.uz));
+    const unit = speakingUnit("sp-greet-hello")!;
+    const asks = speakingScript(unit, casesOf).steps.filter((s) => s.kind === "ask");
+    expect(asks.length).toBeGreaterThan(2);
+    for (const a of asks) {
+      expect(praise).toContain(a.right);
+      expect(countSentences(a.wrong)).toBeLessThanOrEqual(2);
+    }
+    expect(asks[0].wrong).toMatch(/hay\.$/i);
+    expect(retryLine("hay", 0)).toBe(uzLine(SPEAKING_BUDDY.reactions.correct[0].uz).replace("{model}", "hay."));
   });
 });
 

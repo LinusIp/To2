@@ -1,13 +1,14 @@
 // /speaking/<unitId>[?final=1] — an English speaking unit on the lesson stage (StageLesson + board), no LLM needed:
 // the tutor writes each key phrase, shows where to use it (real-world case cards), the learner says it (mic or typed),
 // then the unit's dialogue. `?final=1` = the castle stop: one dialogue turn from every unit of the section.
-// Opened from the English island (src/lib/learning/tower.ts lessonHref / finalHref).
+// Opened from the English island (src/lib/learning/tower.ts lessonHref / finalHref). The tutor is ALWAYS speaking-buddy
+// (SPEAKING_CAST, speaking/tutor.ts): never the learner's maths tutor.
 import { notFound } from "next/navigation";
 import StageLesson from "@/components/lesson/stage/StageLesson";
 import { casesOf, speakingUnit } from "@/config/courses/english/speaking";
 import { speakingFinalScript, speakingScript } from "@/config/courses/english/speaking/lesson";
 import { speakingSectionOf } from "@/config/courses/english/speaking/skills";
-import { SPEAKING_TUTOR } from "@/config/courses/english/speaking/tutor";
+import { SPEAKING_CAST } from "@/config/courses/english/speaking/tutor";
 import { sectionSlug } from "@/lib/learning/tower";
 
 export default async function SpeakingPage({ params, searchParams }: { params: Promise<{ unitId: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
@@ -30,5 +31,5 @@ export default async function SpeakingPage({ params, searchParams }: { params: P
     : speakingScript(unit, casesOf);
   // `?speed=2..4` speeds the captions-only voice up (e2e, demos); 1 by default
   const speed = Math.min(4, Math.max(1, Number(sp.speed) || 1));
-  return <StageLesson script={script} skillId={unit.id} speed={speed} backHref={backHref} tutor={SPEAKING_TUTOR ?? undefined} />;
+  return <StageLesson script={script} skillId={unit.id} speed={speed} backHref={backHref} cast={SPEAKING_CAST} />;
 }

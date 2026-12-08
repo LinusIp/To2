@@ -3,8 +3,9 @@
 // lison-v2 are multilingual (34 languages incl. en + uz), so the same voice reads Uzbek with language "uz" and English
 // with language "en". Clips: voice-test/speaking/ (git-ignored, local only).
 //
-// Nothing plays these yet: the stage still speaks with the board tutor's voice. When the speaking voice is wired in,
-// use `uz` for the Uzbek lines and `en` for the English phrases (and switch `en` if the owner prefers a native voice).
+// Speaking lessons play `uz` today: /api/tts?voice=speaking-buddy → Mirzaev on lison-v2 (src/lib/ai/index.ts), for every
+// line (the scripts spell English the Uzbek-voice way). Reading English lines with `en` is a later step (and switch
+// `en` if the owner prefers a native voice).
 
 export interface SpeakingVoice {
   voiceId: string;
