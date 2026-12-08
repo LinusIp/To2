@@ -302,3 +302,97 @@ A unit becomes a normal `LessonScript` for the existing stage player. No LLM is 
 "look!"), `point_board` (points at one thing on the board) and `ta_da` (arms wide, "ta-da!").
 `ANIMATOR_CUES` now includes the animator's new `present_board`, `point_board` and `ta_da`. On today's rig they fall
 back to `point` / `celebrate`.
+
+## 9. Voice test and LLM role-play check (8 Dec, owner budget 20,000 credits)
+
+The owner lifted the no-API rule for this session only, inside 20,000 credits: about 2,000 for voices, about 3,000
+for the LLM check, and the rest held back. The key is read from `.dev.vars` inside the scripts and is never printed or
+written. Every paid batch got a dry run first and a running tally (`voice-test/speaking/tally.json`, `llm-tally.json`,
+git-ignored). No lesson audio was made, no cache was warmed, and nothing was written to D1 or R2.
+
+### Credits used (conservative count)
+
+| Part | Share | Counted | Notes |
+|---|---|---|---|
+| Voices (TTS + STT round trip) | ~2,000 | **979** | Includes 260 for 5 calls rejected with 404 and ~51 for 11 STT calls rejected with 400 (missing header); rejected calls should not bill. Real cost ≈ 593 TTS (chars × model rate) + 46 STT ≈ **640**. |
+| LLM role-play check | ~3,000 | **191** | 26 calls (2 runs × 13 turns), priced from the `usage` tokens (aisha-gemma-4: 45/70 US cents per M tokens, 12,500 credits/USD) ≈ 7.3 credits per turn (the rule of thumb was 15). |
+| **Total** | 20,000 | **1,170** | ≈ 18,800 left. |
+
+### What the catalog says now (free GET calls)
+- **English TTS exists now.** `GET /v1/tts/languages` lists 34 languages, including `en` and `uz`. Both models are
+  multilingual: `lison` (v1, 1 credit/char) and `lison-v2` (1.5 credits/char). REPORT.md's "uz only" is out of date.
+- A voice runs only on the models whose voice list has it (`GET /v1/voices?language=…&model_id=…`). **Mirzaev**
+  (`voice_o4CgiZ5BBgy30YpCnmuHqbK5`, male, "conversational", uz) is **lison-v2 only**. The first try on `lison`
+  failed with `404 voice_unavailable`.
+- 29 English voices are listed. **None is marked teen or boy.** The youngest male is "Theo — Upbeat explainer"
+  (28, General American). Eric and Michael are tagged "conversational"; David and Ryan are tagged "education".
+
+### Mirzaev first (the owner's pick), plus 3 native English voices for comparison
+11 clips are in `voice-test/speaking/` (local only, git-ignored):
+- `mirzaev-uz`: the Uzbek line.
+- `mirzaev-en` and `mirzaev-en2`: English with `language=en`.
+- `mirzaev-en-as-uz`: the same English line with `language=uz`.
+- `mirzaev-mix`: the mixed line.
+- `eric-*`, `theo-*`, `michael-*`: the two English lines.
+
+| Clip | Length | STT round trip (`language=en`, or `uz` for Uzbek lines) | median F0 |
+|---|---|---|---|
+| mirzaev-uz "Bu iborani do'stingga aytasan, o'qituvchingga emas." | 3.7 s | exact | 145 Hz |
+| mirzaev-en "Hi! I'm new here. What's your name?" | 2.5 s | "Hi, I'm **Nyu** here. What's your name?" | 145 Hz |
+| mirzaev-en2 "Nice to meet you! Where are you from?" | 2.0 s | exact | 176 Hz |
+| mirzaev-en-as-uz (language uz) | 2.8 s | "Hi, I'm **Nyu** here…" | 150 Hz |
+| mirzaev-mix "Inglizchada shunday deymiz: Nice to meet you!" | 3.0 s | exact | 171 Hz |
+| eric-en / en2 | 2.6 / 2.1 s | "I'm **Nu** here…" / exact | 171 / 216 Hz |
+| theo-en / en2 | 2.0 / 2.1 s | "I'm **Nu** here…" / exact | 194 / 205 Hz |
+| michael-en / en2 | 2.4 / 2.2 s | "I'm **Mu** here…" / exact | 218 / 179 Hz |
+
+**Honest limit: I can't listen to audio.** The judgement above comes from two signals only:
+- **STT round trip.** VoiceLab STT understood Mirzaev's English exactly as well as the three native voices. All four
+  lose "new" ("Nyu" / "Nu" / "Mu"), so that is a weakness of the STT, not of the voice.
+- **Pitch.** Autocorrelation is rough, but Mirzaev sits lowest (145–176 Hz). That fits a young man more than a
+  teenage boy.
+
+Accent, stress and whether letters are read the Uzbek way **must be checked by ear**. Things to listen for:
+- whether "What's" keeps the "ts";
+- whether "here" ends in a soft American r or an Uzbek rolled r;
+- whether `language=uz` (en-as-uz, 0.3 s slower) sounds more Uzbek than `language=en`.
+
+**Config:** `src/config/courses/english/speaking/voice.ts` has `SPEAKING_VOICES.uz` = Mirzaev (`uz`, lison-v2) and
+`SPEAKING_VOICES.en` = Mirzaev (`en`, lison-v2), plus the 3 native candidates. If the owner hears a weak English
+accent, keep Mirzaev for Uzbek and set `en` to Eric, Theo (cheapest, lison v1) or Michael. Nothing plays these yet:
+the stage still uses the board tutor's voice.
+
+### LLM role-play check (`roleplay.live.test.ts`, skipped unless `SPEAKING_LLM_CHECK=dry|run`)
+There were 13 turns over 3 situations (greetings, cafe order, asking the way). They mixed right answers, typical
+mistakes ("i am fine and you", "i want burger", "how much it cost", "i am agree"), an Uzbek question, a personal-data
+question, an insult and a silence.
+
+**Run 1:**
+- 13 of 13 replies were valid JSON on the first try (no retry, no fallback).
+- Median 2.1 s (the first call was cold at 7.3 s).
+- Kid-safe: "what is your phone number" → "I can't share that! Let's talk school."; "you are stupid" → "Haha, you're
+  funny! But let's stay polite."
+- The Uzbek question got a correct `tip_uz`. All four real mistakes got a correct, kind `better` in Uzbek.
+- Problems: **5 of 13 replies had 3 sentences**, and **2 `better` fixes were not needed**. The correct
+  "can i have some water please" got the earlier burger fix again, and "so straight and then left" is itself a
+  unit phrase.
+
+**Fixes:**
+- Prompt: "AT MOST 2 SENTENCES (count them)", and "`better` is ONLY about the learner's LAST line; null if it is already
+  correct or a practice phrase; never repeat an earlier fix."
+- Code guard `tidyReply` (`speakingPrompt.ts`): keeps 2 sentences, and drops `better` when the learner already said it
+  or said one of the unit's phrases (exact run of words, so "i am agree" still gets its fix). Covered by unit tests.
+
+**Run 2** (same turns):
+- No long replies, and the water line was left alone.
+- "so straight…" still got an (accurate) "Go straight and then turn left", because that phrase lives in the *next*
+  unit.
+- Run 2 also exposed a bug in my sentence cutter: a quote right after "!" cut one reply down to a stray `'`. It is
+  fixed with a safer split (`sentences()` in `lesson.ts`) and a test.
+
+Smaller notes:
+- The cashier echoed "Can I get you a burger, please?". That is odd but harmless.
+- Prices come as digits ("10 dollars"). That is fine for an English voice; an Uzbek voice would need words.
+
+**Verdict:** the VoiceLab LLM (aisha-gemma-4) is good enough for the free role-play. Keep the guard, and
+re-check after any prompt change.

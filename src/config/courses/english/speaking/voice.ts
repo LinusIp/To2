@@ -1,0 +1,26 @@
+// Voices of the speaking tutor (VoiceLab; ids are not secrets). Owner's pick 8 Dec 2026: "Mirzaev" (Conversational).
+// Test (docs/plan/speaking/scripts-report.md §9): Mirzaev exists only on model lison-v2 (1.5 credits/char); lison and
+// lison-v2 are multilingual (34 languages incl. en + uz), so the same voice reads Uzbek with language "uz" and English
+// with language "en". Clips: voice-test/speaking/ (git-ignored, local only).
+//
+// Nothing plays these yet: the stage still speaks with the board tutor's voice. When the speaking voice is wired in,
+// use `uz` for the Uzbek lines and `en` for the English phrases (and switch `en` if the owner prefers a native voice).
+
+export interface SpeakingVoice {
+  voiceId: string;
+  name: string;
+  model: "lison" | "lison-v2";
+  language: "uz" | "en";
+}
+
+export const SPEAKING_VOICES: { uz: SpeakingVoice; en: SpeakingVoice } = {
+  uz: { voiceId: "voice_o4CgiZ5BBgy30YpCnmuHqbK5", name: "Mirzaev", model: "lison-v2", language: "uz" },
+  en: { voiceId: "voice_o4CgiZ5BBgy30YpCnmuHqbK5", name: "Mirzaev", model: "lison-v2", language: "en" },
+};
+
+/** native English voices voiced in the same test, for an A/B listen against Mirzaev's English */
+export const ENGLISH_VOICE_CANDIDATES: SpeakingVoice[] = [
+  { voiceId: "voice_EI0IsJ4uXYLbzMt7T5M4ylCT", name: "Eric", model: "lison-v2", language: "en" },
+  { voiceId: "voice_ba626fc6-18c5-408f-8376-d49b95047bd7", name: "Theo — Upbeat explainer", model: "lison", language: "en" },
+  { voiceId: "voice_fh1Saw85TbMMscaDD9sZKe4-", name: "Michael", model: "lison-v2", language: "en" },
+];

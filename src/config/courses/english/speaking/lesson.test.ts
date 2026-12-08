@@ -124,3 +124,17 @@ describe("phrase answers", () => {
     expect(reading("(th)enk yu")).toBe("thenk yu");
   });
 });
+
+describe("role-play reply guards (live LLM check, 8 Dec)", () => {
+  it("keeps 2 sentences and drops a fix the learner did not need", async () => {
+    const { tidyReply } = await import("../speakingPrompt");
+    const unit = SPEAKING.units.find((u) => u.id === "sp-way-directions")!;
+    const r = tidyReply({ reply: "Yes! Go straight. Then left. Is it far?", cue: "nod", better: { try: "Go straight and then turn left.", why_uz: "x" } }, "so straight and then left", unit);
+    expect(r.reply).toBe("Yes! Go straight.");
+    expect(r.better).toBeNull();
+    // live run 2: a quote right after "!" used to cut the reply down to a stray "'"
+    expect(tidyReply({ reply: "It means 'Yaxshiman, rahmat'. 'I'm fine, thanks!' Try it!", cue: "nod" }, "nima degani").reply).toBe("It means 'Yaxshiman, rahmat'. 'I'm fine, thanks!'");
+    const keep = tidyReply({ reply: "Sure.", cue: "nod", better: { try: "I agree.", why_uz: "x" } }, "i am agree", unit);
+    expect(keep.better?.try).toBe("I agree.");
+  });
+});

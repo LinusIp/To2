@@ -22,14 +22,18 @@ export function uzLine(t: string): string {
   return t.replace(/([oOgG])'/g, "$1‘").replace(/'/g, "’").replace(/\s+/g, " ").trim();
 }
 
+/** sentences of a text: a cut after . ! ? (plus any closing quote / bracket) and a space; nothing is dropped */
+export function sentences(t: string): string[] {
+  return t
+    .trim()
+    .split(/(?<=[.!?]['"’”)]*)\s+/)
+    .map((x) => x.trim())
+    .filter(Boolean);
+}
+
 /** at most `n` sentences (the stage's rule: a spoken line is ≤ 2 sentences) */
 export function firstSentences(t: string, n = 2): string {
-  const parts = t.match(/[^.!?]+(?:[.!?]+(?=\s|$)|$)/g) ?? [t];
-  return parts
-    .slice(0, n)
-    .map((s) => s.trim())
-    .join(" ")
-    .trim();
+  return sentences(t).slice(0, n).join(" ");
 }
 
 /** an English phrase as the Uzbek voice should read it ("nays tu MIIT yu" → "nays tu miit yu") */
