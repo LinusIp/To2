@@ -148,6 +148,12 @@ export interface PhraseCard {
  * never crosses the phrase lines (the Uzbek line can run the whole board width, so there is no way round them).
  */
 export const ARROW_GAP = 46;
+/**
+ * The lowest the speaking board writes (flat y). Below it, the left of the board is at the tutor's head and hands when he
+ * stands at the front on a phone: the stage then moves him left to clear the chalk, past the screen edge (8 Dec, cut in
+ * half on phones). src/components/stage/tutorChalk.test.ts checks every unit.
+ */
+export const BOARD_BOTTOM = 580;
 /** a case card's height below its top: sketch, its name, A line, B line */
 const CASE_H = SKETCH.h + 8 + 3 * textHeight("x", "s") + 12;
 
@@ -175,7 +181,7 @@ export function phraseCard(p: KeyPhrase, key = ""): PhraseCard {
   y += textHeight("x", "s") + 10;
   chalk.push({ op: "line", id: `${key}ph-line`, from: [X0 - 10, y], to: [960, y] });
   // a long phrase card (wrapped Uzbek line) leaves less room: the arrow gets shorter, the cards stay on the board
-  const arrowGap = Math.max(18, Math.min(ARROW_GAP, Math.floor(618 - y - CASE_H)));
+  const arrowGap = Math.max(18, Math.min(ARROW_GAP, Math.floor(BOARD_BOTTOM - y - CASE_H)));
   return { chalk, caseTop: Math.round(y + arrowGap), arrowGap };
 }
 

@@ -57,7 +57,7 @@ export const FIRST_STEPS_UNITS: SpeakingUnit[] = [
       {
         id: "greet-fine-thanks",
         en: "I'm fine, thanks. And you?",
-        uz: "Yaxshi, rahmat. O'zing-chi? / O'zingiz-chi?",
+        uz: "Yaxshi, rahmat. Sen-chi? / Siz-chi?",
         register: "neutral",
         audience: ["anyone"],
         when_uz: "Kimdir \"How are you?\" deb so'raganda. Oxirida savolni qaytarish — odob.",

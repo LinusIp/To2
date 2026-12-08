@@ -8,6 +8,8 @@ import { inkFor } from "@/components/board/ink";
 import { PHONE_FRAME, SPOTS_IMG, TUTOR_HEIGHT, flatToImage, frontSpot, restView } from "./geometry";
 import { ENVELOPE_AT_TUTOR_HEIGHT, ENVELOPE_HEIGHT, frontEnvelope } from "./tutorEnvelope";
 import type { LessonScript } from "@/lib/lesson/script";
+import { SPEAKING_UNITS, casesOf } from "@/config/courses/english/speaking";
+import { speakingScript } from "@/config/courses/english/speaking/lesson";
 
 type Box = { x0: number; x1: number; y0: number; y1: number };
 const realHeight = (TUTOR_HEIGHT * ENVELOPE_HEIGHT) / ENVELOPE_AT_TUTOR_HEIGHT;
@@ -46,7 +48,9 @@ describe("the tutor never covers chalk while the learner reads (QA B4)", () => {
   const cw = 390;
   const ch = 532;
   const view = restView(cw, ch);
-  for (const script of Object.values(LESSON_SCRIPTS)) {
+  // every bundled maths lesson and every English speaking unit (speaking-buddy, 8 Dec: he was cut at the phone's left edge)
+  const scripts: LessonScript[] = [...Object.values(LESSON_SCRIPTS), ...SPEAKING_UNITS.map((u) => speakingScript(u, casesOf))];
+  for (const script of scripts) {
     it(`${script.skillId}: at every step the reading spot keeps every tutor's envelope off the chalk`, () => {
       for (const board of boards(script)) {
         const chalk = chalkBoxes(board);

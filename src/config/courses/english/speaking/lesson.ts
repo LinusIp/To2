@@ -13,7 +13,7 @@
 // checked by match.ts (words in order, small typos ok; typical mistakes still count).
 import type { AskStep, GestureName, LessonScript, Step } from "@/lib/lesson/script";
 import type { BoardCommand, Expect } from "@/lib/ai/schema";
-import { caseCard, chalkText, phraseCard, S_CHARS, textHeight, wrap } from "./board";
+import { BOARD_BOTTOM, caseCard, chalkText, phraseCard, S_CHARS, textHeight, wrap } from "./board";
 import { cueFallback, type SpeakingCue } from "./cues";
 import { SPEAKING_BUDDY } from "./character";
 import { countSentences } from "@/lib/lesson/script";
@@ -148,7 +148,7 @@ function dialogueSteps(unit: SpeakingUnit, startIndex: number): Step[] {
     const t = wrap(chalkText(text), S_CHARS);
     const h = textHeight(t, "s");
     const chalk: BoardCommand[] = [];
-    if (y + h > 610) {
+    if (y + h > BOARD_BOTTOM) {
       chalk.push({ op: "erase", target: "all" }, { op: "write", id: `d-title-${row}`, x: 40, y: TOP, text: title, size: "s", color: "yellow" });
       y = TOP + titleH;
     }
@@ -223,7 +223,7 @@ export function speakingFinalScript(units: SpeakingUnit[], last: SpeakingUnit): 
     const t = wrap(chalkText(`A: ${fillName(turn.model)}`), S_CHARS);
     const h = textHeight(t, "s");
     const chalk: BoardCommand[] = [];
-    if (y + h > 610) {
+    if (y + h > BOARD_BOTTOM) {
       chalk.push({ op: "erase", target: "all" });
       y = 22;
     }
