@@ -43,7 +43,7 @@ The dev server also creates the tables on its own (`src/db/client.ts` BOOTSTRAP)
 applies it remotely with `--remote`, through `scripts/release.mjs`, as usual.
 
 ### Tests
-- **vitest, 83 tests:** `src/lib/auth/auth.test.ts` (44: hashing, tokens, throttle, consent rules, sign-up/login/reset/consent/delete/fallback); `merge.test.ts` (13: XP, best mastery, moved attempts, streak recount, tutor kept, idempotent, parallel); `email/email.test.ts` (7); `src/app/api/auth/routes.test.ts` (19: every route with D1 in memory, Origin check, 429, cookies, Google mock round trip).
+- **vitest, 76 tests:** `src/lib/auth/auth.test.ts` (37: hashing, tokens, throttle, consent rules, sign-up/login/reset/consent/delete/fallback); `merge.test.ts` (13: XP, best mastery, moved attempts, streak recount, tutor kept, idempotent, parallel); `email/email.test.ts` (7); `src/app/api/auth/routes.test.ts` (19: every route with D1 in memory, Origin check, 429, cookies, Google mock round trip).
 - **Neighbouring tests, still green:** report, progress server, server helpers, TTS and tutor routes, dev reports. That is 156 tests in all.
 - `node scripts/tsc-ci.mjs`: no new type errors.
 - **Browser, mock mode, own port 5231, no `.dev.vars`:** Welcome («Menda hisob bor») → a guest finishes a lesson → save card → «Profil yarat» → age 12 → name → email+password → parent email → «Ota-onangga xat yubordik». Then the consent link from `/dev/mail` → «Roziman» (the child's verify email is sent on consent) → `/hisob` shows «Berilgan» → verify link → log out → Welcome → «Menda hisob bor» → log in → `/home`. Settings shows the Hisob row (and no «Boshidan boshlash» for an account). `/hisobni-ochirish` → confirm → deleted, and a new login is refused. No server errors.
