@@ -1,0 +1,838 @@
+{
+ "source_welded": {
+  "verts": 10794,
+  "tris": 22523,
+  "open_edges": 603,
+  "fin_edges": 1204,
+  "nonmanifold_edges": 1807,
+  "islands": 39
+ },
+ "duplicate_shells": [
+  {
+   "faces": 341,
+   "min": [
+    -0.5,
+    -0.025,
+    0.586
+   ],
+   "max": [
+    -0.379,
+    0.082,
+    0.667
+   ]
+  },
+  {
+   "faces": 167,
+   "min": [
+    -0.13,
+    -0.074,
+    0.779
+   ],
+   "max": [
+    -0.075,
+    0.035,
+    0.849
+   ]
+  },
+  {
+   "faces": 92,
+   "min": [
+    -0.079,
+    -0.09,
+    0.812
+   ],
+   "max": [
+    -0.02,
+    -0.063,
+    0.837
+   ]
+  },
+  {
+   "faces": 52,
+   "min": [
+    -0.023,
+    -0.099,
+    0.803
+   ],
+   "max": [
+    0.027,
+    -0.066,
+    0.85
+   ]
+  },
+  {
+   "faces": 144,
+   "min": [
+    -0.032,
+    -0.114,
+    0.891
+   ],
+   "max": [
+    0.032,
+    -0.079,
+    0.936
+   ]
+  },
+  {
+   "faces": 32,
+   "min": [
+    -0.119,
+    0.019,
+    0.763
+   ],
+   "max": [
+    -0.098,
+    0.041,
+    0.782
+   ]
+  },
+  {
+   "faces": 92,
+   "min": [
+    0.021,
+    -0.09,
+    0.812
+   ],
+   "max": [
+    0.079,
+    -0.063,
+    0.837
+   ]
+  },
+  {
+   "faces": 172,
+   "min": [
+    0.075,
+    -0.074,
+    0.779
+   ],
+   "max": [
+    0.13,
+    0.035,
+    0.849
+   ]
+  },
+  {
+   "faces": 380,
+   "min": [
+    0.379,
+    -0.025,
+    0.589
+   ],
+   "max": [
+    0.5,
+    0.082,
+    0.667
+   ]
+  },
+  {
+   "faces": 32,
+   "min": [
+    0.098,
+    0.019,
+    0.763
+   ],
+   "max": [
+    0.119,
+    0.041,
+    0.782
+   ]
+  }
+ ],
+ "duplicate_faces_dropped": 1504,
+ "specks_dropped": 372,
+ "cleaned": {
+  "verts": 15389,
+  "tris": 26462,
+  "open_edges": 0,
+  "fin_edges": 0,
+  "nonmanifold_edges": 0,
+  "islands": 1099
+ },
+ "restored_sheets": {
+  "clusters": [
+   {
+    "faces": 22,
+    "area_cm2": 141.6,
+    "centre": [
+     -0.0,
+     0.086,
+     0.447
+    ]
+   },
+   {
+    "faces": 1,
+    "area_cm2": 4.6,
+    "centre": [
+     0.144,
+     0.078,
+     0.045
+    ]
+   },
+   {
+    "faces": 1,
+    "area_cm2": 8.1,
+    "centre": [
+     -0.045,
+     0.154,
+     0.852
+    ]
+   },
+   {
+    "faces": 1,
+    "area_cm2": 6.6,
+    "centre": [
+     -0.311,
+     0.035,
+     0.578
+    ]
+   },
+   {
+    "faces": 2,
+    "area_cm2": 4.5,
+    "centre": [
+     -0.018,
+     0.086,
+     0.353
+    ]
+   },
+   {
+    "faces": 1,
+    "area_cm2": 2.3,
+    "centre": [
+     0.025,
+     0.089,
+     0.353
+    ]
+   },
+   {
+    "faces": 1,
+    "area_cm2": 8.3,
+    "centre": [
+     0.121,
+     0.075,
+     0.851
+    ]
+   },
+   {
+    "faces": 3,
+    "area_cm2": 5.9,
+    "centre": [
+     0.108,
+     0.103,
+     0.959
+    ]
+   },
+   {
+    "faces": 3,
+    "area_cm2": 6.5,
+    "centre": [
+     0.106,
+     0.086,
+     0.968
+    ]
+   },
+   {
+    "faces": 1,
+    "area_cm2": 2.2,
+    "centre": [
+     -0.024,
+     -0.027,
+     0.623
+    ]
+   },
+   {
+    "faces": 2,
+    "area_cm2": 9.6,
+    "centre": [
+     0.163,
+     0.004,
+     0.057
+    ]
+   },
+   {
+    "faces": 1,
+    "area_cm2": 10.4,
+    "centre": [
+     0.153,
+     0.052,
+     0.047
+    ]
+   }
+  ],
+  "skipped": [],
+  "topology_after": {
+   "verts": 15507,
+   "tris": 26650,
+   "open_edges": 0,
+   "fin_edges": 0,
+   "nonmanifold_edges": 0,
+   "islands": 1111
+  }
+ },
+ "orient_flipped": 8240,
+ "caps_projected": {
+  "faces": 1381,
+  "one_colour": 1335
+ },
+ "caps_matched": {
+  "regions": 300,
+  "faces_recoloured": 86
+ },
+ "joint_cuts": 11510,
+ "after_joint_loops": {
+  "verts": 21191,
+  "tris": 38018,
+  "open_edges": 0,
+  "fin_edges": 0,
+  "nonmanifold_edges": 0,
+  "islands": 1111
+ },
+ "finger_caps": 514,
+ "final_topology": {
+  "verts": 21931,
+  "tris": 39426,
+  "open_edges": 0,
+  "fin_edges": 0,
+  "nonmanifold_edges": 0,
+  "islands": 1129
+ },
+ "filled_texels": 11818095,
+ "face_texels": 170524,
+ "src_normals_faces": 31040,
+ "mouth_m": [
+  -0.0328,
+  0.0282,
+  0.7265,
+  0.743
+ ],
+ "mouth_painted_out_texels": 2753,
+ "mouth_quad": [
+  -0.0388,
+  0.0342,
+  0.7205,
+  0.749,
+  -0.0772
+ ],
+ "eyes": {
+  "L": {
+   "min": [
+    -0.0706,
+    -0.0701,
+    0.7655
+   ],
+   "max": [
+    -0.0305,
+    -0.0559,
+    0.8075
+   ]
+  },
+  "R": {
+   "min": [
+    0.031,
+    -0.0701,
+    0.7655
+   ],
+   "max": [
+    0.0711,
+    -0.0559,
+    0.8075
+   ]
+  }
+ },
+ "weights": {
+  "groups": 52,
+  "max_influences": 2,
+  "per_region_verts": {
+   "leg": 5052,
+   "arm": 4652,
+   "head": 3371,
+   "torso": 8856
+  }
+ },
+ "bones": {
+  "Hips": {
+   "head_px": [
+    0.0,
+    15.4,
+    277.2
+   ],
+   "len_px": 46.2,
+   "parent": null
+  },
+  "Spine": {
+   "head_px": [
+    0.0,
+    15.4,
+    323.4
+   ],
+   "len_px": 61.6,
+   "parent": "Hips"
+  },
+  "Spine1": {
+   "head_px": [
+    0.0,
+    15.4,
+    385.0
+   ],
+   "len_px": 61.6,
+   "parent": "Spine"
+  },
+  "Spine2": {
+   "head_px": [
+    0.0,
+    15.4,
+    446.6
+   ],
+   "len_px": 77.0,
+   "parent": "Spine1"
+  },
+  "Neck": {
+   "head_px": [
+    0.0,
+    15.4,
+    523.6
+   ],
+   "len_px": 19.2,
+   "parent": "Spine2"
+  },
+  "Head": {
+   "head_px": [
+    0.0,
+    15.4,
+    542.9
+   ],
+   "len_px": 207.1,
+   "parent": "Neck"
+  },
+  "LeftShoulder": {
+   "head_px": [
+    27.0,
+    19.2,
+    504.4
+   ],
+   "len_px": 98.7,
+   "parent": "Spine2"
+  },
+  "LeftArm": {
+   "head_px": [
+    123.2,
+    21.6,
+    482.8
+   ],
+   "len_px": 86.2,
+   "parent": "LeftShoulder"
+  },
+  "LeftForeArm": {
+   "head_px": [
+    209.4,
+    21.6,
+    482.8
+   ],
+   "len_px": 87.8,
+   "parent": "LeftArm"
+  },
+  "LeftHand": {
+   "head_px": [
+    297.2,
+    21.6,
+    482.8
+   ],
+   "len_px": 28.9,
+   "parent": "LeftForeArm"
+  },
+  "LeftHandIndex1": {
+   "head_px": [
+    323.4,
+    -7.1,
+    502.0
+   ],
+   "len_px": 17.1,
+   "parent": "LeftHand"
+  },
+  "LeftHandIndex2": {
+   "head_px": [
+    340.5,
+    -7.1,
+    502.0
+   ],
+   "len_px": 13.1,
+   "parent": "LeftHandIndex1"
+  },
+  "LeftHandIndex3": {
+   "head_px": [
+    353.6,
+    -7.1,
+    502.0
+   ],
+   "len_px": 10.6,
+   "parent": "LeftHandIndex2"
+  },
+  "LeftHandMiddle1": {
+   "head_px": [
+    323.4,
+    12.5,
+    502.0
+   ],
+   "len_px": 24.9,
+   "parent": "LeftHand"
+  },
+  "LeftHandMiddle2": {
+   "head_px": [
+    348.3,
+    12.5,
+    502.0
+   ],
+   "len_px": 19.0,
+   "parent": "LeftHandMiddle1"
+  },
+  "LeftHandMiddle3": {
+   "head_px": [
+    367.3,
+    12.5,
+    502.0
+   ],
+   "len_px": 15.4,
+   "parent": "LeftHandMiddle2"
+  },
+  "LeftHandRing1": {
+   "head_px": [
+    323.4,
+    32.1,
+    502.0
+   ],
+   "len_px": 24.9,
+   "parent": "LeftHand"
+  },
+  "LeftHandRing2": {
+   "head_px": [
+    348.3,
+    32.1,
+    502.0
+   ],
+   "len_px": 19.0,
+   "parent": "LeftHandRing1"
+  },
+  "LeftHandRing3": {
+   "head_px": [
+    367.3,
+    32.1,
+    502.0
+   ],
+   "len_px": 15.4,
+   "parent": "LeftHandRing2"
+  },
+  "LeftHandPinky1": {
+   "head_px": [
+    323.4,
+    51.8,
+    502.0
+   ],
+   "len_px": 19.7,
+   "parent": "LeftHand"
+  },
+  "LeftHandPinky2": {
+   "head_px": [
+    343.1,
+    51.8,
+    502.0
+   ],
+   "len_px": 15.0,
+   "parent": "LeftHandPinky1"
+  },
+  "LeftHandPinky3": {
+   "head_px": [
+    358.2,
+    51.8,
+    502.0
+   ],
+   "len_px": 12.2,
+   "parent": "LeftHandPinky2"
+  },
+  "LeftHandThumb1": {
+   "head_px": [
+    311.9,
+    -9.2,
+    461.2
+   ],
+   "len_px": 19.3,
+   "parent": "LeftHand"
+  },
+  "LeftHandThumb2": {
+   "head_px": [
+    331.1,
+    -9.2,
+    461.2
+   ],
+   "len_px": 5.4,
+   "parent": "LeftHandThumb1"
+  },
+  "LeftHandThumb3": {
+   "head_px": [
+    336.5,
+    -9.2,
+    461.2
+   ],
+   "len_px": 4.6,
+   "parent": "LeftHandThumb2"
+  },
+  "LeftUpLeg": {
+   "head_px": [
+    57.8,
+    15.4,
+    257.9
+   ],
+   "len_px": 104.0,
+   "parent": "Hips"
+  },
+  "LeftLeg": {
+   "head_px": [
+    57.8,
+    11.5,
+    154.0
+   ],
+   "len_px": 88.6,
+   "parent": "LeftUpLeg"
+  },
+  "LeftFoot": {
+   "head_px": [
+    57.8,
+    15.4,
+    65.5
+   ],
+   "len_px": 71.6,
+   "parent": "LeftLeg"
+  },
+  "LeftToeBase": {
+   "head_px": [
+    57.8,
+    -42.4,
+    23.1
+   ],
+   "len_px": 50.0,
+   "parent": "LeftFoot"
+  },
+  "RightShoulder": {
+   "head_px": [
+    -27.0,
+    19.2,
+    504.4
+   ],
+   "len_px": 98.7,
+   "parent": "Spine2"
+  },
+  "RightArm": {
+   "head_px": [
+    -123.2,
+    21.6,
+    482.8
+   ],
+   "len_px": 86.2,
+   "parent": "RightShoulder"
+  },
+  "RightForeArm": {
+   "head_px": [
+    -209.4,
+    21.6,
+    482.8
+   ],
+   "len_px": 87.8,
+   "parent": "RightArm"
+  },
+  "RightHand": {
+   "head_px": [
+    -297.2,
+    21.6,
+    482.8
+   ],
+   "len_px": 28.9,
+   "parent": "RightForeArm"
+  },
+  "RightHandIndex1": {
+   "head_px": [
+    -323.4,
+    -7.1,
+    502.0
+   ],
+   "len_px": 17.1,
+   "parent": "RightHand"
+  },
+  "RightHandIndex2": {
+   "head_px": [
+    -340.5,
+    -7.1,
+    502.0
+   ],
+   "len_px": 13.1,
+   "parent": "RightHandIndex1"
+  },
+  "RightHandIndex3": {
+   "head_px": [
+    -353.6,
+    -7.1,
+    502.0
+   ],
+   "len_px": 10.6,
+   "parent": "RightHandIndex2"
+  },
+  "RightHandMiddle1": {
+   "head_px": [
+    -323.4,
+    12.5,
+    502.0
+   ],
+   "len_px": 24.9,
+   "parent": "RightHand"
+  },
+  "RightHandMiddle2": {
+   "head_px": [
+    -348.3,
+    12.5,
+    502.0
+   ],
+   "len_px": 19.0,
+   "parent": "RightHandMiddle1"
+  },
+  "RightHandMiddle3": {
+   "head_px": [
+    -367.3,
+    12.5,
+    502.0
+   ],
+   "len_px": 15.4,
+   "parent": "RightHandMiddle2"
+  },
+  "RightHandRing1": {
+   "head_px": [
+    -323.4,
+    32.1,
+    502.0
+   ],
+   "len_px": 24.9,
+   "parent": "RightHand"
+  },
+  "RightHandRing2": {
+   "head_px": [
+    -348.3,
+    32.1,
+    502.0
+   ],
+   "len_px": 19.0,
+   "parent": "RightHandRing1"
+  },
+  "RightHandRing3": {
+   "head_px": [
+    -367.3,
+    32.1,
+    502.0
+   ],
+   "len_px": 15.4,
+   "parent": "RightHandRing2"
+  },
+  "RightHandPinky1": {
+   "head_px": [
+    -323.4,
+    51.8,
+    502.0
+   ],
+   "len_px": 19.7,
+   "parent": "RightHand"
+  },
+  "RightHandPinky2": {
+   "head_px": [
+    -343.1,
+    51.8,
+    502.0
+   ],
+   "len_px": 15.0,
+   "parent": "RightHandPinky1"
+  },
+  "RightHandPinky3": {
+   "head_px": [
+    -358.2,
+    51.8,
+    502.0
+   ],
+   "len_px": 12.2,
+   "parent": "RightHandPinky2"
+  },
+  "RightHandThumb1": {
+   "head_px": [
+    -311.9,
+    -9.2,
+    461.2
+   ],
+   "len_px": 19.3,
+   "parent": "RightHand"
+  },
+  "RightHandThumb2": {
+   "head_px": [
+    -331.1,
+    -9.2,
+    461.2
+   ],
+   "len_px": 5.4,
+   "parent": "RightHandThumb1"
+  },
+  "RightHandThumb3": {
+   "head_px": [
+    -336.5,
+    -9.2,
+    461.2
+   ],
+   "len_px": 4.6,
+   "parent": "RightHandThumb2"
+  },
+  "RightUpLeg": {
+   "head_px": [
+    -57.8,
+    15.4,
+    257.9
+   ],
+   "len_px": 104.0,
+   "parent": "Hips"
+  },
+  "RightLeg": {
+   "head_px": [
+    -57.8,
+    11.5,
+    154.0
+   ],
+   "len_px": 88.6,
+   "parent": "RightUpLeg"
+  },
+  "RightFoot": {
+   "head_px": [
+    -57.8,
+    15.4,
+    65.5
+   ],
+   "len_px": 71.6,
+   "parent": "RightLeg"
+  },
+  "RightToeBase": {
+   "head_px": [
+    -57.8,
+    -42.4,
+    23.1
+   ],
+   "len_px": 50.0,
+   "parent": "RightFoot"
+  }
+ },
+ "export": {
+  "jpeg_q": 85,
+  "bytes": 1011652,
+  "tex": 2048
+ },
+ "finalize": {
+  "png_frames": [
+   "mouth_0_tex",
+   "mouth_1_tex",
+   "mouth_2_tex",
+   "mouth_3_tex",
+   "mouth_rest_tex"
+  ]
+ },
+ "glb": "public/models/speaking-buddy.glb"
+}
