@@ -7,7 +7,7 @@ import { authDb } from "@/lib/auth/db";
 import { randomToken, sha256 } from "@/lib/auth/crypto";
 import { issueToken, OAUTH_TTL_MS } from "@/lib/auth/accounts";
 import { authorizeUrl, googleMode } from "@/lib/auth/google";
-import { authEnv, fail, ipOf, originOf, readJson, refuseCrossSite, throttled } from "@/lib/auth/http";
+import { authEnv, fail, ipOf, originOf, readJson, refuseCrossSite, refuseWithoutEmail, throttled } from "@/lib/auth/http";
 import { checkProfile } from "@/lib/auth/profile";
 import { ax } from "@/i18n/uz-auth";
 
@@ -31,6 +31,8 @@ export async function POST(req: Request) {
   const b = parsed.data;
   let profile: { age: number; name: string; parentEmail: string | null } | null = null;
   if (b.intent === "signup") {
+    const off = refuseWithoutEmail(); // accounts are off as a whole while no email provider is set (production)
+    if (off) return off;
     const p = checkProfile(b, null);
     if (p.error) return p.error;
     profile = { age: p.age!, name: p.name!, parentEmail: p.parentEmail ?? null };

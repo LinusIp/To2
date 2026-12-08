@@ -4,7 +4,7 @@ import { DatabaseSync } from "node:sqlite";
 import { beforeEach, describe, expect, it } from "vitest";
 import { AUTH_DDL } from "@/db/authDdl";
 import { constantTimeEqual, hashPassword, maskEmail, normalizeEmail, passwordProblem, randomToken, sha256, verifyPassword, PW_ITERATIONS } from "./crypto";
-import { hit, hitAll, clearHits, LIMITS } from "./throttle";
+import { hit, hitAll, clearHits, emailIpId, LIMITS } from "./throttle";
 import { ageFromBirthYear, birthYearFromAge, consentExpired, consentLinkState, mayEmailChild, needsConsent, pendingDaysLeft, validAge, PENDING_MAX_DAYS } from "./consent";
 import {
   accountView,
@@ -125,14 +125,14 @@ describe("emails and tokens", () => {
 
 describe("throttle (durable, D1)", () => {
   it("allows the limit, refuses the next, resets in the next window", async () => {
-    const { limit, windowSec } = LIMITS.loginEmail;
-    for (let i = 0; i < limit; i++) expect((await hit(db, "loginEmail", "a@b.uz", NOW)).ok).toBe(true);
-    const over = await hit(db, "loginEmail", "a@b.uz", NOW);
+    const { limit, windowSec } = LIMITS.loginEmailIp;
+    for (let i = 0; i < limit; i++) expect((await hit(db, "loginEmailIp", "a@b.uz", NOW)).ok).toBe(true);
+    const over = await hit(db, "loginEmailIp", "a@b.uz", NOW);
     expect(over.ok).toBe(false);
     expect(over.retryAfterSec).toBeGreaterThan(0);
     expect(over.retryAfterSec).toBeLessThanOrEqual(windowSec);
-    expect((await hit(db, "loginEmail", "other@b.uz", NOW)).ok).toBe(true); // other keys are separate
-    expect((await hit(db, "loginEmail", "a@b.uz", NOW + windowSec * 1000)).ok).toBe(true);
+    expect((await hit(db, "loginEmailIp", "other@b.uz", NOW)).ok).toBe(true); // other keys are separate
+    expect((await hit(db, "loginEmailIp", "a@b.uz", NOW + windowSec * 1000)).ok).toBe(true);
   });
 
   it("stores hashed keys only (no IP or email)", async () => {
@@ -144,10 +144,22 @@ describe("throttle (durable, D1)", () => {
   });
 
   it("hitAll counts every bucket; clearHits forgets one", async () => {
-    for (let i = 0; i < LIMITS.loginEmail.limit; i++) await hitAll(db, [["loginIp", "ip"], ["loginEmail", "e@x.uz"]], NOW);
-    expect((await hitAll(db, [["loginIp", "ip"], ["loginEmail", "e@x.uz"]], NOW)).ok).toBe(false);
-    await clearHits(db, "loginEmail", "e@x.uz");
-    expect((await hit(db, "loginEmail", "e@x.uz", NOW)).ok).toBe(true);
+    for (let i = 0; i < LIMITS.loginEmailIp.limit; i++) await hitAll(db, [["loginIp", "ip"], ["loginEmailIp", "e@x.uz"]], NOW);
+    expect((await hitAll(db, [["loginIp", "ip"], ["loginEmailIp", "e@x.uz"]], NOW)).ok).toBe(false);
+    await clearHits(db, "loginEmailIp", "e@x.uz");
+    expect((await hit(db, "loginEmailIp", "e@x.uz", NOW)).ok).toBe(true);
+  });
+
+  it("login: wrong passwords from one IP don't lock the email on another IP; the per-email cap stops spread guessing", async () => {
+    const login = (ip: string) => hitAll(db, [["loginIp", ip], ["loginEmailIp", emailIpId("kid@x.uz", ip)], ["loginEmailAll", "kid@x.uz"]], NOW);
+    for (let i = 0; i < LIMITS.loginEmailIp.limit; i++) expect((await login("attacker")).ok).toBe(true);
+    expect((await login("attacker")).ok).toBe(false); // the stranger is stopped …
+    expect((await login("home")).ok).toBe(true); // … the child at home is not
+    // many IPs, a few tries each: the loose cap across IPs ends it
+    let refused = false;
+    for (let ip = 0; ip < 20 && !refused; ip++) for (let i = 0; i < 4; i++) if (!(await login(`bot${ip}`)).ok) refused = true;
+    expect(refused).toBe(true);
+    expect(LIMITS.loginEmailAll.limit).toBeGreaterThan(LIMITS.loginEmailIp.limit * 3);
   });
 });
 

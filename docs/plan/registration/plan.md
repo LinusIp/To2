@@ -87,8 +87,9 @@ Sign-up never merges: the guest row simply becomes the account. A guest with no 
 - Passwords: PBKDF2-SHA256, 16-byte salt per user, **100,000 iterations** (the Workers WebCrypto maximum; stored per hash so it
   can be raised), constant-time compare, 8–128 characters.
 - Tokens (email verify, reset, consent, OAuth state): 32 random bytes, only SHA-256 stored, expiring, single use.
-- Rate limits in D1 (`auth_throttle`, keys are hashes, never raw IPs/emails): login 20/15 min per IP and 8/15 min per email;
-  sign-up 10/h per IP; reset 3/h per email and 10/h per IP; consent resend 3/day per learner.
+- Rate limits in D1 (`auth_throttle`, keys are hashes, never raw IPs/emails): login per 15 min: 20 per IP, 8 per email+IP, 50 per email across all IPs (so nobody can lock a child out by email);
+  sign-up 10/h per IP; reset 3/h per email and 10/h per IP; consent resend 3/day per learner. Dead rows are swept on ~1 in 50
+  auth calls (bounded, after the response). No email provider in production → accounts are off (503, "tez orada").
 - State-changing auth routes need `content-type: application/json` and a same-origin `Origin`.
 - `auth_audit`: consent asked / granted / denied / expired, account created / deleted — with a **hash** of the user id and of the
   parent email, never the plain values, so evidence survives deletion without personal data. ⚖ lawyer: enough?

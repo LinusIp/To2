@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { parentConsent, passwordReset, verifyEmail } from "./templates";
 
 vi.mock("@/lib/env", () => ({ getEnv: () => ({}) }));
-const { emailSenderFor, MockEmailSender, ResendEmailSender, devOutbox } = await import("./sender");
+const { emailMode, emailSenderFor, MockEmailSender, ResendEmailSender, devOutbox } = await import("./sender");
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -41,10 +41,10 @@ describe("senders", () => {
     expect(devOutbox[0].link).toBe("https://x/v?t=secret");
   });
 
-  it("mock in a production build: never logs the link or the full address", async () => {
+  it("mock in a production build: never claims it sent, never logs the link or the full address", async () => {
     const log = vi.spyOn(console, "info").mockImplementation(() => {});
     devOutbox.length = 0;
-    await new MockEmailSender(true).send(verifyEmail("aziz@gmail.com", "A", "https://x/v?t=secret"));
+    expect(await new MockEmailSender(true).send(verifyEmail("aziz@gmail.com", "A", "https://x/v?t=secret"))).toEqual({ ok: false });
     expect(log.mock.calls[0][0]).not.toContain("secret");
     expect(log.mock.calls[0][0]).not.toContain("aziz@");
     expect(devOutbox).toHaveLength(0);
@@ -57,6 +57,15 @@ describe("senders", () => {
     expect(calls[0][0]).toBe("https://api.resend.com/emails");
     expect((calls[0][1].headers as Record<string, string>).authorization).toBe("Bearer re_key");
     expect(JSON.parse(String(calls[0][1].body))).toMatchObject({ from: "Buddy <no-reply@x.uz>", to: ["a@b.uz"] });
+  });
+
+  it("email mode: real only with a full provider config; else mock on the dev server, off in production", () => {
+    const full = { EMAIL_PROVIDER: "resend", RESEND_API_KEY: "k", EMAIL_FROM: "a@b.uz" };
+    expect(emailMode(full, true)).toBe("real");
+    expect(emailMode(full, false)).toBe("real");
+    expect(emailMode({}, false)).toBe("mock");
+    expect(emailMode({}, true)).toBe("off");
+    expect(emailMode({ EMAIL_PROVIDER: "resend", EMAIL_FROM: "a@b.uz" }, true)).toBe("off"); // no key
   });
 
   it("picks the sender from the env; resend without a key falls back to the mock", () => {

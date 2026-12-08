@@ -1,13 +1,15 @@
 // POST /api/auth/signup — "Profil yaratish" with email + password (Google sign-ups go through /api/auth/google/*).
 // Body: { age, displayName, email, password, parentEmail? }. The device's guest becomes the account (same id, all progress).
 // Under 16: parentEmail is required; the parent gets a consent link and the account works at once (src/lib/auth/consent.ts).
+// 503 when production has no email provider. emailSent=false when a real send failed (the account exists; the UI offers
+// «Qayta yuborish» → /api/auth/consent/resend).
 import { z } from "zod";
 import { currentSession, json } from "@/lib/server/session";
 import { authDb } from "@/lib/auth/db";
 import { normalizeEmail, passwordProblem, maskEmail } from "@/lib/auth/crypto";
 import { signup } from "@/lib/auth/accounts";
 import { checkProfile } from "@/lib/auth/profile";
-import { fail, ipOf, originOf, readJson, refuseCrossSite, throttled } from "@/lib/auth/http";
+import { fail, ipOf, originOf, readJson, refuseCrossSite, refuseWithoutEmail, throttled } from "@/lib/auth/http";
 import { sendConsentEmail, sendVerifyEmail, startAccountSession } from "@/lib/auth/flow";
 import { ax } from "@/i18n/uz-auth";
 
@@ -20,7 +22,7 @@ const Body = z.object({
 });
 
 export async function POST(req: Request) {
-  const refused = refuseCrossSite(req);
+  const refused = refuseCrossSite(req) ?? refuseWithoutEmail();
   if (refused) return refused;
   const parsed = Body.safeParse(await readJson(req));
   if (!parsed.success) return fail("bad-body", ax.errors.generic);
@@ -44,8 +46,9 @@ export async function POST(req: Request) {
     return fail(r.reason, ax.errors.generic);
   }
   const origin = originOf(req);
-  if (r.consentToken && p.parentEmail) await sendConsentEmail({ to: p.parentEmail, childName: p.name!, age: p.age!, token: r.consentToken, origin });
-  if (r.verifyToken) await sendVerifyEmail({ to: email, name: p.name!, token: r.verifyToken, origin });
+  let emailSent = true;
+  if (r.consentToken && p.parentEmail) emailSent = (await sendConsentEmail({ to: p.parentEmail, childName: p.name!, age: p.age!, token: r.consentToken, origin })).ok;
+  if (r.verifyToken) emailSent = (await sendVerifyEmail({ to: email, name: p.name!, token: r.verifyToken, origin })).ok;
   const cookie = await startAccountSession(req, r.userId);
-  return json({ ok: true, consent: r.consentToken ? "pending" : "not_needed", parentEmail: p.parentEmail ? maskEmail(p.parentEmail) : null }, { cookie });
+  return json({ ok: true, consent: r.consentToken ? "pending" : "not_needed", parentEmail: p.parentEmail ? maskEmail(p.parentEmail) : null, emailSent }, { cookie });
 }

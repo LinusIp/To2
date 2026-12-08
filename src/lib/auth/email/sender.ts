@@ -22,8 +22,9 @@ export class MockEmailSender implements EmailSender {
   constructor(private readonly production = isProductionBuild()) {}
   async send(msg: EmailMessage) {
     if (this.production) {
+      // never pretend: the routes refuse first (emailMode "off" → 503), this is only the last line of defence
       console.info(`[email:mock] not sent (${msg.kind} → ${maskEmail(msg.to)}): no email provider configured`);
-      return { ok: true };
+      return { ok: false };
     }
     devOutbox.unshift(msg);
     devOutbox.length = Math.min(devOutbox.length, 20);
@@ -59,6 +60,14 @@ export interface EmailEnv {
   EMAIL_PROVIDER?: string;
   EMAIL_FROM?: string;
   RESEND_API_KEY?: string;
+}
+
+export type EmailMode = "real" | "mock" | "off";
+
+/** real = a provider is fully configured; mock = dev server (links at /dev/mail); off = production build with no provider. */
+export function emailMode(env: EmailEnv, production = isProductionBuild()): EmailMode {
+  if (env.EMAIL_PROVIDER === "resend" && env.RESEND_API_KEY && env.EMAIL_FROM) return "real";
+  return production ? "off" : "mock";
 }
 
 export function emailSenderFor(env: EmailEnv): EmailSender {

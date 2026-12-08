@@ -6,9 +6,15 @@ import { addUser, migratedDb, type TestDb } from "@/lib/auth/testkit";
 import type { EmailMessage } from "@/lib/auth/email/templates";
 
 let db: TestDb;
-vi.mock("@/lib/env", () => ({ getEnv: () => ({ DB: db, KV: { get: async () => null, delete: async () => {} } }), isMock: () => true }));
+let extraEnv: Record<string, string> = {};
+vi.mock("@/lib/env", () => ({ getEnv: () => ({ DB: db, KV: { get: async () => null, delete: async () => {} }, ...extraEnv }), isMock: () => true }));
 vi.mock("@/lib/auth/db", () => ({ authDb: async () => db }));
 vi.mock("@/lib/server/store", () => ({ storeGetText: async () => null, storeDelete: async () => {} }));
+// a production build or the dev server (decides email/google "off" vs "mock")
+let production = false;
+vi.mock("@/lib/server/devKey", async (orig) => ({ ...(await orig<typeof import("@/lib/server/devKey")>()), isProductionBuild: () => production }));
+// the random cleanup must not touch rows mid-test (it has its own tests in src/lib/auth/cleanup.test.ts)
+vi.mock("@/lib/auth/cleanup", () => ({ maybeSweep: () => null }));
 
 const { setEmailSender } = await import("@/lib/auth/email/sender");
 const { createSessionRow } = await import("@/lib/auth/sessions");
@@ -24,6 +30,7 @@ const resendRoute = await import("./consent/resend/route");
 const accountRoute = await import("./account/route");
 const gStart = await import("./google/start/route");
 const gCallback = await import("./google/callback/route");
+const configRoute = await import("./config/route");
 
 const sent: EmailMessage[] = [];
 const ORIGIN = "http://localhost:5190";
@@ -51,6 +58,8 @@ async function guest(id: string, xp = 0) {
 
 beforeEach(() => {
   db = migratedDb();
+  production = false;
+  extraEnv = {};
   sent.length = 0;
   ipN++;
   setEmailSender({ name: "test", send: async (m) => (sent.push(m), { ok: true }) });
@@ -64,7 +73,7 @@ describe("POST /api/auth/signup", () => {
     const g = await guest("g1", 80);
     const r = await signupRoute.POST(req("/api/auth/signup", adult, { cookie: g }));
     expect(r.status).toBe(200);
-    expect(await r.json()).toEqual({ ok: true, consent: "not_needed", parentEmail: null });
+    expect(await r.json()).toEqual({ ok: true, consent: "not_needed", parentEmail: null, emailSent: true });
     expect(sid(r)).toMatch(/^[A-Za-z0-9_-]{43}$/);
     expect(await getAccount(db, "g1")).toMatchObject({ email: "aziz@gmail.com", display_name: "Aziz" });
     expect(db.raw.prepare("SELECT kind FROM sessions WHERE user_id = 'g1'").all()).toEqual([{ kind: "account" }]);
@@ -74,7 +83,7 @@ describe("POST /api/auth/signup", () => {
 
   it("under 16: the parent gets the consent email, the child gets nothing", async () => {
     const r = await signupRoute.POST(req("/api/auth/signup", kid, { cookie: await guest("g1") }));
-    expect(await r.json()).toEqual({ ok: true, consent: "pending", parentEmail: "o•••@mail.uz" });
+    expect(await r.json()).toEqual({ ok: true, consent: "pending", parentEmail: "o•••@mail.uz", emailSent: true });
     expect(sent.map((m) => [m.kind, m.to])).toEqual([["consent", "ona@mail.uz"]]);
     expect(sent[0].text).toContain("Lola");
     expect(sent[0].link).toMatch(/\/ota-ona\/rozilik\?t=/);
@@ -131,11 +140,19 @@ describe("POST /api/auth/login", () => {
     expect(await currentSession(new Request(`${ORIGIN}/x`, { headers: { cookie: `to2_sid=${s}` } }))).toMatchObject({ userId: "acc", kind: "account" });
   });
 
-  it("8 tries per email in 15 minutes, then 429 even with the right password", async () => {
-    for (let i = 0; i < 8; i++) await loginRoute.POST(req("/api/auth/login", { email: "aziz@gmail.com", password: `wrong-${i}-pass` }, { ip: `9.9.9.${i}` }));
-    const r = await loginRoute.POST(req("/api/auth/login", { email: "aziz@gmail.com", password: "parol-12345" }, { ip: "9.9.9.99" }));
+  it("8 wrong tries from one IP → 429 there (even with the right password), but the owner on another IP still gets in", async () => {
+    for (let i = 0; i < 8; i++) await loginRoute.POST(req("/api/auth/login", { email: "aziz@gmail.com", password: `wrong-${i}-pass` }, { ip: "9.9.9.9" }));
+    const r = await loginRoute.POST(req("/api/auth/login", { email: "aziz@gmail.com", password: "parol-12345" }, { ip: "9.9.9.9" }));
     expect(r.status).toBe(429);
     expect(r.headers.get("retry-after")).toBeTruthy();
+    const home = await loginRoute.POST(req("/api/auth/login", { email: "aziz@gmail.com", password: "parol-12345" }, { ip: "7.7.7.7" }));
+    expect(home.status).toBe(200);
+  });
+
+  it("guessing spread over many IPs hits the per-email cap (50 / 15 min)", async () => {
+    let last = 0;
+    for (let i = 0; i < 51; i++) last = (await loginRoute.POST(req("/api/auth/login", { email: "aziz@gmail.com", password: `wrong-${i}-pass` }, { ip: `8.8.${i}.1` }))).status;
+    expect(last).toBe(429);
   });
 });
 
@@ -267,5 +284,77 @@ describe("Google (dev mock)", () => {
     await signupRoute.POST(req("/api/auth/signup", adult, { cookie: await guest("acc") }));
     const r = await google("signup", { age: 20, displayName: "Aziz" }, await guest("g2"), "aziz@gmail.com");
     expect(r.headers.get("location")).toBe(`${ORIGIN}/profil-yarat?e=google-email`);
+  });
+});
+
+describe("no email provider / a failed send", () => {
+  it("config: email mock on the dev server, off in a production build without a provider", async () => {
+    expect(await (await configRoute.GET()).json()).toEqual({ google: "mock", email: "mock" });
+    production = true;
+    expect(await (await configRoute.GET()).json()).toEqual({ google: "off", email: "off" });
+  });
+
+  it("production without a provider: sign-up, forgot, consent resend and Google sign-up answer 503 in Uzbek, nothing is created", async () => {
+    production = true;
+    setEmailSender(null); // the real choice: no provider → mock → would claim nothing; the routes must refuse first
+    const g = await guest("g1");
+    for (const r of [
+      await signupRoute.POST(req("/api/auth/signup", kid, { cookie: g })),
+      await forgotRoute.POST(req("/api/auth/forgot", { email: "a@b.uz" })),
+      await resendRoute.POST(req("/api/auth/consent/resend", {}, { cookie: g })),
+    ]) {
+      expect(r.status).toBe(503);
+      expect(await r.json()).toMatchObject({ code: "email-off", error: expect.stringContaining("tez orada") });
+    }
+    expect(count("SELECT count(*) AS n FROM accounts")).toBe(0);
+    expect(count("SELECT count(*) AS n FROM parent_consents")).toBe(0);
+    // Google set up but no email provider: a Google sign-up is refused too; a Google log-in may still start
+    extraEnv = { GOOGLE_CLIENT_ID: "test-client", GOOGLE_CLIENT_SECRET: "test-secret" };
+    const gs = await gStart.POST(req("/api/auth/google/start", { intent: "signup", age: 12, displayName: "Lola", parentEmail: "ona@mail.uz" }));
+    expect(gs.status).toBe(503);
+    expect((await gStart.POST(req("/api/auth/google/start", { intent: "login" }))).status).toBe(200);
+  });
+
+  it("log-in still works without a provider (it sends nothing)", async () => {
+    await signupRoute.POST(req("/api/auth/signup", adult, { cookie: await guest("acc") }));
+    production = true;
+    setEmailSender(null);
+    expect((await loginRoute.POST(req("/api/auth/login", { email: adult.email, password: adult.password }))).status).toBe(200);
+  });
+
+  it("a failed consent email: the account exists, the answer says emailSent: false; resend then reports 502 or succeeds", async () => {
+    setEmailSender({ name: "down", send: async () => ({ ok: false }) });
+    const r = await signupRoute.POST(req("/api/auth/signup", kid, { cookie: await guest("g1") }));
+    expect(r.status).toBe(200);
+    expect(await r.json()).toMatchObject({ consent: "pending", emailSent: false });
+    const cookie = cookieOf(r);
+    const again = await resendRoute.POST(req("/api/auth/consent/resend", {}, { cookie }));
+    expect(again.status).toBe(502);
+    expect(await again.json()).toMatchObject({ code: "email-failed" });
+    setEmailSender({ name: "back", send: async (m) => (sent.push(m), { ok: true }) });
+    const ok = await resendRoute.POST(req("/api/auth/consent/resend", {}, { cookie }));
+    expect(ok.status).toBe(200);
+    expect(sent.map((m) => m.kind)).toEqual(["consent"]);
+  });
+
+  it("a failed reset email says so (502) instead of the usual 'sent'", async () => {
+    await signupRoute.POST(req("/api/auth/signup", adult, { cookie: await guest("acc") }));
+    setEmailSender({ name: "down", send: async () => ({ ok: false }) });
+    const r = await forgotRoute.POST(req("/api/auth/forgot", { email: adult.email }));
+    expect(r.status).toBe(502);
+    // an unknown email sends nothing, so nothing can fail: the usual answer
+    expect((await forgotRoute.POST(req("/api/auth/forgot", { email: "nobody@x.uz" }))).status).toBe(200);
+  });
+
+  it("Google sign-up whose consent email fails lands on the «Qayta yuborish» screen", async () => {
+    setEmailSender({ name: "down", send: async () => ({ ok: false }) });
+    const g = await guest("g1");
+    const start = await gStart.POST(req("/api/auth/google/start", { intent: "signup", age: 12, displayName: "Lola", parentEmail: "ona@mail.uz" }, { cookie: g }));
+    const { url } = (await start.json()) as { url: string };
+    const state = new URL(url).searchParams.get("state")!;
+    const oauth = start.headers.getSetCookie().find((c) => c.startsWith("to2_oauth="))!.split(";")[0];
+    const cb = await gCallback.GET(new Request(`${ORIGIN}/api/auth/google/callback?state=${encodeURIComponent(state)}&code=${encodeURIComponent("mock:lola@gmail.com")}`, { headers: { cookie: `${g}; ${oauth}` } }));
+    expect(cb.status).toBe(302);
+    expect(cb.headers.get("location")).toBe(`${ORIGIN}/profil-yarat?s=sent&mail=failed`);
   });
 });

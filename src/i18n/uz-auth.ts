@@ -43,8 +43,18 @@ export const ax = {
     termsAfter: "ga rozilik bildirasan.",
     next: "Davom etish",
   },
+  // accounts switched off (production without an email provider)
+  soon: {
+    title: "Profil yaratish tez orada",
+    text: "Hozircha yutuqlaring shu qurilmada saqlanadi. Profil yaratish tez orada ishga tushadi.",
+    cta: "Davom etish",
+  },
   sent: {
     title: "Ota-onangga xat yubordik!",
+    failedTitle: "Xat yuborilmadi",
+    failedText: "Ota-onangga xatni yuborib bo‘lmadi. Profiling yaratildi — xatni qayta yuborib ko‘r.",
+    retry: "Qayta yuborish",
+    later: "Keyinroq",
     text: (masked: string) => `${masked} manziliga xat ketdi. Ular «Roziman»ni bosishsa bo‘ldi. Shu orada o‘qishni davom ettiraver!`,
     cta: "Davom etish",
   },
@@ -169,5 +179,7 @@ export const ax = {
     tooMany: (min: number) => `Juda ko‘p urinish. ${min} daqiqadan keyin qayta urin.`,
     notLoggedIn: "Avval hisobga kir.",
     origin: "So‘rov rad etildi.",
+    emailOff: "Profil yaratish tez orada ishga tushadi. Hozircha yutuqlar shu qurilmada saqlanadi.",
+    emailFailed: "Xatni yuborib bo‘lmadi. Birozdan keyin qayta urinib ko‘r.",
   },
 } as const;

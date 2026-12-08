@@ -10,10 +10,15 @@ export interface Limit {
   windowSec: number;
 }
 
-/** The limits (docs/plan/registration/plan.md §5). */
+/**
+ * The limits (docs/plan/registration/plan.md §5). Logins: the strict counter is per email AND IP, so a stranger guessing at a
+ * child's email can't lock the child out on the child's own network; a loose per-email cap across all IPs still stops
+ * distributed guessing (it can be filled by a large botnet — the price of not having a plain per-email lockout).
+ */
 export const LIMITS = {
   loginIp: { limit: 20, windowSec: 15 * 60 },
-  loginEmail: { limit: 8, windowSec: 15 * 60 },
+  loginEmailIp: { limit: 8, windowSec: 15 * 60 },
+  loginEmailAll: { limit: 50, windowSec: 15 * 60 },
   signupIp: { limit: 10, windowSec: 60 * 60 },
   resetEmail: { limit: 3, windowSec: 60 * 60 },
   resetIp: { limit: 10, windowSec: 60 * 60 },
@@ -47,6 +52,12 @@ export async function hitAll(db: SqlDb, checks: [Bucket, string][], now = Date.n
   }
   return out;
 }
+
+/** The longest window above: a throttle row older than this is dead whatever its bucket (src/lib/auth/cleanup.ts). */
+export const MAX_WINDOW_SEC = Math.max(...Object.values(LIMITS).map((l) => l.windowSec));
+
+/** The id of the strict login counter. */
+export const emailIpId = (email: string, ip: string) => `${email}|${ip}`;
 
 /** Forget a bucket (e.g. the per-email login counter after a right password). */
 export async function clearHits(db: SqlDb, bucket: Bucket, id: string): Promise<void> {

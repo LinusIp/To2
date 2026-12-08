@@ -1,11 +1,11 @@
 "use client";
 // The soft, skippable "Yutuqlaringni saqlaymizmi? Profil yarat" card on the lesson-end screen (owner decision 8 Dec 2026).
-// Only for a guest, from the first finished lesson on, at most 3 times, never again within 3 days of "Keyinroq", never
+// Only for a guest, only while accounts are on (an email provider is set), from the first finished lesson on, at most 3 times, never again within 3 days of "Keyinroq", never
 // inside a lesson. It is a card with a blue button, so the screen's ONE green main button stays the lesson's own.
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useMe } from "@/lib/client/me";
-import { markSaveAskShown, shouldAskToSave, snoozeSaveAsk } from "@/lib/client/auth";
+import { accountsOn, markSaveAskShown, shouldAskToSave, snoozeSaveAsk } from "@/lib/client/auth";
 import { ax } from "@/i18n/uz-auth";
 
 export default function SaveCard({ next }: { next: string }) {
@@ -15,11 +15,17 @@ export default function SaveCard({ next }: { next: string }) {
     void load();
   }, [load]);
   useEffect(() => {
-    if (!loaded || !user) return;
-    if (shouldAskToSave(!account)) {
+    if (!loaded || !user || !shouldAskToSave(!account)) return;
+    let live = true;
+    // no email provider (production) → accounts are off: don't invite to something that can't work
+    void accountsOn().then((on) => {
+      if (!live || !on) return;
       setShow(true);
       markSaveAskShown();
-    }
+    });
+    return () => {
+      live = false;
+    };
   }, [loaded, user, account]);
   if (!show) return null;
   return (

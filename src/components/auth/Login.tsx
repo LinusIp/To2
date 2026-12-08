@@ -9,9 +9,10 @@ import { MainButton } from "@/components/ui/Button";
 import { ScreenHeader } from "@/components/ui/v4";
 import { toast } from "@/components/ui/Toast";
 import { useMe } from "@/lib/client/me";
-import { authCall, googleModeNow, isNativeApp, startGoogle, type GoogleMode, type LoginResult } from "@/lib/client/auth";
+import { accountsOn, authCall, googleModeNow, isNativeApp, startGoogle, type GoogleMode, type LoginResult } from "@/lib/client/auth";
 import { ErrorLine, GoogleButton, OrLine, PasswordField, TextField } from "./Fields";
-import { authError, safeNext } from "./CreateProfile";
+import { authError, safeNext, SoonScreen } from "./CreateProfile";
+import { tutorArt, v4Tutor } from "@/components/screens/art";
 import { ax } from "@/i18n/uz-auth";
 
 export function LoginForm({ onDone, showLinks = true }: { onDone: (r: Extract<LoginResult, { ok: true }>) => void; showLinks?: boolean }) {
@@ -83,6 +84,13 @@ export default function Login() {
   const router = useRouter();
   const sp = useSearchParams();
   const next = safeNext(sp.get("next"));
+  const { user, load } = useMe();
+  const [off, setOff] = useState(false);
+  useEffect(() => {
+    void load();
+    void accountsOn().then((on) => setOff(!on));
+  }, [load]);
+  if (off) return <SoonScreen face={tutorArt(v4Tutor(user?.characterId), "idle_face")} onDone={() => router.replace(next)} />;
   return (
     <div className="min-h-dvh bg-ground">
       <ScreenHeader title={ax.login.title} back={() => (history.length > 1 ? router.back() : router.push("/"))} />

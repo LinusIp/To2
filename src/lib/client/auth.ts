@@ -44,15 +44,33 @@ export async function authCall<T = Record<string, never>>(path: string, body: un
 }
 
 export type GoogleMode = "real" | "mock" | "off";
+export type EmailMode = "real" | "mock" | "off";
+export interface AuthConfig {
+  google: GoogleMode;
+  email: EmailMode;
+}
+
+let configP: Promise<AuthConfig> | null = null;
+/** /api/auth/config, once per page load. email "off" (production without an email provider) = accounts are "tez orada". */
+export function authConfig(): Promise<AuthConfig> {
+  configP ??= fetch("/api/auth/config", { cache: "no-store" })
+    .then((r) => r.json() as Promise<Partial<AuthConfig>>)
+    .then((j) => ({ google: j.google ?? "off", email: j.email ?? "off" }))
+    .catch(() => {
+      configP = null; // a network blip: ask again next time
+      return { google: "off", email: "off" } as AuthConfig;
+    });
+  return configP;
+}
+
+/** Can a learner create or open an account here at all? (No email provider in production → no.) */
+export async function accountsOn(): Promise<boolean> {
+  return (await authConfig()).email !== "off";
+}
 
 export async function googleModeNow(): Promise<GoogleMode> {
   if (isNativeApp()) return "off";
-  try {
-    const r = await fetch("/api/auth/config", { cache: "no-store" });
-    return ((await r.json()) as { google: GoogleMode }).google;
-  } catch {
-    return "off";
-  }
+  return (await authConfig()).google;
 }
 
 /** Start "Google bilan davom etish": the server keeps the profile; we only navigate to the URL it returns. */

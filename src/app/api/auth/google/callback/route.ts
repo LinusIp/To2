@@ -8,6 +8,7 @@ import { constantTimeEqual, sha256 } from "@/lib/auth/crypto";
 import { accountByEmail, accountByGoogle, liveAccount, signup, touchLogin, useToken } from "@/lib/auth/accounts";
 import { exchangeCode } from "@/lib/auth/google";
 import { authEnv, originOf } from "@/lib/auth/http";
+import { emailMode } from "@/lib/auth/email/sender";
 import { loginDevice, sendConsentEmail, startAccountSession } from "@/lib/auth/flow";
 
 const OAUTH_COOKIE = "to2_oauth";
@@ -51,13 +52,15 @@ export async function GET(req: Request) {
     return redirect(origin, `/kirish/tayyor?xp=${merged?.xp ?? 0}`, [cookie]);
   }
   if (data.intent !== "signup" || !data.profile) return redirect(origin, "/kirish?e=google-none");
+  if (emailMode(authEnv()) === "off") return redirect(origin, "/profil-yarat?e=email-off");
   const email = id.email && id.emailVerified ? id.email : null;
   if (email && (await accountByEmail(db, email))) return redirect(origin, "/profil-yarat?e=google-email");
   if (email && data.profile.parentEmail === email) return redirect(origin, "/profil-yarat?e=parent-email-same");
   const cur = await currentSession(req);
   const r = await signup(db, { guestId: cur?.userId ?? null, displayName: data.profile.name, age: data.profile.age, email, googleSub: id.sub, emailVerified: !!email, parentEmail: data.profile.parentEmail });
   if (!r.ok) return redirect(origin, `/profil-yarat?e=${r.reason}`);
-  if (r.consentToken && data.profile.parentEmail) await sendConsentEmail({ to: data.profile.parentEmail, childName: data.profile.name, age: data.profile.age, token: r.consentToken, origin });
+  let sent = true;
+  if (r.consentToken && data.profile.parentEmail) sent = (await sendConsentEmail({ to: data.profile.parentEmail, childName: data.profile.name, age: data.profile.age, token: r.consentToken, origin })).ok;
   const cookie = await startAccountSession(req, r.userId);
-  return redirect(origin, `/profil-yarat?s=${r.consentToken ? "sent" : "done"}`, [cookie]);
+  return redirect(origin, r.consentToken ? `/profil-yarat?s=sent${sent ? "" : "&mail=failed"}` : "/profil-yarat?s=done", [cookie]);
 }

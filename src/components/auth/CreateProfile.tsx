@@ -3,16 +3,19 @@
 // (under 16) a parent's email → "Ota-onangga xat yubordik" / "Profil tayyor!". The guest on this device becomes the account,
 // so nothing is lost. One main button per step; each step is a ?s= URL so the back button works.
 // In the Android app there is no Google button (Google blocks its sign-in inside WebViews): email + password only.
+// No email provider in production (/api/auth/config email "off") → a short "tez orada" screen instead of the steps.
+// The parent's email failed to send (?mail=failed) → "Xat yuborilmadi" with «Qayta yuborish», never "we sent it".
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { StepFrame, StateScreen, TutorSays } from "@/components/screens/Frame";
 import { tutorArt, v4Tutor } from "@/components/screens/art";
-import { MainButton } from "@/components/ui/Button";
+import { GhostButton, MainButton } from "@/components/ui/Button";
 import { getCharacter } from "@/config/characters";
 import { useMe } from "@/lib/client/me";
-import { authCall, googleModeNow, isNativeApp, startGoogle, type GoogleMode } from "@/lib/client/auth";
+import { authCall, authConfig, isNativeApp, startGoogle, type EmailMode, type GoogleMode } from "@/lib/client/auth";
 import { ErrorLine, GoogleButton, OrLine, PasswordField, TextField } from "./Fields";
+import { safeNext } from "@/lib/auth/next";
 import { ax } from "@/i18n/uz-auth";
 
 const AGES = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18];
@@ -36,6 +39,8 @@ export function authError(code: string | null | undefined, fallback?: string): s
     "parent-email-same": e.parentSame,
     "parent-email-needed": e.parentNeeded,
     "parent-email": e.parentEmail,
+    "email-off": e.emailOff,
+    "email-failed": e.emailFailed,
   };
   return map[code] ?? fallback ?? e.generic;
 }
@@ -57,11 +62,17 @@ export default function CreateProfile() {
   const [masked, setMasked] = useState<string | null>(null);
   const [google, setGoogle] = useState<GoogleMode>("off");
   const [inApp, setInApp] = useState(false);
+  const [mailMode, setMailMode] = useState<EmailMode | null>(null);
+  const mailFailed = sp.get("mail") === "failed";
 
   useEffect(() => {
     void load(true);
-    void googleModeNow().then(setGoogle);
-    setInApp(isNativeApp());
+    const native = isNativeApp();
+    setInApp(native);
+    void authConfig().then((c) => {
+      setGoogle(native ? "off" : c.google);
+      setMailMode(c.email);
+    });
   }, [load]);
   useEffect(() => {
     if (user && !name && user.nickname && user.nickname !== "Mehmon") setName(user.nickname);
@@ -80,10 +91,12 @@ export default function CreateProfile() {
   const idx = ORDER.indexOf(step) + 1;
   const pct = Math.round((100 * Math.max(1, idx)) / (total + 1));
 
-  function go(s: Step, replace = false) {
+  function go(s: Step, replace = false, failed = false) {
     const q = new URLSearchParams(sp.toString());
     q.set("s", s);
     q.delete("e");
+    if (failed) q.set("mail", "failed");
+    else q.delete("mail");
     setError(null);
     (replace ? router.replace : router.push)(`/profil-yarat?${q.toString()}`);
   }
@@ -102,7 +115,7 @@ export default function CreateProfile() {
       }
       return; // the browser is on its way to Google
     }
-    const r = await authCall<{ consent: string; parentEmail: string | null }>("/api/auth/signup", { ...profile, email: email.trim(), password });
+    const r = await authCall<{ consent: string; parentEmail: string | null; emailSent?: boolean }>("/api/auth/signup", { ...profile, email: email.trim(), password });
     setBusy(false);
     if (!r.ok) {
       setError(r.error || ax.errors.generic);
@@ -113,11 +126,49 @@ export default function CreateProfile() {
     }
     setMasked(r.parentEmail);
     await load(true);
-    go(r.consent === "pending" ? "sent" : "done", true);
+    const pending = r.consent === "pending";
+    go(pending ? "sent" : "done", true, pending && r.emailSent === false);
+  }
+
+  /** «Qayta yuborish» after a failed parent email (the account exists; same link endpoint as on /hisob) */
+  async function retrySend() {
+    if (busy) return;
+    setBusy(true);
+    setError(null);
+    const r = await authCall<{ parentEmail: string }>("/api/auth/consent/resend", {});
+    setBusy(false);
+    if (!r.ok) return setError(r.error || ax.errors.emailFailed);
+    if (r.parentEmail) setMasked(r.parentEmail);
+    go("sent", true);
   }
 
   const ageOk = age != null;
   const nameOk = name.trim().length >= 1 && name.trim().length <= 40;
+
+  // ── the parent's email didn't go out ────────────────────────────────────────
+  if (step === "sent" && mailFailed) {
+    return (
+      <StateScreen
+        testId="auth-mail-failed"
+        art={<img src={tutorArt(tutor, "idle_face")} alt="" width={160} height={160} className="h-[160px] w-auto" />}
+        title={ax.sent.failedTitle}
+        text={ax.sent.failedText}
+        primary={
+          <>
+            <ErrorLine text={error} />
+            <MainButton disabled={busy} onClick={() => void retrySend()} data-testid="auth-retry">
+              {ax.sent.retry}
+            </MainButton>
+          </>
+        }
+        secondary={
+          <GhostButton tone="text" block onClick={() => router.replace(next)} data-testid="auth-retry-later">
+            {ax.sent.later}
+          </GhostButton>
+        }
+      />
+    );
+  }
 
   // ── finished ────────────────────────────────────────────────────────────────
   if (step === "sent" || step === "done") {
@@ -137,6 +188,9 @@ export default function CreateProfile() {
       />
     );
   }
+
+  // ── accounts are off (production without an email provider) ─────────────────
+  if (mailMode === "off") return <SoonScreen face={face} onDone={() => router.replace(next)} />;
 
   const footer = (label: string, ok: boolean, onClick: () => void, testId: string) => (
     <MainButton disabled={!ok || busy} onClick={onClick} data-testid={testId}>
@@ -215,6 +269,23 @@ export default function CreateProfile() {
   );
 }
 
+/** "Profil yaratish tez orada" — /profil-yarat and /kirish while no email provider is set (production). */
+export function SoonScreen({ face, onDone }: { face: string; onDone: () => void }) {
+  return (
+    <StateScreen
+      testId="auth-soon"
+      art={<img src={face} alt="" width={160} height={160} className="h-[160px] w-auto" />}
+      title={ax.soon.title}
+      text={ax.soon.text}
+      primary={
+        <MainButton onClick={onDone} data-testid="auth-soon-continue">
+          {ax.soon.cta}
+        </MainButton>
+      }
+    />
+  );
+}
+
 function Terms() {
   return (
     <p className="m-0 mt-3 text-[13px] font-bold text-mut">
@@ -227,10 +298,7 @@ function Terms() {
   );
 }
 
-/** only same-site paths: never redirect to another site */
-export function safeNext(v: string | null): string {
-  return v && v.startsWith("/") && !v.startsWith("//") ? v : "/home";
-}
+export { safeNext }; // src/lib/auth/next.ts (same-site paths only)
 
 /** "o•••@mail.uz" (the server already masks; a full address from the account view is masked here) */
 export const maskForScreen = (m: string) => {
