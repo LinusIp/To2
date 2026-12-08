@@ -250,3 +250,14 @@ describe("role-play prompt + mock", () => {
     expect(fb.reply.length).toBeGreaterThan(0);
   });
 });
+
+describe("voiced units (owner budget, 8 Dec)", () => {
+  it("voices only the 6 First steps units", async () => {
+    const { VOICED_SPEAKING_UNITS, speakingVoiced } = await import("./voice");
+    const { FIRST_STEPS_UNITS } = await import("./units/firstSteps");
+    const { SPEAKING_UNITS } = await import("./index");
+    expect(VOICED_SPEAKING_UNITS.size).toBe(6);
+    for (const u of FIRST_STEPS_UNITS) expect(speakingVoiced(u.id)).toBe(true);
+    expect(SPEAKING_UNITS.filter((u) => !speakingVoiced(u.id))).toHaveLength(SPEAKING_UNITS.length - 6);
+  });
+});

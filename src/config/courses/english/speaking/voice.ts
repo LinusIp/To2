@@ -7,6 +7,8 @@
 // line (the scripts spell English the Uzbek-voice way). Reading English lines with `en` is a later step (and switch
 // `en` if the owner prefers a native voice).
 
+import { FIRST_STEPS_UNITS } from "./units/firstSteps";
+
 export interface SpeakingVoice {
   voiceId: string;
   name: string;
@@ -25,3 +27,13 @@ export const ENGLISH_VOICE_CANDIDATES: SpeakingVoice[] = [
   { voiceId: "voice_ba626fc6-18c5-408f-8376-d49b95047bd7", name: "Theo — Upbeat explainer", model: "lison", language: "en" },
   { voiceId: "voice_fh1Saw85TbMMscaDD9sZKe4-", name: "Michael", model: "lison-v2", language: "en" },
 ];
+
+// ── which units are voiced (owner, 8 Dec 2026) ──────────────────────────────────────────────────────────────────────
+// Voicing all 24 units once costs ≈ 64,000 credits (42,658 unique characters on lison-v2); the owner approved 20,000.
+// So only the first section, "First steps" (6 units, ≈ 17,000 credits), plays the voice; every other unit plays
+// captions-only (the mouth still moves, no /api/tts request). To voice more, add their units here after the owner's OK.
+
+export const VOICED_SPEAKING_UNITS: ReadonlySet<string> = new Set(FIRST_STEPS_UNITS.map((u) => u.id));
+
+/** true = this unit's lines are voiced (TTS); false = captions-only */
+export const speakingVoiced = (unitId: string) => VOICED_SPEAKING_UNITS.has(unitId);

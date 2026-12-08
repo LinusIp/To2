@@ -94,6 +94,7 @@ export default function StageLesson({
   backHref = "/roadmap",
   practiceHref,
   speed = 1,
+  voiceOff = false,
   cast,
 }: {
   /** a ready script (demo lessons); without it the lesson is fetched from /api/tutor (format "steps") */
@@ -103,6 +104,8 @@ export default function StageLesson({
   practiceHref?: string;
   /** voice rate multiplier (e2e / demos) */
   speed?: number;
+  /** captions-only, no /api/tts request (speaking units not voiced yet: speaking/voice.ts VOICED_SPEAKING_UNITS) */
+  voiceOff?: boolean;
   /**
    * a fixed tutor for this lesson (speaking: SPEAKING_CAST = speaking-buddy): his name, voice, portraits and 3D hook;
    * the learner's own tutor is never used. Unset = the learner's tutor.
@@ -315,7 +318,7 @@ export default function StageLesson({
     const voiced: StageHandle = { ...stage, tutor: sync.tutor, write: (strokes, o) => stage.write(strokes, { ...o, chalkGate: sync.chalkGate }) };
     const io: RunnerIO = {
       speak: (text, o) => {
-        const sp = sync.line(speak(text, who, { muted: prefs.current.muted, rate: (prefs.current.slow ? 0.85 : 1) * speed, fromMs: o.fromMs, emotion: o.emotion, keep: o.keep }));
+        const sp = sync.line(speak(text, who, { muted: prefs.current.muted || voiceOff, rate: (prefs.current.slow ? 0.85 : 1) * speed, fromMs: o.fromMs, emotion: o.emotion, keep: o.keep }));
         speechRef.current = sp;
         speechDurRef.current = 0;
         void sp.started.then((d) => {
@@ -325,7 +328,7 @@ export default function StageLesson({
       },
       // the next line loads while this one plays (same URL as its speak(): it then starts at once). Muted: nothing to load
       prefetch: (text, o) => {
-        if (!prefs.current.muted) prefetchLine(text, who, { emotion: o.emotion, keep: o.keep });
+        if (!prefs.current.muted && !voiceOff) prefetchLine(text, who, { emotion: o.emotion, keep: o.keep });
       },
       // the lesson ended / stopped: drop the lines loaded ahead that were never said
       clearPrefetch,

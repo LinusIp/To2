@@ -9,6 +9,7 @@ import { casesOf, speakingUnit } from "@/config/courses/english/speaking";
 import { speakingFinalScript, speakingScript } from "@/config/courses/english/speaking/lesson";
 import { speakingSectionOf } from "@/config/courses/english/speaking/skills";
 import { SPEAKING_CAST } from "@/config/courses/english/speaking/tutor";
+import { speakingVoiced } from "@/config/courses/english/speaking/voice";
 import { sectionSlug } from "@/lib/learning/tower";
 
 export default async function SpeakingPage({ params, searchParams }: { params: Promise<{ unitId: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
@@ -31,5 +32,6 @@ export default async function SpeakingPage({ params, searchParams }: { params: P
     : speakingScript(unit, casesOf);
   // `?speed=2..4` speeds the captions-only voice up (e2e, demos); 1 by default
   const speed = Math.min(4, Math.max(1, Number(sp.speed) || 1));
-  return <StageLesson script={script} skillId={unit.id} speed={speed} backHref={backHref} cast={SPEAKING_CAST} />;
+  // only the voiced units call /api/tts (owner budget, speaking/voice.ts); the rest play captions-only
+  return <StageLesson script={script} skillId={unit.id} speed={speed} backHref={backHref} cast={SPEAKING_CAST} voiceOff={!speakingVoiced(unit.id)} />;
 }
