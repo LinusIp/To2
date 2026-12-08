@@ -5,7 +5,9 @@ import { levelFromXp, nextStreak, updateMastery, xpInLevel, XP_PER_LEVEL, P_STAR
 import { buildRoadmap, type Roadmap } from "@/lib/learning/roadmap";
 import type { Expect } from "@/lib/ai/schema";
 import { safely } from "@/lib/progress/d1";
-import { deleteProgress, noteActivity, reviewOnAnswer } from "@/lib/progress/server";
+import { noteActivity, reviewOnAnswer } from "@/lib/progress/server";
+import { authDb } from "@/lib/auth/db";
+import { deleteLearnerStmts } from "@/lib/auth/merge";
 import type { ActivityOutcome } from "@/lib/progress/types";
 
 export type UserRow = typeof schema.users.$inferSelect;
@@ -30,16 +32,13 @@ export async function updateUser(id: string, patch: Partial<Pick<UserRow, "nickn
   await db.update(schema.users).set(patch).where(eq(schema.users.id, id));
 }
 
+/**
+ * Delete a learner and everything keyed to it, on every device: learning data, v4 progress, answer_log, town/diag entries in
+ * kv_store and all its sessions (src/lib/auth/merge.ts deleteLearnerStmts). Account rows are deleted by deleteAccount.
+ */
 export async function deleteUser(id: string) {
-  const db = await getDb();
-  await safely("delete", (d) => deleteProgress(d, id)); // v4 progress tables (goal, streak, badges, PIN, review)
-  await db.batch([
-    db.delete(schema.attempts).where(eq(schema.attempts.userId, id)),
-    db.delete(schema.skillMastery).where(eq(schema.skillMastery.userId, id)),
-    db.delete(schema.lessons).where(eq(schema.lessons.userId, id)),
-    db.delete(schema.roadmaps).where(eq(schema.roadmaps.userId, id)),
-    db.delete(schema.users).where(eq(schema.users.id, id)),
-  ]);
+  const db = await authDb();
+  await db.batch(deleteLearnerStmts(db, id));
 }
 
 export async function getMastery(userId: string): Promise<Record<string, number>> {

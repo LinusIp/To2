@@ -170,3 +170,103 @@ export const reviewItems = sqliteTable(
   },
   (t) => [uniqueIndex("review_items_user_key_idx").on(t.userId, t.itemKey), index("review_items_due_idx").on(t.userId, t.doneAt, t.dueAt)],
 );
+
+// ── accounts (src/lib/auth/**). Mirrors drizzle/0004_accounts.sql and src/db/authDdl.ts. ────────────────────────────
+// Each child has their own account; the guest's users row keeps its id and gains a 1:1 accounts row on sign-up.
+
+/** Login data for a registered learner. Minimum data: no phone, photo, address, school or IP. */
+export const accounts = sqliteTable(
+  "accounts",
+  {
+    userId: text("user_id").primaryKey(),
+    email: text("email"), // lowercased; unique
+    emailVerifiedAt: integer("email_verified_at"),
+    pwHash: text("pw_hash"), // PBKDF2-SHA256, hex; NULL for Google-only accounts
+    pwSalt: text("pw_salt"),
+    pwIter: integer("pw_iter"),
+    googleSub: text("google_sub"), // unique
+    displayName: text("display_name").notNull(),
+    birthYear: integer("birth_year").notNull(),
+    consentStatus: text("consent_status").notNull().default("not_needed"), // not_needed | pending | granted
+    createdAt: integer("created_at").notNull(),
+    updatedAt: integer("updated_at").notNull(),
+    lastLoginAt: integer("last_login_at"),
+  },
+  (t) => [uniqueIndex("accounts_email_idx").on(t.email), uniqueIndex("accounts_google_idx").on(t.googleSub)],
+);
+
+/** One row per device login. id = SHA-256(cookie token): a leaked table gives no live sessions. */
+export const sessions = sqliteTable(
+  "sessions",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id").notNull(),
+    kind: text("kind").notNull().default("guest"), // guest | account
+    installId: text("install_id"),
+    createdAt: integer("created_at").notNull(),
+    expiresAt: integer("expires_at").notNull(),
+    revokedAt: integer("revoked_at"),
+  },
+  (t) => [index("sessions_user_idx").on(t.userId)],
+);
+
+/** Under-16 parent consent requests (the link's token is stored hashed). */
+export const parentConsents = sqliteTable(
+  "parent_consents",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id").notNull(),
+    parentEmail: text("parent_email").notNull(),
+    tokenHash: text("token_hash").notNull(),
+    status: text("status").notNull().default("pending"), // pending | granted | denied | expired | replaced
+    policyVersion: text("policy_version").notNull(),
+    createdAt: integer("created_at").notNull(),
+    expiresAt: integer("expires_at").notNull(),
+    decidedAt: integer("decided_at"),
+  },
+  (t) => [uniqueIndex("parent_consents_token_idx").on(t.tokenHash), index("parent_consents_user_idx").on(t.userId, t.createdAt)],
+);
+
+/** Single-use, expiring links: email verification, password reset, Google OAuth state. id = SHA-256(token). */
+export const authTokens = sqliteTable(
+  "auth_tokens",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id"),
+    purpose: text("purpose").notNull(), // verify_email | reset_password | oauth_state
+    email: text("email"),
+    data: text("data"),
+    createdAt: integer("created_at").notNull(),
+    expiresAt: integer("expires_at").notNull(),
+    usedAt: integer("used_at"),
+  },
+  (t) => [index("auth_tokens_user_idx").on(t.userId, t.purpose)],
+);
+
+/** Consent and deletion evidence: hashes only, survives account deletion. */
+export const authAudit = sqliteTable(
+  "auth_audit",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    at: integer("at").notNull(),
+    userHash: text("user_hash").notNull(),
+    event: text("event").notNull(),
+    detail: text("detail"),
+  },
+  (t) => [index("auth_audit_user_idx").on(t.userHash, t.at)],
+);
+
+/** Durable fixed-window rate limits for login / sign-up / reset (keys are hashes). */
+export const authThrottle = sqliteTable("auth_throttle", {
+  key: text("key").primaryKey(),
+  windowStart: integer("window_start").notNull(),
+  n: integer("n").notNull(),
+});
+
+/** Guest → account merges: a retry of the same guest is a no-op. */
+export const merges = sqliteTable("merges", {
+  guestId: text("guest_id").primaryKey(),
+  userId: text("user_id").notNull(),
+  at: integer("at").notNull(),
+  summary: text("summary").notNull(),
+});

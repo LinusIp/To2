@@ -2,6 +2,8 @@ import { z } from "zod";
 import { createSession, destroySession, json, bad, userIdFor } from "@/lib/server/session";
 import { createUser, deleteUser, getMastery, getUser, lessonsFinished, publicUser, updateUser } from "@/lib/server/repo";
 import { CHARACTER_BY_ID, CHARACTER_IDS, isUnlocked, type CharacterId } from "@/config/characters";
+import { authDb } from "@/lib/auth/db";
+import { accountView, deleteAccount, getAccount, liveAccount } from "@/lib/auth/accounts";
 
 const CreateBody = z.object({
   nickname: z.string().trim().min(1).max(24),
@@ -13,7 +15,11 @@ export async function GET(req: Request) {
   const user = await getUser(await userIdFor(req));
   if (!user) return json({ user: null });
   const mastery = await getMastery(user.id);
-  return json({ user: publicUser(user), mastery, lessonsFinished: await lessonsFinished(user.id) });
+  // null = a guest. liveAccount applies the 30-day consent rule (src/lib/auth/consent.ts)
+  const db = await authDb();
+  const acc = await liveAccount(db, user.id).catch(() => null);
+  const account = acc ? await accountView(db, acc) : null;
+  return json({ user: publicUser(user), mastery, lessonsFinished: await lessonsFinished(user.id), account });
 }
 
 /** Onboarding: create the anonymous user (nickname + grade only — no personal data). */
@@ -51,9 +57,13 @@ export async function PATCH(req: Request) {
   return json({ user: publicUser({ ...user, ...patch }) });
 }
 
-/** "Start over": delete everything we stored about this guest. */
+/** "Start over": delete everything we stored about this guest (an account is deleted entirely, on every device). */
 export async function DELETE(req: Request) {
   const id = await userIdFor(req);
-  if (id) await deleteUser(id);
+  if (id) {
+    const db = await authDb();
+    if (await getAccount(db, id)) await deleteAccount(db, id, "user");
+    else await deleteUser(id);
+  }
   return json({ ok: true }, { cookie: await destroySession(req) });
 }
