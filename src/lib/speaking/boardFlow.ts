@@ -131,7 +131,7 @@ export class BoardFlow {
     const last = this.lastQueued();
     const atBoard = last.yaw === YAW_BOARD && Math.abs(last.z - this.standZ()) < 2 * this.scale;
     if (!atBoard) {
-      if (Math.abs(last.x - startX) > 30 * this.scale || Math.abs(last.z - this.standZ()) > 2 * this.scale) void this.walkTo(startX, this.standZ());
+      if (Math.abs(last.x - startX) > 45 * this.scale || Math.abs(last.z - this.standZ()) > 2 * this.scale) void this.walkTo(startX, this.standZ());
       void this.faceBoard();
     }
     const cum = [0];
@@ -161,6 +161,28 @@ export class BoardFlow {
     const done = this.faceLearner();
     // facing the learner (+Z), his left is world +X: a phrase at smaller x is on his right
     return { side: right ? -1 : 1, done };
+  }
+
+  /**
+   * Drop the strokes still queued or running (their promises resolve), keep walks and turns: a host that paces the
+   * strokes itself (the lesson stage) replaces the stroke in progress, so the hand never falls behind the chalk.
+   */
+  dropStrokes() {
+    const keep: Step[] = [];
+    for (let i = 0; i < this.queue.length; i++) {
+      const s = this.queue[i];
+      const next = this.queue[i + 1];
+      if (s.k === "stroke") {
+        if (next?.k === "call") {
+          next.fn();
+          i++;
+        }
+        continue;
+      }
+      keep.push(s);
+    }
+    this.queue = keep;
+    this.penDown = false;
   }
 
   /** drop every queued step (and resolve their promises) */
@@ -273,7 +295,8 @@ export class BoardFlow {
           if (this.tipValid) s.from = [this.tip[0], this.tip[1], this.boardZ + HOVER * sc];
           else s.from = [p0[0], p0[1] - 40 * sc, this.boardZ + 60 * sc];
           const d = Math.hypot(p0[0] - s.from[0], p0[1] - s.from[1]) / sc;
-          s.travel = clamp(d / TRAVEL_SPEED, 160, 600);
+          // already there (the next stroke starts where the hand is): no travel at all
+          s.travel = d < 3 ? 0 : clamp(d / TRAVEL_SPEED, 120, 600);
           this.tipValid = true;
         }
         s.t += dt * 1000;

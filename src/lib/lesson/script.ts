@@ -99,6 +99,15 @@ export const SayStep = z.object({
   text: spoken,
   emotion: z.enum(EMOTIONS).optional(),
   gesture: z.enum(GESTURES).optional(),
+  /**
+   * An animation cue for a tutor with its own clips (speaking-buddy: present_board, point_board, ta_da…). Such a
+   * tutor plays it instead of `gesture`; every other tutor plays `gesture` (keep it set as the fallback).
+   */
+  cue: z
+    .string()
+    .trim()
+    .regex(/^[a-z][a-z_]{1,31}$/, "cue must be a snake_case name")
+    .optional(),
   look: z.enum(LOOK_TARGETS).optional(),
   chalk: chalkList.optional(),
   english: englishList.optional(),

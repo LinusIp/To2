@@ -41,6 +41,8 @@ export interface SpeakingTutorOptions {
   boardZ?: number;
   /** start x in the parent's space */
   x?: number;
+  /** how far he stands from the board while writing, model px (default 125) */
+  standOff?: number;
 }
 
 export interface SpeakingTutorDebug {
@@ -139,6 +141,14 @@ STANCE[C.pFwd] = 0.05;
 STANCE[C.wFwd] = 0.55;
 STANCE[C.wElb] = 1.25;
 STANCE[C.wOut] = 0.15;
+/** the chalk pinch: index + thumb (the right hand always holds the chalk) */
+const PINCH_KEYS = [H.i1, H.i2, H.i3, H.t1, H.t2, H.t3, H.thumbOut] as const;
+/** low rows (model px above his feet): the bend starts below BEND_FROM and is full BEND_RANGE lower */
+const BEND_FROM = 330;
+const BEND_RANGE = 110;
+/** full bend: forward lean (rad) and knee dip (px; the driver turns a negative lift into bent knees) */
+const BEND_LEAN = 0.55; // ≈ 31°, only at the very bottom row (the v2 jacket stays closed past 20°)
+const BEND_DIP = 40;
 
 /** Build a speaking tutor on an already-loaded template (tests, or a host that preloads). */
 export function speakingTutorFrom(template: THREE.Object3D, parent: THREE.Object3D, opts: SpeakingTutorOptions = {}, model: SpeakingModel = SPEAKING_MODELS["speaking-buddy"]): SpeakingTutor {
@@ -157,9 +167,15 @@ export function speakingTutorFrom(template: THREE.Object3D, parent: THREE.Object
     if (m.isMesh) m.castShadow = m.receiveShadow = shadows && !/^(mouth_|lid_|chalk)/.test(o.name);
   });
   parent.add(root);
+  // "chalkW": the board stage tracks the chalk hand by this name (src/components/stage/write.ts); it rides on chalkTip
+  const chalkMark = new THREE.Object3D();
+  chalkMark.name = "chalkW";
+  sk.chalkTip.add(chalkMark);
+  /** his parent now (a host may re-parent the root, e.g. the stage adds it to its scene) */
+  const par = () => root.parent ?? parent;
 
   const anim = new SpeakingAnimator({ seed: opts.seed ?? (Math.random() * 2 ** 31) >>> 0, reducedMotion: opts.reducedMotion ?? prefersReduced() });
-  const flow = new BoardFlow({ scale, boardZ: opts.boardZ ?? -260 * scale, x: opts.x ?? 0, hipH: sk.bones[0].restP.y });
+  const flow = new BoardFlow({ scale, boardZ: opts.boardZ ?? -260 * scale, x: opts.x ?? 0, hipH: sk.bones[0].restP.y, standOff: opts.standOff });
   const pose = new Float32Array(N_CH);
   const driver = new BoneDriver(sk, pose);
 
@@ -169,6 +185,8 @@ export function speakingTutorFrom(template: THREE.Object3D, parent: THREE.Object
   const aimTarget = new THREE.Vector3(0, 450 * scale, flow.boardZ);
   const tmpHand = new Float32Array(HAND_N);
   let extraYaw = 0;
+  /** 0..1 how much he bends (knees + lean) for a low row on the board, eased */
+  let bend = 0;
   let fw = 1;
   let disposed = false;
   const dbg: SpeakingTutorDebug = {
@@ -206,6 +224,9 @@ export function speakingTutorFrom(template: THREE.Object3D, parent: THREE.Object
       const ap = anim.pose;
       for (let i = 0; i < N_CH; i++) pose[i] = ap[i] * f + STANCE[i] * (1 - f);
       pose[C.squash] = ap[C.squash];
+      // low rows: bend the knees and lean toward the board (his arm alone reaches down to ≈ 260 px above his feet)
+      pose[C.lean] += BEND_LEAN * bend;
+      pose[C.rootY] -= BEND_DIP * bend;
       // ── hands ──
       const L = driver.handL;
       const R = driver.handR;
@@ -214,9 +235,15 @@ export function speakingTutorFrom(template: THREE.Object3D, parent: THREE.Object
         R[i] = HAND_POSES.chalk[i] + (anim.handW[i] - HAND_POSES.chalk[i]) * f;
       }
       // the chalk stays pinched between the thumb and index (owner pick: the chalk stays on his hand)
+      // A pointing right hand (point_board toward a phrase on his right) frees the index: the chalk stays in the curled
+      // middle / ring / pinky under the thumb (the pinched index made the point read as a fist).
+      const pointR = anim.aimKind === "point" && anim.aimSide === -1 ? anim.aimW * f * (1 - flow.writeW) : 0;
       const pinch = Math.max(0.85, flow.writeW);
       tmpHand.set(R);
-      for (const k of [H.i1, H.i2, H.i3, H.t1, H.t2, H.t3, H.thumbOut]) R[k] = tmpHand[k] + (HAND_POSES.chalk[k] - tmpHand[k]) * pinch;
+      for (const k of PINCH_KEYS) {
+        const w = k === H.i1 || k === H.i2 || k === H.i3 ? pinch * (1 - pointR) : pinch;
+        R[k] = tmpHand[k] + (HAND_POSES.chalk[k] - tmpHand[k]) * w;
+      }
       if (flow.writeW > 0) for (let i = 0; i < HAND_N; i++) R[i] += (HAND_POSES.chalk[i] - R[i]) * flow.writeW;
       driver.palmL.set(anim.palmP);
       driver.palmR.set(anim.palmW);
@@ -226,13 +253,18 @@ export function speakingTutorFrom(template: THREE.Object3D, parent: THREE.Object
       const ang = Math.atan2(aimTarget.x - flow.x, aimTarget.z - flow.z) - flow.yaw;
       const wantYaw = anim.turnW * THREE.MathUtils.clamp(Math.atan2(Math.sin(ang), Math.cos(ang)) * 0.45, -0.75, 0.75);
       extraYaw += (wantYaw - extraYaw) * Math.min(1, dt * 12);
-      root.position.set(flow.x, 0, flow.z);
+      // x / z / yaw from the flow; y (the feet line) belongs to the host (0 unless it sets one, e.g. the stage)
+      root.position.x = flow.x;
+      root.position.z = flow.z;
       root.rotation.set(0, flow.yaw + extraYaw, 0);
       root.updateMatrixWorld(true);
-      toModel.copy(sk.root.matrixWorld).invert().multiply(parent.matrixWorld);
+      toModel.copy(sk.root.matrixWorld).invert().multiply(par().matrixWorld);
       // ── IK + look targets (model space) ──
       driver.write.w = flow.writeW;
       driver.write.target.set(flow.tip[0], flow.tip[1], flow.tip[2]).applyMatrix4(toModel);
+      // the row height above his feet (model px) sets the bend for the next frame (eased: ≈ 170 ms)
+      const lowBy = flow.writeW > 0.01 ? THREE.MathUtils.clamp((BEND_FROM - driver.write.target.y) / BEND_RANGE, 0, 1) * flow.writeW : 0;
+      bend += (lowBy - bend) * (1 - Math.exp(-12 * Math.min(dt, 1 / 30)));
       driver.aim.w = anim.aimW * f;
       driver.aim.side = anim.aimSide;
       driver.aim.kind = anim.aimKind;
@@ -294,7 +326,7 @@ export function speakingTutorFrom(template: THREE.Object3D, parent: THREE.Object
     chalkTip(out) {
       // driver.tip is in the model frame → the parent's space
       tipW.copy(driver.tip).applyMatrix4(sk.root.matrixWorld);
-      return parent.worldToLocal(out.copy(tipW));
+      return par().worldToLocal(out.copy(tipW));
     },
     get penDown() {
       return flow.penDown;

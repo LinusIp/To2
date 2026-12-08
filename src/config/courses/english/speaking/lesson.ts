@@ -53,7 +53,11 @@ export function reading(sounds: string): string {
 }
 
 const say = (t: string) => uzLine(firstSentences(t));
-const cue = (c: SpeakingCue): GestureName | undefined => cueFallback(c) ?? undefined;
+/** a line's cue: the speaking tutor plays `cue` itself (stageAdapter.ts); `gesture` = the fallback for any other tutor */
+const cue = (c: SpeakingCue): { cue: SpeakingCue; gesture?: GestureName } => {
+  const g = cueFallback(c);
+  return g ? { cue: c, gesture: g } : { cue: c };
+};
 const ensureEnd = (t: string) => (/[.!?]$/.test(t.trim()) ? t.trim() : `${t.trim()}.`);
 
 /** a learner's model answer with `{name}` filled by an example name (board + "show me" answer) */
@@ -96,7 +100,7 @@ function phraseSteps(unit: SpeakingUnit, p: KeyPhrase, i: number, cases: UseCase
   const intro = firstSentences(meaning, 1) === meaning.trim() ? `${meaning} Inglizchada: ${r}.` : `Inglizchada: ${r}.`;
   const steps: Step[] = [
     { kind: "write", id: `${id}-w`, text: say(intro), chalk: card.chalk },
-    { kind: "say", id: `${id}-why`, text: say(p.explain_uz), gesture: cue("point_board"), look: "board" },
+    { kind: "say", id: `${id}-why`, text: say(p.explain_uz), ...cue("point_board"), look: "board" },
   ];
   let prev: { n: number; place: PlaceKind } | null = null;
   cases.forEach((c, k) => {
@@ -107,7 +111,7 @@ function phraseSteps(unit: SpeakingUnit, p: KeyPhrase, i: number, cases: UseCase
       kind: "say",
       id: `${id}-c${n}`,
       text: say(text),
-      gesture: cue(k === 0 ? "present_board" : "point_board"),
+      ...cue(k === 0 ? "present_board" : "point_board"),
       look: "board",
       emotion: c.fit === "fits" ? "happy" : "thinking",
       chalk: caseCard(c, n, card.caseTop, prev),
@@ -154,14 +158,14 @@ function dialogueSteps(unit: SpeakingUnit, startIndex: number): Step[] {
     kind: "say",
     id: "d-set",
     text: say(unit.dialogue.setting_uz),
-    gesture: cue("present_board"),
+    ...cue("present_board"),
     look: "learner",
     chalk: [{ op: "erase", target: "all" }, { op: "write", id: "d-title", x: 40, y: TOP, text: title, size: "s", color: "yellow" }],
   });
   unit.dialogue.lines.forEach((l, k) => {
     const n = startIndex + k + 1;
     if (l.kind === "buddy") {
-      steps.push({ kind: "say", id: `d${n}`, text: say(l.uz), gesture: cue(l.cue), look: "learner", chalk: rowChalk(`B: ${l.en}`, "blue") });
+      steps.push({ kind: "say", id: `d${n}`, text: say(l.uz), ...cue(l.cue), look: "learner", chalk: rowChalk(`B: ${l.en}`, "blue") });
     } else {
       steps.push({
         kind: "ask",
@@ -183,11 +187,11 @@ function dialogueSteps(unit: SpeakingUnit, startIndex: number): Step[] {
 /** A speaking unit as a board lesson. `casesOf(phraseId)` = the real-world cases (2–3 per phrase). */
 export function speakingScript(unit: SpeakingUnit, casesOf: (phraseId: string) => UseCase[]): LessonScript {
   const steps: Step[] = [
-    { kind: "say", id: "intro", text: say(`Salom! ${ensureEnd(unit.goal_uz)}`), gesture: cue("wave"), look: "learner", emotion: "happy" },
+    { kind: "say", id: "intro", text: say(`Salom! ${ensureEnd(unit.goal_uz)}`), ...cue("wave"), look: "learner", emotion: "happy" },
   ];
   unit.phrases.forEach((p, i) => steps.push(...phraseSteps(unit, p, i, casesOf(p.id))));
   steps.push(...dialogueSteps(unit, 0));
-  steps.push({ kind: "say", id: "outro", text: "Barakalla! Bu iboralarni bugun o‘zing ham ishlatib ko‘r.", gesture: cue("ta_da"), look: "learner", emotion: "excited" });
+  steps.push({ kind: "say", id: "outro", text: "Barakalla! Bu iboralarni bugun o‘zing ham ishlatib ko‘r.", ...cue("ta_da"), look: "learner", emotion: "excited" });
   return { id: `speaking-${unit.id}`, skillId: unit.id, title: uzLine(unit.title_uz), skills: [unit.id], steps };
 }
 
@@ -197,7 +201,7 @@ export function speakingScript(unit: SpeakingUnit, casesOf: (phraseId: string) =
  */
 export function speakingFinalScript(units: SpeakingUnit[], last: SpeakingUnit): LessonScript {
   const steps: Step[] = [
-    { kind: "say", id: "intro", text: "Yakuniy suhbat! Har bir mavzudan bitta savol: javobni ovoz chiqarib ayt.", gesture: cue("wave"), look: "learner", emotion: "excited", chalk: [{ op: "erase", target: "all" }] },
+    { kind: "say", id: "intro", text: "Yakuniy suhbat! Har bir mavzudan bitta savol: javobni ovoz chiqarib ayt.", ...cue("wave"), look: "learner", emotion: "excited", chalk: [{ op: "erase", target: "all" }] },
   ];
   let y = 22;
   units.forEach((u, k) => {
@@ -225,6 +229,6 @@ export function speakingFinalScript(units: SpeakingUnit[], last: SpeakingUnit): 
     y += h + 8;
     steps.push({ kind: "write", id: `f${k + 1}-w`, chalk });
   });
-  steps.push({ kind: "say", id: "outro", text: "Ajoyib! Bu bo‘limni to‘liq tugatding.", gesture: cue("ta_da"), look: "learner", emotion: "excited" });
+  steps.push({ kind: "say", id: "outro", text: "Ajoyib! Bu bo‘limni to‘liq tugatding.", ...cue("ta_da"), look: "learner", emotion: "excited" });
   return { id: `speaking-final-${last.id}`, skillId: last.id, title: "Yakuniy suhbat", skills: [last.id], steps };
 }

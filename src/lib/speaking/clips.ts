@@ -20,6 +20,8 @@ export interface SpeakClip extends Clip {
   lids?: readonly Key[];
   /** false: never mirrored (default true) */
   mirror?: boolean;
+  /** true: played at its exact size, no random ±12 % (contact poses: hands meeting, a hand at the face / chest) */
+  exact?: boolean;
   /** played with { hold: true }: the clip stops at this time (ms) until released, then plays to the end */
   holdAt?: number;
   /** finger poses while the clip plays (p = the pointing / left arm, w = the writing / right arm; mirrored with the clip) */
@@ -115,6 +117,7 @@ const LAUGH_BIG: SpeakClip = {
 
 const LAUGH_GIGGLE: SpeakClip = {
   name: "laugh.giggle",
+  exact: true,
   dur: 1450,
   tracks: [
     // hand in front of the mouth
@@ -135,6 +138,7 @@ const LAUGH_GIGGLE: SpeakClip = {
 // Hand to the chin. On a front view the hinged arm needs the forearm turned in (pElbIn) to reach the chin.
 const THINK_CHIN: SpeakClip = {
   name: "think.chin",
+  exact: true,
   dur: 2300,
   holdAt: 1300,
   tracks: [
@@ -212,6 +216,7 @@ const FIST_PUMP: SpeakClip = {
 
 const FACEPALM: SpeakClip = {
   name: "oops.facepalm",
+  exact: true,
   dur: 1700,
   tracks: [
     // measured on speaking-buddy: the hand ends over the eyes / cheek, the head drops into it
@@ -250,21 +255,23 @@ const WINCE: SpeakClip = {
   lids: [[0, 0], [150, 0, "linear"], [170, 1, "linear"], [650, 1], [670, 0, "linear"]],
 };
 
-// Three claps at chest height. Measured on speaking-buddy: "in" puts the knuckles ~25 px apart
-// (palms touching), "out" ~140 px apart.
-const clapKeys = (inV: number, outV: number): Key[] => [
-  [0, 0], [220, outV, "out"], [340, inV, "in"], [470, outV, "out"], [590, inV, "in"], [720, outV, "out"], [840, inV, "in"],
+// Three claps at chest height. Measured on speaking-buddy (v2: the palm is 38 px thick): each clap stops with the
+// knuckles ≈ 40 px apart (palms just touching, no overlap), "out" ≈ 140 px. The first two claps are quick, so their
+// "in" is over-aimed (the springs round them off); the last one has time to arrive and is aimed true.
+const clapKeys = (inV: number, outV: number, lastIn = inV): Key[] => [
+  [0, 0], [220, outV, "out"], [340, inV, "in"], [470, outV, "out"], [590, inV, "in"], [720, outV, "out"], [840, lastIn, "in"],
   [1050, outV, "inOut"], [1300, 0, "inOut"], [1350, 0],
 ];
 const CLAP: SpeakClip = {
   name: "clap.three",
+  exact: true,
   dur: 1350,
   mirror: false,
   tracks: [
     [C.pFwd, clapKeys(0.83, 0.5)],
     [C.wFwd, clapKeys(0.83, 0.5)],
-    [C.pOut, clapKeys(-0.9, -0.45)], // over-aimed (−0.8 meets): the springs round the quick claps off
-    [C.wOut, clapKeys(-0.9, -0.45)],
+    [C.pOut, clapKeys(-1.21, -0.45, -0.83)],
+    [C.wOut, clapKeys(-1.21, -0.45, -0.83)],
     [C.pElb, clapKeys(0.58, 1.17)],
     [C.wElb, clapKeys(0.58, 1.17)],
     [C.pElbIn, clapKeys(-0.4, -0.6)],
@@ -284,6 +291,7 @@ const CLAP_HIGH: SpeakClip = {
 
 const CUP_EAR: SpeakClip = {
   name: "cup_ear.lean",
+  exact: true,
   dur: 1800,
   tracks: [
     // hand up beside the ear, leans in, ear turned to the learner
@@ -308,6 +316,7 @@ const CUP_EAR_QUICK: SpeakClip = {
 // right hand on the heart (the character's right arm is the shW side), small bow: the Uzbek greeting gesture
 const HAND_ON_HEART: SpeakClip = {
   name: "hand_on_heart.bow",
+  exact: true,
   dur: 1700,
   mirror: false,
   tracks: [
@@ -333,6 +342,7 @@ const HAND_ON_HEART_SMILE: SpeakClip = {
 // pretend phone at the ear; held while a phone role-play line lasts
 const PHONE: SpeakClip = {
   name: "phone_call.ear",
+  exact: true,
   dur: 1500,
   holdAt: 600,
   tracks: [
@@ -478,6 +488,7 @@ const TA_DA_OPEN: SpeakClip = {
 // the cool one: brushes the chalk dust off his hands (two quick brushes), then a satisfied nod
 const TA_DA_DUST: SpeakClip = {
   name: "ta_da.dust",
+  exact: true,
   dur: 1700,
   mirror: false,
   tracks: [

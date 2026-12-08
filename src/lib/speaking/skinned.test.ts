@@ -1,8 +1,6 @@
 // The skinned speaking tutor: skeleton binding, bone driver (FK, fingers, palm roll, IK), board flow,
 // gesture gating and the whole write → step aside → present loop. The skeleton is the REAL one: the
 // node tree of public/models/speaking-buddy.glb read from its JSON chunk (no mesh, no Draco, no WebGL).
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
 import { C, N_CH } from "@/lib/tutor/gestures";
@@ -13,30 +11,9 @@ import { SPEAK_BONES, bindSpeakSkeleton, missingSpeakNodes, type SpeakSkeleton }
 import { SPEAK_CLIPS } from "./clips";
 import { ONE_SHOT_CUES } from "./cues";
 import { speakingTutorFrom, type SpeakingTutor } from "./speakingTutor";
+import { buildSpeakTemplate } from "./testTemplate";
 
-interface GNode { name?: string; children?: number[]; translation?: number[]; rotation?: number[]; scale?: number[] }
-const GLB = (() => {
-  const b = readFileSync(join(process.cwd(), "public/models/speaking-buddy.glb"));
-  const len = b.readUInt32LE(12);
-  return JSON.parse(b.subarray(20, 20 + len).toString("utf8")) as { nodes: GNode[]; scenes: { nodes: number[] }[] };
-})();
-const BONES = new Set(SPEAK_BONES);
-
-/** the GLB's node tree as three.js objects (Bones for the bones), without meshes */
-function buildTemplate(drop: string[] = []): THREE.Object3D {
-  const objs = GLB.nodes.map((n) => {
-    const o = BONES.has(n.name ?? "") ? new THREE.Bone() : new THREE.Object3D();
-    o.name = drop.includes(n.name ?? "") ? `${n.name}_gone` : (n.name ?? "");
-    if (n.translation) o.position.fromArray(n.translation);
-    if (n.rotation) o.quaternion.fromArray(n.rotation);
-    if (n.scale) o.scale.fromArray(n.scale);
-    return o;
-  });
-  GLB.nodes.forEach((n, i) => n.children?.forEach((c) => objs[i].add(objs[c])));
-  const scene = new THREE.Group();
-  for (const i of GLB.scenes[0].nodes) scene.add(objs[i]);
-  return scene;
-}
+const buildTemplate = buildSpeakTemplate;
 
 const DT = 1 / 60;
 const modelPos = (sk: SpeakSkeleton, o: THREE.Object3D) => {
@@ -371,5 +348,40 @@ describe("gestures on the boy's own proportions", () => {
     }
     expect(played).toBeGreaterThan(30);
     expect(bad.slice(0, 5)).toEqual([]);
+  });
+});
+
+describe("clap on the v2 hands (38 px palms)", () => {
+  it("every clap brings the palms to contact and stops there (no overlap), on every seed", () => {
+    const seen: string[] = [];
+    for (const want of ["clap.three", "clap.high"]) {
+      for (let seed = 1; seed <= 40 && seen.filter((x) => x.startsWith(want)).length < 4; seed++) {
+        const t = speakingTutorFrom(buildTemplate(), new THREE.Group(), { x: 0, seed, reducedMotion: false });
+        for (let i = 0; i < 30; i++) t.update(DT, { talking: false, amp: 0 });
+        let ok = false;
+        for (let k = 0; k < 12 && !ok; k++) {
+          t.playCue("clap");
+          t.update(DT, { talking: false, amp: 0 });
+          ok = t.anim.cueVariant === want;
+        }
+        if (!ok) continue;
+        const mins: number[] = [];
+        let prev = Infinity;
+        let falling = false;
+        for (let f = 0; f < 90; f++) {
+          t.update(DT, { talking: false, amp: 0 });
+          const d = t.driver.pos("LeftHandMiddle1").distanceTo(t.driver.pos("RightHandMiddle1"));
+          if (d > prev && falling) mins.push(prev);
+          falling = d < prev;
+          prev = d;
+        }
+        seen.push(`${want}#${seed}: ${mins.map((m) => m.toFixed(0)).join("/")}`);
+        expect(mins.length, seen.at(-1)).toBe(3);
+        // knuckles ~38 px apart = palms touching; closer = the hands overlap; > 54 = they never met
+        for (const m of mins) expect(m, seen.at(-1)).toBeGreaterThanOrEqual(34);
+        for (const m of mins) expect(m, seen.at(-1)).toBeLessThanOrEqual(54);
+      }
+    }
+    expect(seen.length).toBeGreaterThanOrEqual(4);
   });
 });

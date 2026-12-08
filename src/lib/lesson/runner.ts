@@ -48,6 +48,8 @@ export interface RunnerTutor<P> {
   lookAt(target: P | LookTarget | null): void;
   /** "ponder" = the long think pose held while an answer is on its way (never in a script) */
   gesture(name: GestureName | "ponder"): Promise<void>;
+  /** optional: a script line's animation cue (tutors with their own clips); `fallback` for the others */
+  cue?(name: string, fallback?: GestureName): Promise<void>;
   walkTo(spot: P): Promise<void>;
   write(path: P[], durationMs: number): Promise<void>;
   penUp(): void;
@@ -762,7 +764,8 @@ class Runner<P> implements LessonRun {
           void this.toFront();
           this.stage.tutor.lookAt(step.look ?? "learner");
         }
-        if (step.gesture) this.gesture(step.gesture);
+        if (step.cue && this.stage.tutor.cue) void this.stage.tutor.cue(step.cue, step.gesture).catch(() => {});
+        else if (step.gesture) this.gesture(step.gesture);
         await this.speakWithChalk(step.text, chalk, "main", g, i, step.emotion, step.id);
         return;
       }

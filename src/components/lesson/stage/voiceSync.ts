@@ -34,7 +34,7 @@ interface Line {
   text: string | null;
 }
 
-type Reaction = { kind: "gesture"; name: GestureName } | { kind: "event"; name: LessonEvent };
+type Reaction = { kind: "gesture"; name: GestureName } | { kind: "event"; name: LessonEvent } | { kind: "cue"; name: string; fallback?: GestureName };
 interface Unbound {
   r: Reaction;
   done: () => void;
@@ -66,6 +66,7 @@ export function voiceSync(t: TutorController, opts: { windowMs?: number } = {}):
 
   const play = (r: Reaction): Promise<void> => {
     if (r.kind === "gesture") return t.gesture(r.name).catch(() => {});
+    if (r.kind === "cue") return (t.cue ? t.cue(r.name, r.fallback) : r.fallback ? t.gesture(r.fallback) : Promise.resolve()).catch(() => {});
     t.event(r.name);
     return Promise.resolve();
   };
@@ -108,6 +109,8 @@ export function voiceSync(t: TutorController, opts: { windowMs?: number } = {}):
     lookAt: (target) => t.lookAt(target),
     // the think poses cover the wait for the AI / a voice: at once, never deferred to the next line
     gesture: (name) => (name === "think" || name === "ponder" ? t.gesture(name) : react({ kind: "gesture", name })),
+    // a line's animation cue starts with its voice, like a gesture
+    cue: (name, fallback) => react({ kind: "cue", name, fallback }),
     walkTo: (spot) => t.walkTo(spot),
     write: (path, ms) => t.write(path, ms),
     penUp: () => t.penUp(),

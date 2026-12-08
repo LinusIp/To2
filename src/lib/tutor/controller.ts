@@ -52,6 +52,11 @@ export interface TutorController {
   event(e: LessonEvent): void;
   setCalm(calm: boolean): void;
   dispose(): void;
+  /**
+   * Optional: a named animation cue (a custom tutor's own clips, e.g. the speaking tutor's present_board). Tutors
+   * without it play `fallback` as a gesture. The board tutors don't implement it.
+   */
+  cue?(name: string, fallback?: GestureName): Promise<void>;
 }
 
 /**

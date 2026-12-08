@@ -323,7 +323,8 @@ export class SpeakingAnimator {
     a.cue = c;
     a.t0 = this.t;
     a.timeScale = 0.95 + rand(this.rng) * 0.2; // a touch slower on average: relaxed
-    a.amp = 0.88 + rand(this.rng) * 0.24;
+    const amp = 0.88 + rand(this.rng) * 0.24; // drawn even for an exact clip: the same seed stays the same sequence
+    a.amp = clip.exact ? 1 : amp;
     a.mirror = opts?.mirror ?? (clip.mirror !== false && rand(this.rng) < 0.5);
     a.outT0 = -1;
     a.held = !!opts?.hold && clip.holdAt !== undefined;

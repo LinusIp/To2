@@ -194,3 +194,83 @@ wipe, next phrase. Cue buttons, states, reduced motion and speed are still there
 - Browser: `/dev/speaking` on a short mock dev server (port 5233, stopped). The boy loads (52 bones), writes with the tip on target,
   steps aside, ta_da, present_board, point_board; hand positions measured in the page for dust, chin, giggle and phone; hand_on_heart checked on screen.
 - Not run: `pnpm build`, e2e (laptop heat rule), Blender (none needed).
+
+## Connected to the lesson
+
+Branch `feat/speaking`. The speaking lessons (`/speaking/<unit>`) now use the 3D boy on the classroom stage, not the portrait.
+
+### How it plugs in
+
+- `SPEAKING_TUTOR_3D` (`src/config/courses/english/speaking/tutor3d.ts`) has no static imports. Its `load(calm)` dynamically imports
+  `src/lib/speaking/stageAdapter.ts`, so three.js and the model download only when the lesson opens. A test checks this.
+- `loadForStage(calm)` builds `createSpeakingTutor` at `TUTOR_HEIGHT` with the stage's `BOARD_Z`, front spot and `standOff` 110.
+  It reports height `TUTOR_HEIGHT`, so the stage's root scale stays 1 and his own holder carries the scale.
+- `speakingStageController` wraps him as a `TutorController`:
+  - **Coordinates.** World points (walk targets, chalk strokes) go into his parent's space, which is read at runtime because the stage re-parents the root. The flow drives root x/z/yaw; the stage still owns y (feet line). The stage draws the shadow at the root, so it stays under him.
+  - **Writing.** `writeBand()` = his real reach (195–640 × scale above his feet). A `chalkW` marker sits on his chalk tip, so the
+    stage's pen check (`write.ts`) waits for his real hand. Each `write` drops older queued strokes, so the hand never lags a queue behind.
+  - **Lip-sync.** Same order as the board controller: the audio envelope, then `sync.level`, then the app mouth, then his own analyser, then the text envelope. Captions-only uses the clock.
+    `listening` is on while the learner's turn is open and he is neither talking nor writing.
+
+| GestureName | his cue |
+|---|---|
+| wave / think / nod / shrug / celebrate | same name |
+| point | `point_board` when he stands at a board spot, else `point_to_you` |
+| thumbsUp | `thumbs_up` |
+| shake | `head_shake` |
+| cheer | `clap` |
+| ponder | `think`, held 2.2 s (released when he next speaks) |
+| encourage | `nod` |
+
+| Event | his reaction |
+|---|---|
+| writeStart | turns to the board (if facing the learner) |
+| writeEnd | pen up, step aside, turn to the learner, `ta_da` (at most every 12 s; skipped in calm mode) |
+| askQuestion | `point_to_you`, then listens |
+| answerRight | `thumbs_up` → `clap` → `nod` in turn |
+| answerWrong | a gentle `nod` (never a head shake or a laugh) |
+
+### The cue path (script → his clip)
+
+`SayStep.cue` (new, optional) → `LessonRunner.runStep` → `voiceSync` (waits for the voice, like gestures) → `switchTutor` → `TutorController.cue?(name, fallback)`
+→ `playCue`. Tutors without `cue` (all board tutors) get the `GestureName` fallback, exactly as before. `lesson.ts` now emits
+`{ cue, gesture }` for each line, so `write_board`, `present_board`, `point_board` and the teen cues reach his clips by name.
+
+### Owner's v2 fixes
+
+- **`point`**: the index finger is straight and the other fingers curl. While he points, the chalk pinch lets go of the right index.
+- **`clap`**: each clap stops with the palms touching (knuckles ≈ 40 px apart, palm 38 px thick). Clips can opt out of the random ±12 % size
+  (`exact`): clap, dust, chin, giggle, facepalm, bow, phone and cup_ear. A test checks every clap on several seeds (34–54 px).
+- **Low rows**: knee dip + lean (up to ≈ 31° at the very bottom row only), so the bottom row is reached inside his band (IK error < 5 px).
+- **Short hops**: no travel when the next stroke starts where the hand is. The 120 ms minimum hop stays: 60 or 90 ms made his forearm jump
+  (> 0.2 rad in one frame, which the composition test catches).
+
+### Browser check (mock, no VoiceLab, server stopped after)
+
+`/speaking/sp-greet-hello` at 375×812 and 1280×800:
+- The boy loads (not the portrait). He turns his back, walks to the line and writes with the chalk in his fingers.
+- I measured in the page over 99 strokes: the chalk tip's distance from the stroke being written was median 0.2 px, p90 3.1 px, max 7.5 px, and never above 20 px.
+- After the phrase he steps clear of the text, turns to the learner and points back at the board (`point_board` / present).
+- On the learner's turn he faces the learner and listens ("javobingni kutyapti"). A right typed answer → praise.
+- Console: no errors from the tutor. There were 224 React duplicate-key warnings (`main:c1-s-…`, `main:c1-place`) from the case-card board ids
+  in `speaking/board.ts`: the same `c1-*` ids are redrawn for every phrase. That code is not from this change; it is listed as a follow-up.
+
+| | |
+|---|---|
+| ![chalk in hand](shots/connected/mobile-chalk-in-hand.png) | ![writing](shots/connected/mobile-writing.jpg) |
+| ![step aside + point](shots/connected/mobile-step-aside-point.jpg) | ![listening](shots/connected/mobile-listening.jpg) |
+| ![desktop at board](shots/connected/desktop-at-board.jpg) | ![throttled](shots/connected/desktop-throttled-board-ahead.jpg) |
+
+### Known limits (connection)
+
+- **Pen waits.** The stage's pen waits add about 0.27 s per stroke (the hand moves to each stroke start). At 60 fps this is smaller; `penSlackMs` caps it per command.
+- **Low frame rate.** At a very low frame rate (the last shot: hidden browser pane, about 1.5 fps) the pen budget runs out and the board finishes the line
+  on its own, ahead of his hand. This is `write.ts` behaviour shared with the board tutors; it was not changed (chalk-on-hand rule: trim chalk, don't let it lead).
+- **present_board timing.** He presents only after he turns from the board: gestures wait while he faces the board.
+
+### Checks
+
+- `node scripts/tsc-ci.mjs`: no new type errors.
+- `pnpm vitest run --maxWorkers=1 src/lib/speaking src/lib/tutor src/lib/lesson src/components/stage src/components/lesson src/config/courses/english`:
+  372 passed, 1 skipped. Includes `stageAdapter.test.ts` (13: mapping, events, every speaking cue resolves, parent-space walk and write, top and bottom rows inside the band) and the clap test.
+- Board tutors and maths lessons: unchanged (their controllers have no `cue`, so the runner still sends `gesture`).

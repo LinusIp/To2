@@ -41,6 +41,7 @@ export function switchTutor(offRoot: TutorController["root"]): SwitchTutor {
     say: (text, audio, sync) => (cur ? bounded(cur.say(text, audio, sync)) : done()),
     lookAt: (target) => cur?.lookAt(target),
     gesture: (g) => (cur ? bounded(cur.gesture(g)) : done()),
+    cue: (name, fallback) => (cur ? bounded(cur.cue ? cur.cue(name, fallback) : fallback ? cur.gesture(fallback) : done()) : done()),
     walkTo: (spot) => (cur ? bounded(cur.walkTo(spot)) : done()),
     write: (path, ms) => (cur ? bounded(cur.write(path, ms)) : done()),
     penUp: () => cur?.penUp(),

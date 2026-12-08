@@ -55,8 +55,8 @@ export const HAND_POSES = {
   wave: pose({ index: [0, 0, 0], middle: [0, 1, 0], ring: [1, 2, 0], pinky: [2, 3, 1], thumb: [-28, 0, 0], spread: 10 }),
   /** pinching the chalk between thumb, index and middle (the model's `write` pose) */
   chalk: pose({ index: [20, 25, 10], middle: [55, 65, 45], ring: [55, 65, 45], pinky: [55, 65, 45], thumb: [10, 10, 5] }),
-  /** index finger pointing, the rest curled */
-  point: pose({ index: [0, 2, 0], middle: CURLED, ring: CURLED, pinky: CURLED, thumb: FOLDED_THUMB, thumbOut: 20 }),
+  /** index finger pointing, dead straight (a hair extended so it never reads as a fist); the rest curled, thumb over them */
+  point: pose({ index: [-6, -2, 0], middle: CURLED, ring: CURLED, pinky: CURLED, thumb: [30, 50, 40], thumbOut: 12 }),
   /** thumb up (radial), the rest curled */
   thumbs_up: pose({ index: CURLED, middle: CURLED, ring: CURLED, pinky: CURLED, thumb: [-75, 0, 0] }),
   /** fist (fist pump, celebrate) */

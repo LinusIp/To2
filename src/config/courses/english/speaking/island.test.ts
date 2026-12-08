@@ -58,8 +58,15 @@ describe("speaking tutor: always speaking-buddy", () => {
     for (const src of Object.values(SPEAKING_CAST.art)) expect(src).toMatch(/^\/characters\/speaking-buddy_[a-z0-9]+_(face|half)\.webp$/);
   });
 
-  it("the 3D hook is empty until the animation branch plugs in (his portrait stands in)", () => {
-    expect(SPEAKING_TUTOR_3D).toBeNull();
+  it("the 3D hook loads his skinned tutor on demand (the hook file stays import-light)", async () => {
+    expect(SPEAKING_TUTOR_3D?.id).toBe("speaking-buddy");
+    expect(typeof SPEAKING_TUTOR_3D?.load).toBe("function");
+    // the lesson screen imports the hook: three.js and the tutor come only through the dynamic import
+    const { readFileSync } = await import("node:fs");
+    const src = readFileSync(new URL("./tutor3d.ts", import.meta.url), "utf8");
+    const staticImports = src.split(/\r?\n/).filter((l) => /^import\s/.test(l) && !/^import type\s/.test(l));
+    expect(staticImports).toEqual([]);
+    expect(src).toContain('import("@/lib/speaking/stageAdapter")');
   });
 
   it("he speaks with Mirzaev on lison-v2, never another tutor's voice", () => {
