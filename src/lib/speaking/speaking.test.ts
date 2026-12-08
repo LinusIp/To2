@@ -233,15 +233,19 @@ describe("cues", () => {
 });
 
 describe("held cues and base cues", () => {
-  it("think / phone_call with { hold } stay until releaseCue(), then play out", () => {
+  it("think / phone_call / point_board with { hold } stay until releaseCue(), then play out", () => {
     for (const c of HOLDABLE_CUES) {
       const a = new SpeakingAnimator({ seed: 14 });
       run(a, 200, quiet());
       a.playCue(c, { hold: true });
       run(a, 6000, talkInput); // a long line: still held
       expect(a.cue).toBe(c);
-      const held = Math.max(a.pose[C.pElb], a.pose[C.wElb]);
-      expect(held).toBeGreaterThan(1.4); // hand at the chin / ear
+      if (c === "point_board") expect(a.aimW).toBeGreaterThan(0.95); // still pointing at the word (IK aim)
+      else {
+        // hand up at the chin / ear (shoulder forward + elbow bend, values measured on speaking-buddy)
+        const up = Math.max(a.pose[C.pFwd] + a.pose[C.pElb], a.pose[C.wFwd] + a.pose[C.wElb]);
+        expect(up).toBeGreaterThan(1.9);
+      }
       a.releaseCue();
       run(a, 2500, quiet());
       expect(a.cue).toBeNull();

@@ -1,7 +1,9 @@
-// Speaking-mode animator: a relaxed, friendly teen who talks, listens and reacts. No board, no chalk,
-// no IK. Pure TypeScript (no three.js), allocation-free per frame, deterministic for a seed, unit-tested
-// (speaking.test.ts). It only fills a pose (the board tutor's semantic channels, src/lib/tutor/gestures.ts)
-// plus a mouth frame and an eyelid flag; ./rig.ts writes those to the hinged GLB.
+// Speaking-mode animator: a relaxed, friendly teen who talks, listens and reacts while he faces the
+// learner. Pure TypeScript (no three.js), allocation-free per frame, deterministic for a seed, unit-tested
+// (speaking.test.ts). It fills a pose (the board tutor's semantic channels, src/lib/tutor/gestures.ts),
+// two finger poses + palm goals (hands.ts), the board-cue aim / look / turn weights, a mouth frame and an
+// eyelid flag. The board writing (walk, turn, IK) is not here: ./boardFlow.ts does it and ./speakingTutor.ts
+// mixes the two (the gestures fade out while he faces the board) and drives the bones (./bones.ts).
 //
 // Layers, bottom to top:
 //  1. BASE STATE (idle | speaking | listening | thinking) writes a target pose with its own slow,
@@ -17,13 +19,18 @@
 //     interrupting another starts and stops with continuous velocity.
 //  6. FACE: lip-sync from the voice level (src/lib/tutor/lipsync.ts) or a clip's mouth track; blinks
 //     every 2.5–5 s (slow ones while thinking) or a clip's eyelid track.
+//  7. HANDS: finger poses (relaxed / explaining / thinking) followed with a spring, a clip's hand poses
+//     and palm goals blended in by its weight; mirrored with the clip.
+// While he faces the board (setFacing(false)) a new gesture cue is queued and plays when he turns back
+// to the learner; the board cues (present_board, point_board, ta_da) are never queued.
 // Reduced motion: no jumps / squash / bob, slow motion at 35 %, gestures at 60 %; lip-sync and blinks unchanged.
 import { C, N_CH } from "@/lib/tutor/gestures";
 import { clamp, clampDt, newRng, noise1, rand, smoothstep, springStep, type Rng } from "@/lib/tutor/math";
 import { newMouth, stepMouth } from "@/lib/tutor/lipsync";
 import { forceBlink, newBlink, stepBlink } from "@/lib/tutor/blink";
 import { ARM_CHANNELS, MIRROR_NEGATE, MIRROR_SWAP, SPEAK_CLIPS, type SpeakClip } from "./clips";
-import { BASE_CUE_STATE, isOneShot, resolveCue, type BaseCue, type OneShotCue, type SpeakState } from "./cues";
+import { BASE_CUE_STATE, BOARD_CUES, isOneShot, resolveCue, type BaseCue, type OneShotCue, type SpeakState } from "./cues";
+import { HAND_N, HAND_POSES, PALM_GOALS, blendHand, type HandPoseName, type PalmGoalName } from "./hands";
 import { sampleKeys } from "./sample";
 
 export { C, N_CH };
@@ -121,6 +128,16 @@ interface Slot {
 }
 const newSlot = (): Slot => ({ clip: null, cue: null, t0: 0, timeScale: 1, amp: 1, mirror: false, outT0: -1, held: false });
 
+export interface PlayCueOptions {
+  /** keep a holdable cue (think, phone_call, point_board) in its key pose until releaseCue() */
+  hold?: boolean;
+  /** play it on the other arm (board cues: the host mirrors when the phrase is on his right) */
+  mirror?: boolean;
+}
+
+/** hand spring stiffness (1/s) */
+const K_HAND = 14;
+
 /** clip time (ms) of a slot now: frozen at holdAt while held */
 const clipTime = (s: Slot, t: number) => {
   const e = (t - s.t0) / s.timeScale;
@@ -145,6 +162,28 @@ export class SpeakingAnimator {
   private outVel = new Float32Array(N_CH);
   mouth = -1;
   lids = false;
+  /** OUTPUT: finger poses of the p (left) and w (right) hand (hands.ts layout) */
+  readonly handP = new Float32Array(HAND_N);
+  readonly handW = new Float32Array(HAND_N);
+  /** OUTPUT: palm goals [out, up, fwd, weight] */
+  readonly palmP = new Float32Array(4);
+  readonly palmW = new Float32Array(4);
+  /** OUTPUT (board cues): reach toward the aim target 0..1, with which arm (1 = p / left, −1 = w / right) and how */
+  aimW = 0;
+  aimSide: 1 | -1 = 1;
+  aimKind: "present" | "point" = "present";
+  /** OUTPUT (board cues): look at the aim target 0..1; half-turn toward it 0..1 */
+  lookW = 0;
+  turnW = 0;
+
+  private palmRawP = new Float32Array(4);
+  private palmRawW = new Float32Array(4);
+  private handBaseP = new Float32Array(HAND_N);
+  private handBaseW = new Float32Array(HAND_N);
+  private handTgtP = new Float32Array(HAND_N);
+  private handTgtW = new Float32Array(HAND_N);
+  private facing = true;
+  private queued: { name: string; opts?: PlayCueOptions } | null = null;
 
   private t = 0;
   private rng: Rng;
@@ -207,6 +246,30 @@ export class SpeakingAnimator {
     this.prev.set(this.st);
     this.pose.set(this.st);
     this.raw.set(this.st);
+    this.handBaseP.set(HAND_POSES.relaxed);
+    this.handBaseW.set(HAND_POSES.relaxed);
+    this.handP.set(HAND_POSES.relaxed);
+    this.handW.set(HAND_POSES.relaxed);
+    this.handTgtP.set(HAND_POSES.relaxed);
+    this.handTgtW.set(HAND_POSES.relaxed);
+  }
+
+  /**
+   * He faces the learner (true) or the board (false). While false, gesture cues wait in a queue (the
+   * latest one wins) and play when he faces the learner again; board cues and base cues play at once.
+   */
+  setFacing(front: boolean) {
+    this.facing = front;
+    if (front && this.queued) {
+      const q = this.queued;
+      this.queued = null;
+      this.playCue(q.name, q.opts);
+    }
+  }
+
+  /** the cue waiting for him to face the learner (dev page / tests) */
+  get queuedCue(): string | null {
+    return this.queued?.name ?? null;
   }
 
   /** the cue playing now (null when none) */
@@ -225,9 +288,13 @@ export class SpeakingAnimator {
    * releaseCue(); other one-shots ignore it. Base cues (idle_chill / talk_casual / listen) set the
    * state until the next cue or releaseCue(). Returns false (and does nothing) for an unknown name.
    */
-  playCue(name: string, opts?: { hold?: boolean }): boolean {
+  playCue(name: string, opts?: PlayCueOptions): boolean {
     const c = resolveCue(name);
     if (!c) return false;
+    if (!this.facing && isOneShot(c) && !BOARD_CUES.includes(c)) {
+      this.queued = { name: c, opts };
+      return true;
+    }
     if (this.forcedByCue) {
       this.forced = null;
       this.forcedByCue = false;
@@ -237,7 +304,9 @@ export class SpeakingAnimator {
       this.forcedByCue = true;
       return true;
     }
-    const variants = SPEAK_CLIPS[c];
+    let variants = SPEAK_CLIPS[c];
+    // asked to hold: only the variants that can hold (point_board.hold)
+    if (opts?.hold && variants.some((x) => x.holdAt !== undefined)) variants = variants.filter((x) => x.holdAt !== undefined);
     let v = Math.floor(rand(this.rng) * variants.length);
     // the same variant twice in a row only 25 % of the time
     if (variants.length > 1 && v === this.lastVariant.get(c) && rand(this.rng) < 0.75) v = (v + 1) % variants.length;
@@ -255,7 +324,7 @@ export class SpeakingAnimator {
     a.t0 = this.t;
     a.timeScale = 0.95 + rand(this.rng) * 0.2; // a touch slower on average: relaxed
     a.amp = 0.88 + rand(this.rng) * 0.24;
-    a.mirror = clip.mirror !== false && rand(this.rng) < 0.5;
+    a.mirror = opts?.mirror ?? (clip.mirror !== false && rand(this.rng) < 0.5);
     a.outT0 = -1;
     a.held = !!opts?.hold && clip.holdAt !== undefined;
     this.cueVariant = clip.name + (a.mirror ? " (mirrored)" : "");
@@ -387,10 +456,29 @@ export class SpeakingAnimator {
     const nu = (t - this.nodT0) / 420;
     if (nu > 0 && nu < (this.nodDouble ? 2 : 1)) p[C.headPitch] += 0.1 * (calm ? 0.5 : 1) * Math.sin((nu % 1) * Math.PI) * (nu > 1 ? 0.6 : 1);
 
+    // ---- hands: the base finger poses follow with a spring ----
+    this.baseHands();
+    const kh = 1 - Math.exp(-K_HAND * dt);
+    for (let i = 0; i < HAND_N; i++) {
+      this.handTgtP[i] += (this.handBaseP[i] - this.handTgtP[i]) * kh;
+      this.handTgtW[i] += (this.handBaseW[i] - this.handTgtW[i]) * kh;
+    }
+    this.handP.set(this.handTgtP);
+    this.handW.set(this.handTgtW);
+    const palmP = this.palmRawP;
+    const palmW = this.palmRawW;
+    palmP.fill(0);
+    palmW.fill(0);
+    this.basePalms();
+    this.aimW = this.lookW = this.turnW = 0;
+
     // ---- one-shot cue (the fading one first, then the current one) ----
     this.applySlot(this.slotB, t);
     this.applySlot(this.slotA, t);
     if (!this.slotA.clip) this.cueVariant = null;
+    // palm goals: smoothed (a state change or a cue ending never flips the hand)
+    followPalm(this.palmP, this.palmRawP, dt);
+    followPalm(this.palmW, this.palmRawW, dt);
 
     // ---- limits ----
     p[C.headPitch] = clamp(p[C.headPitch], -0.35, 0.35);
@@ -459,6 +547,47 @@ export class SpeakingAnimator {
       if (IS_ARM[ch]) p[ch] = p[ch] * (1 - w) + v * w;
       else p[ch] += v * w;
     }
+    // hands (the p hand is the w hand when mirrored)
+    const hp = s.mirror ? clip.hands?.w : clip.hands?.p;
+    const hw = s.mirror ? clip.hands?.p : clip.hands?.w;
+    if (hp) blendHand(this.handP, hp, w);
+    if (hw) blendHand(this.handW, hw, w);
+    const pp = s.mirror ? clip.palm?.w : clip.palm?.p;
+    const pw = s.mirror ? clip.palm?.p : clip.palm?.w;
+    if (pp) addPalm(this.palmRawP, pp, w);
+    if (pw) addPalm(this.palmRawW, pw, w);
+    if (clip.aim) {
+      const aw = sampleKeys(clip.aim, e) * w;
+      if (aw > this.aimW) {
+        this.aimW = aw;
+        this.aimSide = s.mirror ? -1 : 1;
+        this.aimKind = clip.aimKind ?? "present";
+      }
+    }
+    if (clip.look) this.lookW = Math.max(this.lookW, sampleKeys(clip.look, e) * w);
+    if (clip.turn) this.turnW = Math.max(this.turnW, sampleKeys(clip.turn, e) * w * (calm ? 0.6 : 1));
+  }
+
+  /** base finger poses: relaxed; an explaining hand opens; the thinking hand cups the chin */
+  private baseHands() {
+    const P = this.handBaseP;
+    const W = this.handBaseW;
+    P.set(HAND_POSES.relaxed);
+    W.set(HAND_POSES.relaxed);
+    if (this.state === "speaking") {
+      if (this.talkPoseActive[0]) blendHand(P, "present", 0.8);
+      if (this.talkPoseActive[1]) blendHand(W, "present", 0.8);
+    } else if (this.state === "thinking") {
+      blendHand(this.thinkMirror ? W : P, "cupped", 1);
+    }
+  }
+
+  /** base palm goals: palms up-ish while explaining */
+  private basePalms() {
+    if (this.state !== "speaking") return;
+    const k = smoothstep((this.t - this.fadeT0) / STATE_FADE_MS) * 0.6;
+    if (this.talkPoseActive[0]) addPalm(this.palmRawP, "offer", k);
+    if (this.talkPoseActive[1]) addPalm(this.palmRawW, "offer", k);
   }
 
   /** Target pose of a base state (with its slow procedural motion) into `st`. */
@@ -554,6 +683,7 @@ export class SpeakingAnimator {
   }
 
   /** add an arm pose (optionally mirrored and jittered) to `st` */
+  // (hands: see baseHands)
   private arm(pose: ArmPose, mirror: boolean, scale: number, jitter?: Float32Array) {
     for (const [ch, v] of pose) {
       const to = mirror ? MIRROR_TO[ch] : ch;
@@ -561,3 +691,21 @@ export class SpeakingAnimator {
     }
   }
 }
+
+/** blend a palm goal into [out, up, fwd, weight] (the direction is the weighted mix, the weight the max) */
+function addPalm(out: Float32Array, name: PalmGoalName, w: number) {
+  if (w <= 0) return;
+  const g = PALM_GOALS[name];
+  const k = out[3] > 0 ? w / (out[3] + w) : 1;
+  out[0] += (g[0] - out[0]) * k;
+  out[1] += (g[1] - out[1]) * k;
+  out[2] += (g[2] - out[2]) * k;
+  out[3] = Math.max(out[3], w);
+}
+/** follow a palm goal: the direction only while the goal has weight, the weight always (k 10/s) */
+function followPalm(out: Float32Array, raw: Float32Array, dt: number) {
+  const k = 1 - Math.exp(-10 * dt);
+  if (raw[3] > 0.01) for (let i = 0; i < 3; i++) out[i] += (raw[i] - out[i]) * (out[3] < 0.01 ? 1 : k);
+  out[3] += (raw[3] - out[3]) * k;
+}
+export type { HandPoseName };

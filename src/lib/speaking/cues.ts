@@ -1,5 +1,5 @@
-// Cue names for the speaking tutor (the "speaking" section: a friendly teen who talks and listens,
-// never writes). The lesson scripts (speaking-scripts) tag lines with these names; anything they call
+// Cue names for the speaking tutor (the "speaking" section: a friendly teen who writes an English phrase
+// on the board, then turns to the learner, shows where to use it, talks and listens). The lesson scripts (speaking-scripts) tag lines with these names; anything they call
 // differently is mapped here, so the script files never have to change for the animator.
 //
 // Two kinds of cue:
@@ -25,6 +25,10 @@ export const ONE_SHOT_CUES = [
   "hand_on_heart",
   "phone_call",
   "point_away",
+  // board cues: after he writes a phrase (the host gives the phrase's position as the aim target)
+  "present_board",
+  "point_board",
+  "ta_da",
 ] as const;
 export type OneShotCue = (typeof ONE_SHOT_CUES)[number];
 
@@ -38,7 +42,9 @@ export type CueName = OneShotCue | BaseCue;
  * releaseCue() (e.g. "hmm, let me think" held while the AI answers; a pretend phone call).
  * The base cues (talk_casual, listen, idle_chill) are states and always last until released.
  */
-export const HOLDABLE_CUES: readonly OneShotCue[] = ["think", "phone_call"];
+export const HOLDABLE_CUES: readonly OneShotCue[] = ["think", "phone_call", "point_board"];
+/** Cues about the board: they aim at a point on it, so they play even right after he turns from it. */
+export const BOARD_CUES: readonly OneShotCue[] = ["present_board", "point_board", "ta_da"];
 export const CUE_NAMES: readonly CueName[] = [...BASE_CUES, ...ONE_SHOT_CUES];
 
 /** The tutor's base states. */
@@ -100,6 +106,21 @@ export const CUE_ALIASES: Readonly<Record<string, CueName>> = {
   point_there: "point_away",
   over_there: "point_away",
   directions: "point_away",
+  // board cues
+  present: "present_board",
+  check_this_out: "present_board",
+  show_board: "present_board",
+  look_at_board: "present_board",
+  look_here: "present_board",
+  point_at_board: "point_board",
+  point_word: "point_board",
+  point_at_word: "point_board",
+  this_word: "point_board",
+  tada: "ta_da",
+  proud: "ta_da",
+  done: "ta_da",
+  voila: "ta_da",
+  dust_hands: "ta_da",
   // base modes
   idle: "idle_chill",
   chill: "idle_chill",

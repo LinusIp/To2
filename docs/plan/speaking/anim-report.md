@@ -1,182 +1,187 @@
 # Speaking tutor: animation set (`speaking-buddy`)
 
-Branch `claude/speaking-anim-b35ddb`. Status: built, unit-tested and checked in the browser on `blokbek` (the boy's
-model isn't ready yet). MOCK only: no VoiceLab calls, no TTS, no deploy.
+Branch `claude/speaking-anim-b35ddb`. Status: built, unit-tested and checked in the browser on **the real boy**
+(`public/models/speaking-buddy.glb`, merged from `origin/art/speaking-buddy` e50f22a). MOCK only: no VoiceLab calls, no TTS,
+no deploy, no Blender.
 
 ## What it is
 
-A friendly teen who talks, listens and reacts. He has no board, chalk or writing. The speaking mode is a **separate module** that drives the
-same hinged GLB nodes as the board tutors (`tutor, body, head, legL, legR, shW, elW, shP, elP, mouth_rest, mouth_0..3,
-lid_L, lid_R`; `chalkW` is optional). It does **not** change any shared rig code (`glbTutor.ts`, `tutor3d.ts`,
-`anim/*`, `src/lib/tutor/*` are untouched). It only *imports* the board tutor's clip format, channels, springs,
-lip-sync and blink helpers. So the lesson tutors look and move exactly as before, and no arm IK or chalk code ever runs here.
+A friendly American teen who teaches English speaking. Like the board tutors he **writes on the chalkboard**: he walks to the
+board, turns his back, writes the phrase stroke by stroke with the chalk in his right hand (arm IK follows the chalk tip),
+steps aside, turns to the learner and shows where to use it. The teen gestures (wave, laugh, shrug…) play **only while he
+faces the learner**, between writing. A gesture cued while he writes waits and plays when he turns around.
+
+He is a **skinned model with 52 bones and finger chains**, so he has his own bone driver. The board tutors (hinged parts,
+`glbTutor.ts`, `tutor3d.ts`, `anim/*`, `src/lib/tutor/*`) are **unchanged**. The speaking code only imports their clip format,
+channel list `C`, springs, walk helpers, lip-sync and blink helpers.
 
 | File | What |
 |---|---|
-| `src/lib/speaking/cues.ts` | cue names, the alias table (other spellings, then our names), the holdable cues |
-| `src/lib/speaking/clips.ts` | the one-shot clips (keyframes, 2 variants per cue, mouth + eyelid tracks) |
-| `src/lib/speaking/animator.ts` | `SpeakingAnimator`: pure TS (no three.js), seeded, allocation-free per frame |
-| `src/lib/speaking/rig.ts` | three.js: load the GLB, apply the pose and face, `createSpeakingTutor()` |
-| `src/config/speaking.ts` | which model to show (one-line switch) and per-model pose scales |
+| `src/lib/speaking/skeleton.ts` | bone / face / chalk names, `bindSpeakSkeleton()` (throws one clear message listing every missing node), rest frames |
+| `src/lib/speaking/bones.ts` | `BoneDriver`: pose channels + hand poses → bone rotations. Arm FK, two-bone IK + wrist aim for writing, arm aim (present / point), spine twist, head look-at, palm roll, legs, face |
+| `src/lib/speaking/hands.ts` | the finger poses and palm goals (below) |
+| `src/lib/speaking/boardFlow.ts` | pure step queue for the board work: walk, turn, stroke, wait, step aside; drives root x/z/yaw, write weight, chalk target, legs |
+| `src/lib/speaking/animator.ts` | `SpeakingAnimator`: states + cues → pose channels, hand poses, palm goals, aim/look/turn weights (pure TS, seeded) |
+| `src/lib/speaking/clips.ts` | the one-shot clips (2+ variants per cue, mouth + eyelid tracks, finger poses, palm goals, aim) |
+| `src/lib/speaking/cues.ts` | cue names, aliases, holdable cues, board cues |
+| `src/lib/speaking/speakingTutor.ts` | three.js: load + validate the GLB, compose everything, `createSpeakingTutor()` |
+| `src/config/speaking.ts` | the model switch (one line) |
 | `src/app/dev/speaking/` | `/dev/speaking` test bench (dev only, 404 in production) |
-| `src/lib/speaking/speaking.test.ts` | 24 vitest tests |
+| `src/lib/speaking/speaking.test.ts`, `skinned.test.ts` | 24 + 12 vitest tests |
+
+The old hinged speaking rig (`src/lib/speaking/rig.ts`, blokbek fallback) is deleted: the boy is the only model.
+
+## The model, as the code reads it
+
+From `public/models/speaking-buddy.glb` (see `model-report.md`): skinned mesh `buddy`, armature root `speaking-buddy`, units
+= stage px (≈ 750 tall), y up, faces +Z, his right is −X, rest pose = T-pose. Upper arm 86 px, forearm 88 px, wrist → chalk tip
+≈ 72 px. Face nodes `mouth_rest`, `mouth_0..3`, `lid_L`, `lid_R` under `Head`; `chalk` → `chalkTip` under `RightHand`.
+
+Pose convention (same as the model's pose script): every bone gets a rotation W about the model axes in the rest frame,
+D(bone) = D(parent)·W, and the three.js local is L = R(parent)⁻¹·W·R(parent)·restLocal. Arms down = Rz(∓76°). This keeps the
+driver independent of the bones' own local axes, and a test checks that the driver's own FK matches three.js to 0.01 px.
+
+## Board work
+
+```
+write(points, ms)   walk to writeX(tip) → turn to the board (yaw π) → IK fades in (320 ms) → stroke → …
+finishPhrase(box)   pen up → IK fades out (220 ms) → step aside 280 px beside the phrase → turn → ta_da
+presentBoard()      half turn (≤ 0.75 rad) toward the phrase, open hand reaches toward it, palm up/forward, he looks at it
+pointBoard({hold})  index point at a word (aim IK), looks at it; held until releaseCue()
+```
+
+- **Chalk on the hand** (owner pick): the right hand keeps the chalk pinch at all times (thumb + index curl ≥ 85 % of the
+  chalk pose), so one-hand gestures play on the **left hand**. Two-hand gestures still use the right arm, with the pinch kept.
+- **Writing IK:** two-bone IK on RightArm/RightForeArm with an elbow pole down-back-out, then a wrist aim so the chalk points into
+  the board (tilt depends on the row height). The root walks with a critically damped spring so the tip stays at ≈ 150 px
+  to his right; the chalk tilt follows the row height. Error at the tip in the browser: ≈ 0 px.
+- **No snaps:** walking releases the chalk; turning to the learner waits until the write weight < 0.1; the IK only fades in
+  after the turn settles; pen travel between strokes is ≥ 160 ms. The loop test checks every bone's per-frame step < 0.2 rad.
+- **Gestures vs. board:** gesture weight follows how much he faces the learner (spring, k 7). Non-board cues played while he
+  faces the board are queued (the latest one wins) and play once he turns around.
+- Board cues mirror to the right arm only when the phrase is on his right side.
 
 ## Cues
 
-The base states are what he does between gestures. They follow the per-frame input:
-`thinking > listening > speaking > idle`. Speaking stays on for 450 ms after the voice stops, so pauses between phrases don't drop him to idle.
+Base states (`thinking > listening > speaking > idle`, from the per-frame input): `idle_chill`, `talk_casual` (gesture poses on
+stressed syllables, the active hand open "present" ×0.8, palm "offer"), `listen` (lean, tilt, nods).
 
-| Cue | Kind | What he does | Variants |
+| Cue | What he does | Variants |
+|---|---|---|
+| `present_board` | **new.** half turn to the phrase, open hand toward it (palm up/forward), looks at it, back to the learner | `present_board.open`, `.both` |
+| `point_board` | **new**, holdable. index finger points at the word (aim IK), looks at it | `.tap`, `.hold` |
+| `ta_da` | **new.** proud / cool pose after a phrase | `ta_da.open` (both hands open to the learner), `ta_da.dust` (brushes the chalk dust off his hands, satisfied nod) |
+| `think` | holdable. cupped hand at the chin / scratches the head | 2 |
+| `wave` | wave hand, spread fingers, palm to the learner | 2 |
+| `nod`, `head_shake` | | 2 each |
+| `shrug` | open hands, palms up | 2 |
+| `thumbs_up` | real thumb up, fist closed | 2 |
+| `laugh` | hand on the belly / hand in front of the mouth, "ha-ha" mouth, squint | 2 |
+| `point_to_you` | open palm(s) offered to the learner | 2 |
+| `celebrate` | jumps with fists up / fist pump | 2 |
+| `oops` | facepalm / wince | 2 |
+| `clap`, `cup_ear`, `hand_on_heart`, `phone_call` (holdable), `point_away` | the speaking-scripts cues; phone = thumb + pinky out | 2 each |
+
+Aliases: `present`, `check_this_out`, `show_board`, `look_at_board`, `look_here` → `present_board`; `point_at_board`,
+`point_word`, `point_at_word`, `this_word` → `point_board`; `tada`, `proud`, `done`, `voila`, `dust_hands` → `ta_da`. The older
+aliases (`thumbsUp`, `facepalm`, `your_turn`, …) are unchanged. All 16 speaking-scripts cue names still resolve (test).
+
+Variety, smoothness, reduced motion and the face are as before: variant pick (repeat 25 %), random mirroring, ×0.88–1.12 size,
+×0.95–1.15 timing; state crossfade 200 ms, cue fade in 180 / out 220 ms, springs on every channel; reduced motion = no jumps,
+calmer sway, gestures at 60 %, lip-sync and blinks unchanged. Finger poses and palm goals blend on their own springs (k 14 / 10).
+
+## Finger poses
+
+`src/lib/speaking/hands.ts`. A hand pose is 17 angles: index/middle/ring/pinky × 3 joints (curl toward the palm), thumb × 3,
+`spread` (fans the fingers, ≤ 10° or gaps show) and `thumbOut`. Degrees in the table; curl values come from the model's pose table,
+so they are clean on the real mesh.
+
+| Pose | Fingers (i / m / r / p, joint 1·2·3) | Thumb | Used by |
 |---|---|---|---|
-| `idle_chill` | state `idle` | weight shift + sway (never frozen), looks around every 2.5–5 s, changes his hands every 6–11 s (relaxed / hands together / one hand on the hip / behind the back) | random |
-| `talk_casual` | state `speaking` | picks a new gesture pose every 1.2–2.8 s (one hand explaining, both hands palms up, open "like, you know", calm low, hand on hip + explaining…). Hand down-strokes and head bobs land on **stressed syllables** (from the lip-sync envelope), and his hands lift a little when the voice is louder | 6 poses × mirror × ±15 % jitter |
-| `listen` | state `listening` | leans in, head tilt (switches side now and then), small nods every 1.6–3.2 s (0.9–1.8 s while the learner's mic level is up), sometimes a double nod | random |
-| `think` | one-shot, **holdable** | `think.chin` hand to the chin, head and eyes up, slow sway; `think.scratch` scratches the back of his head | 2 |
-| `wave` | one-shot | `wave.big` overhead / `wave.casual` a hand raised at shoulder height | 2 |
-| `nod` | one-shot | double nod / one deep nod | 2 |
-| `head_shake` | one-shot | firm / gentle with a tilt | 2 |
-| `shrug` | one-shot | both arms / one palm up + "eh" mouth | 2 |
-| `thumbs_up` | one-shot | thumb up / encouraging pump | 2 |
-| `laugh` | one-shot | `laugh.big`: head back, hand on the belly, "ha-ha-ha" mouth, eyes squeezed / `laugh.giggle`: hand over the mouth | 2 |
-| `point_to_you` | one-shot | **open palm** toward the learner / both palms ("your turn"). There is no finger point, because the scripts ask for an open palm | 2 |
-| `celebrate` | one-shot | two jumps with arms up + "yeah!" mouth / fist pump with no jump | 2 |
-| `oops` | one-shot | `oops.facepalm` light: hand to the cheek, head drops, eyes shut / `oops.wince`: hands up, head pulls back | 2 |
-| `clap` | one-shot | three claps at chest height / a little higher | 2 |
-| `cup_ear` | one-shot | hand beside the ear, leans in, ear turned to the learner | 2 |
-| `hand_on_heart` | one-shot | **right** hand flat on the chest + small bow (the Uzbek greeting gesture) / + two nods | 2 |
-| `phone_call` | one-shot, **holdable** | pretend phone at the ear | 2 |
-| `point_away` | one-shot | arm out to the side and looks there, then back / "go straight" forward | 2 |
+| `relaxed` | soft curl 6–15°, more toward the pinky | 6·6·4 | idle, the free hand while talking |
+| `open` | flat, 0–4° | out −30 | shrug, ta_da, clap, facepalm, hand on heart |
+| `present` | slightly soft, 3–12° | −25 | present_board, point_to_you, the talking hand (×0.8) |
+| `wave` | flat, spread 10° | −28 | wave |
+| `chalk` | index 20·25·10, others 55·65·45 | 10·10·5 | the right hand, always (pinch kept ≥ 85 %) |
+| `point` | index straight, others full curl 85·95·75 | folded, out 20 | point_board, point_away |
+| `thumbs_up` | full curl | −75 (up) | thumbs_up |
+| `fist` | full curl | folded, out 20 | celebrate |
+| `cupped` | 22–32° | −10·8·4 | think, cup_ear, giggle, wince |
+| `phone` | i/m/r full curl, pinky straight | −60, spread 10 | phone_call |
 
-**Names match the speaking-scripts list.** The `speaking-scripts` session's `src/config/courses/english/speaking/cues.ts`
-(uncommitted in its worktree, read on 8 Dec) has 16 cues, and all 16 resolve 1:1. A test pins that list. The extra
-`head_shake` and `idle_chill` are ours. Other spellings are mapped in `CUE_ALIASES` (`thumbsUp`, `shake`, `cheer`, `facepalm`,
-`your_turn`, `thanks`, `over_there`, …; case, `-`, spaces and camelCase are normalised). An unknown name is ignored
-(`playCue` returns `false`).
+**Palm goals** turn the forearm/wrist so the palm faces a direction (in the arm's own side terms, mirrored per side): `forward`
+(to the learner), `up`, `offer` (up + forward), `in` (to his midline), `down`, `self` (toward his chest). The roll is unwrapped
+against the last frame and clamped to ±95° so it never flips; with weight 0 it decays back to the natural hang.
 
-**Variety:** each play picks a variant (the same one twice in a row only 25 % of the time). It is randomly mirrored to the other
-arm (except nod / clap / hand_on_heart), sized ×0.88–1.12 and timed ×0.95–1.15. The talk poses are re-rolled and jittered for every
-sentence. Idle/talk/listen motion comes from seeded smooth noise, so it never loops. Tests check that two waves and
-two identical sentences produce different motion.
+## Hand-to-face retune on the real arms
 
-**Smoothness:** state changes crossfade over 200 ms. Cues fade in over 180 ms and out over 220 ms, and a new cue crossfades the old one out over 200 ms.
-Every channel is on a critically damped spring, plus a final stiff output spring (k 28, ~70 ms), so even a clip's fast first key
-starts with continuous velocity. On arm channels a cue *replaces* the base pose (no stacked angles); on head and body channels it
-adds. Tests: for every cue, variant and seed, the frame-to-frame change in velocity stays < 0.12 rad.
+The hand-to-face clips had been tuned on blokbek (short arms, wide head). On the boy I measured the Middle1 knuckle against
+targets in the page and grid-searched the channel values:
 
-**Reduced motion** (`prefers-reduced-motion` by default, or `anim.reducedMotion`): no jumps, squash or bob; slow sway and glances at 35 %;
-gestures at 60 %; lip-sync and blinks are unchanged.
-
-**Face:** lip-sync reuses `src/lib/tutor/lipsync.ts` (attack/release envelope, hysteresis, 60 ms hold, rest face after 120 ms).
-A clip's `mouth` track drives the same mouth when he isn't talking (laugh, "yeah!", "eh"). Blinks come every 2.5–5 s (slow ones while
-thinking) plus a blink on 40 % of cue starts, and a clip's `lids` track closes the eyes (laugh squint, facepalm, wince).
+| Clip | Target | Result |
+|---|---|---|
+| `ta_da.dust` | palms together in front of the belly | applied; hands 29 px apart (they touch) |
+| `think.chin` | under the chin | applied; error ≈ 1 px |
+| `laugh.giggle` | in front of the mouth | applied; ≈ 4 px |
+| `phone_call.ear` | at the ear | applied; ≈ 2 px |
+| `clap` | chest height, palms meeting | **not applied** (best ≈ 3 px needs a different in/out key shape; the current claps come close but don't touch) |
+| `oops.facepalm` | over the face | **needs a retune**: best found ≈ 15 px |
+| `hand_on_heart` | right hand on the chest | **needs a retune**: the right arm can't reach it with the current channel ranges (≈ 46 px) |
 
 ## API
 
 ```ts
-import { createSpeakingTutor } from "@/lib/speaking/rig";
+import { createSpeakingTutor } from "@/lib/speaking/speakingTutor";
 
-const tutor = await createSpeakingTutor(scene, { height: 1.6 }); // world units, feet at y = 0, faces +Z; no lights added
-tutor.root.position.set(x, 0, z);
+const tutor = await createSpeakingTutor(scene, { height, boardZ, x }); // board plane faces +Z at z = boardZ; no lights added
 
-// every frame
-tutor.update(dt, {
-  talking,          // his own line is playing
-  amp,              // 0..1 voice level of that line (mouth + speech beats)
-  listening,        // mic open
-  thinking,         // waiting for the AI
-  micLevel,         // 0..1 learner's voice (more nods while they talk)
-});
+tutor.update(dt, { talking, amp, listening, thinking, micLevel }); // every frame
 
-// per scripted line: one cue
-tutor.playCue(line.cue, { hold: CUE_SPECS[line.cue].loop }); // hold works for think / phone_call
-// … when the line (or the wait) ends:
-tutor.releaseCue();   // a held cue plays out; a base cue (talk_casual / listen / idle_chill) releases its state
-
-tutor.setState("listening" | "thinking" | "speaking" | "idle" | null); // manual override; null = follow the input
-tutor.anim.reducedMotion = true;   // any time
+await tutor.write(strokePoints, ms);      // per stroke; walks + turns to the board first if needed
+await tutor.finishPhrase(phraseBox);      // step aside, turn to the learner, ta_da (pass null for no cue)
+tutor.presentBoard();                     // "check this out" toward the phrase
+tutor.pointBoard(wordCentre, { hold: true }); … tutor.releaseCue();
+tutor.playCue(line.cue, { hold });        // any cue / alias; gestures wait while he faces the board
+tutor.chalkTip(v); tutor.penDown;         // draw the ink yourself (the dev page uses a CanvasTexture)
 tutor.dispose();
 ```
 
-Without three.js (tests, another renderer): `new SpeakingAnimator({ seed, reducedMotion })`. Then call `.update(dt, input)` every frame,
-and read `.pose` (channels `C` from `src/lib/tutor/gestures.ts`), `.mouth` (−1 rest, 0..3) and `.lids`. The dev-page fields are
-`.state`, `.cue` and `.cueVariant`.
+`tutor.debug` gives mode (front / board / turning), frontness, write weight, pen, walking, IK error, cue, variant, queued cue,
+state and mouth.
 
-## Switching to the boy
-
-`src/config/speaking.ts`:
-
-```ts
-model: "speaking-buddy",   // tried first: /models/speaking-buddy.glb
-fallback: "blokbek",       // shown while it 404s or misses nodes
-```
-
-When the fixed model lands at `public/models/speaking-buddy.glb` with the same node names, `/dev/speaking` loads it with no
-code change. Today it falls back to blokbek, and the HUD says so. To force one model, change `model`. Leaving `fallback: null` makes a missing model
-throw. Note: the board tutors live in `public/models/tripo/`, and the brief asked for `public/models/speaking-buddy.glb`, so the
-config uses that path. Change `url` in `SPEAKING_MODELS` if the 3D agent puts it in `tripo/`.
-
-**Hinge angles for the boy.** All poses are semantic (forward / out / elbow), and the arm side is read from `shP.x`. A
-model with the same conventions works as-is. What may need tuning:
-- Hand-to-face poses (think.chin, giggle, facepalm, phone, cup_ear) and hand-to-chest poses (clap, hand_on_heart) were tuned by **measuring
-  the hand tip on blokbek**. Blokbek has a short upper arm (shoulder → elbow 70 px), a ~128 px forearm, a 300 px wide head with headphones, and shoulders at
-  ±168 px, y 462. If the boy has longer upper arms or a smaller head, these hands will miss: first try `armScale` / `headScale` in
-  `SPEAKING_MODELS["speaking-buddy"]`; if that isn't enough, retune those clips' `pFwd/pOut/pElb/pElbIn` keys. How I measured: in `/dev/speaking`, play the
-  cue, `__speak.step(ms)` to its peak, then take the `elP` subtree vertex farthest from the elbow and convert it into the `tutor`
-  node's space. That is the hand tip, to compare with the head's bounding box.
-- `hipH` (the lean pivot) is read from `legL.y`. The lean amounts (≤ 0.08 rad) are small enough for any proportions.
+Missing bones: `createSpeakingTutor` throws, for example
+`speaking-buddy is missing 3 bone(s)/node(s): LeftHandPinky3, RightForeArm, chalkTip`.
 
 ## Dev page `/dev/speaking`
 
-A button for every cue, a hold toggle + release, the states, a **demo loop** (a fake English conversation with cues, a
-listening turn and a thinking pause; the voice level comes from the caption text, so there is no audio), "say a line", a model switch,
-reduced motion and speed. `?bare=1` shows the stage only. `window.__speak` has `cue(name, hold)`, `release()`, `step(ms)` (pause the
-loop and advance by hand at 60 fps, for screenshots), `resume()`, `playDemo()`, `sayLine()`, `stop()`, `setMode()`, `setCalm()`,
-`setModelId()` and `tutor()`.
+Rig-px scene with a chalkboard, the real boy and chalk ink on a canvas texture. The **board loop**: intro → walks to the board →
+writes "Nice to meet you!" / "How's it going?" / "See you later!" by hand (hand speed 0.45 px/ms) → `finishPhrase` (step aside,
+ta_da) → `present_board` + a line → `talk_casual` → `point_board` (held on a word) → `point_to_you` → `listen` → `thumbs_up` →
+wipe, next phrase. Cue buttons, states, reduced motion and speed are still there. `?bare=1` shows only the stage.
+`window.__speak`: `cue`, `release`, `step(ms)`, `resume`, `playBoardLoop`, `stopLoop`, `setMode`, `setCalm`, `tutor()`.
 
-## Screenshots (blokbek standing in for the boy)
+## Screenshots (the real boy)
 
-| | | |
-|---|---|---|
-| ![idle](shots/01-idle_chill.png) idle_chill | ![talk](shots/02-talk_casual.png) talk_casual (mouth open) | ![listen](shots/03-listen.png) listen (lean, tilt, hands together) |
-| ![thinking](shots/04-thinking.png) thinking (hand at chin) | ![wave](shots/05-wave.png) wave | ![scratch](shots/06-think-scratch.png) think.scratch |
-| ![oops](shots/07-oops-facepalm.png) oops.facepalm | ![giggle](shots/08-laugh-giggle.png) laugh.giggle | ![celebrate](shots/09-celebrate.png) celebrate |
-| ![clap](shots/10-clap.jpg) clap | ![phone](shots/11-phone_call-held.jpg) phone_call (held) | ![heart](shots/12-hand_on_heart.jpg) hand_on_heart |
+| | |
+|---|---|
+| ![idle](shots/skinned/01-idle.jpg) idle, arms down | ![writing](shots/skinned/02-writing.jpg) writing, back to the learner, chalk on the tip |
+| ![present](shots/skinned/04-present_board.jpg) present_board | ![point](shots/skinned/05-point_board.jpg) point_board (hold) |
+| ![dust](shots/skinned/06-ta_da-dust.jpg) ta_da.dust (hands meet) | |
 
-## What the part rig cannot do
+The older blokbek screenshots in `shots/` are from the first (hinged) version.
 
-The model is rigid blocks on 8 hinges (body, head, 2 legs, 2 shoulders, 2 elbows) plus mouth/lid swap meshes. So:
-- **No hands:** no fingers and no wrists. Thumbs up, the open palm, the cupped ear, the clap, the phone hand and the "fist" pump are all *the
-  forearm block in the right place*. The hand shape never changes, and a palm can't turn up or face the learner.
-- **No forearm twist** (pronation) and **no shoulder shrug:** "shoulders up" is faked with a small body lift/squash.
-- **No spine:** lean, twist and side-tilt are one rigid torso, with no chest/hip separation, no breathing in the chest only,
-  and no laugh shake in the belly.
-- **No eye direction and no eyebrows:** "eyes up" in think is the head tilting up. Brows can't rise in listen.
-  Expressions are limited to the 5 mouth frames + closed lids; there is no smile vs. neutral mouth while silent, and no "o" mouth.
-- **No knees or feet:** the weight shift is a body roll with the legs counter-rotated, there is no knee bend, and the jumps land stiff-legged.
-- **Hands near the face can clip** into the head block, because the head is very wide (headphones). The poses were placed
-  beside the face to keep that small.
-- One hinge per joint with Euler angles means some reaches need odd combinations (the chin needs the forearm turned *in*).
+## Known limits
 
-## What a skinned rig would add
-
-A standard humanoid skeleton (spine ×2–3, neck, shoulders/clavicles, upper arm, forearm with twist, wrist, finger chains,
-hips, knees, ankles) with skin weights, plus face blendshapes, would add:
-- real hand shapes (thumb up, open palm, pointing, cupped ear, clap contact) and wrists that turn the palm up for "your turn";
-- shoulder shrugs, chest breathing, a belly laugh, and a spine curve for leaning in instead of a tilted plank;
-- soft knees and ankles: weight on one hip, a knee pop, landing a jump;
-- eyes that look around and at the learner, brows, a smile while silent, and visemes for real lip shapes (AA/O/EE/FV/MBP) instead of 4
-  amplitude frames;
-- the option to use **retargeted mocap / Mixamo-style clips** (idle, talk, wave, laugh) through `THREE.AnimationMixer` blending, instead
-  of hand-keyed angles. The cue API above would stay the same: `playCue` would crossfade mixer actions instead of keyframe tracks.
-
-Cost: a Tripo mesh would need auto-rigging (e.g. Mixamo / AccuRIG) plus weight cleanup, and skinned meshes cost more on cheap
-Androids than ~10 rigid parts. Holes and texture seams in the source model show up more when skin stretches.
+- The board plane must face +Z in the tutor's parent space (the dev page and the lesson stage both do).
+- `oops.facepalm` and `hand_on_heart` need a retune on the real arms (above); `clap` comes close but the palms don't touch.
+- The chalk stays visible on his hand all the time (owner pick). The model report suggests hiding it for some gestures; not done.
+- Expressions are still the 5 mouth frames + lids from the model; no brows, eye direction or visemes (the model has none).
+- Finger collisions are not checked: a fast clap can make fingers overlap for a frame.
 
 ## Checks
 
-- `pnpm vitest run --maxWorkers=1 src/lib/speaking src/lib/tutor/tutor.test.ts`: 63 passed (24 new).
+- `pnpm vitest run --maxWorkers=1 src/lib/speaking src/lib/tutor/tutor.test.ts`: 75 passed (24 speaking + 12 skinned + the tutor tests).
 - `node scripts/tsc-ci.mjs`: no new type errors.
-- Browser: `/dev/speaking` on a short mock dev server (port 5233, stopped). The model falls back to blokbek and every cue plays;
-  the screenshots above come from it. Hand positions were measured in the page for clap, phone, cup_ear and hand_on_heart.
-- Not run: `pnpm build` and e2e (laptop heat rule), and the real boy model (not ready).
-- `.claude/launch.json`: added `speaking-anim-mock` (port 5233).
+- Browser: `/dev/speaking` on a short mock dev server (port 5233, stopped). The boy loads (52 bones), writes with the tip on target,
+  steps aside, ta_da, present_board, point_board; hand positions measured in the page for dust, chin, giggle and phone.
+- Not run: `pnpm build`, e2e (laptop heat rule), Blender (none needed).
