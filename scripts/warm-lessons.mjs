@@ -5,7 +5,8 @@
 //   --list      print the lines, contact nothing
 //   --max-credits=N  a real run refuses to spend more than N (default 0 = nothing) unless --yes
 //   --only      lesson skill ids to include (default: every bundled lesson, in path order)
-//   --groups    which line groups (default lessons,fixed,pinned)
+//   --groups    which line groups (default lessons,fixed,pinned; "speaking" = the voiced English speaking units)
+//   --kinds     only these line kinds, e.g. say,ask,right,write (the lines every learner hears)
 //   --persist   make the lines that are ALREADY cached permanent AND compact (/api/tts persist=1&compact=1): no
 //               generation, 0 credits. Old 24 kHz PCM rows / clip-only lines are re-stored once, µ-law 16 kHz.
 //   --db-mb=N   REQUIRED for a real run: the database size now (wrangler d1 info to2). The run refuses if N + the
@@ -36,6 +37,8 @@ const DB_LIMIT_MB = Number(opt("db-limit-mb") ?? 400);
 const MB = (b) => b / 1024 / 1024;
 const ONLY = opt("only")?.split(",").filter(Boolean);
 const GROUPS = new Set((opt("groups") ?? "lessons,fixed,pinned").split(","));
+// --kinds=say,ask,right,write: only these line kinds (warmLines.ts WarmKind); default every kind
+const KINDS = opt("kinds")?.split(",").filter(Boolean);
 const voices = (process.env.WARM_VOICES ?? "ziyo,lola,blokbek").split(",").map((v) => v.trim()).filter(Boolean);
 
 const out = path.join(os.tmpdir(), `to2-warm-lessons-${process.pid}.mjs`);
@@ -43,7 +46,11 @@ await build({
   stdin: {
     contents: `export { PATH_SCRIPTS, LESSON_SCRIPTS } from "@/data/lessons";
       export { lessonWarmLines, fixedWarmLines, pinnedWarmLines } from "@/lib/ai/warmLines";
-      export { ttsUrl } from "@/lib/audio/player";`,
+      export { ttsUrl } from "@/lib/audio/player";
+      export { SPEAKING_UNITS, casesOf } from "@/config/courses/english/speaking";
+      export { speakingScript } from "@/config/courses/english/speaking/lesson";
+      export { speakingVoiced } from "@/config/courses/english/speaking/voice";
+      export { SPEAKING_TUTOR_ID } from "@/config/courses/english/speaking/tutor";`,
     resolveDir: path.resolve("."),
     loader: "ts",
   },
@@ -54,7 +61,9 @@ await build({
   alias: { "@": path.resolve("src") },
   logLevel: "silent",
 });
-const { PATH_SCRIPTS, LESSON_SCRIPTS, lessonWarmLines, fixedWarmLines, pinnedWarmLines, ttsUrl } = await import("file://" + out.replace(/\\/g, "/"));
+const { PATH_SCRIPTS, LESSON_SCRIPTS, lessonWarmLines, fixedWarmLines, pinnedWarmLines, ttsUrl, SPEAKING_UNITS, casesOf, speakingScript, speakingVoiced, SPEAKING_TUTOR_ID } = await import(
+  "file://" + out.replace(/\\/g, "/")
+);
 const done = (code = 0) => {
   fs.rmSync(out, { force: true });
   process.exit(code);
@@ -71,6 +80,12 @@ for (const v of voices) {
   if (GROUPS.has("fixed")) for (const l of fixedWarmLines()) jobs.push({ v, group: "fixed", l });
   if (GROUPS.has("pinned")) for (const l of pinnedWarmLines(v)) jobs.push({ v, group: "pinned", l });
 }
+// --groups=speaking (opt-in): the VOICED English speaking units (speaking/voice.ts VOICED_SPEAKING_UNITS, owner budget
+// 8 Dec), always as speaking-buddy whatever WARM_VOICES says; units that play captions-only are never voiced here
+if (GROUPS.has("speaking"))
+  for (const u of SPEAKING_UNITS)
+    if (speakingVoiced(u.id) && (!ONLY || ONLY.includes(u.id))) for (const l of lessonWarmLines(speakingScript(u, casesOf), SPEAKING_TUTOR_ID)) jobs.push({ v: SPEAKING_TUTOR_ID, group: u.id, l });
+if (KINDS) for (let i = jobs.length - 1; i >= 0; i--) if (!KINDS.includes(jobs[i].l.kind)) jobs.splice(i, 1);
 // keep=1: lesson lines are stored forever (the runner sends the same for script and fixed lines; the key is unchanged)
 const urlOf = (j) => base + ttsUrl(j.l.text, j.v, { emotion: j.l.emotion, keep: true });
 
