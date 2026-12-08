@@ -45,6 +45,7 @@ import { RoundButton } from "@/components/ui/RoundButton";
 import TutorPortrait from "@/components/characters/TutorPortrait";
 import { ArrowIcon, BackIcon, CheckIcon, KeyboardIcon, PlayIcon, ReplayIcon, SpeakerIcon } from "@/components/ui/icons";
 import SuccessScreen from "@/components/ui/SuccessScreen";
+import SaveCard from "@/components/auth/SaveCard";
 import type { StartAt } from "@/lib/lesson/resume";
 import AnswerInput from "./AnswerInput";
 import MicButton from "./MicButton";
@@ -508,6 +509,7 @@ export default function LessonPlayer({ skillId }: { skillId: string }) {
           characterId={characterId}
           primary={{ label: nextLabel, href: practiceHref }}
           secondary={{ label: t.lesson.toMap, onClick: () => setDoneSeen(true) }}
+          extra={<SaveCard next={backHref} />}
         />
       )}
       {status === "done" && doneSeen && (

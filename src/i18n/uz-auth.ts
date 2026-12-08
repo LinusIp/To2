@@ -4,6 +4,7 @@
 import { brand } from "@/config/brand";
 
 export const ax = {
+  welcomeLogin: "Menda hisob bor",
   // lesson-end card (soft, skippable)
   save: {
     title: "Yutuqlaringni saqlaymizmi?",
@@ -37,8 +38,10 @@ export const ax = {
     sendCta: "Xat yuborish",
     appGoogleNote: "Ilovada hozircha email bilan kiriladi. Google bilan kirish brauzerda ishlaydi.",
     haveAccount: "Menda hisob bor — kirish",
-    terms: (privacy: string) => `Davom etib, ${privacy}ga rozilik bildirasan.`,
+    termsBefore: "Davom etib, ",
     privacy: "maxfiylik siyosati",
+    termsAfter: "ga rozilik bildirasan.",
+    next: "Davom etish",
   },
   sent: {
     title: "Ota-onangga xat yubordik!",

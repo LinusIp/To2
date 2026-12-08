@@ -48,6 +48,7 @@ import { MainButton, GhostButton } from "@/components/ui/Button";
 import { Switch } from "@/components/ui/Switch";
 import { Icon } from "@/components/ui/icons";
 import SuccessScreen from "@/components/ui/SuccessScreen";
+import SaveCard from "@/components/auth/SaveCard";
 import type { ReportTarget } from "@/components/report/ReportButton";
 import ReportSheet from "@/components/screens/ReportSheet";
 import { AIErrorScreen, LessonLoading, OfflineScreen } from "@/components/screens/System";
@@ -927,6 +928,7 @@ export default function StageLesson({
           characterId={tutorId}
           primary={{ label: practiceHref ? L.toPractice : L.toMap, href: practiceHref ?? backHref }}
           secondary={{ label: L.toMap, onClick: () => (setDoneSeen(true), router.push(backHref)) }}
+          extra={<SaveCard next={backHref} />}
         />
       )}
     </div>

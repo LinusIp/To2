@@ -3,12 +3,13 @@
 // blinks): a returning learner goes straight to /home, a new visitor gets Welcome — the world of subject islands, the
 // wordmark, one line, and the ONE green "Boshlash". The splash paints html/body + the status bar brand blue while it
 // shows (no white flash), then hands the ground back to white. ?splash=hold keeps it (screenshots).
-// Not built: the mockup's "Menda hisob bor" — the app is guest-only, there is no account to sign in to yet
-// (docs/interfaces.md, To2-ui-ux: v4 screens → stubs).
+// Under it a quiet "Menda hisob bor" link → /kirish (accounts, docs/plan/registration/plan.md); new learners still start
+// as guests, so the main button stays "Boshlash".
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { MainButton } from "@/components/ui/Button";
+import { GhostButton, MainButton } from "@/components/ui/Button";
+import { ax } from "@/i18n/uz-auth";
 import { applyGround } from "@/lib/client/ground";
 import { useMe } from "@/lib/client/me";
 import { brand } from "@/config/brand";
@@ -82,6 +83,9 @@ function Welcome() {
           <MainButton href="/onboarding" data-testid="splash-cta">
             {sx.welcome.start}
           </MainButton>
+          <GhostButton href="/kirish?next=/home" data-testid="splash-login">
+            {ax.welcomeLogin}
+          </GhostButton>
           <Link href="/maxfiylik" className="ui-ring mx-auto inline-flex min-h-tap items-center px-2 text-[13px] font-extrabold text-mut underline">
             {t.landing.privacy}
           </Link>

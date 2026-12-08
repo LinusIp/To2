@@ -4,9 +4,9 @@
 //                     options (→ /qulaylik)
 //   OVOZ VA ESLATMA   sound effects, the tutor's voice speed (cycles slow → normal → fast), the daily reminder
 //   OTA-ONALAR UCHUN  the parent panel (PIN), reported answers
-//   HISOB             grade, change tutor, re-check
+//   HISOB             the account (→ /hisob; a guest: "Profil yarat" → /profil-yarat), grade, change tutor, re-check
 //   MA’LUMOT          privacy
-//   (own group)       "Boshidan boshlash" in the danger tone → a confirm sheet (Bekor qilish / Boshidan boshlash)
+//   (own group)       "Boshidan boshlash" in the danger tone (guests only: an account is deleted on /hisob) → a confirm sheet (Bekor qilish / Boshidan boshlash)
 // Settings live in the a11y store (src/lib/a11y) and prefs; the reminder preference on the server (src/lib/progress).
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -19,6 +19,7 @@ import { toast } from "@/components/ui/Toast";
 import { getCharacter } from "@/config/characters";
 import { useA11y, clampRate } from "@/lib/a11y/settings";
 import { useMe } from "@/lib/client/me";
+import { ax } from "@/i18n/uz-auth";
 import { readPref, writePref } from "@/lib/client/prefs";
 import { getProgress, setReminder, type Reminder } from "@/lib/progress/client";
 import { v4Tutor } from "@/components/screens/art";
@@ -32,7 +33,7 @@ const TIMES = ["07:00", "16:00", "19:00", "20:30"];
 
 export default function SettingsPage() {
   const router = useRouter();
-  const { user, load, setUser } = useMe();
+  const { user, account, load, setUser } = useMe();
   const a = useA11y();
   const [sound, setSound] = useState(true);
   const [rem, setRem] = useState<Reminder>({ on: false, time: "19:00", permission: "unknown" });
@@ -108,6 +109,11 @@ export default function SettingsPage() {
         {user && (
           <>
             <ListGroup label={sx.settings.account}>
+              {account ? (
+                <ListRow icon="user" title={ax.account.settingsRow} subtitle={account.displayName} href="/hisob" />
+              ) : (
+                <ListRow icon="user" title={ax.save.cta} subtitle={ax.account.settingsGuest} href="/profil-yarat?next=/settings" />
+              )}
               <div className="v4-row flex-col items-stretch! gap-2.5! py-3!">
                 <span className="text-[15px] leading-snug font-black" aria-hidden>
                   {t.settings.grade}
@@ -121,6 +127,7 @@ export default function SettingsPage() {
               <ListRow icon="shield" title={sx.settings.privacy} href="/maxfiylik" />
             </ListGroup>
             {/* destructive, so on its own at the very end, in the danger tone (amber, never red); it opens a confirm sheet */}
+            {!account && (
             <ListGroup className="mt-6">
               <ListRow
                 icon={<Icon name="x" size={22} strokeWidth={2.6} className="text-wrong-ink" />}
@@ -129,6 +136,7 @@ export default function SettingsPage() {
                 onClick={() => setRestart(true)}
               />
             </ListGroup>
+            )}
           </>
         )}
       </div>
