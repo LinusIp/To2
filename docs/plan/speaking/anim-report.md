@@ -274,3 +274,67 @@ Branch `feat/speaking`. The speaking lessons (`/speaking/<unit>`) now use the 3D
 - `pnpm vitest run --maxWorkers=1 src/lib/speaking src/lib/tutor src/lib/lesson src/components/stage src/components/lesson src/config/courses/english`:
   372 passed, 1 skipped. Includes `stageAdapter.test.ts` (13: mapping, events, every speaking cue resolves, parent-space walk and write, top and bottom rows inside the band) and the clap test.
 - Board tutors and maths lessons: unchanged (their controllers have no `cue`, so the runner still sends `gesture`).
+
+## Step aside (owner rule, 5 Dec)
+
+Branch `wip/speaking-step-aside`. Fixes from the `/speaking/[unitId]` review: he blocked the board, the case arrow ran over
+the phrase lines, and 224 duplicate React keys. MOCK only (`MOCK_AI=1`, captions-only voice): no VoiceLab, no TTS, no deploy.
+
+### What changed
+
+- **He steps aside after every write.** Each case card is now two lines: the scene is said while he writes the card,
+  then a 1.2 s pause (`ASIDE_MS`) while he turns and walks to the front spot, then the rest of the line facing the learner
+  (`present_board` / `point_board`). The runner already steps him aside after chalk unless the next line writes straight
+  away. Before, a case card was one long line followed by the next card, so he stayed at the board in back view. He walks
+  back only to write the next card. A test checks that every case card is followed by the pause and a chalk-free line.
+- **No `ta_da` after writing** (`writeEnd` has no clip now): it threw his arms up over the text he had just written.
+- **No arm over the board at the front spot.** The stage picks the front spot so that the board tutors' measured reach
+  (`tutorEnvelope.ts`) covers no chalk. His clips were measured on his own skeleton at that spot (bones + 18 px for the
+  hand). Six clips reach past it at board height and are swapped there (`FRONT_CUE` in `stageAdapter.ts`):
+  wave → nod, celebrate → thumbs_up, ta_da → thumbs_up, point_away → point_to_you (arm out, ≈ 280–330 px),
+  cup_ear → point_to_you, phone_call → nod (elbow out at chest height, ≈ 270 px). The swap runs after the cue's aliases
+  are resolved (`hi`, `cheer`, `bye` can't skip it), and only at the front: at the board, cues play as written. The
+  board cues keep the hand at half reach at the front (`setAimReach`, `FRONT_AIM_REACH` 0.5), so he presents the board
+  with a bent arm. Test: "front spot: no clip reaches past the stage's front envelope", which fails if a swap is removed.
+  Board tutors are unchanged: they have no `cue`, so the stage plays their gesture fallback, made front-safe as before.
+- **Arrow.** The case arrow no longer starts at the phrase (`from: "ph"`, which crossed `ph-uz` / `ph-reg`). It runs in a
+  gap under the divider (`ARROW_GAP` 46 px, shorter for a long phrase card) down to the sketch. The board is one fixed
+  1000×625 viewBox scaled to the stage, so the layout is the same at every breakpoint. A test measures the arrow's real
+  chalk strokes (`inkFor`, with the board's jitter) against every text line and the divider of every phrase and case card:
+  it stays ≥ 3 px clear (worst case measured: 5.5 px).
+- **Unique board ids.** Phrase and case ids carry the phrase's prefix (`p2-ph`, `p2-ph-uz`, `p2-c1-place`, …). Before,
+  `c1-*` and `ph*` were redrawn for every phrase while the old ones were still wiping out, which gave two board elements
+  the same key. The board's eraser smudges also take their key from a running count, not the list length. A test checks
+  that every drawn id is unique in each unit's script and in a section final.
+
+### Browser check (`/speaking/sp-greet-hello`, mock dev server, headless Chromium)
+
+- At all three sizes he writes the phrase in back view, then turns and steps to the front spot for the "why" line. He
+  walks back for each case card and steps aside again before talking about it. Nothing covers the board text while he
+  talks. The case arrow sits under the divider and touches no text.
+- At the front he takes up the same share of the stage at all three sizes. On desktop he looked bigger mainly in back
+  view at the board, covering the text through the case lines; now he is only at the board while he writes.
+- Console: 0 duplicate-key warnings at each size, and 0 over 3 phrases (34 steps, with typed answers, `?speed=4`).
+  Before: 224. A "Failed to load resource (404)" line also shows up; it is not a tutor or board error.
+- Shots: after the phrase is written / after case 1 / after case 2, each while he talks at the front.
+
+| | after the phrase | after case 1 | after case 2 |
+|---|---|---|---|
+| mobile 375×812 | ![](shots/step-aside/mobile-1-phrase-written.jpg) | ![](shots/step-aside/mobile-2-case1-aside.jpg) | ![](shots/step-aside/mobile-3-case2-aside.jpg) |
+| tablet 768×1024 | ![](shots/step-aside/tablet-1-phrase-written.jpg) | ![](shots/step-aside/tablet-2-case1-aside.jpg) | ![](shots/step-aside/tablet-3-case2-aside.jpg) |
+| desktop 1440×900 | ![](shots/step-aside/desktop-1-phrase-written.jpg) | ![](shots/step-aside/desktop-2-case1-aside.jpg) | ![](shots/step-aside/desktop-3-case2-aside.jpg) |
+
+### Known limits
+
+- The headless browser here renders on a software GPU at a low frame rate. A case card took ≈ 30–45 s to write because
+  the board waits for his hand (chalk-on-hand rule; the chalk never ran ahead). On a real GPU this is much faster. The
+  timing of the step aside should be checked once on a phone.
+- Swapping `phone_call` for a nod at the front loses the "pretend phone call" in the small-talk phone dialogue. Keeping it
+  needs a narrower phone pose (elbow in) in `clips.ts`.
+- The reach check uses bone positions + a hand margin, not the skinned mesh: the puffy sleeves can be a little wider.
+
+### Checks
+
+- `pnpm vitest run`: 1422 passed, 4 skipped. In 1 of 5 runs `src/app/api/tutor/route.steps.test.ts` ("a stalled LLM is cut at
+  the server budget") failed on timing and passed on the next run. It is not touched by this change.
+- `node scripts/tsc-ci.mjs`: no new type errors.
