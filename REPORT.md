@@ -2292,3 +2292,16 @@ Branch `worktree-agent-aac15f0da3e73f7a3` (base `claude/start-3e8a21`, merged up
 - **Open (owner):** his name (Tyler / Jamie / Casey), the English voice (Mirzaev vs Eric / Theo / Michael), browser vs
   VoiceLab speech recognition for English (today `/api/stt`, VoiceLab), Uzbek glosses spoken or shown; a phone check of the
   step-aside timing; on phones he stands half cut off at the left edge; `phone_call` plays as a nod at the front spot.
+
+## 🚀 Releases 3d2f089 + ec990ce (orchestrator, 8 Dec 2026) — speaking fixes + First steps pre-voiced
+- **Live:** `ec990ce` (`dirty:false`, built 2026-12-08 18:10 UTC). Rollback: `3d2f089`, then `e70dce1`. Both through GitHub
+  Actions with a dry run first. (The release script lost its connection to GitHub while watching `ec990ce`; `gh run view`
+  showed the run succeeded and /version showed the commit.)
+- **3d2f089 — phone cutoff:** speaking-buddy stood half past the phone's left edge in 10 of 24 units (the board's lowest
+  left line sat at his head height, so the front spot moved left). The speaking board now stops at `BOARD_BOTTOM`
+  (flat y 580); one wrapped Uzbek line shortened. `tutorChalk.test.ts` now checks every speaking unit too.
+- **ec990ce — TTS splitter:** a closing quote / bracket after `.!?` became a word-less clip (`"`, `)`, `".`) that VoiceLab
+  refuses, failing the line. Closers now stay with their sentence (`src/lib/ai/prosody.ts`, test). Saved lines unchanged.
+- **Pre-voiced (owner-approved):** the main lines of the 6 First steps units (say / ask / right / write), 326 of 326 stored,
+  ≈ 23,600 credits, D1 126 → ≈ 150 MB, with `node scripts/warm-lessons.mjs --groups=speaking --kinds=say,ask,right,write`.
+  Hints / wrong / reveal lines (≈ 10k credits) are voiced live after a mistake (late the first time).
