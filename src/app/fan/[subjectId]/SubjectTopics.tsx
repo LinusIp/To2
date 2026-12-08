@@ -53,9 +53,10 @@ function Stars({ n, className = "" }: { n: number; className?: string }) {
 
 /** one glyph per unit (B P2-3: 5 of 9 maths units used to share the pie). Drawn here, white on the tile colour, in the
  *  64×64 box of v4 TopicGlyph; unknown sections fall back to the pie. */
-type UnitKind = "natural" | "ekuk" | "kasr" | "onli" | "foiz" | "manfiy" | "ifoda" | "tenglama" | "geo" | "koord" | "harakat" | "kuch" | "ish" | "modda";
+type UnitKind = "natural" | "ekuk" | "kasr" | "onli" | "foiz" | "manfiy" | "ifoda" | "tenglama" | "geo" | "koord" | "harakat" | "kuch" | "ish" | "modda" | "gapirish";
 export function unitGlyphKind(section: string): UnitKind {
   const s = section.toLowerCase();
+  if (/gapirish/.test(s)) return "gapirish";
   if (/o.nli/.test(s)) return "onli";
   if (/kasr/.test(s)) return "kasr";
   if (/ekuk|ekub|bo.linish/.test(s)) return "ekuk";
@@ -131,6 +132,13 @@ const GLYPHS: Record<UnitKind, ReactNode> = {
     </>
   ),
   ish: <path d="M36 10L18 36h13l-4 18 19-27H33z" fill="currentColor" />,
+  // English speaking units: two speech bubbles
+  gapirish: (
+    <>
+      <path d="M12 16h28a4 4 0 0 1 4 4v14a4 4 0 0 1-4 4H24l-8 7v-7h-4a4 4 0 0 1-4-4V20a4 4 0 0 1 4-4z" fill="currentColor" />
+      <path d="M48 26h4a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4h-2v6l-7-6H34" {...W} />
+    </>
+  ),
   modda: (
     <>
       <path d="M32 14l16 9v18l-16 9-16-9V23z" {...W} />

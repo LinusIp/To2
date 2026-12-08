@@ -161,6 +161,38 @@ export function TypePanel({ ask, onSend, disabled }: { ask: AskStep; onSend: (v:
   const [v, setV] = useState("");
   const field = useRef<HTMLInputElement>(null);
   useEffect(() => setV(""), [ask.id]);
+  // a phrase to say (speaking lessons): the phone's own keyboard, a whole English line, no number keypad
+  if (ask.expect.kind === "phrase") {
+    const sendText = () => v.trim() && onSend(v.trim());
+    return (
+      <div className="flex flex-col">
+        <label htmlFor="lesson-answer" className="sr-only">
+          {L.answer}
+        </label>
+        <div className="flex items-center gap-2.5">
+          <input
+            id="lesson-answer"
+            className="lesson-input min-w-0 flex-1"
+            value={v}
+            inputMode="text"
+            lang="en"
+            autoComplete="off"
+            autoCapitalize="sentences"
+            spellCheck={false}
+            maxLength={100}
+            autoFocus
+            placeholder={ask.expect.prompt ?? ""}
+            onChange={(e) => setV(e.target.value.slice(0, 100))}
+            onKeyDown={(e) => e.key === "Enter" && sendText()}
+            data-testid="answer-input"
+          />
+          <MainButton block={false} className="lesson-send" onClick={sendText} disabled={disabled || !v.trim()} data-testid="send">
+            {L.send}
+          </MainButton>
+        </div>
+      </div>
+    );
+  }
   const press = (k: string) => {
     if (k === "⌫") setV((s) => s.slice(0, -1));
     else setV((s) => (s.length < 12 ? s + k : s));

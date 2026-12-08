@@ -176,7 +176,7 @@ export function mockRolePlayReply(unit: SpeakingUnit, step: number, learnerText:
  * unit's practice phrases.
  */
 export function tidyReply(r: RolePlayReply, learnerText: string, unit?: SpeakingUnit): RolePlayReply {
-  const reply = firstSentences(r.reply.replace(/\s+/g, " "), 2) || r.reply;
+  const reply = firstSentences(r.reply.replace(/\s+/g, " "), 2, true) || r.reply;
   const said = words(learnerText);
   const usedPhrase = !!unit?.phrases.some((p) => containsRun(said, words(p.en)));
   const better = r.better && said.length && (usedPhrase || containsRun(said, words(r.better.try))) ? null : r.better;

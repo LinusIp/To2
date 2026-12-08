@@ -90,6 +90,7 @@ export default function StageLesson({
   backHref = "/roadmap",
   practiceHref,
   speed = 1,
+  tutor: tutorOverride,
 }: {
   /** a ready script (demo lessons); without it the lesson is fetched from /api/tutor (format "steps") */
   script?: LessonScript;
@@ -98,6 +99,8 @@ export default function StageLesson({
   practiceHref?: string;
   /** voice rate multiplier (e2e / demos) */
   speed?: number;
+  /** play this tutor instead of the learner's (speaking lessons: SPEAKING_TUTOR); unset = the learner's tutor */
+  tutor?: TripoId;
 }) {
   const router = useRouter();
   const { user, load, loaded } = useMe();
@@ -183,10 +186,11 @@ export default function StageLesson({
   const [script, setScript] = useState<LessonScript | null>(given ?? null);
   // the learner's tutor when it has a 3D model, else the script's, else Ziyo
   const tutorId: TripoId = useMemo(() => {
+    if (tutorOverride) return tutorOverride;
     const mine = user?.characterId as TripoId | undefined;
     if (mine && (TRIPO_IDS as readonly string[]).includes(mine)) return mine;
     return script?.tutorId ?? "ziyo";
-  }, [user?.characterId, script?.tutorId]);
+  }, [tutorOverride, user?.characterId, script?.tutorId]);
   const tutor = getCharacter(tutorId);
   const face = `/ui/${tutorId}_idle_face.webp`;
   const grade = user?.grade ?? 6;
@@ -321,7 +325,8 @@ export default function StageLesson({
         const recorded = fetch("/api/answer", {
           method: "POST",
           headers: { "content-type": "application/json" },
-          body: JSON.stringify({ skillId: script.skillId, expect: step.expect, given: answer, hintUsed: ctx.hintUsed, source: "lesson", attemptId }),
+          // (a spoken English line can be long: the server keeps 100 chars, the local check above reads it all)
+          body: JSON.stringify({ skillId: script.skillId, expect: step.expect, given: answer.slice(0, 100), hintUsed: ctx.hintUsed, source: "lesson", attemptId }),
           keepalive: true,
         })
           .then((r) => (r.ok ? (r.json() as Promise<{ correct: boolean; xp?: number }>) : null))
@@ -546,7 +551,8 @@ export default function StageLesson({
     if (forAnswer) {
       const ask = run.state().ask;
       if (ask) {
-        const a = voiceAnswer(text, ask.step.expect.choices);
+        // a spoken English line (speaking lessons) is the answer itself; numbers / choices go through voiceAnswer
+        const a = ask.step.expect.kind === "phrase" ? text : voiceAnswer(text, ask.step.expect.choices);
         setPicked(a);
         run.answer(a);
       }

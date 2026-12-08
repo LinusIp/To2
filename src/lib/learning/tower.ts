@@ -2,6 +2,7 @@
 // Lesson stops sit ON the painted road, bottom → top, one per skill of the section, in learning order; the castle at
 // the top is the final "Qal'a — sinov". Pure functions (tested in tower.test.ts).
 import type { Skill } from "@/data/skills";
+import { isSpeakingId, speakingHref } from "@/config/courses/english/speaking/skills";
 import { MASTERED, P_START } from "./mastery";
 import { buildMindMap, buildPath, type Curriculum, type MasteryMap, type PathOptions } from "./path";
 
@@ -149,6 +150,15 @@ export function sectionOrder(skills: Skill[], mastery: MasteryMap, pathOrder: st
   return out;
 }
 
+/** a stop's lesson: speaking units (sp-…) play on /speaking/<id>, every other skill on /lesson/<id> */
+export function lessonHref(id: string): string {
+  return isSpeakingId(id) ? speakingHref(id) : `/lesson/${encodeURIComponent(id)}`;
+}
+/** the castle's final test: a speaking section ends in a final conversation, the others in a practice set */
+export function finalHref(lastId: string): string {
+  return isSpeakingId(lastId) ? speakingHref(lastId, true) : `/practice/${encodeURIComponent(lastId)}?final=1`;
+}
+
 export function buildTower(
   curriculum: Curriculum,
   section: string,
@@ -170,7 +180,11 @@ export function buildTower(
   const pOf = (id: string) => mastery[id] ?? P_START;
 
   // states from the personal path / mind map; optional → next (it is open)
+  // English speaking units are a plain chain instead (no grade inference: nobody "already knows" a speaking unit):
+  // mastered when practised to MASTERED, open when every prerequisite is mastered, else locked
+  const chain = skills.length > 0 && skills.every((s) => isSpeakingId(s.id));
   const states = skills.map((s): StopState => {
+    if (chain) return pOf(s.id) >= MASTERED ? "mastered" : s.prereqs.every((p) => pOf(p) >= MASTERED) ? "next" : "locked";
     const st = leaf.get(s.id)?.status ?? "locked";
     if (pOf(s.id) >= MASTERED || st === "mastered") return "mastered";
     if (st === "current") return "current";
@@ -188,7 +202,7 @@ export function buildTower(
   const stops: TowerStop[] = skills.map((s, i) => {
     const { x, y, side, room, reach } = places[i];
     const state = states[i];
-    const blocker = state === "locked" ? (step.get(s.id)?.lockedBy ?? s.prereqs.find((p) => pOf(p) < MASTERED) ?? null) : null;
+    const blocker = state === "locked" ? ((chain ? null : step.get(s.id)?.lockedBy) ?? s.prereqs.find((p) => pOf(p) < MASTERED) ?? null) : null;
     return {
       n: i + 1,
       kind: "lesson",
@@ -203,7 +217,7 @@ export function buildTower(
       reach,
       lockedBy: blocker,
       lockTier: state !== "locked" ? null : i === firstLocked ? "next" : "later",
-      href: state === "locked" ? null : `/lesson/${encodeURIComponent(s.id)}`,
+      href: state === "locked" ? null : lessonHref(s.id),
     };
   });
 
@@ -225,7 +239,7 @@ export function buildTower(
       reach,
       lockedBy: allDone ? null : (skills.find((_, i) => states[i] !== "mastered")?.id ?? null),
       lockTier: null,
-      href: allDone ? `/practice/${encodeURIComponent(last.id)}?final=1` : null,
+      href: allDone ? finalHref(last.id) : null,
     });
   }
 

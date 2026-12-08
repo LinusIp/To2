@@ -5,8 +5,9 @@ working id **`speaking-buddy`**, is a friendly, upbeat American teen. He writes 
 shows **where to use it** with 2–3 real-world cases, plays the other person in everyday scenes, and lets the learner say
 the lines (update, 8 Dec: the board was added after the first version; see §8).
 
-**Status:** data, schema, character script, role-play prompt (with a mock) and tests are done. No pages or UI, no model
-or animation code, no VoiceLab calls, nothing deployed.
+**Status (8 Dec, part 3):** data, board + real-world cases, voice test, LLM check, and the speaking stops on the English
+island with a `/speaking/[unitId]` lesson route (mock mode) are done; see §8–§10. No model or animation code, nothing
+deployed.
 
 | What | Where |
 |---|---|
@@ -396,3 +397,71 @@ Smaller notes:
 
 **Verdict:** the VoiceLab LLM (aisha-gemma-4) is good enough for the free role-play. Keep the guard, and
 re-check after any prompt change.
+
+## 10. Speaking stops on the English island + `/speaking/[unitId]` (part 3, 8 Dec)
+
+**What a learner sees:**
+- `/fan/ingliz` shows three new unit tiles, "Gapirish 1: Tanishuv", "Gapirish 2: Mening dunyom" and "Gapirish 3:
+  Shahar va suhbat", after the grammar tiles. Each has a two-speech-bubbles glyph (`UnitKind "gapirish"` in
+  `SubjectTopics.tsx`).
+- Each tile opens the usual tower island (`/tower/gapirish-1-tanishuv?course=ingliz`) with 8 stops and the castle.
+- A stop opens `/speaking/<unitId>`. The castle opens `/speaking/<lastUnitId>?final=1`, which is the section's final
+  conversation (`speakingFinalScript`).
+
+| What | Where |
+|---|---|
+| Stop list (24 units, 3 sections, linear chain) | `src/config/courses/english/speaking/skills.ts` (small static list, kept equal to `speakingPath()` by a test) |
+| English graph gets the stops (tiles + `getSkill` for `/api/answer`) | `src/data/skills.ts` (`SPEAKING_GRAPH`, `SKILL_GRAPHS.ingliz`, `ANY_SKILL_BY_ID`) |
+| Own curriculum for the speaking towers | `src/data/curricula.ts` (`SPEAKING_CURRICULUM`, `findCourseSection`) |
+| Chain unlock + `/speaking` links | `src/lib/learning/tower.ts` (`lessonHref`, `finalHref`, chain rule) |
+| Tower page lookup | `src/components/tower/PathScreen.tsx` (`findCourseSection`) |
+| Lesson route | `src/app/speaking/[unitId]/page.tsx` (server page → `StageLesson`, back to the tower) |
+| Typed English answers | `StageLesson.tsx` (sends the typed text for `expect.kind "phrase"`), `panels.tsx` (`TypePanel`: text box, `lang="en"`, no number keypad) |
+| The one tutor switch | `src/config/courses/english/speaking/tutor.ts` → `SPEAKING_TUTOR` (`null` = the learner's own tutor) |
+| Tests (11) | `src/config/courses/english/speaking/island.test.ts` |
+
+**Why a separate curriculum and a chain rule:**
+- Putting the 24 units into `CURRICULA.ingliz` changed the English path and the town; it broke the existing
+  `lessons.test` expectations.
+- The path engine also treats unmeasured skills below the learner's grade as known, so a grade-6 learner would have found
+  every speaking stop open.
+- So speaking units live in `SKILL_GRAPHS.ingliz` (tiles, skill lookup) and in their own `SPEAKING_CURRICULUM` (towers).
+  `buildTower` uses a plain chain when every skill is a speaking unit:
+  - mastered at p ≥ 0.85;
+  - the first unmastered unit whose prereqs are mastered is "Hozir";
+  - the next one is locked "next" (orange);
+  - the rest are locked "later" (brown).
+- Maths, grammar towers and the other islands do not change: a test checks that their hrefs stay on `/lesson/` and
+  `/practice/`, and that `CURRICULA.matematika`/`ingliz` contain no `sp-` ids.
+
+**Tutor switch:** the speaking-buddy model has landed on `origin/art/speaking-buddy`, but it is not merged here. When it
+is merged, set `SPEAKING_TUTOR = "speaking-buddy"` (its `TripoId`) in `tutor.ts`. That one line is the only change
+needed: the route passes it to `StageLesson` as a `tutor` override.
+
+**Browser check (mock mode, local dev on port 5231, stopped afterwards):**
+- island → Gapirish 1 tower → stop 1 "Hozir" → lesson starts;
+- the tutor writes the phrase card ("Hi!", "Salom!", "informal: friends, family"), then the case cards (sketch, place
+  label, arrow, "to: a teacher", "× here, better say:", the A/B lines);
+- at "Endi sen ayt: hay." the typed answer "Hi!" was marked **To'g'ri! +10 XP**;
+- the same flow worked at desktop size.
+
+Screenshots:
+
+| Mobile (375×812) | Desktop |
+|---|---|
+| ![island](shots/mobile-1-island.jpg) | ![island](shots/desktop-1-island.jpg) |
+| ![stops](shots/mobile-2-stops.jpg) | ![stops](shots/desktop-2-stops.jpg) |
+| ![case card](shots/mobile-3-lesson-case.jpg) | ![ask](shots/desktop-3-lesson-ask.jpg) |
+| ![typed answer](shots/mobile-4-typed-answer.jpg) | |
+| ![right](shots/mobile-5-right.jpg) | |
+
+**Fixed during the check:** a case caption was cut short after a quoted "Hi!". The stage's sentence split is now the
+default, and the quote-aware split is used only inside the role-play `tidyReply`. A test covers it.
+
+**Known notes / not done:**
+- Mic answers go through `/api/stt`, which asks VoiceLab for language `uz`. With real AI, English mic answers are not
+  verified yet. Typed answers and mock mode work. Next step: pass `language: "en"` for phrase asks.
+- The lesson still speaks with the board tutor's voice. Mirzaev (`voice.ts`) is in config only and not wired to the stage.
+- `present_board`, `point_board` and `ta_da` are ready in `cues.ts`. The stage plays the existing nearest cues until
+  the animation agent's clips land.
+

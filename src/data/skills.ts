@@ -1,6 +1,7 @@
 import raw from "./skills.uz.json";
 import fizikaRaw from "./skills.fizika.uz.json";
 import englishRaw from "@/config/courses/english/skills.json";
+import { SPEAKING_SKILLS } from "@/config/courses/english/speaking/skills";
 
 export interface Skill {
   id: string;
@@ -19,10 +20,12 @@ export const PHYSICS_SKILLS: Skill[] = fizikaRaw as Skill[];
 /** skill graphs by subject id */
 /** Ingliz tili (beta, grades 5–7): lessons only (no diagnostic / generators yet). */
 export const ENGLISH_SKILLS: Skill[] = (englishRaw as Omit<Skill, "subject">[]).map((s) => ({ ...s, subject: "ingliz" }));
-export const SKILL_GRAPHS: Record<string, Skill[]> = { matematika: SKILLS, fizika: PHYSICS_SKILLS, ingliz: ENGLISH_SKILLS };
+/** Ingliz tili speaking units ("Gapirish 1–3"): stops on the English island, played at /speaking/<id> (board + voice). */
+export const SPEAKING_GRAPH: Skill[] = SPEAKING_SKILLS.map((s) => ({ ...s, subject: "ingliz" }));
+export const SKILL_GRAPHS: Record<string, Skill[]> = { matematika: SKILLS, fizika: PHYSICS_SKILLS, ingliz: [...ENGLISH_SKILLS, ...SPEAKING_GRAPH] };
 
 export const SKILL_BY_ID: Record<string, Skill> = Object.fromEntries(SKILLS.map((s) => [s.id, s]));
-const ANY_SKILL_BY_ID: Record<string, Skill> = Object.fromEntries([...SKILLS, ...PHYSICS_SKILLS, ...ENGLISH_SKILLS].map((s) => [s.id, s]));
+const ANY_SKILL_BY_ID: Record<string, Skill> = Object.fromEntries([...SKILLS, ...PHYSICS_SKILLS, ...ENGLISH_SKILLS, ...SPEAKING_GRAPH].map((s) => [s.id, s]));
 export const SECTIONS: string[] = [...new Set(SKILLS.map((s) => s.section))];
 
 /** "Istalgan mavzu" (any topic, beta): the topic text is the skill id, after this prefix. */

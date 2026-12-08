@@ -119,6 +119,11 @@ describe("phrase answers", () => {
     expect(checkAnswer(turnExpect(turn), turn.traps![0].said).correct).toBe(true);
   });
 
+  it("a quoted word inside an Uzbek line does not end the sentence (the stage's rule)", async () => {
+    const { firstSentences } = await import("./lesson");
+    expect(firstSentences(`Onlayn o'yin. Do'stga oddiy "Hi!" eng tabiiy salom.`)).toBe(`Onlayn o'yin. Do'stga oddiy "Hi!" eng tabiiy salom.`);
+  });
+
   it("the Uzbek reading drops stress caps and punctuation", () => {
     expect(reading("nays tu MIIT yu!")).toBe("nays tu miit yu");
     expect(reading("(th)enk yu")).toBe("thenk yu");

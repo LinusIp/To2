@@ -22,18 +22,22 @@ export function uzLine(t: string): string {
   return t.replace(/([oOgG])'/g, "$1‘").replace(/'/g, "’").replace(/\s+/g, " ").trim();
 }
 
-/** sentences of a text: a cut after . ! ? (plus any closing quote / bracket) and a space; nothing is dropped */
-export function sentences(t: string): string[] {
+/**
+ * sentences of a text; nothing is dropped. Default = the stage's rule (countSentences: a cut after . ! ? and a space),
+ * so `Do'stga oddiy "Hi!" eng tabiiy salom.` stays ONE sentence. `closeQuotes` also cuts after a closing quote
+ * (`'I'm fine!' Try it!` = two): the role-play guard uses it on English replies.
+ */
+export function sentences(t: string, closeQuotes = false): string[] {
   return t
     .trim()
-    .split(/(?<=[.!?]['"’”)]*)\s+/)
+    .split(closeQuotes ? /(?<=[.!?]['"’”)]*)\s+/ : /(?<=[.!?])\s+/)
     .map((x) => x.trim())
     .filter(Boolean);
 }
 
 /** at most `n` sentences (the stage's rule: a spoken line is ≤ 2 sentences) */
-export function firstSentences(t: string, n = 2): string {
-  return sentences(t).slice(0, n).join(" ");
+export function firstSentences(t: string, n = 2, closeQuotes = false): string {
+  return sentences(t, closeQuotes).slice(0, n).join(" ");
 }
 
 /** an English phrase as the Uzbek voice should read it ("nays tu MIIT yu" → "nays tu miit yu") */
@@ -54,14 +58,17 @@ const ensureEnd = (t: string) => (/[.!?]$/.test(t.trim()) ? t.trim() : `${t.trim
 export const EXAMPLE_NAME = "Aziz";
 const fillName = (t: string) => t.replace(/\{name\}/g, EXAMPLE_NAME);
 
+/** placeholder of the typed answer (the keyboard button of the talk bar) */
+export const TYPE_HINT = "Inglizcha yoz…";
+
 /** the phrase-kind Expect of a key phrase: the phrase or one of its variants */
 export function phraseExpect(p: KeyPhrase): Expect {
-  return { kind: "phrase", answer: p.en, accept: [p.en, ...p.variants.map((v) => v.en)] };
+  return { kind: "phrase", answer: p.en, accept: [p.en, ...p.variants.map((v) => v.en)], prompt: TYPE_HINT };
 }
 
 /** the phrase-kind Expect of a dialogue turn: its accepted answers; typical mistakes still count (recast later) */
 export function turnExpect(t: LearnerTurn): Expect {
-  return { kind: "phrase", answer: fillName(t.model), accept: [...t.accept, ...(t.traps ?? []).map((x) => x.said)] };
+  return { kind: "phrase", answer: fillName(t.model), accept: [...t.accept, ...(t.traps ?? []).map((x) => x.said)], prompt: TYPE_HINT };
 }
 
 const PRAISE = ["Zo‘r! Xuddi shunday.", "Ajoyib, juda tabiiy chiqdi!", "Barakalla, aynan shunday deyiladi."];
