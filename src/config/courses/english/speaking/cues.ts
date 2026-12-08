@@ -28,12 +28,20 @@ export const SPEAKING_CUES = [
   "hand_on_heart",
   "phone_call",
   "point_away",
+  // the board (owner, 8 Dec: the speaking tutor writes the phrase in chalk, then shows where to use it)
+  "write_board",
+  "present_board",
+  "point_board",
+  "ta_da",
 ] as const;
 
 export type SpeakingCue = (typeof SPEAKING_CUES)[number];
 
-/** the speaking animator's cue names (one-shots + base modes), as seen on its branch on 8 Dec 2026 */
-export const ANIMATOR_CUES = ["wave", "nod", "head_shake", "shrug", "thumbs_up", "laugh", "think", "point_to_you", "celebrate", "oops", "idle_chill", "talk_casual", "listen"] as const;
+/**
+ * the speaking animator's cue names (one-shots + base modes), as seen on its branch on 8 Dec 2026; the last three
+ * (board cues) are being added there now (orchestrator note, 8 Dec)
+ */
+export const ANIMATOR_CUES = ["wave", "nod", "head_shake", "shrug", "thumbs_up", "laugh", "think", "point_to_you", "celebrate", "oops", "idle_chill", "talk_casual", "listen", "present_board", "point_board", "ta_da"] as const;
 export type AnimatorCue = (typeof ANIMATOR_CUES)[number];
 
 export interface CueSpec {
@@ -63,6 +71,10 @@ export const CUE_SPECS: Record<SpeakingCue, CueSpec> = {
   cup_ear: { motion: "Hand cupped behind one ear, leans toward the learner, friendly face.", use: "silence or too quiet: 'I can't hear you!'", loop: false, fallback: null, emotion: "thinking", nearest: "listen" },
   hand_on_heart: { motion: "Flat hand on chest, small bow of the head.", use: "'nice to meet you', 'thank you', 'I'm sorry'", loop: false, fallback: "encourage", emotion: "happy", nearest: "nod" },
   phone_call: { motion: "Hand to ear like holding a phone (no real phone needed).", use: "phone situations: 'Hello? Who's calling?'", loop: true, fallback: null, emotion: "neutral", nearest: "talk_casual" },
+  write_board: { motion: "Turns to the board and writes with chalk (the stage's write path: arm follows the chalk tip); turns back after.", use: "the phrase is written on the board", loop: true, fallback: null, emotion: "neutral", nearest: "talk_casual" },
+  present_board: { motion: "Stands beside the board, open hand sweeping toward it (\"ta-da\"), looks at the learner.", use: "the 'where to use it' reveal appears; 'look at this!'", loop: false, fallback: "point", emotion: "happy", nearest: "present_board" },
+  point_board: { motion: "Points at one thing on the board (the phrase, the sketch, the ✓/✗ row), then back to the learner.", use: "'this one is for friends', 'not for a teacher'", loop: false, fallback: "point", emotion: "neutral", nearest: "point_board" },
+  ta_da: { motion: "Both arms open wide toward the board, small hop, big smile: 'ta-da!'.", use: "the reveal is complete / the whole mini dialogue is on the board", loop: false, fallback: "celebrate", emotion: "excited", nearest: "ta_da" },
   point_away: { motion: "Arm points off to the side / ahead, looks there, then back to the learner.", use: "directions: 'go straight', 'turn left', 'over there'", loop: false, fallback: "point", emotion: "neutral", nearest: "point_to_you" },
 };
 

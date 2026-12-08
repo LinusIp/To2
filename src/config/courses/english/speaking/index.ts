@@ -1,5 +1,6 @@
-// English SPEAKING section (absolute beginner → A1): data only, no pages yet.
-// Course map = 12 everyday situations × 2 units; tutor = `speaking-buddy` (no board). Format: schema.ts.
+// English SPEAKING section (absolute beginner → A1).
+// Course map = 12 everyday situations × 2 units; tutor = `speaking-buddy`. Format: schema.ts. Every phrase has 2–3
+// real-world cases (cases/*.ts); lesson.ts turns a unit into a board lesson (phrase in chalk → where to use it → turns).
 // Report for the owner + animator: docs/plan/speaking/scripts-report.md.
 import { SPEAKING_CHARACTER_ID } from "./character";
 import { MISTAKES } from "./mistakes";
@@ -8,6 +9,10 @@ import { FIRST_STEPS_UNITS } from "./units/firstSteps";
 import { MY_WORLD_UNITS } from "./units/myWorld";
 import { OUT_AND_ABOUT_UNITS } from "./units/outAndAbout";
 import { SMALL_TALK_UNITS } from "./units/smallTalk";
+import { FIRST_STEPS_CASES } from "./cases/firstSteps";
+import { MY_WORLD_CASES } from "./cases/myWorld";
+import { OUT_AND_ABOUT_CASES } from "./cases/outAndAbout";
+import { SMALL_TALK_CASES } from "./cases/smallTalk";
 
 /** in teaching order: survival first (hello, who I am, "say that again"), then my world, then out and about */
 export const SITUATIONS: Situation[] = [
@@ -33,7 +38,13 @@ export const SPEAKING: SpeakingCourse = {
   situations: SITUATIONS,
   units: SPEAKING_UNITS,
   mistakes: MISTAKES,
+  cases: { ...FIRST_STEPS_CASES, ...MY_WORLD_CASES, ...OUT_AND_ABOUT_CASES, ...SMALL_TALK_CASES },
 };
+
+/** the real-world cases of a phrase (2–3; [] for an unknown id) */
+export function casesOf(phraseId: string) {
+  return SPEAKING.cases[phraseId] ?? [];
+}
 
 /** units of a situation, in order */
 export function unitsOf(situationId: string): SpeakingUnit[] {
@@ -56,4 +67,6 @@ export function speakingMistake(id: string) {
 export { SPEAKING_CUES, CUE_SPECS, cueFallback, type SpeakingCue } from "./cues";
 export { SPEAKING_BUDDY, SPEAKING_CHARACTER_ID, NAME_IDEAS, reaction, fillLine } from "./character";
 export { matchSpoken, words, type SpokenResult } from "./match";
+export { speakingScript, speakingFinalScript, phraseExpect, turnExpect } from "./lesson";
+export { phraseCard, caseCard, placeSketch, PLACE_LABEL } from "./board";
 export * from "./schema";

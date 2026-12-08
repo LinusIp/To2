@@ -1,7 +1,9 @@
 // Data format of the English SPEAKING section (absolute beginner → A1, Uzbek-speaking kids, grades 5–9).
-// A speaking unit has NO board: the tutor (`speaking-buddy`) talks, suggests phrases, and the learner says them.
+// The tutor (`speaking-buddy`) writes each key phrase on the board, shows where to use it (real-world cases, board.ts),
+// then the learner says it; lesson.ts turns a unit into a board lesson for the stage player.
 //
-//   SpeakingCourse = { id, characterId, situations: Situation[], units: SpeakingUnit[], mistakes: CommonMistake[] }
+//   SpeakingCourse = { id, characterId, situations: Situation[], units: SpeakingUnit[], mistakes: CommonMistake[],
+//                      cases: phrase id → UseCase[2–3] }
 //   Situation      = an everyday situation (greetings, school, food…), ordered; it owns 2–3 units
 //   SpeakingUnit   = { id, situationId, order, level, title_en, title_uz, goal_uz, phrases[4–8], dialogue, mistakes[] }
 //   KeyPhrase      = what to say + when (register, audience) + how (sounds, stress, tune) + Uzbek explanation + variants
@@ -107,6 +109,56 @@ export const Dialogue = z.object({
   lines: z.array(DialogueLine).min(4).max(14),
 });
 
+/**
+ * Where a phrase is used: the places the board's "where to use it" reveal can sketch in chalk (board.ts PLACE_SKETCH).
+ * `landmark` = a famous sight (Registan, a museum), `online` = games / video chat / comments.
+ */
+export const PLACES = ["school", "home", "cafe", "shop", "street", "phone", "online", "park", "airport", "hotel", "landmark", "bus", "sports", "library"] as const;
+export type PlaceKind = (typeof PLACES)[number];
+
+/** board lines (say / reply) stay short enough to fit one size-s chalk line with "A: " in front */
+export const BOARD_LINE_MAX = 38;
+const boardLine = z
+  .string()
+  .trim()
+  .min(1)
+  .max(BOARD_LINE_MAX)
+  .regex(/^[\x20-\x7E]+$/, "board lines use plain ASCII (the chalk glyph set; straight apostrophes)");
+
+/**
+ * A REAL-WORLD case for a phrase: a concrete situation a 10–15-year-old Uzbek kid could really be in (a tourist on
+ * Registan Square, a video call with a cousin in the US, a new English teacher…). 2–3 per phrase.
+ * - `fit: "fits"`  → this phrase is right here; `say` uses it.
+ * - `fit: "other"` → this phrase would sound wrong / odd here; `say` is the better line, `note_uz` says why.
+ * Cases drive the board reveal (sketch of `place`, the ✓/✗ row from `who` + `fit`, the A/B bubble from say/reply)
+ * and the dialogue practice.
+ */
+export const UseCase = z.object({
+  place: z.enum(PLACES),
+  who: z.enum(AUDIENCES),
+  /** one line: place + who, in Uzbek ("Samarqand, Registon: chet ellik sayyoh yo'l so'rayapti.") */
+  scene_uz: uz,
+  /** the exact line the learner says in this case (board text) */
+  say: boardLine,
+  /** the reply they might hear (board text) */
+  reply: boardLine,
+  fit: z.enum(["fits", "other"]),
+  /** why it fits here, or which phrase is better and why ("Do'stga: What's up? / O'qituvchiga: Good morning!") */
+  note_uz: uz,
+});
+export type UseCase = z.infer<typeof UseCase>;
+
+/** cases per phrase id: 2–3 each, at least one where the phrase fits */
+export const PhraseCases = z.record(
+  z.string(),
+  z
+    .array(UseCase)
+    .min(2)
+    .max(3)
+    .refine((cs) => cs.some((c) => c.fit === "fits"), "at least one case must be a place where the phrase fits"),
+);
+export type PhraseCases = z.infer<typeof PhraseCases>;
+
 export const SpeakingUnit = z.object({
   id: z.string().regex(/^sp-[a-z0-9-]+$/, "unit ids start with sp-"),
   situationId: id,
@@ -152,6 +204,8 @@ export const SpeakingCourse = z.object({
   situations: z.array(Situation).min(10).max(14),
   units: z.array(SpeakingUnit).min(10),
   mistakes: z.array(CommonMistake).min(5),
+  /** real-world cases per phrase id (cases/*.ts) */
+  cases: PhraseCases,
 });
 
 export type Variant = z.infer<typeof Variant>;

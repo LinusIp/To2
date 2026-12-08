@@ -1,8 +1,9 @@
 # Speaking section — scripts and data (speaking-scripts, 8 Dec 2026)
 
 A new English **speaking** section for absolute beginners up to A1 (Uzbek-speaking kids, grades 5–9). A new tutor,
-working id **`speaking-buddy`**, is a friendly, upbeat American teen. He does **not** use a board. He suggests phrases,
-says where and how to use them, plays the other person in everyday scenes, and lets the learner say the lines.
+working id **`speaking-buddy`**, is a friendly, upbeat American teen. He writes each key phrase on the board in chalk,
+shows **where to use it** with 2–3 real-world cases, plays the other person in everyday scenes, and lets the learner say
+the lines (update, 8 Dec: the board was added after the first version; see §8).
 
 **Status:** data, schema, character script, role-play prompt (with a mock) and tests are done. No pages or UI, no model
 or animation code, no VoiceLab calls, nothing deployed.
@@ -226,3 +227,78 @@ carries exactly one cue, and the tests enforce that. `CUE_SPECS` adds, for each 
   - the mock walks every unit to the end;
   - the LLM retry and fallback.
 - No VoiceLab or Gemini calls, no TTS, no deploy, no dev server.
+
+## 8. Board and real-world cases (part 2, 8 Dec)
+
+### Real-world cases (`cases/*.ts`, `UseCase` in `schema.ts`)
+Every one of the 116 phrases has 2–3 **concrete cases a 10–15-year-old Uzbek kid could really be in**. There are 286
+cases in total: a tourist on Registan, an online game, a video call with a cousin in the US, a new English teacher, an
+exchange student, an airport café, a family trip, a class presentation, a comment under a video.
+
+```ts
+UseCase = {
+  place: "school" | "home" | "cafe" | "shop" | "street" | "phone" | "online" | "park" | "airport" | "hotel" | "landmark" | "bus" | "sports" | "library",
+  who:   "friends" | "family" | "teacher" | "adult" | "stranger" | "anyone",
+  scene_uz: "Samarqand, Registon: chet ellik sayyoh yo'l so'rayapti.",   // one line: place + who
+  say:   "Excuse me, where is the bus stop?",  // the exact line (board text, ≤ 38 ASCII chars)
+  reply: "It's over there, on the left.",      // the reply you might hear (board text)
+  fit:   "fits" | "other",                     // "other" = this phrase is wrong here, `say` is the better line
+  note_uz: "Notanish kattaga: Excuse me… — xushmuomala boshlanish.",
+}
+```
+
+- Each phrase has at least one `fits` case. 77 of the 116 phrases (66 %) also have an `other` case, which contrasts
+  the place or audience ("to a teacher, say Good morning, not What's up").
+- Online safety is taught through `other` cases: personal details are not shared with strangers in games
+  ("Sorry, that's private.").
+- Board text has no brands and uses plain ASCII (the chalk glyph set). Tests check every rule above.
+- One data fix: the phone phrase "Can I speak to **Lola**?" is now "…to **Malika**?", because Lola is one of our
+  tutors and lesson rules forbid tutor names in text.
+
+### How the reveal can look: three options
+
+| | Idea | Needs |
+|---|---|---|
+| **A** | **Case cards on the board** *(recommended, built)*. Under the phrase, one case at a time: a chalk sketch of the place, an arrow from the phrase to it, "to: a teacher", a ✓ (fits) or a red x ("here, better say:"), then the A/B mini dialogue. The next case wipes the card and draws the next one. | Nothing new: existing board ops only (`write`, `line`, `rect`, `circle`, `ellipse`, `arrow`, `tick`, `erase`). |
+| B | **Speech bubbles**: two chalk bubbles (you / them) over two stick figures, with the sketch behind them. | A new `bubble` board op (a rounded rect with a tail, text inside), or a tuned `ellipse` + `write` pair; more strokes, so a slower reveal. |
+| C | **A UI card** under the board: a photo-like scene card with the dialogue as chat bubbles and a ✓/✗ chip. | A new React card in the lesson panel, art per place, and a runner event to show/hide it. It's quick to read, but it is not "the tutor writes it". |
+
+**Recommendation: A.** It keeps the one rule that makes the app feel real (the tutor writes everything by hand). It
+needs no new op, it works with the existing player, typed-board view and barge-in, and each card takes about 2–3 seconds
+to draw. B can come later as a nicer sketch if we add a `bubble` op.
+
+Layout (1000×620 board): the phrase is at the top in yellow (size m when it fits on one line). Under it come the
+Uzbek meaning in blue and "register: audience", then a divider line. Below the divider sits the case card: a 170×130
+sketch with the place name under it, "to: …" with ✓ or x on the right, then "A: …" (white, or orange when it's the
+better line) and "B: …" (blue). A test keeps every stroke of every card for all 116 phrases inside the board.
+
+`PLACE_SKETCH` (`board.ts placeSketch`) draws 14 places in 3–7 strokes each: a school with a flag, a house, a cup with
+steam, a shop awning, a road, a phone, a screen with a chat bubble, a tree with a bench, a plane, a hotel, a madrasa
+dome with two minarets (label "Registan"), a bus, a ball and goal, and a shelf of books.
+
+### The lesson (`lesson.ts speakingScript(unit, casesOf)`)
+A unit becomes a normal `LessonScript` for the existing stage player. No LLM is needed, so it works with MOCK_AI=1.
+1. intro (`wave`)
+2. per phrase:
+   - **write** the phrase card (`write_board`)
+   - **say** the Uzbek explanation (`point_board`)
+   - one **say** per case card (`present_board`, then `point_board`)
+   - **ask** "Endi sen ayt: …"
+3. the dialogue: Buddy's lines are written as "B: …"; after each learner turn, the model is written as "A: …"
+4. outro (`ta_da`)
+
+- The learner answers with the mic or by typing.
+- Answers use a new `Expect` kind **`phrase`** (`src/lib/ai/schema.ts`), with an optional `accept` list.
+  `checkAnswer` passes it when the learner's words contain the phrase, or one accepted form, in order. It uses
+  `match.ts`, so it allows extra words and one-letter typos, and typical mistakes still count.
+- Spoken lines are Uzbek. The English phrase is spoken as its Uzbek-letter reading (`how.sounds`, lower-cased), while
+  the board shows the real spelling. Once an English voice is chosen (§9), those lines can switch to it.
+- `speakingFinalScript(units, last)` is the castle stop: one dialogue turn from each unit of the section.
+- Every one of the 24 scripts passes `validateLessonScript` with no errors and no off-board strokes, and every ask
+  accepts its own "show me" answer.
+
+### New cues
+`write_board` (turns to the board and writes; nearest `talk_casual`), `present_board` (open hand toward the board,
+"look!"), `point_board` (points at one thing on the board) and `ta_da` (arms wide, "ta-da!").
+`ANIMATOR_CUES` now includes the animator's new `present_board`, `point_board` and `ta_da`. On today's rig they fall
+back to `point` / `celebrate`.

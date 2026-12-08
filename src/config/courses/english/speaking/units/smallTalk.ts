@@ -284,14 +284,14 @@ export const SMALL_TALK_UNITS: SpeakingUnit[] = [
       },
       {
         id: "phone-can-i-speak",
-        en: "Can I speak to Lola, please?",
-        uz: "Lola bilan gaplashsam bo'ladimi, iltimos?",
+        en: "Can I speak to Malika, please?",
+        uz: "Malika bilan gaplashsam bo'ladimi, iltimos?",
         register: "polite",
         audience: ["adult", "family"],
         when_uz: "Do'stingning uyiga qo'ng'iroq qilib, telefonni boshqa odam olsa.",
-        how: { sounds: "ken ay SPIIK tu LO-la, pliiz?", tune: "rise" },
+        how: { sounds: "ken ay SPIIK tu ma-LII-ka, pliiz?", tune: "rise" },
         explain_uz: "speak to = ...bilan gaplashmoq.",
-        variants: [{ en: "Is Lola there?", register: "informal" }],
+        variants: [{ en: "Is Malika there?", register: "informal" }],
       },
       {
         id: "phone-hold-on",
@@ -320,7 +320,7 @@ export const SMALL_TALK_UNITS: SpeakingUnit[] = [
       },
     ],
     dialogue: {
-      setting_uz: "Uyda telefon jiringladi. Buddy — sinfdoshing Lolaning akasi.",
+      setting_uz: "Uyda telefon jiringladi. Buddy — sinfdoshing Malikaning akasi.",
       partner: "your friend's older brother calling",
       lines: [
         { kind: "buddy", id: "ph-1", en: "(ring ring)", uz: "(telefon jiringlayapti)", cue: "phone_call" },
@@ -335,7 +335,7 @@ export const SMALL_TALK_UNITS: SpeakingUnit[] = [
           model: "Hello? Who's calling, please?",
           model_sounds: "he-LOU? huuz KO-ling, pliiz?",
         },
-        { kind: "buddy", id: "ph-2", en: "Hi, it's Buddy, Lola's brother. Is your mom there?", uz: "Salom, men Buddy, Lolaning akasi. Oying uydami?", cue: "phone_call" },
+        { kind: "buddy", id: "ph-2", en: "Hi, it's Buddy, Malika's brother. Is your mom there?", uz: "Salom, men Buddy, Malikaning akasi. Oying uydami?", cue: "phone_call" },
         {
           kind: "learner",
           id: "ph-t2",
@@ -346,7 +346,7 @@ export const SMALL_TALK_UNITS: SpeakingUnit[] = [
           model: "Yes, she is. Hold on, please.",
           model_sounds: "YES, shii IZ. hould ON, pliiz.",
         },
-        { kind: "buddy", id: "ph-3", en: "Thanks! Oh, and tell Lola: math club is tomorrow.", uz: "Rahmat! Ha, Lolaga ayt: matematika to'garagi ertaga.", cue: "phone_call" },
+        { kind: "buddy", id: "ph-3", en: "Thanks! Oh, and tell Malika: math club is tomorrow.", uz: "Rahmat! Ha, Malikaga ayt: matematika to'garagi ertaga.", cue: "phone_call" },
         {
           kind: "learner",
           id: "ph-t3",

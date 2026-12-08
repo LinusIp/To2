@@ -1,6 +1,7 @@
 // Answer checking with mathjs — never trust the LLM alone for correctness.
 import { create, all } from "mathjs";
 import type { Expect } from "@/lib/ai/schema";
+import { containsInOrder, words } from "@/config/courses/english/speaking/match";
 
 const math = create(all, { number: "number" });
 
@@ -84,6 +85,15 @@ export interface CheckResult {
 export function checkAnswer(expect: Expect, given: string): CheckResult {
   const raw = given.trim();
   if (!raw) return { correct: false, unreadable: true };
+
+  // a spoken / typed English line (speaking lessons): all words of the answer or of one accepted form, in order
+  // (extra words and one-letter typos allowed: speech-to-text is messy, communication comes first)
+  if (expect.kind === "phrase") {
+    const said = words(raw);
+    if (!said.length) return { correct: false, unreadable: true };
+    const forms = [expect.answer, ...(expect.accept ?? [])].map(words).filter((f) => f.length);
+    return { correct: forms.some((f) => containsInOrder(said, f)) };
+  }
 
   if (expect.kind === "choice") {
     const norm = (s: string) => s.trim().toLowerCase().replace(/[’`ʻʼ‘]/g, "'").replace(/\s+/g, " ");
