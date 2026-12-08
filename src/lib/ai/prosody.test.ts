@@ -13,6 +13,26 @@ describe("splitSpeech", () => {
     expect(splitSpeech("Hmm... qani, o'ylab ko'raylik…").map((p) => p.end)).toEqual(["…", ",", "…"]);
   });
 
+  it("keeps closing quotes and brackets with their sentence: never a clip without a word (VoiceLab refuses it)", () => {
+    // the 5 speaking lines VoiceLab refused on 8 Dec: each had a last clip of only `"`, `)` or `".`
+    const refused = [
+      'Javobi: "Nice to meet you too!"',
+      "from + davlat. Millat: \"I'm Uzbek.\"",
+      "(Juda tez gapiryapti, tushunish qiyin.)",
+      "Do'stga oddiyroq: \"I don't get it.\".",
+      'Do\'stga tez va oddiy: "Help me out!".',
+    ];
+    for (const line of refused) {
+      const parts = splitSpeech(line);
+      for (const p of parts) expect(p.text, line).toMatch(/[\p{L}\p{N}]/u);
+      expect(parts.map((p) => p.text).join(" ")).toBe(line);
+    }
+    expect(splitSpeech('Javobi: "Nice to meet you too!"')).toEqual([{ text: 'Javobi: "Nice to meet you too!"', end: "!" }]);
+    expect(splitSpeech('U so\'raydi: "Ready?" Sen: "Yes!"').map((p) => p.end)).toEqual(["?", "!"]);
+    // a quote that opens the next sentence stays with it
+    expect(splitSpeech('Salom! Inglizchada: "Hi!" deymiz.').map((p) => p.text)).toEqual(["Salom!", 'Inglizchada: "Hi!"', "deymiz."]);
+  });
+
   it("gives a short interjection before a comma its own clip", () => {
     expect(splitSpeech("Voy, to'g'ri, olti!")).toEqual([
       { text: "Voy,", end: "," },

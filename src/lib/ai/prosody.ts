@@ -36,11 +36,18 @@ const tidy = (s: string) => s.replace(/\.{3,}/g, "…").replace(/\s+/g, " ").tri
 export function splitSpeech(say: string): { text: string; end: "," | "." | "!" | "?" | "…" | "" }[] {
   const out: { text: string; end: "," | "." | "!" | "?" | "…" | "" }[] = [];
   const s = tidy(say);
-  // sentence pieces, keeping the terminator (runs like "?!" count as one)
-  const re = /[^.!?…]+(?:[.!?…]+|$)/g;
+  // sentence pieces, keeping the terminator (runs like "?!" count as one) and the closing quotes / brackets right after it:
+  // `Millat: "I'm Uzbek."` is one piece, not `…Uzbek.` + `"` (VoiceLab refuses a clip with no words, which failed the line)
+  const re = /[^.!?…]+(?:[.!?…]+["”»)\]]*[.!?…]*|$)/g;
   for (const m of s.match(re) ?? []) {
     let piece = m.trim();
     if (!piece) continue;
+    // a piece with no word in it (stray punctuation) joins the one before: never a clip VoiceLab can't voice
+    if (!/[\p{L}\p{N}]/u.test(piece)) {
+      const prev = out[out.length - 1];
+      if (prev) prev.text += piece;
+      continue;
+    }
     // interjection at the start: "Voy, zo'r!" → "Voy," + "zo'r!"
     const c = piece.indexOf(",");
     if (c > 0) {
@@ -51,8 +58,10 @@ export function splitSpeech(say: string): { text: string; end: "," | "." | "!" |
         piece = rest;
       }
     }
-    const last = piece[piece.length - 1];
-    const end = last === "…" ? "…" : last === "?" || piece.endsWith("?!") ? "?" : last === "!" ? "!" : last === "." ? "." : "";
+    // the terminator is read past the closing quotes / brackets: `"Ready?"` ends in "?"
+    const core = piece.replace(/["”»)\]]+(?=[.!?…]*$)/g, "");
+    const last = core[core.length - 1];
+    const end = last === "…" ? "…" : last === "?" || core.endsWith("?!") ? "?" : last === "!" ? "!" : last === "." ? "." : "";
     out.push({ text: piece, end });
   }
   return out;
