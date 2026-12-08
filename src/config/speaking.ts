@@ -7,10 +7,12 @@ export interface SpeakingModel {
   id: string;
   /** skinned GLB with the bone / face / chalk names in src/lib/speaking/skeleton.ts */
   url: string;
+  /** still portrait shown while the GLB loads or if it fails (never another tutor) */
+  portrait: string;
 }
 
 export const SPEAKING_MODELS = {
-  "speaking-buddy": { id: "speaking-buddy", url: "/models/speaking-buddy.glb" },
+  "speaking-buddy": { id: "speaking-buddy", url: "/models/speaking-buddy.glb", portrait: "/characters/speaking-buddy_idle_half.webp" },
 } as const satisfies Record<string, SpeakingModel>;
 export type SpeakingModelId = keyof typeof SPEAKING_MODELS;
 
@@ -19,3 +21,4 @@ export const SPEAKING_CHARACTER = {
   /** ONE LINE to switch the model (any GLB with the same skeleton names) */
   model: "speaking-buddy" as SpeakingModelId,
 } as const;
+// Speaking section only: he is NOT in the normal tutor picker (src/config/characters.ts) and has no fallback model.

@@ -82,6 +82,7 @@ export default function DevSpeaking() {
   const mount = useRef<HTMLDivElement>(null);
   const bench = useRef<Bench | null>(null);
   const [loaded, setLoaded] = useState("loading…");
+  const [failed, setFailed] = useState<string | null>(null);
   const [calm, setCalm] = useState(false);
   const [speed, setSpeed] = useState(1);
   const [mode, setMode] = useState<Mode>("auto");
@@ -235,7 +236,13 @@ export default function DevSpeaking() {
         b.tutor = t;
         setLoaded(`${t.model.url} · ${t.skeleton.bones.length} bones`);
       },
-      (e) => setLoaded(`error: ${String(e)}`),
+      (e) => {
+        // only the boy is the speaking tutor: no other model as a stand-in, show his portrait + the reason
+        const msg = e instanceof Error ? e.message : String(e);
+        console.error("[speaking] could not load the speaking tutor:", e);
+        setLoaded(`error: ${msg}`);
+        setFailed(msg);
+      },
     );
 
     return () => {
@@ -390,6 +397,14 @@ export default function DevSpeaking() {
   return (
     <div className="flex min-h-dvh flex-col bg-[#f6f7fd] text-[#1b1f2a] lg:flex-row" data-testid="dev-speaking">
       <div ref={mount} className={`relative w-full ${bare ? "h-dvh" : "h-[58dvh] lg:h-dvh lg:flex-1"}`}>
+        {failed && (
+          <div role="alert" className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[#f6f7fd]/95 p-6 text-center">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={SPEAKING_MODELS[SPEAKING_CHARACTER.model].portrait} alt="" className="h-48 w-auto" />
+            <p className="text-lg font-extrabold">The speaking tutor could not load.</p>
+            <p className="max-w-md break-words font-mono text-xs text-[#4b5563]">{SPEAKING_MODELS[SPEAKING_CHARACTER.model].url}: {failed}</p>
+          </div>
+        )}
         {hud.caption && (
           <div className="pointer-events-none absolute bottom-4 left-1/2 max-w-[90%] -translate-x-1/2 rounded-2xl border-2 border-[#e5e7eb] bg-white px-4 py-2 text-center text-base font-extrabold shadow-[0_4px_0_#e5e7eb]">
             {hud.caption}

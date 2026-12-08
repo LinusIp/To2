@@ -113,20 +113,25 @@ so they are clean on the real mesh.
 (to the learner), `up`, `offer` (up + forward), `in` (to his midline), `down`, `self` (toward his chest). The roll is unwrapped
 against the last frame and clamped to ±95° so it never flips; with weight 0 it decays back to the natural hang.
 
-## Hand-to-face retune on the real arms
+## Poses tuned on the boy's own proportions
 
-The hand-to-face clips had been tuned on blokbek (short arms, wide head). On the boy I measured the Middle1 knuckle against
-targets in the page and grid-searched the channel values:
+Only the boy is the speaking tutor, so every pose is tuned on **his** skeleton (upper arm 86, forearm 88, shoulders ±123), not
+on Blokbek. The clips that bring a hand to a body part were grid-searched against targets on his skeleton (Middle1 knuckle,
+model frame), then applied:
 
 | Clip | Target | Result |
 |---|---|---|
-| `ta_da.dust` | palms together in front of the belly | applied; hands 29 px apart (they touch) |
-| `think.chin` | under the chin | applied; error ≈ 1 px |
-| `laugh.giggle` | in front of the mouth | applied; ≈ 4 px |
-| `phone_call.ear` | at the ear | applied; ≈ 2 px |
-| `clap` | chest height, palms meeting | **not applied** (best ≈ 3 px needs a different in/out key shape; the current claps come close but don't touch) |
-| `oops.facepalm` | over the face | **needs a retune**: best found ≈ 15 px |
-| `hand_on_heart` | right hand on the chest | **needs a retune**: the right arm can't reach it with the current channel ranges (≈ 46 px) |
+| `ta_da.dust` | palms together in front of the belly | hands 29 px apart (they touch) |
+| `think.chin` | under the chin | ≈ 1 px |
+| `laugh.giggle` | in front of the mouth | ≈ 4 px |
+| `phone_call.ear` | at the ear | ≈ 2 px |
+| `cup_ear` | just behind the ear | ≈ 1 px |
+| `oops.facepalm` | over the eyes / cheek (the head drops into it) | ≈ 1 px |
+| `hand_on_heart` | right hand flat on the chest, heart side of the centre | ≈ 1 px |
+| `clap` | "in" knuckles ≈ 25 px apart (palms touch), "out" ≈ 140 px | ≈ 8 / 1 px |
+
+The chin, giggle, facepalm and heart clips bring the arm **forward first, then in**, so the hand doesn't pass through his belly on
+the way up. A test plays every cue variant (both phrase sides) and fails if a hand enters his chest or head.
 
 ## API
 
@@ -152,9 +157,14 @@ state and mouth.
 Missing bones: `createSpeakingTutor` throws, for example
 `speaking-buddy is missing 3 bone(s)/node(s): LeftHandPinky3, RightForeArm, chalkTip`.
 
+**Only the boy.** `createSpeakingTutor` is the one entry point for the speaking lesson route. It loads only
+`/models/speaking-buddy.glb`; there is no fallback to another tutor. If it fails, show his portrait
+(`SPEAKING_MODELS["speaking-buddy"].portrait` = `/characters/speaking-buddy_idle_half.webp`) and the error, as `/dev/speaking`
+does. He is not in the normal tutor picker (`src/config/characters.ts` is unchanged).
+
 ## Dev page `/dev/speaking`
 
-Rig-px scene with a chalkboard, the real boy and chalk ink on a canvas texture. The **board loop**: intro → walks to the board →
+Rig-px scene with a chalkboard, the real boy and chalk ink on a canvas texture. If the GLB fails it shows his portrait and the error (never another tutor). The **board loop**: intro → walks to the board →
 writes "Nice to meet you!" / "How's it going?" / "See you later!" by hand (hand speed 0.45 px/ms) → `finishPhrase` (step aside,
 ta_da) → `present_board` + a line → `talk_casual` → `point_board` (held on a word) → `point_to_you` → `listen` → `thumbs_up` →
 wipe, next phrase. Cue buttons, states, reduced motion and speed are still there. `?bare=1` shows only the stage.
@@ -168,20 +178,19 @@ wipe, next phrase. Cue buttons, states, reduced motion and speed are still there
 | ![present](shots/skinned/04-present_board.jpg) present_board | ![point](shots/skinned/05-point_board.jpg) point_board (hold) |
 | ![dust](shots/skinned/06-ta_da-dust.jpg) ta_da.dust (hands meet) | |
 
-The older blokbek screenshots in `shots/` are from the first (hinged) version.
 
 ## Known limits
 
 - The board plane must face +Z in the tutor's parent space (the dev page and the lesson stage both do).
-- `oops.facepalm` and `hand_on_heart` need a retune on the real arms (above); `clap` comes close but the palms don't touch.
+- The chest/head collision test uses rough boxes, not the mesh. The fist in `celebrate.pump` passes within a few px of the side of his head.
 - The chalk stays visible on his hand all the time (owner pick). The model report suggests hiding it for some gestures; not done.
 - Expressions are still the 5 mouth frames + lids from the model; no brows, eye direction or visemes (the model has none).
 - Finger collisions are not checked: a fast clap can make fingers overlap for a frame.
 
 ## Checks
 
-- `pnpm vitest run --maxWorkers=1 src/lib/speaking src/lib/tutor/tutor.test.ts`: 75 passed (24 speaking + 12 skinned + the tutor tests).
+- `pnpm vitest run --maxWorkers=1 src/lib/speaking src/lib/tutor/tutor.test.ts`: 77 passed (24 speaking + 14 skinned, incl. the hand-through-body sweep, + the tutor tests).
 - `node scripts/tsc-ci.mjs`: no new type errors.
 - Browser: `/dev/speaking` on a short mock dev server (port 5233, stopped). The boy loads (52 bones), writes with the tip on target,
-  steps aside, ta_da, present_board, point_board; hand positions measured in the page for dust, chin, giggle and phone.
+  steps aside, ta_da, present_board, point_board; hand positions measured in the page for dust, chin, giggle and phone; hand_on_heart checked on screen.
 - Not run: `pnpm build`, e2e (laptop heat rule), Blender (none needed).

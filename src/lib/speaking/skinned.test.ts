@@ -10,6 +10,8 @@ import { BoardFlow, YAW_BOARD } from "./boardFlow";
 import { BoneDriver } from "./bones";
 import { HAND_POSES, PALM_GOALS } from "./hands";
 import { SPEAK_BONES, bindSpeakSkeleton, missingSpeakNodes, type SpeakSkeleton } from "./skeleton";
+import { SPEAK_CLIPS } from "./clips";
+import { ONE_SHOT_CUES } from "./cues";
 import { speakingTutorFrom, type SpeakingTutor } from "./speakingTutor";
 
 interface GNode { name?: string; children?: number[]; translation?: number[]; rotation?: number[]; scale?: number[] }
@@ -329,5 +331,45 @@ describe("speaking tutor (composition)", () => {
     expect(frames).toBeGreaterThan(300);
     expect(worstIk).toBeLessThan(4);
     expect(worstStep, worstAt).toBeLessThan(0.2); // rad per frame at 60 fps
+  });
+});
+
+describe("gestures on the boy's own proportions", () => {
+  // Rough boxes of his chest and head (model frame, rig px). A hand knuckle or wrist inside one = the hand
+  // goes through the body. The poses were tuned on this skeleton, not on the board tutors.
+  const inside = (p: THREE.Vector3) => ({
+    chest: p.y > 300 && p.y < 520 ? Math.min(85 - Math.abs(p.x), 45 - p.z) : 0,
+    head: p.y > 550 && p.y < 690 ? Math.min(70 - Math.abs(p.x), 50 - p.z) : 0,
+  });
+  it.each([-320, 320])("no hand passes through his chest or head in any cue variant (phrase at x %i)", (aimX) => {
+    const bad: string[] = [];
+    let played = 0;
+    for (const cue of ONE_SHOT_CUES) {
+      for (const clip of SPEAK_CLIPS[cue]) {
+        for (let seed = 1; seed <= 12; seed++) {
+          const t = speakingTutorFrom(buildTemplate(), new THREE.Group(), { x: 0, seed, reducedMotion: false });
+          for (let i = 0; i < 30; i++) t.update(DT, { talking: false, amp: 0 });
+          t.setAimTarget(new THREE.Vector3(aimX, 560, -260));
+          let ok = false;
+          for (let k = 0; k < 12 && !ok; k++) {
+            t.playCue(cue);
+            t.update(DT, { talking: false, amp: 0 });
+            ok = t.anim.cueVariant === clip.name;
+          }
+          if (!ok) continue;
+          played++;
+          for (let f = 0; f < (clip.dur / 1000) * 60 + 20; f++) {
+            t.update(DT, { talking: false, amp: 0 });
+            for (const n of ["LeftHandMiddle1", "RightHandMiddle1", "LeftHand", "RightHand"]) {
+              const { chest, head } = inside(t.driver.pos(n));
+              if (chest > 0 || head > 4) bad.push(`${clip.name} f${f} ${n} chest ${chest.toFixed(0)} head ${head.toFixed(0)}`);
+            }
+          }
+          break;
+        }
+      }
+    }
+    expect(played).toBeGreaterThan(30);
+    expect(bad.slice(0, 5)).toEqual([]);
   });
 });
