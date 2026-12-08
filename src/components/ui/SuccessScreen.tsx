@@ -13,12 +13,15 @@ export default function SuccessScreen({
   title,
   subtitle,
   characterId,
+  art,
   primary,
   secondary,
 }: {
   title: string;
   subtitle: string;
   characterId: string;
+  /** a fixed portrait instead of `characterId`'s render (speaking-buddy is not a picker tutor) */
+  art?: string;
   primary: Action;
   secondary?: Action;
 }) {
@@ -51,7 +54,12 @@ export default function SuccessScreen({
           <div key={i} className="conf" style={{ left: `${c.left}%`, top: -20, background: c.c, animationDelay: `${c.delay}s`, transform: `rotate(${c.rot}deg)`, borderRadius: c.round ? "50%" : 3 }} />
         ))}
       </div>
-      <TutorPortrait id={characterId} pose="cheer" frame="half" alt="" className="float-img absolute top-[8vh] left-1/2 h-[min(300px,40vh)] w-[min(320px,85vw)] -translate-x-1/2" style={{ objectPosition: "50% 100%" }} />
+      {art ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={art} alt="" width={320} height={300} className="float-img absolute top-[8vh] left-1/2 h-[min(300px,40vh)] w-[min(320px,85vw)] -translate-x-1/2 object-contain" style={{ objectPosition: "50% 100%" }} />
+      ) : (
+        <TutorPortrait id={characterId} pose="cheer" frame="half" alt="" className="float-img absolute top-[8vh] left-1/2 h-[min(300px,40vh)] w-[min(320px,85vw)] -translate-x-1/2" style={{ objectPosition: "50% 100%" }} />
+      )}
       <div className="absolute inset-x-0 bottom-0 mx-auto flex max-w-[460px] flex-col px-gutter-lg pb-[max(28px,calc(16px+env(safe-area-inset-bottom)))] text-center text-ink">
         <div className="t-display text-xp-ink">{title}</div>
         <div className="mt-2 mb-section text-body leading-snug font-extrabold text-ink-2">{subtitle}</div>

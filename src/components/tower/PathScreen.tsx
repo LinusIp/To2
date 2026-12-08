@@ -24,9 +24,9 @@ import { tutorArt, v4Tutor } from "@/components/screens/art";
 import { useStreak } from "@/components/screens/useStreak";
 import { useMe } from "@/lib/client/me";
 import { towerArtFor } from "@/config/towers";
-import { CURRICULA } from "@/data/curricula";
+import { findCourseSection } from "@/data/curricula";
 import { lockText } from "@/lib/learning/access";
-import { buildTower, findSection, LESSON_XP, type TowerStop } from "@/lib/learning/tower";
+import { buildTower, LESSON_XP, type TowerStop } from "@/lib/learning/tower";
 import { t } from "@/i18n/uz";
 import { ui } from "@/i18n/uz-ui";
 import { sx } from "@/i18n/uz-screens";
@@ -52,7 +52,7 @@ export default function PathScreen({ slug, course }: { slug: string; course?: st
     });
   }, [load, router]);
 
-  const found = findSection(CURRICULA, slug, course);
+  const found = findCourseSection(slug, course);
   const art = towerArtFor(slug);
   const started = useMemo(() => roadmap?.nodes.filter((n) => n.started).map((n) => n.id) ?? [], [roadmap]);
   const tower = useMemo(

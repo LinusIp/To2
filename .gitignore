@@ -27,3 +27,6 @@ playwright-report/
 *.blend
 *.blend1
 public/**/_*.png
+
+# speaking voice tests (local clips + credit tally, never committed)
+voice-test/

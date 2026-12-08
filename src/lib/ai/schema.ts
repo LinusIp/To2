@@ -223,11 +223,14 @@ export const EMOTIONS = ["neutral", "happy", "thinking", "excited", "encouraging
 export type Emotion = (typeof EMOTIONS)[number];
 
 export const Expect = z.object({
-  kind: z.enum(["number", "fraction", "expression", "choice"]),
+  /** "phrase" = an English line the learner SAYS (speaking lessons): loose word match, see checker.ts */
+  kind: z.enum(["number", "fraction", "expression", "choice", "phrase"]),
   answer: z.coerce.string().min(1).max(60),
   choices: z.array(z.coerce.string().max(60)).max(6).optional(),
   /** Optional UI hint, e.g. "1/3 = ?/6" shown next to the input. */
   prompt: z.coerce.string().max(60).optional(),
+  /** "phrase" only: other accepted answers (core words; the learner's words must contain one of them in order) */
+  accept: z.array(z.coerce.string().min(1).max(80)).max(24).optional(),
 });
 export type Expect = z.infer<typeof Expect>;
 

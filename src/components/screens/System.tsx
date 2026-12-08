@@ -7,6 +7,7 @@
 //   <AllDoneScreen/>          today's plan is done: review mistakes / back to the lessons.
 //   <UpdateScreen/>           a newer app version is ready.
 // All are full-screen, one primary (blue) button + one text button, art from public/ui.
+import type { StageCast } from "@/components/stage/types";
 import { useEffect, useState } from "react";
 import { MainButton, GhostButton } from "@/components/ui/Button";
 import { ProgressBar } from "@/components/ui/Progress";
@@ -27,9 +28,9 @@ const secondary = (a?: Act) =>
     </GhostButton>
   );
 
-export function LessonLoading({ tutorId, progress }: { tutorId?: string | null; /** 0–100; omit for a slow fake fill */ progress?: number }) {
+export function LessonLoading({ tutorId, cast, progress }: { tutorId?: string | null; /** a fixed lesson tutor (speaking-buddy): his name + face */ cast?: StageCast; /** 0–100; omit for a slow fake fill */ progress?: number }) {
   const id = v4Tutor(tutorId);
-  const name = getCharacter(id).name;
+  const name = cast?.name ?? getCharacter(id).name;
   const [fake, setFake] = useState(15);
   const [fact] = useState(() => sx.loading.facts[Math.floor(Math.random() * sx.loading.facts.length)]);
   useEffect(() => {
@@ -39,9 +40,9 @@ export function LessonLoading({ tutorId, progress }: { tutorId?: string | null; 
   }, [progress]);
   return (
     <Main className="fixed inset-0 z-40 grid place-items-center overflow-hidden bg-ground-2 px-6" data-testid="lesson-loading" aria-busy="true">
-      <img src={`/ui/class_${id}.webp`} alt="" width={780} height={900} className="absolute inset-0 h-full w-full scale-110 object-cover blur-xl" />
+      <img src={cast ? "/ui/classroom.webp" : `/ui/class_${id}.webp`} alt="" width={780} height={900} className="absolute inset-0 h-full w-full scale-110 object-cover blur-xl" />
       <div className="relative w-full max-w-[340px] rounded-[24px] border-2 border-line bg-card px-5 pt-6 pb-5 text-center shadow-[0_6px_0_var(--color-line)]">
-        <img src={tutorArt(id, "idle_face")} alt="" width={72} height={72} className="v4-avatar mx-auto" style={{ width: 72, height: 72 }} />
+        <img src={cast?.art.face ?? tutorArt(id, "idle_face")} alt="" width={72} height={72} className="v4-avatar mx-auto" style={{ width: 72, height: 72 }} />
         <h1 className="m-0 mt-3 text-[20px] font-black" role="status">
           {sx.loading.coming(name)}
         </h1>
@@ -69,13 +70,13 @@ export function OfflineScreen({ lessons, retry }: { lessons?: Act; retry?: Act }
   );
 }
 
-export function AIErrorScreen({ tutorId, speak, type }: { tutorId?: string | null; speak: Act; type: Act }) {
+export function AIErrorScreen({ tutorId, cast, speak, type }: { tutorId?: string | null; cast?: StageCast; speak: Act; type: Act }) {
   const id = v4Tutor(tutorId);
   return (
     <StateScreen
       testId="ai-error"
-      art={<img src={tutorArt(id, "think1")} alt="" width={200} height={200} className="h-[200px] w-auto" />}
-      title={sx.system.aiTitle(getCharacter(id).name)}
+      art={<img src={cast?.art.think ?? tutorArt(id, "think1")} alt="" width={200} height={200} className="h-[200px] w-auto" />}
+      title={sx.system.aiTitle(cast?.name ?? getCharacter(id).name)}
       text={sx.system.aiText}
       primary={primary(speak)}
       secondary={secondary(type)}

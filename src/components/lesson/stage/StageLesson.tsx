@@ -15,7 +15,8 @@ import type { LessonScript } from "@/lib/lesson/script";
 import { TRIPO_IDS, type TripoId } from "@/lib/lesson/script";
 import { checkpointStore, resumeIndex, runLesson, type LessonRun, type RunnerIO, type RunnerState } from "@/lib/lesson/runner";
 import { fetchLessonScript, interruptVia } from "@/lib/lesson/tutorClient";
-import type { StageHandle } from "@/components/stage/types";
+import type { CustomTutor, StageCast, StageHandle } from "@/components/stage/types";
+import { SPEAKING_TUTOR_3D, SPEAKING_TUTOR_ID } from "@/config/courses/english/speaking/tutor3d";
 import { lessonUz as L } from "@/i18n/uz-lesson";
 import { emptyBoard, type BoardState } from "@/lib/board/model";
 import { boardLines } from "@/lib/a11y/narrator";
@@ -59,6 +60,9 @@ import { Caption, ChoiceRow, HintSheet, ListenPanel, QuestionField, RightSheet, 
 
 const ClassroomStage = lazy(() => import("@/components/stage/ClassroomStage"));
 
+/** the 3D hook of each fixed-cast tutor (speaking: speaking/tutor3d.ts); a cast missing here has no 3D tutor */
+const CAST_3D: Record<string, CustomTutor | null> = { [SPEAKING_TUTOR_ID]: SPEAKING_TUTOR_3D };
+
 /** resume points of the v4 lesson (separate from the v2 player's keys) */
 export const CHECKPOINT_PREFIX = "to2:stage-lesson:";
 
@@ -90,6 +94,7 @@ export default function StageLesson({
   backHref = "/roadmap",
   practiceHref,
   speed = 1,
+  cast,
 }: {
   /** a ready script (demo lessons); without it the lesson is fetched from /api/tutor (format "steps") */
   script?: LessonScript;
@@ -98,6 +103,11 @@ export default function StageLesson({
   practiceHref?: string;
   /** voice rate multiplier (e2e / demos) */
   speed?: number;
+  /**
+   * a fixed tutor for this lesson (speaking: SPEAKING_CAST = speaking-buddy): his name, voice, portraits and 3D hook;
+   * the learner's own tutor is never used. Unset = the learner's tutor.
+   */
+  cast?: StageCast;
 }) {
   const router = useRouter();
   const { user, load, loaded } = useMe();
@@ -187,8 +197,14 @@ export default function StageLesson({
     if (mine && (TRIPO_IDS as readonly string[]).includes(mine)) return mine;
     return script?.tutorId ?? "ziyo";
   }, [user?.characterId, script?.tutorId]);
-  const tutor = getCharacter(tutorId);
-  const face = `/ui/${tutorId}_idle_face.webp`;
+  /** who teaches: the cast's character id (speaking-buddy) or the learner's tutor — voice, runner, reports */
+  const who: string = cast?.id ?? tutorId;
+  const tutor = { name: cast?.name ?? getCharacter(tutorId).name };
+  const face = cast?.art.face ?? `/ui/${tutorId}_idle_face.webp`;
+  /** a cast's 3D tutor (its hook; null = none yet). Unset for the learner's tutor. */
+  const customTutor = cast ? (CAST_3D[cast.id] ?? null) : undefined;
+  /** a cast with no 3D tutor on screen (none yet / model missing / no WebGL): his portrait stands in */
+  const [no3d, setNo3d] = useState(false);
   const grade = user?.grade ?? 6;
 
   // a generated lesson: ask /api/tutor for its steps (demo / cache / LLM / canned). A stream that closed before `done`
@@ -201,7 +217,7 @@ export default function StageLesson({
   useEffect(() => {
     if (given || !loaded) return;
     let alive = true;
-    fetchLessonScript({ skillId, characterId: tutorId, grade })
+    fetchLessonScript({ skillId, characterId: who, grade })
       .then((r) => {
         if (!alive) return;
         setStreamBroken(!r.complete);
@@ -215,7 +231,7 @@ export default function StageLesson({
     return () => {
       alive = false;
     };
-  }, [given, loaded, skillId, tutorId, grade, fetchKey]);
+  }, [given, loaded, skillId, who, grade, fetchKey]);
   const retryStream = () => {
     continueAt.current = script?.steps.length ?? 0;
     setStreamBroken(false);
@@ -293,13 +309,13 @@ export default function StageLesson({
     // `loaded`: the learner's tutor is known — the run names that tutor ({tutor}), never the script's (QA B1)
     if (!stage || !script || needTap !== false || !loaded) return;
     const cps = checkpointStore(localStorage, CHECKPOINT_PREFIX);
-    const target = { skillId: script.skillId, characterId: tutorId, grade };
+    const target = { skillId: script.skillId, characterId: who, grade };
     // mouth, talk pose, gestures and chalk start when the line's SOUND starts, not when its request goes out (voiceSync.ts)
     const sync = voiceSync(stage.tutor);
     const voiced: StageHandle = { ...stage, tutor: sync.tutor, write: (strokes, o) => stage.write(strokes, { ...o, chalkGate: sync.chalkGate }) };
     const io: RunnerIO = {
       speak: (text, o) => {
-        const sp = sync.line(speak(text, tutorId, { muted: prefs.current.muted, rate: (prefs.current.slow ? 0.85 : 1) * speed, fromMs: o.fromMs, emotion: o.emotion, keep: o.keep }));
+        const sp = sync.line(speak(text, who, { muted: prefs.current.muted, rate: (prefs.current.slow ? 0.85 : 1) * speed, fromMs: o.fromMs, emotion: o.emotion, keep: o.keep }));
         speechRef.current = sp;
         speechDurRef.current = 0;
         void sp.started.then((d) => {
@@ -309,7 +325,7 @@ export default function StageLesson({
       },
       // the next line loads while this one plays (same URL as its speak(): it then starts at once). Muted: nothing to load
       prefetch: (text, o) => {
-        if (!prefs.current.muted) prefetchLine(text, tutorId, { emotion: o.emotion, keep: o.keep });
+        if (!prefs.current.muted) prefetchLine(text, who, { emotion: o.emotion, keep: o.keep });
       },
       // the lesson ended / stopped: drop the lines loaded ahead that were never said
       clearPrefetch,
@@ -321,7 +337,8 @@ export default function StageLesson({
         const recorded = fetch("/api/answer", {
           method: "POST",
           headers: { "content-type": "application/json" },
-          body: JSON.stringify({ skillId: script.skillId, expect: step.expect, given: answer, hintUsed: ctx.hintUsed, source: "lesson", attemptId }),
+          // (a spoken English line can be long: the server keeps 100 chars, the local check above reads it all)
+          body: JSON.stringify({ skillId: script.skillId, expect: step.expect, given: answer.slice(0, 100), hintUsed: ctx.hintUsed, source: "lesson", attemptId }),
           keepalive: true,
         })
           .then((r) => (r.ok ? (r.json() as Promise<{ correct: boolean; xp?: number }>) : null))
@@ -388,7 +405,7 @@ export default function StageLesson({
     }
     // {tutor} in every line = the tutor on screen and in the voice (the learner's), not the script's own tutorId (QA B1)
     // fillers: a pre-voiced "Yaxshi savol! Hozir tushuntiraman." the moment a question is sent (src/lib/lesson/fillers.ts)
-    const r = runLesson(script, voiced, io, { calm: calmRef.current, from, confirmRight: true, tutorId, fillers: true });
+    const r = runLesson(script, voiced, io, { calm: calmRef.current, from, confirmRight: true, tutorId: who, tutorName: cast?.name, fillers: true });
     setRun(r);
     (window as unknown as { __lesson?: LessonRun }).__lesson = r;
     return () => {
@@ -397,7 +414,7 @@ export default function StageLesson({
       setRun(null);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [stage, script, tutorId, needTap, runKey, loaded]);
+  }, [stage, script, who, needTap, runKey, loaded]);
 
   useEffect(() => run?.setCalm(calm), [run, calm]);
 
@@ -546,7 +563,8 @@ export default function StageLesson({
     if (forAnswer) {
       const ask = run.state().ask;
       if (ask) {
-        const a = voiceAnswer(text, ask.step.expect.choices);
+        // a spoken English line (speaking lessons) is the answer itself; numbers / choices go through voiceAnswer
+        const a = ask.step.expect.kind === "phrase" ? text : voiceAnswer(text, ask.step.expect.choices);
         setPicked(a);
         run.answer(a);
       }
@@ -615,8 +633,8 @@ export default function StageLesson({
     const note = st.depth > 0 || st.status === "checking" || st.status === "answering";
     setReport(
       note
-        ? { kind: "note", skillId: script.skillId, answer: lastNoteLine.current || captionText, tutor: tutorId, source: noteSource.current || "unknown", question: lastQuestion.current || undefined }
-        : { kind: "lesson", skillId: script.skillId, answer: captionText, tutor: tutorId, source: "script", segmentId: (() => { const cur = script.steps[st.index]; return cur && "id" in cur ? cur.id : undefined; })() },
+        ? { kind: "note", skillId: script.skillId, answer: lastNoteLine.current || captionText, tutor: who, source: noteSource.current || "unknown", question: lastQuestion.current || undefined }
+        : { kind: "lesson", skillId: script.skillId, answer: captionText, tutor: who, source: "script", segmentId: (() => { const cur = script.steps[st.index]; return cur && "id" in cur ? cur.id : undefined; })() },
     );
   };
   const closeReport = () => {
@@ -675,12 +693,12 @@ export default function StageLesson({
           {/* after the device's view is read: board only never loads three.js at all */}
           {viewLoaded && (
             <Suspense fallback={<div className="lesson-stage" />}>
-              <ClassroomStage className="lesson-stage" tutorId={tutorId} calm={calm} onReady={onReady} label={L.stage(tutor.name, title)} boardOnly={boardOnly} />
+              <ClassroomStage className="lesson-stage" tutorId={tutorId} customTutor={customTutor} onTutorFallback={cast ? setNo3d : undefined} calm={calm} onReady={onReady} label={L.stage(tutor.name, title)} boardOnly={boardOnly} />
             </Suspense>
           )}
         </div>
-        {/* board only: who is talking — the tutor's portrait in a corner, its ring pulses while the voice plays */}
-        {boardOnly && (
+        {/* board only (or a cast tutor with no 3D model): who is talking — the tutor's portrait in a corner, its ring pulses while the voice plays */}
+        {(boardOnly || (cast && no3d)) && (
           <div className="lesson-face-badge" data-speaking={st.voice === "playing" ? "1" : undefined} data-testid="board-only-face" aria-hidden>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={face} alt="" width={56} height={56} />
@@ -845,13 +863,14 @@ export default function StageLesson({
         </div>
       ) : (
         // after mount only: LessonLoading picks a random fact, which must not be part of the server HTML (hydration)
-        mounted && (!stage || !script) && <LessonLoading tutorId={tutorId} />
+        mounted && (!stage || !script) && <LessonLoading tutorId={tutorId} cast={cast} />
       )}
       <ReportSheet open={!!report} onClose={closeReport} target={report} />
       {aiError && (
         <div className="lesson-overlay" data-testid="lesson-ai-error">
           <AIErrorScreen
             tutorId={tutorId}
+            cast={cast}
             speak={{
               label: sx.system.aiSpeak,
               onClick: () => {
@@ -925,6 +944,7 @@ export default function StageLesson({
           title={L.doneTitle}
           subtitle={L.doneSub(st.xp + 20)}
           characterId={tutorId}
+          art={cast?.art.cheer}
           primary={{ label: practiceHref ? L.toPractice : L.toMap, href: practiceHref ?? backHref }}
           secondary={{ label: L.toMap, onClick: () => (setDoneSeen(true), router.push(backHref)) }}
         />

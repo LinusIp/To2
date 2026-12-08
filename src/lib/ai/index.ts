@@ -6,6 +6,8 @@ import { voicelabLLM } from "./voicelab/llm";
 import { voicelabSTT } from "./voicelab/stt";
 import { voicelabTTS } from "./voicelab/tts";
 import { mockLLM, mockSTT, mockTTS } from "./mock/adapters";
+import { SPEAKING_CHARACTER_ID as SPEAKING_TUTOR_ID } from "@/config/courses/english/speaking/character";
+import { SPEAKING_VOICES } from "@/config/courses/english/speaking/voice";
 
 export function getAI(env: AppEnv = getEnv()): { stt: STT; tts: TTS; llm: LLM; mock: boolean } {
   if (isMock(env)) return { stt: mockSTT, tts: mockTTS, llm: mockLLM, mock: true };
@@ -23,6 +25,13 @@ const DEFAULT_VOICES: Record<string, string> = {
   ravshan: "voice_5e592ada-eca8-42e3-98fa-469c1c8fc999", // Botir — energetic
   diyorbek: "voice_8bae02c6-d078-4757-9d62-0fce6da23cf7", // Amir — Warm storyteller
   shadow: "voice_OBuMpAaB5iYCUZS0eCc9Fj3k", // Firdavs Urinov
+  // the speaking section's own tutor (not in the picker): Mirzaev, the owner's pick (8 Dec 2026), lison-v2 only
+  [SPEAKING_TUTOR_ID]: SPEAKING_VOICES.uz.voiceId,
+};
+
+/** TTS model + speed for voices that are not picker tutors (CHARACTER_BY_ID has the rest) */
+export const EXTRA_TUTOR_TTS: Record<string, { model: "lison" | "lison-v2"; speed: number }> = {
+  [SPEAKING_TUTOR_ID]: { model: SPEAKING_VOICES.uz.model, speed: 1 },
 };
 
 export function voiceIdFor(characterOrVoice: string, env: AppEnv = getEnv()): string {
