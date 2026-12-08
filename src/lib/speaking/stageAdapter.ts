@@ -17,7 +17,7 @@ import type { GestureName, LessonEvent, LookTarget, SaySync, TutorAnchors, Tutor
 import {
   AUDIO_LEAD_MS, ENV_STEP_MS, analyserFor, analyserLevel, envelopeLevel, estimateSpeechMs, sampleTextEnvelope, textEnvelope,
 } from "@/lib/tutor/lipsync";
-import { resolveCue } from "./cues";
+import { resolveCue, type CueName } from "./cues";
 import { createSpeakingTutor, type SpeakingTutor, type SpeakingTutorOptions } from "./speakingTutor";
 
 // ── pure mapping (unit-tested) ────────────────────────────────────────────────────────────────
@@ -71,8 +71,8 @@ export function eventCue(e: LessonEvent, k = 0): CuePlay | null {
       return { cue: PRAISE_CUES[k % PRAISE_CUES.length] };
     case "answerWrong":
       return { cue: GENTLE_CUE };
-    case "writeEnd":
-      return { cue: "ta_da" };
+    // writeEnd: none. The runner steps him aside at once (toFront); a ta-da there threw his arms up over the text he
+    // had just written (owner, 5 Dec: the tutor steps aside from the board). The line after it plays its own cue.
     default:
       return null;
   }
@@ -100,8 +100,27 @@ const SAFETY_MS = 2500;
 const PONDER_MS = 2200;
 /** on the stage he stands a little closer to the board than on the dev page: every row from top to bottom is in reach */
 export const STAGE_STAND_OFF = 110;
-/** ta-da after writing at most this often */
-const TA_DA_EVERY_MS = 12000;
+/**
+ * At the front spot the board cues (present_board, point_board) keep the hand this close (share of the clip's reach):
+ * the arm still points at the board but bends, so the hand never reaches over the chalk he stands clear of.
+ */
+export const FRONT_AIM_REACH = 0.5;
+/** he is at the front (not at the wall under the board): feet below the midpoint, as the stage's front-safe rule */
+export const isAtFront = (rootY: number) => -rootY > (SPOTS_IMG.front.y + SPOTS_IMG.board.y) / 2;
+/**
+ * At the front spot (owner, 5 Dec: he steps aside so the board is fully readable) the clips that reach past the stage's
+ * front envelope (tutorEnvelope.ts: the stage picks the spot so that envelope covers no chalk) become calm ones. Measured
+ * on his skeleton (stageAdapter.test.ts "front spot"): wave / celebrate / ta_da / point_away swing an arm out or up
+ * (≈ 280–330 px right of his feet), cup_ear and phone_call hold an elbow out at chest height (≈ 270 px).
+ */
+export const FRONT_CUE: Readonly<Partial<Record<CueName, CueName>>> = {
+  wave: "nod",
+  celebrate: "thumbs_up",
+  ta_da: "thumbs_up",
+  point_away: "point_to_you",
+  cup_ear: "point_to_you",
+  phone_call: "nod",
+};
 
 const wallCap = <T>(p: Promise<T>, ms: number) => Promise.race([p.then(() => undefined), new Promise<void>((r) => setTimeout(r, ms))]);
 
@@ -122,7 +141,6 @@ export function speakingStageController(t: SpeakingTutor, opts: { calm: boolean 
   let writing = false;
   let asking = false;
   let praiseK = 0;
-  let lastTaDa = -1e9;
   let holding: string | null = null;
   // the phrase written since writeStart (parent space)
   const box = { min: new THREE.Vector3(Infinity, Infinity, Infinity), max: new THREE.Vector3(-Infinity, -Infinity, -Infinity) };
@@ -204,8 +222,9 @@ export function speakingStageController(t: SpeakingTutor, opts: { calm: boolean 
   };
   const playCue = (c: CuePlay): Promise<void> => {
     if (disposed) return Promise.resolve();
-    const name = resolveCue(c.cue);
-    if (!name) return Promise.resolve();
+    const asked = resolveCue(c.cue);
+    if (!asked) return Promise.resolve();
+    const name = isAtFront(root.position.y) ? (FRONT_CUE[asked] ?? asked) : asked;
     if (c.hold && holding === name) return new Promise((r) => setTimeout(r, PONDER_MS)); // still holding: just wait
     releaseHold();
     if (name === "present_board" || name === "point_board") {
@@ -249,6 +268,7 @@ export function speakingStageController(t: SpeakingTutor, opts: { calm: boolean 
       input.talking = playing || babble;
       input.amp = amp;
       input.listening = asking && !input.talking && !writing;
+      t.setAimReach(isAtFront(root.position.y) ? FRONT_AIM_REACH : 1);
       t.update(dt, input);
       const d = t.debug;
       debug.mode = d.mode === "board" ? "board" : "front";
@@ -394,11 +414,6 @@ export function speakingStageController(t: SpeakingTutor, opts: { calm: boolean 
           t.penUp();
           if (box.max.x > box.min.x) t.setAimTarget(v.addVectors(box.min, box.max).multiplyScalar(0.5));
           void t.faceLearner();
-          // the proud beat after a phrase (queued: it plays once he faces the learner), not after every row
-          if (!calm && now - lastTaDa > TA_DA_EVERY_MS) {
-            lastTaDa = now;
-            void playCue(eventCue("writeEnd")!);
-          }
           break;
         }
         case "askQuestion":

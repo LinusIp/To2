@@ -119,6 +119,13 @@ function frontSafeTutor(t: TutorController): TutorController {
     say: (text, audio) => t.say(text, audio),
     lookAt: (target) => t.lookAt(target),
     gesture: (g) => t.gesture(atFront() ? (FRONT_SAFE[g] ?? g) : g),
+    // a line's clip cue: a tutor without clips (every board tutor) plays the gesture fallback, made front-safe here
+    // like any gesture; a tutor with clips (speaking-buddy) swaps its own wide clips at the front (stageAdapter FRONT_CUE),
+    // after it has resolved the cue's aliases
+    cue: (name, fallback) => {
+      const fb = fallback && atFront() ? (FRONT_SAFE[fallback] ?? fallback) : fallback;
+      return t.cue ? t.cue(name, fb) : fb ? t.gesture(fb) : Promise.resolve();
+    },
     walkTo: (spot) => t.walkTo(spot),
     write: (path, ms) => t.write(path, ms),
     penUp: () => t.penUp(),

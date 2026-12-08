@@ -4,7 +4,9 @@ import { LessonScript, validateLessonScript } from "@/lib/lesson/script";
 import { casesOf, SPEAKING, SpeakingCourse, speakingPath } from ".";
 import { BOARD_LINE_MAX, PLACES } from "./schema";
 import { caseCard, chalkText, phraseCard, placeSketch, SKETCH } from "./board";
-import { phraseExpect, reading, speakingFinalScript, speakingScript, turnExpect } from "./lesson";
+import { ASIDE_MS, phraseExpect, reading, speakingFinalScript, speakingScript, turnExpect } from "./lesson";
+import { inkFor } from "@/components/board/ink";
+import type { BoardCommand } from "@/lib/ai/schema";
 import { bbox, isDraw } from "@/lib/board/model";
 
 const phrases = SPEAKING.units.flatMap((u) => u.phrases);
@@ -41,6 +43,8 @@ describe("real-world cases", () => {
   });
 });
 
+const scripts0 = () => speakingPath().map((u) => speakingScript(u, casesOf));
+
 const inBox = (cmds: ReturnType<typeof caseCard>) =>
   cmds.filter(isDraw).filter((c) => !(c.op === "arrow" && (typeof c.from === "string" || typeof c.to === "string"))).every((c) => {
     const b = bbox(c);
@@ -61,9 +65,69 @@ describe("board", () => {
 
   it("every phrase card and case card stays on the board", () => {
     for (const p of phrases) {
-      const card = phraseCard(p);
+      const card = phraseCard(p, "p-");
       expect(inBox(card.chalk), p.id).toBe(true);
-      casesOf(p.id).forEach((c, i) => expect(inBox(caseCard(c, i + 1, card.caseTop, null)), `${p.id} case ${i + 1}`).toBe(true));
+      casesOf(p.id).forEach((c, i) => expect(inBox(caseCard(c, i + 1, card.caseTop, null, "p-", card.arrowGap)), `${p.id} case ${i + 1}`).toBe(true));
+    }
+  });
+
+  it("the case arrow runs in the gap under the divider: it crosses no phrase line and no case text", () => {
+    const hit = (a: ReturnType<typeof bbox>, b: ReturnType<typeof bbox>) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+    for (const p of phrases) {
+      const card = phraseCard(p, "p-");
+      const lines = card.chalk.filter((c) => c.op === "write" || c.op === "line").map((c) => bbox(c));
+      casesOf(p.id).forEach((c, i) => {
+        const cmds = caseCard(c, i + 1, card.caseTop, null, "p-", card.arrowGap);
+        const arrow = cmds.find((x) => x.op === "arrow")!;
+        const a = bbox(arrow);
+        expect(typeof (arrow as { from: unknown }).from, "a point, not the phrase id").not.toBe("string");
+        for (const l of lines) expect(hit(a, l), `${p.id} case ${i + 1} arrow over the phrase card`).toBe(false);
+        for (const t of cmds.filter((x) => x.op === "write")) expect(hit(a, bbox(t)), `${p.id} case ${i + 1} arrow over ${"id" in t ? t.id : ""}`).toBe(false);
+      });
+    }
+  });
+
+  it("the arrow's real chalk (the board's own strokes) stays clear of every line of text, at any screen size", () => {
+    // the board is one fixed 1000×625 viewBox scaled to the stage, so clear here = clear at every breakpoint
+    const ink = (c: BoardCommand) => (isDraw(c) ? inkFor({ key: `main:${c.id}`, cmd: c }, null).box : { x: 0, y: 0, w: 0, h: 0 });
+    for (const p of phrases) {
+      const card = phraseCard(p, "p-");
+      casesOf(p.id).forEach((c, i) => {
+        const cmds = caseCard(c, i + 1, card.caseTop, null, "p-", card.arrowGap);
+        const a = ink(cmds.find((x) => x.op === "arrow")!);
+        for (const t of [...card.chalk, ...cmds].filter((x) => x.op === "write" || x.op === "line")) {
+          const b = ink(t);
+          if (!(a.x < b.x + b.w && b.x < a.x + a.w)) continue;
+          const gap = Math.max(b.y - (a.y + a.h), a.y - (b.y + b.h));
+          expect(gap, `${p.id} case ${i + 1}: arrow vs ${"id" in t ? t.id : ""}`).toBeGreaterThanOrEqual(3);
+        }
+      });
+    }
+  });
+
+  it("board ids are unique within a lesson (the board keys elements by id: a repeat while wiping = duplicate React keys)", () => {
+    const path = speakingPath();
+    for (const s of [...scripts0(), speakingFinalScript(path.slice(0, 8), path[7])]) {
+      const seen = new Set<string>();
+      for (const st of s.steps)
+        for (const c of st.kind === "say" || st.kind === "write" ? (st.chalk ?? []) : []) {
+          if (!isDraw(c) || !("id" in c)) continue;
+          expect(seen.has(c.id), `${s.id} ${c.id}`).toBe(false);
+          seen.add(c.id);
+        }
+    }
+  });
+
+  it("after writing a case card he always has a line without chalk (he steps aside before he talks about it)", () => {
+    for (const s of scripts0()) {
+      s.steps.forEach((st, k) => {
+        if (!("id" in st) || !/^p\d+-c\d+$/.test(st.id)) return;
+        const after = s.steps.slice(k + 1).filter((x) => x.kind !== "pause");
+        const next = after[0];
+        expect(next?.kind === "say" && !(next.chalk ?? []).some(isDraw), `${s.id} ${st.id}`).toBe(true);
+        // the pause gives the turn + walk time before that line starts
+        expect(s.steps[k + 1]).toEqual({ kind: "pause", ms: ASIDE_MS });
+      });
     }
   });
 });

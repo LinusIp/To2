@@ -215,6 +215,7 @@ export function BoardInk({ state, active, reportTip = false, part = "all", exclu
   const [wiping, setWiping] = useState<BoardEl[]>([]);
   // erased main-board writing leaves a faint eraser smudge, like a real board (last 12 kept)
   const [smudges, setSmudges] = useState<{ k: string; x: number; y: number; w: number; h: number }[]>([]);
+  const smudgeN = useRef(0);
   // wipe-out timers live until they fire: the board often changes again within the 520 ms (the
   // lesson coming back after "Davom et"), and cancelling them then left erased writing on the board
   const wipeTimers = useRef<number[]>([]);
@@ -225,8 +226,10 @@ export function BoardInk({ state, active, reportTip = false, part = "all", exclu
     const gone = [...prev.current.values()].filter((e) => !now.has(e.key));
     prev.current = now;
     const rubbed = gone.filter((e) => e.layer === "main");
+    // keys from a running count: the list is capped at 12, so its length repeats and an id rubbed twice (lessons that
+    // redraw the same ids, e.g. the speaking cards) gave two smudges the same key
     if (rubbed.length)
-      setSmudges((sm) => [...sm, ...rubbed.map((e) => ({ k: `${e.key}-${sm.length}`, ...bbox(e.cmd) }))].slice(-12));
+      setSmudges((sm) => [...sm, ...rubbed.map((e) => ({ k: `${e.key}-${++smudgeN.current}`, ...bbox(e.cmd) }))].slice(-12));
     if (gone.length) {
       setWiping((w) => [...w, ...gone]);
       const t = window.setTimeout(() => {

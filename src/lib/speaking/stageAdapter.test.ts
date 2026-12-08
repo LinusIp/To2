@@ -6,8 +6,10 @@ import { describe, expect, it } from "vitest";
 import { BOARD_Z, FLOOR_Z, SPOTS_IMG, TUTOR_HEIGHT, WRITE_OFFSET, flatToWorldXYZ } from "@/components/stage/geometry";
 import { SPEAKING_CUES, cueFallback } from "@/config/courses/english/speaking/cues";
 import { GESTURES, LESSON_EVENTS } from "@/lib/tutor/controller";
-import { resolveCue } from "./cues";
-import { GENTLE_CUE, PRAISE_CUES, STAGE_STAND_OFF, eventCue, gestureCue, isBoardSpot, speakingStageController, speakingWriteBand } from "./stageAdapter";
+import { FRONT_ENVELOPE } from "@/components/stage/tutorEnvelope";
+import { ONE_SHOT_CUES, resolveCue } from "./cues";
+import { FRONT_CUE, GENTLE_CUE, PRAISE_CUES, STAGE_STAND_OFF, eventCue, gestureCue, isBoardSpot, speakingStageController, speakingWriteBand } from "./stageAdapter";
+import { SPEAK_BONES } from "./skeleton";
 import { speakingTutorFrom } from "./speakingTutor";
 import { buildSpeakTemplate } from "./testTemplate";
 
@@ -33,8 +35,8 @@ describe("mapping", () => {
     expect([0, 1, 2, 3].map((k) => eventCue("answerRight", k)?.cue)).toEqual([...PRAISE_CUES, PRAISE_CUES[0]]);
     expect(eventCue("answerWrong")?.cue).toBe(GENTLE_CUE);
     for (const bad of ["head_shake", "oops", "laugh", "shrug"]) expect(GENTLE_CUE).not.toBe(bad);
-    expect(eventCue("writeEnd")?.cue).toBe("ta_da");
-    for (const e of LESSON_EVENTS) if (!["askQuestion", "answerRight", "answerWrong", "writeEnd"].includes(e)) expect(eventCue(e)).toBeNull();
+    // writeEnd: no clip (he steps aside at once; arms up there would cover the text he just wrote)
+    for (const e of LESSON_EVENTS) if (!["askQuestion", "answerRight", "answerWrong"].includes(e)) expect(eventCue(e)).toBeNull();
   });
 
   it("every script cue reaches playCue (write_board is the stage's write path)", () => {
@@ -224,7 +226,7 @@ describe("on the stage", () => {
     expect(s.t.anim.state).toBe("speaking"); // stays on briefly after the voice (pauses between phrases)
   });
 
-  it("after writing: turns to the learner, aims at the phrase, the proud beat once", async () => {
+  it("after writing: turns to the learner and aims at the phrase, no arms-up beat over it", async () => {
     const s = onStage();
     const a = s.world(220, 200);
     const b = s.world(380, 200);
@@ -237,11 +239,51 @@ describe("on the stage", () => {
     await s.frames(60 * 4, () => {
       if (s.t.anim.cue === "ta_da") played = true;
     });
-    expect(played).toBe(true);
+    expect(played).toBe(false);
     expect(s.t.flow.yaw).toBe(0); // facing the learner
     // back to the front: no backwards walk (he faces the learner first), the feet line comes down with the stage
     s.setFeet(SPOTS_IMG.front.y);
     expect(await s.until(s.ctl.walkTo(new THREE.Vector3(SPOTS_IMG.front.x, -SPOTS_IMG.front.y, 0)))).toBe(true);
     expect(s.ctl.root.position.x).toBeCloseTo(SPOTS_IMG.front.x, 0);
   });
+
+  it("front spot: no clip reaches past the stage's front envelope at board height (the board stays readable)", async () => {
+    // the stage puts him where tutorEnvelope.ts's envelope covers no chalk (clearFrontX); his clips must stay inside it.
+    // Bones + a hand's thickness (18 px past the hand bones), every frame of each clip, in the envelope's 40 px bands.
+    const boardBottom = 820; // BOARD_QUAD's lowest image y
+    const HAND = 18;
+    const v = new THREE.Vector3();
+    for (const name of [...ONE_SHOT_CUES, "hi", "cheer", "bye"]) {
+      const s = onStage();
+      const bones = SPEAK_BONES.map((n) => s.ctl.root.getObjectByName(n)!);
+      await s.frames(20);
+      void s.ctl.cue(name);
+      const reach = new Map<number, number>();
+      await s.frames(150, () => {
+        s.ctl.root.updateMatrixWorld(true);
+        for (const b of bones) {
+          v.setFromMatrixPosition(b.matrixWorld);
+          const band = Math.floor((-v.y - 20) / 40) * 40 + 20; // the envelope's bands: 460–500, 500–540, …
+          reach.set(band, Math.max(reach.get(band) ?? -Infinity, v.x - SPOTS_IMG.front.x + (b.name.includes("Hand") ? HAND : 0)));
+        }
+      });
+      for (const [y0, , right] of FRONT_ENVELOPE.filter((e) => e[0] < boardBottom))
+        expect(reach.get(y0) ?? -Infinity, `${name} (plays ${s.t.anim.cue ?? "-"}) at image y ${y0}`).toBeLessThanOrEqual(right);
+    }
+  }, 60_000);
+
+  it("the wide clips are swapped only at the front: at the board they play as written", async () => {
+    const s = onStage();
+    await s.frames(10);
+    void s.ctl.cue("hi");
+    s.frame();
+    expect(s.t.anim.cue).toBe(FRONT_CUE.wave);
+    await s.frames(150);
+    s.setFeet(SPOTS_IMG.board.y);
+    s.frame();
+    void s.ctl.cue("wave");
+    s.frame();
+    expect(s.t.anim.cue).toBe("wave");
+  });
 });
+

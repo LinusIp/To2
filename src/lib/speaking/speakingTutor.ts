@@ -81,6 +81,8 @@ export interface SpeakingTutor {
   finishPhrase(box: { min: THREE.Vector3; max: THREE.Vector3 }, cue?: string | null): Promise<void>;
   /** the point the board cues reach / look at (default: the last finished phrase) */
   setAimTarget(p: THREE.Vector3): void;
+  /** how far the board cues' hand reaches out, 0.3..1 (1 = the clip's own reach); eased over ≈ 0.2 s */
+  setAimReach(k: number): void;
   /** "check this out" toward the phrase (or `target`) */
   presentBoard(target?: THREE.Vector3): boolean;
   /** point at a word (hold: keeps pointing until releaseCue()) */
@@ -183,6 +185,8 @@ export function speakingTutorFrom(template: THREE.Object3D, parent: THREE.Object
   const toModel = new THREE.Matrix4();
   const tipW = new THREE.Vector3();
   const aimTarget = new THREE.Vector3(0, 450 * scale, flow.boardZ);
+  let aimReach = 1;
+  let aimReachTo = 1;
   const tmpHand = new Float32Array(HAND_N);
   let extraYaw = 0;
   /** 0..1 how much he bends (knees + lean) for a low row on the board, eased */
@@ -269,6 +273,8 @@ export function speakingTutorFrom(template: THREE.Object3D, parent: THREE.Object
       driver.aim.side = anim.aimSide;
       driver.aim.kind = anim.aimKind;
       driver.aim.target.copy(aimTarget).applyMatrix4(toModel);
+      aimReach += (aimReachTo - aimReach) * (1 - Math.exp(-12 * Math.min(dt, 1 / 30)));
+      driver.aim.reach = aimReach;
       const lookBoard = anim.lookW * f;
       const lookChalk = flow.writeW * 0.9;
       if (lookChalk >= lookBoard) {
@@ -311,6 +317,9 @@ export function speakingTutorFrom(template: THREE.Object3D, parent: THREE.Object
     },
     setAimTarget(p) {
       aimTarget.copy(p);
+    },
+    setAimReach(k) {
+      aimReachTo = THREE.MathUtils.clamp(k, 0.3, 1);
     },
     presentBoard(target) {
       if (target) tutor.setAimTarget(target);

@@ -46,6 +46,11 @@ export interface AimIK extends ArmIK {
   side: 1 | -1;
   /** "present": open hand, arm ~80 % out; "point": straighter arm */
   kind: "present" | "point";
+  /**
+   * How far out the hand goes, 0..1 of the clip's reach (default 1). Less = the arm bends and the hand stays near
+   * the body, still pointing the same way (the lesson's front spot: he presents the board without reaching over it).
+   */
+  reach?: number;
 }
 
 export interface WalkLegs {
@@ -434,7 +439,7 @@ export class BoneDriver {
     const dir = this.dir1.subVectors(this.aim.target, S);
     if (dir.lengthSq() < 1) return;
     dir.normalize();
-    const reach = (this.len.arm + this.len.fore) * (this.aim.kind === "point" ? 0.97 : 0.86);
+    const reach = (this.len.arm + this.len.fore) * (this.aim.kind === "point" ? 0.97 : 0.86) * THREE.MathUtils.clamp(this.aim.reach ?? 1, 0.3, 1);
     const wristT = this.b.copy(S).addScaledVector(dir, reach);
     // elbow: down and out on that side (a relaxed presenting arm)
     this.poleAim.set(s * 0.55, -1, -0.15).normalize();

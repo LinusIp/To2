@@ -131,66 +131,90 @@ export function placeSketch(place: PlaceKind, x: number, y: number, id: string):
   }
 }
 
-/** ids the phrase card uses (the reveal points at `PHRASE_ID`) */
+/** the phrase line's id; its other lines are `ph-uz`, `ph-reg`, `ph-line`. A lesson prefixes them per phrase (`p1-ph`). */
 export const PHRASE_ID = "ph";
 
 export interface PhraseCard {
   /** the phrase + its meaning + register line (after an erase of the whole board) */
   chalk: BoardCommand[];
-  /** where the case cards start (below the divider) */
+  /** where the case cards start (below the divider, with room for the case arrow) */
   caseTop: number;
+  /** the room between the divider and `caseTop` (the case arrow's height) */
+  arrowGap: number;
 }
+
+/**
+ * Room between the phrase card's divider and a case card: the case arrow lives here, pointing down at the sketch. It
+ * never crosses the phrase lines (the Uzbek line can run the whole board width, so there is no way round them).
+ */
+export const ARROW_GAP = 46;
+/** a case card's height below its top: sketch, its name, A line, B line */
+const CASE_H = SKETCH.h + 8 + 3 * textHeight("x", "s") + 12;
 
 /** size of the phrase line: big (m) when it fits one line, else s */
 export function phraseSize(en: string): "m" | "s" {
   return en.length * FS.m * 0.5 <= 1000 - 2 * X0 ? "m" : "s";
 }
 
-/** The phrase card: erase all → phrase (yellow) → Uzbek meaning (blue) → "register: who" → a divider line. */
-export function phraseCard(p: KeyPhrase): PhraseCard {
+/**
+ * The phrase card: erase all → phrase (yellow) → Uzbek meaning (blue) → "register: who" → a divider line. `key` = the
+ * phrase's prefix ("p1-"): board ids are unique within a lesson, so a card never reuses an id still wiping out from the
+ * previous phrase (the board keys its elements by id: a repeat drew two elements with the same React key).
+ */
+export function phraseCard(p: KeyPhrase, key = ""): PhraseCard {
   const size = phraseSize(p.en);
   const en = size === "m" ? chalkText(p.en) : wrap(chalkText(p.en), S_CHARS);
   let y = 22;
-  const chalk: BoardCommand[] = [{ op: "erase", target: "all" }, { op: "write", id: PHRASE_ID, x: X0, y, text: en, size, color: "yellow" }];
+  const chalk: BoardCommand[] = [{ op: "erase", target: "all" }, { op: "write", id: `${key}${PHRASE_ID}`, x: X0, y, text: en, size, color: "yellow" }];
   y += textHeight(en, size) + 8;
   const uz = wrap(chalkText(p.uz), S_CHARS);
-  chalk.push({ op: "write", id: "ph-uz", x: X0, y, text: uz, size: "s", color: "blue" });
+  chalk.push({ op: "write", id: `${key}ph-uz`, x: X0, y, text: uz, size: "s", color: "blue" });
   y += textHeight(uz, "s") + 4;
   const reg = `${p.register}: ${p.audience.map((a) => (a === "anyone" ? "anyone" : a)).join(", ")}`;
-  chalk.push({ op: "write", id: "ph-reg", x: X0, y, text: chalkText(reg).slice(0, S_CHARS), size: "s", color: "ink" });
+  chalk.push({ op: "write", id: `${key}ph-reg`, x: X0, y, text: chalkText(reg).slice(0, S_CHARS), size: "s", color: "ink" });
   y += textHeight("x", "s") + 10;
-  chalk.push({ op: "line", id: "ph-line", from: [X0 - 10, y], to: [960, y] });
-  return { chalk, caseTop: Math.round(y + 18) };
+  chalk.push({ op: "line", id: `${key}ph-line`, from: [X0 - 10, y], to: [960, y] });
+  // a long phrase card (wrapped Uzbek line) leaves less room: the arrow gets shorter, the cards stay on the board
+  const arrowGap = Math.max(18, Math.min(ARROW_GAP, Math.floor(618 - y - CASE_H)));
+  return { chalk, caseTop: Math.round(y + arrowGap), arrowGap };
 }
 
-/** ids drawn by one case card (so the next card can erase them) */
-export function caseIds(n: number, place: PlaceKind): string[] {
-  const k = placeSketch(place, 0, 0, `c${n}-s`).length;
-  return [...Array.from({ length: k }, (_, i) => `c${n}-s-${i + 1}`), `c${n}-place`, `c${n}-arrow`, `c${n}-who`, `c${n}-mark`, `c${n}-fit`, `c${n}-a`, `c${n}-b`];
+/**
+ * ids drawn by one case card (so the next card can erase them). `key` = the phrase's prefix ("p1-"): every phrase
+ * draws its own ids, so a card never reuses the id of one still wiping out from the previous phrase.
+ */
+export function caseIds(n: number, place: PlaceKind, key = ""): string[] {
+  const c = `${key}c${n}`;
+  const k = placeSketch(place, 0, 0, `${c}-s`).length;
+  return [...Array.from({ length: k }, (_, i) => `${c}-s-${i + 1}`), `${c}-place`, `${c}-arrow`, `${c}-who`, `${c}-mark`, `${c}-fit`, `${c}-a`, `${c}-b`];
 }
 
 /**
  * One case card at `top` (n = 1-based case number). Erases the previous card's ids first (`prev`), then: sketch of the
- * place + its name, an arrow from the phrase to the sketch, "to: <who>", a ✓ (fits) or a red x (better line below),
+ * place + its name, an arrow from under the phrase card down to the sketch, "to: <who>", a ✓ (fits) or a red x (better line below),
  * and the A/B mini dialogue (A = what you say, white; B = the reply, blue).
  */
-export function caseCard(c: UseCase, n: number, top: number, prev: { n: number; place: PlaceKind } | null): BoardCommand[] {
-  const out: BoardCommand[] = prev ? caseIds(prev.n, prev.place).map((target): BoardCommand => ({ op: "erase", target })) : [];
+export function caseCard(c: UseCase, n: number, top: number, prev: { n: number; place: PlaceKind } | null, key = "", gap = ARROW_GAP): BoardCommand[] {
+  const out: BoardCommand[] = prev ? caseIds(prev.n, prev.place, key).map((target): BoardCommand => ({ op: "erase", target })) : [];
+  const id = `${key}c${n}`;
   const sx = X0;
-  out.push(...placeSketch(c.place, sx, top, `c${n}-s`));
-  out.push({ op: "write", id: `c${n}-place`, x: sx, y: top + SKETCH.h + 8, text: PLACE_LABEL[c.place], size: "s", color: "ink" });
-  out.push({ op: "arrow", id: `c${n}-arrow`, from: PHRASE_ID, to: [sx + SKETCH.w + 20, top + 10], bend: 0.2, color: "yellow" });
+  out.push(...placeSketch(c.place, sx, top, `${id}-s`));
+  out.push({ op: "write", id: `${id}-place`, x: sx, y: top + SKETCH.h + 8, text: PLACE_LABEL[c.place], size: "s", color: "ink" });
+  // the phrase → this place: down from just under the divider to the top of the sketch (in the gap, over no text)
+  const ax = sx + SKETCH.w / 2;
+  const h = Math.max(10, gap - 12);
+  out.push({ op: "arrow", id: `${id}-arrow`, from: [ax + 26 + (ARROW_GAP - gap), top - 6 - h], to: [ax, top - 6], bend: -10, color: "yellow" });
   const rx = sx + SKETCH.w + 40;
-  out.push({ op: "write", id: `c${n}-who`, x: rx, y: top + 4, text: `to: ${WHO[c.who]}`, size: "s", color: "ink" });
+  out.push({ op: "write", id: `${id}-who`, x: rx, y: top + 4, text: `to: ${WHO[c.who]}`, size: "s", color: "ink" });
   if (c.fit === "fits") {
-    out.push({ op: "tick", id: `c${n}-mark`, x: rx, y: top + 100, color: "green" });
-    out.push({ op: "write", id: `c${n}-fit`, x: rx + 60, y: top + 62, text: "yes, say it here", size: "s", color: "green" });
+    out.push({ op: "tick", id: `${id}-mark`, x: rx, y: top + 100, color: "green" });
+    out.push({ op: "write", id: `${id}-fit`, x: rx + 60, y: top + 62, text: "yes, say it here", size: "s", color: "green" });
   } else {
-    out.push({ op: "write", id: `c${n}-mark`, x: rx, y: top + 58, text: "x", size: "s", color: "red" });
-    out.push({ op: "write", id: `c${n}-fit`, x: rx + 60, y: top + 62, text: "here, better say:", size: "s", color: "orange" });
+    out.push({ op: "write", id: `${id}-mark`, x: rx, y: top + 58, text: "x", size: "s", color: "red" });
+    out.push({ op: "write", id: `${id}-fit`, x: rx + 60, y: top + 62, text: "here, better say:", size: "s", color: "orange" });
   }
   const ay = top + SKETCH.h + 8 + textHeight("x", "s") + 6;
-  out.push({ op: "write", id: `c${n}-a`, x: X0, y: ay, text: `A: ${chalkText(c.say)}`, size: "s", color: c.fit === "fits" ? "ink" : "orange" });
-  out.push({ op: "write", id: `c${n}-b`, x: X0, y: ay + textHeight("x", "s") + 6, text: `B: ${chalkText(c.reply)}`, size: "s", color: "blue" });
+  out.push({ op: "write", id: `${id}-a`, x: X0, y: ay, text: `A: ${chalkText(c.say)}`, size: "s", color: c.fit === "fits" ? "ink" : "orange" });
+  out.push({ op: "write", id: `${id}-b`, x: X0, y: ay + textHeight("x", "s") + 6, text: `B: ${chalkText(c.reply)}`, size: "s", color: "blue" });
   return out;
 }

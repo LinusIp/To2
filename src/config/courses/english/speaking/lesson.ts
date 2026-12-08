@@ -53,6 +53,8 @@ export function reading(sounds: string): string {
 }
 
 const say = (t: string) => uzLine(firstSentences(t));
+/** the wait after a case card, while he steps clear of it (see phraseSteps) */
+export const ASIDE_MS = 1200;
 /** a line's cue: the speaking tutor plays `cue` itself (stageAdapter.ts); `gesture` = the fallback for any other tutor */
 const cue = (c: SpeakingCue): { cue: SpeakingCue; gesture?: GestureName } => {
   const g = cueFallback(c);
@@ -95,7 +97,7 @@ export function retryLine(modelSounds: string, k: number): string {
 function phraseSteps(unit: SpeakingUnit, p: KeyPhrase, i: number, cases: UseCase[]): Step[] {
   const id = `p${i + 1}`;
   const r = reading(p.how.sounds);
-  const card = phraseCard(p);
+  const card = phraseCard(p, `${id}-`);
   const meaning = ensureEnd(p.uz);
   const intro = firstSentences(meaning, 1) === meaning.trim() ? `${meaning} Inglizchada: ${r}.` : `Inglizchada: ${r}.`;
   const steps: Step[] = [
@@ -107,15 +109,15 @@ function phraseSteps(unit: SpeakingUnit, p: KeyPhrase, i: number, cases: UseCase
     const n = k + 1;
     const scene = ensureEnd(c.scene_uz);
     const text = firstSentences(scene, 1) === scene.trim() ? `${scene} ${ensureEnd(c.note_uz)}` : scene;
-    steps.push({
-      kind: "say",
-      id: `${id}-c${n}`,
-      text: say(text),
-      ...cue(k === 0 ? "present_board" : "point_board"),
-      look: "board",
-      emotion: c.fit === "fits" ? "happy" : "thinking",
-      chalk: caseCard(c, n, card.caseTop, prev),
-    });
+    // Two lines per case (owner, 5 Dec: the tutor steps aside from the board): the scene is said while he writes the
+    // card, then he steps clear of it and says the rest facing the learner, presenting what he just wrote.
+    const [first, ...more] = sentences(text);
+    const rest = more.join(" ");
+    const emotion = c.fit === "fits" ? "happy" : "thinking";
+    steps.push({ kind: "say", id: `${id}-c${n}`, text: say(first), look: "board", emotion, chalk: caseCard(c, n, card.caseTop, prev, `${id}-`, card.arrowGap) });
+    // he turns and walks clear of the card before he talks about it (a turn + the walk ≈ 1.2 s; the runner starts the
+    // walk as the chalk ends): without this pause half of the line was said standing over the card
+    if (rest) steps.push({ kind: "pause", ms: ASIDE_MS }, { kind: "say", id: `${id}-c${n}-so`, text: say(rest), ...cue(k === 0 ? "present_board" : "point_board"), look: "board", emotion });
     prev = { n, place: c.place };
   });
   const ask: AskStep = {
