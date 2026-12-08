@@ -41,12 +41,12 @@ export default function Page() {
   return (
     <div className="min-h-dvh bg-ground">
       <ScreenHeader title={token ? ax.forgot.newTitle : ax.forgot.title} back={() => router.push("/kirish")} />
-      <main className="mx-auto w-full max-w-[460px] px-4 pt-2 pb-10" data-testid="reset">
+      <main className="mx-auto w-full max-w-[460px] px-4 pt-5 pb-10" data-testid="reset">
         {token ? (
           <>
             <PasswordField value={password} onChange={setPassword} autoComplete="new-password" hint={ax.create.passwordHint} testId="reset-password" />
             <ErrorLine text={error} />
-            <MainButton className="mt-2" disabled={busy || password.length < 8} onClick={() => void save()} data-testid="reset-save">
+            <MainButton className="mt-5" disabled={busy || password.length < 8} onClick={() => void save()} data-testid="reset-save">
               {ax.forgot.newCta}
             </MainButton>
           </>
@@ -59,7 +59,7 @@ export default function Page() {
             <p className="m-0 text-[16px] leading-normal font-bold text-ink-2">{ax.forgot.text}</p>
             <TextField label={ax.create.email} type="email" value={email} onChange={setEmail} autoComplete="email" placeholder={ax.create.emailPlaceholder} testId="reset-email" />
             <ErrorLine text={error} />
-            <MainButton className="mt-2" disabled={busy || !email.trim()} onClick={() => void send()} data-testid="reset-send">
+            <MainButton className="mt-5" disabled={busy || !email.trim()} onClick={() => void send()} data-testid="reset-send">
               {ax.forgot.cta}
             </MainButton>
           </>

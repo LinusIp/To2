@@ -73,7 +73,7 @@ export default function AccountPage() {
               {account.email && <ListRow icon={account.emailVerified ? "check" : "clock"} title={account.emailVerified ? a.emailOk : a.emailWait} />}
             </ListGroup>
             <ListGroup label={a.consentTitle.toUpperCase()}>
-              <ListRow icon="shield" title={a.consentTitle} subtitle={a.consent[account.consent.status]} right={<span className="text-[14px] font-black" data-testid="consent-status">{a.consent[account.consent.status]}</span>} />
+              <ListRow icon="shield" title={a.consentTitle} subtitle={account.consent.parentEmail ? maskForScreen(account.consent.parentEmail) : undefined} right={<span className="text-[14px] font-black" data-testid="consent-status">{a.consent[account.consent.status]}</span>} />
               {account.consent.status === "pending" && (
                 <>
                   <div className="v4-row flex-col items-stretch! gap-1! py-3! text-[14px] leading-snug font-bold text-ink-2">

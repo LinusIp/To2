@@ -56,7 +56,7 @@ export function LoginForm({ onDone, showLinks = true }: { onDone: (r: Extract<Lo
       <TextField label={ax.create.email} type="email" value={email} onChange={setEmail} autoComplete="email" placeholder={ax.create.emailPlaceholder} testId="login-email" />
       <PasswordField value={password} onChange={setPassword} autoComplete="current-password" testId="login-password" />
       <ErrorLine text={error} />
-      <MainButton type="submit" className="mt-2" disabled={busy || !email.trim() || !password} data-testid="login-submit">
+      <MainButton type="submit" className="mt-5" disabled={busy || !email.trim() || !password} data-testid="login-submit">
         {ax.login.cta}
       </MainButton>
       {showLinks && (
@@ -86,7 +86,7 @@ export default function Login() {
   return (
     <div className="min-h-dvh bg-ground">
       <ScreenHeader title={ax.login.title} back={() => (history.length > 1 ? router.back() : router.push("/"))} />
-      <main className="mx-auto w-full max-w-[460px] px-4 pt-2 pb-10" data-testid="login">
+      <main className="mx-auto w-full max-w-[460px] px-4 pt-5 pb-10" data-testid="login">
         <p className="m-0 mb-4 text-[16px] leading-normal font-bold text-ink-2">{ax.login.text}</p>
         <LoginForm
           onDone={async (r) => {

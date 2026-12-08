@@ -12,7 +12,7 @@ export function Field({ label, hint, children, id }: { label: string; hint?: Rea
         {label}
       </label>
       {children}
-      {hint && <p className="m-0 mt-1.5 text-[13px] font-bold text-mut">{hint}</p>}
+      {hint && <p id={`${id}-hint`} className="m-0 mt-1.5 text-[13px] font-bold text-mut">{hint}</p>}
     </div>
   );
 }
@@ -21,7 +21,7 @@ export function TextField({ label, value, onChange, type = "text", autoComplete,
   const id = useId();
   return (
     <Field label={label} hint={hint} id={id}>
-      <input id={id} className="v4s-input" type={type} inputMode={type === "email" ? "email" : undefined} value={value} maxLength={maxLength} autoComplete={autoComplete} autoCapitalize={type === "email" ? "none" : undefined} spellCheck={false} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} data-testid={testId} autoFocus={autoFocus} />
+      <input id={id} aria-describedby={hint ? `${id}-hint` : undefined} className="v4s-input" type={type} inputMode={type === "email" ? "email" : undefined} value={value} maxLength={maxLength} autoComplete={autoComplete} autoCapitalize={type === "email" ? "none" : undefined} spellCheck={false} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} data-testid={testId} autoFocus={autoFocus} />
     </Field>
   );
 }
@@ -32,7 +32,7 @@ export function PasswordField({ label = ax.create.password, value, onChange, aut
   return (
     <Field label={label} hint={hint} id={id}>
       <div className="relative">
-        <input id={id} className="v4s-input pr-[64px]!" type={show ? "text" : "password"} value={value} maxLength={128} autoComplete={autoComplete} onChange={(e) => onChange(e.target.value)} data-testid={testId} />
+        <input id={id} aria-describedby={hint ? `${id}-hint` : undefined} className="v4s-input pr-[64px]!" type={show ? "text" : "password"} value={value} maxLength={128} autoComplete={autoComplete} onChange={(e) => onChange(e.target.value)} data-testid={testId} />
         <button type="button" className="ui-ring absolute top-1/2 right-2 grid min-h-tap min-w-tap -translate-y-1/2 place-items-center rounded-tile px-2 text-[13px] font-black text-brand" aria-pressed={show} aria-label={show ? ax.create.hidePassword : ax.create.showPassword} onClick={() => setShow((s) => !s)}>
           {show ? <span className="relative inline-grid place-items-center"><Icon name="eye" size={22} /><span className="absolute h-[3px] w-[26px] rotate-45 rounded bg-current" /></span> : <Icon name="eye" size={22} />}
         </button>
