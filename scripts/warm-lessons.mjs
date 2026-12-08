@@ -241,6 +241,9 @@ let ok = 0,
   spent = 0,
   stored = 0;
 let stop = "";
+/** VoiceLab failures in a row (v2-failed), and the lines skipped for them */
+let vlFails = 0;
+const skipped = [];
 {
   const q = [...todo];
   await Promise.all(
@@ -250,7 +253,24 @@ let stop = "";
         const { r } = await get(urlOf(j) + "&wait=long&src=warm");
         spent++;
         const c = r.headers.get("x-tts-cache");
-        const saved = r.status === 200 && (c === "hit" || r.headers.get("x-tts-stored") === "1");
+        let saved = r.status === 200 && (c === "hit" || r.headers.get("x-tts-stored") === "1");
+        // slower than the 45 s wait: the server keeps generating it (after() → waitUntil) and stores it. Ask (free,
+        // check=1) whether it landed before treating it as lost: 4 × 20 s.
+        if (!saved && r.status === 204 && c === "v2-pending")
+          for (let k = 0; k < 4 && !saved; k++) {
+            await new Promise((res) => setTimeout(res, 20_000));
+            const { body } = await get(urlOf(j) + "&check=1");
+            saved = JSON.parse(new TextDecoder().decode(body)).cached === true;
+          }
+        // VoiceLab refused the line twice (v2-failed): nothing was stored or billed for it; skip it and go on, but stop after
+        // 3 in a row (VoiceLab down). A line that was made but not stored still stops the run at once (below).
+        if (!saved && r.status === 204 && c === "v2-failed" && ++vlFails < 3) {
+          fail++;
+          skipped.push(`${j.group} · ${j.l.text.slice(0, 60)}`);
+          process.stdout.write("s");
+          continue;
+        }
+        if (saved) vlFails = 0;
         if (!saved) {
           fail++;
           process.stdout.write("x");
@@ -266,6 +286,7 @@ let stop = "";
   );
 }
 console.log(`\nok=${ok} fail=${fail} (requested ${spent})  ·  stored ≈ ${MB(stored).toFixed(1)} MB (${ok ? Math.round(stored / 1024 / ok) : 0} KB/line)`);
+if (skipped.length) console.log(`skipped (VoiceLab failed, try again later):\n  ${skipped.join("\n  ")}`);
 if (stop) {
   console.error(`✘ STOPPED: ${stop}`);
   done(4);
