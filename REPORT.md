@@ -2275,3 +2275,20 @@ Branch `worktree-agent-aac15f0da3e73f7a3` (base `claude/start-3e8a21`, merged up
 - **Real-LLM check (owner-approved, LLM only, no TTS, ≈ 240 credits):** coord-plane lesson + 5 questions on 0ce8e86's
   predecessor; findings fixed in 5553a23 / 28f5a2a. The two newest prompt rules are not yet re-checked against the real LLM.
 - **Known:** frac-add-unlike step 6 question still sets the lesson aside (the answer needs ≈ 326 px, ≈ 283 px free).
+
+## 🚀 Release e70dce1 (orchestrator, 8 Dec 2026) — English speaking section with speaking-buddy
+- **Live:** `e70dce1` (`dirty:false`, built 2026-12-08 16:42 UTC). Rollback: `0ce8e86`. Released through GitHub Actions
+  (dry run 1 m 26 s first, then `release.mjs --no-push`). No migration.
+- **Ships:** `feat/speaking`:
+  - 24 English speaking units on the English island (`/speaking/<unitId>`, finals `?final=1`), scripts in
+    `src/config/courses/english/speaking/*` (report `docs/plan/speaking/scripts-report.md`);
+  - the new tutor `speaking-buddy` (working name "Buddy"; name not picked): v2 clean block model, 52 bones with fingers
+    (`public/models/speaking-buddy.glb`, 97 KB), American-teen clip cues (`src/lib/speaking/*`, report `anim-report.md`);
+  - he writes the phrase, then steps aside before talking (owner rule, 5 Dec); case arrows clear of text; unique board ids;
+  - **voice only on the 6 "First steps" units** (`VOICED_SPEAKING_UNITS`, owner pick 8 Dec): all 24 would cost ≈ 64,000
+    credits once (42,658 chars on lison-v2, Mirzaev), against 20,000 approved (≈ 18,800 left). The rest play captions-only.
+- **QA:** local tsc-ci (no new errors), vitest speaking/board/stage 185 + 109 passed. GitHub: tsc, vitest, build, deploy,
+  /version. Live: `/speaking/sp-greet-hello`, `/fan/ingliz`, `/home` → 200, `/models/speaking-buddy.glb` 200.
+- **Open (owner):** his name (Tyler / Jamie / Casey), the English voice (Mirzaev vs Eric / Theo / Michael), browser vs
+  VoiceLab speech recognition for English (today `/api/stt`, VoiceLab), Uzbek glosses spoken or shown; a phone check of the
+  step-aside timing; on phones he stands half cut off at the left edge; `phone_call` plays as a nod at the front spot.
