@@ -1,8 +1,8 @@
 "use client";
 // Progress bars (design v4: a 16 px pill track, a flat fill with a light stripe — v3ds progress()).
-//   <ProgressBar>  continuous (tone: cta / success green, brand, gold, navy, ink) on a `track`: "line" (white ground),
+//   <ProgressBar>  continuous (tone: cta / brand = mint → teal, success green, gold, ink) on a `track`: "line" (white ground),
 //                  "scene" (white 75 % over a painted scene — the lesson header), "dark" (white 25 % on a blue / coloured
-//                  header). Or `segments` = one pill per step (done = tone, current = gold, to do = line).
+//                  header). Or `segments` = one pill per step (done = teal / tone, current = mint, to do = line).
 //   <Progress>     the v1 name, same look, kept for screens not rebuilt yet.
 // Both fill from 0 on mount; the transition is off under reduced motion and calm mode (globals.css).
 import { useEffect, useState } from "react";
@@ -22,20 +22,21 @@ export function Progress({ value, max = 100, color, className = "", label, heigh
   );
 }
 
-export type ProgressTone = "cta" | "success" | "brand" | "gold" | "navy" | "ink";
+export type ProgressTone = "cta" | "success" | "brand" | "gold" | "ink";
+/** v5: "cta" (the default) and "brand" are the mint → teal track fill; the others are flat */
+const TRACK_FILL = "linear-gradient(90deg, var(--color-mint), var(--color-teal))";
 const FILL: Record<ProgressTone, string> = {
-  cta: "var(--color-cta)",
+  cta: TRACK_FILL,
   success: "var(--color-success)",
-  brand: "var(--color-brand)",
+  brand: TRACK_FILL,
   gold: "var(--color-xp)",
-  navy: "var(--color-navy-3)",
   ink: "var(--color-ink)",
 };
 export type ProgressTrack = "line" | "scene" | "dark";
 const TRACK: Record<ProgressTrack, string> = { line: "bar-flat", scene: "bar-scene", dark: "bar-dark" };
 
 /**
- * v4 progress. `segments` (e.g. 5 steps): value = steps done; the next one is "current" (gold).
+ * v4 progress. `segments` (e.g. 5 steps): value = steps done; the next one is "current" (mint).
  * `label` is required: screen readers hear "<label>: 2 / 5 qadam" (segments) or the percentage.
  */
 export function ProgressBar({ value, max = 100, segments, tone = "cta", track = "line", label, height = 16, className = "" }: { value: number; max?: number; segments?: number; tone?: ProgressTone; track?: ProgressTrack; label: string; height?: number; className?: string }) {
@@ -44,7 +45,7 @@ export function ProgressBar({ value, max = 100, segments, tone = "cta", track = 
     return (
       <div className={`flex gap-1.5 ${className}`} role="progressbar" aria-valuemin={0} aria-valuemax={segments} aria-valuenow={done} aria-valuetext={ui.kit.progress(done, segments)} aria-label={label}>
         {Array.from({ length: segments }, (_, k) => (
-          <span key={k} className="flex-1 rounded-pill" style={{ height, background: k < done ? FILL[tone] : k === done ? "var(--color-xp)" : "var(--color-line)" }} />
+          <span key={k} className="flex-1 rounded-pill" style={{ height, background: k < done ? (tone === "cta" || tone === "brand" ? "var(--color-teal)" : FILL[tone]) : k === done ? "var(--color-mint)" : "var(--color-line)" }} />
         ))}
       </div>
     );

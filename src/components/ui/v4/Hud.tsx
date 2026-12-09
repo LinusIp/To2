@@ -2,7 +2,7 @@
 //   <HudStat>      one HUD number: streak (flame, streak ink), XP (bolt, XP ink), hearts (amber). A link with `href`.
 //   <SubjectFlag>  the subject button at the top-left of Main: a coloured ½ glyph + the subject name, 3 px edge.
 //   <TopHud>       the 64 px white bar: left slot (SubjectFlag or a title) · the stats. surface "scene" = no bar (chips
-//                  over a painted scene), "navy" = dark (unused since the games were removed).
+//                  over a painted scene).
 //   <ScreenHeader> back · title (+ subtitle) · right slot, with a 2 px bottom line (Settings, Subject, Profil).
 //   <LessonHeader> ✕ · the lesson / practice progress bar · combo flame or a right slot. surface "ground" (Q, OnbTutor)
 //                  or "scene" (over the classroom: white round ✕ / ⋯ and a white 75 % track).
@@ -64,7 +64,7 @@ export function SubjectFlag({ label, glyph = "½", color = "var(--color-brand)",
   );
 }
 
-export function TopHud({ left, title, streak, xp, hearts, streakHref, xpHref, right, surface = "white", className = "" }: { left?: ReactNode; /** a screen title instead of `left` (O‘yinlar) — rendered as the h1 */ title?: ReactNode; streak?: number; xp?: number; hearts?: number; streakHref?: string; xpHref?: string; right?: ReactNode; surface?: "white" | "scene" | "navy"; className?: string }) {
+export function TopHud({ left, title, streak, xp, hearts, streakHref, xpHref, right, surface = "white", className = "" }: { left?: ReactNode; /** a screen title instead of `left` (O‘yinlar) — rendered as the h1 */ title?: ReactNode; streak?: number; xp?: number; hearts?: number; streakHref?: string; xpHref?: string; right?: ReactNode; surface?: "white" | "scene"; className?: string }) {
   return (
     <header className={`v4-hud ${surface === "white" ? "" : surface} ${className}`}>
       <div className="flex min-w-0 items-center gap-2">{left ?? (title != null && <h1 className="m-0 truncate pl-1 text-[24px] leading-tight font-black">{title}</h1>)}</div>

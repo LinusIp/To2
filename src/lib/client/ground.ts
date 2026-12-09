@@ -5,7 +5,7 @@
 import { color } from "@/config/tokens";
 import type { Ground } from "@/components/ui/shellRoutes";
 
-const HEX: Record<Ground, string> = { white: color.ground, soft: color["ground-2"], navy: color.navy, brand: color.brand };
+const HEX: Record<Ground, string> = { white: color.ground, soft: color["ground-2"], brand: color.brand };
 
 type StatusBarPlugin = { setBackgroundColor?: (o: { color: string }) => Promise<void>; setStyle?: (o: { style: "DARK" | "LIGHT" }) => Promise<void> };
 
@@ -24,7 +24,7 @@ export function applyGround(g: Ground) {
   const sb = (window as unknown as { Capacitor?: { Plugins?: { StatusBar?: StatusBarPlugin } } }).Capacitor?.Plugins?.StatusBar;
   if (sb) {
     void sb.setBackgroundColor?.({ color: HEX[g] }).catch(() => {});
-    // DARK = light text (on navy / brand), LIGHT = dark text (on white / grey)
-    void sb.setStyle?.({ style: g === "navy" || g === "brand" ? "DARK" : "LIGHT" }).catch(() => {});
+    // DARK = light text (on the ink splash), LIGHT = dark text (on paper / sand)
+    void sb.setStyle?.({ style: g === "brand" ? "DARK" : "LIGHT" }).catch(() => {});
   }
 }

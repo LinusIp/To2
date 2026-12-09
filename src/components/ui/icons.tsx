@@ -271,9 +271,9 @@ export const ReplayIcon = ({ size = 18, className }: P) => (
   </svg>
 );
 export const Logo = ({ size = 36 }: { size?: number }) => (
-  <span style={{ fontWeight: 900, letterSpacing: -1.5, lineHeight: 1, fontSize: size }}>
+  <span style={{ fontFamily: "var(--font-text)", fontWeight: 1000, letterSpacing: "-0.04em", lineHeight: 1, fontSize: size }}>
     {brand.wordmark[0]}
-    <span style={{ color: "var(--color-brand)" }}>{brand.wordmark[1]}</span>
+    <span style={{ color: "var(--color-teal-ink)" }}>{brand.wordmark[1]}</span>
   </span>
 );
 /** a little stack of voxel blocks (was the O'yinlar tab icon) */

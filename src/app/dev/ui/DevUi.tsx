@@ -232,17 +232,11 @@ export default function DevUi() {
       <Section id="shadow" title="Shadows" note="Flat: solid edges only, no blur or glow (float = the panel over a painted scene).">
         <div className="grid grid-cols-2 gap-x-3 gap-y-5">
           {Object.keys(shadow)
-            .filter((k) => k !== "tabbar-navy")
             .map((k) => (
               <div key={k} className="grid h-16 place-items-center rounded-md bg-card text-label font-extrabold" style={{ boxShadow: `var(--shadow-${k})` }}>
                 shadow-{k}
               </div>
             ))}
-        </div>
-        <div className="rounded-md bg-navy p-3 pt-5">
-          <div className="grid h-14 place-items-center rounded-md bg-navy text-label font-extrabold text-white" style={{ boxShadow: "var(--shadow-tabbar-navy)" }}>
-            shadow-tabbar-navy (on navy)
-          </div>
         </div>
         <div className="text-caption text-mut">
           motion: {Object.entries(motion).map(([k, v]) => `${k} ${v}`).join(" · ")}
@@ -352,11 +346,8 @@ export default function DevUi() {
         </Row>
       </Section>
 
-      <Section id="cards" title="Card" note="v4 card: white, r18, 2 px line + 3 px edge. navy = dark tone (unused since the games were removed). LinkCard = a whole tappable card (sinks on press).">
+      <Section id="cards" title="Card" note="v5 card: white, r28, a 1 px line, flat. LinkCard = a whole tappable card (scales on press). Coloured cards: /dev/ui-v5.">
         <Card className="p-4">white card</Card>
-        <Card tone="navy" className="p-4">
-          navy card (unused)
-        </Card>
         <LinkCard href="/review" className="block p-4">
           LinkCard → /review
         </LinkCard>
@@ -419,9 +410,9 @@ export default function DevUi() {
           <RoundButton icon={<Icon name="more" size={22} strokeWidth={2.8} />} label="Dars sozlamalari" onClick={() => undefined} />
           <RoundButton icon={<BackspaceIcon />} label="O‘chirish" onClick={() => undefined} />
         </div>
-        <div className="flex items-center gap-4 rounded-md bg-navy p-4">
+        <div className="flex items-center gap-4 rounded-md bg-ink p-4">
           <ExitButton onClick={() => undefined} ring="gold" data-force="focus" />
-          <span className="text-label font-extrabold text-navy-ink">on navy · focus (gold ring)</span>
+          <span className="text-label font-extrabold text-white">on ink · focus (gold ring)</span>
         </div>
       </Section>
 
@@ -505,12 +496,9 @@ export default function DevUi() {
       />
 
       {/* ───────── v4 shared components ───────── */}
-      <Section id="hud" title="TopHud · HudStat · SubjectFlag · ScreenHeader" note="Main: subject flag + streak + XP. scene = chips over art; navy = dark tone (unused).">
+      <Section id="hud" title="TopHud · HudStat · SubjectFlag · ScreenHeader" note="Main: subject flag + streak + XP. scene = chips over art.">
         <div className="-mx-gutter border-y-2 border-line">
           <TopHud left={<SubjectFlag label="Matematika" href="/fan/matematika" />} streak={5} xp={320} streakHref="/profile" />
-        </div>
-        <div className="-mx-gutter">
-          <TopHud surface="navy" title="Navy" xp={320} />
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <HudStat kind="streak" value={5} />

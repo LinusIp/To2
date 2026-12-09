@@ -69,7 +69,7 @@ export default function IslandMap({ roadmap }: { roadmap: Roadmap }) {
       </div>
       {cur && (
         <Link href={`/lesson/${cur.id}`} className="absolute inset-x-4 bottom-5 flex items-center gap-3 ui-ring rounded-main bg-card px-4 py-3.5 no-underline shadow-float">
-          <span className="grid h-11 w-11 flex-none place-items-center rounded-xl bg-block-blue font-black text-white shadow-inset-block-blue">
+          <span className="grid h-11 w-11 flex-none place-items-center rounded-xl bg-block-blue font-black text-ink">
             {s.nodes.indexOf(cur) + 1}
           </span>
           <span className="min-w-0 flex-1 text-left">

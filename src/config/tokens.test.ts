@@ -2,7 +2,7 @@
 // values; and the v2 utility classes must use tokens, not raw hex.
 import { describe, expect, it } from "vitest";
 import fs from "node:fs";
-import { answerBlocks, color, themeVars, tokenVar, typeScale, text, v2Alias } from "./tokens";
+import { answerBlocks, bentoRotation, color, radius, themeVars, tokenVar, typeScale, text, v2Alias } from "./tokens";
 
 const css = fs.readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
 const noComments = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, "");
@@ -53,29 +53,61 @@ describe("design tokens: TS ↔ CSS parity", () => {
     expect(tokenVar.color.cta).toBe("var(--color-cta)");
     expect(tokenVar.radius.pill).toBe("var(--radius-pill)");
     expect(tokenVar.shadow["press-cta"]).toBe("var(--shadow-press-cta)");
-    expect(answerBlocks.map((b) => b.fill)).toEqual([color["block-blue"], color["block-orange"], color["block-green"], color["block-purple"]]);
+    expect(answerBlocks.map((b) => b.fill)).toEqual([color.cyan, color.sand, color.mint, color.teal]);
+    expect(bentoRotation).toEqual(["cyan", "mint", "sand", "teal-soft"]);
   });
 
-  it("v2 names are aliases: the same value as their v4 twin", () => {
+  it("aliases: the same value as the token they mirror", () => {
     for (const [v2, v4] of Object.entries(v2Alias)) expect(color[v2 as keyof typeof color], `${v2} = ${v4}`).toBe(color[v4]);
   });
 
-  it("v4 values from generator/v3ds.py (AA deviations listed in tokens.ts)", () => {
-    const v3ds = fs.readFileSync(new URL("../../docs/design/buddy-design-v4/generator/v3ds.py", import.meta.url), "utf8");
-    const py = (k: string) => new RegExp(`\\b${k} = '(#[0-9a-f]{6})'`, "i").exec(v3ds)?.[1];
-    const same: [string, keyof typeof color][] = [
-      ["BG", "ground"], ["BG2", "ground-2"], ["LINE", "line"], ["LINE2", "edge"], ["INK", "ink"], ["INK2", "ink-2"], ["MUT", "mut"],
-      ["BLUE", "brand"], ["BLUE_D", "brand-pressed"], ["BLUE_L", "brand-soft"], ["GREEN_D", "cta-pressed"], ["GREEN_L", "success-soft"],
-      ["GREEN_T", "success-ink"], ["AMBER", "wrong"], ["AMBER_D", "wrong-pressed"], ["AMBER_L", "wrong-soft"], ["AMBER_T", "wrong-ink"],
-      ["GOLD", "xp"], ["FLAME", "streak"], ["PURPLE", "purple"], ["NAVY", "navy"], ["NAVY2", "navy-2"],
-    ];
-    for (const [k, t] of same) expect(color[t], `${k} → ${t}`).toBe(py(k));
+  it("v5 values = docs/design/buddy-v5/Buddy-DESIGN.md colors", () => {
+    const md = fs.readFileSync(new URL("../../docs/design/buddy-v5/Buddy-DESIGN.md", import.meta.url), "utf8");
+    const front = md.slice(0, md.indexOf("typography:"));
+    const pairs = [...front.matchAll(/^\s+([\w-]+):\s*"(#[0-9a-f]{6})"/gim)].map((m) => [m[1], m[2].toLowerCase()] as const);
+    expect(pairs.length).toBe(16);
+    for (const [name, hex] of pairs) expect(color[name as keyof typeof color], name).toBe(hex);
+    expect(color.ground).toBe(color.paper);
+    expect(radius.card).toBe("28px");
+  });
+
+  it("no navy / blue left in the interface palette", () => {
+    expect(Object.keys(color).filter((k) => k.startsWith("navy"))).toEqual([]);
+    const isBlue = (hex: string) => {
+      const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+      return b > 140 && b - r > 60 && b - g > 40; // a saturated blue / navy
+    };
+    // sky = painted scene backdrop (not interface); everything else must not be blue
+    const blues = Object.entries(color).filter(([k, v]) => !k.startsWith("sky") && v.startsWith("#") && isBlue(v));
+    expect(blues).toEqual([]);
+  });
+
+  it("v5 contrast: ink on every brand colour, white only on ink, the text greys on paper (WCAG AA 4.5:1)", () => {
+    const lum = (hex: string) => {
+      const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+    };
+    const ratio = (a: string, b: string) => {
+      const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
+      return (x + 0.05) / (y + 0.05);
+    };
+    for (const bg of ["cyan", "teal", "mint", "sand", "cyan-soft", "teal-soft", "mint-soft", "sand-soft", "paper", "card"] as const)
+      expect(ratio(color.ink, color[bg]), `ink on ${bg}`).toBeGreaterThanOrEqual(4.5);
+    expect(ratio(color.white, color.ink)).toBeGreaterThanOrEqual(4.5);
+    for (const fg of ["ink-2", "mut", "teal-ink", "streak-ink", "xp-ink"] as const) {
+      expect(ratio(color[fg], color.paper), `${fg} on paper`).toBeGreaterThanOrEqual(4.5);
+      expect(ratio(color[fg], color.card), `${fg} on white`).toBeGreaterThanOrEqual(4.5);
+    }
+    expect(ratio(color["ink-2"], color["sand-soft"])).toBeGreaterThanOrEqual(4.5);
+    expect(ratio(color.mut, color["sand-soft"])).toBeGreaterThanOrEqual(4.5);
+    // white text on cyan / teal / mint / sand fails — the design forbids it, this documents why
+    expect(ratio(color.white, color.teal)).toBeLessThan(4.5);
   });
 });
 
 describe("v2/v4 utility classes use tokens (no raw hex)", () => {
   // every rule whose selector names a v2 / v4 class / the tab bar / the press-in helper
-  const V2 = /(^|[\s,>+~(])\.(v2-[\w-]+|v4-[\w-]+|tabbar|tab-pill|press-in|pulse-current|bus-seat|btn-primary|btn-green)\b/;
+  const V2 = /(^|[\s,>+~(])\.(v2-[\w-]+|v4-[\w-]+|v5-[\w-]+|dock|side-link|app-sidebar|tabbar|tab-pill|press-in|pulse-current|bus-seat|btn-primary|btn-green)\b/;
   const rules = [...noComments(css).matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter((m) => V2.test(m[1]));
 
   it("finds the v2 rules", () => {
