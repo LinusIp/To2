@@ -78,12 +78,12 @@ test("Report sheet on a tablet/desktop (centred dialog, no handle): the ✕ is t
   await expect(sheet).toHaveCount(0);
 });
 
-test("a sheet opened without a tap (Locked deep link) shows no focus ring on its first button", async ({ page }) => {
+test("a sheet opened without a tap (Darslar subject sheet deep link) shows no focus ring on its first control", async ({ page }) => {
   await guest(page, 5);
-  await page.goto("/fan/matematika?locked=1");
+  await page.goto("/fan/matematika?subjects=1");
   const sheet = page.getByRole("dialog");
   await expect(sheet).toBeVisible();
-  await expect(page.getByTestId("locked-start")).toBeVisible();
+  await expect(sheet.getByRole("link", { name: "Fizika" })).toBeVisible();
   const f = await focusInfo(page);
   expect(f.inDialog).toBe(true);
   expect(f.tag).not.toBe("BUTTON");

@@ -947,7 +947,9 @@ html[data-dyslexia] .typed-board { font-family: Lexend, Verdana, system-ui, sans
 .a11y-word-now { background: #ffc42e; color: #141a3a; border-radius: 6px; box-shadow: 0 0 0 2px #ffc42e; }
 
 /* ── shared bottom padding (25 Nov U2/C8): AppShell measures the tab bar into --tabbar-h ── */
-@utility pb-tabbar { padding-bottom: calc(var(--tabbar-h, 90px) + var(--spacing-dock-clear)); }
+/* named pb-dock-safe, not pb-tabbar: a utility named after a spacing token (--spacing-tabbar 66 px, --spacing-dock-clear) also gets Tailwind's generated value,
+   which shadowed this one (content ended 24 px under the dock) */
+@utility pb-dock-safe { padding-bottom: calc(var(--tabbar-h, 90px) + var(--spacing-dock-clear)); }
 /* pages without a tab bar: clear the home indicator / gesture bar too */
 @utility pb-safe { padding-bottom: calc(32px + env(safe-area-inset-bottom)); }
 
@@ -1163,7 +1165,8 @@ html[data-calm] :is(.btn, .btn-primary):active:not(:disabled),
 .v4-chest[data-open] { border-top-width: 8px; }
 .v4-chest[data-open]::after { background: var(--color-success-line); }
 .v4-trail { display: block; width: 26px; height: 18px; border-radius: 4px; background: var(--color-world-dirt); box-shadow: 0 4px 0 var(--color-world-dirt-edge); }
-/* ── the unit island path (design v5, src/components/tower/PathScreen.tsx + ui/v4/Voxel.tsx PathNode) ── */
+/* ── voxel path nodes (ui/v4/Voxel.tsx PathNode; the /dev/ui gallery). The island path screen was replaced by the v5
+   topic page (src/components/tower/TopicScreen.tsx), so its callout + header-streak styles are gone. ── */
 /* the current stop's (and the open unit test's) white ring; it pulses, except under reduced motion / calm mode.
    With a grass lip (a border-top) the ring's box starts under the lip, so its top is pulled up by --grass-h. */
 .v4-island-ring { position: absolute; top: calc(-9px - var(--grass-h, 0px)); right: -9px; bottom: -9px; left: -9px; border-radius: 24px; box-shadow: 0 0 0 4px var(--color-white); pointer-events: none; animation: v4-island-ring 1.8s ease-in-out infinite; }
@@ -1171,17 +1174,6 @@ html[data-calm] :is(.btn, .btn-primary):active:not(:disabled),
 /* a state badge on a stop: green ✓ (done) or a slate lock (the locked unit test); the white ring keeps it apart */
 .v4-node-badge { position: absolute; right: -7px; top: calc(-9px - var(--grass-h, 0px)); display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--color-cta); color: var(--color-white); box-shadow: 0 0 0 3px var(--color-white); pointer-events: none; }
 .v4-node-badge[data-kind="lock"] { background: var(--color-node-boss-edge); }
-/* the callout beside the current stop: tutor face · eyebrow + XP · the full title on up to 2 lines; tail at the stop */
-.v4-island-callout { position: absolute; z-index: 8; transform: translateY(-50%); }
-.v4-island-callout > div { position: relative; display: flex; align-items: center; gap: 10px; padding: 8px 12px 8px 8px; border-radius: var(--radius-tile, 16px); background: var(--color-white); box-shadow: 0 4px 0 rgba(0, 0, 0, 0.12); }
-.v4-island-callout > div::after { content: ""; position: absolute; top: 50%; width: 16px; height: 16px; margin-top: -8px; background: var(--color-white); transform: rotate(45deg); border-radius: 3px; }
-.v4-island-callout[data-side="right"] > div::after { left: -7px; }
-.v4-island-callout[data-side="left"] > div::after { right: -7px; }
-/* above a tile (the open unit test): the box ends above the anchor, the tail points down at --tail */
-.v4-island-callout[data-side="above"] { transform: translateY(-100%); }
-.v4-island-callout[data-side="above"] > div::after { top: auto; bottom: -7px; left: var(--tail, 50%); margin: 0 0 0 -8px; }
-/* the streak chip in the unit header (HudStat over the sky) */
-.v4-island-streak { height: 44px; padding: 0 10px 0 7px; gap: 4px; background: rgba(255, 255, 255, 0.92); box-shadow: 0 3px 0 rgba(0, 0, 0, 0.12); }
 @media (prefers-reduced-motion: reduce) { .v4-island-ring { animation: none !important; } }
 html[data-calm] .v4-island-ring { animation: none !important; }
 /* speech bubble with a tail on the left */
@@ -1295,7 +1287,8 @@ html[data-calm] .v4s-float { animation: none !important; }
 .v5-bento-title { display: block; font-family: var(--font-head); font-weight: 600; font-size: var(--text-card-title); line-height: 1.15; letter-spacing: -0.005em; }
 .v5-bento-meta { display: block; font-weight: 800; font-size: var(--text-meta); line-height: 1.35; color: var(--bento-meta); }
 .v5-bento-art { display: block; pointer-events: none; user-select: none; }
-.v5-bento[data-locked] .v5-bento-art { opacity: 0.55; filter: saturate(0.4); }
+/* on the art itself, not its wrapper: a filter on the wrapper would make it the containing block of absolutely placed art */
+.v5-bento[data-locked] .v5-bento-art > * { opacity: 0.55; filter: saturate(0.4); }
 /* progress track: 12 px, white 60 % on colour (line on paper / white), mint → teal fill, a white knob ringed in teal */
 .v5-track { position: relative; height: 12px; border-radius: var(--radius-pill); background: rgba(255, 255, 255, 0.6); }
 .v5-track[data-surface="paper"] { background: var(--color-line); }

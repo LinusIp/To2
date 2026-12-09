@@ -2,7 +2,7 @@
 //   <BentoCard>   r28 colour card, 14 px padding. Top row: <IconChip> left, <ArrowCircle> ↗ right (shown when the card
 //                 is tappable), then title (Outfit 17/600) + meta (13/800, 72 % ink), then children, then `art` (an island /
 //                 tutor image that sits on the bottom edge). `href` = the whole card is one link; `locked` = white card
-//                 with a lock circle and the art at 55 % / desaturated. Text on colour is always ink.
+//                 with a white-70 % lock circle (mockup .go.light) and the art at 55 % / desaturated. Text on colour is always ink.
 //   <ArrowCircle> 38 px ink circle with ↗ (light = white 70 % with an ink arrow). Decorative inside a tappable card;
 //                 a real button / link (44 px hit area) when given `href` / `onClick` + `label`.
 //   <IconChip>    38 px white-78 % circle holding a glyph ("½", "Aa", "123") or an icon.
@@ -10,7 +10,6 @@
 import Link from "next/link";
 import type { CSSProperties, MouseEventHandler, ReactNode } from "react";
 import { Icon5 } from "./icons5";
-import { LockIcon } from "./icons";
 import type { BentoTone } from "./bentoTone";
 
 export { bentoTone, bentoTones, type BentoTone } from "./bentoTone";
@@ -87,8 +86,8 @@ export function BentoCard({ tone = "cyan", icon, title, meta, href, onClick, go,
         <span className="v5-bento-top">
           {icon ? <IconChip>{icon}</IconChip> : <span />}
           {locked ? (
-            <span className="v5-chip solid" aria-hidden>
-              <LockIcon size={16} />
+            <span className="v5-go light" aria-hidden>
+              <Icon5 name="lock" size={16} />
             </span>
           ) : (
             showGo && <ArrowCircle />

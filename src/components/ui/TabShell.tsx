@@ -8,7 +8,7 @@
 // sand-soft on Settings — so overscroll and the gap under a short page always match the screen.
 // Bottom padding: ONE rule for every page — the dock's real footprint (measured from its top to the screen bottom, so
 // the 24 px inset, safe-area insets and Android text zoom are included) + 20 px clear (--spacing-dock-clear), exposed
-// as --tabbar-h (pb-tabbar). Pages add no padding of their own for it.
+// as --tabbar-h (pb-dock-safe). Pages add no padding of their own for it.
 // Also: the one <Toaster/>.
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -121,7 +121,7 @@ function Chrome({ spec, path, children }: { spec: ShellSpec; path: string; child
         )}
       </aside>
 
-      <Main className={`page-clip min-w-0 flex-1 ${hideTabs ? "" : "pb-tabbar md:pb-0"}`}>
+      <Main className={`page-clip min-w-0 flex-1 ${hideTabs ? "" : "pb-dock-safe md:pb-0"}`}>
         <div key={path} className={`page-in ${spec.wide ? "w-full" : "mx-auto w-full max-w-[760px]"}`}>
           {children}
         </div>

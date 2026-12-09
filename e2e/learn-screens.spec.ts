@@ -1,5 +1,5 @@
 // Wave 1 · W3 "learn screens" (docs/plan/wave1/w3-learn.md): the fixes from the UI audit (B) and the mockup diff (C)
-// stay fixed — Ustoz chips, Subject hero/tiles/Locked sheet, Review empty state, Roadmap a11y + sticky bars, practice
+// stay fixed — Ustoz chips, Darslar (v5 topic grid), Review empty state, Roadmap a11y + sticky bars, practice
 // counter. TTS + STT are stubbed: 0 credits.
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
@@ -38,26 +38,46 @@ test("Ustoz: 'Istalgan savolni ber' chips open the chat with the question", asyn
   await expect(page).toHaveURL(/\/tutors\/ask\?q=/);
 });
 
-test("Subject: blue hero, title clear of the art, one glyph per unit, no back on the tab root, one-line Locked CTA", async ({ page }) => {
+test("Darslar (v5): sand progress card, filters, the topic grid in the mockup colours, no old tiles, subject sheet", async ({ page }) => {
   await guest(page);
   await page.goto("/fan/matematika");
-  const hero = page.getByTestId("unit-hero");
-  await expect(hero).toHaveCSS("background-color", "rgb(37, 99, 235)");
-  const title = await page.getByTestId("unit-hero-title").boundingBox();
-  const art = await hero.locator("img").boundingBox();
-  expect(title!.x + title!.width).toBeLessThanOrEqual(art!.x + 1);
-  const kinds = await page.locator("[data-testid=topic-grid] [data-glyph]").evaluateAll((els) => els.map((e) => e.getAttribute("data-glyph")));
-  expect(new Set(kinds).size).toBe(kinds.length);
-  await expect(page.getByTestId("subject-header").getByRole("button", { name: /orqaga/i })).toHaveCount(0);
-  await expect(page.getByTestId("subject-header")).toHaveCSS("position", "sticky");
-
-  await page.goto("/fan/matematika?locked=1");
-  const dialog = page.getByRole("dialog");
-  await expect(dialog).toBeVisible();
-  const start = page.getByTestId("locked-start");
-  await expect(start).toHaveText(/boshlash/i);
-  expect((await start.boundingBox())!.height).toBeLessThan(64); // one line
-  await expect(dialog.locator(".sheet").getByRole("button", { name: "Yopish" })).toHaveCount(0); // no ✕ in the panel (handle + backdrop + Esc)
+  await expect(page.getByRole("heading", { level: 1, name: "Darslar" })).toBeVisible();
+  await expect(page.getByTestId("current-unit")).toHaveCSS("background-color", "rgb(232, 213, 183)"); // sand
+  // filters with counts; "Hammasi" is on
+  const group = page.getByRole("group", { name: "Bo‘limlarni saralash" });
+  await expect(group.getByRole("button")).toHaveCount(3);
+  await expect(group.getByRole("button", { name: /^Hammasi · \d+$/ })).toHaveAttribute("aria-pressed", "true");
+  // the topic grid: one link per unit, 2 columns, ≥ 44 px, no two neighbours alike, no v4 tile / glyph / hero left
+  const cards = page.getByTestId("topic-grid").locator("a");
+  const n = await cards.count();
+  expect(n).toBeGreaterThanOrEqual(8);
+  const info = await cards.evaluateAll((els) => els.map((e) => ({ bg: getComputedStyle(e).backgroundColor, locked: e.hasAttribute("data-locked"), r: e.getBoundingClientRect().toJSON() })));
+  for (const c of info) expect(Math.min(c.r.width, c.r.height)).toBeGreaterThanOrEqual(44);
+  expect(info[1].r.y).toBeCloseTo(info[0].r.y, 0);
+  expect(info[2].r.y).toBeGreaterThan(info[0].r.y);
+  for (let i = 0; i < n; i++) {
+    if (info[i].locked) continue;
+    if (i % 2 && !info[i - 1].locked) expect(info[i].bg).not.toBe(info[i - 1].bg);
+    if (i >= 2 && !info[i - 2].locked) expect(info[i].bg).not.toBe(info[i - 2].bg);
+  }
+  await expect(page.locator("[data-glyph], [data-testid=unit-hero], [data-testid=subject-header]")).toHaveCount(0);
+  const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+  expect(axe.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id)).toEqual([]);
+  await expect(page.getByRole("button", { name: /orqaga/i })).toHaveCount(0);
+  // "Tugagan" filters the grid
+  // (retried: on a cold dev server the first tap can land before hydration)
+  await expect(async () => {
+    await group.getByRole("button", { name: /^Tugagan/ }).click();
+    await expect(group.getByRole("button", { name: /^Tugagan/ })).toHaveAttribute("aria-pressed", "true", { timeout: 1000 });
+  }).toPass();
+  // the subject pill opens the sheet; Fizika switches the subject
+  await page.getByTestId("subject-pill").click();
+  await page.getByRole("dialog").getByRole("link", { name: "Fizika" }).click();
+  await expect(page).toHaveURL(/\/fan\/fizika$/);
+  await expect(page.getByTestId("subject-pill")).toContainText("Fizika");
+  // a topic card opens its topic page
+  await page.getByTestId("topic-grid").locator("a").first().click();
+  await expect(page).toHaveURL(/\/tower\/.+\?course=fizika$/);
 });
 
 test("Review: the empty state has one primary action to the lessons", async ({ page }) => {
