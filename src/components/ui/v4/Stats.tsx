@@ -8,13 +8,14 @@ import type { CSSProperties, ReactNode } from "react";
 import { ui } from "@/i18n/uz-ui";
 import { Icon, type IconName } from "../icons";
 
-/** stat colours: the strip / icon colour and the value ink (all AA on white) */
+/** stat colours: the strip / icon colour and the value ink (all AA on white). v5: the banner strip carries white text,
+ *  so every strip is ink ("white only on black"); the tone lives in the icon */
 export type StatTone = "xp" | "success" | "brand" | "streak";
 const STAT: Record<StatTone, { fill: string; icon: string }> = {
-  xp: { fill: "var(--color-xp-ink)", icon: "var(--color-xp-icon)" },
+  xp: { fill: "var(--color-cta)", icon: "var(--color-xp-icon)" },
   success: { fill: "var(--color-cta)", icon: "var(--color-success)" },
   brand: { fill: "var(--color-brand)", icon: "var(--color-brand)" },
-  streak: { fill: "var(--color-streak-ink)", icon: "var(--color-streak)" },
+  streak: { fill: "var(--color-cta)", icon: "var(--color-streak)" },
 };
 
 export function StatTile({ variant = "banner", tone, label, value, icon, className = "" }: { variant?: "banner" | "card"; tone: StatTone; label: string; value: ReactNode; icon?: IconName; className?: string }) {

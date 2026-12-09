@@ -39,7 +39,7 @@ export default function GlobalVoiceCommands() {
 
   if (!on || claimed || !open) return null;
   return (
-    <div role="status" className="pointer-events-none fixed inset-x-0 bottom-[84px] z-40 mx-auto w-fit max-w-[92vw] rounded-full bg-[#141a3a] px-4 py-2 text-[14px] font-extrabold text-white md:bottom-4" data-testid="global-voice">
+    <div role="status" className="pointer-events-none fixed inset-x-0 bottom-[84px] z-40 mx-auto w-fit max-w-[92vw] rounded-full bg-ink px-4 py-2 text-[14px] font-extrabold text-white md:bottom-4" data-testid="global-voice">
       {t.a11y.listenOn}
       {heard ? ` · ${t.a11y.heard(heard)}` : ""}
     </div>

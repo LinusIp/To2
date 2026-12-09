@@ -30,7 +30,11 @@
 .h5-hero .h5-glow { position: absolute; right: 18px; top: 26px; width: 150px; height: 150px; border-radius: 75px; background: rgba(255, 255, 255, 0.22); }
 .h5-lab { position: relative; z-index: 3; display: inline-flex; height: 28px; align-items: center; gap: 6px; padding: 0 11px; border-radius: 14px; background: rgba(255, 255, 255, 0.45);
   font-size: 13px; font-weight: 900; line-height: 1.35; white-space: nowrap; }
-.h5-hero h2, .h5-hero p { position: relative; z-index: 3; max-width: 196px; }
+/* never wider than the room left of the tutor render (QA, 9 Dec): 196 px is the mockup's box, but on narrow phones and
+   with long lesson titles the text ran under the tutor's head. 132 px = the tutor's opaque left edge (Blokbek / Lola
+   wave_half, anchored right) + an 8 px gap, measured from the card's content edge */
+.h5-hero h2, .h5-hero p { position: relative; z-index: 3; max-width: min(196px, calc(100% - 132px)); }
+.h5-hero h2.h5-long { font-size: 21px; line-height: 1.05; }
 .h5-hero h2 { margin: 12px 0 0; font-family: var(--font-head); font-weight: 700; font-size: 29px; line-height: 1.02; letter-spacing: -0.025em;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 /* 82 % ink, not the mockup's 75 %: 75 % on teal is 4.43:1 (< 4.5:1); same choice as the shared .v5-bento[data-tone=teal] meta */

@@ -34,10 +34,8 @@ const ISLAND_ART: Record<string, string> = {
 const islandOf = (id: string) => ISLAND_ART[id] ?? ISLAND_ART.kimyo;
 
 /** the hero's waving tutor: the mockup's render for Ziyo, the same pose for Lola / Blokbek */
-const heroTutor = (id: string | null | undefined) => {
-  const t = v4Tutor(id);
-  return t === "ziyo" ? "/v5/home/tutor-wave.webp" : tutorArt(t, "wave_half");
-};
+/** each tutor's own wave render (the mockup's hero render is Blokbek, so Ziyo learners saw Blokbek here: QA, 9 Dec) */
+const heroTutor = (id: string | null | undefined) => tutorArt(v4Tutor(id), "wave_half");
 
 export default function HomePage() {
   const router = useRouter();
@@ -114,7 +112,7 @@ export default function HomePage() {
             <Icon5 name="sparkle" size={13} />
             {S.todayMeta(LESSON_MINUTES)}
           </span>
-          <h2 style={title.length > 24 ? { fontSize: 24 } : undefined}>{title}</h2>
+          <h2 className={title.length > 24 ? "h5-long" : undefined}>{title}</h2>
           <p>{cur && !planDone ? S.lessonOf(uzText(cur.section), lessonNo) : planDone ? S.doneMeta : S.noPathMeta}</p>
           {planDone ? (
             <PrimaryButton href="/review" block={false} end="play">

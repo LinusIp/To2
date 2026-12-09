@@ -1,6 +1,7 @@
 "use client";
 // "Hisob" (/hisob, from Sozlamalar): the profile, how it logs in, email status, the parent-consent status (+ resend /
-// another parent email while pending), log out, log out everywhere, delete the account. A guest sees "Profil yarat".
+// another parent email while pending), log out, log out everywhere, delete the account. A guest sees "Profil yarat"
+// (only while accounts are on).
 // Delete is amber ("danger" tone, never red) behind a confirm sheet, like "Boshidan boshlash".
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -12,7 +13,7 @@ import { toast } from "@/components/ui/Toast";
 import { ErrorLine, TextField } from "@/components/auth/Fields";
 import { maskForScreen } from "@/components/auth/CreateProfile";
 import { useMe } from "@/lib/client/me";
-import { authCall } from "@/lib/client/auth";
+import { accountsOn, authCall } from "@/lib/client/auth";
 import { ax } from "@/i18n/uz-auth";
 
 export default function AccountPage() {
@@ -23,8 +24,11 @@ export default function AccountPage() {
   const [parentEmail, setParentEmail] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // accounts switched off (production with no email provider): a guest gets no "Profil yarat" / "Kirish" rows
+  const [accountsLive, setAccountsLive] = useState(false);
   useEffect(() => {
     void load(true);
+    void accountsOn().then(setAccountsLive);
   }, [load]);
   const a = ax.account;
 
@@ -63,8 +67,12 @@ export default function AccountPage() {
         {loaded && !account ? (
           <ListGroup label={a.group}>
             <ListRow icon="user" title={a.guestTitle} subtitle={a.guestText} />
-            <ListRow icon="plus" title={ax.save.cta} href="/profil-yarat?next=/hisob" />
-            <ListRow icon="user" title={ax.login.title} href="/kirish?next=/hisob" />
+            {accountsLive && (
+              <>
+                <ListRow icon="plus" title={ax.save.cta} href="/profil-yarat?next=/hisob" />
+                <ListRow icon="user" title={ax.login.title} href="/kirish?next=/hisob" />
+              </>
+            )}
           </ListGroup>
         ) : account ? (
           <>

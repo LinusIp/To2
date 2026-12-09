@@ -75,7 +75,7 @@ function LiveCaption({ calm }: { calm: boolean }) {
   const now = speaking && f >= 0 ? wordAt(words, f) : -1;
   if (!caption) return null;
   return (
-    <p data-a11y-caption data-testid="a11y-caption" className="m-0 rounded-[18px] bg-[#141a3a] px-4 py-3.5 text-[24px] leading-[1.45] font-extrabold text-white md:text-[28px]" aria-hidden>
+    <p data-a11y-caption data-testid="a11y-caption" className="m-0 rounded-[18px] bg-ink px-4 py-3.5 text-[24px] leading-[1.45] font-extrabold text-white md:text-[28px]" aria-hidden>
       {words.map((w, i) => (
         <span key={i} className={i === now ? "a11y-word-now" : i < now ? "opacity-100" : now >= 0 ? "opacity-70" : ""}>
           {w}{" "}
