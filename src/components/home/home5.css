@@ -1,0 +1,117 @@
+/* v5 Dunyo (/home), Darslar (/fan/<subject>) and topic (/tower/<slug>) — values copied 1:1 from the mockups'
+   own CSS (docs/design/buddy-v5/Buddy-03-Dunyo.html, Buddy-04-Darslar.html: .hi .s-home .s-lessons .topic .track …).
+   The mockup is a 390 × 844 artboard with absolute boxes; here the same boxes flow (so the page can scroll and grow on
+   tablet / desktop) with the same offsets at 390 px: header top 54 = the 47 px status bar (safe area) + 7. Shared v5
+   pieces (.v5-bento, .v5-pill, .v5-go, .v5-chip, .v5-btn) come from globals.css; only screen layout lives here. */
+
+.h5 { box-sizing: border-box; width: 100%; max-width: 600px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 7px) 16px 0; color: var(--color-ink);
+  font-family: var(--font-text); font-weight: 700; font-size: 15px; line-height: 1.35; font-variant-numeric: tabular-nums; }
+.h5 * { box-sizing: border-box; }
+
+/* ── Dunyo: greeting row (.hi) ── */
+.h5-hi { display: flex; align-items: center; gap: 12px; height: 52px; }
+.h5-ava { width: 50px; height: 50px; border-radius: 25px; flex: none; display: grid; place-items: center; font-family: var(--font-head); font-weight: 700; font-size: 22px; line-height: 1;
+  color: var(--color-ink); background: var(--color-cyan); box-shadow: 0 0 0 3px #fff, 0 0 0 4px var(--color-line); text-decoration: none; }
+.h5-who { min-width: 0; }
+.h5-who b { display: block; overflow: hidden; text-overflow: ellipsis; font-family: var(--font-head); font-weight: 600; font-size: 19px; line-height: 1.15; white-space: nowrap; }
+/* the mockup's small lines are inline 13 px spans on the parent's 15 px × 1.35 strut: the block keeps that strut,
+   .h5-in carries the 13 px text, so the baseline lands where the mockup's does (not on a 13 px line box) */
+.h5-who > span, .h5 .h5-subj .v5-bento-meta, .h5-prog .h5-lab2 { display: block; font-size: 15px; line-height: 1.35; }
+.h5-in { font-size: 13px; line-height: 1.35; }
+/* the mockup's topic ↗ is 16 px (the shared ArrowCircle draws 18) */
+.h5-topic .v5-go svg { width: 16px; height: 16px; }
+.h5-who > span { font-weight: 800; color: var(--color-ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.h5-who > span svg { display: inline; vertical-align: -1px; color: var(--color-flame); }
+.h5-acts { margin-left: auto; display: flex; gap: 8px; }
+.h5-xp svg { color: var(--color-gold); }
+
+/* ── Dunyo: today's lesson hero (.s-home .hero) ── */
+.v5-bento.h5-hero { position: relative; display: block; height: 206px; margin-top: 16px; padding: 18px 20px; overflow: hidden; }
+.h5-hero .h5-glow { position: absolute; right: 18px; top: 26px; width: 150px; height: 150px; border-radius: 75px; background: rgba(255, 255, 255, 0.22); }
+.h5-lab { position: relative; z-index: 3; display: inline-flex; height: 28px; align-items: center; gap: 6px; padding: 0 11px; border-radius: 14px; background: rgba(255, 255, 255, 0.45);
+  font-size: 13px; font-weight: 900; line-height: 1.35; white-space: nowrap; }
+.h5-hero h2, .h5-hero p { position: relative; z-index: 3; max-width: 196px; }
+.h5-hero h2 { margin: 12px 0 0; font-family: var(--font-head); font-weight: 700; font-size: 29px; line-height: 1.02; letter-spacing: -0.025em;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+/* 82 % ink, not the mockup's 75 %: 75 % on teal is 4.43:1 (< 4.5:1); same choice as the shared .v5-bento[data-tone=teal] meta */
+.h5-hero p { margin: 6px 0 0; font-size: 13px; font-weight: 800; color: rgba(22, 26, 25, 0.82); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.h5-hero .v5-btn { position: absolute; z-index: 3; left: 16px; bottom: 16px; min-height: 46px; height: 46px; padding: 0 6px 0 16px; font-size: 15px; gap: 10px; }
+.h5-hero .v5-btn-end { width: 34px; height: 34px; }
+.h5-hero .h5-wave { position: absolute; right: -6px; bottom: 0; z-index: 2; height: 186px; width: auto; max-width: none; pointer-events: none; user-select: none; }
+
+/* ── Dunyo: subjects (.s-home .fan) ── */
+.h5-fan { margin-top: 18px; }
+.h5-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+.v5-bento.h5-subj { height: 170px; }
+.h5-subj .h5-nm { margin-top: 10px; }
+.h5-subj .v5-bento-meta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.h5-subj .h5-isl { position: absolute; left: 50%; bottom: 0; width: 140px; max-width: none; height: auto; margin-left: -70px; }
+/* the mockup's locked card: a white-70 % circle with an ink lock (no line), the art at 55 % / saturate .4 (BentoCard) */
+.h5 .v5-bento-meta { font-size: 13px; }
+
+/* ── Darslar: title row (.title) ── */
+.h5-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 52px; padding-left: 4px; }
+.h5-title h1 { margin: 0; font-family: var(--font-head); font-weight: 700; font-size: 32px; line-height: 1.35; letter-spacing: -0.02em; }
+.h5-subj-pill .v5-chip { width: 26px; height: 26px; background: var(--color-cyan); font-size: 12px; }
+
+/* ── Darslar: current section progress (.s-lessons .prog + .track) ── */
+.v5-bento.h5-prog { position: relative; height: 158px; margin-top: 10px; padding: 18px 20px; }
+.h5-prog .h5-lab2 { font-weight: 900; color: rgba(22, 26, 25, 0.7); }
+.h5-prog h2 { position: relative; z-index: 1; margin: 2px 0 0; max-width: calc(100% - 136px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-family: var(--font-head); font-weight: 700; font-size: 24px; line-height: 1.35; letter-spacing: -0.02em; }
+/* topic page: the same card, the topic name may wrap to 2 lines (the card grows; the track keeps its 40 px) */
+.v5-bento.h5-prog.h5-auto { height: auto; min-height: 158px; padding-bottom: 40px; margin-top: 8px; }
+.h5-prog h1 { position: relative; z-index: 1; margin: 2px 0 0; max-width: calc(100% - 136px); overflow-wrap: anywhere;
+  font-family: var(--font-head); font-weight: 700; font-size: 24px; line-height: 1.2; letter-spacing: -0.02em; }
+.h5-big { font-family: var(--font-head); font-weight: 700; letter-spacing: -0.03em; line-height: 1; }
+.h5-prog .h5-big { position: relative; z-index: 1; margin-top: 4px; font-size: 46px; }
+.h5-prog .h5-big small { font-size: 22px; }
+.h5-prog .h5-island { position: absolute; right: -6px; top: 4px; width: 152px; max-width: none; height: auto; pointer-events: none; user-select: none; }
+.h5-track { position: absolute; left: 20px; right: 156px; bottom: 20px; height: 12px; border-radius: 6px; background: rgba(255, 255, 255, 0.6); }
+.h5-track i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 6px; background: linear-gradient(90deg, var(--color-mint), var(--color-teal)); transition: width 500ms var(--ease-out); }
+.h5-track b { position: absolute; top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 11px; background: #fff; box-shadow: 0 2px 6px rgba(22, 26, 25, 0.25), inset 0 0 0 5px var(--color-teal); transition: left 500ms var(--ease-out); }
+.h5-track em { position: absolute; right: 0; top: -22px; font-style: normal; font-size: 13px; font-weight: 900; line-height: 1.35; white-space: nowrap; }
+
+/* ── Darslar: filters + topic grid (.filters, .grid2, .topic, .stars) ── */
+.h5-filters { display: flex; gap: 8px; margin: 16px -16px 0 0; padding-right: 16px; overflow-x: auto; scrollbar-width: none; }
+.h5-filters::-webkit-scrollbar { display: none; }
+.h5-topics { margin-top: 4px; }
+.v5-bento.h5-topic { display: flex; flex-direction: column; height: 152px; }
+.h5-topic .h5-nm { margin-top: auto; font-size: 16px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.h5-meta { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; }
+/* off stars at 66 % ink: in the mockup `.topic .meta span` (66 %) outranks `.stars` (22 %), so that is what it shows */
+.h5-stars { display: flex; gap: 2px; color: rgba(22, 26, 25, 0.66); }
+.h5-stars .on { color: var(--color-ink); }
+/* 70 % ink, not the mockup's 66 %: 66 % on cyan / mint is 4.31 / 4.43:1 (< 4.5:1); 70 % is ≥ 4.78:1 on all six colours */
+.h5-meta > span:last-child { font-size: 12.5px; font-weight: 900; color: rgba(22, 26, 25, 0.7); }
+.v5-bento[data-locked].h5-topic .h5-meta > span:last-child { color: var(--color-ink-2); }
+.h5-empty { margin: 16px 4px 0; font-size: 14px; font-weight: 800; color: var(--color-ink-2); }
+
+/* ── topic page (/tower/<slug>): the same pieces stacked ── */
+.h5-back { display: flex; align-items: center; gap: 12px; min-height: 52px; }
+.h5-back h1 { margin: 0; min-width: 0; font-family: var(--font-head); font-weight: 700; font-size: 26px; line-height: 1.1; letter-spacing: -0.02em; }
+.h5-cta { margin-top: 16px; }
+.h5-sec { margin-top: 22px; }
+.h5-list { display: flex; flex-direction: column; gap: 10px; margin: 12px 0 0; padding: 0; list-style: none; }
+.v5-bento.h5-row { display: flex; align-items: center; gap: 12px; min-height: 76px; padding: 12px 12px 12px 14px; }
+.h5-row .h5-rtx { flex: 1; min-width: 0; }
+.h5-row .h5-nm { font-size: 16px; overflow-wrap: anywhere; }
+.h5-row .v5-bento-meta { margin-top: 2px; }
+.h5-row .v5-go, .h5-row .h5-lock { flex: none; }
+.h5-lock { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 19px; background: rgba(255, 255, 255, 0.7); color: var(--color-ink); }
+.v5-bento.h5-note { margin-top: 16px; padding: 18px 20px; }
+.h5-note h2 { margin: 0; font-family: var(--font-head); font-weight: 600; font-size: 19px; line-height: 1.15; }
+.h5-note p { margin: 4px 0 12px; font-size: 13px; font-weight: 800; color: var(--color-ink-2); }
+
+/* tablet / desktop: the same components; the topic grid gets a third column on wide screens */
+@media (min-width: 1024px) {
+  .h5.h5-wide { max-width: 760px; }
+  .h5-wide .h5-grid2.h5-topics { grid-template-columns: repeat(3, 1fr); }
+}
+@media (min-width: 768px) {
+  .h5 { padding-top: calc(env(safe-area-inset-top) + 24px); padding-bottom: 32px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .h5-track i, .h5-track b { transition: none; }
+}
+html[data-calm] .h5-track i, html[data-calm] .h5-track b { transition: none; }

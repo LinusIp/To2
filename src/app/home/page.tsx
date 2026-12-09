@@ -1,135 +1,166 @@
 "use client";
-// "Dunyo" — Main (design v4): the top HUD (subject flag → its units, streak, XP), the world of subject islands with
-// a white label per island (real links ≥ 44 px; Kimyo "Tez orada"), and the "Bugungi dars" card over the map:
-// unit glyph, "KASRLAR · 3-DARS", the lesson, the daily-goal ring (today's XP / goal) and the ONE green
-// "Darsni boshlash". When today's plan is done the card offers reviewing mistakes (AllDone).
-// Under the fold: "Qaysi mavzuni o‘rganmoqchisiz?" (TopicAsk), kept by user decision (30 Nov).
+// Dunyo (home), Buddy v5 "Playful Bento": docs/design/buddy-v5/Buddy-03-Dunyo.html, 1:1 (CSS: components/home/home5.css).
+//   1. greeting row: the avatar (initial on cyan), "Salom, <name>!", "🔥 N kunlik seriya", the XP pill.
+//   2. the teal hero "Bugungi dars · 6 daqiqa": the current lesson (2 lines), "<unit> · N-dars", the screen's ONE black
+//      pill (Davom etish / Boshlash → the lesson) and the learner's tutor waving on the right. Today's plan done →
+//      "Xatolarni takrorlash"; no path yet → the placement test.
+//   3. "Dunyolar  N / M ochiq" and the 2 × 2 subject bento with island art; coming-soon subjects are white locked cards.
+// Live data replaces the mockup's sample values in the same format; numbers via Intl uz-UZ (i18n/uz-v5-home.ts).
+import "@/components/home/home5.css";
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { MainButton } from "@/components/ui/Button";
-import { Icon } from "@/components/ui/icons";
-import { Eyebrow, ProgressRing, SubjectFlag, TopHud, TopicGlyph } from "@/components/ui/v4";
-import TopicAsk from "@/components/home/TopicAsk";
-import { ISLANDS, unitKind } from "@/components/screens/world";
+import { PrimaryButton } from "@/components/ui/Button";
+import { BentoCard } from "@/components/ui/Bento";
+import { Icon5 } from "@/components/ui/icons5";
+import { subjectGlyph } from "@/components/home/glyphs";
+import { currentUnit, SUBJECT_TONES, subjectUnits } from "@/components/home/units";
 import { useStreak } from "@/components/screens/useStreak";
-import { WORLD_MAP } from "@/components/screens/art";
-import { subjectSkills } from "@/config/subjects";
+import { tutorArt, v4Tutor } from "@/components/screens/art";
+import { SUBJECTS, subjectSkills } from "@/config/subjects";
 import { topoOrder } from "@/data/skills";
 import { MASTERED } from "@/lib/learning/mastery";
+import { LESSON_MINUTES } from "@/lib/learning/tower";
 import { useMe } from "@/lib/client/me";
 import { getProgress } from "@/lib/progress/client";
-import { ui } from "@/i18n/uz-ui";
-import { t } from "@/i18n/uz";
-import { sx } from "@/i18n/uz-screens";
+import { home as S, num, uzText } from "@/i18n/uz-v5-home";
+
+/** island cut-outs from the mockup (public/v5/home); a subject without its own uses the grey "coming soon" island */
+const ISLAND_ART: Record<string, string> = {
+  matematika: "/v5/home/island-matematika.webp",
+  fizika: "/v5/home/island-fizika.webp",
+  ingliz: "/v5/home/island-ingliz.webp",
+  kimyo: "/v5/home/island-kimyo.webp",
+};
+const islandOf = (id: string) => ISLAND_ART[id] ?? ISLAND_ART.kimyo;
+
+/** the hero's waving tutor: the mockup's render for Ziyo, the same pose for Lola / Blokbek */
+const heroTutor = (id: string | null | undefined) => {
+  const t = v4Tutor(id);
+  return t === "ziyo" ? "/v5/home/tutor-wave.webp" : tutorArt(t, "wave_half");
+};
 
 export default function HomePage() {
   const router = useRouter();
   const { user, roadmap, mastery, load, loaded } = useMe();
   const streak = useStreak();
-  const [today, setToday] = useState({ xp: 0, goal: 20, done: false });
+  const [planDone, setPlanDone] = useState(false);
   useEffect(() => {
     void load(true).then((u) => {
       if (!u) router.replace("/onboarding");
     });
-    // today's XP vs the goal + "all done" from the server; offline keeps the defaults (ring at 0, the lesson button)
-    void getProgress().then((s) => s && setToday({ xp: s.today.xp, goal: s.today.goal.xp, done: s.today.planDone }));
+    // "all done for today" from the server; offline keeps the lesson button
+    void getProgress().then((s) => s && setPlanDone(s.today.planDone));
   }, [load, router]);
 
+  const maths = useMemo(() => topoOrder(subjectSkills("matematika")), []);
   const cur = roadmap?.nodes.find((n) => n.id === roadmap.currentId);
-  // the current lesson's number inside its unit (KASRLAR · 3-DARS)
+  // the current lesson's number inside its unit ("Geometriya · 3-dars")
   const lessonNo = useMemo(() => {
     if (!cur) return 1;
-    const list = topoOrder(subjectSkills("matematika")).filter((s) => s.section === cur.section);
+    const list = maths.filter((s) => s.section === cur.section);
     return Math.max(1, list.findIndex((s) => s.id === cur.id) + 1);
-  }, [cur]);
+  }, [cur, maths]);
+  const curStarted = !!cur && ((mastery[cur.id] ?? 0) > 0 || cur.started);
 
-  const islandMeta = (id: string) => {
-    const skills = subjectSkills(id);
-    if (!skills.length) return sx.main.soon;
-    const pct = Math.round((skills.filter((s) => (mastery[s.id] ?? 0) >= MASTERED).length / skills.length) * 100);
-    const topic = id === "ingliz" ? sx.main.beta : id === "matematika" && cur ? cur.section : (skills.find((s) => (mastery[s.id] ?? 0) < MASTERED) ?? skills[0]).section;
-    return sx.main.islandMeta(pct, topic);
+  // the worlds: open subjects first, then the coming-soon ones; the bento stays full (an even number of cards)
+  const worlds = SUBJECTS.filter((s) => s.id !== "any");
+  const open = worlds.filter((s) => s.status !== "soon" && s.href);
+  const soon = worlds.filter((s) => !(s.status !== "soon" && s.href));
+  const shown = [...open, ...soon].slice(0, Math.max(4, open.length + (open.length % 2)));
+
+  const metaOf = (id: string, beta: boolean) => {
+    const skills = topoOrder(subjectSkills(id));
+    const pct = skills.length ? Math.round((skills.filter((s) => (mastery[s.id] ?? 0) >= MASTERED).length / skills.length) * 100) : 0;
+    const unit = currentUnit(subjectUnits(skills, mastery, id === "matematika" ? roadmap : null), id === "matematika" ? roadmap : null, skills);
+    const topic = beta ? S.beta : uzText(unit?.sec ?? "");
+    return { pct, topic };
   };
 
+  const name = user?.nickname ?? "";
+  const title = cur ? uzText(cur.title) : planDone ? S.doneTitle : S.noPath;
+
   return (
-    <div className="bg-sky">
-      {/* the screen's one h1: the v4 Main mockup has no visible title (the HUD + the map say where you are) */}
-      <h1 className="sr-only">{t.tabs.world}</h1>
-      <TopHud className="sticky top-0 z-20" left={<SubjectFlag label="Matematika" href="/fan/matematika" />} streak={streak} xp={user?.xp ?? 0} streakHref="/profile" xpHref="/rewards" />
+    <div className="h5" data-testid="home">
+      <h1 className="sr-only">{S.title}</h1>
 
-      {/* the world: one painted map, the islands' labels are links */}
-      <div className="relative -mt-6 aspect-[2/3] w-full overflow-hidden" role="group" aria-label={ui.home.mapLabel}>
-        <img src={WORLD_MAP} alt="" width={780} height={1170} className="absolute inset-0 h-full w-full select-none" draggable={false} fetchPriority="high" />
-        {ISLANDS.map((isl) => {
-          const meta = islandMeta(isl.id);
-          const pos = { left: `${isl.left}%`, top: `${isl.top}%`, maxWidth: `calc(${100 - isl.left}% - 8px)` };
-          const chip = (
-            <>
-              {isl.href ? (
-                <span aria-hidden className="h-7 w-7 flex-none rounded-[9px]" style={{ background: isl.color }} />
-              ) : (
-                <span aria-hidden className="grid h-7 w-7 flex-none place-items-center rounded-pill bg-ground-2 text-faint">
-                  <Icon name="lock" size={15} />
-                </span>
-              )}
-              <span className="flex min-w-0 flex-col leading-tight">
-                <b className="truncate text-[14px] font-black text-ink">{isl.name}</b>
-                <span className="truncate text-[11px] font-extrabold text-mut">{meta}</span>
-              </span>
-            </>
-          );
-          const cls = "absolute flex min-h-tap items-center gap-2 rounded-[14px] border-2 border-line bg-card py-1.5 pr-3 pl-2 no-underline shadow-[0_4px_0_var(--color-line)]";
-          return isl.href ? (
-            <Link key={isl.id} href={isl.href} className={`${cls} v4-press ui-ring`} style={pos} aria-label={`${isl.name}, ${meta}`} data-testid={`island-${isl.id}`}>
-              {chip}
-            </Link>
-          ) : (
-            <span key={isl.id} className={cls} style={pos} role="img" aria-label={ui.home.islandLocked(isl.name)} data-testid={`island-${isl.id}`}>
-              {chip}
+      <header className="h5-hi">
+        <span className="h5-ava" aria-hidden>
+          {(name.trim()[0] ?? "").toLocaleUpperCase("uz")}
+        </span>
+        <span className="h5-who">
+          <b>{S.hello(name)}</b>
+          <span>
+            <span className="h5-in">
+              <span style={{ display: "inline-block", verticalAlign: "-1px" }}>
+                <Icon5 name="flame" size={13} className="text-flame" />
+              </span>{" "}
+              {S.streak(streak)}
             </span>
-          );
-        })}
-      </div>
+          </span>
+        </span>
+        <span className="h5-acts">
+          <span className="v5-pill h5-xp">
+            <Icon5 name="bolt" size={18} />
+            <span aria-hidden>{num(user?.xp ?? 0)}</span>
+            <span className="sr-only">{S.xp(user?.xp ?? 0)}</span>
+          </span>
+        </span>
+      </header>
 
-      {/* today's lesson: a white panel over the bottom of the map */}
-      <section className="relative z-10 -mt-5 rounded-t-[24px] border-t-2 border-line bg-card px-4 pt-4 pb-4" aria-label={ui.home.today} data-testid="home-today">
-        {cur ? (
-          <>
-            <div className="flex items-center gap-3">
-              <TopicGlyph kind={unitKind(cur.section)} color="var(--color-brand)" size={44} />
-              <div className="min-w-0 flex-1">
-                <Eyebrow>{sx.main.lessonOf(cur.section, lessonNo)}</Eyebrow>
-                <h2 className="m-0 line-clamp-2 text-[18px] leading-tight font-black">{cur.title}</h2>
-              </div>
-              <ProgressRing value={today.xp} total={today.goal} label={sx.main.goalRing(today.xp, today.goal)} />
-            </div>
-            {today.done ? (
-              <MainButton href="/review" className="mt-3.5">
-                {sx.system.toReview}
-              </MainButton>
-            ) : (
-              <MainButton href={`/lesson/${cur.id}`} className="mt-3.5">
-                {sx.main.start}
-              </MainButton>
-            )}
-          </>
-        ) : (
-          loaded && (
-            <>
-              <h2 className="m-0 text-[18px] font-black">{ui.home.noPath}</h2>
-              <MainButton href="/diagnostic" className="mt-3">
-                {ui.home.diagnostic}
-              </MainButton>
-            </>
-          )
-        )}
+      {(loaded || cur) && (
+        <section className="v5-bento h5-hero" data-tone="teal" aria-label={S.today} data-testid="home-today">
+          <span className="h5-glow" aria-hidden />
+          <span className="h5-lab">
+            <Icon5 name="sparkle" size={13} />
+            {S.todayMeta(LESSON_MINUTES)}
+          </span>
+          <h2 style={title.length > 24 ? { fontSize: 24 } : undefined}>{title}</h2>
+          <p>{cur && !planDone ? S.lessonOf(uzText(cur.section), lessonNo) : planDone ? S.doneMeta : S.noPathMeta}</p>
+          {planDone ? (
+            <PrimaryButton href="/review" block={false} end="play">
+              {S.review}
+            </PrimaryButton>
+          ) : cur ? (
+            <PrimaryButton href={`/lesson/${encodeURIComponent(cur.id)}`} block={false} end="play">
+              {curStarted ? S.continue : S.start}
+            </PrimaryButton>
+          ) : (
+            <PrimaryButton href="/diagnostic" block={false} end="play">
+              {S.diagnostic}
+            </PrimaryButton>
+          )}
+          <img className="h5-wave" src={heroTutor(user?.characterId)} width={418} height={413} alt="" fetchPriority="high" draggable={false} />
+        </section>
+      )}
+
+      <section className="h5-fan" aria-labelledby="h5-worlds">
+        <div className="v5-sec">
+          <h2 className="v5-sec-title" id="h5-worlds">
+            {S.worlds}
+          </h2>
+          <span className="v5-sec-link">{S.worldsOpen(open.length, worlds.length)}</span>
+        </div>
+        <div className="h5-grid2">
+          {shown.map((s, i) => {
+            const isOpen = open.includes(s);
+            const art = <img className="h5-isl" src={islandOf(s.id)} alt="" width={500} height={240} loading="lazy" draggable={false} />;
+            if (!isOpen)
+              return (
+                <BentoCard key={s.id} locked icon={subjectGlyph(s.id, s.icon)} className="h5-subj" art={art} aria-label={S.soonLabel(s.name)} data-testid={`subject-${s.id}`}>
+                  <span className="v5-bento-title h5-nm">{s.name}</span>
+                  <span className="v5-bento-meta"><span className="h5-in">{S.soon}</span></span>
+                </BentoCard>
+              );
+            const { pct, topic } = metaOf(s.id, s.status === "beta");
+            return (
+              <BentoCard key={s.id} tone={SUBJECT_TONES[i % SUBJECT_TONES.length]} href={`/fan/${s.id}`} icon={subjectGlyph(s.id, s.icon)} className="h5-subj" art={art} aria-label={S.subjectLabel(s.name, pct, topic)} data-testid={`subject-${s.id}`}>
+                <span className="v5-bento-title h5-nm">{s.name}</span>
+                <span className="v5-bento-meta"><span className="h5-in">{S.subjectMeta(pct, topic)}</span></span>
+              </BentoCard>
+            );
+          })}
+        </div>
       </section>
-
-      {/* any topic (beta), under the fold */}
-      <div className="bg-card px-3 pt-2 pb-gutter">
-        <TopicAsk />
-      </div>
     </div>
   );
 }

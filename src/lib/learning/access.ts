@@ -16,7 +16,7 @@ export function lockReason(roadmap: Roadmap, node: RoadmapNode): string | null {
 /**
  * The words of a lock reason for a blocking lesson: its number if it has one ("Avval 4-darsni tugating"), else its
  * title ("Avval «…» darsini tugating"). `order` is the number the learner sees on that screen: the roadmap order in
- * lockReason(), the stop number on a unit's island path (src/components/tower/PathScreen.tsx).
+ * lockReason(), the lesson number on a topic page (src/components/tower/TopicScreen.tsx).
  */
 export function lockText(blocker: { order: number; title: string } | undefined | null): string {
   if (!blocker) return "Avval oldingi darslarni tugating";
