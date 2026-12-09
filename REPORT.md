@@ -2320,3 +2320,16 @@ Branch `worktree-agent-aac15f0da3e73f7a3` (base `claude/start-3e8a21`, merged up
 - **Rollback:** `ec990ce` (the new tables can stay; old code ignores them).
 - **Open (owner):** 8 taps to the first lesson (pre-v5); `/roadmap` + `/map` still v4; lesson-end voxel island; long
   section names cut on the Darslar card; the home "Istalgan mavzu" box was removed (not in the mockup).
+
+## 🚀 Release 11e6b7f (orchestrator, 9 Dec 2026) — voice asking in lessons fixed
+- **What:** `fix/voice-ask` merged onto the v5 release. Report: `docs/plan/voice-ask/fix-report.md`.
+  - One error screen for STT and LLM failures (Qayta so‘rash / Yozib so‘rash / Darsga qaytish) instead of a frozen lesson.
+  - 15 s client STT limit; 12 s server VoiceLab budget.
+  - Mic: one stop, disabled with a reason while the tutor thinks, blocked mic opens typing, real start before «Gapiring», 300 ms tail, tutor TTS frozen before every recording.
+  - Container sniffed from bytes (client and server).
+  - Ustoz chat says why voice failed and releases the mic on leave.
+  - iOS: no open mic stream while the tutor talks.
+- **Checks:** cloud e2e voice-ask 8/8 + lesson specs 37/37; after the merge here tsc clean, 372 voice/lesson unit tests; CI dry run ✔; deploy run 48351695916 ✔; `/version` = 11e6b7f.
+  - Real STT on production, 4 calls: webm, mp4 and mp4-labelled-webm all transcribed correctly in 2–8 s.
+- **Not verified:** a real iPhone or the Android app.
+- **Rollback:** `6e5eb84` (v5 without the voice fix), or `ec990ce` (before v5).
