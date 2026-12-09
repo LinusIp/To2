@@ -3,7 +3,9 @@
 // The learner's questions are blue bubbles on the right, the tutor's answers white bubbles on the left with its face
 // and a "Xabar berish" flag (→ the Report sheet). Bottom: the text field + the green mic / send button.
 // Answers come from /api/tutor (mode "interrupt", the current skill as context): the says of the streamed segments,
-// without the closing "Tushunarli bo‘ldimi?" check. Voice: record → /api/stt → the text is sent like a typed one.
+// without the closing "Tushunarli bo‘ldimi?" check. Voice: record → /api/stt (15 s limit) → the text is sent like a
+// typed one; every voice failure (mic blocked / broken, too short, nothing heard, STT error / timeout / 429) says
+// why in one line above the field. Leaving the page mid-recording lets go of the mic. (Spoken replies: not yet.)
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Icon } from "@/components/ui/icons";
@@ -13,7 +15,8 @@ import { tutorArt, v4Tutor } from "@/components/screens/art";
 import { getCharacter } from "@/config/characters";
 import { useMe } from "@/lib/client/me";
 import { readTutorStream } from "@/lib/lesson/sse";
-import { micSupported, startRecording, stopRecording } from "@/lib/audio/recorder";
+import { getMic, MicStartError, micSupported } from "@/lib/audio/recorder";
+import { transcribe, type SttFailure } from "@/lib/audio/transcribe";
 import type { ReportTarget } from "@/components/report/ReportButton";
 import { ui } from "@/i18n/uz-ui";
 import { sx } from "@/i18n/uz-screens";
@@ -32,7 +35,12 @@ export default function AskTutorPage() {
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
-  const [rec, setRec] = useState<"idle" | "rec" | "stt">("idle");
+  /** starting: the mic is opening (the permission prompt may be up) · rec: recording · stt: being transcribed */
+  const [rec, setRec] = useState<"idle" | "starting" | "rec" | "stt">("idle");
+  /** why the last voice question didn't go through (null = none) */
+  const [voiceErr, setVoiceErr] = useState<string | null>(null);
+  /** bumped on unmount / a new recording: a late result from an old one does nothing */
+  const voiceGen = useRef(0);
   const [report, setReport] = useState<ReportTarget | null>(null);
   const [canMic, setCanMic] = useState(false); // read after mount (the server can't know): no hydration mismatch
   const list = useRef<HTMLDivElement>(null);
@@ -81,26 +89,52 @@ export default function AskTutorPage() {
     list.current?.scrollTo({ top: list.current.scrollHeight, behavior: "smooth" });
   }, [msgs, busy]);
 
+  // leaving the page mid-recording never keeps the mic on
+  useEffect(
+    () => () => {
+      voiceGen.current++;
+      if (getMic().isBusy()) getMic().release();
+    },
+    [],
+  );
+
+  const sttMsg: Record<SttFailure, string> = sx.ask.voiceErr;
   const mic = async () => {
-    if (rec === "rec") {
-      setRec("stt");
-      const r = await stopRecording().catch(() => null);
-      if (!r) return setRec("idle");
-      try {
-        const fd = new FormData();
-        fd.append("audio", r.blob, "ask.webm");
-        const j = (await (await fetch("/api/stt", { method: "POST", body: fd })).json()) as { text?: string };
-        if (j.text?.trim()) void ask(j.text);
-      } catch {
-        /* nothing heard: the field stays for typing */
-      }
+    const m = getMic();
+    if (rec === "starting") {
+      // a second tap while the mic is opening: cancel (nothing was recorded)
+      voiceGen.current++;
+      void m.stop();
       return setRec("idle");
     }
-    try {
-      await startRecording();
-      setRec("rec");
-    } catch {
+    if (rec === "rec") {
+      const g = voiceGen.current;
+      setRec("stt");
+      const r = await m.stop().catch(() => null);
+      if (g !== voiceGen.current) return;
+      if (!r) {
+        setVoiceErr(sx.ask.voiceErr.short);
+        return setRec("idle");
+      }
+      const res = await transcribe(r, { name: "ask" });
+      if (g !== voiceGen.current) return;
       setRec("idle");
+      if (res.ok) void ask(res.text);
+      else setVoiceErr(sttMsg[res.reason]);
+      return;
+    }
+    if (rec !== "idle") return;
+    const g = ++voiceGen.current;
+    setVoiceErr(null);
+    setRec("starting");
+    try {
+      await m.start();
+      if (g !== voiceGen.current) return;
+      setRec(m.isRecording() ? "rec" : "idle");
+    } catch (e) {
+      if (g !== voiceGen.current) return;
+      setRec("idle");
+      setVoiceErr(e instanceof MicStartError ? sx.ask.voiceErr.broken : sx.ask.voiceErr.blocked);
     }
   };
 
@@ -137,6 +171,11 @@ export default function AskTutorPage() {
         )}
       </div>
 
+      {(voiceErr || rec !== "idle") && (
+        <p className="m-0 flex-none border-t-2 border-line px-4 pt-2.5 text-[13px] font-extrabold text-mut" role="status" aria-live="polite" data-testid="ask-voice-status">
+          {rec === "starting" ? sx.ask.voiceStarting : rec === "rec" ? sx.ask.voiceRecording : rec === "stt" ? sx.ask.voiceSending : voiceErr}
+        </p>
+      )}
       <form
         className="flex flex-none items-center gap-2.5 border-t-2 border-line px-4 pt-3 pb-[max(16px,calc(8px+env(safe-area-inset-bottom)))]"
         onSubmit={(e) => {
@@ -146,14 +185,14 @@ export default function AskTutorPage() {
       >
         <label className="min-w-0 flex-1">
           <span className="sr-only">{sx.ask.placeholder}</span>
-          <input value={text} onChange={(e) => setText(e.target.value.slice(0, 500))} placeholder={sx.ask.placeholder} className="v4s-input h-[56px] rounded-[18px] text-[16px] font-extrabold" data-testid="ask-input" />
+          <input value={text} onChange={(e) => (setText(e.target.value.slice(0, 500)), setVoiceErr(null))} placeholder={sx.ask.placeholder} className="v4s-input h-[56px] rounded-[18px] text-[16px] font-extrabold" data-testid="ask-input" />
         </label>
         {send ? (
           <button type="submit" disabled={busy || !text.trim()} aria-label={sx.ask.send} title={sx.ask.send} className="v4-press ui-ring grid h-14 w-14 flex-none place-items-center rounded-[18px] border-0 bg-cta text-white shadow-[0_4px_0_var(--color-cta-pressed)] disabled:opacity-60">
             <Icon name="play" size={22} />
           </button>
         ) : (
-          <button type="button" onClick={() => void mic()} aria-pressed={rec === "rec"} aria-label={sx.ask.voice} title={sx.ask.voice} disabled={rec === "stt" || busy} className="v4-press ui-ring grid h-14 w-14 flex-none place-items-center rounded-[18px] border-0 bg-cta text-white shadow-[0_4px_0_var(--color-cta-pressed)] aria-pressed:bg-streak-ink">
+          <button type="button" onClick={() => void mic()} aria-pressed={rec === "rec" || rec === "starting"} aria-busy={rec === "starting" || rec === "stt"} aria-label={rec === "rec" ? sx.ask.voiceStop : sx.ask.voice} title={rec === "rec" ? sx.ask.voiceStop : sx.ask.voice} disabled={rec === "stt" || busy} data-state={rec} data-testid="ask-mic" className="v4-press ui-ring grid h-14 w-14 flex-none place-items-center rounded-[18px] border-0 bg-cta text-white shadow-[0_4px_0_var(--color-cta-pressed)] aria-pressed:bg-streak-ink data-[state=starting]:opacity-70">
             <Icon name="mic" size={24} />
           </button>
         )}

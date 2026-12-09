@@ -181,6 +181,22 @@ export const sx = {
     report: "Xabar berish",
     thinking: "O‘ylayapti…",
     error: "Javob kelmadi. Yana bir bor so‘rab ko‘r.",
+    /** the mic button while the mic opens (the permission prompt may be up) / records / is transcribed */
+    voiceStarting: "Mikrofon yoqilmoqda…",
+    voiceRecording: "Gapir… tugatish uchun yana bos",
+    voiceSending: "Tushunyapman…",
+    voiceStop: "Gapirishni tugatish",
+    /** why a voice question didn't go through (shown above the field, which stays for typing) */
+    voiceErr: {
+      blocked: "Mikrofonga ruxsat yo‘q. Savolni yozib yubor yoki sozlamalarda mikrofonga ruxsat ber.",
+      broken: "Mikrofon ishga tushmadi. Savolni yozib yubor.",
+      short: "Juda qisqa bo‘ldi. Tugmani bosib, savolni to‘liq ayt.",
+      empty: "Hech narsa eshitilmadi. Yana bir bor ayt yoki yozib yubor.",
+      timeout: "Ovoz juda sekin yetib bordi. Yana urinib ko‘r yoki yozib yubor.",
+      busy: "Juda ko‘p so‘rov bo‘ldi. Bir daqiqadan keyin yana urinib ko‘r.",
+      offline: "Internet yo‘q. Ulanib, yana urinib ko‘r.",
+      failed: "Ovozni tushunib bo‘lmadi. Yana urinib ko‘r yoki yozib yubor.",
+    },
     hello: (name: string) => `Salom! Men ${name}. Qaysi mavzu qiyin bo‘lyapti?`,
   },
   profile: {
