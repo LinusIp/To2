@@ -16,6 +16,21 @@ tokens.
 
 The floating dark tab bar (Dunyo · Darslar · Ustoz · Profil) is `src/components/ui/TabShell.tsx` (same 4 tabs as today).
 
+## ★ The UI must match the mockups exactly (owner, 9 Dec)
+
+"Inspired by" is not enough. At 390 × 844 each built screen must look the same as its mockup:
+- **Values come from the mockup's own CSS**, not from guesses: open the HTML, read its `<style>` and inline styles, and
+  copy sizes, paddings, gaps, radii, colours, font sizes, weights, letter-spacing and line heights 1:1 into the tokens /
+  components. Where `Buddy-DESIGN.md` and a mockup disagree, the mockup wins.
+- **Same content and order:** every element in the mockup is there, in the same place, with the same Uzbek copy
+  (into `src/i18n/*`), the same icons and the same layout. Nothing added, nothing dropped. Live data (names, numbers,
+  progress) replaces the sample values but keeps the same format.
+- **Same art:** the mockups embed WebP renders (tutors, islands). Extract them (`data:image/webp;base64,…`) into
+  `public/` and use them as they are; don't redraw or substitute.
+- **Proof:** for every screen, a side-by-side PNG (mockup | app) at 390 × 844, plus a pixel diff (e.g. pixelmatch) on the
+  static parts. Any visible difference is a bug unless it is listed with a reason. Tablet / desktop follow the same
+  components (no separate mockups exist).
+
 ## Owner decisions (9 Dec)
 
 - **Darslar = the topic grid, as designed.** The island path (4 Dec decisions) is replaced by the sand progress card +
