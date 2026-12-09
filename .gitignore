@@ -30,3 +30,6 @@ public/**/_*.png
 
 # speaking voice tests (local clips + credit tally, never committed)
 voice-test/
+
+# local-only checks (may read .dev.vars); never commit
+*.local.test.ts
