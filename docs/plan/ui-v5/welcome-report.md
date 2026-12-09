@@ -183,3 +183,10 @@ Reduced motion / calm mode: no press scale, and the knob slides back instantly.
 To run e2e in this container, I used an uncommitted local Playwright config that points the pinned
 `@playwright/test` 1.56.1 at the pre-installed Chromium (`launchOptions.executablePath`). In dev mode the screen
 CSS arrives with the JS, so the screenshot script waits for the picker's `data-ready="1"` before shooting.
+
+## Owner change after review (9 Dec)
+
+The owner chose to replace the mockup's voxel islands with the new clay subject islands (`public/v5/islands/`):
+maths is the big island (330 wide, Blokbek stands on its plaza at 196 / 214), English is top left (130) with its tag above
+it, physics is top right (150). So the Welcome stage now differs from `Buddy-01-Welcome.html` on purpose; everything
+else is unchanged. The three extracted voxel islands were removed.

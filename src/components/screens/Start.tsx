@@ -20,6 +20,7 @@ import "./welcome-v5.css";
 
 const SPLASH_MS = 900;
 const ART = "/v5/welcome";
+const ISL = "/v5/islands"; // the owner's clay subject islands (9 Dec), replacing the mockup's voxel islands
 
 export default function Start() {
   const router = useRouter();
@@ -93,9 +94,9 @@ function Welcome({ canLogIn }: { canLogIn: boolean }) {
         <div className="w5-art" aria-hidden>
           <Cloud w={64} x={150} y={100} o={0.55} />
           <Cloud w={48} x={30} y={404} o={0.45} />
-          <img className="w5-isl w5-fade" src={`${ART}/island-left.webp`} width={445} height={227} alt="" style={{ width: u(150), left: u(-22), top: u(150) }} />
-          <img className="w5-isl w5-fade" src={`${ART}/island-right.webp`} width={504} height={266} alt="" style={{ width: u(166), right: u(-22), top: u(112) }} />
-          <img className="w5-isl" src={`${ART}/island-main.webp`} width={846} height={730} alt="" style={{ width: u(312), left: u(39), top: u(232) }} />
+          <img className="w5-isl w5-fade" src={`${ISL}/ingliz-tili.webp`} width={640} height={638} alt="" style={{ width: u(130), left: u(-10), top: u(150) }} />
+          <img className="w5-isl w5-fade" src={`${ISL}/fizika.webp`} width={640} height={580} alt="" style={{ width: u(150), right: u(-12), top: u(118) }} />
+          <img className="w5-isl" src={`${ISL}/matematika.webp`} width={591} height={640} alt="" style={{ width: u(330), left: u(30), top: u(230) }} />
           <img className="w5-stand" src={`${ART}/blokbek-stand.webp`} width={339} height={572} alt="" fetchPriority="high" />
           <span className="w5-tag" style={{ left: u(20), top: u(300) }}>
             <i style={{ background: "var(--color-cyan)" }} />
@@ -105,7 +106,7 @@ function Welcome({ canLogIn }: { canLogIn: boolean }) {
             <i style={{ background: "var(--color-sand)" }} />
             {w.tags.physics}
           </span>
-          <span className="w5-tag" style={{ right: u(18), top: u(330) }}>
+          <span className="w5-tag" style={{ left: u(16), top: u(122) }}>
             <i style={{ background: "var(--color-mint)" }} />
             {w.tags.english}
           </span>
