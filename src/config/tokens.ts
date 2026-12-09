@@ -219,13 +219,15 @@ export const text = {
   tab: "15px", // the active dock tab's label (Outfit 600)
   "choice-card": "28px", // white answer tiles
   choice: "26px", // coloured answer blocks
-  // ── v5 scale (Buddy-DESIGN.md typography) ──
-  "screen-title": "32px", // Outfit 700, top left of a screen
-  hero: "32px", // Outfit 700, a hero card headline (29–36)
-  big: "40px", // Outfit 700, streak / XP / % numbers (30–46)
-  section: "21px", // Outfit 600, "Dunyolar"
-  "card-title": "17px", // Outfit 600, a bento card's name
-  meta: "13px", // Nunito 800, card meta / labels
+  // ── v5 scale, 1:1 from the mockups' stylesheet (the class each size comes from) ──
+  base: "15px", // .screen: Nunito 700 body text
+  "screen-title": "32px", // .title h1 — Outfit 700
+  hero: "29px", // .s-home .hero h3 — Outfit 700
+  big: "46px", // .s-lessons .prog .big — Outfit 700 numbers
+  stat: "30px", // .stat .num .big — Outfit 700 numbers
+  section: "21px", // .sec h2 — Outfit 600
+  "card-title": "17px", // .bento .nm — Outfit 600
+  meta: "13px", // .bento .sub — Nunito 800
 } as const;
 
 /** weights → Tailwind `font-bold` / `font-extrabold` / `font-black` (Nunito body is 700 by default) */
@@ -245,13 +247,15 @@ export const typeScale = {
   body: { size: "body", lineHeight: "24px", weight: "700", head: false },
   small: { size: "small", lineHeight: "20px", weight: "700", head: false },
   caption: { size: "caption", lineHeight: "16px", weight: "800", head: false },
-  // v5
-  "screen-title": { size: "screen-title", lineHeight: "36px", weight: "700", head: true },
-  hero: { size: "hero", lineHeight: "34px", weight: "700", head: true },
-  big: { size: "big", lineHeight: "40px", weight: "700", head: true },
-  section: { size: "section", lineHeight: "28px", weight: "600", head: true },
-  "card-title": { size: "card-title", lineHeight: "20px", weight: "600", head: true },
-  meta: { size: "meta", lineHeight: "18px", weight: "800", head: false },
+  // v5 — unitless line heights as in the mockups (1.35 is the .screen default they inherit)
+  base: { size: "base", lineHeight: "1.35", weight: "700", head: false },
+  "screen-title": { size: "screen-title", lineHeight: "1.35", weight: "700", head: true },
+  hero: { size: "hero", lineHeight: "1.02", weight: "700", head: true },
+  big: { size: "big", lineHeight: "1", weight: "700", head: true },
+  stat: { size: "stat", lineHeight: "1", weight: "700", head: true },
+  section: { size: "section", lineHeight: "1.35", weight: "600", head: true },
+  "card-title": { size: "card-title", lineHeight: "1.15", weight: "600", head: true },
+  meta: { size: "meta", lineHeight: "1.35", weight: "800", head: false },
 } as const satisfies Record<string, { size: keyof typeof text; lineHeight: string; weight: string; head: boolean }>;
 
 /** named spacing → Tailwind `p-gutter`, `gap-stack`, `min-h-tap`… (the 4-px Tailwind scale still works: p-4 = 16px) */

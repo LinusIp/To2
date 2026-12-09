@@ -106,18 +106,20 @@ function V5Base({ href, className, children, type = "button", disabled, ...rest 
 export type PrimaryEnd = "arrow" | "play" | "none";
 
 /**
- * v5 primary: the one black pill per view (56 px). `end` = the teal circle's icon ("arrow" → , "play" ▶) or "none"
- * (then the label is centred). Full width by default; block={false} = content width (e.g. inside the hero card).
+ * v5 primary (.btn): the one black pill per view (56 px). `end` = the teal circle's icon ("arrow" →, "play" ▶) or "none"
+ * (then the label is centred). Full width by default; block={false} = content width. size="md" = the hero card's
+ * compact pill (.s-home .hero .btn: 46 px, end 34).
  *   <PrimaryButton href="/lesson/x" end="play">Davom etish</PrimaryButton>
  */
-export function PrimaryButton({ end = "arrow", block = true, className = "", children, ...rest }: V5Props & { end?: PrimaryEnd; block?: boolean }) {
-  const c = ["v5-btn ui-ring no-underline", block && "block", end === "none" && "center", className].filter(Boolean).join(" ");
+export function PrimaryButton({ end = "arrow", block = true, size = "lg", className = "", children, ...rest }: V5Props & { end?: PrimaryEnd; block?: boolean; /** "lg" = .btn (56 px, end 42); "md" = the hero card's pill (46 px, end 34) */ size?: "lg" | "md" }) {
+  const c = ["v5-btn ui-ring no-underline", size === "md" && "md", block && "block", end === "none" && "center", className].filter(Boolean).join(" ");
   return (
     <V5Base className={c} {...rest}>
       <span className="min-w-0 truncate">{children}</span>
       {end !== "none" && (
         <span className="v5-btn-end" aria-hidden>
-          <Icon5 name={end === "play" ? "play" : "arrowRight"} size={end === "play" ? 16 : 18} />
+          {/* mockup icon sizes: arrow 20 (Davom etish, picker), play 16 (hero) */}
+          <Icon5 name={end === "play" ? "play" : "arrowRight"} size={end === "play" ? 16 : 20} />
         </span>
       )}
     </V5Base>

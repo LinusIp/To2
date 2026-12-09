@@ -43,16 +43,14 @@ export function Pill({ icon, tone = "default", surface = "card", srLabel, classN
  */
 export function FilterPill({ active = false, count, href, onClick, icon, className = "", children }: { active?: boolean; count?: number; href?: string; onClick?: () => void; icon?: ReactNode; className?: string; children: ReactNode }) {
   const c = `v5-pill ui-ring no-underline ${className}`.trim();
+  // one text run, as in the mockup ("Hammasi · 10")
   const inner = (
     <>
       {icon}
-      <span>{children}</span>
-      {count != null && (
-        <span className="v5-pill-count">
-          <span aria-hidden>· </span>
-          {count}
-        </span>
-      )}
+      <span>
+        {children}
+        {count != null && <> · {count}</>}
+      </span>
     </>
   );
   if (href)
@@ -78,9 +76,9 @@ export function FilterRow({ label, className = "", children }: { label: string; 
 }
 
 /** v5 info pill (not a button): "⚡ 1 031", "Matematika ▾" look — white + 1 px line, Outfit 600 15 */
-export function InfoPill({ icon, className = "", children, ...rest }: ComponentProps<"span"> & { icon?: ReactNode }) {
+export function InfoPill({ icon, size = "md", className = "", children, ...rest }: ComponentProps<"span"> & { icon?: ReactNode; /** "sm" = the 30 px pill (.week .head .pill) */ size?: "md" | "sm" }) {
   return (
-    <span className={`v5-pill ${className}`.trim()} {...rest}>
+    <span className={`v5-pill ${size === "sm" ? "sm" : ""} ${className}`.trim()} {...rest}>
       {icon}
       {children}
     </span>

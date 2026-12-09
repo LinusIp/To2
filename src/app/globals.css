@@ -190,9 +190,11 @@
   --text-tab: 15px;
   --text-choice-card: 28px;
   --text-choice: 26px;
+  --text-base: 15px;
   --text-screen-title: 32px;
-  --text-hero: 32px;
-  --text-big: 40px;
+  --text-hero: 29px;
+  --text-big: 46px;
+  --text-stat: 30px;
   --text-section: 21px;
   --text-card-title: 17px;
   --text-meta: 13px;
@@ -302,8 +304,8 @@
   --color-success-bar-soft: #9fd8ab;
 }
 
-/* type scale (v5: Outfit 600–700 display, Nunito 700–800 text). Sizes come from --text-*; line heights stay literal px so
-   the text-scale plugin scales them too (tokens.ts typeScale). */
+/* type scale (v5: Outfit 600–700 display, Nunito 700–800 text). Sizes come from --text-*; v4 line heights are literal px
+   (the text-scale plugin scales them), v5 ones unitless as in the mockups (they scale with the text by themselves). */
 @utility t-display { font-family: var(--font-head); font-size: var(--text-display); line-height: 36px; font-weight: 700; letter-spacing: -0.02em; }
 @utility t-h1 { font-family: var(--font-head); font-size: var(--text-h1); line-height: 32px; font-weight: 700; letter-spacing: -0.02em; }
 @utility t-h2 { font-family: var(--font-head); font-size: var(--text-h2); line-height: 28px; font-weight: 700; letter-spacing: -0.01em; }
@@ -311,12 +313,14 @@
 @utility t-body { font-size: var(--text-body); line-height: 24px; font-weight: 700; }
 @utility t-small { font-size: var(--text-small); line-height: 20px; font-weight: 700; }
 @utility t-caption { font-size: var(--text-caption); line-height: 16px; font-weight: 800; letter-spacing: 0.3px; }
-@utility t-screen-title { font-family: var(--font-head); font-size: var(--text-screen-title); line-height: 36px; font-weight: 700; letter-spacing: -0.02em; }
-@utility t-hero { font-family: var(--font-head); font-size: var(--text-hero); line-height: 34px; font-weight: 700; letter-spacing: -0.025em; }
-@utility t-big { font-family: var(--font-head); font-size: var(--text-big); line-height: 40px; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
-@utility t-section { font-family: var(--font-head); font-size: var(--text-section); line-height: 28px; font-weight: 600; letter-spacing: -0.01em; }
-@utility t-card-title { font-family: var(--font-head); font-size: var(--text-card-title); line-height: 20px; font-weight: 600; letter-spacing: -0.005em; }
-@utility t-meta { font-size: var(--text-meta); line-height: 18px; font-weight: 800; }
+@utility t-base { font-size: var(--text-base); line-height: 1.35; font-weight: 700; }
+@utility t-screen-title { font-family: var(--font-head); font-size: var(--text-screen-title); line-height: 1.35; font-weight: 700; letter-spacing: -0.02em; }
+@utility t-hero { font-family: var(--font-head); font-size: var(--text-hero); line-height: 1.02; font-weight: 700; letter-spacing: -0.025em; }
+@utility t-big { font-family: var(--font-head); font-size: var(--text-big); line-height: 1; font-weight: 700; letter-spacing: -0.03em; }
+@utility t-stat { font-family: var(--font-head); font-size: var(--text-stat); line-height: 1; font-weight: 700; letter-spacing: -0.03em; }
+@utility t-section { font-family: var(--font-head); font-size: var(--text-section); line-height: 1.35; font-weight: 600; letter-spacing: -0.01em; }
+@utility t-card-title { font-family: var(--font-head); font-size: var(--text-card-title); line-height: 1.15; font-weight: 600; letter-spacing: -0.005em; }
+@utility t-meta { font-size: var(--text-meta); line-height: 1.35; font-weight: 800; }
 
 @layer base {
   :root {
@@ -330,6 +334,11 @@
     color: var(--color-ink);
     font-family: var(--font-body);
     font-weight: 700;
+    /* the mockups' .screen: Nunito 700 15 / 1.35, tabular numbers, antialiased */
+    font-size: 15px;
+    line-height: 1.35;
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
     margin: 0;
     -webkit-tap-highlight-color: transparent;
     /* a solid app, not a web page: no rubber-band stretch at the ends, no pull-to-refresh */
@@ -983,7 +992,7 @@ html[data-calm] .pulse-current { animation: none !important; }
    a teal pill with its icon + label in ink (6.8:1). Inactive labels stay in the DOM for screen readers (.sr-only). ── */
 /* in the components layer so Tailwind utilities on the element (md:hidden) win */
 @layer components {
-  .dock { position: fixed; z-index: 30; left: max(var(--spacing-dock-x), env(safe-area-inset-left)); right: max(var(--spacing-dock-x), env(safe-area-inset-right)); bottom: max(var(--spacing-dock-y), calc(8px + env(safe-area-inset-bottom))); min-height: var(--spacing-tabbar); padding: 9px; box-sizing: border-box; border-radius: var(--radius-tabbar); background: var(--color-ink); box-shadow: var(--shadow-dock); display: flex; align-items: center; justify-content: space-between; gap: 4px; --ring: var(--color-teal); }
+  .dock { position: fixed; z-index: 30; left: max(var(--spacing-dock-x), env(safe-area-inset-left)); right: max(var(--spacing-dock-x), env(safe-area-inset-right)); bottom: max(var(--spacing-dock-y), calc(8px + env(safe-area-inset-bottom))); min-height: var(--spacing-tabbar); padding: 9px; box-sizing: border-box; border-radius: var(--radius-tabbar); background: var(--color-ink); box-shadow: var(--shadow-dock); display: flex; align-items: center; justify-content: space-between; --ring: var(--color-teal); }
   .dock a { display: grid; place-items: center; flex: none; min-width: var(--spacing-tab); height: var(--spacing-tab); border-radius: var(--radius-pill); color: rgba(251, 248, 242, 0.62); /* paper 62 % */ text-decoration: none; transition: transform var(--dur-press) ease, background var(--dur-fast) ease; }
   .dock a[aria-current="page"] { display: flex; align-items: center; gap: 8px; padding: 0 18px 0 14px; background: var(--color-teal); color: var(--color-ink); font-family: var(--font-head); font-weight: 600; font-size: var(--text-tab); white-space: nowrap; }
   .dock a:active { transform: scale(0.97); }
@@ -1248,63 +1257,103 @@ html[data-calm] :is(.sheet-up, .pop-in) { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { .v4s-float { animation: none !important; } }
 html[data-calm] .v4s-float { animation: none !important; }
 
-/* ───────── v5 shared components (src/components/ui: Button PrimaryButton/SmallButton, Bento, Chip FilterPill,
-   Progress ProgressTrack, RoundButton tones "line"/"ink") — docs/design/buddy-v5/Buddy-DESIGN.md. Tokens only (tokens.test.ts).
-   Press = scale 0.97 (instant under reduced motion / calm mode); focus = the .ui-ring outline. ───────── */
-/* primary: the one black pill per view — 56 px, white Outfit 600 17, a 42 px teal circle at the end (arrow or play) */
-.v5-btn { position: relative; display: inline-flex; align-items: center; gap: 10px; min-height: var(--spacing-cta); padding: 0 7px 0 22px; box-sizing: border-box; border: 0; border-radius: var(--radius-pill); background: var(--color-ink); color: var(--color-white); font-family: var(--font-head); font-weight: 600; font-size: var(--text-main); line-height: 1.2; white-space: nowrap; text-decoration: none; cursor: pointer; transition: transform var(--dur-press) ease; }
+/* ───────── v5 shared components (src/components/ui: Button PrimaryButton/SmallButton, Bento, Chip FilterPill/InfoPill,
+   Progress ProgressTrack, RoundButton tones "line"/"ink", ScreenTitle, LetterAvatar). Every value is copied 1:1 from the
+   mockups' shared stylesheet (docs/design/buddy-v5/Buddy-0*.html <style>; the README rule: the mockup wins). The mockup
+   class each rule mirrors is named in its comment. Tokens / rgba only (tokens.test.ts). Press = scale 0.97. ───────── */
+/* .btn — the black pill: 56 px, padding 0 8 0 22, gap 10, Outfit 600 17; .btn .end = 42 px teal circle (icon 20) */
+.v5-btn { position: relative; display: inline-flex; align-items: center; gap: 10px; height: var(--spacing-cta); padding: 0 8px 0 22px; box-sizing: border-box; border: 0; border-radius: var(--radius-pill); background: var(--color-ink); color: var(--color-white); font-family: var(--font-head); font-weight: 600; font-size: var(--text-main); line-height: 1.35; white-space: nowrap; text-decoration: none; cursor: pointer; transition: transform var(--dur-press) ease; }
 .v5-btn.block { display: flex; width: 100%; }
 .v5-btn.center { justify-content: center; padding: 0 22px; }
 .v5-btn-end { display: grid; place-items: center; flex: none; width: var(--spacing-btn-end); height: var(--spacing-btn-end); margin-left: auto; border-radius: var(--radius-pill); background: var(--color-teal); color: var(--color-ink); }
-/* small: 44 px, 15 px label, no end circle */
-.v5-btn.sm { min-height: var(--spacing-btn-sm); padding: 0 16px; gap: 8px; font-size: 15px; }
+/* .s-home .hero .btn — the compact pill inside the hero card: 46 px, padding 0 6 0 16, 15 px, end 34 px (icon 16) */
+.v5-btn.md { height: 46px; padding: 0 6px 0 16px; font-size: 15px; }
+.v5-btn.md .v5-btn-end { width: 34px; height: 34px; }
+/* .btn.sm — 44 px, padding 0 16, 15 px (gap 10 from .btn) */
+.v5-btn.sm { height: var(--spacing-btn-sm); padding: 0 16px; font-size: 15px; }
 .v5-btn:disabled, .v5-btn[aria-disabled="true"] { background: var(--color-line); color: var(--color-ink-2); cursor: not-allowed; }
 .v5-btn:disabled .v5-btn-end, .v5-btn[aria-disabled="true"] .v5-btn-end { background: var(--color-edge); color: var(--color-ink-2); }
-/* ↗ arrow circle: 38 px ink, white icon (top-right of a card you can open); light = white 70 % with an ink icon */
+/* .go — 38 px ink circle, white ↗ (18); .go.light = white 70 % with an ink icon */
 .v5-go { position: relative; display: grid; place-items: center; flex: none; width: var(--spacing-go); height: var(--spacing-go); border: 0; padding: 0; border-radius: var(--radius-pill); background: var(--color-ink); color: var(--color-white); text-decoration: none; cursor: pointer; transition: transform var(--dur-press) ease; }
 .v5-go.light { background: rgba(255, 255, 255, 0.7); color: var(--color-ink); }
-/* a standalone ↗ button keeps a 44 px hit area around its 38 px circle */
+/* a standalone ↗ button keeps a 44 px hit area around its 38 px circle (invisible) */
 :is(a, button).v5-go::before { content: ""; position: absolute; inset: -3px; border-radius: inherit; }
-/* icon chip: 38 px, white 78 %, an ink glyph or icon (top-left of a bento card) */
-.v5-chip { display: grid; place-items: center; flex: none; width: var(--spacing-go); height: var(--spacing-go); border-radius: var(--radius-pill); background: rgba(255, 255, 255, 0.78); color: var(--color-ink); font-family: var(--font-head); font-weight: 700; font-size: 14px; line-height: 1; }
-.v5-chip.solid { background: var(--color-card); box-shadow: inset 0 0 0 1px var(--color-line); }
-/* filter / info pill: 40 px white with a 1 px line (a 44 px hit area); active = ink with white text */
-.v5-pill { position: relative; display: inline-flex; align-items: center; gap: 6px; flex: none; min-height: var(--spacing-pill); padding: 0 14px; box-sizing: border-box; border: 0; border-radius: var(--radius-pill); background: var(--color-card); box-shadow: inset 0 0 0 1px var(--color-line); color: var(--color-ink); font-family: var(--font-head); font-weight: 600; font-size: 15px; line-height: 1.2; white-space: nowrap; text-decoration: none; transition: transform var(--dur-press) ease; }
+/* .chip-ic — 38 px, white 78 %, Outfit 700 14 ink; .stat .chip-ic = 32 px (size="sm") */
+.v5-chip { display: grid; place-items: center; flex: none; width: var(--spacing-go); height: var(--spacing-go); border-radius: var(--radius-pill); background: rgba(255, 255, 255, 0.78); color: var(--color-ink); font-family: var(--font-head); font-weight: 700; font-size: 14px; }
+.v5-chip.sm { width: 32px; height: 32px; }
+/* .pill — 40 px white, a 1 px line ring outside, padding 0 14, gap 6, Outfit 600 15; .pill.ink = ink, white text */
+.v5-pill { position: relative; display: inline-flex; align-items: center; gap: 6px; flex: none; height: var(--spacing-pill); padding: 0 14px; box-sizing: border-box; border: 0; border-radius: var(--radius-pill); background: var(--color-card); box-shadow: 0 0 0 1px var(--color-line); color: var(--color-ink); font-family: var(--font-head); font-weight: 600; font-size: 15px; line-height: 1.35; white-space: nowrap; text-decoration: none; transition: transform var(--dur-press) ease; }
 :is(a, button).v5-pill { cursor: pointer; }
-:is(a, button).v5-pill::before { content: ""; position: absolute; inset: -2px 0; }
+:is(a, button).v5-pill::before { content: ""; position: absolute; inset: -2px 0; } /* 44 px hit area, invisible */
 .v5-pill[aria-pressed="true"], .v5-pill[aria-current="page"], .v5-pill[aria-checked="true"], .v5-pill.ink { background: var(--color-ink); color: var(--color-white); box-shadow: none; }
-.v5-pill-count { font-variant-numeric: tabular-nums; }
-/* bento card: r28, 14 px padding, flat colour (the four-colour rotation lives in ui/Bento.tsx); text is always ink */
-.v5-bento { position: relative; display: block; box-sizing: border-box; padding: var(--spacing-bento); border-radius: var(--radius-card); overflow: hidden; color: var(--color-ink); text-decoration: none; background: var(--bento-bg, var(--color-cyan)); --bento-meta: rgba(22, 26, 25, 0.72); } /* ink 72 % */
+/* .week .head .pill — the small 30 px pill */
+.v5-pill.sm { height: 30px; padding: 0 11px; font-size: 13px; }
+/* .bento — r28, padding 14, overflow hidden; .b-* colours; .b-white = white + a 1 px line ring outside */
+.v5-bento { position: relative; display: block; box-sizing: border-box; padding: var(--spacing-bento); border-radius: var(--radius-card); overflow: hidden; color: var(--color-ink); text-decoration: none; background: var(--bento-bg, var(--color-cyan)); --bento-meta: rgba(22, 26, 25, 0.72); }
 :is(a, button).v5-bento { width: 100%; border: 0; text-align: left; font: inherit; cursor: pointer; transition: transform var(--dur-press) ease; }
 .v5-bento[data-tone="cyan"] { --bento-bg: var(--color-cyan); }
-.v5-bento[data-tone="teal"] { --bento-bg: var(--color-teal); --bento-meta: rgba(22, 26, 25, 0.82); } /* 72 % ink is 4.3:1 on teal */
+.v5-bento[data-tone="teal"] { --bento-bg: var(--color-teal); --bento-meta: rgba(22, 26, 25, 0.82); } /* not in the mockups: .72 ink is 4.2:1 on teal */
 .v5-bento[data-tone="mint"] { --bento-bg: var(--color-mint); }
 .v5-bento[data-tone="sand"] { --bento-bg: var(--color-sand); }
 .v5-bento[data-tone="cyan-soft"] { --bento-bg: var(--color-cyan-soft); }
 .v5-bento[data-tone="teal-soft"] { --bento-bg: var(--color-teal-soft); }
 .v5-bento[data-tone="mint-soft"] { --bento-bg: var(--color-mint-soft); }
 .v5-bento[data-tone="sand-soft"] { --bento-bg: var(--color-sand-soft); }
-.v5-bento[data-tone="white"] { --bento-bg: var(--color-card); --bento-meta: var(--color-ink-2); box-shadow: inset 0 0 0 1px var(--color-line); }
-.v5-bento-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.v5-bento[data-tone="white"] { --bento-bg: var(--color-card); box-shadow: 0 0 0 1px var(--color-line); }
+/* .bento .top */
+.v5-bento-top { display: flex; align-items: flex-start; justify-content: space-between; }
+/* .bento .nm (Outfit 600 17 / 1.15 / -.005em) — .subj .nm margin-top 10 */
 .v5-bento-title { display: block; font-family: var(--font-head); font-weight: 600; font-size: var(--text-card-title); line-height: 1.15; letter-spacing: -0.005em; }
-.v5-bento-meta { display: block; font-weight: 800; font-size: var(--text-meta); line-height: 1.35; color: var(--bento-meta); }
+.v5-bento-top + .v5-bento-title { margin-top: 10px; }
+/* .bento .sub — 13 / 800, ink 72 % */
+/* as the mockup's inline .sub: a 13 px run on a line sized by the card's 15 / 1.35 text (the anonymous line box) */
+.v5-bento-meta { display: block; font-size: var(--text-base); line-height: 1.35; }
+.v5-bento-meta > span { font-weight: 800; font-size: var(--text-meta); color: var(--bento-meta); }
 .v5-bento-art { display: block; pointer-events: none; user-select: none; }
+/* .subj.locked .isl-pic */
 .v5-bento[data-locked] .v5-bento-art { opacity: 0.55; filter: saturate(0.4); }
-/* progress track: 12 px, white 60 % on colour (line on paper / white), mint → teal fill, a white knob ringed in teal */
-.v5-track { position: relative; height: 12px; border-radius: var(--radius-pill); background: rgba(255, 255, 255, 0.6); }
+/* variant="subject" (.subj, Dunyo): 170 px, the island art centred on the bottom edge, 140 px wide */
+.v5-bento.subject { height: 170px; }
+.v5-bento.subject .v5-bento-art { position: absolute; left: 50%; bottom: 0; width: 140px; margin-left: -70px; }
+.v5-bento.subject .v5-bento-art img { display: block; width: 100%; height: auto; }
+/* variant="topic" (.topic, Darslar): 152 px column, title pinned to the bottom (16 px), then a stars + meta row */
+.v5-bento.topic { display: flex; flex-direction: column; height: 152px; }
+.v5-bento.topic .v5-bento-title { margin-top: auto; font-size: 16px; }
+.v5-bento-row { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; }
+.v5-bento-row > .v5-bento-note { font-size: 12.5px; font-weight: 900; color: var(--bento-note, rgba(22, 26, 25, 0.66)); }
+/* the mockup's 66 % ink is under 4.5:1 on cyan (4.32) and mint (4.44): 72 % there (5.06 / 5.22), 82 % on teal (listed
+   deviation, shared-look-report.md) */
+.v5-bento:is([data-tone="cyan"], [data-tone="mint"]) { --bento-note: rgba(22, 26, 25, 0.72); }
+.v5-bento[data-tone="teal"] { --bento-note: rgba(22, 26, 25, 0.82); }
+/* <Stars>: 14 px stars, 2 px apart; the earned ones ink, the rest ink at 66 % — what the mockup renders: its
+   `.stars { color: .22 }` loses to `.topic .meta span { color: .66 }` (owner question in shared-look-report.md) */
+.v5-stars { display: flex; gap: 2px; color: rgba(22, 26, 25, 0.66); }
+.v5-stars .on { color: var(--color-ink); }
+/* .track — 12 px, r6, white 60 %; i = mint → teal fill; b = 22 px white knob, inset 5 px teal ring; em = count, 22 px above the end */
+.v5-track { position: relative; height: 12px; border-radius: 6px; background: rgba(255, 255, 255, 0.6); }
 .v5-track[data-surface="paper"] { background: var(--color-line); }
-.v5-track-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: var(--radius-pill); background: linear-gradient(90deg, var(--color-mint), var(--color-teal)); transition: width 500ms var(--ease-out); }
-.v5-track-knob { position: absolute; top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: var(--radius-pill); background: var(--color-white); box-shadow: var(--shadow-track-knob), inset 0 0 0 5px var(--color-teal); transition: left 500ms var(--ease-out); }
-.v5-track-head { display: flex; align-items: baseline; justify-content: flex-end; margin-bottom: 6px; font-weight: 900; font-size: var(--text-meta); font-variant-numeric: tabular-nums; }
-/* 44 px round header actions (RoundButton tone "line" = white + 1 px line, "ink" = black with a white icon) */
-.v2-exit.line { background: var(--color-card); box-shadow: inset 0 0 0 1px var(--color-line); color: var(--color-ink); }
+.v5-track-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 6px; background: linear-gradient(90deg, var(--color-mint), var(--color-teal)); transition: width 500ms var(--ease-out); }
+.v5-track-knob { position: absolute; top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 11px; background: var(--color-white); box-shadow: var(--shadow-track-knob), inset 0 0 0 5px var(--color-teal); transition: left 500ms var(--ease-out); }
+.v5-track-count { position: absolute; right: 0; top: -22px; font-style: normal; font-size: var(--text-meta); font-weight: 900; line-height: 1.35; font-variant-numeric: tabular-nums; }
+/* .circle — 44 px header actions: .c-white = white + a 1 px line ring outside, .c-ink = ink with a white icon */
+.v2-exit.line { background: var(--color-card); box-shadow: 0 0 0 1px var(--color-line); color: var(--color-ink); }
 .v2-exit.ink { background: var(--color-ink); box-shadow: none; color: var(--color-white); }
 @media (hover: hover) { .v2-exit.ink.ui-hover:hover { background: var(--color-ink); color: var(--color-teal); } }
-/* section header row: "Dunyolar" (Outfit 21/600) + a teal-ink link on the right */
-.v5-sec { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 0 4px; }
+/* .sec — section header: h2 Outfit 600 21 -.01em, padding 0 4; link 14 / 800 teal-ink */
+.v5-sec { display: flex; align-items: baseline; justify-content: space-between; padding: 0 4px; }
 .v5-sec-title { margin: 0; font-family: var(--font-head); font-weight: 600; font-size: var(--text-section); letter-spacing: -0.01em; }
-.v5-sec-link { font-weight: 800; font-size: 14px; color: var(--color-teal-ink); text-decoration: none; }
+.v5-sec-link { font-size: 14px; font-weight: 800; color: var(--color-teal-ink); text-decoration: none; }
+/* .title — screen title row: 52 px, h1 Outfit 700 32 -.02em, one 44 px circle action on the right (left 20 / right 16) */
+.v5-title { display: flex; align-items: center; justify-content: space-between; height: 52px; padding: 0 16px 0 20px; }
+.v5-title h1 { margin: 0; font-family: var(--font-head); font-weight: 700; font-size: var(--text-screen-title); letter-spacing: -0.02em; line-height: 1.35; }
+/* .ava — the letter avatar: 50 px cyan, Outfit 700 22, a 3 px white ring + a 1 px line ring; .s-profile .me .ava = 68 px / 30 */
+.v5-ava { display: grid; place-items: center; flex: none; width: 50px; height: 50px; border-radius: var(--radius-pill); background: var(--color-cyan); color: var(--color-ink); font-family: var(--font-head); font-weight: 700; font-size: 22px; box-shadow: 0 0 0 3px var(--color-white), 0 0 0 4px var(--color-line); overflow: hidden; }
+.v5-ava.lg { width: 68px; height: 68px; font-size: 30px; }
+.v5-ava img { width: 100%; height: 100%; object-fit: cover; }
+/* .hl — the mint highlighter behind a word in a headline */
+.v5-hl { display: inline-block; padding: 0 8px; margin: 0 -2px; border-radius: 10px; background: var(--color-mint); transform: rotate(-1.5deg); }
+/* .muted / .flame / .gold */
+.v5-muted { color: var(--color-ink-2); }
 
 /* every v5 / v4 pressable: press = scale 0.97 (v5 is flat, there is no edge to sink into). Last in the file so it wins. */
 :is(.v5-btn, .v5-go, .v5-pill, .v5-bento, .btn, .v2-main, .v2-ghost, .v2-card, .v2-block, .v2-exit, .press-in, .v4-option, .v4s-pick, .v4s-icon-btn, .v4-step-btn, .opt, .card-press, .chip):is(:active, [data-force="pressed"]):not(:disabled):not(.v2-exit.plain) { transform: scale(0.97); }

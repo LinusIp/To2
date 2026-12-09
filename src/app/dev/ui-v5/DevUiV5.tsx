@@ -122,7 +122,7 @@ export default function DevUiV5() {
           <ArrowCircle href="/home" label="Dunyo" />
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <IconChip solid>%</IconChip>
+          <IconChip size="sm">%</IconChip>
           <RoundButton tone="line" icon={<SearchIcon size={20} />} label="Qidirish" onClick={() => undefined} />
           <RoundButton tone="ink" icon={<MicIcon size={20} />} label="Gapirish" onClick={() => undefined} />
           <InfoPill icon={<Icon5 name="bolt" size={18} className="text-gold" />}>1&#8239;031</InfoPill>
@@ -144,8 +144,8 @@ export default function DevUiV5() {
           {SAMPLE.subjects.map((s, i) => (
             <BentoCard key={s.name} tone={tones[i]} icon={s.glyph} title={s.name} meta={s.meta} href="/fan/matematika" className="min-h-[150px]" />
           ))}
-          <BentoCard tone="mint" icon="Aa" title="Ingliz tili" meta="3% · Beta" href="/home" className="min-h-[188px]" art={<img src="/ui/island.webp" alt="" width={180} height={120} className="mt-2 -mb-6 ml-auto h-auto w-[86%]" />} />
-          <BentoCard locked icon={<Icon5 name="sparkle" size={16} />} title="Kimyo" meta="Tez orada" className="min-h-[188px]" art={<img src="/ui/island.webp" alt="" width={180} height={120} className="mt-2 -mb-6 ml-auto h-auto w-[86%]" />} />
+          <BentoCard tone="mint" icon="Aa" title="Ingliz tili" meta="3% · Beta" href="/home" className="min-h-[188px]" art={<img src="/ui/v5/island-english.webp" alt="" width={495} height={297} className="mt-2 -mb-6 ml-auto h-auto w-[86%]" />} />
+          <BentoCard locked icon={<Icon5 name="sparkle" size={16} />} title="Kimyo" meta="Tez orada" className="min-h-[188px]" art={<img src="/ui/v5/island-chemistry.webp" alt="" width={445} height={227} className="mt-2 -mb-6 ml-auto h-auto w-[86%]" />} />
         </div>
         <BentoCard tone="teal" titleAs="h3" className="min-h-[200px]" aria-label="Bugungi dars">
           <InfoPill className="h-[30px] min-h-0 bg-white/70 px-2.5 text-[13px] shadow-none" icon={<Icon5 name="sparkle" size={13} />}>
@@ -156,7 +156,7 @@ export default function DevUiV5() {
             <br />
             yuzi
           </p>
-          <p className="v5-bento-meta mt-1 mb-3">Geometriya · 3-dars</p>
+          <p className="mt-1.5 mb-3 text-[13px] font-extrabold text-ink/75">Geometriya · 3-dars</p>
           <PrimaryButton block={false} end="play" href="/home">
             Davom etish
           </PrimaryButton>
@@ -192,13 +192,13 @@ export default function DevUiV5() {
       <Section id="dock" title="Dock" note="The real one is TabShell (fixed, phones only). This copy is static so it can be seen here.">
         <nav aria-label="Dock preview" className="dock" style={{ position: "relative", left: 0, right: 0, bottom: 0 }}>
           {[
-            { label: t.tabs.world, icon: "island" as const, on: true },
+            { label: t.tabs.world, icon: "islandFill" as const, on: true },
             { label: t.tabs.lessons, icon: "book" as const },
             { label: t.tabs.tutor, icon: "board" as const },
             { label: t.tabs.profile, icon: "userCircle" as const },
           ].map((d) => (
             <a key={d.label} href="#dock" aria-current={d.on ? "page" : undefined} className="ui-ring" title={d.on ? undefined : d.label}>
-              <Icon5 name={d.icon} size={22} />
+              <Icon5 name={d.icon} size={d.on ? 22 : 23} />
               <span className={d.on ? undefined : "sr-only"}>{d.label}</span>
             </a>
           ))}

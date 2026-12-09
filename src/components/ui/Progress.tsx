@@ -5,7 +5,7 @@
 //                  header). Or `segments` = one pill per step (done = teal / tone, current = mint, to do = line).
 //   <Progress>     the v1 name, same look, kept for screens not rebuilt yet.
 // Both fill from 0 on mount; the transition is off under reduced motion and calm mode (globals.css).
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { ui } from "@/i18n/uz-ui";
 
 export function Progress({ value, max = 100, color, className = "", label, height = 16 }: { value: number; max?: number; color?: string; className?: string; label?: string; height?: number }) {
@@ -54,30 +54,29 @@ export function ProgressBar({ value, max = 100, segments, tone = "cta", track = 
 }
 
 /**
- * v5 progress track (Buddy-DESIGN "Progress track"): 12 px, white 60 % on a colour card (surface "paper" = line track
- * on paper / white), a mint → teal fill and a white knob ringed in teal at its end. `count` ("3/12 dars") sits above
- * the track's end. Screen readers hear `label` + `valueText` (or the percentage).
+ * v5 progress track (mockup .track): 12 px, white 60 % on a colour card (surface "paper" = line track on paper /
+ * white), a mint → teal fill and a white knob ringed in teal at its end. `count` ("3/12 dars") sits 22 px above the
+ * track's right end (absolute, so leave room above). Position / width the track with `className` (Darslar: absolute,
+ * left 20, right 156, bottom 20). Screen readers hear `label` + `valueText` (or the percentage).
  */
-export function ProgressTrack({ value, max = 100, label, valueText, count, surface = "color", className = "" }: { value: number; max?: number; label: string; valueText?: string; count?: ReactNode; surface?: "color" | "paper"; className?: string }) {
+export function ProgressTrack({ value, max = 100, label, valueText, count, surface = "color", className = "", style }: { value: number; max?: number; label: string; valueText?: string; count?: ReactNode; surface?: "color" | "paper"; className?: string; style?: CSSProperties }) {
   const pct = Math.max(0, Math.min(100, (value / Math.max(1, max)) * 100));
   const [shown, setShown] = useState(0);
   useEffect(() => {
     const id = requestAnimationFrame(() => setShown(pct));
     return () => cancelAnimationFrame(id);
   }, [pct]);
-  // the knob stays fully inside the track at 0 % and 100 %; the fill always reaches the knob's centre
-  const at = `clamp(11px, ${shown}%, calc(100% - 11px))`;
+  // as in the mockup (.track): fill width = knob centre = the percentage; the count sits 22 px above the track's end
+  const at = `${shown}%`;
   return (
-    <div className={className}>
+    <div className={`v5-track ${className}`.trim()} style={style} data-surface={surface === "paper" ? "paper" : undefined} role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={max} aria-valuenow={value} aria-valuetext={valueText}>
+      <i className="v5-track-fill" style={{ width: at }} />
+      <b className="v5-track-knob" style={{ left: at }} />
       {count != null && (
-        <div className="v5-track-head" aria-hidden>
+        <em className="v5-track-count" aria-hidden>
           {count}
-        </div>
+        </em>
       )}
-      <div className="v5-track" data-surface={surface === "paper" ? "paper" : undefined} role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={max} aria-valuenow={value} aria-valuetext={valueText}>
-        <i className="v5-track-fill" style={{ width: at }} />
-        <b className="v5-track-knob" style={{ left: at }} />
-      </div>
     </div>
   );
 }
