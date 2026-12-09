@@ -1,0 +1,193 @@
+// Voice asking in the lesson, end to end in Chromium with a FAKE MICROPHONE playing a short Uzbek clip
+// (e2e/fixtures/ask-uz.wav, cut from public/audio/greetings/ziyo.wav). Mock mode; /api/tts and /api/stt are stubbed
+// (0 VoiceLab credits), /api/tutor interrupts come from the mock server or a stubbed failure.
+//   pnpm e2e voice-ask
+import path from "node:path";
+import { expect, test, type Page, type Route } from "@playwright/test";
+
+const SKILL = "frac-add-unlike";
+const URL = `/lesson/${SKILL}?speed=4`;
+const WAV = path.resolve("e2e/fixtures/ask-uz.wav"); // (run from the repo root, like every spec)
+const QUESTION = "Nega maxrajlarni oltiga keltirdik?";
+
+test.use({
+  deviceScaleFactor: 1,
+  permissions: ["microphone"],
+  launchOptions: { executablePath: process.env.PW_CHROMIUM || undefined, args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", `--use-file-for-fake-audio-capture=${WAV}`] },
+});
+test.setTimeout(240_000);
+
+type SttMode = { kind: "ok"; text?: string } | { kind: "status"; status: number } | { kind: "hang" };
+
+/** a guest at step 1, TTS captions-only, /api/stt answered as `stt` says; the uploads are kept for checks */
+async function guest(page: Page, stt: SttMode) {
+  await page.route("**/api/tts**", (r) => r.fulfill({ status: 204 }));
+  const uploads: { bytes: number; name: string; type: string }[] = [];
+  await page.route("**/api/stt", async (r: Route) => {
+    const body = r.request().postDataBuffer() ?? Buffer.alloc(0);
+    const head = body.subarray(0, 600).toString("latin1");
+    uploads.push({ bytes: body.length, name: /filename="([^"]+)"/.exec(head)?.[1] ?? "", type: /Content-Type: (\S+)/i.exec(head)?.[1] ?? "" });
+    if (stt.kind === "hang") return; // never answered: the client's 15 s limit must end it
+    if (stt.kind === "status") return r.fulfill({ status: stt.status, contentType: "application/json", body: JSON.stringify({ text: "", error: "stt_failed" }) });
+    return r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ text: stt.text ?? QUESTION }) });
+  });
+  const res = await page.request.post("/api/user", { data: { nickname: "E2E", grade: 6, characterId: "ziyo" } });
+  expect(res.ok()).toBeTruthy();
+  await page.addInitScript(() => {
+    for (const k of Object.keys(localStorage)) if (k.startsWith("to2:stage-lesson")) localStorage.removeItem(k);
+  });
+  return uploads;
+}
+
+const lesson = (page: Page) => page.getByTestId("stage-lesson");
+async function open(page: Page) {
+  await page.goto(URL);
+  const b = page.getByTestId("start");
+  await b.waitFor({ state: "visible", timeout: 30_000 }).catch(() => {});
+  if (await b.isVisible()) await b.click();
+  await expect(lesson(page)).toHaveAttribute("data-ready", "1", { timeout: 60_000 });
+  await expect(page.getByTestId("caption")).not.toBeEmpty({ timeout: 30_000 });
+}
+
+/** tap the mic (tap mode), wait for "Gapiring" (the recorder really runs), speak ~1.5 s, tap stop */
+async function askByVoice(page: Page) {
+  await page.getByTestId("talk").click();
+  const listen = page.getByTestId("listen");
+  await expect(listen).toHaveAttribute("data-phase", "recording", { timeout: 15_000 });
+  await expect(page.getByTestId("heard")).toHaveText("Gapiring…");
+  await page.waitForTimeout(1500);
+  await page.getByTestId("stop-talk").click();
+}
+
+/** the error screen with its three actions; «Darsga qaytish» → the lesson goes on past `step` */
+async function backToLesson(page: Page, reason: string, step: number) {
+  const err = page.getByTestId("lesson-ai-error");
+  await expect(err).toBeVisible({ timeout: 30_000 });
+  await expect(err).toHaveAttribute("data-reason", reason);
+  await expect(err.getByRole("button", { name: "Qayta so‘rash" })).toBeVisible();
+  await expect(err.getByRole("button", { name: "Yozib so‘rash" })).toBeVisible();
+  await err.getByTestId("ai-error-back").click();
+  await expect(err).toHaveCount(0);
+  await expect(lesson(page)).not.toHaveAttribute("data-status", "listening");
+  await expect.poll(async () => Number(await lesson(page).getAttribute("data-step")), { timeout: 90_000 }).toBeGreaterThan(step);
+}
+
+test("mic → /api/stt → /api/tutor interrupt → spoken + drawn answer → «Davom et» resumes at the paused step", async ({ page }) => {
+  const uploads = await guest(page, { kind: "ok" });
+  const interrupts: string[] = [];
+  page.on("request", (r) => {
+    if (r.url().endsWith("/api/tutor") && r.method() === "POST" && (r.postData() ?? "").includes('"interrupt"')) interrupts.push(r.postData() ?? "");
+  });
+  await open(page);
+  const step = Number(await lesson(page).getAttribute("data-step"));
+  await askByVoice(page);
+  const check = page.getByTestId("check");
+  await expect(check).toBeVisible({ timeout: 90_000 });
+  await expect(page.getByTestId("caption")).toContainText(/Tushunarli bo.ldimi/);
+  // the fake mic's audio really went up: a real container, named by it, more than a header
+  expect(uploads).toHaveLength(1);
+  expect(uploads[0].bytes).toBeGreaterThan(8000);
+  expect(uploads[0].name).toMatch(/^talk\.(webm|ogg|m4a)$/);
+  expect(interrupts.some((b) => b.includes(QUESTION))).toBe(true);
+  // the answer was drawn on the note layer
+  const notes = await page.evaluate(() => (window as unknown as { __stage: { board: { getState(): { els: { layer?: string }[] } } } }).__stage.board.getState().els.filter((e) => e.layer === "note").length);
+  expect(notes).toBeGreaterThan(0);
+  expect(Number(await lesson(page).getAttribute("data-step"))).toBe(step);
+  await check.getByRole("button", { name: "Davom et" }).click();
+  await expect(check).toHaveCount(0);
+  await expect.poll(async () => Number(await lesson(page).getAttribute("data-step")), { timeout: 90_000 }).toBeGreaterThan(step);
+});
+
+test("STT failure (502) → the error screen → «Darsga qaytish» resumes the lesson", async ({ page }) => {
+  await guest(page, { kind: "status", status: 502 });
+  await open(page);
+  const step = Number(await lesson(page).getAttribute("data-step"));
+  await askByVoice(page);
+  await backToLesson(page, "stt-failed", step);
+});
+
+test("STT failure → «Qayta so‘rash» opens the mic again (no dead button)", async ({ page }) => {
+  await guest(page, { kind: "status", status: 502 });
+  await open(page);
+  await askByVoice(page);
+  const err = page.getByTestId("lesson-ai-error");
+  await expect(err).toBeVisible({ timeout: 30_000 });
+  await err.getByRole("button", { name: "Qayta so‘rash" }).click();
+  await expect(page.getByTestId("listen")).toHaveAttribute("data-phase", "recording", { timeout: 15_000 });
+});
+
+test("STT that never answers → after the 15 s client limit the error screen (no endless «Tushunyapman…»)", async ({ page }) => {
+  await guest(page, { kind: "hang" });
+  await open(page);
+  const step = Number(await lesson(page).getAttribute("data-step"));
+  await askByVoice(page);
+  await expect(page.getByTestId("heard")).toHaveText("Tushunyapman…");
+  const t0 = Date.now();
+  await expect(page.getByTestId("lesson-ai-error")).toBeVisible({ timeout: 25_000 });
+  expect(Date.now() - t0).toBeLessThan(20_000);
+  await backToLesson(page, "stt-timeout", step);
+});
+
+test("LLM failure on the question → the error screen (not a frozen «listening» lesson) → «Darsga qaytish» resumes", async ({ page }) => {
+  await guest(page, { kind: "ok" });
+  await page.route("**/api/tutor", (r) => {
+    if ((r.request().postData() ?? "").includes('"interrupt"')) return r.fulfill({ status: 500, contentType: "application/json", body: '{"error":"x"}' });
+    return r.fallback();
+  });
+  await open(page);
+  const step = Number(await lesson(page).getAttribute("data-step"));
+  await askByVoice(page);
+  await backToLesson(page, "llm-failed", step);
+});
+
+test("LLM failure → «Yozib so‘rash» keeps the lesson frozen for a typed question, which is answered", async ({ page }) => {
+  await guest(page, { kind: "ok" });
+  let fail = true;
+  await page.route("**/api/tutor", (r) => {
+    if (fail && (r.request().postData() ?? "").includes('"interrupt"')) return r.fulfill({ status: 500, contentType: "application/json", body: '{"error":"x"}' });
+    return r.fallback();
+  });
+  await open(page);
+  await askByVoice(page);
+  const err = page.getByTestId("lesson-ai-error");
+  await expect(err).toBeVisible({ timeout: 30_000 });
+  fail = false;
+  await err.getByRole("button", { name: "Yozib so‘rash" }).click();
+  await expect(page.getByTestId("question-input")).toBeVisible();
+  await page.getByTestId("question-input").fill(QUESTION);
+  await page.getByTestId("question-input").press("Enter");
+  await expect(page.getByTestId("check")).toBeVisible({ timeout: 90_000 });
+});
+
+test("a blocked mic → typing opens at once with a hint how to allow the mic", async ({ page }) => {
+  await guest(page, { kind: "ok" });
+  await page.addInitScript(() => {
+    const deny = () => Promise.reject(new DOMException("Permission denied", "NotAllowedError"));
+    Object.defineProperty(navigator.mediaDevices, "getUserMedia", { value: deny, configurable: true });
+  });
+  await open(page);
+  await page.getByTestId("talk").click();
+  await expect(page.getByTestId("mic-hint")).toContainText("Mikrofonga ruxsat yo‘q");
+  await expect(page.getByTestId("question-input")).toBeVisible();
+  await expect(page.getByTestId("listen")).toHaveCount(0);
+});
+
+test("the talk button says why while the tutor is thinking (never a silent dead press)", async ({ page }) => {
+  await guest(page, { kind: "ok" });
+  let release!: () => void;
+  const held = new Promise<void>((r) => (release = r));
+  await page.route("**/api/tutor", async (r) => {
+    if ((r.request().postData() ?? "").includes('"interrupt"')) {
+      await held;
+      return r.fallback();
+    }
+    return r.fallback();
+  });
+  await open(page);
+  await askByVoice(page);
+  await expect(lesson(page)).toHaveAttribute("data-status", "thinking", { timeout: 30_000 });
+  await expect(page.getByTestId("talk")).toBeDisabled();
+  await expect(page.getByTestId("talk-tip")).toHaveText("Ustoz javob tayyorlayapti — biroz kut");
+  release();
+  await expect(page.getByTestId("check")).toBeVisible({ timeout: 90_000 });
+});
