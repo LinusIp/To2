@@ -41,7 +41,7 @@ export default function TopicAsk() {
       if (!r) return setRec("idle");
       try {
         const fd = new FormData();
-        fd.append("audio", r.blob, "topic.webm");
+        fd.append("audio", r.blob, `topic.${r.ext}`);
         const j = (await (await fetch("/api/stt", { method: "POST", body: fd })).json()) as { text?: string };
         const said = (j.text ?? "").trim();
         if (!said) throw new Error("empty");
