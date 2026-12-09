@@ -25,7 +25,9 @@
 
 /* ───────────── 01 Welcome ───────────── */
 .w5 { display: flex; flex-direction: column; background: var(--color-sand-soft); }
-.w5-stage { position: relative; flex: none; overflow: hidden; overflow-x: clip; overflow-y: visible; background: var(--color-teal); } /* the main island pokes 1 px below the stage, as in the mockup */
+.w5-stage { position: relative; flex: none; overflow: hidden; background: var(--color-teal); }
+/* clipped on both axes (QA, 9 Dec): the owner's clay maths island is 357 u tall from y 230, so its rock and waterfall
+   hung 87 u below the stage, over the headline. Cut at the pixel edge instead, as the mockup's voxel island is. */
 .w5-art { --u: 1px; position: relative; width: min(100%, calc((100dvh - 344px) * 0.78)); min-width: 240px; max-width: 100%; aspect-ratio: 390 / 500; margin: 0 auto; container-type: inline-size; }
 @supports (width: 1cqw) {
   .w5-art { --u: calc(100cqw / 390); }
@@ -74,7 +76,7 @@
 @media (min-width: 768px) {
   .w5 { flex-direction: row; }
   .w5-stage { flex: 1; min-height: 100dvh; display: grid; place-items: center; }
-  .w5-art { width: min(88%, calc((100dvh - 80px) * 0.78), 640px); margin: 0; }
+  .w5-art { width: min(88%, calc((100dvh - 80px) * 0.6), 640px); margin: 0; } /* 0.6, not 0.78: the clay maths island hangs 87 u below the art box, so on wide screens its rock now ends above the screen edge */
   .w5-edge { display: none; }
   .w5-wm { top: 40px; left: 40px; }
   .w5-side { flex: none; width: min(46%, 480px); display: flex; flex-direction: column; justify-content: center; padding: 48px 40px 0; }
@@ -85,6 +87,14 @@
 }
 @media (max-width: 767.98px) {
   .w5-side { display: contents; }
+}
+/* short phones (e.g. 360 × 640): the scene shrinks to --aw wide and is centred, so the wordmark scales and moves with it
+   (it stays 1:1 at 390 × 844). Before, a full-size wordmark at 22 / 60 px sat on the shrunk English tag and island. */
+@supports (height: 100dvh) {
+  @media (max-width: 767.98px) {
+    .w5 { --aw: max(240px, min(100vw, calc((100dvh - 344px) * 0.78))); }
+    .w5-wm { left: calc((100vw - var(--aw)) / 2 + var(--aw) * 22 / 390); top: max(calc(var(--aw) * 60 / 390), calc(env(safe-area-inset-top) + 13px)); font-size: calc(var(--aw) * 30 / 390); }
+  }
 }
 
 /* the splash (while the learner loads): the Welcome stage colour, so Welcome slides in without a flash */
