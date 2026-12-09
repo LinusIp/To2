@@ -1,0 +1,848 @@
+[
+  {
+    "pair": "dunyo",
+    "mockup": "docs/design/buddy-v5/Buddy-03-Dunyo.html",
+    "app": "/dev/ui-v5/match?f=dunyo",
+    "png": "docs/plan/ui-v5/match/dunyo.png",
+    "diffPct": 0.108,
+    "boxes": [
+      {
+        "label": "header row",
+        "mockup": [
+          16,
+          54,
+          358,
+          52
+        ],
+        "app": [
+          16,
+          54,
+          358,
+          52
+        ],
+        "delta": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "diffPct": 0
+      },
+      {
+        "label": "LetterAvatar",
+        "mockup": [
+          16,
+          55,
+          50,
+          50
+        ],
+        "app": [
+          16,
+          55,
+          50,
+          50
+        ],
+        "delta": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "diffPct": 0
+      },
+      {
+        "label": "InfoPill (XP)",
+        "mockup": [
+          285.1,
+          60,
+          88.9,
+          40
+        ],
+        "app": [
+          285.1,
+          60,
+          88.9,
+          40
+        ],
+        "delta": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "diffPct": 0
+      },
+      {
+        "label": "hero BentoCard (teal)",
+        "mockup": [
+          16,
+          122,
+          358,
+          206
+        ],
+        "app": [
+          16,
+          122,
+          358,
+          206
+        ],
+        "delta": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "diffPct": 0.48
+      },
+      {
+        "label": "PrimaryButton size=md",
+        "mockup": [
+          32,
+          266,
+          150.7,
+          46
+        ],
+        "app": [
+          32,
+          266,
+          150.7,
+          46
+        ],
+        "delta": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "diffPct": 0
+      },
+      {
+        "label": "  end circle",
+        "mockup": [
+          142.7,
+          272,
+          34,
+          34
+        ],
+        "app": [
+          142.7,
+          272,
+          34,
+          34
+        ],
+        "delta": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "diffPct": 0
+      },
+      {
+        "label": "SectionHeader",
+        "mockup": [
+          16,
+          346,
+          358,
+          28.3
+        ],
+        "app": [
+          16,
+          346,
+          358,
+          28.3
+        ],
+        "delta": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "diffPct": 0
+      },
+      {
+        "label": "subject BentoCard 1",
+        "mockup": [
+          16,
+          386.3,
+          173,
+          170
+        ],
+        "app": [
+          16,
+          386.3,
+          173,
+          170
+        ],
+        "delta": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "diffPct": 0
+      },
+      {
+        "label": "subject BentoCard 2",
+        "mockup": [
+          201,
+          386.3,
+          173,
+          170
+        ],
+        "app": [
+          201,
+          386.3,
+          173,
+          170
+        ],
+        "delta": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "diffPct": 0
+      },
+      {
+        "label": "subject BentoCard 3",
+        "mockup": [
+          16,
+          568.3,
+          173,
+          170
+        ],
+        "app": [
+          16,
+          568.3,
+          173,
+          170
+        ],
+        "delta": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "diffPct": 0
+      },
+      {
+        "label": "subject BentoCard 4",
+        "mockup": [
+          201,
+          568.3,
+          173,
+          170
+        ],
+        "app": [
+          201,
+          568.3,
+          173,
+          170
+        ],
+        "delta": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "diffPct": 0
+      },
+      {
+        "label": "  IconChip",
+        "mockup": [
+          30,
+          400.3,
+          38,
+          38
+        ],
+        "app": [
+          30,
+          400.3,
+          38,
+          38
+        ],
+        "delta": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "diffPct": 0
+      },
+      {
+        "label": "  ArrowCircle",
+        "mockup": [
+          137,
+          400.3,
+          38,
+          38
+        ],
+        "app": [
+          137,
+          400.3,
+          38,
+          38
+        ],
+        "delta": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "diffPct": 0
+      },
+      {
+        "label": "  title",
+        "mockup": [
+          30,
+          448.3,
+          145,
+          19.5
+        ],
+        "app": [
+          30,
+          448.3,
+          145,
+          19.5
+        ],
+        "delta": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "diffPct": 0
+      },
+      {
+        "label": "  meta",
+        "mockup": [
+          30,
+          469.9,
+          109.9,
+          18
+        ],
+        "app": [
+          30,
+          469.9,
+          109.9,
+          18
+        ],
+        "delta": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "diffPct": 0
+      },
+      {
+        "label": "  island art",
+        "mockup": [
+          32.5,
+          494,
+          140,
+          62.3
+        ],
+        "app": [
+          32.5,
+          494,
+          140,
+          62.3
+        ],
+        "delta": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "diffPct": 0
+      },
+      {
+        "label": "  lock circle (locked)",
+        "mockup": [
+          322,
+          582.3,
+          38,
+          38
+        ],
+        "app": [
+          322,
+          582.3,
+          38,
+          38
+        ],
+        "delta": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "diffPct": 0
+      },
+      {
+        "label": "dock",
+        "mockup": [
+          16,
+          754,
+          358,
+          66
+        ],
+        "app": [
+          16,
+          754,
+          358,
+          66
+        ],
+        "delta": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "diffPct": 0
+      },
+      {
+        "label": "  active tab",
+        "mockup": [
+          25,
+          763,
+          105.7,
+          48
+        ],
+        "app": [
+          25,
+          763,
+          105.7,
+          48
+        ],
+        "delta": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "diffPct": 0
+      }
+    ]
+  },
+  {
+    "pair": "darslar",
+    "mockup": "docs/design/buddy-v5/Buddy-04-Darslar.html",
+    "app": "/dev/ui-v5/match?f=darslar",
+    "png": "docs/plan/ui-v5/match/darslar.png",
+    "diffPct": 0.048,
+    "boxes": [
+      {
+        "label": "ScreenTitle h1",
+        "mockup": [
+          20,
+          58.4,
+          108.3,
+          43.2
+        ],
+        "app": [
+          20,
+          58.4,
+          108.3,
+          43.2
+        ],
+        "delta": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "diffPct": 0
+      },
+      {
+        "label": "ScreenTitle action pill",
+        "mockup": [
+          210.9,
+          60,
+          163.1,
+          40
+        ],
+        "app": [
+          210.9,
+          60,
+          163.1,
+          40
+        ],
+        "delta": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "diffPct": 0
+      },
+      {
+        "label": "progress BentoCard (sand)",
+        "mockup": [
+          16,
+          116,
+          358,
+          158
+        ],
+        "app": [
+          16,
+          116,
+          358,
+          158
+        ],
+        "delta": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "diffPct": 0
+      },
+      {
+        "label": "ProgressTrack",
+        "mockup": [
+          36,
+          242,
+          182,
+          12
+        ],
+        "app": [
+          36,
+          242,
+          182,
+          12
+        ],
+        "delta": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "diffPct": 0
+      },
+      {
+        "label": "  knob",
+        "mockup": [
+          70.5,
+          237,
+          22,
+          22
+        ],
+        "app": [
+          70.5,
+          237,
+          22,
+          22
+        ],
+        "delta": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "diffPct": 0
+      },
+      {
+        "label": "  count",
+        "mockup": [
+          158.9,
+          220,
+          59.1,
+          17.5
+        ],
+        "app": [
+          158.9,
+          220,
+          59.1,
+          17.5
+        ],
+        "delta": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "diffPct": 0
+      },
+      {
+        "label": "FilterPill 1",
+        "mockup": [
+          16,
+          290,
+          118.9,
+          40
+        ],
+        "app": [
+          16,
+          290,
+          118.9,
+          40
+        ],
+        "delta": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "diffPct": 0
+      },
+      {
+        "label": "FilterPill 2",
+        "mockup": [
+          142.9,
+          290,
+          125.2,
+          40
+        ],
+        "app": [
+          142.9,
+          290,
+          125.2,
+          40
+        ],
+        "delta": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "diffPct": 0
+      },
+      {
+        "label": "FilterPill 3",
+        "mockup": [
+          276,
+          290,
+          104.5,
+          40
+        ],
+        "app": [
+          276,
+          290,
+          104.5,
+          40
+        ],
+        "delta": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "diffPct": 0
+      },
+      {
+        "label": "topic BentoCard 1",
+        "mockup": [
+          16,
+          334,
+          173,
+          152
+        ],
+        "app": [
+          16,
+          334,
+          173,
+          152
+        ],
+        "delta": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "diffPct": 0.3
+      },
+      {
+        "label": "topic BentoCard 2",
+        "mockup": [
+          201,
+          334,
+          173,
+          152
+        ],
+        "app": [
+          201,
+          334,
+          173,
+          152
+        ],
+        "delta": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "diffPct": 0.3
+      },
+      {
+        "label": "topic BentoCard 3",
+        "mockup": [
+          16,
+          498,
+          173,
+          152
+        ],
+        "app": [
+          16,
+          498,
+          173,
+          152
+        ],
+        "delta": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "diffPct": 0
+      },
+      {
+        "label": "topic BentoCard 4",
+        "mockup": [
+          201,
+          498,
+          173,
+          152
+        ],
+        "app": [
+          201,
+          498,
+          173,
+          152
+        ],
+        "delta": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "diffPct": 0
+      },
+      {
+        "label": "topic BentoCard 5",
+        "mockup": [
+          16,
+          662,
+          173,
+          152
+        ],
+        "app": [
+          16,
+          662,
+          173,
+          152
+        ],
+        "delta": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "diffPct": 0
+      },
+      {
+        "label": "topic BentoCard 6",
+        "mockup": [
+          201,
+          662,
+          173,
+          152
+        ],
+        "app": [
+          201,
+          662,
+          173,
+          152
+        ],
+        "delta": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "diffPct": 0
+      },
+      {
+        "label": "  Stars",
+        "mockup": [
+          30,
+          456.6,
+          46,
+          14
+        ],
+        "app": [
+          30,
+          456.6,
+          46,
+          14
+        ],
+        "delta": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "diffPct": 0
+      },
+      {
+        "label": "  meta",
+        "mockup": [
+          155.6,
+          455.1,
+          19.4,
+          16.9
+        ],
+        "app": [
+          155.6,
+          455.1,
+          19.4,
+          16.9
+        ],
+        "delta": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "diffPct": 25.04
+      },
+      {
+        "label": "dock",
+        "mockup": [
+          16,
+          754,
+          358,
+          66
+        ],
+        "app": [
+          16,
+          754,
+          358,
+          66
+        ],
+        "delta": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "diffPct": 0
+      }
+    ]
+  },
+  {
+    "pair": "dock-home",
+    "mockup": "docs/design/buddy-v5/Buddy-03-Dunyo.html",
+    "app": "/home",
+    "png": "docs/plan/ui-v5/match/dock-home.png",
+    "diffPct": 0.013
+  },
+  {
+    "pair": "dock-darslar",
+    "mockup": "docs/design/buddy-v5/Buddy-04-Darslar.html",
+    "app": "/fan/matematika",
+    "png": "docs/plan/ui-v5/match/dock-darslar.png",
+    "diffPct": 0.009
+  }
+]
