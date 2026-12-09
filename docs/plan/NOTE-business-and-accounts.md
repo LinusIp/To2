@@ -203,3 +203,5 @@ nobody can pay yet. Payments are not built, and Payme/Click need a legal entity.
   - one trial per verified Telegram id or phone;
   - an install id per device;
   - account deletion on a web page too (a Google Play requirement).
+
+> **Update 8 Dec 2026:** accounts were decided (guest first, one account per child, parent consent under 16, no Free/Pro) and built on branch `claude/registration-13f111` — see `docs/plan/registration/plan.md` and `build-report.md`. The business model is still parked.

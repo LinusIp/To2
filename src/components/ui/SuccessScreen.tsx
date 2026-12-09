@@ -2,7 +2,7 @@
 // Success screen (v4 "Dars tugadi!", mockup Done): white ground, the cheering tutor floats, a gold title, one green
 // main button at the bottom (+ an optional secondary). Confetti is off under reduced motion / calm mode.
 import Link from "next/link";
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
 import TutorPortrait from "@/components/characters/TutorPortrait";
 
 const COLS = ["var(--color-xp)", "var(--color-brand)", "var(--color-success)", "var(--color-streak)", "var(--color-purple)"];
@@ -16,6 +16,7 @@ export default function SuccessScreen({
   art,
   primary,
   secondary,
+  extra,
 }: {
   title: string;
   subtitle: string;
@@ -24,6 +25,8 @@ export default function SuccessScreen({
   art?: string;
   primary: Action;
   secondary?: Action;
+  /** an optional card above the buttons (the guest's "Profil yarat" ask) */
+  extra?: ReactNode;
 }) {
   const conf = useMemo(
     () =>
@@ -63,6 +66,7 @@ export default function SuccessScreen({
       <div className="absolute inset-x-0 bottom-0 mx-auto flex max-w-[460px] flex-col px-gutter-lg pb-[max(28px,calc(16px+env(safe-area-inset-bottom)))] text-center text-ink">
         <div className="t-display text-xp-ink">{title}</div>
         <div className="mt-2 mb-section text-body leading-snug font-extrabold text-ink-2">{subtitle}</div>
+        {extra}
         <div className="flex flex-col gap-stack">
           {btn(primary, "btn btn-primary w-full")}
           {secondary && btn(secondary, "btn btn-ghost w-full")}

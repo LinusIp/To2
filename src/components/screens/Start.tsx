@@ -3,12 +3,14 @@
 // blinks): a returning learner goes straight to /home, a new visitor gets Welcome — the world of subject islands, the
 // wordmark, one line, and the ONE green "Boshlash". The splash paints html/body + the status bar brand blue while it
 // shows (no white flash), then hands the ground back to white. ?splash=hold keeps it (screenshots).
-// Not built: the mockup's "Menda hisob bor" — the app is guest-only, there is no account to sign in to yet
-// (docs/interfaces.md, To2-ui-ux: v4 screens → stubs).
+// Under it a quiet "Menda hisob bor" link → /kirish (accounts, docs/plan/registration/plan.md); new learners still start
+// as guests, so the main button stays "Boshlash". Hidden while accounts are off (production without an email provider).
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { MainButton } from "@/components/ui/Button";
+import { GhostButton, MainButton } from "@/components/ui/Button";
+import { ax } from "@/i18n/uz-auth";
+import { accountsOn } from "@/lib/client/auth";
 import { applyGround } from "@/lib/client/ground";
 import { useMe } from "@/lib/client/me";
 import { brand } from "@/config/brand";
@@ -24,16 +26,19 @@ export default function Start() {
   const router = useRouter();
   const load = useMe((s) => s.load);
   const [phase, setPhase] = useState<"splash" | "welcome">("splash");
+  const [canLogIn, setCanLogIn] = useState(false);
 
   useEffect(() => {
     const hold = new URLSearchParams(window.location.search).get("splash") === "hold";
     applyGround("brand");
     let alive = true;
     const min = new Promise((r) => setTimeout(r, SPLASH_MS));
-    void Promise.all([load(), min]).then(([u]) => {
+    // the account config is read during the splash, so «Menda hisob bor» doesn't pop in after Welcome shows
+    void Promise.all([load(), min, accountsOn()]).then(([u, , on]) => {
       if (!alive || hold) return;
       if (u) router.replace("/home");
       else {
+        setCanLogIn(on);
         applyGround("white");
         setPhase("welcome");
       }
@@ -45,7 +50,7 @@ export default function Start() {
   }, [load, router]);
 
   if (phase === "splash") return <Splash />;
-  return <Welcome />;
+  return <Welcome canLogIn={canLogIn} />;
 }
 
 export function Splash() {
@@ -63,7 +68,7 @@ export function Splash() {
   );
 }
 
-function Welcome() {
+function Welcome({ canLogIn }: { canLogIn: boolean }) {
   return (
     <Main className="flex min-h-dvh flex-col bg-sky md:flex-row" data-testid="welcome">
       <div className="relative h-[56dvh] min-h-[340px] overflow-hidden md:h-auto md:min-h-dvh md:flex-1">
@@ -82,6 +87,11 @@ function Welcome() {
           <MainButton href="/onboarding" data-testid="splash-cta">
             {sx.welcome.start}
           </MainButton>
+          {canLogIn && (
+            <GhostButton href="/kirish?next=/home" data-testid="splash-login">
+              {ax.welcomeLogin}
+            </GhostButton>
+          )}
           <Link href="/maxfiylik" className="ui-ring mx-auto inline-flex min-h-tap items-center px-2 text-[13px] font-extrabold text-mut underline">
             {t.landing.privacy}
           </Link>
