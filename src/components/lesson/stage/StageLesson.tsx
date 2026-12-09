@@ -783,6 +783,7 @@ export default function StageLesson({
             ask={ask.step}
             onSend={(v) => {
               setPicked(v);
+              setMicHint(null);
               run?.answer(v);
             }}
             disabled={st.activity === "thinking"}
@@ -830,10 +831,12 @@ export default function StageLesson({
           <QuestionField
             onSend={(q) => {
               setAsking(false);
+              setMicHint(null);
               void run?.question(q);
             }}
             onCancel={() => {
               setAsking(false);
+              setMicHint(null);
               run?.cancel();
             }}
           />
