@@ -4,6 +4,8 @@
 // Welcome — the teal stage with the subject islands and Blokbek, the headline, and the ONE black swipe bar "Boshlash"
 // (drag the knob or tap it → /onboarding). The splash and the stage paint html/body + the status bar teal (no flash).
 // ?splash=hold keeps the splash (screenshots).
+// First launch only: the owner's 10 s opening video (public/v5/intro, 9 Dec) plays while the learner loads, then the app
+// moves on (skip any time). Later opens, reduced motion and automated browsers get the quick splash; ?intro=1 forces it.
 // «Menda hisob bor» (→ /kirish, accounts: docs/plan/registration/plan.md) sits quietly next to the privacy link, only
 // while accounts are on (/api/auth/config email ≠ "off"); new learners still start as guests.
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
@@ -19,20 +21,49 @@ import { Main } from "@/components/ui/Landmark";
 import "./welcome-v5.css";
 
 const SPLASH_MS = 900;
+const INTRO_SEEN = "buddy.intro.v1"; // localStorage: the opening video was shown once
+const INTRO_START_MS = 3000; // the video must start within this, or the app moves on without it (slow network)
+const INTRO_MAX_MS = 12000; // hard ceiling for the whole opening
+
+function wantsIntro(q: URLSearchParams): boolean {
+  if (q.get("intro") === "1") return true;
+  if (q.get("intro") === "0" || navigator.webdriver) return false;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+  try {
+    return !localStorage.getItem(INTRO_SEEN);
+  } catch {
+    return false;
+  }
+}
 const ART = "/v5/welcome";
 const ISL = "/v5/islands"; // the owner's clay subject islands (9 Dec), replacing the mockup's voxel islands
 
 export default function Start() {
   const router = useRouter();
   const load = useMe((s) => s.load);
-  const [phase, setPhase] = useState<"splash" | "welcome">("splash");
+  const [phase, setPhase] = useState<"splash" | "intro" | "welcome">("splash");
   const [canLogIn, setCanLogIn] = useState(false);
+  const introDone = useRef<() => void>(() => {});
 
   useEffect(() => {
-    const hold = new URLSearchParams(window.location.search).get("splash") === "hold";
+    const q = new URLSearchParams(window.location.search);
+    const hold = q.get("splash") === "hold";
+    const intro = !hold && wantsIntro(q);
     applyGround("teal");
     let alive = true;
-    const min = new Promise((r) => setTimeout(r, SPLASH_MS));
+    // the opening video (first launch): the app waits for its end, a skip, or the time limits
+    const introEnd = intro
+      ? new Promise<void>((done) => {
+          introDone.current = done;
+          setTimeout(done, INTRO_MAX_MS);
+        }).then(() => {
+          try {
+            localStorage.setItem(INTRO_SEEN, "1");
+          } catch {}
+        })
+      : null;
+    if (intro) setPhase("intro");
+    const min = introEnd ?? new Promise((r) => setTimeout(r, SPLASH_MS));
     // the account config is read during the splash, so «Menda hisob bor» doesn't pop in after Welcome shows
     void Promise.all([load(), min, accountsOn()]).then(([u, , on]) => {
       if (!alive || hold) return;
@@ -48,6 +79,7 @@ export default function Start() {
     };
   }, [load, router]);
 
+  if (phase === "intro") return <Intro onDone={() => introDone.current()} />;
   if (phase === "splash") return <Splash />;
   return <Welcome canLogIn={canLogIn} />;
 }
@@ -62,6 +94,33 @@ export function Splash() {
       <div className="w5-load" role="progressbar" aria-label={wx.splash.loading}>
         <span />
       </div>
+    </Main>
+  );
+}
+
+/** The owner's opening video (first launch). Landscape art: on a phone it sits in the middle and the bands above and
+ *  below take the video's own sky colours (top / bottom edge), so there is no visible frame. Muted + playsInline so
+ *  phones autoplay it; if it can't start within INTRO_START_MS (slow network, data saver) the app moves on. */
+function Intro({ onDone }: { onDone: () => void }) {
+  const video = useRef<HTMLVideoElement>(null);
+  const done = useRef(onDone);
+  done.current = onDone;
+  useEffect(() => {
+    const v = video.current;
+    if (!v) return done.current();
+    const t = setTimeout(() => {
+      if (v.currentTime === 0) done.current();
+    }, INTRO_START_MS);
+    void v.play().catch(() => done.current());
+    return () => clearTimeout(t);
+  }, []);
+  return (
+    <Main className="w5-intro" data-testid="intro" aria-busy="true" aria-label={wx.intro.label}>
+      <video ref={video} src="/v5/intro/buddy-intro.mp4" poster="/v5/intro/buddy-intro-first.webp" muted playsInline autoPlay preload="auto" disablePictureInPicture onEnded={onDone} onError={onDone} aria-hidden />
+      <h1 translate="no">{brand.name.toLowerCase()}</h1>
+      <button type="button" className="w5-intro-skip ui-ring" onClick={onDone}>
+        {wx.intro.skip}
+      </button>
     </Main>
   );
 }
