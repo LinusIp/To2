@@ -36,6 +36,7 @@ export default function AskTutorPage() {
   const [report, setReport] = useState<ReportTarget | null>(null);
   const [canMic, setCanMic] = useState(false); // read after mount (the server can't know): no hydration mismatch
   const list = useRef<HTMLDivElement>(null);
+  const field = useRef<HTMLInputElement>(null);
   const seq = useRef(0);
   const asked = useRef(false);
   const tutor = v4Tutor(user?.characterId);
@@ -68,7 +69,10 @@ export default function AskTutorPage() {
 
   useEffect(() => {
     void load().then(() => {
-      const q = new URLSearchParams(window.location.search).get("q");
+      const sp = new URLSearchParams(window.location.search);
+      const q = sp.get("q");
+      // Ustoz's ask bar: the keyboard circle opens the chat ready for typing (?kb=1)
+      if (sp.get("kb") === "1") field.current?.focus();
       if (q && !asked.current) {
         asked.current = true;
         void ask(q);
@@ -146,7 +150,7 @@ export default function AskTutorPage() {
       >
         <label className="min-w-0 flex-1">
           <span className="sr-only">{sx.ask.placeholder}</span>
-          <input value={text} onChange={(e) => setText(e.target.value.slice(0, 500))} placeholder={sx.ask.placeholder} className="v4s-input h-[56px] rounded-[18px] text-[16px] font-extrabold" data-testid="ask-input" />
+          <input ref={field} value={text} onChange={(e) => setText(e.target.value.slice(0, 500))} placeholder={sx.ask.placeholder} className="v4s-input h-[56px] rounded-[18px] text-[16px] font-extrabold" data-testid="ask-input" />
         </label>
         {send ? (
           <button type="submit" disabled={busy || !text.trim()} aria-label={sx.ask.send} title={sx.ask.send} className="v4-press ui-ring grid h-14 w-14 flex-none place-items-center rounded-[18px] border-0 bg-cta text-white shadow-[0_4px_0_var(--color-cta-pressed)] disabled:opacity-60">

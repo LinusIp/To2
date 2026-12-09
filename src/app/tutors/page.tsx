@@ -1,19 +1,24 @@
 "use client";
-// "Ustoz" tab (design v4 Tutors): the title bar; the chosen tutor LIVE in 3D (TutorHero: idle, waves, lip-syncs) on a
-// sky panel, introducing themself — the greeting in a bubble and in their own voice; "Ustozing" — the three tutors as
-// cards (choosing saves at once, PATCH /api/user, and the new tutor waves + says hello); "Istalgan savolni ber" — ready
-// question chips that open /tutors/ask?q=… (the chat asks them at once); the ONE green
-// "<Name>dan so‘rash". The tutor introduces themself the first time the tab opens in a session and on every choice;
-// the speaker button replays it. Voice: the static greeting file, else the production cache (Ziyo's "happy" line is
-// cached, 0 credits); never a new TTS line from here — captions only then.
+// "Ustoz" tab — Buddy v5 (docs/design/buddy-v5/Buddy-05-Ustoz.html, 1:1; CSS: src/components/v5-tutor/v5-tutor.css).
+//   title "Ustoz" + the history circle (→ the chat);
+//   the mint stage: the chosen tutor's render (public/v5/tutor/<id>-stand.webp), the speech bubble with their greeting
+//     and, while they talk, "Gapiryapti" with a moving equaliser; the speaker circle stops the voice while they talk and
+//     replays the greeting otherwise (the voice preview);
+//   "Istalgan savolni ber": four chips in two rows ("Uy vazifamni tekshir" leads with a camera) → /tutors/ask?q=… (the
+//     chat asks it at once);
+//   "Ustozing": Ziyo · Lola · Blokbek cards — choosing saves at once (PATCH /api/user), the tutor hops and says hello;
+//     the chosen card has a 3 px ink ring and a black tick;
+//   the black ask bar "<Tutor>dan so‘rash" (mic in a teal circle → the chat; the keyboard circle → the chat, typing).
+// The tutor introduces themself the first time the tab opens in a session and on every choice. Voice: the static
+// greeting file, else the production cache; never a new TTS line from here (captions only then).
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { MainButton } from "@/components/ui/Button";
-import { Icon } from "@/components/ui/icons";
-import { TopHud } from "@/components/ui/v4";
+import { RoundButton } from "@/components/ui/RoundButton";
+import { Icon5 } from "@/components/ui/icons5";
 import { toast } from "@/components/ui/Toast";
-import TutorHero from "@/components/characters/TutorHero";
-import { tutorArt, v4Tutor, type TripoTutor } from "@/components/screens/art";
+import { TutorIcon } from "@/components/v5-tutor/icons";
+import { v5Face, v5Stand, V5_TUTORS, V5_TUTOR_TONE } from "@/components/v5-tutor/art";
+import { v4Tutor, type TripoTutor } from "@/components/screens/art";
 import { getCharacter } from "@/config/characters";
 import { useMe } from "@/lib/client/me";
 import { readPref } from "@/lib/client/prefs";
@@ -22,15 +27,16 @@ import { greetingApiAllowed, greetingClip } from "@/lib/audio/greetings";
 import type { PublicUser } from "@/lib/server/repo";
 import { t } from "@/i18n/uz";
 import { ui } from "@/i18n/uz-ui";
-import { sx } from "@/i18n/uz-screens";
+import { tv } from "@/i18n/uz-v5-tutor";
+import "@/components/v5-tutor/v5-tutor.css";
 
-const ORDER: TripoTutor[] = ["ziyo", "lola", "blokbek"];
 const INTRO_KEY = "to2:tutor-intro";
+const EQ = [6, 12, 8, 14, 5];
 
 export default function TutorsPage() {
   const { user, load, setUser } = useMe();
   const [busy, setBusy] = useState(false);
-  const [wave, setWave] = useState(0);
+  const [hop, setHop] = useState(0);
   const [speech, setSpeech] = useState<Speech | null>(null);
   const turn = useRef(0);
   useEffect(() => {
@@ -39,10 +45,10 @@ export default function TutorsPage() {
   const tutor = v4Tutor(user?.characterId);
   const ch = getCharacter(tutor);
 
-  /** wave + say hello (the voice when there is a cached one; the bubble always shows the line) */
+  /** hop + say hello (the voice when there is a cached one; the bubble always shows the line) */
   const introduce = useCallback((id: TripoTutor) => {
     unlockAudio();
-    setWave((w) => w + 1);
+    setHop((h) => h + 1);
     const my = ++turn.current;
     const c = getCharacter(id);
     const muted = readPref("sound", "1") === "0";
@@ -56,6 +62,14 @@ export default function TutorsPage() {
       void s.ended.then(() => my === turn.current && setSpeech(null));
     });
   }, []);
+
+  const hush = () => {
+    turn.current++;
+    setSpeech((old) => {
+      old?.stop();
+      return null;
+    });
+  };
 
   // the first visit in a session: the tutor introduces themself
   useEffect(() => {
@@ -91,68 +105,97 @@ export default function TutorsPage() {
     }
   };
 
+  const talking = !!speech;
   return (
-    <div>
-      <TopHud title={sx.tutors.title} className="sticky top-0 z-20" />
-      {/* the stage: the live tutor, the greeting bubble, replay */}
-      {/* ≈ 260 px (v4 Tutors: a 250 px hero), down to 216 px on short phones, so the question chips + the tutor cards sit
-          above the sticky CTA (360×800 included) */}
-      <section className="relative h-[clamp(216px,calc(100dvh-584px),260px)] overflow-hidden bg-sky-soft" aria-label={sx.tutors.chosen(ch.name)}>
-        <span aria-hidden className="absolute top-[40px] right-[-12px] h-8 w-32 rounded-sm bg-card/70" />
-        <span aria-hidden className="absolute top-[150px] left-[-16px] h-6 w-24 rounded-sm bg-card/70" />
-        <span aria-hidden className="absolute inset-x-0 bottom-0 h-[34px] bg-world-grass shadow-[inset_0_6px_0_var(--color-node-now-grass)]" />
-        <div className="absolute right-[4%] bottom-[8px] aspect-[3/4] h-[calc(100%-24px)]" data-testid="tutor-hero">
-          <TutorHero id={tutor} speaking={speech} wave={wave} className="h-full w-full" />
-        </div>
-        <div className="absolute top-4 left-3 max-w-[52%]" aria-live="polite">
-          <p className="pop-in m-0 rounded-tile border-2 border-line bg-card px-3.5 py-2.5 text-[14px] leading-snug font-extrabold text-ink" data-testid="greeting-bubble">
-            {ch.hi}
-          </p>
-        </div>
-        <button type="button" onClick={() => introduce(tutor)} aria-label={sx.onb.hear(ch.name)} title={sx.onb.hear(ch.name)} className="v4s-icon-btn v4-press ui-ring absolute top-3 right-3" data-testid="tutor-hear">
-          <Icon name="speaker" size={20} />
-        </button>
+    <div className="v5t v5t-tutor">
+      <header className="v5t-title">
+        <h1>{tv.tutor.title}</h1>
+        <RoundButton tone="line" icon={<TutorIcon name="history" size={20} />} label={tv.tutor.history} href="/tutors/ask" />
+      </header>
+
+      <section className="v5-bento v5t-stage" data-tone="mint" aria-label={tv.tutor.stage(ch.name)}>
+        <span className="v5t-floor" aria-hidden />
+        <img key={`${tutor}-${hop}`} className="v5t-stand" data-hop={hop > 1 ? "" : undefined} src={v5Stand(tutor)} height={572} alt={ch.name} fetchPriority="high" data-testid="tutor-hero" />
+        <p className="v5t-speech" aria-live="polite" data-testid="greeting-bubble">
+          {ch.hi}
+          {talking && (
+            <span className="v5t-live">
+              <span className="v5t-eq" aria-hidden>
+                {EQ.map((h, i) => (
+                  <i key={i} style={{ height: h }} />
+                ))}
+              </span>
+              {tv.tutor.live}
+            </span>
+          )}
+        </p>
+        <RoundButton
+          tone="line"
+          className="v5t-mute"
+          icon={<TutorIcon name="speaker" size={20} />}
+          label={talking ? tv.tutor.mute : tv.tutor.hear(ch.name)}
+          onClick={() => (talking ? hush() : introduce(tutor))}
+          testId="tutor-hear"
+        />
       </section>
-      <div className="px-4 pt-4 pb-4">
-        {/* "Istalgan savolni ber": a few ready questions (each opens the chat and asks it at once) */}
-        <h2 id="tutor-chips" className="m-0 text-[18px] font-black">
-          {sx.tutors.askAny}
-        </h2>
-        <ul aria-labelledby="tutor-chips" className="m-0 mt-2.5 flex list-none flex-wrap gap-2 p-0" data-testid="tutor-chips">
-          {sx.tutors.chips.map((q) => (
-            <li key={q}>
-              <Link
-                href={`/tutors/ask?q=${encodeURIComponent(q)}`}
-                className="v4-press ui-ring flex min-h-tap items-center rounded-[14px] border-2 border-edge bg-card px-3 py-2 text-[14px] leading-tight font-extrabold max-[374px]:text-[13px] text-ink no-underline shadow-2"
-                data-testid="tutor-chip"
-              >
-                {q}
+
+      <section className="v5t-ask" aria-labelledby="tutor-chips">
+        <div className="v5-sec">
+          <h2 id="tutor-chips" className="v5-sec-title">
+            {tv.tutor.askAny}
+          </h2>
+        </div>
+        <ul className="v5t-chips" aria-labelledby="tutor-chips" data-testid="tutor-chips">
+          {tv.tutor.chips.map((c) => (
+            <li key={c.q}>
+              <Link href={`/tutors/ask?q=${encodeURIComponent(c.q)}`} className={`v5t-chip v5t-tone-${c.tone} ui-ring`} data-testid="tutor-chip">
+                {"camera" in c && c.camera && <TutorIcon name="camera" size={16} />}
+                {c.q}
               </Link>
             </li>
           ))}
         </ul>
-        <h2 id="tutor-pick" className="m-0 mt-5 text-[18px] font-black">
-          {sx.tutors.yours}
-        </h2>
-        <div role="radiogroup" aria-labelledby="tutor-pick" className="mt-3 grid grid-cols-3 gap-2.5">
-          {ORDER.map((id) => {
+      </section>
+
+      <section className="v5t-who" aria-labelledby="tutor-pick">
+        <div className="v5-sec">
+          <h2 id="tutor-pick" className="v5-sec-title">
+            {tv.tutor.yours}
+          </h2>
+        </div>
+        <div role="radiogroup" aria-labelledby="tutor-pick" className="v5t-trio">
+          {V5_TUTORS.map((id) => {
             const on = id === tutor;
             return (
-              <button key={id} type="button" role="radio" aria-checked={on} onClick={() => void choose(id)} className="v4s-pick v4-press ui-ring flex-col gap-1 px-2 py-3 text-center">
-                <img src={tutorArt(id, "idle_face")} alt="" width={68} height={68} className="v4-avatar" style={{ width: 68, height: 68 }} />
-                <b className="v4s-pick-name text-[16px] font-black">{getCharacter(id).name}</b>
-                <span className="text-[12px] leading-tight font-extrabold text-mut max-[374px]:text-[11px]">{sx.tutors.short[id]}</span>
+              <button key={id} type="button" role="radio" aria-checked={on} onClick={() => void choose(id)} className="v5-bento v5t-tmini ui-ring" data-tone={V5_TUTOR_TONE[id]}>
+                <span className="v5t-face">
+                  <img src={v5Face(id)} width={212} height={212} alt="" />
+                </span>
+                <b translate="no">{getCharacter(id).name}</b>
+                <span className="v5t-trait">{tv.tutor.trait[id]}</span>
+                {on && (
+                  <span className="v5t-tick" aria-hidden>
+                    <Icon5 name="check" size={12} />
+                  </span>
+                )}
               </button>
             );
           })}
         </div>
-        {/* QA #6: the ONE button never hides behind the tab bar — on short phones it sticks just above it. The band is the
-            page's ground with a short fade on top (B P2-5), so it never reads as a white box over the cards / grey tablet ground */}
-        <div className="relative -mx-4 mt-4 bg-ground px-4 pt-1 pb-1 before:pointer-events-none before:absolute before:inset-x-0 before:-top-4 before:h-4 before:bg-linear-to-t before:from-ground before:to-transparent max-md:sticky max-md:bottom-[calc(var(--tabbar-h,84px)+4px)] md:bg-transparent md:before:hidden">
-          <MainButton href="/tutors/ask" icon={<Icon name="mic" size={20} />} data-testid="ask-tutor">
-            {sx.tutors.ask(ch.name)}
-          </MainButton>
-        </div>
+      </section>
+
+      <span className="v5t-spacer" aria-hidden />
+      {/* the one black pill: talk to the tutor (the chat); the keyboard opens it ready for typing */}
+      <div className="v5t-talk">
+        <Link href="/tutors/ask" className="v5t-talk-main ui-ring" data-testid="ask-tutor">
+          <span className="v5t-mic" aria-hidden>
+            <TutorIcon name="mic" size={22} />
+          </span>
+          <span>{tv.tutor.ask(ch.name)}</span>
+        </Link>
+        <Link href="/tutors/ask?kb=1" className="v5t-kb ui-ring" aria-label={tv.tutor.type} title={tv.tutor.type}>
+          <TutorIcon name="keyboard" size={20} />
+        </Link>
       </div>
     </div>
   );

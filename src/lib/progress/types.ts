@@ -68,6 +68,8 @@ export interface StreakView {
   doneToday: boolean;
   /** Mon..Sun of this Tashkent week: a day with learning */
   week: boolean[];
+  /** Mon..Sun of this Tashkent week: the XP earned that day (0 for days ahead; Profil "Bu hafta") */
+  weekXp: number[];
 }
 
 export interface ProgressSnapshot {

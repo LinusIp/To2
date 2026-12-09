@@ -267,7 +267,9 @@ export const space = {
   "tile-lg": "80px", // the big practice answer tiles
   header: "64px", // top HUD / screen header row
   tab: "48px", // one dock item (icon circle)
-  tabbar: "66px", // the floating dock (without its 24 px bottom inset / safe area)
+  // the floating dock (without its 24 px bottom inset / safe area). Not named "tabbar": Tailwind would turn that into a
+  // `pb-tabbar` utility (66 px) that shadows the shared @utility pb-tabbar (dock footprint + 20 px clear)
+  "dock-h": "66px",
   // ── v5 ──
   "dock-x": "16px", // the dock's side inset
   "dock-y": "24px", // the dock's bottom inset (+ safe area)

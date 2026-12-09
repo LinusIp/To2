@@ -18,7 +18,16 @@ test("Ustoz: 'Istalgan savolni ber' chips open the chat with the question", asyn
   await page.goto("/tutors");
   const chips = page.getByTestId("tutor-chip");
   await expect(chips).toHaveCount(4);
-  for (const c of await chips.all()) expect((await c.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  // v5 (Buddy-05-Ustoz.html): the chips are 40 px pills whose ::before reaches 2 px above and below — a 44 px target,
+  // like the shared FilterPill
+  for (const c of await chips.all()) {
+    const h = (await c.boundingBox())!.height;
+    const reach = await c.evaluate((el) => {
+      const b = getComputedStyle(el, "::before");
+      return b.position === "absolute" ? -parseFloat(b.top) - parseFloat(b.bottom) : 0;
+    });
+    expect(h + reach).toBeGreaterThanOrEqual(44);
+  }
   // the stage is ≤ 260 px, so the tutor cards end above the sticky CTA
   const stage = await page.getByRole("region", { name: /tanlangan ustoz/ }).boundingBox();
   expect(stage!.height).toBeLessThanOrEqual(260);
