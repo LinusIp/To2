@@ -843,6 +843,87 @@ describe("barge-in", () => {
     expect((await run.done).right).toBe(1);
   });
 
+  it("an answer mic freezes the tutor's voice BEFORE recording (never records him), the answer stops that line", async () => {
+    const f = fake({ speechTicks: 40 });
+    const run = runLesson(script([ASK]), f.stage, f.io);
+    await until(run, (s) => !!s.ask && f.spoken.length > 0 && !f.spoken.at(-1)!.finished); // the question is still being said
+    const q = f.spoken.at(-1)!;
+    expect(q.paused).toBe(false);
+    expect(run.listenAnswer()).toBe(true);
+    expect(q.paused).toBe(true); // frozen before the screen opens the mic
+    expect(f.log).toContain("board.paused:true");
+    expect(run.state().activity).toBe("listening");
+    run.resume(); // a resume (app back / sheet closed) never thaws the line while the mic is open
+    expect(q.paused).toBe(true);
+    run.answer("5/6");
+    await until(run, (s) => s.right === 1);
+    expect(q.stopped).toBe(true); // the rest of the question is never said over the reply
+    expect(f.log).toContain("board.paused:false");
+    expect((await run.done).right).toBe(1);
+  });
+
+  it("an answer mic that heard nothing: endListen goes on mid-line; an STT error there keeps it frozen until dismissed", async () => {
+    const f = fake({ speechTicks: 40 });
+    const run = runLesson(script([ASK]), f.stage, f.io);
+    await until(run, (s) => !!s.ask && f.spoken.length > 0 && !f.spoken.at(-1)!.finished);
+    const q = f.spoken.at(-1)!;
+    run.listenAnswer();
+    run.endListen();
+    expect(q.paused).toBe(false);
+    expect(q.stopped).toBe(false);
+    run.listenAnswer();
+    run.reportError("stt-timeout"); // the tutor is still mid-question: it is an answer error
+    expect(run.state().error).toMatchObject({ reason: "stt-timeout", context: "answer", retry: "speak" });
+    expect(q.paused).toBe(true);
+    expect(q.stopped).toBe(false);
+    run.dismissError({ resume: false }); // "Yozib javob berish": stays frozen for the keypad
+    expect(run.state().error).toBeNull();
+    expect(q.paused).toBe(true);
+    run.reportError("stt-failed");
+    run.dismissError(); // "Darsga qaytish": the question goes on from where it froze
+    expect(q.paused).toBe(false);
+    run.answer("5/6");
+    expect((await run.done).right).toBe(1);
+  });
+
+  it("no answer mic outside the main lesson (an interruption answer playing keeps st.ask, but the voice is a question)", async () => {
+    const f = fake({ speechTicks: 30, answer: [{ kind: "say", id: "n1", text: "Chunki shunday." }] });
+    const run = runLesson(script([ASK]), f.stage, f.io);
+    await until(run, (s) => s.status === "awaiting");
+    run.bargeIn();
+    void run.question("Nega?");
+    await until(run, (s) => s.status === "answering");
+    expect(run.state().ask).not.toBeNull(); // the open question stays…
+    expect(run.listenAnswer()).toBe(false); // …but the mic is not an answer mic here
+    expect(run.bargeIn()).toBe(true); // it is a (nested) question: the answer's voice freezes
+    run.cancel();
+    run.stop();
+  });
+
+  it("an LLM error with 'type instead' keeps the lesson frozen; a typed question then gets its answer", async () => {
+    const f = fake();
+    let fail = true;
+    const answer = f.io.interrupt!;
+    f.io.interrupt = async (req) => {
+      if (fail) throw new Error("tutor 502");
+      return answer(req);
+    };
+    const run = runLesson(LESSON(), f.stage, f.io);
+    await until(run, (s) => s.index === 1);
+    run.bargeIn();
+    await run.question("Nega?");
+    expect(run.state().error?.reason).toBe("llm-failed");
+    run.dismissError({ resume: false });
+    expect(run.state()).toMatchObject({ error: null, status: "listening" });
+    for (let i = 0; i < 10; i++) await tick();
+    expect(f.log).not.toContain("say:main:Tamom.");
+    fail = false;
+    await run.question("Nega oltiga?");
+    await until(run, (s) => s.status === "checking");
+    run.continue();
+    expect((await run.done).finished).toBe(true);
+  });
+
   it("classifyError maps fetch / abort / stream errors", () => {
     expect(classifyError(Object.assign(new Error("x"), { name: "AbortError" }))).toBe("llm-timeout");
     expect(classifyError(new TypeError("Failed to fetch"))).toBe("offline");
