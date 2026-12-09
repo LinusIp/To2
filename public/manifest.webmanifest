@@ -6,8 +6,8 @@
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#f3f6fe",
-  "theme_color": "#2563eb",
+  "background_color": "#fbf8f2",
+  "theme_color": "#fbf8f2",
   "icons": [
     { "src": "/characters/blokbek_idle_face.png", "sizes": "240x240", "type": "image/png", "purpose": "any" }
   ]

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 
 /** v1 pill chip (globals.css .chip, restyled to v4: white, 2 px line, 3 px edge); `soft` = small brand-tinted tag.
@@ -29,6 +30,59 @@ export function Pill({ icon, tone = "default", surface = "card", srLabel, classN
       ) : (
         children
       )}
+    </span>
+  );
+}
+
+/* ───────────── v5 ───────────── */
+
+/**
+ * v5 filter pill: 40 px white with a 1 px line (44 px hit area); `active` = ink with white text. A button with
+ * aria-pressed, or — with `href` — a link with aria-current="page". `count` is shown after a middle dot ("Hammasi · 10").
+ * Put a row of them in <FilterRow label="…">.
+ */
+export function FilterPill({ active = false, count, href, onClick, icon, className = "", children }: { active?: boolean; count?: number; href?: string; onClick?: () => void; icon?: ReactNode; className?: string; children: ReactNode }) {
+  const c = `v5-pill ui-ring no-underline ${className}`.trim();
+  const inner = (
+    <>
+      {icon}
+      <span>{children}</span>
+      {count != null && (
+        <span className="v5-pill-count">
+          <span aria-hidden>· </span>
+          {count}
+        </span>
+      )}
+    </>
+  );
+  if (href)
+    return (
+      <Link href={href} className={c} aria-current={active ? "page" : undefined} onClick={onClick}>
+        {inner}
+      </Link>
+    );
+  return (
+    <button type="button" className={c} aria-pressed={active} onClick={onClick}>
+      {inner}
+    </button>
+  );
+}
+
+/** a horizontally scrolling row of FilterPills (8 px gap), named for screen readers */
+export function FilterRow({ label, className = "", children }: { label: string; className?: string; children: ReactNode }) {
+  return (
+    <div role="group" aria-label={label} className={`no-scrollbar -mx-gutter flex gap-2 overflow-x-auto px-gutter py-0.5 ${className}`}>
+      {children}
+    </div>
+  );
+}
+
+/** v5 info pill (not a button): "⚡ 1 031", "Matematika ▾" look — white + 1 px line, Outfit 600 15 */
+export function InfoPill({ icon, className = "", children, ...rest }: ComponentProps<"span"> & { icon?: ReactNode }) {
+  return (
+    <span className={`v5-pill ${className}`.trim()} {...rest}>
+      {icon}
+      {children}
     </span>
   );
 }
