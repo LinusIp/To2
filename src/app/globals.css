@@ -981,13 +981,16 @@ html[data-calm] .pulse-current { animation: none !important; }
 /* ── v5 dock (TabShell in the root layout, phones): a floating ink pill, 16 px from the sides and 24 px above the bottom
    (+ the safe area), 66 px tall. Items are 48 px icon circles in paper at 62 % (7:1 on ink); the active tab grows into
    a teal pill with its icon + label in ink (6.8:1). Inactive labels stay in the DOM for screen readers (.sr-only). ── */
-.dock { position: fixed; z-index: 30; left: max(var(--spacing-dock-x), env(safe-area-inset-left)); right: max(var(--spacing-dock-x), env(safe-area-inset-right)); bottom: max(var(--spacing-dock-y), calc(8px + env(safe-area-inset-bottom))); min-height: var(--spacing-tabbar); padding: 9px; box-sizing: border-box; border-radius: var(--radius-tabbar); background: var(--color-ink); box-shadow: var(--shadow-dock); display: flex; align-items: center; justify-content: space-between; gap: 4px; --ring: var(--color-teal); }
-.dock a { display: grid; place-items: center; flex: none; min-width: var(--spacing-tab); height: var(--spacing-tab); border-radius: var(--radius-pill); color: color-mix(in srgb, var(--color-paper) 62%, transparent); text-decoration: none; transition: transform var(--dur-press) ease, background var(--dur-fast) ease; }
-.dock a[aria-current="page"] { display: flex; align-items: center; gap: 8px; padding: 0 18px 0 14px; background: var(--color-teal); color: var(--color-ink); font-family: var(--font-head); font-weight: 600; font-size: var(--text-tab); white-space: nowrap; }
-.dock a:active { transform: scale(0.97); }
-@media (hover: hover) { .dock a:not([aria-current="page"]):hover { color: var(--color-paper); } }
-html[data-contrast] .dock a { color: var(--color-paper); }
-html[data-big] .dock a { height: var(--spacing-tap-lg); min-width: var(--spacing-tap-lg); }
+/* in the components layer so Tailwind utilities on the element (md:hidden) win */
+@layer components {
+  .dock { position: fixed; z-index: 30; left: max(var(--spacing-dock-x), env(safe-area-inset-left)); right: max(var(--spacing-dock-x), env(safe-area-inset-right)); bottom: max(var(--spacing-dock-y), calc(8px + env(safe-area-inset-bottom))); min-height: var(--spacing-tabbar); padding: 9px; box-sizing: border-box; border-radius: var(--radius-tabbar); background: var(--color-ink); box-shadow: var(--shadow-dock); display: flex; align-items: center; justify-content: space-between; gap: 4px; --ring: var(--color-teal); }
+  .dock a { display: grid; place-items: center; flex: none; min-width: var(--spacing-tab); height: var(--spacing-tab); border-radius: var(--radius-pill); color: rgba(251, 248, 242, 0.62); /* paper 62 % */ text-decoration: none; transition: transform var(--dur-press) ease, background var(--dur-fast) ease; }
+  .dock a[aria-current="page"] { display: flex; align-items: center; gap: 8px; padding: 0 18px 0 14px; background: var(--color-teal); color: var(--color-ink); font-family: var(--font-head); font-weight: 600; font-size: var(--text-tab); white-space: nowrap; }
+  .dock a:active { transform: scale(0.97); }
+  @media (hover: hover) { .dock a:not([aria-current="page"]):hover { color: var(--color-paper); } }
+  html[data-contrast] .dock a { color: var(--color-paper); }
+  html[data-big] .dock a { height: var(--spacing-tap-lg); min-width: var(--spacing-tap-lg); }
+}
 /* sidebar rail (tablet / desktop): paper, a 1 px line; links are 48 px pills, the current one teal with ink text */
 .app-sidebar { background: var(--color-paper); }
 .side-link { color: var(--color-ink-2); border-radius: var(--radius-pill); font-family: var(--font-head); font-weight: 600; transition: transform var(--dur-press) ease; }
@@ -1117,7 +1120,7 @@ html[data-calm] :is(.btn, .btn-primary):active:not(:disabled),
 .v4-press { transition: transform var(--dur-press) ease, box-shadow var(--dur-press) ease; cursor: pointer; }
 .v4-press:active, .v4-press[data-force="pressed"] { transform: translateY(var(--press, var(--press-md))); box-shadow: 0 0 0 transparent !important; }
 /* the top HUD: 64 px white bar with a 2 px bottom line (scene = no bar, chips float over the art) */
-.v4-hud { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: var(--spacing-header); padding: env(safe-area-inset-top) 14px 0; box-sizing: border-box; background: var(--color-card); border-bottom: 2px solid var(--color-line); }
+.v4-hud { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: var(--spacing-header); padding: env(safe-area-inset-top) 14px 0; box-sizing: border-box; background: var(--color-ground); border-bottom: 1px solid var(--color-line); }
 .v4-hud.scene { background: transparent; border-bottom: 0; padding-top: calc(14px + env(safe-area-inset-top)); }
 .v4-stat { display: inline-flex; align-items: center; gap: 5px; min-height: var(--spacing-tap); padding: 0 6px; font-weight: 900; font-size: var(--text-pill); border-radius: var(--radius-sm); white-space: nowrap; }
 .v4-stat[data-kind="streak"] { color: var(--color-streak-ink); }
@@ -1128,7 +1131,7 @@ html[data-calm] :is(.btn, .btn-primary):active:not(:disabled),
 .v4-flag { display: inline-flex; align-items: center; gap: 8px; height: var(--spacing-tap); padding: 0 10px 0 6px; border-radius: 12px; border: 2px solid var(--color-line); background: var(--color-card); box-shadow: 0 var(--press-sm) 0 var(--color-line); color: var(--color-ink); font-weight: 900; font-size: var(--text-small); --press: var(--press-sm); }
 .v4-flag-glyph { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; background: var(--subj, var(--color-brand)); color: var(--color-white); font-weight: 900; font-size: 13px; }
 /* screen header: back · title · right slot */
-.v4-header { display: flex; align-items: center; gap: 6px; min-height: var(--spacing-header); padding: env(safe-area-inset-top) 12px 0; box-sizing: border-box; border-bottom: 2px solid var(--color-line); background: inherit; }
+.v4-header { display: flex; align-items: center; gap: 6px; min-height: var(--spacing-header); padding: env(safe-area-inset-top) 12px 0; box-sizing: border-box; border-bottom: 1px solid var(--color-line); background: inherit; }
 /* lesson / practice header: ✕ · progress · right slot */
 .v4-lesson-head { display: flex; align-items: center; gap: 10px; padding: calc(12px + env(safe-area-inset-top)) 16px 0 10px; }
 .v4-lesson-head.scene { gap: 12px; padding-left: 14px; padding-right: 14px; }
@@ -1272,10 +1275,10 @@ html[data-calm] .v4s-float { animation: none !important; }
 .v5-pill[aria-pressed="true"], .v5-pill[aria-current="page"], .v5-pill[aria-checked="true"], .v5-pill.ink { background: var(--color-ink); color: var(--color-white); box-shadow: none; }
 .v5-pill-count { font-variant-numeric: tabular-nums; }
 /* bento card: r28, 14 px padding, flat colour (the four-colour rotation lives in ui/Bento.tsx); text is always ink */
-.v5-bento { position: relative; display: block; box-sizing: border-box; padding: var(--spacing-bento); border-radius: var(--radius-card); overflow: hidden; color: var(--color-ink); text-decoration: none; background: var(--bento-bg, var(--color-cyan)); --bento-meta: color-mix(in srgb, var(--color-ink) 72%, transparent); }
+.v5-bento { position: relative; display: block; box-sizing: border-box; padding: var(--spacing-bento); border-radius: var(--radius-card); overflow: hidden; color: var(--color-ink); text-decoration: none; background: var(--bento-bg, var(--color-cyan)); --bento-meta: rgba(22, 26, 25, 0.72); } /* ink 72 % */
 :is(a, button).v5-bento { width: 100%; border: 0; text-align: left; font: inherit; cursor: pointer; transition: transform var(--dur-press) ease; }
 .v5-bento[data-tone="cyan"] { --bento-bg: var(--color-cyan); }
-.v5-bento[data-tone="teal"] { --bento-bg: var(--color-teal); --bento-meta: color-mix(in srgb, var(--color-ink) 82%, transparent); } /* 72 % ink is 4.3:1 on teal */
+.v5-bento[data-tone="teal"] { --bento-bg: var(--color-teal); --bento-meta: rgba(22, 26, 25, 0.82); } /* 72 % ink is 4.3:1 on teal */
 .v5-bento[data-tone="mint"] { --bento-bg: var(--color-mint); }
 .v5-bento[data-tone="sand"] { --bento-bg: var(--color-sand); }
 .v5-bento[data-tone="cyan-soft"] { --bento-bg: var(--color-cyan-soft); }
