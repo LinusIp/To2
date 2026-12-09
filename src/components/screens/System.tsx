@@ -70,16 +70,31 @@ export function OfflineScreen({ lessons, retry }: { lessons?: Act; retry?: Act }
   );
 }
 
-export function AIErrorScreen({ tutorId, cast, speak, type }: { tutorId?: string | null; cast?: StageCast; speak: Act; type: Act }) {
+/**
+ * The tutor couldn't hear / answer. `title` / `text` override the default "didn't hear" copy (the lesson says why:
+ * STT, timeout, offline, LLM); `back` adds a third action ("Darsga qaytish": the lesson goes on where it paused).
+ */
+export function AIErrorScreen({ tutorId, cast, speak, type, back, title, text }: { tutorId?: string | null; cast?: StageCast; speak: Act; type: Act; back?: Act; title?: string; text?: string }) {
   const id = v4Tutor(tutorId);
   return (
     <StateScreen
       testId="ai-error"
       art={<img src={cast?.art.think ?? tutorArt(id, "think1")} alt="" width={200} height={200} className="h-[200px] w-auto" />}
-      title={sx.system.aiTitle(cast?.name ?? getCharacter(id).name)}
-      text={sx.system.aiText}
+      title={title ?? sx.system.aiTitle(cast?.name ?? getCharacter(id).name)}
+      text={text ?? sx.system.aiText}
       primary={primary(speak)}
-      secondary={secondary(type)}
+      secondary={
+        back ? (
+          <>
+            {secondary(type)}
+            <GhostButton tone="text" block href={back.href} onClick={back.onClick} data-testid="ai-error-back">
+              {back.label}
+            </GhostButton>
+          </>
+        ) : (
+          secondary(type)
+        )
+      }
     />
   );
 }

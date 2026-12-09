@@ -598,7 +598,7 @@ export async function stopListening() {
   set({ caption: T.lesson.thinking });
   try {
     const fd = new FormData();
-    fd.append("audio", rec.blob, "q.webm");
+    fd.append("audio", rec.blob, `q.${rec.ext}`);
     const r = await fetch("/api/stt", { method: "POST", body: fd });
     const j = (await r.json()) as { text?: string };
     const text = (j.text ?? "").trim();

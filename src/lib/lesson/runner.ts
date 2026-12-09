@@ -19,6 +19,8 @@
 //           layer, then asks "Tushunarli bo'ldimi?" → continue() clears the note and resumes the main lesson at the
 //           step it stopped in, from the first chalk command not yet on the board; explainAgain() asks for a simpler
 //           answer. A question during the answer replaces the answer (nesting max 1, player.ts).
+// - voice answers: listenAnswer() freezes the voice + chalk BEFORE the mic records an answer to the open question (the
+//           tutor's own voice is never recorded); answer() takes it, endListen() goes on where it froze.
 // - calm mode: no big gestures (tutor.setCalm also damps motion). The camera never moves (one framing per lesson).
 // - resume after refresh: io.save(checkpoint) at every step; runLesson(…, { from }) rebuilds the board instantly
 //   (stateBeforeStep) and continues there.
@@ -230,12 +232,14 @@ export interface RunnerState {
 /**
  * Why the tutor couldn't go on (→ AIErrorScreen):
  * - "stt-failed"       /api/stt failed (the screen reports it with reportError)
+ * - "stt-timeout"      /api/stt gave no answer within the client limit (src/lib/audio/transcribe.ts)
+ * - "stt-busy"         /api/stt said "too many requests" (429)
  * - "empty-transcript" the mic heard nothing usable (reported by the screen)
  * - "llm-timeout"      the answer took too long (interruptVia: no step within 34 s, or the stream silent for 20 s)
  * - "offline"          no network
  * - "llm-failed"       the server answered with an error / a broken stream with nothing in it
  */
-export type RunnerErrorReason = "stt-failed" | "empty-transcript" | "llm-timeout" | "offline" | "llm-failed";
+export type RunnerErrorReason = "stt-failed" | "stt-timeout" | "stt-busy" | "empty-transcript" | "llm-timeout" | "offline" | "llm-failed";
 
 export interface RunnerError {
   reason: RunnerErrorReason;
@@ -306,6 +310,13 @@ export interface LessonRun {
   bargeIn(): boolean;
   /** mic released without a question: resume exactly where it froze */
   cancel(): void;
+  /**
+   * The mic opens for an ANSWER to the open question (no barge-in): voice + chalk freeze first, so the tutor's own
+   * voice is never recorded. false = not now (no open question / held / not in the main lesson).
+   */
+  listenAnswer(): boolean;
+  /** the answer mic closed without an answer (nothing heard, cancelled): voice + chalk go on where they froze */
+  endListen(): void;
   /** the learner's question (STT text or typed) */
   question(text: string): Promise<void>;
   /** [Davom et] */
@@ -319,8 +330,12 @@ export interface LessonRun {
   reportError(reason: RunnerErrorReason): void;
   /** AIErrorScreen primary button: speak again (mic re-opens, the runner keeps listening) / send the same question again */
   retry(): Promise<void>;
-  /** AIErrorScreen text button ("Yozib yuboraman") or close: clear the error; a question error resumes the lesson */
-  dismissError(): void;
+  /**
+   * Clear the error. Default ("Darsga qaytish"): a question error resumes the lesson, an answer error lets the tutor go
+   * on. `{ resume: false }` ("Yozib so'rash"): only the error goes, the lesson stays frozen for a typed question /
+   * answer (question() / answer() / cancel() / endListen() then carry on).
+   */
+  dismissError(opts?: { resume?: boolean }): void;
   pause(): void;
   resume(): void;
   skip(): void;
@@ -570,6 +585,8 @@ class Runner<P> implements LessonRun {
   private resumeAt: { i: number; text: string; ms: number } | null = null;
   /** status before a barge-in that happened inside an interruption answer */
   private preBarge: PlayerStatus = "idle";
+  /** listenAnswer(): voice + chalk frozen while the mic records an answer; the activity to go back to */
+  private micHold: Activity | null = null;
   /** bumped when the learner answers: the background talk() (question / feedback + hint) stops as a whole */
   private talkGen = 0;
   /** fillers said so far (they rotate) */
@@ -1146,7 +1163,13 @@ class Runner<P> implements LessonRun {
   answer(given: string) {
     const t = given.trim();
     if (t && this.s.error?.context === "answer") this.set({ error: null });
-    if (!t || !this.s.ask || !this.inMain()) return;
+    if (!t || !this.s.ask || !this.inMain()) return this.endListen();
+    // the frozen line is never thawed (the ask loop stops whatever the tutor was saying as it takes the answer); the
+    // board is let go now, so the reply's chalk can run
+    if (this.micHold) {
+      this.micHold = null;
+      this.stage.board.setPaused?.(false);
+    }
     if (this.answerW) this.answerW.resolve({ kind: "answer", text: t });
     else this.pendingAnswer = { kind: "answer", text: t };
   }
@@ -1173,6 +1196,24 @@ class Runner<P> implements LessonRun {
     const f = this.opts.fillers ? fillerFor(this.opts.tutorId, this.fillerK) : null;
     if (f) this.prefetch(f, "note", FILLER_EMOTION, "filler");
     return true;
+  }
+
+  listenAnswer(): boolean {
+    if (this.micHold) return true;
+    if (this.stopped || this.s.held || !this.s.ask || this.s.awaitingNext || !this.inMain()) return false;
+    this.micHold = this.s.activity === "listening" ? "waiting" : this.s.activity;
+    this.freeze();
+    this.set({ activity: "listening" });
+    return true;
+  }
+
+  endListen() {
+    const back = this.micHold;
+    if (!back) return;
+    this.micHold = null;
+    if (this.stopped) return;
+    if (!this.s.held) this.thaw();
+    this.set({ activity: back });
   }
 
   cancel() {
@@ -1456,8 +1497,9 @@ class Runner<P> implements LessonRun {
     if (this.stopped) return;
     const st = this.player.status;
     if (st === "paused" || st === "listening") this.raise({ reason, context: "question", retry: "speak" });
-    else if (st === "awaiting" && this.s.ask) {
-      this.speech?.stop();
+    else if ((st === "awaiting" || st === "speaking") && this.s.ask) {
+      // an answer mic (listenAnswer) keeps the line frozen: "Darsga qaytish" lets the tutor go on from there
+      if (!this.micHold) this.speech?.stop();
       this.raise({ reason, context: "answer", retry: "speak" });
     }
   }
@@ -1465,16 +1507,20 @@ class Runner<P> implements LessonRun {
   async retry() {
     const e = this.s.error;
     if (!e || this.stopped) return;
-    this.set({ error: null, activity: e.context === "answer" ? "waiting" : "listening" });
+    this.set({ error: null, activity: e.context === "answer" ? (this.micHold ? "listening" : "waiting") : "listening" });
     // the question never got an answer: send it again (listening → thinking → answering)
     if (e.question) await this.answerQuestion(e.question, !!e.simpler);
   }
 
-  dismissError() {
+  dismissError(opts: { resume?: boolean } = {}) {
     const e = this.s.error;
     if (!e || this.stopped) return;
     this.set({ error: null });
-    if (e.context === "answer") return this.set({ activity: "waiting" });
+    if (opts.resume === false) return; // typing instead: the lesson stays frozen until the typed text (or cancel)
+    if (e.context === "answer") {
+      if (this.micHold) return this.endListen();
+      return this.set({ activity: "waiting" });
+    }
     if (!e.question) return this.cancel(); // nothing was sent: resume exactly where it froze
     // the question was sent and the main step stopped at its resume point: go back to the lesson (like "Davom et")
     this.clearAnswer();
@@ -1523,7 +1569,8 @@ class Runner<P> implements LessonRun {
   resume() {
     if (!this.s.held || this.stopped) return;
     this.set({ held: false });
-    if (this.player.status !== "paused" && this.player.status !== "listening") this.thaw();
+    // (an answer mic still open keeps the line frozen: endListen() / answer() decide)
+    if (this.player.status !== "paused" && this.player.status !== "listening" && !this.micHold) this.thaw();
     this.poke();
   }
 

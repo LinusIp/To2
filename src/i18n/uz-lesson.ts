@@ -34,6 +34,38 @@ export const lessonUz = {
   tapToSend: "Tugatish uchun bos",
   heardNothing: "Eshitmadim. Yana bir bor ayt yoki yozib yubor.",
   micBlocked: "Mikrofon ishlamayapti. Javobni yozib yubor.",
+  /** the mic is blocked: typing opens at once, with this one line on how to allow it */
+  micBlockedHint: "Mikrofonga ruxsat yo‘q. Yozib yubor yoki telefon sozlamalarida ilovaga mikrofon ruxsatini ber.",
+  /** the recorder never started (no audio arrived) */
+  micBrokenHint: "Mikrofon ishga tushmadi. Hozircha yozib yubor.",
+  /** the first press showed the permission prompt: this recording is tap-to-stop */
+  micReadyTap: "Mikrofon yoqildi. Gapir, so‘ng tugmani bos",
+  /** the talk button can't take a press now (said instead of a dead button) */
+  micWaitThinking: "Ustoz javob tayyorlayapti — biroz kut",
+  micWaitAnswer: "Ustoz javob beryapti — tugashini kut",
+  micNotNow: "Hozir emas — bir soniyadan keyin bos",
+  /** the one error screen for voice questions / answers (STT and LLM): titles + texts by reason, three actions */
+  voiceErr: {
+    heardTitle: (tutor: string) => `${tutor} seni eshitmadi`,
+    heardText: "Shovqin bo‘lgan bo‘lishi mumkin. Yana bir bor gapir yoki yozib yubor.",
+    sttTitle: "Ovozingni tushunib bo‘lmadi",
+    sttText: "Ovozni matnga aylantirishda xato bo‘ldi. Yana urinib ko‘r yoki yozib yubor.",
+    slowTitle: "Ovoz juda sekin yetib bordi",
+    slowText: "Internet sekin bo‘lishi mumkin. Yana urinib ko‘r yoki yozib yubor.",
+    busyTitle: "Biroz kutib tur",
+    busyText: "Juda ko‘p so‘rov bo‘ldi. Bir daqiqadan keyin yana urinib ko‘r yoki yozib yubor.",
+    offlineTitle: "Internet yo‘q",
+    offlineText: "Internet qaytgach yana so‘ra. Hozircha darsni davom ettirishing mumkin.",
+    lateTitle: (tutor: string) => `${tutor} javob topa olmadi`,
+    lateText: "Javob juda kechikdi. Yana so‘rab ko‘r yoki darsga qayt.",
+    failTitle: (tutor: string) => `${tutor} javob bera olmadi`,
+    failText: "Nimadir xato ketdi. Yana so‘rab ko‘r yoki darsga qayt.",
+    retryAsk: "Qayta so‘rash",
+    retrySpeak: "Qayta gapirish",
+    typeAsk: "Yozib so‘rash",
+    typeAnswer: "Yozib javob berish",
+    back: "Darsga qaytish",
+  },
   /** the listening card before the recorder really runs, while it records, and while /api/stt works */
   micStarting: "Mikrofon yoqilmoqda…",
   speakNow: "Gapiring…",
