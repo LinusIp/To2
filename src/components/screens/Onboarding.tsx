@@ -1,13 +1,14 @@
 "use client";
-// v4 onboarding (canvas page "onboard"): OnbTutor → OnbGrade → [Bilmayman → OnbPlacement → OnbPlacementQ] → OnbGoal →
+// Onboarding. Step 1 (tutor) is v5: docs/design/buddy-v5/Buddy-02-Ustoz-tanlash.html (TutorPick below, CSS in
+// ./welcome-v5.css). The other steps are still the v4 canvas page "onboard": OnbTutor → OnbGrade → [Bilmayman → OnbPlacement → OnbPlacementQ] → OnbGoal →
 // OnbReminder → OnbProfile → OnbReady → /home. Each step is a URL (?s=grade…), so the phone's back button walks back
 // through the steps. The guest is created (nickname = guest) when the grade is chosen, because the placement test needs
 // a learner; the name and colour are saved at OnbProfile. Data the backend doesn't keep yet (goal, reminder, colour,
 // "with a parent") is saved on the server through src/lib/progress/client.ts (offline: the step goes on, defaults stay).
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { MainButton, GhostButton } from "@/components/ui/Button";
+import { MainButton, GhostButton, PrimaryButton } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/icons";
 import { OptionRow } from "@/components/ui/v4";
 import { StepFrame, TutorSays } from "./Frame";
@@ -23,6 +24,10 @@ import type { PublicUser } from "@/lib/server/repo";
 import { sx } from "@/i18n/uz-screens";
 import { loadSettings } from "@/lib/a11y/settings";
 import { Main } from "@/components/ui/Landmark";
+import { Icon5 } from "@/components/ui/icons5";
+import { V5Icon } from "./v5icons";
+import { wx } from "@/i18n/uz-v5-welcome";
+import "./welcome-v5.css";
 
 const STEPS = ["tutor", "grade", "placement", "test", "goal", "reminder", "profile", "ready"] as const;
 type Step = (typeof STEPS)[number];
@@ -44,7 +49,8 @@ export default function Onboarding() {
   const { user, roadmap, load, setUser } = useMe();
   const hello = useGreeting();
 
-  const [tutor, setTutor] = useState<TripoTutor>("ziyo");
+  // a new visitor starts on Blokbek (the v5 mockup Buddy-02-Ustoz-tanlash.html shows him picked)
+  const [tutor, setTutor] = useState<TripoTutor>("blokbek");
   const [grade, setGrade] = useState(7);
   const [goal, setGoal] = useState<GoalId>("medium");
   const [name, setName] = useState("");
@@ -138,36 +144,7 @@ export default function Onboarding() {
       />
     );
 
-  if (step === "tutor")
-    return (
-      <StepFrame value={PCT.tutor} label={sx.onb.progress(1, 6)} back={back} footer={next(() => go("grade"))} testId="onb-tutor">
-        <TutorSays face={face} name={ch.name} heading>
-          {sx.onb.tutorAsk}
-        </TutorSays>
-        <div role="radiogroup" aria-label={sx.onb.tutorAsk} className="mt-10 flex flex-col gap-3">
-          {ORDER.map((id) => {
-            const c = getCharacter(id);
-            const on = id === tutor;
-            return (
-              <div key={id} className="v4s-pick" data-on={on ? "" : undefined}>
-                <span className="v4s-portrait h-[68px] w-[68px]" aria-hidden>
-                  <img src={tutorArt(id, "wave_half")} alt="" width={68} height={68} />
-                </span>
-                <button type="button" role="radio" aria-checked={on} onClick={() => setTutor(id)} className="ui-ring min-h-tap min-w-0 flex-1 rounded-sm border-0 bg-transparent p-0 text-left leading-[1.36]">
-                  <span className="v4s-pick-name block text-[18px] font-black">{c.name}</span>
-                  <span className="block text-[13px] font-bold text-mut">{sx.onb.tutors[id].mood}</span>
-                  <span className="mt-0.5 block text-[12px] font-extrabold text-ink-2">{sx.onb.tutors[id].how}</span>
-                </button>
-                <button type="button" className="v4s-icon-btn v4-press ui-ring" aria-label={sx.onb.hear(c.name)} title={sx.onb.hear(c.name)} onClick={() => hello(id)}>
-                  <Icon name="speaker" size={20} />
-                </button>
-              </div>
-            );
-          })}
-        </div>
-        <p className="m-0 mt-4 px-0.5 text-[13px] font-bold text-mut">{sx.onb.tutorLater}</p>
-      </StepFrame>
-    );
+  if (step === "tutor") return <TutorPick tutor={tutor} setTutor={setTutor} hello={hello} back={back} next={() => go("grade")} />;
 
   if (step === "grade")
     return (
@@ -371,6 +348,96 @@ function Ready({ tutor, name, tested, roadmap, onStart }: { tutor: TripoTutor; n
           {sx.onb.firstLesson}
         </MainButton>
       </footer>
+    </Main>
+  );
+}
+
+/** v5 card colour per tutor (fixed, as in the mockup: Lola sand, Blokbek cyan, Ziyo mint) */
+const PICK_TONE: Record<TripoTutor, "sand" | "cyan" | "mint"> = { lola: "sand", blokbek: "cyan", ziyo: "mint" };
+
+/**
+ * Step 1 — "Salom! Kim bilan o‘rganishni xohlaysan?" (Buddy-02-Ustoz-tanlash.html): back circle + 6-step bar, the three
+ * tutor cards (the whole card is a radio; the selected one gets a 3 px ink ring + a black tick; the speaker plays the
+ * tutor's hello), the note, and the ONE black pill "Davom etish". Arrow keys move the choice (radio group pattern).
+ */
+function TutorPick({ tutor, setTutor, hello, back, next }: { tutor: TripoTutor; setTutor: (t: TripoTutor) => void; hello: (t: TripoTutor) => void; back: () => void; next: () => void }) {
+  const p = wx.pick;
+  // data-ready once hydrated (the cards are server-rendered; e2e waits for this before tapping)
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
+  const radios = useRef<(HTMLButtonElement | null)[]>([]);
+  const key = (e: KeyboardEvent, i: number) => {
+    const d = e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : e.key === "ArrowUp" || e.key === "ArrowLeft" ? -1 : 0;
+    if (!d) return;
+    e.preventDefault();
+    const j = (i + d + ORDER.length) % ORDER.length;
+    setTutor(ORDER[j]);
+    radios.current[j]?.focus();
+  };
+  return (
+    <Main className="w5p" data-testid="onb-tutor" aria-label={p.label} data-ready={ready ? "1" : undefined}>
+      <div className="w5p-col">
+        <div className="w5p-head">
+          <button type="button" className="w5p-back ui-ring" aria-label={p.back} title={p.back} onClick={back}>
+            <V5Icon name="arrowLeft" size={20} />
+          </button>
+          <div className="w5p-bar" role="progressbar" aria-label={p.progress(1, 6)} aria-valuemin={0} aria-valuemax={6} aria-valuenow={1}>
+            {[0, 1, 2, 3, 4, 5].map((i) => (
+              <i key={i} className={i === 0 ? "on" : undefined} />
+            ))}
+          </div>
+        </div>
+        <h1 className="w5p-q">{p.ask}</h1>
+        <div className="w5p-list" role="radiogroup" aria-label={p.group}>
+          {ORDER.map((id, i) => {
+            const c = getCharacter(id);
+            const on = id === tutor;
+            const nameId = `pick-${id}`;
+            return (
+              <div key={id} className="w5p-card" data-tone={PICK_TONE[id]} data-on={on ? "" : undefined} data-testid={`pick-${id}`}>
+                <button
+                  ref={(el) => {
+                    radios.current[i] = el;
+                  }}
+                  type="button"
+                  role="radio"
+                  aria-checked={on}
+                  tabIndex={on ? 0 : -1}
+                  aria-labelledby={nameId}
+                  className="w5p-radio ui-ring"
+                  onClick={() => setTutor(id)}
+                  onKeyDown={(e) => key(e, i)}
+                />
+                <span className="w5p-face" aria-hidden>
+                  <img src={`/v5/welcome/face-${id}.webp`} width={212} height={212} alt="" />
+                </span>
+                <span className="w5p-tx" id={nameId}>
+                  <b translate="no">{c.name}</b>
+                  <em>{p.tutors[id].mood}</em>
+                  <span>{p.tutors[id].how}</span>
+                </span>
+                <button type="button" className="w5p-voice ui-ring" aria-label={p.hear(c.name)} title={p.hear(c.name)} onClick={() => hello(id)}>
+                  <V5Icon name="speaker" size={20} />
+                </button>
+                {on && (
+                  <span className="w5p-tick" aria-hidden>
+                    <Icon5 name="check" size={14} />
+                  </span>
+                )}
+              </div>
+            );
+          })}
+        </div>
+        <p className="w5p-note">
+          <V5Icon name="info" size={16} />
+          {p.note}
+        </p>
+        <div className="w5p-foot">
+          <PrimaryButton onClick={next} data-testid="onb-next">
+            {p.next}
+          </PrimaryButton>
+        </div>
+      </div>
     </Main>
   );
 }

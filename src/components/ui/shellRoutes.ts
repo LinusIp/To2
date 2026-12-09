@@ -6,7 +6,7 @@
 
 export type ShellMode = "none" | "bare" | "tabs";
 /** the colour behind the page (html/body) and of the status bar: no white flash, overscroll matches the screen */
-export type Ground = "white" | "soft" | "brand";
+export type Ground = "white" | "soft" | "brand" | "teal";
 export interface ShellSpec {
   mode: ShellMode;
   /** content spans the full width (no 760 px column) */

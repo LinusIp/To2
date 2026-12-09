@@ -117,7 +117,7 @@ export function PrimaryButton({ end = "arrow", block = true, className = "", chi
       <span className="min-w-0 truncate">{children}</span>
       {end !== "none" && (
         <span className="v5-btn-end" aria-hidden>
-          <Icon5 name={end === "play" ? "play" : "arrowRight"} size={end === "play" ? 16 : 18} />
+          <Icon5 name={end === "play" ? "play" : "arrowRight"} size={end === "play" ? 16 : 20} />
         </span>
       )}
     </V5Base>

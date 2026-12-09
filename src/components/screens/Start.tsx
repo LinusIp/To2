@@ -1,26 +1,25 @@
 "use client";
-// "/" (design v4 Splash + Welcome). The blue splash shows while the learner loads (at least SPLASH_MS, so it never
-// blinks): a returning learner goes straight to /home, a new visitor gets Welcome — the world of subject islands, the
-// wordmark, one line, and the ONE green "Boshlash". The splash paints html/body + the status bar brand blue while it
-// shows (no white flash), then hands the ground back to white. ?splash=hold keeps it (screenshots).
-// Under it a quiet "Menda hisob bor" link → /kirish (accounts, docs/plan/registration/plan.md); new learners still start
-// as guests, so the main button stays "Boshlash". Hidden while accounts are off (production without an email provider).
-import { useEffect, useState } from "react";
+// "/" — v5 Welcome (docs/design/buddy-v5/Buddy-01-Welcome.html, CSS in ./welcome-v5.css). A teal splash shows while the
+// learner loads (at least SPLASH_MS, so it never blinks): a returning learner goes straight to /home, a new visitor gets
+// Welcome — the teal stage with the subject islands and Blokbek, the headline, and the ONE black swipe bar "Boshlash"
+// (drag the knob or tap it → /onboarding). The splash and the stage paint html/body + the status bar teal (no flash).
+// ?splash=hold keeps the splash (screenshots).
+// «Menda hisob bor» (→ /kirish, accounts: docs/plan/registration/plan.md) sits quietly next to the privacy link, only
+// while accounts are on (/api/auth/config email ≠ "off"); new learners still start as guests.
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { GhostButton, MainButton } from "@/components/ui/Button";
-import { ax } from "@/i18n/uz-auth";
 import { accountsOn } from "@/lib/client/auth";
 import { applyGround } from "@/lib/client/ground";
 import { useMe } from "@/lib/client/me";
 import { brand } from "@/config/brand";
-import { sx } from "@/i18n/uz-screens";
-import { t } from "@/i18n/uz";
-import { WORLD_MAP } from "./art";
-import { waveFull } from "./Frame";
+import { wx } from "@/i18n/uz-v5-welcome";
+import { Icon5 } from "@/components/ui/icons5";
 import { Main } from "@/components/ui/Landmark";
+import "./welcome-v5.css";
 
 const SPLASH_MS = 900;
+const ART = "/v5/welcome";
 
 export default function Start() {
   const router = useRouter();
@@ -30,7 +29,7 @@ export default function Start() {
 
   useEffect(() => {
     const hold = new URLSearchParams(window.location.search).get("splash") === "hold";
-    applyGround("brand");
+    applyGround("teal");
     let alive = true;
     const min = new Promise((r) => setTimeout(r, SPLASH_MS));
     // the account config is read during the splash, so «Menda hisob bor» doesn't pop in after Welcome shows
@@ -39,7 +38,6 @@ export default function Start() {
       if (u) router.replace("/home");
       else {
         setCanLogIn(on);
-        applyGround("white");
         setPhase("welcome");
       }
     });
@@ -55,48 +53,184 @@ export default function Start() {
 
 export function Splash() {
   return (
-    <Main className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-brand px-8 text-center text-white" data-testid="splash" aria-busy="true">
-      {/* the mockup's full-body wave, 190 px wide (600×800 art → 253 px tall) */}
-      <img src={waveFull("ziyo")} alt="" width={190} height={253} className="v4s-float h-auto w-[190px]" />
+    <Main className="w5-splash" data-testid="splash" aria-busy="true">
+      <img src={`${ART}/blokbek-stand.webp`} alt="" width={339} height={572} />
       {/* the screen's one h1 (Splash replaces Welcome, never shows with it) */}
-      <h1 className="m-0 mt-[18px] text-[56px] leading-none font-black tracking-tight lowercase">{brand.name}</h1>
-      <p className="m-0 mt-4 text-[17px] font-extrabold text-white">{sx.splash.tagline}</p>
-      <div className="absolute bottom-[calc(72px+env(safe-area-inset-bottom))] h-1.5 w-[90px] overflow-hidden rounded-pill bg-white/30" role="progressbar" aria-label={sx.splash.loading}>
-        <span className="block h-full w-1/2 rounded-pill bg-white" />
+      <h1 translate="no">{brand.name.toLowerCase()}</h1>
+      <p>{wx.splash.tagline}</p>
+      <div className="w5-load" role="progressbar" aria-label={wx.splash.loading}>
+        <span />
       </div>
     </Main>
   );
 }
 
-function Welcome({ canLogIn }: { canLogIn: boolean }) {
+/** the mockup's pixel edge between the teal stage and the sand ground: 32 steps of 13 px, heights 14 / 7.5 / 1 */
+const EDGE = [14, 7.5, 7.5, 1, 1, 7.5, 14, 14, 7.5, 1, 1, 1, 7.5, 14, 7.5, 7.5, 1, 7.5, 14, 14, 7.5, 1, 1, 7.5, 14, 7.5, 1, 1, 7.5, 14, 14, 14];
+
+/** a cloud of three white steps (mockup .cloud): w × 0.375w */
+function Cloud({ w, x, y, o }: { w: number; x: number; y: number; o: number }) {
+  const h = w * 0.375;
+  const r = w / 64; // the mockup's 64 px cloud: rows 24 / 48 / 64 wide, 8.4 tall, 8 apart
   return (
-    <Main className="flex min-h-dvh flex-col bg-sky md:flex-row" data-testid="welcome">
-      <div className="relative h-[56dvh] min-h-[340px] overflow-hidden md:h-auto md:min-h-dvh md:flex-1">
-        <img src={WORLD_MAP} alt={sx.welcome.art(brand.name)} width={780} height={1170} className="absolute inset-x-0 top-0 h-auto w-full md:h-full md:object-cover" />
-        {/* the mockup's small full-body Lola standing on the islands: a box the size of the map (390×585 on a phone), the
-            tutor 132 px tall at (208, 214) of the mockup's map, which sits 40 px higher → (53 %, 43 %) of the map */}
-        <div className="absolute inset-x-0 top-0 aspect-[2/3] md:inset-0 md:aspect-auto" aria-hidden>
-          <img src={waveFull("lola")} alt="" width={99} height={132} className="v4s-float absolute top-[43.4%] left-[53.3%] h-[22.6%] max-h-[200px] w-auto" />
+    <svg className="w5-cloud" style={{ left: `calc(${x} * var(--u))`, top: `calc(${y} * var(--u))`, width: `calc(${w} * var(--u))` }} viewBox={`0 0 ${w} ${h}`} aria-hidden focusable="false">
+      <g fill="#fff" fillOpacity={o}>
+        <rect x={16 * r} y={0} width={24 * r} height={8.4 * r} />
+        <rect x={8 * r} y={8 * r} width={48 * r} height={8.4 * r} />
+        <rect x={0} y={16 * r} width={64 * r} height={8.4 * r} />
+      </g>
+    </svg>
+  );
+}
+
+const u = (n: number) => `calc(${n} * var(--u))`;
+
+function Welcome({ canLogIn }: { canLogIn: boolean }) {
+  const w = wx.welcome;
+  return (
+    <Main className="w5" data-testid="welcome" aria-label={w.label}>
+      <div className="w5-stage">
+        <div className="w5-art" aria-hidden>
+          <Cloud w={64} x={150} y={100} o={0.55} />
+          <Cloud w={48} x={30} y={404} o={0.45} />
+          <img className="w5-isl w5-fade" src={`${ART}/island-left.webp`} width={445} height={227} alt="" style={{ width: u(150), left: u(-22), top: u(150) }} />
+          <img className="w5-isl w5-fade" src={`${ART}/island-right.webp`} width={504} height={266} alt="" style={{ width: u(166), right: u(-22), top: u(112) }} />
+          <img className="w5-isl" src={`${ART}/island-main.webp`} width={846} height={730} alt="" style={{ width: u(312), left: u(39), top: u(232) }} />
+          <img className="w5-stand" src={`${ART}/blokbek-stand.webp`} width={339} height={572} alt="" fetchPriority="high" />
+          <span className="w5-tag" style={{ left: u(20), top: u(300) }}>
+            <i style={{ background: "var(--color-cyan)" }} />
+            {w.tags.math}
+          </span>
+          <span className="w5-tag" style={{ right: u(20), top: u(88) }}>
+            <i style={{ background: "var(--color-sand)" }} />
+            {w.tags.physics}
+          </span>
+          <span className="w5-tag" style={{ right: u(18), top: u(330) }}>
+            <i style={{ background: "var(--color-mint)" }} />
+            {w.tags.english}
+          </span>
+        </div>
+        <svg className="w5-edge" viewBox="0 0 390 28" preserveAspectRatio="none" aria-hidden focusable="false">
+          <g fill="var(--color-sand-soft)">
+            {EDGE.map((h, i) => (
+              <rect key={i} x={i * 13} y={0} width={13.5} height={h} />
+            ))}
+          </g>
+        </svg>
+        {/* the wordmark is a logotype (WCAG 1.4.3 exempts it): white on teal as in the mockup, drawn from data-wm by CSS
+            so the contrast check doesn't treat it as body text; the name is read from the page's h1 / title */}
+        <div className="w5-wm" data-wm={brand.name.toLowerCase()} translate="no" aria-hidden />
+      </div>
+      <div className="w5-side">
+        <div className="w5-copy">
+          <h1>
+            {w.titleA}
+            <span className="w5-hl">{w.titleHl}</span>
+            {w.titleB}
+          </h1>
+          <p>{w.text}</p>
+        </div>
+        <div className="w5-foot">
+          <SwipeStart href="/onboarding" label={w.start} />
+        </div>
+        <div className="w5-legal">
+          <div className="w5-legal-row">
+            {canLogIn && (
+              <>
+                <Link href="/kirish?next=/home" className="w5-login ui-ring" data-testid="splash-login">
+                  {w.haveAccount}
+                </Link>
+                <span className="w5-dot" aria-hidden>
+                  ·
+                </span>
+              </>
+            )}
+            <Link href="/maxfiylik" className="ui-ring">
+              {w.privacy}
+            </Link>
+          </div>
         </div>
       </div>
-      <section className="relative z-10 -mt-7 flex flex-1 flex-col rounded-t-[28px] bg-ground px-6 pt-7 pb-[max(28px,calc(12px+env(safe-area-inset-bottom)))] md:mt-0 md:max-w-md md:justify-center md:rounded-none md:px-10">
-        <div className="text-[40px] leading-none font-black tracking-tight text-brand lowercase">{brand.name}</div>
-        <h1 className="m-0 mt-4 text-[24px] leading-tight font-black">{sx.welcome.title}</h1>
-        <p className="m-0 mt-2.5 text-[16px] leading-normal font-bold text-mut">{sx.welcome.text}</p>
-        <div className="mt-auto flex flex-col gap-3 pt-6 md:mt-8">
-          <MainButton href="/onboarding" data-testid="splash-cta">
-            {sx.welcome.start}
-          </MainButton>
-          {canLogIn && (
-            <GhostButton href="/kirish?next=/home" data-testid="splash-login">
-              {ax.welcomeLogin}
-            </GhostButton>
-          )}
-          <Link href="/maxfiylik" className="ui-ring mx-auto inline-flex min-h-tap items-center px-2 text-[13px] font-extrabold text-mut underline">
-            {t.landing.privacy}
-          </Link>
-        </div>
-      </section>
     </Main>
+  );
+}
+
+/**
+ * The mockup's swipe bar: a black 64 px pill, teal knob with →, "Boshlash", three fading chevrons. Drag the knob past
+ * 55 % of the way → go; let go earlier → it slides back. A tap (or Enter) anywhere on it goes too, so it never needs a
+ * swipe (keyboard, switch access, screen readers).
+ */
+function SwipeStart({ href, label }: { href: string; label: string }) {
+  const router = useRouter();
+  const bar = useRef<HTMLAnchorElement>(null);
+  const knob = useRef<HTMLSpanElement>(null);
+  const trail = useRef<HTMLSpanElement>(null);
+  const drag = useRef<{ x0: number; dx: number; max: number; id: number } | null>(null);
+  const swallowClick = useRef(false);
+
+  const place = (dx: number) => {
+    if (knob.current) knob.current.style.transform = dx ? `translateX(${dx}px)` : "";
+    if (trail.current) trail.current.style.width = `${48 + dx}px`;
+  };
+
+  const down = (e: ReactPointerEvent<HTMLSpanElement>) => {
+    if (e.button !== 0 || !bar.current) return;
+    const max = bar.current.clientWidth - 16 - 48;
+    drag.current = { x0: e.clientX, dx: 0, max, id: e.pointerId };
+    e.currentTarget.setPointerCapture(e.pointerId);
+    delete bar.current.dataset.back;
+    bar.current.dataset.drag = "";
+  };
+  const move = (e: ReactPointerEvent<HTMLSpanElement>) => {
+    const d = drag.current;
+    if (!d || d.id !== e.pointerId) return;
+    d.dx = Math.max(0, Math.min(d.max, e.clientX - d.x0));
+    place(d.dx);
+  };
+  const up = (e: ReactPointerEvent<HTMLSpanElement>) => {
+    const d = drag.current;
+    if (!d || d.id !== e.pointerId || !bar.current) return;
+    drag.current = null;
+    delete bar.current.dataset.drag;
+    if (d.dx < 6) return; // a tap: the link's own click navigates
+    // the click that may follow a drag must not navigate (again); if no click comes, forget it right after
+    swallowClick.current = true;
+    setTimeout(() => (swallowClick.current = false), 0);
+    if (d.dx >= d.max * 0.55 && e.type === "pointerup") {
+      place(d.max);
+      router.push(href);
+      return;
+    }
+    bar.current.dataset.back = "";
+    place(0);
+  };
+
+  return (
+    <Link
+      ref={bar}
+      href={href}
+      className="w5-swipe ui-ring"
+      aria-label={label}
+      data-testid="splash-cta"
+      draggable={false}
+      onDragStart={(e) => e.preventDefault()} // a native link drag would cancel the knob's pointer stream
+      onClick={(e) => {
+        if (swallowClick.current) {
+          swallowClick.current = false;
+          e.preventDefault();
+        }
+      }}
+    >
+      <span ref={trail} className="w5-trail" aria-hidden />
+      <span ref={knob} className="w5-knob" aria-hidden onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
+        <Icon5 name="arrowRight" size={22} />
+      </span>
+      <b>{label}</b>
+      <span className="w5-chev" aria-hidden>
+        <Icon5 name="caretRight" size={18} />
+        <Icon5 name="caretRight" size={18} />
+        <Icon5 name="caretRight" size={18} />
+      </span>
+    </Link>
   );
 }

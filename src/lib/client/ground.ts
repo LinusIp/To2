@@ -5,7 +5,7 @@
 import { color } from "@/config/tokens";
 import type { Ground } from "@/components/ui/shellRoutes";
 
-const HEX: Record<Ground, string> = { white: color.ground, soft: color["ground-2"], brand: color.brand };
+const HEX: Record<Ground, string> = { white: color.ground, soft: color["ground-2"], brand: color.brand, teal: color.teal };
 
 type StatusBarPlugin = { setBackgroundColor?: (o: { color: string }) => Promise<void>; setStyle?: (o: { style: "DARK" | "LIGHT" }) => Promise<void> };
 
