@@ -1,0 +1,135 @@
+/* v5 Welcome ("/") + tutor picker ("/onboarding", tutor step). Values copied 1:1 from the mockups' own CSS:
+   docs/design/buddy-v5/Buddy-01-Welcome.html (.s-welcome …) and Buddy-02-Ustoz-tanlash.html (.s-pick, .tcard, .btn).
+   The mockups are a 390 × 844 artboard with a 47 px status bar (--safe-top) and a 34 px home-indicator area; here the
+   top offsets are "47 px or the real safe-area inset, whichever is bigger", and the bottom ones grow past 34 px the same
+   way, so at 390 × 844 in a browser (insets 0) every element lands on the mockup's pixel.
+   Welcome art: one 390 × 500 box (the mockup's teal stage) whose children are placed in --u units (1 px of the mockup at
+   390 px wide), so the whole scene scales as one picture on narrow / short phones and on tablet / desktop. */
+
+.w5,
+.w5p {
+  --st: max(47px, env(safe-area-inset-top));
+  --sb: max(0px, calc(env(safe-area-inset-bottom) - 34px));
+  position: relative;
+  min-height: 100dvh;
+  color: var(--color-ink);
+  font-family: var(--font-text);
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ───────────── 01 Welcome ───────────── */
+.w5 { display: flex; flex-direction: column; background: var(--color-sand-soft); }
+.w5-stage { position: relative; flex: none; overflow: hidden; overflow-x: clip; overflow-y: visible; background: var(--color-teal); } /* the main island pokes 1 px below the stage, as in the mockup */
+.w5-art { --u: 1px; position: relative; width: min(100%, calc((100dvh - 344px) * 0.78)); min-width: 240px; max-width: 100%; aspect-ratio: 390 / 500; margin: 0 auto; container-type: inline-size; }
+@supports (width: 1cqw) {
+  .w5-art { --u: calc(100cqw / 390); }
+}
+/* old WebViews (Chrome < 88, no aspect-ratio): the stage keeps the mockup's 500 px, the scene at 1:1 */
+@supports not (aspect-ratio: 1) {
+  .w5-art { height: 500px; }
+}
+.w5-art > * { position: absolute; }
+.w5-cloud { z-index: 3; display: block; height: auto; }
+.w5-isl { z-index: 2; display: block; height: auto; max-width: none; }
+.w5-fade { -webkit-mask-image: linear-gradient(180deg, #000 58%, transparent 98%); mask-image: linear-gradient(180deg, #000 58%, transparent 98%); }
+.w5-stand { z-index: 4; left: calc(190 * var(--u)); top: calc(196 * var(--u)); height: calc(206 * var(--u)); width: auto; max-width: none; display: block; }
+.w5-tag { z-index: 5; display: flex; align-items: center; gap: calc(7 * var(--u)); height: calc(34 * var(--u)); padding: 0 calc(12 * var(--u)); border-radius: calc(17 * var(--u)); background: #fff; box-shadow: 0 calc(8 * var(--u)) calc(18 * var(--u)) rgba(0, 60, 62, 0.18); font-family: var(--font-head); font-weight: 600; font-size: calc(14 * var(--u)); line-height: 1.35; white-space: nowrap; color: var(--color-ink); }
+.w5-tag i { width: calc(10 * var(--u)); height: calc(10 * var(--u)); border-radius: 50%; flex: none; }
+.w5-edge { position: absolute; z-index: 6; left: 0; right: 0; bottom: -1px; width: 100%; height: 28px; display: block; }
+.w5-wm { position: absolute; z-index: 7; top: calc(var(--st) + 13px); left: 22px; margin: 0; font-family: var(--font-text); font-weight: 1000; font-size: 30px; line-height: 1.35; letter-spacing: -0.04em; color: #fff; }
+.w5-wm::before { content: attr(data-wm); }
+
+.w5-copy { padding: 28px 22px 0; }
+.w5-copy h1 { margin: 0; font-family: var(--font-head); font-weight: 700; font-size: 36px; line-height: 1.08; letter-spacing: -0.025em; }
+.w5-hl { display: inline-block; padding: 0 8px; margin: 0 -2px; border-radius: 10px; background: var(--color-mint); transform: rotate(-1.5deg); }
+.w5-copy p { margin: 12px 0 0; font-size: 15px; font-weight: 700; color: var(--color-ink-2); }
+
+.w5-foot { margin-top: auto; padding: 24px 16px 0; }
+.w5-swipe { position: relative; display: flex; align-items: center; height: 64px; padding: 8px; border-radius: 32px; background: var(--color-ink); color: #fff; text-decoration: none; overflow: hidden; user-select: none; -webkit-user-select: none; touch-action: pan-y; cursor: pointer; }
+.w5-swipe .w5-knob { position: relative; z-index: 2; display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 24px; background: var(--color-teal); color: var(--color-ink); touch-action: none; cursor: grab; will-change: transform; }
+.w5-swipe[data-drag] .w5-knob { cursor: grabbing; }
+.w5-swipe[data-back] .w5-knob { transition: transform 220ms var(--ease-out, ease-out); }
+/* the teal trail behind the knob while it is dragged */
+.w5-trail { position: absolute; z-index: 1; left: 8px; top: 8px; bottom: 8px; width: 48px; border-radius: 24px; background: rgba(0, 179, 184, 0.28); pointer-events: none; }
+.w5-swipe[data-back] .w5-trail { transition: width 220ms var(--ease-out, ease-out); }
+.w5-swipe b { position: relative; z-index: 1; flex: 1; margin-left: -48px; text-align: center; font-family: var(--font-head); font-weight: 600; font-size: 18px; line-height: 1.35; }
+.w5-chev { position: relative; z-index: 1; display: flex; margin-right: 12px; }
+.w5-chev svg:nth-child(1) { opacity: 0.3; }
+.w5-chev svg:nth-child(2) { opacity: 0.6; }
+.w5-swipe:active:not([data-drag]) { transform: scale(0.97); }
+
+.w5-legal { position: relative; height: calc(58px + var(--sb)); }
+.w5-legal-row { position: absolute; left: 0; right: 0; bottom: calc(14px + var(--sb)); display: flex; justify-content: center; gap: 4px; }
+.w5-legal a { display: inline-flex; align-items: flex-end; height: 44px; padding: 0 8px 16px; box-sizing: border-box; font-size: 12.5px; font-weight: 800; line-height: 1.35; color: var(--color-ink-2); text-decoration: none; border-radius: 8px; }
+.w5-legal a.w5-login { color: var(--color-ink); }
+.w5-legal .w5-dot { align-self: flex-end; padding-bottom: 16px; font-size: 12.5px; line-height: 1.35; font-weight: 800; color: var(--color-ink-2); }
+
+/* tablet / desktop: the teal stage on the left, the copy + swipe bar in a column on the right */
+@media (min-width: 768px) {
+  .w5 { flex-direction: row; }
+  .w5-stage { flex: 1; min-height: 100dvh; display: grid; place-items: center; }
+  .w5-art { width: min(88%, calc((100dvh - 80px) * 0.78), 640px); margin: 0; }
+  .w5-edge { display: none; }
+  .w5-wm { top: 40px; left: 40px; }
+  .w5-side { flex: none; width: min(46%, 480px); display: flex; flex-direction: column; justify-content: center; padding: 48px 40px 0; }
+  .w5-copy { padding: 0; }
+  .w5-foot { margin-top: 36px; padding: 0; }
+  .w5-legal { height: 72px; }
+  .w5-legal-row { bottom: 14px; }
+}
+@media (max-width: 767.98px) {
+  .w5-side { display: contents; }
+}
+
+/* the splash (while the learner loads): the Welcome stage colour, so Welcome slides in without a flash */
+.w5-splash { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 32px; background: var(--color-teal); color: var(--color-ink); text-align: center; }
+.w5-splash img { display: block; width: auto; height: 206px; }
+.w5-splash h1 { margin: 18px 0 0; font-family: var(--font-text); font-weight: 1000; font-size: 56px; line-height: 1; letter-spacing: -0.04em; color: var(--color-ink); } /* ink: white on teal is 2.6:1 (the splash has no mockup) */
+.w5-splash p { margin: 14px 0 0; font-family: var(--font-head); font-weight: 600; font-size: 17px; color: var(--color-ink); }
+.w5-splash .w5-load { position: absolute; bottom: calc(72px + env(safe-area-inset-bottom)); width: 90px; height: 6px; overflow: hidden; border-radius: 3px; background: rgba(255, 255, 255, 0.4); }
+.w5-splash .w5-load span { display: block; width: 50%; height: 100%; border-radius: 3px; background: var(--color-ink); }
+
+/* ───────────── 02 Tutor picker ───────────── */
+.w5p { display: flex; flex-direction: column; background: var(--color-paper); padding: 0 16px; }
+.w5p-col { display: flex; flex-direction: column; flex: 1; width: 100%; max-width: 480px; margin: 0 auto; }
+.w5p-head { position: relative; height: calc(var(--st) + 44px); flex: none; }
+.w5p-back { position: absolute; top: calc(var(--st) - 1px); left: 0; display: grid; place-items: center; width: 44px; height: 44px; border: 0; padding: 0; border-radius: 22px; background: #fff; box-shadow: 0 0 0 1px var(--color-line); color: var(--color-ink); cursor: pointer; transition: transform var(--dur-press, 90ms) ease; }
+.w5p-back:active { transform: scale(0.97); }
+.w5p-bar { position: absolute; top: calc(var(--st) + 13px); left: 56px; right: 4px; display: flex; gap: 6px; }
+.w5p-bar i { flex: 1; height: 8px; border-radius: 4px; background: var(--color-line); }
+.w5p-bar i.on { background: var(--color-teal); }
+.w5p-q { margin: 17px 4px 0; font-family: var(--font-head); font-weight: 700; font-size: 30px; line-height: 1.1; letter-spacing: -0.02em; }
+.w5p-list { display: flex; flex-direction: column; gap: 12px; margin-top: 42px; }
+.w5p-card { position: relative; display: flex; align-items: center; gap: 14px; height: 118px; padding: 0 14px; border-radius: 28px; overflow: visible; /* not hidden: the radio's focus ring sits outside the card */ color: var(--color-ink); transition: transform var(--dur-press, 90ms) ease; }
+.w5p-card:has(.w5p-radio:active) { transform: scale(0.97); }
+.w5p-card[data-tone="sand"] { background: var(--color-sand); }
+.w5p-card[data-tone="cyan"] { background: var(--color-cyan); }
+.w5p-card[data-tone="mint"] { background: var(--color-mint); }
+.w5p-card[data-on] { box-shadow: inset 0 0 0 3px var(--color-ink); }
+/* the whole card is the radio; the face / text sit on top of it without taking the tap, the voice button does */
+.w5p-radio { position: absolute; inset: 0; z-index: 0; width: 100%; border: 0; padding: 0; margin: 0; border-radius: 28px; background: transparent; cursor: pointer; }
+.w5p-face { position: relative; z-index: 1; pointer-events: none; flex: none; width: 80px; height: 80px; border-radius: 40px; overflow: hidden; background: rgba(255, 255, 255, 0.6); box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.7); }
+.w5p-face img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.w5p-tx { position: relative; z-index: 1; pointer-events: none; flex: 1; min-width: 0; }
+.w5p-tx b { display: block; font-family: var(--font-head); font-weight: 700; font-size: 22px; line-height: 1.1; }
+.w5p-tx em { display: block; margin-top: 2px; font-style: normal; font-size: 14px; font-weight: 900; line-height: 1.35; }
+.w5p-tx span { display: block; margin-top: 2px; font-size: 13px; font-weight: 700; line-height: 1.25; color: rgba(22, 26, 25, 0.72); }
+.w5p-voice { position: relative; z-index: 2; align-self: flex-end; margin-bottom: 14px; display: grid; place-items: center; flex: none; width: 44px; height: 44px; border: 0; padding: 0; border-radius: 22px; background: #fff; box-shadow: 0 0 0 1px var(--color-line); color: var(--color-ink); cursor: pointer; transition: transform var(--dur-press, 90ms) ease; }
+.w5p-voice:active { transform: scale(0.97); }
+.w5p-tick { position: absolute; z-index: 1; pointer-events: none; top: 12px; right: 12px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 13px; background: var(--color-ink); color: #fff; }
+.w5p-note { display: flex; align-items: center; gap: 8px; margin: 28px 6px 0; font-size: 13px; font-weight: 800; line-height: 1.35; color: var(--color-ink-2); }
+.w5p-foot { margin-top: auto; padding: 24px 0 calc(44px + var(--sb)); }
+.w5p-err { margin: 0 0 12px; padding: 10px 14px; border-radius: 16px; background: var(--color-wrong-soft); color: var(--color-wrong-ink); font-size: 13px; font-weight: 800; }
+
+
+@media (prefers-reduced-motion: reduce) {
+  .w5-swipe[data-back] .w5-knob, .w5-swipe[data-back] .w5-trail, .w5p-card, .w5p-back, .w5p-voice { transition: none !important; }
+  .w5-swipe:active, .w5p-card:has(.w5p-radio:active), .w5p-back:active, .w5p-voice:active { transform: none; }
+}
+html[data-calm] :is(.w5-swipe .w5-knob, .w5-swipe .w5-trail, .w5p-card, .w5p-back, .w5p-voice) { transition: none !important; }

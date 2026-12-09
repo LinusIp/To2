@@ -365,6 +365,11 @@
   html[data-ground="brand"] body {
     background: var(--color-brand);
   }
+  /* v5 Welcome + its splash (the teal stage reaches under the status bar) */
+  html[data-ground="teal"],
+  html[data-ground="teal"] body {
+    background: var(--color-teal);
+  }
   a {
     color: inherit;
   }
@@ -1252,7 +1257,7 @@ html[data-calm] .v4s-float { animation: none !important; }
    Progress ProgressTrack, RoundButton tones "line"/"ink") — docs/design/buddy-v5/Buddy-DESIGN.md. Tokens only (tokens.test.ts).
    Press = scale 0.97 (instant under reduced motion / calm mode); focus = the .ui-ring outline. ───────── */
 /* primary: the one black pill per view — 56 px, white Outfit 600 17, a 42 px teal circle at the end (arrow or play) */
-.v5-btn { position: relative; display: inline-flex; align-items: center; gap: 10px; min-height: var(--spacing-cta); padding: 0 7px 0 22px; box-sizing: border-box; border: 0; border-radius: var(--radius-pill); background: var(--color-ink); color: var(--color-white); font-family: var(--font-head); font-weight: 600; font-size: var(--text-main); line-height: 1.2; white-space: nowrap; text-decoration: none; cursor: pointer; transition: transform var(--dur-press) ease; }
+.v5-btn { position: relative; display: inline-flex; align-items: center; gap: 10px; min-height: var(--spacing-cta); padding: 0 8px 0 22px; box-sizing: border-box; border: 0; border-radius: var(--radius-pill); background: var(--color-ink); color: var(--color-white); font-family: var(--font-head); font-weight: 600; font-size: var(--text-main); line-height: 1.2; white-space: nowrap; text-decoration: none; cursor: pointer; transition: transform var(--dur-press) ease; }
 .v5-btn.block { display: flex; width: 100%; }
 .v5-btn.center { justify-content: center; padding: 0 22px; }
 .v5-btn-end { display: grid; place-items: center; flex: none; width: var(--spacing-btn-end); height: var(--spacing-btn-end); margin-left: auto; border-radius: var(--radius-pill); background: var(--color-teal); color: var(--color-ink); }
