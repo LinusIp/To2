@@ -2316,7 +2316,7 @@ Branch `worktree-agent-aac15f0da3e73f7a3` (base `claude/start-3e8a21`, merged up
   google "off" until the owner sets up an email provider (and optionally Google).
 - **D1:** `drizzle/0004_accounts.sql` applied remotely before the deploy (7 new tables + indexes, additive; 14 queries).
 - **Checks:** QA pass `docs/plan/ui-v5/qa-report.md` (102/102 e2e, 1546 unit, build green, verdict GO); CI dry run
-  48349147310 ✔; deploy 48349396xxx ✔; `/version` = 6e5eb84. The opening video was not seen in a browser before release.
+  48349147310 ✔; deploy 48349629847 ✔; `/version` = 6e5eb84. The opening video was not seen in a browser before release.
 - **Rollback:** `ec990ce` (the new tables can stay; old code ignores them).
 - **Open (owner):** 8 taps to the first lesson (pre-v5); `/roadmap` + `/map` still v4; lesson-end voxel island; long
   section names cut on the Darslar card; the home "Istalgan mavzu" box was removed (not in the mockup).
