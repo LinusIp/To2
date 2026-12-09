@@ -988,7 +988,7 @@ html[data-calm] .pulse-current { animation: none !important; }
   .dock a[aria-current="page"] { display: flex; align-items: center; gap: 8px; padding: 0 18px 0 14px; background: var(--color-teal); color: var(--color-ink); font-family: var(--font-head); font-weight: 600; font-size: var(--text-tab); white-space: nowrap; }
   .dock a:active { transform: scale(0.97); }
   @media (hover: hover) { .dock a:not([aria-current="page"]):hover { color: var(--color-paper); } }
-  html[data-contrast] .dock a { color: var(--color-paper); }
+  html[data-contrast] .dock a:not([aria-current="page"]) { color: var(--color-paper); }
   html[data-big] .dock a { height: var(--spacing-tap-lg); min-width: var(--spacing-tap-lg); }
 }
 /* sidebar rail (tablet / desktop): paper, a 1 px line; links are 48 px pills, the current one teal with ink text */
