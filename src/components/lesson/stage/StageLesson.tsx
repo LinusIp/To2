@@ -28,6 +28,9 @@ import { isCalm, useA11y } from "@/lib/a11y/settings";
 import { clearPrefetch, prefetchLine, speak, unlockAudio, type Speech } from "@/lib/audio/player";
 import { speakMath } from "@/lib/ai/speakMath";
 import { getMic, micSupported } from "@/lib/audio/recorder";
+import { transcribe } from "@/lib/audio/transcribe";
+import { answeringNow as canAnswerNow, createVoiceAsk, type ListenView, type VoiceAsk } from "./voiceAsk";
+import { errorView } from "./voiceError";
 import { ALL_FILLER_LINES } from "@/lib/lesson/fillers";
 import { xpFor } from "@/lib/learning/mastery";
 import { useLessonView } from "@/lib/lesson/viewPrefs";
@@ -265,10 +268,14 @@ export default function StageLesson({
   const [slow, setSlow] = useState(() => readPref("lesson-slow", "0") === "1");
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [exitOpen, setExitOpen] = useState(false);
-  /** the listening card: for an answer to the open question, or a question mid-explanation */
-  // starting: the mic is opening / the recorder hasn't started yet ("gapiring" only once it records)
-  const [listen, setListen] = useState<{ held: boolean; forAnswer: boolean; note?: string; sending?: boolean; starting?: boolean } | null>(null);
-  const [heard, setHeard] = useState("");
+  /** the listening card (voiceAsk.ts): for an answer to the open question, or a question mid-explanation */
+  const [listen, setListen] = useState<ListenView | null>(null);
+  /** the push-to-talk flow of the current run (voiceAsk.ts) */
+  const voiceRef = useRef<VoiceAsk | null>(null);
+  /** one line over the typing field when the mic can't be used (blocked / never started) */
+  const [micHint, setMicHint] = useState<string | null>(null);
+  /** a press the talk button couldn't take now: said for a moment instead of a dead button */
+  const [talkNote, setTalkNote] = useState<string | null>(null);
   /** typing a question in the middle of the explanation (keyboard button on the talk bar) */
   const [asking, setAsking] = useState(false);
   /** the keypad opened from the keyboard button on a choice / voice question */
@@ -278,8 +285,6 @@ export default function StageLesson({
   const [lastXp, setLastXp] = useState(0);
   /** the last wrong answer: the hint sheet explains THAT pick (the distractor's feedback, LessonHint) */
   const [lastWrong, setLastWrong] = useState<string | null>(null);
-  /** the tutor heard nothing (empty / failed STT): the v4 AIError screen — speak again or type */
-  const [aiError, setAiError] = useState<null | { forAnswer: boolean }>(null);
   const [picked, setPicked] = useState<string | null>(null);
   /** the prototype's tile states: the right tile turns green, a wrong one amber and disabled */
   const [tiles, setTiles] = useState<{ right: string | null; wrong: string[] }>({ right: null, wrong: [] });
@@ -446,9 +451,12 @@ export default function StageLesson({
     if (!run) return;
     const onVis = () => {
       if (document.hidden) {
+        // the app in the background never keeps the mic, not even mid-recording: that recording is dropped (nothing
+        // half-said is sent) and the lesson goes on from where it froze once the app is back. First, so the
+        // barge-in is cancelled before the pause holds everything.
+        voiceRef.current?.abort();
         run.pause();
-        // the app in the background never keeps the mic: it opens again on the next press
-        if (!getMic().isRecording()) getMic().release();
+        if (!getMic().isBusy()) getMic().release();
       } else if (!exitRef.current) run.resume();
     };
     document.addEventListener("visibilitychange", onVis);
@@ -484,106 +492,86 @@ export default function StageLesson({
     return (lastProgress.current = Math.max(0, Math.min(1, sp.position() / dur)));
   }, []);
 
-  // ── voice: push to talk ────────────────────────────────────────────────────────────────
+  // ── voice: push to talk (the flow itself: voiceAsk.ts) ─────────────────────────────────────────────────────────
   const level = useRef(0);
   const levelFn = useCallback(() => level.current, []);
-  // an open question (even while the tutor is still saying it) takes the voice as its answer
-  const answeringNow = !!st.ask && !st.awaitingNext && st.depth === 0;
+  // an open question takes the voice as its answer — only in the main lesson: while an interruption answer plays
+  // (st.ask is kept) the voice is a question, never an answer that run.answer would drop
+  const answeringNow = canAnswerNow(st);
   // the mic stays open for the whole lesson after the first grant (recorder.ts keepOpen): the next press records at
   // once, the first words are never lost to the mic starting up. Released on exit (and when the app is hidden, above).
+  // Not on iPhone / iPad: a live mic stream there switches the audio to the earpiece / call volume while the tutor
+  // talks, so the mic is let go after every recording.
   useEffect(() => {
     if (!micSupported()) return;
     const mic = getMic();
-    mic.keepOpen(true);
-    void mic.warm(); // only when the mic is already allowed: never a permission prompt on its own
+    const keep = !isAppleMobile();
+    mic.keepOpen(keep);
+    if (keep) void mic.warm(); // only when the mic is already allowed: never a permission prompt on its own
     return () => {
+      voiceRef.current?.abort();
       mic.keepOpen(false);
       mic.release();
     };
   }, []);
-  /** Record. The card says "gapiring" only once the recorder really runs (`starting` until then). The first press with
-   * a permission prompt (or a slow mic start) switches to tap-to-stop, so lifting the finger to answer the prompt
-   * doesn't end a recording that never started. */
-  const beginRecording = useCallback(async (forAnswer: boolean, held: boolean) => {
-    const mic = getMic();
-    setHeard("");
-    setListen({ held, forAnswer, starting: true });
-    try {
-      await mic.start();
-      if (!mic.isRecording()) return; // released / stopped before it started
-      level.current = 0.6;
-      setListen((l) => (l ? { ...l, starting: false, held: mic.wasPrompted() ? false : l.held } : l));
-    } catch {
-      level.current = 0;
-      setListen((l) => (l ? { ...l, held: false, starting: false, note: L.micBlocked } : l));
-    }
-  }, []);
-  const talkStart = useCallback(async () => {
+  useEffect(() => {
     if (!run) return;
-    unlockAudio();
-    if (!micSupported()) {
-      if (answeringNow) setTypeOpen(true);
-      return;
-    }
-    // an open question → the voice is an answer; otherwise a question mid-explanation (barge-in)
-    if (!answeringNow && !run.bargeIn()) return;
-    await beginRecording(answeringNow, true);
-  }, [run, answeringNow, beginRecording]);
-
-  // the release can come from a handler created before the listening card replaced the talk bar: read the
-  // current listening state from a ref, never from that stale closure
-  const listenRef = useRef(listen);
-  listenRef.current = listen;
-  const finishTalk = useCallback(async () => {
-    const listen = listenRef.current;
-    if (!run || !listen || listen.sending) return;
-    level.current = 0;
-    // "tushunyapman…" at once, while the audio goes to /api/stt
-    setListen((l) => (l ? { ...l, held: false, sending: true, starting: false } : l));
-    const rec = await getMic().stop();
-    let text = "";
-    if (rec) {
-      try {
-        const fd = new FormData();
-        fd.append("audio", rec.blob, "talk.webm");
-        const r = await fetch("/api/stt", { method: "POST", body: fd });
-        text = r.ok ? (((await r.json()) as { text?: string }).text?.trim() ?? "") : "";
-      } catch {
-        text = "";
-      }
-    }
-    const { forAnswer } = listen;
-    if (!text) {
-      // nothing heard: the v4 AIError screen (speak again / type); a mid-explanation question stays frozen under it
-      setListen(null);
-      setAiError({ forAnswer });
-      return;
-    }
-    // LessonListen: show what was heard (“yigirma…”) for a moment, then send it
-    setHeard(text);
-    await new Promise((r) => setTimeout(r, 250));
-    setListen(null);
-    if (forAnswer) {
-      const ask = run.state().ask;
-      if (ask) {
+    const v = createVoiceAsk({
+      run,
+      mic: getMic(),
+      transcribe: (rec) => transcribe(rec, { name: "talk" }),
+      onView: (view) => {
+        level.current = view?.phase === "recording" ? 0.6 : 0;
+        if (view?.phase === "recording") setMicHint(null);
+        setListen(view);
+      },
+      onMicFailed: (forAnswer, kind) => {
+        // typing at once, with one line on how to allow the mic (a question stays frozen for it)
+        setMicHint(kind === "blocked" ? L.micBlockedHint : L.micBrokenHint);
+        if (forAnswer) setTypeOpen(true);
+        else setAsking(true);
+      },
+      answerFor: (text) => {
+        const ask = run.state().ask;
         // a spoken English line (speaking lessons) is the answer itself; numbers / choices go through voiceAnswer
-        const a = ask.step.expect.kind === "phrase" ? text : voiceAnswer(text, ask.step.expect.choices);
+        const a = !ask ? text : ask.step.expect.kind === "phrase" ? text : voiceAnswer(text, ask.step.expect.choices);
         setPicked(a);
-        run.answer(a);
-      }
-      return;
-    }
-    void run.question(text);
+        return a;
+      },
+    });
+    voiceRef.current = v;
+    return () => {
+      v.abort();
+      if (voiceRef.current === v) voiceRef.current = null;
+      setListen(null);
+    };
   }, [run]);
-
-  const talkEnd = useCallback(
-    (held: boolean) => {
-      // a release while the mic is still starting (the permission prompt, a slow start) is never the end: tap mode
-      if (held && !listenRef.current?.starting && listenRef.current?.held) void finishTalk();
-      else setListen((l) => (l ? { ...l, held: false } : l));
+  const noteTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const sayTalkNote = useCallback((n: string) => {
+    setTalkNote(n);
+    clearTimeout(noteTimer.current);
+    noteTimer.current = setTimeout(() => setTalkNote(null), 2600);
+  }, []);
+  useEffect(() => () => clearTimeout(noteTimer.current), []);
+  /** why the talk button can't take a press right now (shown, and the button is disabled) */
+  const talkWait = !run ? null : st.status === "thinking" ? L.micWaitThinking : st.depth > 0 ? L.micWaitAnswer : null;
+  const talkStart = useCallback(
+    async (held: boolean) => {
+      const v = voiceRef.current;
+      if (!run || !v) return;
+      unlockAudio();
+      if (!micSupported()) {
+        if (canAnswerNow(run.state())) setTypeOpen(true);
+        else if (run.bargeIn()) setAsking(true);
+        return;
+      }
+      const r = await v.press(held);
+      if (r === "busy") sayTalkNote(run.state().status === "thinking" ? L.micWaitThinking : L.micNotNow);
     },
-    [finishTalk],
+    [run, sayTalkNote],
   );
+  const finishTalk = useCallback(() => void voiceRef.current?.finish(), []);
+  const talkEnd = useCallback((held: boolean) => voiceRef.current?.release(held), []);
 
   // ── settings / exit / report ─────────────────────────────────────────────────────────────
   const setMuted = (m: boolean) => {
@@ -690,7 +678,7 @@ export default function StageLesson({
     >
       {/* the screen's one h1 (the v4 lesson shows no visible title). Not while a full-screen state (loading, offline,
           AI error) covers the lesson: those bring their own h1 */}
-      {stage && script && !aiError && <h1 className="sr-only">{title}</h1>}
+      {stage && script && !st.error && <h1 className="sr-only">{title}</h1>}
       <div className="lesson-stage-box" data-a11y-stage>
         <div className="lesson-stage-wrap">
           {/* after the device's view is read: board only never loads three.js at all */}
@@ -776,8 +764,21 @@ export default function StageLesson({
         )}
 
         {panel === "listen" ? (
-          <ListenPanel heard={heard} level={levelFn} held={!!listen?.held || !!listen?.sending} note={listen?.note ?? (listen?.sending ? L.understanding : listen?.starting ? L.micStarting : L.speakNow)} onStop={() => void finishTalk()} />
-        ) : panel === "type" && ask ? (
+          <ListenPanel
+            heard={listen?.phase === "heard" ? (listen.heard ?? "") : ""}
+            level={levelFn}
+            held={!!listen?.held || listen?.phase === "sending"}
+            note={listen?.phase === "sending" ? L.understanding : listen?.phase === "starting" ? L.micStarting : listen?.switchedToTap ? L.micReadyTap : L.speakNow}
+            phase={listen?.phase}
+            onStop={finishTalk}
+          />
+        ) : panel === "type" && ask && !asking ? (
+          <>
+          {micHint && (
+            <p className="lesson-tip" role="status" data-testid="mic-hint">
+              {micHint}
+            </p>
+          )}
           <TypePanel
             ask={ask.step}
             onSend={(v) => {
@@ -786,7 +787,8 @@ export default function StageLesson({
             }}
             disabled={st.activity === "thinking"}
           />
-        ) : panel === "hint" && ask ? (
+          </>
+        ) : panel === "hint" && ask && !asking ? (
           <>
             <div className="flex-1" />
             <HintSheet hint={lastWrong ? feedbackFor(ask.step, lastWrong) : (ask.hint ?? ask.step.wrong)} canShow={ask.canShowAnswer} onRetry={() => (setHintOpen(false), setPicked(null))} onShow={() => (setHintOpen(false), run?.showAnswer())} />
@@ -819,6 +821,12 @@ export default function StageLesson({
         ) : panel === "done" ? (
           <div className="flex-1" />
         ) : asking ? (
+          <>
+          {micHint && (
+            <p className="lesson-tip" role="status" data-testid="mic-hint">
+              {micHint}
+            </p>
+          )}
           <QuestionField
             onSend={(q) => {
               setAsking(false);
@@ -829,6 +837,7 @@ export default function StageLesson({
               run?.cancel();
             }}
           />
+          </>
         ) : (
           <>
             <div className="flex-1" />
@@ -842,20 +851,24 @@ export default function StageLesson({
                   setPicked(c);
                   run?.answer(c);
                 }}
-                disabled={st.activity === "thinking"}
+                // (while an interruption answer plays the question stays on screen, but it can't be answered yet)
+                disabled={st.activity === "thinking" || !answeringNow}
               />
             ) : null}
             <TalkBar
-              onTalkStart={() => void talkStart()}
+              onTalkStart={(held) => void talkStart(held)}
               onTalkEnd={talkEnd}
               onKeyboard={() => {
-                if (ask) setTypeOpen(true);
+                if (answeringNow) setTypeOpen(true);
                 else if (run?.bargeIn()) setAsking(true);
+                else sayTalkNote(talkWait ?? L.micNotNow);
               }}
               keyboardPressed={false}
-              disabled={!ready || st.depth > 0}
+              disabled={!ready || !!talkWait}
             />
-            <p className="lesson-tip">{L.askAnytime}</p>
+            <p className="lesson-tip" role={talkWait || talkNote ? "status" : undefined} data-testid="talk-tip" data-wait={talkWait || talkNote ? "1" : undefined}>
+              {talkWait ?? talkNote ?? L.askAnytime}
+            </p>
           </>
         )}
       </section>
@@ -869,30 +882,41 @@ export default function StageLesson({
         mounted && (!stage || !script) && <LessonLoading tutorId={tutorId} cast={cast} />
       )}
       <ReportSheet open={!!report} onClose={closeReport} target={report} />
-      {aiError && (
-        <div className="lesson-overlay" data-testid="lesson-ai-error">
-          <AIErrorScreen
-            tutorId={tutorId}
-            cast={cast}
-            speak={{
-              label: sx.system.aiSpeak,
-              onClick: () => {
-                const forAnswer = aiError.forAnswer;
-                setAiError(null);
-                if (forAnswer) void talkStart();
-                else if (run) void beginRecording(false, false);
-              },
-            }}
-            type={{
-              label: sx.system.aiType,
-              onClick: () => {
-                const forAnswer = aiError.forAnswer;
-                setAiError(null);
-                if (forAnswer) setTypeOpen(true);
-                else setAsking(true);
-              },
-            }}
-          />
+      {st.error && run && (
+        <div className="lesson-overlay" data-testid="lesson-ai-error" data-reason={st.error.reason} data-context={st.error.context}>
+          {(() => {
+            const err = st.error;
+            const ev = errorView(err, tutor.name);
+            return (
+              <AIErrorScreen
+                tutorId={tutorId}
+                cast={cast}
+                title={ev.title}
+                text={ev.text}
+                speak={{
+                  label: ev.retry,
+                  onClick: () => {
+                    // the same question again (LLM failure), or the mic again (nothing heard / STT failure)
+                    void run.retry();
+                    if (err.retry === "speak") void talkStart(false);
+                  },
+                }}
+                type={{
+                  label: ev.type,
+                  onClick: () => {
+                    if (err.context === "answer") {
+                      run.dismissError(); // the tutor finishes the question over the keypad
+                      setTypeOpen(true);
+                    } else {
+                      run.dismissError({ resume: false }); // the lesson stays frozen for the typed question
+                      setAsking(true);
+                    }
+                  },
+                }}
+                back={{ label: ev.back, onClick: () => run.dismissError() }}
+              />
+            );
+          })()}
         </div>
       )}
       {needTap === true && stage && script && (
@@ -954,6 +978,12 @@ export default function StageLesson({
       )}
     </div>
   );
+}
+
+/** iPhone / iPad (iPadOS reports itself as a Mac with touch) */
+function isAppleMobile(): boolean {
+  if (typeof navigator === "undefined") return false;
+  return /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 }
 
 /** `on`, but only once it has stayed true for `ms` (turns off at once) */

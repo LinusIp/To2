@@ -83,7 +83,9 @@ export const Caption = memo(function Caption({ text, progress, small }: { text: 
 });
 
 /** Push to talk: press and hold → listen, release → send; a short tap opens the listening card (tap again to send). */
-export function TalkBar({ onTalkStart, onTalkEnd, onKeyboard, keyboardPressed, disabled }: { onTalkStart: () => void; onTalkEnd: (held: boolean) => void; onKeyboard: () => void; keyboardPressed?: boolean; disabled?: boolean }) {
+/** The mic button: hold it (> 450 ms) and release to send, or tap it and tap the stop button. `onTalkStart(true)` on a
+ * press (it may become a hold), `(false)` from the keyboard (always tap mode). */
+export function TalkBar({ onTalkStart, onTalkEnd, onKeyboard, keyboardPressed, disabled }: { onTalkStart: (held: boolean) => void; onTalkEnd: (held: boolean) => void; onKeyboard: () => void; keyboardPressed?: boolean; disabled?: boolean }) {
   const down = useRef(0);
   // the latest handlers: the release may arrive after this bar is unmounted (the listening card replaces it)
   const cb = useRef({ onTalkEnd });
@@ -102,7 +104,7 @@ export function TalkBar({ onTalkStart, onTalkEnd, onKeyboard, keyboardPressed, d
     };
     window.addEventListener("pointerup", release);
     window.addEventListener("pointercancel", release);
-    onTalkStart();
+    onTalkStart(true);
   };
   return (
     <div className="flex gap-3">
@@ -115,7 +117,7 @@ export function TalkBar({ onTalkStart, onTalkEnd, onKeyboard, keyboardPressed, d
         onKeyDown={(e) => {
           if ((e.key === " " || e.key === "Enter") && !e.repeat) {
             e.preventDefault();
-            onTalkStart();
+            onTalkStart(false);
             onTalkEnd(false);
           }
         }}
@@ -232,7 +234,7 @@ export function TypePanel({ ask, onSend, disabled }: { ask: AskStep; onSend: (v:
 }
 
 /** LessonListen: a live level meter + what was heard so far, and the big round "stop" mic. */
-export function ListenPanel({ heard, level, held, onStop, note }: { heard: string; level: () => number; held: boolean; onStop: () => void; note?: string }) {
+export function ListenPanel({ heard, level, held, onStop, note, phase }: { heard: string; level: () => number; held: boolean; onStop: () => void; note?: string; /** voiceAsk.ts ListenView phase (e2e reads it) */ phase?: string }) {
   const bars = useRef<HTMLDivElement>(null);
   useEffect(() => {
     let raf = 0;
@@ -252,7 +254,7 @@ export function ListenPanel({ heard, level, held, onStop, note }: { heard: strin
   }, [level]);
   return (
     <>
-      <div className="lesson-listen mt-3.5">
+      <div className="lesson-listen mt-3.5" data-testid="listen" data-phase={phase}>
         <div ref={bars} className="lesson-meter" aria-hidden>
           {Array.from({ length: 13 }, (_, i) => (
             <span key={i} />
@@ -264,7 +266,7 @@ export function ListenPanel({ heard, level, held, onStop, note }: { heard: strin
       </div>
       <div className="flex-1" />
       <div className="flex flex-col items-center gap-2.5">
-        <button type="button" className="lesson-mic-big ui-ring" aria-label={L.stopTalk} onClick={onStop} data-testid="stop-talk">
+        <button type="button" className="lesson-mic-big ui-ring" aria-label={L.stopTalk} onClick={onStop} disabled={phase === "sending" || phase === "heard"} data-testid="stop-talk">
           <Icon name="mic" size={34} />
         </button>
         <span className="text-[13px] font-extrabold text-mut">{held ? L.releaseToSend : L.tapToSend}</span>
