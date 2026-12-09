@@ -31,6 +31,17 @@ The floating dark tab bar (Dunyo · Darslar · Ustoz · Profil) is `src/componen
   static parts. Any visible difference is a bug unless it is listed with a reason. Tablet / desktop follow the same
   components (no separate mockups exist).
 
+## ★ New subject islands (owner, 9 Dec) — replace the voxel / cubic islands
+
+`public/v5/islands/{matematika,ingliz-tili,fizika,kimyo}.webp`: transparent cut-outs, ≤ 640 px, made from the
+owner's four renders (soft clay style: maths = domed hall + calculator + book + set square; English = flag + books +
+speech bubble; physics = atom + telescope + magnet; chemistry = lab house + flask + test tubes).
+
+Use them **everywhere a subject island appears**, in place of the islands embedded in the mockups and of the old voxel
+islands: the Welcome subject islands, the Dunyo subject bento, the Darslar progress card and any topic or lesson
+screen that shows a subject island. Same position and size as the mockup's island; locked subjects (Kimyo "Tez
+orada") use the same file at 55 % opacity, desaturated.
+
 ## Owner decisions (9 Dec)
 
 - **Darslar = the topic grid, as designed.** The island path (4 Dec decisions) is replaced by the sand progress card +
