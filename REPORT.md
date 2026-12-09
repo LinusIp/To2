@@ -2305,3 +2305,18 @@ Branch `worktree-agent-aac15f0da3e73f7a3` (base `claude/start-3e8a21`, merged up
 - **Pre-voiced (owner-approved):** the main lines of the 6 First steps units (say / ask / right / write), 326 of 326 stored,
   ≈ 23,600 credits, D1 126 → ≈ 150 MB, with `node scripts/warm-lessons.mjs --groups=speaking --kinds=say,ask,right,write`.
   Hints / wrong / reveal lines (≈ 10k credits) are voiced live after a mistake (late the first time).
+
+## 🚀 Release 6e5eb84 (orchestrator, 9 Dec 2026) — Buddy v5 "Playful Bento" redesign + accounts (hidden)
+- **What:** the owner's v5 UI (`docs/design/buddy-v5/`): paper + ink pills + cyan/teal/mint/sand bento, floating dark
+  dock. Welcome, tutor picker, Dunyo, Darslar (topic grid replaces the island path, new topic page), Ustoz, Profil
+  rebuilt to match the mockups (side-by-side pixel proofs in `docs/plan/ui-v5/`). The owner's clay subject islands
+  (`public/v5/islands/`) replace the voxel islands. The owner's 10 s opening video plays once on first launch
+  (`public/v5/intro/`, skip button, falls back to the quick splash).
+- **Accounts** (`claude/registration-13f111`) shipped with it but stay **off**: `/api/auth/config` → email "off",
+  google "off" until the owner sets up an email provider (and optionally Google).
+- **D1:** `drizzle/0004_accounts.sql` applied remotely before the deploy (7 new tables + indexes, additive; 14 queries).
+- **Checks:** QA pass `docs/plan/ui-v5/qa-report.md` (102/102 e2e, 1546 unit, build green, verdict GO); CI dry run
+  48349147310 ✔; deploy 48349396xxx ✔; `/version` = 6e5eb84. The opening video was not seen in a browser before release.
+- **Rollback:** `ec990ce` (the new tables can stay; old code ignores them).
+- **Open (owner):** 8 taps to the first lesson (pre-v5); `/roadmap` + `/map` still v4; lesson-end voxel island; long
+  section names cut on the Darslar card; the home "Istalgan mavzu" box was removed (not in the mockup).
