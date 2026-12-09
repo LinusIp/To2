@@ -1,0 +1,152 @@
+/* Buddy v5 — Ustoz (/tutors) and Profil (/profile). Every value is copied from the mockups' own CSS
+   (docs/design/buddy-v5/Buddy-05-Ustoz.html, Buddy-06-Profil.html: .title, .s-tutor …, .s-profile …, .bars …).
+   The mockups place things absolutely on a 390 × 844 artboard; here they flow, with margins equal to the gaps between
+   those absolute positions (noted per rule), so the phone layout lands on the same pixels and still scrolls / grows
+   with text zoom. Shared pieces come from globals.css (.v5-bento, .v5-sec, .v5-btn, .v5-go, .v2-exit.line).
+   The mockups' status bar is 47 px (`--safe-top`, "app: env(safe-area-inset-top)"): the title sits 7 px below the safe
+   area. --v5t-safe lets the side-by-side proof emulate that status bar in a desktop browser. */
+
+.v5t {
+  --v5t-top: var(--v5t-safe, env(safe-area-inset-top, 0px));
+  position: relative;
+  color: var(--color-ink);
+  font-family: var(--font-text);
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+/* the mockups draw 1 px lines OUTSIDE the box (box-shadow 0 0 0 1px); the shared components draw them inside */
+.v5t .v2-exit.line,
+.v5t .v5-bento[data-tone="white"] { box-shadow: 0 0 0 1px var(--color-line); }
+
+/* .title: top 54 (= 47 safe + 7), left 20, right 16, height 52; h1 Outfit 700 32, -0.02em */
+.v5t-title { display: flex; align-items: center; justify-content: space-between; height: 52px; margin-top: calc(var(--v5t-top) + 7px); padding: 0 16px 0 20px; }
+.v5t-title h1 { margin: 0; font-family: var(--font-head); font-weight: 700; font-size: 32px; line-height: 1.35; letter-spacing: -0.02em; }
+
+/* ───────────── Ustoz ───────────── */
+/* .stage: top 112 (6 below the title), 16 px sides, 244 tall, mint */
+.v5t-stage { height: 244px; margin: 6px 16px 0; padding: 0; }
+.v5t-floor { position: absolute; right: 26px; bottom: -6px; width: 110px; height: 22px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 80, 70, 0.28), transparent); }
+.v5t-stand { position: absolute; z-index: 2; right: 22px; bottom: 6px; display: block; height: 214px; width: auto; max-width: none; transform-origin: 50% 100%; }
+.v5t-stand[data-hop] { animation: v5t-hop 620ms var(--ease-out, ease-out); }
+@keyframes v5t-hop { 0%, 100% { transform: none; } 35% { transform: translateY(-10px) rotate(-2deg); } 65% { transform: translateY(0) rotate(1deg); } }
+.v5t-speech { position: absolute; z-index: 3; top: 18px; left: 16px; width: 206px; margin: 0; padding: 14px 16px; border-radius: 22px; background: var(--color-white); font-family: var(--font-head); font-weight: 600; font-size: 18px; line-height: 1.22; letter-spacing: -0.01em; }
+.v5t-speech::after { content: ""; position: absolute; right: -10px; bottom: 24px; width: 22px; height: 22px; background: var(--color-white); border-radius: 4px; transform: rotate(45deg); }
+.v5t-live { display: flex; align-items: center; gap: 6px; margin-top: 10px; font-family: var(--font-text); font-size: 13px; font-weight: 900; color: var(--color-teal-ink); } /* line-height 1.22 + -0.01em from the bubble, as in the mockup */
+.v5t-eq { display: flex; gap: 2px; align-items: center; height: 14px; }
+.v5t-eq i { display: block; width: 3px; border-radius: 2px; background: var(--color-teal); transform-origin: 50% 50%; animation: v5t-eq 900ms ease-in-out infinite alternate; }
+.v5t-eq i:nth-child(2) { animation-delay: -300ms; } .v5t-eq i:nth-child(3) { animation-delay: -600ms; } .v5t-eq i:nth-child(4) { animation-delay: -150ms; } .v5t-eq i:nth-child(5) { animation-delay: -450ms; }
+@keyframes v5t-eq { from { transform: scaleY(1); } to { transform: scaleY(0.45); } }
+.v5t-mute { position: absolute; z-index: 3; left: 16px; bottom: 16px; }
+
+/* .ask: top 374 (18 below the stage); .chips: wrap, gap 8, 12 below the heading; .chip 40 tall, 0 15 px, 14.5/800 */
+.v5t-ask { margin: 18px 16px 0; }
+.v5t-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; }
+.v5t-chip { position: relative; display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 15px; border-radius: 20px; color: var(--color-ink); font-size: 14.5px; font-weight: 800; line-height: 1.35; text-decoration: none; white-space: nowrap; transition: transform var(--dur-press) ease; }
+.v5t-chip::before { content: ""; position: absolute; inset: -2px 0; } /* 44 px hit area, like .v5-pill */
+.v5t-chip:active { transform: scale(0.97); }
+/* narrower than the 390 px artboard: a slightly tighter chip keeps the mockup's two rows (row 2 needs 344.7 px at
+   14.5 / 15 px padding; 375 px phones have 343, 360 px phones 328) */
+@media (max-width: 389.98px) { .v5t-chip { padding: 0 13px; font-size: 14px; } }
+@media (max-width: 374.98px) { .v5t-chips { gap: 8px 6px; } }
+.v5t-tone-sand { background: var(--color-sand); } .v5t-tone-mint { background: var(--color-mint); } .v5t-tone-cyan { background: var(--color-cyan); }
+.v5t-tone-cyan-soft { background: var(--color-cyan-soft); } .v5t-tone-teal-soft { background: var(--color-teal-soft); }
+
+/* .who: top 518 = 374 + 28.35 (heading) + 12 + 88 (two chip rows) + 15.65; .trio: 3 columns, gap 10 */
+.v5t-who { margin: 15.65px 16px 0; }
+.v5t-trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+.v5t-tmini.v5-bento { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 118px; padding: 10px 6px; text-align: center; }
+.v5t-tmini[aria-checked="true"] { box-shadow: inset 0 0 0 3px var(--color-ink); }
+.v5t-tmini .v5t-face { display: block; width: 56px; height: 56px; margin-bottom: 8px; border-radius: 28px; overflow: hidden; box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.8); }
+.v5t-tmini .v5t-face img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.v5t-tmini b { display: block; font-family: var(--font-head); font-weight: 600; font-size: 16px; line-height: 1.1; }
+.v5t-tmini .v5t-trait { display: block; font-size: 12.5px; font-weight: 800; line-height: 1.35; color: rgba(22, 26, 25, 0.7); }
+.v5t-tick { position: absolute; top: 9px; right: 9px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 11px; background: var(--color-ink); color: var(--color-white); }
+
+/* .talk: 60 tall, r30, ink, 6 px padding, gap 12, Outfit 600 17; .mic 48 teal; .kb 48 white 12 %. bottom: 102 = 12 above the dock */
+.v5t-talk { --ring: var(--color-teal); display: flex; align-items: center; gap: 12px; height: 60px; margin: 6px 16px 0; padding: 6px; box-sizing: border-box; border-radius: 30px; background: var(--color-ink); color: var(--color-white); font-family: var(--font-head); font-weight: 600; font-size: 17px; line-height: 1.35; }
+.v5t-talk-main { display: flex; flex: 1; min-width: 0; align-items: center; gap: 12px; height: 48px; border-radius: 24px; color: inherit; text-decoration: none; }
+.v5t-talk-main > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.v5t-mic, .v5t-kb { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 24px; }
+.v5t-mic { background: var(--color-teal); color: var(--color-ink); }
+.v5t-kb { background: rgba(255, 255, 255, 0.12); color: var(--color-white); text-decoration: none; }
+.v5t-talk-main:active .v5t-mic, .v5t-kb:active { transform: scale(0.97); }
+
+/* phones: the page fills the screen above the dock; the ask bar sits 12 px above the dock (mockup: bottom 102) and
+   stays there on short phones, over the cards (the page's paper behind it) */
+@media (max-width: 767.98px) {
+  .v5t-tutor { display: flex; flex-direction: column; min-height: calc(100dvh - var(--tabbar-h, 90px) - var(--spacing-dock-clear)); }
+  .v5t-tutor .v5t-spacer { flex: 1 0 0; }
+  .v5t-tutor .v5t-talk { position: sticky; z-index: 5; bottom: calc(var(--tabbar-h, 90px) + 12px); margin-bottom: -8px; box-shadow: 0 0 0 6px var(--color-paper); }
+}
+/* tablet / desktop: the same components in a centred phone-width column (README "Rules that still hold") */
+@media (min-width: 768px) {
+  .v5t { max-width: 560px; margin: 0 auto; padding-bottom: 32px; }
+  .v5t-title { margin-top: 24px; }
+  .v5t-talk { margin-top: 20px; }
+}
+
+/* ───────────── Profil ───────────── */
+/* .me: top 112, gap 14; .ava 68, cyan, ink letter, rings 3 px white + 1 px line */
+.v5t-me { display: flex; align-items: center; gap: 14px; margin: 6px 16px 0; }
+.v5t-ava { display: grid; place-items: center; flex: none; width: 68px; height: 68px; border-radius: 34px; background: var(--v5t-ava, var(--color-cyan)); color: var(--color-ink); font-family: var(--font-head); font-weight: 700; font-size: 30px; line-height: 1.35; box-shadow: 0 0 0 3px var(--color-white), 0 0 0 4px var(--color-line); }
+.v5t-me h2 { margin: 0; font-family: var(--font-head); font-weight: 700; font-size: 24px; line-height: 1.1; letter-spacing: -0.015em; overflow-wrap: anywhere; }
+.v5t-me p { margin: 1px 0 0; font-size: 13.5px; font-weight: 800; line-height: 1.35; color: var(--color-ink-2); }
+.v5t-tchip { position: relative; display: inline-flex; align-items: center; gap: 6px; height: 28px; margin-top: 6px; padding: 0 10px 0 3px; box-sizing: border-box; border-radius: 14px; background: var(--color-white); box-shadow: 0 0 0 1px var(--color-line); color: var(--color-ink); font-size: 12.5px; font-weight: 900; line-height: 1.35; text-decoration: none; } /* inline: it sits on a 15 px / 1.35 text line, as in the mockup (.me is 81.86 tall) */
+.v5t-tchip::before { content: ""; position: absolute; inset: -8px -2px; } /* 44 px hit area */
+.v5t-tchip img { display: block; width: 22px; height: 22px; border-radius: 11px; object-fit: cover; }
+/* .save: top 198 (4.14 below the .me block: 112 + 81.86), 76 tall, sand, 0 12 0 18 */
+.v5t-save.v5-bento { display: flex; align-items: center; gap: 12px; height: 76px; margin: 4.15px 16px 0; padding: 0 12px 0 18px; } /* mockup 4.14; 4.15 lands on the same 1/64 px layout unit (top 198) */
+/* the mockup's `.save span` rule also colours the span around the title: the title is 72 % ink too */
+.v5t-save b { display: block; font-family: var(--font-head); font-weight: 600; font-size: 17px; line-height: 1.15; color: rgba(22, 26, 25, 0.72); }
+.v5t-save > span:first-child { min-width: 0; font-size: 13px; font-weight: 800; line-height: 1.35; color: rgba(22, 26, 25, 0.72); } /* the mockup's `.save span` (its text line is 13 px) */
+.v5t-save .v5-btn { margin-left: auto; flex: none; }
+/* .stats: top 290 (16 below the card; also 16 below .me when there is no card), 2 × 2, gap 10; .stat 96 tall, 12 14 padding */
+.v5t-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 16px 16px 0; }
+.v5t-stat.v5-bento { display: flex; flex-direction: column; justify-content: space-between; height: 96px; padding: 12px 14px; }
+.v5t-stat-top { display: flex; align-items: center; justify-content: space-between; }
+.v5t-stat .v5-chip { width: 32px; height: 32px; }
+.v5t-num { display: flex; align-items: baseline; gap: 6px; }
+/* the mockup's `.stat .num span` (900, 70 % ink) out-ranks `.big` (700): the number renders 900 at 70 % ink */
+.v5t-num .v5t-big { font-family: var(--font-head); font-weight: 900; font-size: 30px; line-height: 1; letter-spacing: -0.03em; color: rgba(22, 26, 25, 0.7); }
+.v5t-num .v5t-label { font-size: 12.5px; font-weight: 900; line-height: 1.35; color: rgba(22, 26, 25, 0.7); }
+.v5t-flame { color: var(--color-flame); } .v5t-gold { color: var(--color-gold); }
+/* .week: top 498 (6 below the stats), 236 tall, white, 16 16 14 */
+.v5t-week.v5-bento { height: 236px; margin: 6px 16px 0; padding: 16px 16px 14px; }
+.v5t-week-head { display: flex; align-items: center; justify-content: space-between; }
+.v5t-week-head h2 { margin: 0; font-family: var(--font-head); font-weight: 600; font-size: 19px; line-height: 1.35; }
+.v5t-week-head .v5-pill { min-height: 30px; height: 30px; padding: 0 11px; font-size: 13px; box-shadow: 0 0 0 1px var(--color-line); }
+.v5t-bars { position: absolute; left: 16px; right: 16px; bottom: 14px; display: grid; grid-template-columns: repeat(7, 1fr); align-items: end; height: 160px; margin: 0; padding: 0; list-style: none; }
+.v5t-col { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.v5t-bar { position: relative; display: block; width: 32px; border-radius: 16px; background: repeating-linear-gradient(135deg, rgba(0, 179, 184, 0.55) 0 5px, rgba(0, 179, 184, 0.18) 5px 10px); }
+.v5t-bar[data-day="today"] { background: var(--color-teal); }
+.v5t-bar[data-day="next"] { background: none; box-shadow: inset 0 0 0 1.5px var(--color-line); }
+.v5t-tip { position: absolute; top: -34px; left: 50%; display: flex; align-items: center; height: 26px; padding: 0 9px; border-radius: 13px; background: var(--color-ink); color: var(--color-white); font-family: var(--font-head); font-weight: 600; font-size: 12.5px; line-height: 1.35; white-space: nowrap; transform: translateX(-50%); }
+.v5t-tip::after { content: ""; position: absolute; left: 50%; bottom: -4px; width: 8px; height: 8px; margin-left: -4px; background: var(--color-ink); transform: rotate(45deg); border-radius: 1px; }
+.v5t-day { font-family: var(--font-head); font-size: 12.5px; font-weight: 600; line-height: 1.35; color: var(--color-ink-2); } /* the mockup's class "d" = Outfit */
+.v5t-col[data-today] .v5t-day { color: var(--color-ink); font-weight: 700; }
+/* below the mockup's content: achievements (kept from v4 Profil) */
+.v5t-more { margin: 24px 16px 0; }
+.v5t-ach.v5-bento { margin: 12px 0 0; padding: 4px 16px; list-style: none; }
+
+/* bigger text (html[data-text], every font size × --ts): the fixed mockup heights become minimums and the stage's
+   bubble flows, so nothing is clipped or covered */
+html[data-text] .v5t-title { height: auto; min-height: 52px; }
+html[data-text] .v5t-stage { height: auto; min-height: 244px; padding: 18px 16px 76px; }
+html[data-text] .v5t-speech { position: relative; top: auto; left: auto; width: 64%; }
+html[data-text] .v5t-chip { height: auto; min-height: 40px; padding-top: 6px; padding-bottom: 6px; white-space: normal; }
+html[data-text] .v5t-tmini.v5-bento { height: auto; min-height: 118px; }
+html[data-text] .v5t-talk { height: auto; min-height: 60px; }
+html[data-text] .v5t-save.v5-bento { height: auto; min-height: 76px; padding-top: 12px; padding-bottom: 12px; }
+html[data-text] .v5t-stat.v5-bento { height: auto; min-height: 96px; gap: 8px; }
+html[data-text] .v5t-num { flex-wrap: wrap; row-gap: 2px; }
+html[data-text] .v5t-week.v5-bento { height: calc(236px + 90px * (var(--ts, 1) - 1)); }
+html[data-text] .v5t-week-head { flex-wrap: wrap; gap: 6px; }
+html[data-text] .v5t-week-head .v5-pill { height: auto; }
+
+@media (prefers-reduced-motion: reduce) {
+  .v5t-eq i, .v5t-stand[data-hop] { animation: none; }
+  .v5t-chip { transition: none; }
+}
+html[data-calm] .v5t-eq i, html[data-calm] .v5t-stand[data-hop] { animation: none; }

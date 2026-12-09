@@ -211,7 +211,7 @@
   --spacing-tile-lg: 80px;
   --spacing-header: 64px;
   --spacing-tab: 48px;
-  --spacing-tabbar: 66px;
+  --spacing-dock-h: 66px;
   --spacing-dock-x: 16px;
   --spacing-dock-y: 24px;
   --spacing-dock-clear: 20px;
@@ -983,7 +983,7 @@ html[data-calm] .pulse-current { animation: none !important; }
    a teal pill with its icon + label in ink (6.8:1). Inactive labels stay in the DOM for screen readers (.sr-only). ── */
 /* in the components layer so Tailwind utilities on the element (md:hidden) win */
 @layer components {
-  .dock { position: fixed; z-index: 30; left: max(var(--spacing-dock-x), env(safe-area-inset-left)); right: max(var(--spacing-dock-x), env(safe-area-inset-right)); bottom: max(var(--spacing-dock-y), calc(8px + env(safe-area-inset-bottom))); min-height: var(--spacing-tabbar); padding: 9px; box-sizing: border-box; border-radius: var(--radius-tabbar); background: var(--color-ink); box-shadow: var(--shadow-dock); display: flex; align-items: center; justify-content: space-between; gap: 4px; --ring: var(--color-teal); }
+  .dock { position: fixed; z-index: 30; left: max(var(--spacing-dock-x), env(safe-area-inset-left)); right: max(var(--spacing-dock-x), env(safe-area-inset-right)); bottom: max(var(--spacing-dock-y), calc(8px + env(safe-area-inset-bottom))); min-height: var(--spacing-dock-h); padding: 9px; box-sizing: border-box; border-radius: var(--radius-tabbar); background: var(--color-ink); box-shadow: var(--shadow-dock); display: flex; align-items: center; justify-content: space-between; gap: 4px; --ring: var(--color-teal); }
   .dock a { display: grid; place-items: center; flex: none; min-width: var(--spacing-tab); height: var(--spacing-tab); border-radius: var(--radius-pill); color: rgba(251, 248, 242, 0.62); /* paper 62 % */ text-decoration: none; transition: transform var(--dur-press) ease, background var(--dur-fast) ease; }
   .dock a[aria-current="page"] { display: flex; align-items: center; gap: 8px; padding: 0 18px 0 14px; background: var(--color-teal); color: var(--color-ink); font-family: var(--font-head); font-weight: 600; font-size: var(--text-tab); white-space: nowrap; }
   .dock a:active { transform: scale(0.97); }

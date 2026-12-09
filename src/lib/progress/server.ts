@@ -378,6 +378,7 @@ export async function snapshot(db: SqlDb, userId: string, now: number): Promise<
         const x = byDay.get(k);
         return !!x && (x.answers > 0 || x.lessons > 0 || x.xp > 0);
       }),
+      weekXp: days.map((k) => Math.max(0, byDay.get(k)?.xp ?? 0)),
     },
     badges,
     newBadges: badges.filter((b) => b.isNew).map((b) => b.id),

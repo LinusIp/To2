@@ -1,4 +1,4 @@
-// Accessibility check (axe-core, WCAG 2.1 A/AA rules) on the 5 main screens, phone viewport, with
+// Accessibility check (axe-core, WCAG 2.1 A/AA rules) on the main screens, phone viewport, with
 // the inclusive mode OFF and ON. Gate: 0 serious / critical violations. TTS is stubbed (0 credits).
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
@@ -34,6 +34,15 @@ const SCREENS: { name: string; go: (p: Page) => Promise<void> }[] = [
   { name: "qulaylik", go: async (p) => void (await p.goto("/qulaylik?next=/home")) },
   { name: "home", go: async (p) => void (await p.goto("/home")) },
   { name: "settings", go: async (p) => void (await p.goto("/settings")) },
+  // v5 Ustoz + Profil (the guest "Natijalaringni saqla" card shows: the dev server's accounts are "mock")
+  { name: "tutors", go: async (p) => void (await p.goto("/tutors")) },
+  {
+    name: "profile",
+    go: async (p) => {
+      await p.goto("/profile");
+      await expect(p.getByTestId("week-bars")).toBeVisible();
+    },
+  },
   {
     name: "lesson",
     go: async (p) => {

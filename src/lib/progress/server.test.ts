@@ -141,6 +141,7 @@ describe("activity", () => {
     let s = await snapshot(db, U, tash("2026-12-02T21:00:00"));
     expect(s.streak).toMatchObject({ current: 3, best: 3, doneToday: true });
     expect(s.streak.week).toEqual([true, true, true, false, false, false, false]);
+    expect(s.streak.weekXp).toEqual([10, 10, 10, 0, 0, 0, 0]); // Profil "Bu hafta"
     expect((db.raw.prepare("SELECT streak_days FROM users WHERE id = ?").get(U) as { streak_days: number }).streak_days).toBe(3);
     // Thursday nothing; Friday: shows 0 before, 1 after
     s = await snapshot(db, U, tash("2026-12-04T09:00:00"));

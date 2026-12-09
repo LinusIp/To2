@@ -27,19 +27,20 @@ import { applyGround } from "@/lib/client/ground";
 import { notePath } from "@/lib/client/history";
 import { useStreak } from "@/components/screens/useStreak";
 
-const tabIcon = (name: Icon5Name) => {
-  const TabIcon = ({ size = 23 }: { size?: number }) => <Icon5 name={name} size={size} />;
-  TabIcon.displayName = `TabIcon(${name})`;
+// the mockups' dock: an inactive tab shows the bold glyph (23 px), the active pill the filled one (22 px)
+const tabIcon = (bold: Icon5Name, fill: Icon5Name) => {
+  const TabIcon = ({ size = 23, active = false }: { size?: number; active?: boolean }) => <Icon5 name={active ? fill : bold} size={size} />;
+  TabIcon.displayName = `TabIcon(${bold})`;
   return TabIcon;
 };
 
 export const TABS = [
-  { href: "/home", label: t.tabs.world, Icon: tabIcon("island"), match: ["/home"] },
+  { href: "/home", label: t.tabs.world, Icon: tabIcon("islandBold", "island"), match: ["/home"] },
   // a subject's topics (/fan/*) and its topic towers (/tower/*) are lessons
   // Darslar opens the current subject's units (v4 Subject); its towns, unit paths, lessons and practice light it too
-  { href: "/fan/matematika", label: t.tabs.lessons, Icon: tabIcon("book"), match: ["/towns", "/town", "/tower", "/fan", "/map", "/roadmap", "/lesson", "/practice", "/review"] },
-  { href: "/tutors", label: t.tabs.tutor, Icon: tabIcon("board"), match: ["/tutors"] },
-  { href: "/profile", label: t.tabs.profile, Icon: tabIcon("userCircle"), match: ["/profile", "/settings", "/progress", "/rewards", "/qulaylik", "/parent"] },
+  { href: "/fan/matematika", label: t.tabs.lessons, Icon: tabIcon("book", "bookFill"), match: ["/towns", "/town", "/tower", "/fan", "/map", "/roadmap", "/lesson", "/practice", "/review"] },
+  { href: "/tutors", label: t.tabs.tutor, Icon: tabIcon("board", "boardFill"), match: ["/tutors"] },
+  { href: "/profile", label: t.tabs.profile, Icon: tabIcon("userCircle", "userCircleFill"), match: ["/profile", "/settings", "/progress", "/rewards", "/qulaylik", "/parent"] },
 ];
 
 // useLayoutEffect on the client (sets the ground before paint), a no-op on the server
@@ -97,7 +98,7 @@ function Chrome({ spec, path, children }: { spec: ShellSpec; path: string; child
         <nav aria-label={t.nav.main} className="flex flex-col gap-1">
           {TABS.map(({ href, label, Icon: TabIcon, match }) => (
             <Link key={href} href={href} aria-current={on(match) ? "page" : undefined} className="side-link ui-ring flex h-12 items-center gap-3 px-4 text-nav no-underline">
-              <TabIcon size={22} />
+              <TabIcon size={22} active={on(match)} />
               {label}
             </Link>
           ))}
@@ -132,7 +133,7 @@ function Chrome({ spec, path, children }: { spec: ShellSpec; path: string; child
             const active = on(match);
             return (
               <Link key={href} href={href} aria-current={active ? "page" : undefined} title={active ? undefined : label} className="ui-ring">
-                <TabIcon size={active ? 22 : 23} />
+                <TabIcon size={active ? 22 : 23} active={active} />
                 {/* the label shows in the active pill; inactive circles keep it for screen readers */}
                 <span className={active ? undefined : "sr-only"}>{label}</span>
               </Link>
