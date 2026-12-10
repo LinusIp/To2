@@ -2348,3 +2348,5 @@ Branch `worktree-agent-aac15f0da3e73f7a3` (base `claude/start-3e8a21`, merged up
 - **Tutor picker:** the picked tutor wiggles, then breathes; full-body art cropped in the well. `TUTOR_RENDERS` is still `false`: the owner's hi-res renders aren't on the laptop yet.
 - **Splash:** white «buddy» wordmark.
 - **Open:** the native launch splash, offline page and installer art are still old blue To2. The Dunyo hero still uses the waist-up art.
+
+- **7db03d1 (10 Dec):** the owner's hi-res renders of Ziyo, Blokbek and Lola (`public/v5/tutors/`, cut out from white with a flood fill and the largest figure kept). `TUTOR_RENDERS = true`: picker, splash, Welcome and the Ustoz stage use them.
