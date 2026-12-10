@@ -347,9 +347,12 @@
     -webkit-user-select: text;
     user-select: text;
   }
-  /* every scroll container: no bounce chaining into the page, and no visible scrollbar (scrolling still works) */
+  /* no visible scrollbar on any scroll container (scrolling still works).
+     NOT `overscroll-behavior: none` on every element: in Chrome / the Android WebView a vertical swipe that starts
+     inside a scroll container with it (a horizontal chip row, an overflow box) is never handed on to the page, so the
+     page only scrolled when the finger started at the screen's sides. html/body keep `none` (no rubber band, no
+     pull-to-refresh); an inner vertical scroller that must not chain sets `contain` itself (lesson.css). */
   * {
-    overscroll-behavior: none;
     scrollbar-width: none;
   }
   *::-webkit-scrollbar {
