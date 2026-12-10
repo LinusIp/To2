@@ -4,7 +4,7 @@ Snapshot **2026-11-30**, written by To2-Orchestrator v2 right before the user mo
 **None of the sessions below carry over.** A new account starts with fresh sessions and no memory of these chats. This file plus
 `docs/HANDOFF.md` (priorities, release process, rules) are the whole context; read both before doing anything.
 
-- **Production:** https://to2.locallabs-io.workers.dev, live commit **`11e6b7f`** (9 Dec: Buddy v5 redesign + opening video + voice-asking fix, accounts shipped but off; rollback `6e5eb84` / `ec990ce`. Before it, 8 Dec: English speaking section with speaking-buddy, voice on the 6 First steps units only, their main lines pre-voiced; phone cutoff fix `3d2f089`; before it `0ce8e86` board drawing in every lesson; rollback `0ce8e86`). Releases run on GitHub Actions (`node scripts/release.mjs`). Migration `0003_drop_games` applied 5 Dec.
+- **Production:** https://to2.locallabs-io.workers.dev, live commit **`b2d50f5`** (10 Dec: also at https://buddyapp.uz + scroll fix; 9 Dec: Buddy v5 redesign + opening video + voice-asking fix, accounts shipped but off; rollback `6e5eb84` / `ec990ce`. Before it, 8 Dec: English speaking section with speaking-buddy, voice on the 6 First steps units only, their main lines pre-voiced; phone cutoff fix `3d2f089`; before it `0ce8e86` board drawing in every lesson; rollback `0ce8e86`). Releases run on GitHub Actions (`node scripts/release.mjs`). Migration `0003_drop_games` applied 5 Dec.
 - **main:** `origin/main` = production + docs (this handoff). Nothing on main is waiting to deploy.
 - **Repo:** github.com/LinusIp/To2 · **machine:** the user's Windows PC, `C:\Users\Progress service\Desktop\To2`.
 

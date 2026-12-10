@@ -2333,3 +2333,11 @@ Branch `worktree-agent-aac15f0da3e73f7a3` (base `claude/start-3e8a21`, merged up
   - Real STT on production, 4 calls: webm, mp4 and mp4-labelled-webm all transcribed correctly in 2–8 s.
 - **Not verified:** a real iPhone or the Android app.
 - **Rollback:** `6e5eb84` (v5 without the voice fix), or `ec990ce` (before v5).
+
+## 🚀 Releases 8eb5961 + b2d50f5 (orchestrator, 10 Dec 2026) — buddyapp.uz + scroll fix
+- **Domain:** the owner bought `buddyapp.uz`; its zone is on the same Cloudflare account. `cloudflare.config.ts` now has `domains: ["buddyapp.uz", "www.buddyapp.uz"]` + `workersDev: true`. `scripts/deploy.mjs` had silently dropped domains when writing the wrangler config: it now passes them as `routes` with `custom_domain` (2a1fafb, 8eb5961).
+  - Both hosts serve over HTTPS; `/version` was checked on both.
+  - Mobile operators in UZ cached an NXDOMAIN from before the hookup for a while.
+  - workers.dev stays on: the Android app (`mobile/www/config.js`) still loads `to2.locallabs-io.workers.dev`. Guest progress is per origin, so the app moves only once accounts are on.
+- **Scroll (b2d50f5):** on Android, pages only scrolled when the swipe started at the screen's sides. Cause: `* { overscroll-behavior: none }` in `globals.css`. A swipe that starts inside an inner scroll container (chip rows, overflow boxes) was never handed on to the page. It now applies to html/body only. The owner confirmed on the phone that it scrolls.
+- **Open:** `fix/phone-feedback` (cloud) covers the blue Android status bar (needs a new APK), the tutor picker animation + hi-res renders (the owner's 3 new renders are not on the laptop yet), and the white splash wordmark. Its globals.css edit may overlap b2d50f5.
