@@ -45,6 +45,17 @@ for (const [k, b] of Object.entries(cfg.env)) {
   else if (b.type === "text") w.vars[k] = b.value;
   else if (b.type === "json") w.vars[k] = b.value;
 }
+// Custom domains (cloudflare.config.ts `domains`) → wrangler routes with custom_domain. If the build output lacks them,
+// read the list from cloudflare.config.ts so a domain set there is never silently dropped.
+let domains = cfg.domains;
+if (!Array.isArray(domains)) {
+  const m = fs.readFileSync("cloudflare.config.ts", "utf8").match(/\bdomains:\s*\[([^\]]*)\]/);
+  domains = m ? [...m[1].matchAll(/["']([^"']+)["']/g)].map((x) => x[1]) : [];
+}
+domains = domains.map((d) => (typeof d === "string" ? d : d.production ? d.hostname : null)).filter(Boolean);
+if (domains.length) w.routes = domains.map((pattern) => ({ pattern, custom_domain: true }));
+w.workers_dev = cfg.workersDev ?? true;
+console.log("custom domains:", domains.join(", ") || "none", "· workers.dev:", w.workers_dev);
 fs.mkdirSync(".cloudflare/deploy", { recursive: true });
 const file = ".cloudflare/deploy/wrangler.json";
 fs.writeFileSync(file, JSON.stringify(w, null, 2));
