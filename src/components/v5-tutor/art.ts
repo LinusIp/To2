@@ -16,7 +16,7 @@ export const V5_TUTOR_TONE: Record<TripoTutor, BentoTone> = { ziyo: "mint", lola
  * tutor (splash, Welcome, Ustoz stage, the onboarding picker) uses the older 572 px stand renders below.
  * Flip to true in the same commit that adds the files (art.test.ts fails while the two disagree).
  */
-export const TUTOR_RENDERS = false;
+export const TUTOR_RENDERS = true;
 export const TUTOR_RENDERS_DIR = "/v5/tutors";
 
 /** a tutor's full-body render, the best one there is (all callers size it by height, width auto) */
