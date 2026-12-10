@@ -18,6 +18,7 @@ import { brand } from "@/config/brand";
 import { wx } from "@/i18n/uz-v5-welcome";
 import { Icon5 } from "@/components/ui/icons5";
 import { Main } from "@/components/ui/Landmark";
+import { v5Stand } from "@/components/v5-tutor/art";
 import "./welcome-v5.css";
 
 const SPLASH_MS = 900;
@@ -35,7 +36,6 @@ function wantsIntro(q: URLSearchParams): boolean {
     return false;
   }
 }
-const ART = "/v5/welcome";
 const ISL = "/v5/islands"; // the owner's clay subject islands (9 Dec), replacing the mockup's voxel islands
 
 export default function Start() {
@@ -87,9 +87,13 @@ export default function Start() {
 export function Splash() {
   return (
     <Main className="w5-splash" data-testid="splash" aria-busy="true">
-      <img src={`${ART}/blokbek-stand.webp`} alt="" width={339} height={572} />
-      {/* the screen's one h1 (Splash replaces Welcome, never shows with it) */}
-      <h1 translate="no">{brand.name.toLowerCase()}</h1>
+      <img src={v5Stand("blokbek")} alt="" height={572} />
+      {/* the screen's one h1 (Splash replaces Welcome, never shows with it). The owner wants the logo white on teal: a
+          logotype is exempt from WCAG 1.4.3, so CSS draws it from data-wm (as the Welcome wordmark) and the name is
+          read from the hidden text */}
+      <h1 translate="no" data-wm={brand.name.toLowerCase()}>
+        <span className="sr-only">{brand.name.toLowerCase()}</span>
+      </h1>
       <p>{wx.splash.tagline}</p>
       <div className="w5-load" role="progressbar" aria-label={wx.splash.loading}>
         <span />
@@ -117,7 +121,9 @@ function Intro({ onDone }: { onDone: () => void }) {
   return (
     <Main className="w5-intro" data-testid="intro" aria-busy="true" aria-label={wx.intro.label}>
       <video ref={video} src="/v5/intro/buddy-intro.mp4" poster="/v5/intro/buddy-intro-first.webp" muted playsInline autoPlay preload="auto" disablePictureInPicture onEnded={onDone} onError={onDone} aria-hidden />
-      <h1 translate="no">{brand.name.toLowerCase()}</h1>
+      <h1 translate="no" data-wm={brand.name.toLowerCase()}>
+        <span className="sr-only">{brand.name.toLowerCase()}</span>
+      </h1>
       <button type="button" className="w5-intro-skip ui-ring" onClick={onDone}>
         {wx.intro.skip}
       </button>
@@ -156,7 +162,7 @@ function Welcome({ canLogIn }: { canLogIn: boolean }) {
           <img className="w5-isl w5-fade" src={`${ISL}/ingliz-tili.webp`} width={640} height={638} alt="" style={{ width: u(130), left: u(-10), top: u(150) }} />
           <img className="w5-isl w5-fade" src={`${ISL}/fizika.webp`} width={640} height={580} alt="" style={{ width: u(150), right: u(-12), top: u(118) }} />
           <img className="w5-isl" src={`${ISL}/matematika.webp`} width={591} height={640} alt="" style={{ width: u(330), left: u(30), top: u(230) }} />
-          <img className="w5-stand" src={`${ART}/blokbek-stand.webp`} width={339} height={572} alt="" fetchPriority="high" />
+          <img className="w5-stand" src={v5Stand("blokbek")} height={572} alt="" fetchPriority="high" />
           <span className="w5-tag" style={{ left: u(20), top: u(300) }}>
             <i style={{ background: "var(--color-cyan)" }} />
             {w.tags.math}

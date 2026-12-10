@@ -88,3 +88,37 @@ for (const [route, id] of [["/", "welcome"], ["/onboarding", "onb-tutor"]] as co
     const res = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
     expect(res.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id)).toEqual([]);
   });
+
+// phone feedback (docs/plan/ui-v5/phone-feedback-report.md): the picked tutor is alive and drawn from the full-body render
+test("tutor picker: the chosen tutor wiggles when picked, then breathes; the others stand still", async ({ page }) => {
+  await fresh(page);
+  await page.goto("/onboarding");
+  await expect(page.getByTestId("onb-tutor")).toHaveAttribute("data-ready", "1");
+  const anim = (id: string) => page.getByTestId(`pick-${id}`).locator(".w5p-fig").evaluate((e) => getComputedStyle(e).animationName);
+  await expect.poll(() => anim("blokbek")).toContain("w5p-idle");
+  expect(await anim("lola")).toBe("none");
+  // a render (not the old 212 px face), at least 2.5 image pixels per CSS pixel in the well
+  const fig = await page.getByTestId("pick-lola").locator(".w5p-fig").evaluate((e: HTMLImageElement) => ({ src: e.currentSrc, density: e.naturalHeight / e.getBoundingClientRect().height }));
+  expect(fig.src).toMatch(/\/v5\/tutors?\/lola(-stand)?\.webp$/);
+  expect(fig.density).toBeGreaterThanOrEqual(2.5);
+  await page.getByTestId("pick-lola").locator(".w5p-radio").click();
+  await expect.poll(() => anim("lola")).toContain("w5p-wiggle");
+  expect(await anim("blokbek")).toBe("none");
+});
+
+test("tutor picker: reduced motion = no idle or wiggle", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await fresh(page);
+  await page.goto("/onboarding");
+  await expect(page.getByTestId("onb-tutor")).toHaveAttribute("data-ready", "1");
+  expect(await page.getByTestId("pick-blokbek").locator(".w5p-fig").evaluate((e) => getComputedStyle(e).animationName)).toBe("none");
+});
+
+test("splash: the wordmark is white, still the page's h1 «buddy»", async ({ page }) => {
+  await fresh(page);
+  await page.goto("/?splash=hold");
+  const h1 = page.getByTestId("splash").getByRole("heading", { level: 1, name: "buddy" });
+  await expect(h1).toBeVisible();
+  await expect(h1).toHaveCSS("color", "rgb(255, 255, 255)");
+  expect(await h1.evaluate((e) => getComputedStyle(e, "::before").content)).toBe('"buddy"');
+});

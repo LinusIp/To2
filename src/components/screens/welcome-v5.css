@@ -100,7 +100,8 @@
 /* the splash (while the learner loads): the Welcome stage colour, so Welcome slides in without a flash */
 .w5-splash { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 32px; background: var(--color-teal); color: var(--color-ink); text-align: center; }
 .w5-splash img { display: block; width: auto; height: 206px; }
-.w5-splash h1 { margin: 18px 0 0; font-family: var(--font-text); font-weight: 1000; font-size: 56px; line-height: 1; letter-spacing: -0.04em; color: var(--color-ink); } /* ink: white on teal is 2.6:1 (the splash has no mockup) */
+.w5-splash h1 { margin: 18px 0 0; font-family: var(--font-text); font-weight: 1000; font-size: 56px; line-height: 1; letter-spacing: -0.04em; color: #fff; } /* white (owner, 10 Dec): a logotype, drawn from data-wm like .w5-wm */
+.w5-splash h1::before, .w5-intro h1::before { content: attr(data-wm); }
 .w5-splash p { margin: 14px 0 0; font-family: var(--font-head); font-weight: 600; font-size: 17px; color: var(--color-ink); }
 .w5-splash .w5-load { position: absolute; bottom: calc(72px + env(safe-area-inset-bottom)); width: 90px; height: 6px; overflow: hidden; border-radius: 3px; background: rgba(255, 255, 255, 0.4); }
 .w5-splash .w5-load span { display: block; width: 50%; height: 100%; border-radius: 3px; background: var(--color-ink); }
@@ -126,6 +127,15 @@
 .w5p-radio { position: absolute; inset: 0; z-index: 0; width: 100%; border: 0; padding: 0; margin: 0; border-radius: 28px; background: transparent; cursor: pointer; }
 .w5p-face { position: relative; z-index: 1; pointer-events: none; flex: none; width: 80px; height: 80px; border-radius: 40px; overflow: hidden; background: rgba(255, 255, 255, 0.6); box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.7); }
 .w5p-face img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* the tutor's full-body render, cropped to head + shoulders by the round well (centred: the well is a flex row) */
+.w5p-face:has(.w5p-fig) { display: flex; justify-content: center; align-items: flex-start; }
+.w5p-face .w5p-fig { flex: none; width: auto; height: 150px; max-width: none; margin-top: 6px; object-fit: fill; transform-origin: 50% 50%; will-change: transform; user-select: none; -webkit-user-select: none; }
+/* the chosen tutor is alive: a wiggle + the well pops when picked, then breathing with a slight sway and bob */
+.w5p-card[data-on] .w5p-face { animation: w5p-pop 420ms cubic-bezier(0.3, 1.4, 0.5, 1); }
+.w5p-card[data-on] .w5p-fig { animation: w5p-wiggle 620ms ease-out, w5p-idle 3.6s 620ms ease-in-out infinite; }
+@keyframes w5p-pop { 0% { transform: scale(0.94); } 55% { transform: scale(1.07); } 100% { transform: scale(1); } }
+@keyframes w5p-wiggle { 0%, 100% { transform: none; } 25% { transform: translateY(-3px) rotate(-6deg); } 50% { transform: translateY(-1px) rotate(5deg); } 75% { transform: rotate(-2deg); } }
+@keyframes w5p-idle { 0%, 100% { transform: none; } 25% { transform: translateY(-2px) rotate(-1.6deg) scale(1.015); } 50% { transform: translateY(0) scale(1); } 75% { transform: translateY(-2px) rotate(1.6deg) scale(1.015); } }
 .w5p-tx { position: relative; z-index: 1; pointer-events: none; flex: 1; min-width: 0; }
 .w5p-tx b { display: block; font-family: var(--font-head); font-weight: 700; font-size: 22px; line-height: 1.1; }
 .w5p-tx em { display: block; margin-top: 2px; font-style: normal; font-size: 14px; font-weight: 900; line-height: 1.35; }
@@ -139,15 +149,17 @@
 
 
 @media (prefers-reduced-motion: reduce) {
+  .w5p-card[data-on] .w5p-face, .w5p-card[data-on] .w5p-fig { animation: none; }
   .w5-swipe[data-back] .w5-knob, .w5-swipe[data-back] .w5-trail, .w5p-card, .w5p-back, .w5p-voice { transition: none !important; }
   .w5-swipe:active, .w5p-card:has(.w5p-radio:active), .w5p-back:active, .w5p-voice:active { transform: none; }
 }
+html[data-calm] :is(.w5p-card[data-on] .w5p-face, .w5p-card[data-on] .w5p-fig) { animation: none; }
 html[data-calm] :is(.w5-swipe .w5-knob, .w5-swipe .w5-trail, .w5p-card, .w5p-back, .w5p-voice) { transition: none !important; }
 
 /* the owner's opening video (first launch): landscape art centred, bands in the video's own top / bottom sky colours */
 .w5-intro { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; overflow: hidden; background: linear-gradient(180deg, #7ecdcc 0 50%, #b8e2d8 50% 100%); }
 .w5-intro video { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
 @media (orientation: landscape) { .w5-intro video { object-fit: cover; } }
-.w5-intro h1 { position: absolute; top: calc(max(24px, env(safe-area-inset-top)) + 20px); left: 0; right: 0; margin: 0; text-align: center; font-family: var(--font-text); font-weight: 1000; font-size: 44px; line-height: 1; letter-spacing: -0.04em; color: var(--color-ink); }
+.w5-intro h1 { position: absolute; top: calc(max(24px, env(safe-area-inset-top)) + 20px); left: 0; right: 0; margin: 0; text-align: center; font-family: var(--font-text); font-weight: 1000; font-size: 44px; line-height: 1; letter-spacing: -0.04em; color: #fff; }
 .w5-intro-skip { position: absolute; right: 16px; bottom: calc(max(16px, env(safe-area-inset-bottom)) + 16px); min-height: 44px; padding: 0 18px; border: 0; border-radius: var(--radius-pill); background: rgba(255, 255, 255, 0.85); color: var(--color-ink); font-family: var(--font-head); font-weight: 600; font-size: 15px; cursor: pointer; }
 .w5-intro-skip:active { transform: scale(0.97); }
