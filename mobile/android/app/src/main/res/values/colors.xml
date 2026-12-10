@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- To2 blue (mockup v2) — status bar, splash, adaptive icon background -->
-    <color name="colorPrimary">#2563eb</color>
-    <color name="colorPrimaryDark">#2563eb</color>
-    <color name="colorAccent">#fbbf24</color>
+    <!-- Buddy v5 "Playful Bento": teal accent, paper bars (MainActivity then follows each screen's theme-color) -->
+    <color name="colorPrimary">#00b3b8</color>
+    <color name="colorPrimaryDark">#fbf8f2</color>
+    <color name="colorAccent">#00b3b8</color>
 </resources>

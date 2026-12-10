@@ -148,7 +148,7 @@ function Transcript() {
   }, [items.length]);
   if (!items.length) return null;
   return (
-    <div ref={ref} className="no-scrollbar hidden max-h-75 flex-col gap-2 overflow-y-auto md:flex" aria-label="Suhbat">
+    <div ref={ref} className="no-scrollbar scroll-contain hidden max-h-75 flex-col gap-2 overflow-y-auto md:flex" aria-label="Suhbat">
       {items.slice(-12).map((it, k) =>
         it.who === "me" ? (
           <div key={k} className="t-small max-w-[85%] self-end rounded-tile rounded-br-md bg-cta px-3.5 py-2 text-white">

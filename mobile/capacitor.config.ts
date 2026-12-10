@@ -17,7 +17,7 @@ const config: CapacitorConfig = {
     androidScheme: "https",
   },
   android: {
-    backgroundColor: "#2563eb",
+    backgroundColor: "#fbf8f2", // v5 paper: behind the site until it paints (status bar follows theme-color)
   },
 };
 

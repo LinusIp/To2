@@ -155,7 +155,7 @@ export default function AskTutorPage() {
         </div>
       </header>
 
-      <div ref={list} className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 py-4" role="log" aria-live="polite" aria-label={sx.tutors.ask(name)}>
+      <div ref={list} className="scroll-contain flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 py-4" role="log" aria-live="polite" aria-label={sx.tutors.ask(name)}>
         {msgs.length === 0 && <TutorBubble face={face}>{sx.ask.hello(name)}</TutorBubble>}
         {msgs.map((m) =>
           m.from === "me" ? (

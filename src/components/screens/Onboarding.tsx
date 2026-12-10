@@ -26,6 +26,7 @@ import { loadSettings } from "@/lib/a11y/settings";
 import { Main } from "@/components/ui/Landmark";
 import { Icon5 } from "@/components/ui/icons5";
 import { V5Icon } from "./v5icons";
+import { v5Stand } from "@/components/v5-tutor/art";
 import { wx } from "@/i18n/uz-v5-welcome";
 import "./welcome-v5.css";
 
@@ -408,8 +409,10 @@ function TutorPick({ tutor, setTutor, hello, back, next }: { tutor: TripoTutor; 
                   onClick={() => setTutor(id)}
                   onKeyDown={(e) => key(e, i)}
                 />
+                {/* the full-body render cropped to head + shoulders (3.8× the well's pixels; the owner's renders more);
+                    the chosen one breathes and sways, and hops when picked (CSS, reduced motion = still) */}
                 <span className="w5p-face" aria-hidden>
-                  <img src={`/v5/welcome/face-${id}.webp`} width={212} height={212} alt="" />
+                  <img className="w5p-fig" src={v5Stand(id)} height={572} alt="" draggable={false} />
                 </span>
                 <span className="w5p-tx" id={nameId}>
                   <b translate="no">{c.name}</b>

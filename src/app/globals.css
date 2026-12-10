@@ -347,13 +347,15 @@
     -webkit-user-select: text;
     user-select: text;
   }
-  /* no visible scrollbar on any scroll container (scrolling still works).
-     NOT `overscroll-behavior: none` on every element: in Chrome / the Android WebView a vertical swipe that starts
-     inside a scroll container with it (a horizontal chip row, an overflow box) is never handed on to the page, so the
-     page only scrolled when the finger started at the screen's sides. html/body keep `none` (no rubber band, no
-     pull-to-refresh); an inner vertical scroller that must not chain sets `contain` itself (lesson.css). */
+  /* no visible scrollbar anywhere (scrolling still works). NOT overscroll-behavior on every element: Chrome treats
+     each overflow:hidden box (every rounded bento card) as a scroll container, and "none" there stops a touch drag that
+     starts on a card from chaining to the page, so the screen didn't scroll (phone-feedback-report.md). The page's
+     own ends are html/body above; inner scrollers that must not chain opt in with .scroll-contain. */
   * {
     scrollbar-width: none;
+  }
+  .scroll-contain {
+    overscroll-behavior: contain;
   }
   *::-webkit-scrollbar {
     display: none;
