@@ -125,10 +125,10 @@
 .w5p-card[data-on] { box-shadow: inset 0 0 0 3px var(--color-ink); }
 /* the whole card is the radio; the face / text sit on top of it without taking the tap, the voice button does */
 .w5p-radio { position: absolute; inset: 0; z-index: 0; width: 100%; border: 0; padding: 0; margin: 0; border-radius: 28px; background: transparent; cursor: pointer; }
-.w5p-face { position: relative; z-index: 1; pointer-events: none; flex: none; width: 80px; height: 80px; border-radius: 40px; overflow: hidden; background: rgba(255, 255, 255, 0.6); box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.7); }
+.w5p-face { position: relative; z-index: 1; pointer-events: none; display: flex; justify-content: center; align-items: flex-start; flex: none; width: 80px; height: 80px; border-radius: 40px; overflow: hidden; background: rgba(255, 255, 255, 0.6); box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.7); }
 .w5p-face img { display: block; width: 100%; height: 100%; object-fit: cover; }
-/* the tutor's full-body render, cropped to head + shoulders by the round well (centred: the well is a flex row) */
-.w5p-face:has(.w5p-fig) { display: flex; justify-content: center; align-items: flex-start; }
+/* the tutor's full-body render, cropped to head + shoulders by the round well (centred: the well is a flex row; no
+   :has(), the app still runs on WebView 100) */
 .w5p-face .w5p-fig { flex: none; width: auto; height: 150px; max-width: none; margin-top: 6px; object-fit: fill; transform-origin: 50% 50%; will-change: transform; user-select: none; -webkit-user-select: none; }
 /* the chosen tutor is alive: a wiggle + the well pops when picked, then breathing with a slight sway and bob */
 .w5p-card[data-on] .w5p-face { animation: w5p-pop 420ms cubic-bezier(0.3, 1.4, 0.5, 1); }
