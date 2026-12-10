@@ -9,6 +9,10 @@ export default defineConfig({
     entrypoint: "vinext/server/fetch-handler",
     compatibilityDate: "2026-11-17",
     compatibilityFlags: ["nodejs_compat"],
+    // Own domain (bought 9 Dec 2026). The zone is on this Cloudflare account; deploy creates the DNS records + certificate.
+    // workers.dev stays on: the Android app (mobile/www/config.js) still points at to2.locallabs-io.workers.dev.
+    domains: ["buddyapp.uz", "www.buddyapp.uz"],
+    workersDev: true,
     assets: {
       htmlHandling: "none",
       notFoundHandling: "none",
