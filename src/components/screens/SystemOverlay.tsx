@@ -30,7 +30,7 @@ export default function SystemOverlay() {
   }, []);
 
   if (path.startsWith("/dev/")) return null;
-  const layer = "fixed inset-0 z-[60] overflow-auto bg-ground";
+  const layer = "fixed inset-0 z-[60] overflow-auto scroll-contain bg-ground";
   if (update)
     return (
       <div className={layer} role="dialog" aria-modal="true" aria-label={sx.system.updateTitle}>

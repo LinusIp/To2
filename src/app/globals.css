@@ -347,10 +347,15 @@
     -webkit-user-select: text;
     user-select: text;
   }
-  /* every scroll container: no bounce chaining into the page, and no visible scrollbar (scrolling still works) */
+  /* no visible scrollbar anywhere (scrolling still works). NOT overscroll-behavior on every element: Chrome treats
+     each overflow:hidden box (every rounded bento card) as a scroll container, and "none" there stops a touch drag that
+     starts on a card from chaining to the page, so the screen didn't scroll (phone-feedback-report.md). The page's
+     own ends are html/body above; inner scrollers that must not chain opt in with .scroll-contain. */
   * {
-    overscroll-behavior: none;
     scrollbar-width: none;
+  }
+  .scroll-contain {
+    overscroll-behavior: contain;
   }
   *::-webkit-scrollbar {
     display: none;
