@@ -2341,3 +2341,10 @@ Branch `worktree-agent-aac15f0da3e73f7a3` (base `claude/start-3e8a21`, merged up
   - workers.dev stays on: the Android app (`mobile/www/config.js`) still loads `to2.locallabs-io.workers.dev`. Guest progress is per origin, so the app moves only once accounts are on.
 - **Scroll (b2d50f5):** on Android, pages only scrolled when the swipe started at the screen's sides. Cause: `* { overscroll-behavior: none }` in `globals.css`. A swipe that starts inside an inner scroll container (chip rows, overflow boxes) was never handed on to the page. It now applies to html/body only. The owner confirmed on the phone that it scrolls.
 - **Open:** `fix/phone-feedback` (cloud) covers the blue Android status bar (needs a new APK), the tutor picker animation + hi-res renders (the owner's 3 new renders are not on the laptop yet), and the white splash wordmark. Its globals.css edit may overlap b2d50f5.
+
+## 🚀 Release a0a84b3 (orchestrator, 10 Dec 2026) — phone feedback (`fix/phone-feedback`)
+- **Android bars:** follow each screen's theme-color through the new `window.BuddyAndroid.setBars`, with dark icons on light colours. Needs the new APK (android.yml run 48488743266 ✔).
+- **Scroll:** the branch's version of the b2d50f5 fix (`* overscroll-behavior` removed, `.scroll-contain` on real inner scrollers), plus the e2e `touch-scroll.spec.ts`.
+- **Tutor picker:** the picked tutor wiggles, then breathes; full-body art cropped in the well. `TUTOR_RENDERS` is still `false`: the owner's hi-res renders aren't on the laptop yet.
+- **Splash:** white «buddy» wordmark.
+- **Open:** the native launch splash, offline page and installer art are still old blue To2. The Dunyo hero still uses the waist-up art.
