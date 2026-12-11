@@ -2364,5 +2364,5 @@ Branch `worktree-agent-aac15f0da3e73f7a3` (base `claude/start-3e8a21`, merged up
   - Owner set `GOOGLE_CLIENT_SECRET` (wrangler); the client id is in `cloudflare.config.ts`.
   - Live checks: `/api/auth/config` gives buddyapp.uz `google:"real"` and workers.dev `"off"`; the start URL carries the registered client_id + `https://buddyapp.uz/api/auth/google/callback`.
 - **Checks:** cloud e2e `google-onboarding` 10/10 plus welcome/app-feel/progress/tabbar/learn/a11y; here tsc clean and 122 auth/onboarding unit tests; CI dry run ✔.
-- **Not verified:** a real Google sign-in end to end; the owner tests on the phone.
+- **Verified (11 Dec):** the owner signed in with a real Google account on buddyapp.uz; it worked.
 - **Legal (owner's lawyer):** §6 of the report (children without parent consent, real names, data outside UZ, retro-consent).
