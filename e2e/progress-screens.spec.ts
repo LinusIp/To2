@@ -1,4 +1,4 @@
-// v4 screens on the real progress data (src/lib/progress, To2-progress): OnbGoal + OnbReminder save to the server,
+// v4 screens on the real progress data (src/lib/progress, To2-progress): Sozlamalar's goal + reminder save to the server,
 // Review runs the server queue, the parent PIN + dashboard, Achievements + Profile, and the end of a practice run
 // (GoalDone → Streak, then Main's "all done"). Mock mode, /api/tts stubbed: 0 credits.
 import { expect, test, type Page } from "@playwright/test";
@@ -15,24 +15,23 @@ async function guest(page: Page) {
 const hydrated = (page: Page) => page.waitForFunction(() => !!sessionStorage.getItem("to2:nav"));
 const snapshot = async (page: Page) => ((await (await page.request.get("/api/progress")).json()) as { snapshot: { settings: { goalId: string; reminder: { on: boolean; permission: string } }; today: { goalShown: boolean; planDone: boolean; xp: number }; streak: { current: number } } }).snapshot;
 
-test("OnbGoal + OnbReminder: the choices are saved on the server", async ({ page }) => {
+test("Sozlamalar: the daily goal (no longer asked in onboarding) and the reminder are saved on the server", async ({ page }) => {
   await guest(page);
-  await page.goto("/onboarding?s=goal");
+  await page.goto("/settings");
   await hydrated(page);
+  // the default goal (the progress profile's own, nothing saved at onboarding)
+  await expect(page.getByRole("button", { name: /Kunlik maqsad/ })).toContainText("O‘rtacha");
+  await page.getByRole("button", { name: /Kunlik maqsad/ }).click();
   await page.getByRole("button", { name: /Jiddiy/ }).click();
-  await expect(page.getByRole("button", { name: /Jiddiy/ })).toHaveAttribute("aria-pressed", "true");
-  await page.getByTestId("onb-next").click();
-  await expect(page.getByTestId("onb-reminder")).toBeVisible();
-  // the preview uses the chosen goal's minutes
-  await expect(page.getByText("15 daqiqalik dars seni kutyapti")).toBeVisible();
-  await page.getByRole("button", { name: "Ha, eslat" }).click();
-  await expect(page.getByTestId("onb-profile")).toBeVisible();
+  await expect(page.getByRole("button", { name: /Kunlik maqsad/ })).toContainText("Jiddiy");
   await expect.poll(async () => (await snapshot(page)).settings.goalId).toBe("serious");
-  const s = await snapshot(page);
-  expect(s.settings.reminder.on).toBe(true);
-  // back on the goal step, the saved goal is selected again
-  await page.goto("/onboarding?s=goal");
-  await expect(page.getByRole("button", { name: /Jiddiy/ })).toHaveAttribute("aria-pressed", "true");
+  expect((await snapshot(page)).settings.reminder.on).toBe(false); // reminder off by default
+  await page.getByRole("button", { name: /Kunlik eslatma/ }).click();
+  await page.getByRole("radio", { name: "19:00" }).click();
+  await expect.poll(async () => (await snapshot(page)).settings.reminder.on).toBe(true);
+  // after a reload the saved goal is shown again
+  await page.reload();
+  await expect(page.getByRole("button", { name: /Kunlik maqsad/ })).toContainText("Jiddiy");
 });
 
 test("Review: the server queue is listed, answered in place, and leaves today's list", async ({ page }) => {

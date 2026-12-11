@@ -1,6 +1,7 @@
 // v5 Welcome + tutor picker (docs/design/buddy-v5/Buddy-01/02): the swipe bar starts onboarding (drag or tap), the
 // tutor cards are one radio group (tap / arrow keys; the picked card gets the tick), the choice is saved to the guest,
-// and «Menda hisob bor» shows only while accounts are on. TTS is stubbed (0 credits).
+// and «Menda hisob bor» shows only while accounts are on (Google-only: it starts Google; with email: → /kirish). TTS is
+// stubbed (0 credits).
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
@@ -42,6 +43,14 @@ test("welcome: a short drag slides back and stays; a tap starts", async ({ page 
   await expect(page.getByTestId("onb-tutor")).toBeVisible();
 });
 
+test("welcome: «Menda hisob bor» with Google-only accounts starts Google straight away", async ({ page }) => {
+  await fresh(page, "on");
+  await page.route("**/api/auth/config", (r) => r.fulfill({ json: { google: "mock", email: "off" } }));
+  await page.goto("/");
+  await page.getByTestId("splash-login").click();
+  await expect(page.getByTestId("google-mock")).toBeVisible();
+});
+
 test("welcome: «Menda hisob bor» shows while accounts are on", async ({ page }) => {
   await fresh(page, "on");
   await page.route("**/api/auth/config", (r) => r.fulfill({ json: { google: "mock", email: "mock" } }));
@@ -71,12 +80,11 @@ test("tutor picker: one choice, arrow keys, saved to the guest", async ({ page }
   // the voice button does not change the choice
   await page.getByTestId("pick-lola").getByRole("button", { name: /ovozini eshitish/ }).click();
   await expect(page.getByTestId("pick-ziyo").getByRole("radio")).toHaveAttribute("aria-checked", "true");
-  await page.getByTestId("onb-next").click();
-  await expect(page.getByTestId("onb-grade")).toBeVisible();
-  await page.getByTestId("onb-next").click(); // the grade step creates the guest with the chosen tutor
-  await expect(page.getByTestId("onb-goal")).toBeVisible();
+  await page.getByTestId("onb-next").click(); // creates the guest with the chosen tutor (grade 7), then the lesson (Google off here)
+  await expect(page).toHaveURL(/\/lesson\/|\/home/);
   const me = await (await page.request.get("/api/user")).json();
   expect(me.user.characterId).toBe("ziyo");
+  expect(me.user.grade).toBe(7);
 });
 
 for (const [route, id] of [["/", "welcome"], ["/onboarding", "onb-tutor"]] as const)

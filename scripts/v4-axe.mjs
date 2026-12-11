@@ -8,9 +8,8 @@ const BASE = process.argv.slice(2).find((a) => !a.startsWith("--")) ?? "http://l
 const only = process.argv.find((a) => a.startsWith("--only="))?.split("=")[1]?.split(",");
 // same table as v4-compare.mjs (kept in sync by hand: id → route)
 const ROUTES = {
-  Splash: "/?splash=hold", Welcome: "/", OnbTutor: "/onboarding?s=tutor", OnbGrade: "/onboarding?s=grade", OnbPlacement: "/onboarding?s=placement",
-  OnbPlacementQ: "/onboarding?s=test", OnbGoal: "/onboarding?s=goal", OnbReminder: "/onboarding?s=reminder", OnbProfile: "/onboarding?s=profile",
-  OnbReady: "/onboarding?s=ready", Main: "/home", Subject: "/fan/matematika", Locked: "/fan/matematika?locked=1", Path: "/tower/kasrlar?course=matematika",
+  Splash: "/?splash=hold", Welcome: "/", OnbTutor: "/onboarding?s=tutor", OnbSignin: "/onboarding?s=signin",
+  Main: "/home", Subject: "/fan/matematika", Locked: "/fan/matematika?locked=1", Path: "/tower/kasrlar?course=matematika",
   Loading: "/dev/screens?s=Loading", Report: "/dev/screens?s=Report", Flow: "/practice/frac-add-like", Q: "/practice/frac-add-like?demo=q",
   QSel: "/practice/frac-add-like?demo=sel", QRight: "/practice/frac-add-like?demo=right", QWrong: "/practice/frac-add-like?demo=wrong",
   Exit: "/practice/frac-add-like?demo=exit", Done: "/practice/frac-add-like?demo=done", GoalDone: "/practice/frac-add-like?demo=goal",
