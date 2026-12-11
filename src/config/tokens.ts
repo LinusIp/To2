@@ -197,6 +197,8 @@ export const font = {
   head: "Outfit, Nunito, system-ui, sans-serif",
   display: "Outfit, Nunito, system-ui, sans-serif",
   text: "Nunito, system-ui, sans-serif",
+  /** the Buddy wordmark only (owner pick 11 Dec 2026, logo option 4) */
+  logo: '"Lilita One", Nunito, system-ui, sans-serif',
   chalk: 'Kalam, "Chalkboard SE", "Segoe Print", "Comic Sans MS", cursive',
 } as const;
 
