@@ -2385,3 +2385,8 @@ Branch `worktree-agent-aac15f0da3e73f7a3` (base `claude/start-3e8a21`, merged up
 - **No service worker:** current Chrome no longer needs one to install, so there's no offline cache.
 - **Checks:** tsc clean, 111 related unit tests, CI dry run ✔. Live: manifest + 4 icons 200, apple-touch link and capture script in the HTML.
 - **Not verified:** the card on a real phone; the owner checks. The Android app's launcher icon is still the old one (needs a new APK).
+
+## 📱 Android icon f5b598b (orchestrator, 11 Dec 2026)
+- Launcher icon = the owner's Blokbek icon at every density: legacy, round, and adaptive layers (teal field + tile at 62 %, so round masks keep "buddy" whole). The adaptive XML insets were removed.
+- `android.yml` run 48802846118: debug APK, emulator smoke test and signed release APK all succeeded (artifact To2-debug.apk, 7.5 MB).
+- Not seen on a real phone yet. The native splash and offline page are still the old art.
