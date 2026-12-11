@@ -4,13 +4,14 @@
 //                     options (→ /qulaylik)
 //   OVOZ VA ESLATMA   sound effects, the tutor's voice speed (cycles slow → normal → fast), the daily reminder
 //   OTA-ONALAR UCHUN  the parent panel (PIN), reported answers
-//   HISOB             the account (→ /hisob; a guest: "Profil yarat" → /profil-yarat, only while accounts are on), grade, change tutor, re-check
+//   HISOB             the account (→ /hisob; a guest: "Profil yarat" → /profil-yarat, only while accounts are on), grade,
+//                     daily goal (a sheet: the onboarding no longer asks it), change tutor, re-check
 //   MA’LUMOT          privacy
 //   (own group)       "Boshidan boshlash" in the danger tone (guests only: an account is deleted on /hisob) → a confirm sheet (Bekor qilish / Boshidan boshlash)
 // Settings live in the a11y store (src/lib/a11y) and prefs; the reminder preference on the server (src/lib/progress).
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ListGroup, ListRow, ScreenHeader, Stepper, SwitchRow } from "@/components/ui/v4";
+import { ListGroup, ListRow, OptionRow, ScreenHeader, Stepper, SwitchRow } from "@/components/ui/v4";
 import { SegmentedControl } from "@/components/ui/Segmented";
 import { BottomSheet } from "@/components/ui/Sheet";
 import { MainButton, GhostButton } from "@/components/ui/Button";
@@ -22,7 +23,7 @@ import { useMe } from "@/lib/client/me";
 import { ax } from "@/i18n/uz-auth";
 import { accountsOn } from "@/lib/client/auth";
 import { readPref, writePref } from "@/lib/client/prefs";
-import { getProgress, setReminder, type Reminder } from "@/lib/progress/client";
+import { GOALS, getProgress, goalOf, setDailyGoal, setReminder, type GoalId, type Reminder } from "@/lib/progress/client";
 import { v4Tutor } from "@/components/screens/art";
 import { t } from "@/i18n/uz";
 import { ui } from "@/i18n/uz-ui";
@@ -43,12 +44,18 @@ export default function SettingsPage() {
   const [sound, setSound] = useState(true);
   const [rem, setRem] = useState<Reminder>({ on: false, time: "19:00", permission: "unknown" });
   const [remOpen, setRemOpen] = useState(false);
+  const [goal, setGoal] = useState<GoalId>("medium");
+  const [goalOpen, setGoalOpen] = useState(false);
   const [restart, setRestart] = useState(false);
   useEffect(() => {
     void load();
     useA11y.getState().hydrate();
     setSound(readPref("sound", "1") === "1");
-    void getProgress().then((s) => s && setRem(s.settings.reminder));
+    void getProgress().then((s) => {
+      if (!s) return;
+      setRem(s.settings.reminder);
+      setGoal(s.settings.goalId);
+    });
   }, [load]);
 
   const scaleIx = Math.max(0, SCALES.indexOf(a.textScale));
@@ -59,6 +66,18 @@ export default function SettingsPage() {
       if (saved) setRem(saved.reminder);
       else {
         setRem(before); // offline: nothing changed
+        toast(t.common.error);
+      }
+    });
+  };
+  const saveGoal = (g: GoalId) => {
+    const before = goal;
+    setGoal(g);
+    setGoalOpen(false);
+    void setDailyGoal(g).then((saved) => {
+      if (saved) setGoal(saved.goalId);
+      else {
+        setGoal(before); // offline: nothing changed
         toast(t.common.error);
       }
     });
@@ -125,6 +144,7 @@ export default function SettingsPage() {
                 </span>
                 <SegmentedControl label={t.settings.grade} options={[5, 6, 7, 8, 9].map((g) => ({ value: String(g), label: String(g) }))} value={String(user.grade)} onChange={(v) => void setGrade(Number(v))} />
               </div>
+              <ListRow icon="target" title={sx.settings.goal} subtitle={`${sx.onb.goals[goal]} · ${sx.onb.goalMeta(goalOf(goal).minutes, goalOf(goal).xp)}`} onClick={() => setGoalOpen(true)} />
               <ListRow icon="hero" title={sx.settings.tutor} subtitle={getCharacter(v4Tutor(user.characterId)).name} href="/tutors" />
               <ListRow icon="target" title={ui.profile.recheck} href="/diagnostic" />
             </ListGroup>
@@ -145,6 +165,14 @@ export default function SettingsPage() {
           </>
         )}
       </div>
+
+      <BottomSheet open={goalOpen} onClose={() => setGoalOpen(false)} title={sx.settings.goal}>
+        <div role="group" aria-label={sx.settings.goal} className="flex flex-col gap-2.5">
+          {GOALS.map((g) => (
+            <OptionRow key={g.id} selected={g.id === goal} onClick={() => saveGoal(g.id)} label={<b className="text-[17px] font-black">{sx.onb.goals[g.id]}</b>} meta={sx.onb.goalMeta(g.minutes, g.xp)} className="min-h-[60px]!" />
+          ))}
+        </div>
+      </BottomSheet>
 
       <BottomSheet open={remOpen} onClose={() => setRemOpen(false)} title={sx.settings.reminderTime}>
         <div role="radiogroup" aria-label={sx.settings.reminderTime} className="grid grid-cols-2 gap-3">

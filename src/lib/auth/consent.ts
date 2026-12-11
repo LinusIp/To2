@@ -18,11 +18,18 @@ export const CONSENT_LINK_DAYS = 7;
 /** after this, an unanswered account loses its login data (limit 5) */
 export const PENDING_MAX_DAYS = 30;
 /** bump when /maxfiylik changes in a way parents must re-read; stored with every consent */
-export const POLICY_VERSION = "2026-12-08";
+export const POLICY_VERSION = "2026-12-11";
 
 const DAY = 86_400_000;
 
-export type ConsentStatus = "not_needed" | "pending" | "granted";
+/**
+ * not_asked = signed up while the consent email is switched off (CONSENT_EMAIL, src/config/auth.ts): no age and no parent
+ * email were asked, so consent can be required later, once email works. Never expires (only "pending" does).
+ */
+export type ConsentStatus = "not_needed" | "pending" | "granted" | "not_asked";
+
+/** birth_year for an account whose age was never asked (the column is NOT NULL) */
+export const NO_BIRTH_YEAR = 0;
 
 export const needsConsent = (age: number) => age < CONSENT_AGE;
 

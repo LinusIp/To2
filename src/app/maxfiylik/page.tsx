@@ -2,8 +2,10 @@ import Link from "next/link";
 import { brand } from "@/config/brand";
 import { t } from "@/i18n/uz";
 
-// Privacy policy in Uzbek (CLAUDE.md §14 S4), updated for accounts (docs/plan/registration/plan.md, policy version
-// 2026-12-08 = POLICY_VERSION in src/lib/auth/consent.ts — change both together). TODO(team): lawyer review before production.
+// Privacy policy in Uzbek (CLAUDE.md §14 S4), updated for Google-only accounts (docs/plan/registration/google-only-report.md,
+// policy version 2026-12-11 = POLICY_VERSION in src/lib/auth/consent.ts — change both together). Email + password and the
+// parent-consent email are off for now (src/config/auth.ts); bring their paragraphs back with them.
+// TODO(team): lawyer review before production (the report lists the open questions).
 const H2 = "font-black text-[22px]";
 export default function Privacy() {
   return (
@@ -12,7 +14,7 @@ export default function Privacy() {
         ← {brand.name}
       </Link>
       <h1 className="font-black text-[30px] font-bold">{t.privacy.title}</h1>
-      <p className="text-[14px] text-mut">Versiya: 2026-12-08</p>
+      <p className="text-[14px] text-mut">Versiya: 2026-12-11</p>
       <p>
         {brand.name} — maktab o&apos;quvchilari uchun SI ustoz. Biz bolalar ma&apos;lumotlarini juda ehtiyotkorlik bilan saqlaymiz va
         faqat o&apos;qitish uchun zarur bo&apos;lgan eng kam ma&apos;lumotni yig&apos;amiz.
@@ -23,28 +25,28 @@ export default function Privacy() {
         <li>Tasodifiy anonim identifikator (cookie) va qurilma identifikatori (ilova o&apos;rnatilganda yaratiladigan tasodifiy raqam).</li>
         <li>Javoblaringiz va har bir mavzu bo&apos;yicha o&apos;zlashtirish darajasi — yo&apos;l xaritasini tuzish uchun.</li>
       </ul>
-      <h2 className={H2}>Hisob (ixtiyoriy)</h2>
+      <h2 className={H2}>Hisob (ixtiyoriy) — Google bilan</h2>
       <p>
-        Hisobsiz ham o&apos;qish mumkin — yutuqlar shu qurilmada saqlanadi. Profil yaratsangiz, yutuqlar istalgan qurilmada saqlanadi.
-        Buning uchun qo&apos;shimcha saqlaymiz:
+        Hisobsiz ham o&apos;qish mumkin — yutuqlar shu qurilmada saqlanadi. «Google bilan davom etish»ni tanlasangiz, yutuqlar hisobingizda
+        saqlanadi va istalgan qurilmada ochiladi. Buning uchun Google&apos;dan olib, qo&apos;shimcha saqlaymiz:
       </p>
       <ul>
-        <li>ism yoki taxallus va tug&apos;ilgan yil (yoshingizdan hisoblanadi, taxminan);</li>
-        <li>email yoki Google hisobi identifikatori; parol faqat shifrlangan (xeshlangan) ko&apos;rinishda saqlanadi;</li>
+        <li>Google hisobingizdagi ism (ilovada ism sifatida ko&apos;rinadi);</li>
+        <li>Google hisobingizning emaili;</li>
+        <li>Google hisobi identifikatori (Google bergan raqam — qaysi hisob ekanini tanish uchun);</li>
         <li>kirish vaqti va qaysi qurilmalardan kirilgani (chiqish uchun).</li>
       </ul>
-      <p>Telefon raqami, manzil, surat va familiya so&apos;ralmaydi.</p>
-      <h2 className={H2}>Ota-ona roziligi</h2>
       <p>
-        16 yoshgacha bo&apos;lgan bola profil yaratganda ota-onasining emailini yozadi. Ota-onaga bitta xat boradi: unda nima saqlanishi
-        aytiladi va «Roziman» yoki «Rad etaman» tugmasi bo&apos;ladi.
+        Google&apos;dan faqat shularni so&apos;raymiz. Surat, kontaktlar, fayllar va Google hisobingizdagi boshqa ma&apos;lumotlarni olmaymiz.
+        Parol, telefon raqami, manzil va yosh so&apos;ralmaydi. Hisobdagi o&apos;quv natijalari (javoblar, XP, seriya, mavzular bo&apos;yicha
+        daraja) mehmon sifatida yig&apos;ilganlar bilan birlashtiriladi.
       </p>
-      <ul>
-        <li>Rozilik kelguncha bolaga hech qanday xat yubormaymiz (faqat parolni tiklash xati, agar bola o&apos;zi so&apos;rasa).</li>
-        <li>Ota-ona rad etsa, profil va unga tegishli barcha ma&apos;lumotlar darhol o&apos;chiriladi.</li>
-        <li>30 kun ichida javob bo&apos;lmasa, kirish ma&apos;lumotlari (email, tug&apos;ilgan yil, ota-ona emaili) o&apos;chiriladi; o&apos;quv natijalari shu qurilmada hisobsiz qoladi.</li>
-        <li>Ota-ona emailini faqat shu rozilik uchun saqlaymiz.</li>
-      </ul>
+      <h2 className={H2}>Bolalar va ota-onalar</h2>
+      <p>
+        {brand.name} maktab o&apos;quvchilari uchun. 16 yoshgacha bo&apos;lgan bola hisob ochishidan oldin ota-onasi bilan maslahatlashishi
+        kerak. Hozircha ota-onaga rozilik xati yuborilmaydi; bu imkoniyat keyinroq qo&apos;shiladi va shunda mavjud hisoblar uchun ham
+        rozilik so&apos;raladi. Ota-ona istalgan vaqtda farzandining hisobini va barcha ma&apos;lumotlarini o&apos;chirishi mumkin (pastda).
+      </p>
       <h2 className={H2}>Ovoz</h2>
       <p>
         Mikrofon faqat tugmani bosib turganingizda yoziladi. Ovoz matnga aylantiriladi va <b>darhol o&apos;chiriladi</b> — biz ovozli yozuvlarni
@@ -57,8 +59,7 @@ export default function Privacy() {
       </ul>
       <h2 className={H2}>Uchinchi tomonlar</h2>
       <ul>
-        <li>Google — faqat «Google bilan davom etish»ni tanlasangiz: Google bizga hisob identifikatori va emailingizni beradi.</li>
-        <li>Email yuborish xizmati — tasdiqlash, ota-ona roziligi va parolni tiklash xatlarini yetkazadi (faqat email manzili va xat matni).</li>
+        <li>Google — faqat «Google bilan davom etish»ni tanlasangiz: Google bizga hisob identifikatori, emailingiz va ismingizni beradi.</li>
         <li>Ovozni matnga va matnni ovozga aylantirish xizmati — ovoz saqlanmaydi.</li>
       </ul>
       <h2 className={H2}>Qurilmalar va chiqish</h2>
@@ -78,7 +79,7 @@ export default function Privacy() {
           Profil, javoblar, XP va barcha kirishlar darhol o&apos;chiriladi.
         </li>
         <li>Hisob bo&apos;lmasa: Sozlamalar → «{t.profile.reset}» shu qurilmadagi barcha ma&apos;lumotni o&apos;chiradi.</li>
-        <li>O&apos;chirilgandan keyin faqat ism va emailsiz shifrlangan yozuv qoladi: «hisob o&apos;chirildi» va rozilik tarixi.</li>
+        <li>O&apos;chirilgandan keyin faqat ism va emailsiz shifrlangan yozuv qoladi: «hisob o&apos;chirildi».</li>
       </ul>
     </main>
   );

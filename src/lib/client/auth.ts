@@ -20,7 +20,8 @@ export function installId(): string | null {
   }
 }
 
-/** Inside the Capacitor Android shell? Google blocks its sign-in in embedded WebViews, so the app offers email only. */
+/** Inside the Capacitor Android shell? Google blocks its sign-in in embedded WebViews, so the app offers no Google sign-in
+ *  (and, while email is off, no accounts at all: the app keeps the guest path). */
 export function isNativeApp(): boolean {
   if (typeof window === "undefined") return false;
   const cap = (window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor;
@@ -51,7 +52,7 @@ export interface AuthConfig {
 }
 
 let configP: Promise<AuthConfig> | null = null;
-/** /api/auth/config, once per page load. email "off" (production without an email provider) = accounts are "tez orada". */
+/** /api/auth/config, once per page load. Google-only for now: email is "off" (src/config/auth.ts EMAIL_ACCOUNTS). */
 export function authConfig(): Promise<AuthConfig> {
   configP ??= fetch("/api/auth/config", { cache: "no-store" })
     .then((r) => r.json() as Promise<Partial<AuthConfig>>)
@@ -63,9 +64,16 @@ export function authConfig(): Promise<AuthConfig> {
   return configP;
 }
 
-/** Can a learner create or open an account here at all? (No email provider in production → no.) */
+/** The pure rule behind accountsOn: Google on the web (real, or mock on the dev server), or email once it is back. */
+export const accountsOnFor = (c: AuthConfig, native: boolean) => (!native && c.google !== "off") || c.email !== "off";
+
+/**
+ * Can a learner create or open an account here at all? Google-only for now: yes on the web where Google is real (only on
+ * buddyapp.uz, with the client id set) or mocked (dev server); no in the Android app (Google blocks WebViews) and nowhere
+ * while Google is not configured. Email + password counts again once EMAIL_ACCOUNTS is on.
+ */
 export async function accountsOn(): Promise<boolean> {
-  return (await authConfig()).email !== "off";
+  return accountsOnFor(await authConfig(), isNativeApp());
 }
 
 export async function googleModeNow(): Promise<GoogleMode> {
@@ -73,8 +81,16 @@ export async function googleModeNow(): Promise<GoogleMode> {
   return (await authConfig()).google;
 }
 
-/** Start "Google bilan davom etish": the server keeps the profile; we only navigate to the URL it returns. */
-export async function startGoogle(body: { intent: "signup" | "login"; age?: number; displayName?: string; parentEmail?: string | null }): Promise<AuthResult<{ url: string }>> {
+/** Email + password screens (sign-up form, log-in form, «Parolni unutdim»)? Off until an email provider is set. */
+export async function emailOn(): Promise<boolean> {
+  return (await authConfig()).email !== "off";
+}
+
+/**
+ * Start "Google bilan davom etish": the server keeps the state (and `next`, where to land afterwards); we only navigate to
+ * the URL it returns. age / displayName / parentEmail are only read while the consent email is on.
+ */
+export async function startGoogle(body: { intent: "signup" | "login"; next?: string; age?: number; displayName?: string; parentEmail?: string | null }): Promise<AuthResult<{ url: string }>> {
   const r = await authCall<{ url: string }>("/api/auth/google/start", body);
   if (r.ok) window.location.assign(r.url);
   return r;

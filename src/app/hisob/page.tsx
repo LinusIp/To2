@@ -2,6 +2,9 @@
 // "Hisob" (/hisob, from Sozlamalar): the profile, how it logs in, email status, the parent-consent status (+ resend /
 // another parent email while pending), log out, log out everywhere, delete the account. A guest sees "Profil yarat"
 // (only while accounts are on).
+// Google-only accounts (email "off", src/config/auth.ts): a Google account shows its name, its Google email, «Chiqish» and
+// «Hisobni o‘chirish» (+ «Barcha qurilmalardan chiqish»); the email-verify row and the parent-consent group (consent
+// "not_asked") are hidden until email is back. A guest gets one «Profil yarat» row (→ the Google screen).
 // Delete is amber ("danger" tone, never red) behind a confirm sheet, like "Boshidan boshlash".
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -13,7 +16,7 @@ import { toast } from "@/components/ui/Toast";
 import { ErrorLine, TextField } from "@/components/auth/Fields";
 import { maskForScreen } from "@/components/auth/CreateProfile";
 import { useMe } from "@/lib/client/me";
-import { accountsOn, authCall } from "@/lib/client/auth";
+import { accountsOn, authCall, emailOn } from "@/lib/client/auth";
 import { ax } from "@/i18n/uz-auth";
 
 export default function AccountPage() {
@@ -26,9 +29,11 @@ export default function AccountPage() {
   const [busy, setBusy] = useState(false);
   // accounts switched off (production with no email provider): a guest gets no "Profil yarat" / "Kirish" rows
   const [accountsLive, setAccountsLive] = useState(false);
+  const [mail, setMail] = useState(false);
   useEffect(() => {
     void load(true);
     void accountsOn().then(setAccountsLive);
+    void emailOn().then(setMail);
   }, [load]);
   const a = ax.account;
 
@@ -70,16 +75,20 @@ export default function AccountPage() {
             {accountsLive && (
               <>
                 <ListRow icon="plus" title={ax.save.cta} href="/profil-yarat?next=/hisob" />
-                <ListRow icon="user" title={ax.login.title} href="/kirish?next=/hisob" />
+                {mail && <ListRow icon="user" title={ax.login.title} href="/kirish?next=/hisob" />}
               </>
             )}
           </ListGroup>
         ) : account ? (
           <>
             <ListGroup label={a.group}>
-              <ListRow icon="user" title={<span data-testid="account-name">{account.displayName}</span>} subtitle={`${account.email ?? ""}${account.email ? " · " : ""}${a.method(account.method)}`} />
-              {account.email && <ListRow icon={account.emailVerified ? "check" : "clock"} title={account.emailVerified ? a.emailOk : a.emailWait} />}
+              <ListRow icon="user" title={<span data-testid="account-name">{account.displayName}</span>} subtitle={a.method(account.method)} />
+              {account.email && (
+                <ListRow icon="globe" title={<span data-testid="account-email">{account.email}</span>} subtitle={account.method === "google" ? a.googleEmail : undefined} />
+              )}
+              {mail && account.method === "password" && account.email && <ListRow icon={account.emailVerified ? "check" : "clock"} title={account.emailVerified ? a.emailOk : a.emailWait} />}
             </ListGroup>
+            {account.consent.status !== "not_asked" && (
             <ListGroup label={a.consentTitle.toUpperCase()}>
               <ListRow icon="shield" title={a.consentTitle} subtitle={account.consent.parentEmail ? maskForScreen(account.consent.parentEmail) : undefined} right={<span className="text-[14px] font-black" data-testid="consent-status">{a.consent[account.consent.status]}</span>} />
               {account.consent.status === "pending" && (
@@ -93,6 +102,7 @@ export default function AccountPage() {
                 </>
               )}
             </ListGroup>
+            )}
             <ListGroup>
               <ListRow icon="back" title={a.logout} onClick={() => void logout(false)} />
               <ListRow icon="globe" title={a.logoutAll} onClick={() => void logout(true)} />

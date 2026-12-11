@@ -68,8 +68,9 @@
 
 .w5-legal { position: relative; height: calc(58px + var(--sb)); }
 .w5-legal-row { position: absolute; left: 0; right: 0; bottom: calc(14px + var(--sb)); display: flex; justify-content: center; gap: 4px; }
-.w5-legal a { display: inline-flex; align-items: flex-end; height: 44px; padding: 0 8px 16px; box-sizing: border-box; font-size: 12.5px; font-weight: 800; line-height: 1.35; color: var(--color-ink-2); text-decoration: none; border-radius: 8px; }
-.w5-legal a.w5-login { color: var(--color-ink); }
+.w5-legal button.w5-login { margin: 0; border: 0; background: transparent; font-family: inherit; cursor: pointer; }
+.w5-legal :is(a, button.w5-login) { display: inline-flex; align-items: flex-end; height: 44px; padding: 0 8px 16px; box-sizing: border-box; font-size: 12.5px; font-weight: 800; line-height: 1.35; color: var(--color-ink-2); text-decoration: none; border-radius: 8px; }
+.w5-legal :is(a, button).w5-login { color: var(--color-ink); }
 .w5-legal .w5-dot { align-self: flex-end; padding-bottom: 16px; font-size: 12.5px; line-height: 1.35; font-weight: 800; color: var(--color-ink-2); }
 
 /* tablet / desktop: the teal stage on the left, the copy + swipe bar in a column on the right */
@@ -163,3 +164,30 @@ html[data-calm] :is(.w5-swipe .w5-knob, .w5-swipe .w5-trail, .w5p-card, .w5p-bac
 .w5-intro h1 { position: absolute; top: calc(max(24px, env(safe-area-inset-top)) + 20px); left: 0; right: 0; margin: 0; text-align: center; font-family: var(--font-text); font-weight: 1000; font-size: 44px; line-height: 1; letter-spacing: -0.04em; color: #fff; }
 .w5-intro-skip { position: absolute; right: 16px; bottom: calc(max(16px, env(safe-area-inset-bottom)) + 16px); min-height: 44px; padding: 0 18px; border: 0; border-radius: var(--radius-pill); background: rgba(255, 255, 255, 0.85); color: var(--color-ink); font-family: var(--font-head); font-weight: 600; font-size: 15px; cursor: pointer; }
 .w5-intro-skip:active { transform: scale(0.97); }
+
+/* ── Google sign-in (src/components/auth/GoogleSignIn.tsx): the .w5p frame + the tutor in its tone, one question, one
+   line on why, the black Google pill and a quiet «Keyinroq» ─────────────────────────────────────────────────────── */
+.w5g-hero { position: relative; display: flex; justify-content: center; align-items: flex-end; height: 196px; margin-top: 8px; border-radius: 32px; overflow: hidden; }
+.w5g-hero[data-tone="sand"] { background: var(--color-sand); }
+.w5g-hero[data-tone="cyan"] { background: var(--color-cyan); }
+.w5g-hero[data-tone="mint"] { background: var(--color-mint); }
+.w5g-hero img { display: block; height: 230px; width: auto; margin-bottom: -44px; user-select: none; -webkit-user-select: none; animation: w5p-idle 3.6s ease-in-out infinite; transform-origin: 50% 100%; }
+.w5g-q { margin-top: 22px; font-size: 28px; }
+.w5g-why { display: flex; align-items: flex-start; gap: 8px; margin: 12px 6px 0; font-size: 15px; font-weight: 800; line-height: 1.4; color: var(--color-ink-2); }
+.w5g-why svg { flex: none; margin-top: 2px; }
+.w5g-foot { padding-top: 20px; }
+.w5g-google { justify-content: center; padding: 0 22px 0 8px; gap: 12px; }
+.w5g-google .min-w-0 { flex: 1; text-align: center; padding-right: 30px; }
+.w5g-mark { display: grid; place-items: center; flex: none; width: var(--spacing-btn-end); height: var(--spacing-btn-end); border-radius: var(--radius-pill); background: #fff; }
+.w5g-google:disabled .w5g-mark { background: #fff; opacity: 0.7; }
+.w5g-later { display: block; width: 100%; min-height: 48px; margin-top: 8px; border: 0; padding: 0 12px; border-radius: var(--radius-pill); background: transparent; color: var(--color-ink); font-family: var(--font-head); font-weight: 600; font-size: 17px; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.w5g-terms { margin: 10px 4px 0; text-align: center; font-size: 12px; font-weight: 700; line-height: 1.4; color: var(--color-ink-2); }
+.w5g-terms a { color: var(--color-ink); font-weight: 900; text-decoration: underline; }
+@media (max-height: 700px) {
+  .w5g-hero { height: 150px; }
+  .w5g-hero img { height: 180px; margin-bottom: -36px; }
+  .w5g-q { margin-top: 14px; font-size: 24px; }
+  .w5g-foot { padding-top: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { .w5g-hero img { animation: none; } }
+html[data-calm] .w5g-hero img { animation: none; }

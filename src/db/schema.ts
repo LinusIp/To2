@@ -187,7 +187,7 @@ export const accounts = sqliteTable(
     googleSub: text("google_sub"), // unique
     displayName: text("display_name").notNull(),
     birthYear: integer("birth_year").notNull(),
-    consentStatus: text("consent_status").notNull().default("not_needed"), // not_needed | pending | granted
+    consentStatus: text("consent_status").notNull().default("not_needed"), // not_needed | pending | granted | not_asked (Google-only, no consent email yet)
     createdAt: integer("created_at").notNull(),
     updatedAt: integer("updated_at").notNull(),
     lastLoginAt: integer("last_login_at"),

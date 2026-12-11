@@ -6,12 +6,15 @@
 // ?splash=hold keeps the splash (screenshots).
 // First launch only: the owner's 10 s opening video (public/v5/intro, 9 Dec) plays while the learner loads, then the app
 // moves on (skip any time). Later opens, reduced motion and automated browsers get the quick splash; ?intro=1 forces it.
-// «Menda hisob bor» (→ /kirish, accounts: docs/plan/registration/plan.md) sits quietly next to the privacy link, only
-// while accounts are on (/api/auth/config email ≠ "off"); new learners still start as guests.
+// «Menda hisob bor» sits quietly next to the privacy link, only while accounts are on (Google on the web, or email once it
+// is back: src/lib/client/auth.ts accountsOn); new learners still start as guests. Google-only (email off): it starts the
+// Google sign-in straight away (known account → /home; a new one → the tutor step). With email: → /kirish.
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { accountsOn } from "@/lib/client/auth";
+import { accountsOn, emailOn, startGoogle } from "@/lib/client/auth";
+import { toast } from "@/components/ui/Toast";
+import { ax } from "@/i18n/uz-auth";
 import { applyGround } from "@/lib/client/ground";
 import { useMe } from "@/lib/client/me";
 import { brand } from "@/config/brand";
@@ -42,7 +45,7 @@ export default function Start() {
   const router = useRouter();
   const load = useMe((s) => s.load);
   const [phase, setPhase] = useState<"splash" | "intro" | "welcome">("splash");
-  const [canLogIn, setCanLogIn] = useState(false);
+  const [login, setLogin] = useState<LoginKind>(null);
   const introDone = useRef<() => void>(() => {});
 
   useEffect(() => {
@@ -65,11 +68,11 @@ export default function Start() {
     if (intro) setPhase("intro");
     const min = introEnd ?? new Promise((r) => setTimeout(r, SPLASH_MS));
     // the account config is read during the splash, so «Menda hisob bor» doesn't pop in after Welcome shows
-    void Promise.all([load(), min, accountsOn()]).then(([u, , on]) => {
+    void Promise.all([load(), min, accountsOn(), emailOn()]).then(([u, , on, mail]) => {
       if (!alive || hold) return;
       if (u) router.replace("/home");
       else {
-        setCanLogIn(on);
+        setLogin(!on ? null : mail ? "email" : "google");
         setPhase("welcome");
       }
     });
@@ -81,8 +84,11 @@ export default function Start() {
 
   if (phase === "intro") return <Intro onDone={() => introDone.current()} />;
   if (phase === "splash") return <Splash />;
-  return <Welcome canLogIn={canLogIn} />;
+  return <Welcome login={login} />;
 }
+
+/** how «Menda hisob bor» signs in: straight to Google, the /kirish page (email), or not offered */
+type LoginKind = "google" | "email" | null;
 
 export function Splash() {
   return (
@@ -151,8 +157,18 @@ function Cloud({ w, x, y, o }: { w: number; x: number; y: number; o: number }) {
 
 const u = (n: number) => `calc(${n} * var(--u))`;
 
-function Welcome({ canLogIn }: { canLogIn: boolean }) {
+function Welcome({ login }: { login: LoginKind }) {
   const w = wx.welcome;
+  const [busy, setBusy] = useState(false);
+  const google = async () => {
+    if (busy) return;
+    setBusy(true);
+    const r = await startGoogle({ intent: "login" });
+    if (!r.ok) {
+      toast(r.error || ax.errors.googleFailed);
+      setBusy(false);
+    }
+  };
   return (
     <Main className="w5" data-testid="welcome" aria-label={w.label}>
       <div className="w5-stage">
@@ -201,11 +217,17 @@ function Welcome({ canLogIn }: { canLogIn: boolean }) {
         </div>
         <div className="w5-legal">
           <div className="w5-legal-row">
-            {canLogIn && (
+            {login && (
               <>
-                <Link href="/kirish?next=/home" className="w5-login ui-ring" data-testid="splash-login">
-                  {w.haveAccount}
-                </Link>
+                {login === "google" ? (
+                  <button type="button" className="w5-login ui-ring" onClick={() => void google()} disabled={busy} data-testid="splash-login">
+                    {w.haveAccount}
+                  </button>
+                ) : (
+                  <Link href="/kirish?next=/home" className="w5-login ui-ring" data-testid="splash-login">
+                    {w.haveAccount}
+                  </Link>
+                )}
                 <span className="w5-dot" aria-hidden>
                   ·
                 </span>

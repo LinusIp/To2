@@ -43,6 +43,18 @@ export const ax = {
     termsAfter: "ga rozilik bildirasan.",
     next: "Davom etish",
   },
+  // the v5 Google sign-in screen (onboarding step 2, /profil-yarat, /kirish) — Google-only accounts, 10–11 Dec 2026
+  google: {
+    title: "Yutuqlaringni saqlab qo‘yamizmi?",
+    loginTitle: "Hisobingga kir",
+    why: "Google bilan kirsang, yutuqlaring saqlanadi va istalgan qurilmada ochiladi.",
+    later: "Keyinroq",
+    back: "Orqaga",
+    progress: (i: number, n: number) => `${i}-qadam, jami ${n}`,
+    newWelcome: (name: string) => `Profil tayyor, ${name}!`,
+    newSub: "Yutuqlaring endi saqlanadi.",
+    webOnly: "Hisobga Google bilan kirish buddyapp.uz saytida ishlaydi.",
+  },
   // accounts switched off (production without an email provider)
   soon: {
     title: "Profil yaratish tez orada",
@@ -120,6 +132,7 @@ export const ax = {
     guestTitle: "Profil yaratilmagan",
     guestText: "Yutuqlar faqat shu qurilmada saqlanmoqda.",
     method: (m: "google" | "password") => (m === "google" ? "Google orqali kiriladi" : "Email va parol bilan kiriladi"),
+    googleEmail: "Google emaili",
     emailOk: "Email tasdiqlangan",
     emailWait: "Email hali tasdiqlanmagan",
     consentTitle: "Ota-ona roziligi",
@@ -127,6 +140,7 @@ export const ax = {
       not_needed: "Kerak emas (16 yoshdan katta)",
       pending: "Kutilmoqda",
       granted: "Berilgan",
+      not_asked: "So‘ralmagan",
     } as Record<string, string>,
     pendingText: (masked: string, days: number) => `${masked} manziliga xat yubordik. Ota-onang ${days} kun ichida tasdiqlamasa, profil ma’lumotlari o‘chiriladi (yutuqlar shu qurilmada qoladi).`,
     pendingLimits: "Tasdiqlanguncha senga xat yubormaymiz.",
