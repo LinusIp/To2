@@ -119,3 +119,13 @@
   .h5-track i, .h5-track b { transition: none; }
 }
 html[data-calm] .h5-track i, html[data-calm] .h5-track b { transition: none; }
+
+/* "Install Buddy" card (components/home/InstallCard.tsx): white, the app icon left, a small teal button */
+.h5-install { display: flex; gap: 14px; align-items: flex-start; margin-top: 14px; padding: 16px; }
+.h5-install-icon { flex: none; width: 56px; height: 56px; border-radius: 14px; }
+.h5-install-body { min-width: 0; flex: 1; }
+.h5-install h2 { margin: 0; font-family: var(--font-head); font-weight: 700; font-size: 18px; line-height: 1.2; color: var(--color-ink); }
+.h5-install p { margin: 4px 0 0; font-size: 14px; font-weight: 700; line-height: 1.4; color: var(--color-ink-2); }
+.h5-install-acts { display: flex; align-items: center; gap: 6px; margin-top: 10px; }
+.h5-install-go { min-height: 44px; padding: 0 18px; border: 0; border-radius: var(--radius-pill); background: var(--color-teal); color: var(--color-ink); font-family: var(--font-head); font-weight: 600; font-size: 15px; cursor: pointer; }
+.h5-install-later { min-height: 44px; padding: 0 12px; border: 0; background: none; color: var(--color-ink-2); font-weight: 800; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }

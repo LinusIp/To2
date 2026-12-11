@@ -2,6 +2,8 @@
 // (docs/design/buddy-v5/Buddy-03-Dunyo.html, Buddy-04-Darslar.html). Own file so the three v5 screen branches merge
 // cleanly. "sen", sentence case, o‘ / g‘ with U+2018. Numbers go through `num` (Intl uz-UZ) and stay with their unit.
 
+import { brand } from "@/config/brand";
+
 const NF = new Intl.NumberFormat("uz-UZ");
 /** uz-UZ groups thousands with a no-break space ("1 031"). Chrome / Android WebView ship trimmed ICU data: they accept
  *  "uz-UZ" but group with "," ("1,031"), so the separator is checked and, if it isn't a space, grouped by hand. */
@@ -38,6 +40,14 @@ export const home = {
   beta: "Beta",
   soon: "Tez orada",
   soonLabel: (name: string) => `${name}, tez orada`,
+  /** the "install the web app" card under today's lesson (components/home/InstallCard.tsx) */
+  install: {
+    title: `${brand.name}’ni ilova qilib o‘rnat`,
+    text: "Bir bosishda ochiladi, xuddi oddiy ilovadek.",
+    ios: "Safari’da «Ulashish» tugmasini bos, so‘ng «Bosh ekranga qo‘shish» (Add to Home Screen) ni tanla.",
+    cta: "O‘rnatish",
+    later: "Keyinroq",
+  },
 };
 
 export const lessons = {

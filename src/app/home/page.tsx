@@ -23,6 +23,7 @@ import { LESSON_MINUTES } from "@/lib/learning/tower";
 import { useMe } from "@/lib/client/me";
 import { getProgress } from "@/lib/progress/client";
 import { home as S, num, uzText } from "@/i18n/uz-v5-home";
+import InstallCard from "@/components/home/InstallCard";
 
 /** island cut-outs from the mockup (public/v5/home); a subject without its own uses the grey "coming soon" island */
 const ISLAND_ART: Record<string, string> = {
@@ -130,6 +131,8 @@ export default function HomePage() {
           <img className="h5-wave" src={heroTutor(user?.characterId)} width={418} height={413} alt="" fetchPriority="high" draggable={false} />
         </section>
       )}
+
+      <InstallCard />
 
       <section className="h5-fan" aria-labelledby="h5-worlds">
         <div className="v5-sec">
