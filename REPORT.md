@@ -2375,3 +2375,13 @@ Branch `worktree-agent-aac15f0da3e73f7a3` (base `claude/start-3e8a21`, merged up
   - `public/icon.svg` is the browser tab icon: the font's "b", white on a teal rounded square.
 - **Hiccup:** the first try (eb5d638) failed CI on the token parity test and nothing deployed; fixed in 884aa39.
 - **Still old:** the Android launcher icon, native splash and offline page. They need a new APK build, an owner item.
+
+## 🚀 Release 0738e87 (orchestrator, 11 Dec 2026) — install Buddy as an app (PWA)
+- **Icon:** the owner's Blokbek icon in `public/app/`: any 192/512 (clear corners), maskable 192/512 (tile at 80 % on teal), apple-touch 180. The manifest has `id` and the four icons.
+- **Install card:** «Buddy’ni ilova qilib o‘rnat» on Dunyo, under today's lesson (`components/home/InstallCard.tsx`, logic in `lib/client/install.ts`, unit-tested).
+  - Chrome, Edge and Samsung open the browser's own install dialog. An inline head script keeps `beforeinstallprompt` until the card mounts.
+  - iPhone and iPad get the Share → «Bosh ekranga qo‘shish» instruction.
+  - The card is hidden in the Android app, once installed, and for 7 days after «Keyinroq».
+- **No service worker:** current Chrome no longer needs one to install, so there's no offline cache.
+- **Checks:** tsc clean, 111 related unit tests, CI dry run ✔. Live: manifest + 4 icons 200, apple-touch link and capture script in the HTML.
+- **Not verified:** the card on a real phone; the owner checks. The Android app's launcher icon is still the old one (needs a new APK).
