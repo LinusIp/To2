@@ -20,6 +20,9 @@ export const LIMITS = {
   loginEmailIp: { limit: 8, windowSec: 15 * 60 },
   loginEmailAll: { limit: 50, windowSec: 15 * 60 },
   signupIp: { limit: 10, windowSec: 60 * 60 },
+  // Google-only sign-in starts (no email is sent; Google itself checks the person). Loose, because a whole class behind one
+  // school IP onboards at once: 120 / hour still stops a script filling auth_tokens with OAuth states.
+  googleIp: { limit: 120, windowSec: 60 * 60 },
   resetEmail: { limit: 3, windowSec: 60 * 60 },
   resetIp: { limit: 10, windowSec: 60 * 60 },
   consentUser: { limit: 3, windowSec: 24 * 60 * 60 },

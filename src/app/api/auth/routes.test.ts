@@ -316,6 +316,14 @@ describe("Google-only accounts (now: CONSENT_EMAIL and EMAIL_ACCOUNTS off)", () 
     expect(r.headers.get("location")).toBe(`${ORIGIN}/profil-yarat?next=%2Fprofile&e=google`);
   });
 
+  it("a class behind one school IP can all start Google; a script is stopped after 120 an hour", async () => {
+    const start = () => gStart.POST(req("/api/auth/google/start", { intent: "signup" }, { ip: "203.0.113.7" }));
+    for (let i = 0; i < 120; i++) expect((await start()).status).toBe(200);
+    const r = await start();
+    expect(r.status).toBe(429);
+    expect(await r.json()).toMatchObject({ code: "too-many" });
+  });
+
   it("config: email is off (EMAIL_ACCOUNTS), Google is the mock on the dev server", async () => {
     expect(await (await configRoute.GET(req("/api/auth/config", undefined, { method: "GET" }))).json()).toEqual({ google: "mock", email: "off" });
   });

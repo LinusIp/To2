@@ -36,15 +36,17 @@ export async function POST(req: Request) {
   if (!parsed.success) return fail("bad-body", ax.errors.generic);
   const b = parsed.data;
   let profile: { age: number; name: string; parentEmail: string | null } | null = null;
-  if (b.intent === "signup") {
-    if (CONSENT_EMAIL) {
-      const off = refuseWithoutEmail(); // with the consent email on, sign-up needs an email provider (production)
-      if (off) return off;
-      const p = checkProfile(b, null);
-      if (p.error) return p.error;
-      profile = { age: p.age!, name: p.name!, parentEmail: p.parentEmail ?? null };
-    }
-    const limited = await throttled([["signupIp", ipOf(req)]]);
+  if (CONSENT_EMAIL && b.intent === "signup") {
+    const off = refuseWithoutEmail(); // with the consent email on, sign-up needs an email provider (production)
+    if (off) return off;
+    const p = checkProfile(b, null);
+    if (p.error) return p.error;
+    profile = { age: p.age!, name: p.name!, parentEmail: p.parentEmail ?? null };
+    const limited = await throttled([["signupIp", ipOf(req)]]); // strict: each of these may send a consent email
+    if (limited) return limited;
+  } else {
+    // Google-only: no email goes out, so a looser per-IP cap (a class behind one school IP signs in at once)
+    const limited = await throttled([["googleIp", ipOf(req)]]);
     if (limited) return limited;
   }
   const next = b.next ? safeNext(b.next) : null;
