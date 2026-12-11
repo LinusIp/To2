@@ -2390,3 +2390,9 @@ Branch `worktree-agent-aac15f0da3e73f7a3` (base `claude/start-3e8a21`, merged up
 - Launcher icon = the owner's Blokbek icon at every density: legacy, round, and adaptive layers (teal field + tile at 62 %, so round masks keep "buddy" whole). The adaptive XML insets were removed.
 - `android.yml` run 48802846118: debug APK, emulator smoke test and signed release APK all succeeded (artifact To2-debug.apk, 7.5 MB).
 - Not seen on a real phone yet. The native splash and offline page are still the old art.
+
+## 🇬🇧 English rework live c2d1e5d (orchestrator, 11 Dec 2026)
+- From the english-scripts session (branch claude/english-scripts-5aec68, 4 commits, fast-forwarded): teacher-voice guide; the 5 English lessons rewritten to talk to the child in short steps with more examples; 4 new lessons (have got, present simple/continuous, past simple); 6 pronunciation drills first (letters → sounds → words → phrases) with a listen / what-I-heard / skip bar; a reusable `converse` step (script first, live LLM via /api/converse only for unexpected answers, 2 sentences, 8/min, credit cap); the speaking tutor (speaking-buddy rig) teaches all English; English words in the Gemini voice.
+- Owner decisions: docs in `docs/english/`. Release run 48830859852 (dry run) ✔, deploy 48831277169 ✔, /version c2d1e5d, lesson pages 200.
+- Voicing (owner approved up to 40,550 credits for the 5 rewritten lessons): stopped after 682.5 credits / 5 of 439 lines. VoiceLab lison-v2 was slower than the 45 s + 80 s wait, so lines came back `v2-pending` and re-requests were billed again. Lessons play captions-only (VOICED_ENGLISH_LESSONS empty). Retry when VoiceLab is fast, one line at a time.
+- Not checked on a real phone yet: low board rows, fps on a cheap Android, the Talaffuz list and the listen/heard/skip bar, mic → transcript → word marks.
