@@ -3,7 +3,9 @@
 // (under 16) a parent's email → "Ota-onangga xat yubordik" / "Profil tayyor!". The guest on this device becomes the account,
 // so nothing is lost. One main button per step; each step is a ?s= URL so the back button works.
 // In the Android app there is no Google button (Google blocks its sign-in inside WebViews): email + password only.
-// No email provider in production (/api/auth/config email "off") → a short "tez orada" screen instead of the steps.
+// Google-only accounts (email "off", src/config/auth.ts): the steps are replaced by the one v5 Google screen
+// (GoogleSignIn: «Google bilan davom etish» / «Keyinroq»); where Google is off too (the Android app, workers.dev, no
+// client id) a short "tez orada" screen. The age / name / email / parent steps below come back with email.
 // The parent's email failed to send (?mail=failed) → "Xat yuborilmadi" with «Qayta yuborish», never "we sent it".
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -15,6 +17,8 @@ import { getCharacter } from "@/config/characters";
 import { useMe } from "@/lib/client/me";
 import { authCall, authConfig, isNativeApp, startGoogle, type EmailMode, type GoogleMode } from "@/lib/client/auth";
 import { ErrorLine, GoogleButton, OrLine, PasswordField, TextField } from "./Fields";
+import GoogleSignIn from "./GoogleSignIn";
+import { Main } from "@/components/ui/Landmark";
 import { safeNext } from "@/lib/auth/next";
 import { ax } from "@/i18n/uz-auth";
 
@@ -189,8 +193,13 @@ export default function CreateProfile() {
     );
   }
 
-  // ── accounts are off (production without an email provider) ─────────────────
-  if (mailMode === "off") return <SoonScreen face={face} onDone={() => router.replace(next)} />;
+  // ── Google-only (email off): the one Google screen, or "tez orada" where Google is off too ─────────────────
+  if (mailMode === null) return <Main className="w5p" aria-busy="true" />;
+  if (mailMode === "off") {
+    if (google !== "off" && !inApp)
+      return <GoogleSignIn tutor={tutor} intent="signup" next={next} back={back} onLater={() => router.replace(next)} error={error} testId="auth-google-only" />;
+    return <SoonScreen face={face} onDone={() => router.replace(next)} />;
+  }
 
   const footer = (label: string, ok: boolean, onClick: () => void, testId: string) => (
     <MainButton disabled={!ok || busy} onClick={onClick} data-testid={testId}>

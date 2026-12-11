@@ -1,8 +1,9 @@
 "use client";
 // "Qulaylik" (Buddy UI v2, docs/mockups/v2/13-qulaylik.png): back · title, the quick settings card, the 4 profile
 // cards, the device-only note — one screen. "Alohida sozlamalar" opens below (disclosure); the Namuna card appears
-// once a profile is on. Offered once right after onboarding (?next=/diagnostic|/home) and reachable any time from
-// Profil → Sozlamalar → Qulaylik (?next=/settings). Settings logic: src/lib/a11y/* (presentation only here).
+// once a profile is on. Shown before the first lesson only when an inclusive / hands-free mode is already on
+// (src/lib/client/onboarding.ts firstLessonHref, ?next=/lesson/…), and reachable any time from Profil → Sozlamalar →
+// Qulaylik (?next=/settings). Settings logic: src/lib/a11y/* (presentation only here).
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { t } from "@/i18n/uz";

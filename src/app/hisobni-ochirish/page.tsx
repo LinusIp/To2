@@ -55,7 +55,7 @@ function DeletePage() {
       ) : (
         <div className="mt-6">
           <p className="font-extrabold">{d.step1}</p>
-          <LoginForm showLinks={false} onDone={async (r) => afterLogin(r.name, r.merged?.xp ?? 0)} />
+          <LoginForm showLinks={false} next="/hisobni-ochirish" onDone={async (r) => afterLogin(r.name, r.merged?.xp ?? 0)} />
         </div>
       )}
       <BottomSheet
