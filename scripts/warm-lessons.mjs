@@ -38,6 +38,11 @@ const MB = (b) => b / 1024 / 1024;
 const ONLY = opt("only")?.split(",").filter(Boolean);
 const GROUPS = new Set((opt("groups") ?? "lessons,fixed,pinned").split(","));
 // --kinds=say,ask,right,write: only these line kinds (warmLines.ts WarmKind); default every kind
+/** lines generated at once (default 2); --parallel=1 when VoiceLab is slow */
+const PARALLEL = Math.max(1, Number(opt("parallel") ?? 2));
+/** free check=1 polls (20 s apart) for a line still generating after the 45 s wait; raise it when VoiceLab is slow so a
+ *  pending line is never requested (and billed) twice */
+const PENDING_CHECKS = Math.max(1, Number(opt("pending-checks") ?? 4));
 const KINDS = opt("kinds")?.split(",").filter(Boolean);
 const voices = (process.env.WARM_VOICES ?? "ziyo,lola,blokbek").split(",").map((v) => v.trim()).filter(Boolean);
 
@@ -247,7 +252,7 @@ const skipped = [];
 {
   const q = [...todo];
   await Promise.all(
-    Array.from({ length: 2 }, async () => {
+    Array.from({ length: PARALLEL }, async () => {
       while (q.length && !stop) {
         const j = q.shift();
         const { r } = await get(urlOf(j) + "&wait=long&src=warm");
@@ -257,7 +262,7 @@ const skipped = [];
         // slower than the 45 s wait: the server keeps generating it (after() → waitUntil) and stores it. Ask (free,
         // check=1) whether it landed before treating it as lost: 4 × 20 s.
         if (!saved && r.status === 204 && c === "v2-pending")
-          for (let k = 0; k < 4 && !saved; k++) {
+          for (let k = 0; k < PENDING_CHECKS && !saved; k++) {
             await new Promise((res) => setTimeout(res, 20_000));
             const { body } = await get(urlOf(j) + "&check=1");
             saved = JSON.parse(new TextDecoder().decode(body)).cached === true;
