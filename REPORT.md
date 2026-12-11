@@ -2366,3 +2366,12 @@ Branch `worktree-agent-aac15f0da3e73f7a3` (base `claude/start-3e8a21`, merged up
 - **Checks:** cloud e2e `google-onboarding` 10/10 plus welcome/app-feel/progress/tabbar/learn/a11y; here tsc clean and 122 auth/onboarding unit tests; CI dry run ✔.
 - **Verified (11 Dec):** the owner signed in with a real Google account on buddyapp.uz; it worked.
 - **Legal (owner's lawyer):** §6 of the report (children without parent consent, real names, data outside UZ, retro-consent).
+
+## 🚀 Releases dce98f8 + 884aa39 (orchestrator, 11 Dec 2026) — loading backdrop, new wordmark
+- **dce98f8:** the lesson loading card blurs `/stage/classroom-941.webp` (the lesson's own classroom) instead of the old per-tutor `/ui/class_<id>.webp`.
+- **884aa39 — wordmark:** owner picked logo option 4 (Lilita One) from 8 variations (artifact "Buddy logo variations").
+  - Self-hosted at `public/fonts/lilita-one/` (11 KB, OFL; the owner OK'd the download). Token `--font-logo` is in globals.css and `tokens.ts`.
+  - Used on the splash, Welcome and intro (white on teal) and the `Logo` in the tab shell (lowercase, teal-ink on paper).
+  - `public/icon.svg` is the browser tab icon: the font's "b", white on a teal rounded square.
+- **Hiccup:** the first try (b4c3a1e…) failed CI on the token parity test and nothing deployed; fixed in 884aa39.
+- **Still old:** the Android launcher icon, native splash and offline page. They need a new APK build, an owner item.
