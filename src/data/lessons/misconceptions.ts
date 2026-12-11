@@ -90,6 +90,9 @@ export const MISCONCEPTIONS = {
   "a-e-name-swap": { skill: "en-alphabet", uz: "A (ey) va E (i) harflarining nomini adashtiradi", en: "Mixes up the names of A (ey) and E (i)" },
   "a-i-name-swap": { skill: "en-alphabet", uz: "A (ey) va I (ay) harflarining nomini adashtiradi", en: "Mixes up the names of A (ey) and I (ay)" },
   "e-i-name-swap": { skill: "en-alphabet", uz: "E (i) va I (ay) harflarining nomini adashtiradi", en: "Mixes up the names of E (i) and I (ay)" },
+  "uzbek-letter-names": { skill: "en-alphabet", uz: "Ingliz harflarini o‘zbekcha nomi bilan aytadi (A — a, I — i)", en: "Says English letters by their Uzbek names (A as a, I as i)" },
+  "uzbek-vowel-count": { skill: "en-alphabet", uz: "Ingliz unlilarini o‘zbek unlilari kabi oltita deb sanaydi", en: "Counts six English vowel letters, as in Uzbek" },
+  "russian-vowel-count": { skill: "en-alphabet", uz: "Ingliz unlilarini rus unlilari kabi o‘nta deb sanaydi", en: "Counts ten English vowel letters, as in Russian" },
   "spell-by-uzbek-sound": { skill: "en-alphabet", uz: "So‘zni o‘zbekcha eshitilishi bo‘yicha yozadi (cat → kat)", en: "Spells a word the way it sounds in Uzbek (cat → kat)" },
   // pronouns
   "pronoun-no-gender": { skill: "en-pronouns", uz: "He va she ni adashtiradi (o‘zbekcha u jinsga qaramaydi)", en: "Mixes up he and she (Uzbek u has no gender)" },
@@ -98,6 +101,9 @@ export const MISCONCEPTIONS = {
   "plural-for-singular": { skill: "en-pronouns", uz: "Bitta narsa uchun they ishlatadi", en: "Uses they for one thing" },
   "we-they-swap": { skill: "en-pronouns", uz: "We va they ni adashtiradi (o‘zini guruhga qo‘shmaydi)", en: "Mixes up we and they (leaves the speaker out)" },
   "you-for-we": { skill: "en-pronouns", uz: "We o‘rniga you ishlatadi", en: "Uses you instead of we" },
+  "i-you-swap": { skill: "en-pronouns", uz: "I va you ni adashtiradi (men va sen)", en: "Mixes up I and you" },
+  "singular-for-plural": { skill: "en-pronouns", uz: "Ko‘p odam yoki narsa uchun he/she/it ishlatadi", en: "Uses he/she/it for several people or things" },
+  "respect-plural": { skill: "en-pronouns", uz: "Hurmat uchun bitta kattani ular deydi (they), o‘zbekchadagidek", en: "Uses they for one elder, as Uzbek uses ular out of respect" },
   // to be
   "is-for-all": { skill: "en-to-be", uz: "Hamma olmosh bilan is ishlatadi", en: "Uses is with every pronoun" },
   "are-with-singular": { skill: "en-to-be", uz: "Birlikdagi olmosh bilan are ishlatadi", en: "Uses are with a singular subject" },

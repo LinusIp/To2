@@ -7,87 +7,102 @@
     {
       "kind": "say",
       "id": "el-hello",
-      "text": "Salom, men {tutor}! Bugun inglizcha ko‘plikni o‘rganamiz.",
+      "text": "Salom, men {tutor}! Bugun bitta narsani ko‘p qilishni o‘rganasan.",
       "emotion": "happy",
       "gesture": "wave",
+      "look": "learner",
+      "chalk": [{ "op": "divider", "id": "div", "x": 630 }]
+    },
+    {
+      "kind": "say",
+      "id": "el-hook",
+      "text": "O‘zbekchada ko‘plik uchun lar qo‘shasan: kitoblar. Inglizchada ham shunday sehrli qo‘shimcha bor!",
+      "emotion": "thinking",
+      "gesture": "think",
       "look": "learner"
     },
     {
       "kind": "write",
       "id": "el-s",
-      "text": "Inglizchada ko‘plik uchun so‘z oxiriga s qo‘shamiz. Buk, buks.",
+      "text": "Bitta kitob: buk, ko‘p kitob-chi? Oxiriga s qo‘shasan: buks.",
       "chalk": [
-        { "op": "write", "id": "b", "x": 24, "y": 27, "text": "book — books", "size": "m" },
-        { "op": "divider", "id": "div", "x": 640 },
-        { "op": "write", "id": "s1", "x": 655, "y": 37, "text": "-s: kitoblar", "size": "s", "color": "yellow" }
+        { "op": "write", "id": "r1", "x": 24, "y": 21, "text": "book — books", "size": "m" },
+        { "op": "write", "id": "n2", "x": 644, "y": 27, "text": "-s: -lar", "size": "s", "color": "yellow" }
       ],
       "english": [{ "word": "book", "say": "buk" }, { "word": "books", "say": "buks" }]
     },
     {
       "kind": "write",
-      "id": "el-es",
-      "text": "So‘z s, sh, ch yoki eks bilan tugasa, e va s qo‘shamiz. O‘qilishi boksiz.",
+      "id": "el-s2",
+      "text": "Ruchka va mushuk ham xuddi shunday: penz, kets.",
       "chalk": [
-        { "op": "write", "id": "x", "x": 24, "y": 113, "text": "box — boxes", "size": "m" },
-        { "op": "write", "id": "s2", "x": 655, "y": 88, "text": "s x sh ch: -es", "size": "s", "color": "yellow" }
+        { "op": "write", "id": "r3", "x": 24, "y": 130, "text": "pen — pens", "size": "m" },
+        { "op": "write", "id": "r4", "x": 24, "y": 239, "text": "cat — cats", "size": "m" }
       ],
-      "english": [{ "word": "boxes", "say": "boksiz" }]
-    },
-    {
-      "kind": "say",
-      "id": "el-num",
-      "text": "Diqqat: o‘zbekchada ikkita kitob deymiz, kitoblar emas. Inglizchada esa son bilan ham ko‘plik qo‘shiladi: tu buks.",
-      "emotion": "neutral",
-      "gesture": "point",
-      "look": "board",
-      "chalk": [{ "op": "write", "id": "two", "x": 24, "y": 199, "text": "two books", "size": "m" }],
-      "english": [{ "word": "two books", "say": "tu buks" }]
+      "english": [{ "word": "pens", "say": "penz" }, { "word": "cats", "say": "kets" }]
     },
     {
       "kind": "write",
-      "id": "el-q1",
-      "text": "Endi sen: uchta xarita.",
-      "chalk": [{ "op": "erase", "target": "all" }, { "op": "write", "id": "q1", "x": 24, "y": 37, "text": "three ___ (map)", "size": "m" }]
+      "id": "el-q0",
+      "text": "Endi sen sinab ko‘r. Sumka, ya’ni beg.",
+      "chalk": [{ "op": "write", "id": "q0", "x": 24, "y": 348, "text": "bag — ?", "size": "m" }],
+      "english": [{ "word": "bag", "say": "beg" }]
     },
     {
       "kind": "ask",
-      "id": "el-ask-maps",
-      "text": "Uchta xarita inglizchada qanday bo‘ladi?",
-      "expect": { "kind": "choice", "answer": "maps", "choices": ["map", "maps", "mapes"], "prompt": "three ___" },
+      "id": "el-ask-bags",
+      "text": "Ko‘p sumka inglizchada qanday bo‘ladi?",
+      "expect": { "kind": "choice", "answer": "bags", "choices": ["bag", "bags", "bages"], "prompt": "bag — ?" },
       "answerMode": "choice",
       "skills": ["en-plurals"],
-      "hints": ["Tu buks kabi: son bilan ham ko‘plik qo‘shiladi.", "Mep s, sh, ch yoki eks bilan tugamaydi, shuning uchun faqat s qo‘shamiz."],
-      "right": "To‘g‘ri, sri meps! Uchta xarita.",
-      "wrong": "Deyarli! Son bilan ham ko‘plik kerak.",
+      "hints": ["Buks kabi: oxiriga bitta harf qo‘shasan.", "Beg oxiri s, sh, ch yoki eks emas, faqat s."],
+      "right": "To‘g‘ri, begz! Ko‘p sumka.",
+      "wrong": "Hechqisi yo‘q, birga topamiz. Doskadagi buks ni esla.",
       "distractors": [
+        { "answer": "bag", "misconception": "plural-unchanged", "feedback": "Bu bitta sumka. Ko‘p sumka uchun oxiriga s qo‘shamiz." },
         {
-          "answer": "map",
-          "misconception": "no-plural-after-number",
-          "feedback": "O‘zbekchada uchta xarita deymiz, lekin inglizchada son bilan ham s qo‘shamiz."
-        },
-        {
-          "answer": "mapes",
+          "answer": "bages",
           "misconception": "es-for-every-word",
-          "feedback": "Mep so‘zi s, sh, ch yoki eks bilan tugamaydi. Shuning uchun faqat s qo‘shamiz."
+          "feedback": "E va s faqat s, sh, ch yoki eks bilan tugagan so‘zlarga. Beg esa boshqa harf bilan tugaydi."
         }
       ],
-      "english": [
-        { "word": "two books", "say": "tu buks" },
-        { "word": "map", "say": "mep" },
-        { "word": "three", "say": "sri" },
-        { "word": "maps", "say": "meps" }
+      "english": [{ "word": "bags", "say": "begz" }, { "word": "bag", "say": "beg" }, { "word": "books", "say": "buks" }]
+    },
+    {
+      "kind": "write",
+      "id": "el-a0",
+      "chalk": [
+        { "op": "write", "id": "q0", "x": 24, "y": 348, "text": "bag —", "size": "m" },
+        { "op": "write", "id": "ans", "x": 272, "y": 348, "text": "bags", "size": "m", "color": "yellow" },
+        { "op": "ellipse", "id": "ring", "x": 224, "y": 339, "w": 299, "h": 113, "color": "yellow" },
+        { "op": "tick", "id": "q0-ok", "x": 531, "y": 395 }
       ]
     },
     {
       "kind": "write",
-      "id": "el-q1-done",
-      "chalk": [{ "op": "write", "id": "q1", "x": 24, "y": 37, "text": "three maps", "size": "m", "color": "green" }]
+      "id": "el-es",
+      "text": "Endi ayyor so‘zlar: oxiri s, sh, ch yoki eks bo‘lsa, e va s qo‘shasan. Boks, boksiz.",
+      "chalk": [
+        { "op": "erase", "target": "all" },
+        { "op": "divider", "id": "div", "x": 630 },
+        { "op": "write", "id": "n2", "x": 644, "y": 27, "text": "-s: -lar", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "r5", "x": 24, "y": 21, "text": "box — boxes", "size": "m" },
+        { "op": "write", "id": "n6", "x": 644, "y": 76, "text": "s x sh ch: -es", "size": "s", "color": "yellow" }
+      ],
+      "english": [{ "word": "box", "say": "boks" }, { "word": "boxes", "say": "boksiz" }]
     },
     {
       "kind": "write",
-      "id": "el-q2",
+      "id": "el-es2",
+      "text": "Qo‘l soati ham shunday: uoch, uochiz.",
+      "chalk": [{ "op": "write", "id": "r7", "x": 24, "y": 129, "text": "watch — watches", "size": "s" }],
+      "english": [{ "word": "watch", "say": "uoch" }, { "word": "watches", "say": "uochiz" }]
+    },
+    {
+      "kind": "write",
+      "id": "el-q1",
       "text": "Endi avtobus: bas.",
-      "chalk": [{ "op": "write", "id": "q2", "x": 24, "y": 140, "text": "bus — ?", "size": "m" }],
+      "chalk": [{ "op": "write", "id": "q1", "x": 24, "y": 201, "text": "bus — ?", "size": "m" }],
       "english": [{ "word": "bus", "say": "bas" }]
     },
     {
@@ -116,21 +131,152 @@
     },
     {
       "kind": "write",
-      "id": "el-answer",
-      "text": "Javob: basiz.",
+      "id": "el-a1",
       "chalk": [
-        { "op": "write", "id": "q2", "x": 24, "y": 140, "text": "bus —", "size": "m" },
-        { "op": "write", "id": "ans", "x": 262, "y": 140, "text": "buses", "size": "m", "color": "yellow" },
-        { "op": "ellipse", "id": "ring", "x": 262, "y": 121, "w": 242, "h": 97, "color": "yellow" },
-        { "op": "tick", "id": "ok", "x": 512, "y": 158 }
-      ],
-      "english": [{ "word": "buses", "say": "basiz" }]
+        { "op": "write", "id": "q1", "x": 24, "y": 201, "text": "bus — buses", "size": "m", "color": "green" },
+        { "op": "tick", "id": "q1-ok", "x": 510, "y": 230 }
+      ]
+    },
+    {
+      "kind": "say",
+      "id": "el-num",
+      "text": "Endi bir sir. O‘zbekchada ikkita kitob deysan, ikkita kitoblar emas.",
+      "emotion": "thinking",
+      "gesture": "think",
+      "look": "learner"
     },
     {
       "kind": "write",
-      "id": "el-q3",
-      "text": "Oxirgisi: ikkita olma.",
-      "chalk": [{ "op": "write", "id": "q3", "x": 24, "y": 237, "text": "two ___ (apple)", "size": "s" }]
+      "id": "el-num2",
+      "text": "Inglizchada esa son bo‘lsa ham s qo‘shasan: tu buks.",
+      "chalk": [
+        { "op": "erase", "target": "all" },
+        { "op": "divider", "id": "div", "x": 630 },
+        { "op": "write", "id": "n2", "x": 644, "y": 27, "text": "-s: -lar", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "n6", "x": 644, "y": 76, "text": "s x sh ch: -es", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "r8", "x": 24, "y": 21, "text": "two books", "size": "m" },
+        { "op": "write", "id": "n9", "x": 644, "y": 125, "text": "son + -s", "size": "s", "color": "yellow" }
+      ],
+      "english": [{ "word": "two books", "say": "tu buks" }]
+    },
+    {
+      "kind": "write",
+      "id": "el-q1b",
+      "text": "Endi sen: uchta xarita.",
+      "chalk": [{ "op": "write", "id": "q2", "x": 24, "y": 135, "text": "three ___ (map)", "size": "s" }]
+    },
+    {
+      "kind": "ask",
+      "id": "el-ask-maps",
+      "text": "Uchta xarita inglizchada qanday bo‘ladi?",
+      "expect": { "kind": "choice", "answer": "maps", "choices": ["map", "maps", "mapes"], "prompt": "three ___" },
+      "answerMode": "choice",
+      "skills": ["en-plurals"],
+      "hints": ["Tu buks kabi: son bilan ham ko‘plik qo‘shiladi.", "Mep s, sh, ch yoki eks bilan tugamaydi, shuning uchun faqat s qo‘shamiz."],
+      "right": "To‘g‘ri, sri meps! Uchta xarita.",
+      "wrong": "Hechqisi yo‘q, birga o‘ylaymiz. Son bo‘lsa ham ko‘plik kerak.",
+      "distractors": [
+        {
+          "answer": "map",
+          "misconception": "no-plural-after-number",
+          "feedback": "O‘zbekchada uchta xarita deymiz, lekin inglizchada son bilan ham s qo‘shamiz."
+        },
+        {
+          "answer": "mapes",
+          "misconception": "es-for-every-word",
+          "feedback": "Mep so‘zi s, sh, ch yoki eks bilan tugamaydi. Shuning uchun faqat s qo‘shamiz."
+        }
+      ],
+      "english": [
+        { "word": "two books", "say": "tu buks" },
+        { "word": "map", "say": "mep" },
+        { "word": "three", "say": "sri" },
+        { "word": "maps", "say": "meps" }
+      ]
+    },
+    {
+      "kind": "write",
+      "id": "el-a2",
+      "chalk": [
+        { "op": "write", "id": "q2", "x": 24, "y": 135, "text": "three maps", "size": "s", "color": "green" },
+        { "op": "tick", "id": "q2-ok", "x": 330, "y": 163 }
+      ]
+    },
+    {
+      "kind": "write",
+      "id": "el-dlg",
+      "text": "Kichik sahna: Aziz bozorda tuxum sotib olyapti. Sotuvchi bilan gaplashadi.",
+      "chalk": [
+        { "op": "erase", "target": "all" },
+        { "op": "divider", "id": "div", "x": 630 },
+        { "op": "write", "id": "n2", "x": 644, "y": 27, "text": "-s: -lar", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "n6", "x": 644, "y": 76, "text": "s x sh ch: -es", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "n9", "x": 644, "y": 125, "text": "son + -s", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "r10", "x": 24, "y": 20, "text": "S: Hi! Can I help you?", "size": "s" },
+        { "op": "write", "id": "q3", "x": 24, "y": 92, "text": "A: Three ___, please.", "size": "s" },
+        { "op": "write", "id": "r11", "x": 24, "y": 163, "text": "S: Here you are!", "size": "s" },
+        { "op": "write", "id": "n12", "x": 644, "y": 174, "text": "S: sotuvchi", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "n13", "x": 644, "y": 223, "text": "egg: tuxum", "size": "s", "color": "yellow" }
+      ]
+    },
+    {
+      "kind": "ask",
+      "id": "el-ask-dlg",
+      "text": "Aziz uchta tuxum so‘rayapti: sri, bo‘sh joy. Nima deydi?",
+      "expect": { "kind": "choice", "answer": "eggs", "choices": ["egg", "egges", "eggs"], "prompt": "Three ___, please." },
+      "answerMode": "choice",
+      "skills": ["en-plurals"],
+      "hints": ["Uchta tuxum: son bor, demak ko‘plik.", "Eg so‘zi s, sh, ch yoki eks bilan tugamaydi, faqat s."],
+      "right": "Zo‘r, sri egz! Sotuvchi seni darrov tushunadi.",
+      "wrong": "Hechqisi yo‘q, birga topamiz. Tuxum bitta emas, uchta.",
+      "distractors": [
+        {
+          "answer": "egg",
+          "misconception": "no-plural-after-number",
+          "feedback": "O‘zbekchada uchta tuxum deymiz, lekin inglizchada son bilan ham s qo‘shamiz."
+        },
+        {
+          "answer": "egges",
+          "misconception": "es-for-every-word",
+          "feedback": "Eg s, sh, ch yoki eks bilan tugamaydi. Shuning uchun faqat s: egz."
+        }
+      ],
+      "english": [{ "word": "three", "say": "sri" }, { "word": "eggs", "say": "egz" }, { "word": "egg", "say": "eg" }]
+    },
+    {
+      "kind": "write",
+      "id": "el-a3",
+      "chalk": [
+        { "op": "write", "id": "q3", "x": 24, "y": 92, "text": "A: Three eggs, please.", "size": "s", "color": "green" },
+        { "op": "tick", "id": "q3-ok", "x": 570, "y": 121 }
+      ]
+    },
+    {
+      "kind": "write",
+      "id": "el-recap",
+      "text": "Eslab qol: ko‘pincha s qo‘shasan. Oxiri s, sh, ch yoki eks bo‘lsa, e va s.",
+      "chalk": [
+        { "op": "erase", "target": "all" },
+        { "op": "divider", "id": "div", "x": 630 },
+        { "op": "write", "id": "n2", "x": 644, "y": 27, "text": "-s: -lar", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "n6", "x": 644, "y": 76, "text": "s x sh ch: -es", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "n9", "x": 644, "y": 125, "text": "son + -s", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "n12", "x": 644, "y": 174, "text": "S: sotuvchi", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "n13", "x": 644, "y": 223, "text": "egg: tuxum", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "r14", "x": 24, "y": 20, "text": "book — books", "size": "s" },
+        { "op": "write", "id": "r15", "x": 24, "y": 91, "text": "box — boxes", "size": "s" },
+        { "op": "write", "id": "r16", "x": 24, "y": 162, "text": "two books", "size": "s" }
+      ]
+    },
+    {
+      "kind": "write",
+      "id": "el-p",
+      "text": "Endi o‘zing. Uchta tez savol!",
+      "chalk": [
+        { "op": "write", "id": "p1", "x": 24, "y": 256, "text": "two ___ (apple)", "size": "s" },
+        { "op": "write", "id": "p2", "x": 24, "y": 327, "text": "class — ?", "size": "s" },
+        { "op": "write", "id": "p3", "x": 24, "y": 405, "text": "four ___ (ball)", "size": "s" }
+      ]
     },
     {
       "kind": "ask",
@@ -141,9 +287,13 @@
       "skills": ["en-plurals"],
       "hints": ["Son bilan ham ko‘plik qo‘shamiz.", "Epl s, sh, ch yoki eks bilan tugamaydi, faqat s qo‘shamiz."],
       "right": "Zo‘r, tu epls!",
-      "wrong": "Deyarli! Son bilan ham ko‘plik kerak.",
+      "wrong": "Hechqisi yo‘q, birga o‘ylaymiz. Olma nechta?",
       "distractors": [
-        { "answer": "apple", "misconception": "no-plural-after-number", "feedback": "Inglizchada son bilan ham s qo‘shamiz. Ikkita olma, tu epls." },
+        {
+          "answer": "apple",
+          "misconception": "no-plural-after-number",
+          "feedback": "Inglizchada son bilan ham s qo‘shamiz. Ikkita olma, tu epls."
+        },
         {
           "answer": "applees",
           "misconception": "es-for-every-word",
@@ -154,13 +304,72 @@
     },
     {
       "kind": "write",
-      "id": "el-q3-done",
-      "chalk": [{ "op": "write", "id": "q3", "x": 24, "y": 237, "text": "two apples", "size": "m", "color": "green" }]
+      "id": "el-p1-done",
+      "chalk": [
+        { "op": "write", "id": "p1", "x": 24, "y": 256, "text": "two apples", "size": "s", "color": "green" },
+        { "op": "tick", "id": "p1-ok", "x": 310, "y": 284 }
+      ]
+    },
+    {
+      "kind": "ask",
+      "id": "el-ask-classes",
+      "text": "Maktabingda ko‘p sinf bor. Klas so‘zining ko‘pligi qanday?",
+      "expect": { "kind": "choice", "answer": "classes", "choices": ["classs", "class", "classes"], "prompt": "class — ?" },
+      "answerMode": "choice",
+      "skills": ["en-plurals"],
+      "hints": ["Klas qaysi harf bilan tugaydi?", "Oxiri s bo‘lsa, e va s qo‘shasan."],
+      "right": "Ofarin, klasiz! Oxiri s, shuning uchun e va s.",
+      "wrong": "Hechqisi yo‘q, birga topamiz. So‘zning oxirgi harfiga qara.",
+      "distractors": [
+        {
+          "answer": "classs",
+          "misconception": "s-after-sibilant",
+          "feedback": "Faqat s qo‘shsak, uchta s yonma-yon qoladi. Oxiri s bo‘lsa, e va s qo‘shamiz."
+        },
+        { "answer": "class", "misconception": "plural-unchanged", "feedback": "Bu bitta sinf. Ko‘p sinf uchun oxiriga qo‘shimcha kerak." }
+      ],
+      "english": [{ "word": "class", "say": "klas" }, { "word": "classes", "say": "klasiz" }]
+    },
+    {
+      "kind": "write",
+      "id": "el-p2-done",
+      "chalk": [
+        { "op": "write", "id": "p2", "x": 24, "y": 327, "text": "class — classes", "size": "s", "color": "green" },
+        { "op": "tick", "id": "p2-ok", "x": 418, "y": 344 }
+      ]
+    },
+    {
+      "kind": "ask",
+      "id": "el-ask-balls",
+      "text": "To‘rtta to‘p: for, bo‘sh joy. Nima yozasan?",
+      "expect": { "kind": "choice", "answer": "balls", "choices": ["balles", "balls", "ball"], "prompt": "four ___" },
+      "answerMode": "choice",
+      "skills": ["en-plurals"],
+      "hints": ["Son bor: to‘rtta, demak ko‘plik.", "Bol oxiri s, sh, ch yoki eks emas, faqat s."],
+      "right": "To‘g‘ri, for bolz! To‘rtta to‘p.",
+      "wrong": "Hechqisi yo‘q, birga o‘ylaymiz. To‘p bitta emas, to‘rtta.",
+      "distractors": [
+        { "answer": "ball", "misconception": "no-plural-after-number", "feedback": "Inglizchada son bilan ham s qo‘shamiz: for bolz." },
+        {
+          "answer": "balles",
+          "misconception": "es-for-every-word",
+          "feedback": "Bol s, sh, ch yoki eks bilan tugamaydi. Faqat s qo‘shamiz."
+        }
+      ],
+      "english": [{ "word": "four", "say": "for" }, { "word": "balls", "say": "bolz" }, { "word": "ball", "say": "bol" }]
+    },
+    {
+      "kind": "write",
+      "id": "el-p3-done",
+      "chalk": [
+        { "op": "write", "id": "p3", "x": 24, "y": 405, "text": "four balls", "size": "s", "color": "green" },
+        { "op": "tick", "id": "p3-ok", "x": 292, "y": 422 }
+      ]
     },
     {
       "kind": "say",
       "id": "el-bye",
-      "text": "Sen ko‘plikni o‘rganding! Ko‘pincha s, ba’zan e va s qo‘shamiz.",
+      "text": "Ofarin! Endi sumkangdagi hamma narsani inglizcha sanay olasan.",
       "emotion": "excited",
       "gesture": "celebrate",
       "look": "learner"

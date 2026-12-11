@@ -7,9 +7,18 @@
     {
       "kind": "say",
       "id": "ea-hello",
-      "text": "Salom, men {tutor}! Bugun ingliz alifbosini o‘rganamiz.",
+      "text": "Salom, men {tutor}! Bugun inglizcha harflar bilan do‘stlashasan.",
       "emotion": "happy",
       "gesture": "wave",
+      "look": "learner",
+      "chalk": [{ "op": "divider", "id": "div", "x": 630 }]
+    },
+    {
+      "kind": "say",
+      "id": "ea-hook",
+      "text": "Telefoningdagi klaviaturani eslaysanmi? Undagi harflar aynan ingliz alifbosi!",
+      "emotion": "excited",
+      "gesture": "encourage",
       "look": "learner"
     },
     {
@@ -21,7 +30,7 @@
       "skills": ["en-alphabet"],
       "hints": ["O‘zbek alifbosidan kamroq: inglizchada o‘, g‘, sh va ch harflari yo‘q.", "Yigirma oltita."],
       "right": "To‘g‘ri, yigirma olti harf!",
-      "wrong": "Deyarli! Ingliz alifbosi o‘zbek alifbosidan qisqaroq.",
+      "wrong": "Hechqisi yo‘q, hozir birga sanaymiz. Ingliz alifbosi o‘zbek alifbosidan qisqaroq.",
       "distractors": [
         {
           "answer": "29",
@@ -38,37 +47,47 @@
     {
       "kind": "write",
       "id": "ea-board",
-      "text": "Mana ular, yigirma olti harf. Unli harflarni ko‘k rangda yozdim.",
+      "text": "Mana ular, yigirma olti harf. Ko‘zing bilan bir qarab chiq.",
       "chalk": [
-        { "op": "write", "id": "r1", "x": 24, "y": 28, "text": "A B C D E F G H I", "size": "s" },
-        { "op": "write", "id": "r2", "x": 24, "y": 85, "text": "J K L M N O P Q R", "size": "s" },
-        { "op": "write", "id": "r3", "x": 24, "y": 142, "text": "S T U V W X Y Z", "size": "s" },
-        { "op": "divider", "id": "div", "x": 640 },
-        { "op": "write", "id": "vow", "x": 24, "y": 212, "text": "A E I O U", "size": "m", "color": "blue" }
+        { "op": "write", "id": "r1", "x": 24, "y": 21, "text": "A B C D E F G H I", "size": "s" },
+        { "op": "write", "id": "r2", "x": 24, "y": 92, "text": "J K L M N O P Q R", "size": "s" },
+        { "op": "write", "id": "r3", "x": 24, "y": 164, "text": "S T U V W X Y Z", "size": "s" }
       ]
     },
     {
-      "kind": "say",
-      "id": "ea-names1",
-      "text": "Harflarning nomi o‘zbekchadan farq qiladi. Birinchi harf ey deb o‘qiladi.",
-      "emotion": "neutral",
-      "gesture": "point",
-      "look": "board",
-      "chalk": [{ "op": "write", "id": "n1", "x": 655, "y": 36, "text": "A — ey", "size": "s", "color": "yellow" }],
-      "english": [{ "word": "A", "say": "ey" }]
+      "kind": "write",
+      "id": "ea-vowels",
+      "text": "Ko‘k harflarni ko‘ryapsanmi? Ular unlilar, so‘zning ovozi shular.",
+      "chalk": [{ "op": "write", "id": "r4", "x": 24, "y": 236, "text": "A E I O U", "size": "m", "color": "blue" }]
     },
     {
       "kind": "say",
-      "id": "ea-names2",
-      "text": "Beshinchi harf i deb o‘qiladi. To‘qqizinchisi esa ay.",
-      "emotion": "neutral",
-      "gesture": "point",
-      "look": "board",
-      "chalk": [
-        { "op": "write", "id": "n2", "x": 655, "y": 103, "text": "E — i", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "n3", "x": 655, "y": 153, "text": "I — ay", "size": "s", "color": "yellow" }
-      ],
-      "english": [{ "word": "E", "say": "i" }, { "word": "I", "say": "ay" }]
+      "id": "ea-names",
+      "text": "Eng qizig‘i: harfning nomi o‘zbekchadagidek emas. Hozir uchta eng ayyor harfni ko‘rsataman.",
+      "emotion": "thinking",
+      "gesture": "think",
+      "look": "learner"
+    },
+    {
+      "kind": "write",
+      "id": "ea-a",
+      "text": "Birinchi harf. Uning nomi ey, a emas!",
+      "chalk": [{ "op": "write", "id": "n5", "x": 644, "y": 26, "text": "A — ey", "size": "s", "color": "yellow" }],
+      "english": [{ "word": "A", "say": "ey" }]
+    },
+    {
+      "kind": "write",
+      "id": "ea-e",
+      "text": "Beshinchi harf. Uning nomi i.",
+      "chalk": [{ "op": "write", "id": "n6", "x": 644, "y": 97, "text": "E — i", "size": "s", "color": "yellow" }],
+      "english": [{ "word": "E", "say": "i" }]
+    },
+    {
+      "kind": "write",
+      "id": "ea-i",
+      "text": "To‘qqizinchi harf esa ay. Ehtiyot bo‘l, uni i bilan adashtirma!",
+      "chalk": [{ "op": "write", "id": "n7", "x": 644, "y": 145, "text": "I — ay", "size": "s", "color": "yellow" }],
+      "english": [{ "word": "I", "say": "ay" }, { "word": "E", "say": "i" }]
     },
     {
       "kind": "ask",
@@ -79,7 +98,7 @@
       "skills": ["en-alphabet"],
       "hints": ["Doskaga qara: ey, bu alifboning birinchi harfi.", "Ey deb o‘qiladigan harf alifboda birinchi turadi."],
       "right": "To‘g‘ri, bu A harfi!",
-      "wrong": "Deyarli! Doskadagi harflar nomiga qara.",
+      "wrong": "Hechqisi yo‘q, birga topamiz. Doskadagi harflar nomiga qara.",
       "distractors": [
         { "answer": "E", "misconception": "a-e-name-swap", "feedback": "E harfi ey emas, i deb o‘qiladi. Bizga birinchi harf kerak." },
         { "answer": "I", "misconception": "a-i-name-swap", "feedback": "Bu harf ay deb o‘qiladi. Bizga esa birinchi harf kerak." }
@@ -94,7 +113,7 @@
       "answerMode": "choice",
       "skills": ["en-alphabet"],
       "hints": ["Doskada ay deb o‘qiladigan harfni top.", "Bu harf o‘zbekcha i ga o‘xshaydi, lekin nomi ay."],
-      "right": "Barakalla, to‘g‘ri topding!",
+      "right": "Barakalla, bu I harfi! Uning nomi ay.",
       "wrong": "Hechqisi yo‘q! Doskadagi nomlarga qara.",
       "distractors": [
         { "answer": "A", "misconception": "a-i-name-swap", "feedback": "Birinchi harfning nomi ey. Ay deb o‘qiladigani boshqa harf." },
@@ -103,10 +122,26 @@
       "english": [{ "word": "I", "say": "ay" }, { "word": "A", "say": "ey" }, { "word": "E", "say": "i" }]
     },
     {
+      "kind": "ask",
+      "id": "ea-ask-e",
+      "text": "Endi i deyman. Bu qaysi harf?",
+      "expect": { "kind": "choice", "answer": "E", "choices": ["A", "I", "E"] },
+      "answerMode": "choice",
+      "skills": ["en-alphabet"],
+      "hints": ["Doskaga qara: qaysi harfning yonida i yozilgan?", "Bu alifboning beshinchi harfi."],
+      "right": "Zo‘r, bu E harfi! Uning nomi i.",
+      "wrong": "Hechqisi yo‘q, birga topamiz. Doskadagi nomlarga qara.",
+      "distractors": [
+        { "answer": "I", "misconception": "e-i-name-swap", "feedback": "Bu harfning nomi ay. Bizga esa i deb ataladigan harf kerak." },
+        { "answer": "A", "misconception": "a-e-name-swap", "feedback": "Bu harfning nomi ey. Bizga esa i deb ataladigan harf kerak." }
+      ],
+      "english": [{ "word": "E", "say": "i" }, { "word": "I", "say": "ay" }, { "word": "A", "say": "ey" }]
+    },
+    {
       "kind": "write",
       "id": "ea-spell",
-      "text": "Endi harflardan so‘z yasaymiz.",
-      "chalk": [{ "op": "write", "id": "sp", "x": 24, "y": 304, "text": "C-A-T", "size": "m" }]
+      "text": "Endi harflardan so‘z yasaymiz. Men harflarni aytaman, sen so‘zni topasan.",
+      "chalk": [{ "op": "write", "id": "sp", "x": 24, "y": 345, "text": "C-A-T", "size": "m" }]
     },
     {
       "kind": "ask",
@@ -117,7 +152,7 @@
       "skills": ["en-alphabet"],
       "hints": ["Birinchi harf si, u C harfi.", "Ikkinchi harf ey, u A harfi."],
       "right": "To‘g‘ri, ket! Ya’ni mushuk.",
-      "wrong": "Deyarli! Doskadagi harflarni birma-bir o‘qi.",
+      "wrong": "Hechqisi yo‘q, birga o‘qiymiz. Doskadagi harflarni birma-bir ayt.",
       "distractors": [
         {
           "answer": "kat",
@@ -137,17 +172,184 @@
       "id": "ea-answer",
       "text": "Javob: ket, ya’ni mushuk.",
       "chalk": [
-        { "op": "write", "id": "tr", "x": 649, "y": 221, "text": "cat — mushuk", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "ans", "x": 298, "y": 304, "text": "cat", "size": "m", "color": "yellow" },
-        { "op": "ellipse", "id": "ring", "x": 299, "y": 285, "w": 146, "h": 98, "color": "yellow" },
-        { "op": "tick", "id": "ok", "x": 454, "y": 323 }
+        { "op": "write", "id": "sp", "x": 24, "y": 345, "text": "C-A-T:", "size": "m" },
+        { "op": "write", "id": "ans", "x": 310, "y": 345, "text": "cat", "size": "m", "color": "yellow" },
+        { "op": "ellipse", "id": "ring", "x": 273, "y": 337, "w": 223, "h": 75, "color": "yellow" },
+        { "op": "tick", "id": "sp-ok", "x": 504, "y": 375 },
+        { "op": "write", "id": "n8", "x": 644, "y": 217, "text": "cat: mushuk", "size": "s", "color": "yellow" }
       ],
       "english": [{ "word": "cat", "say": "ket" }]
     },
     {
+      "kind": "write",
+      "id": "ea-l",
+      "text": "Endi ismlarni harflaymiz. Yana bitta harf kerak: L, uning nomi el.",
+      "chalk": [{ "op": "write", "id": "n9", "x": 644, "y": 268, "text": "L — el", "size": "s", "color": "yellow" }],
+      "english": [{ "word": "L", "say": "el" }]
+    },
+    {
+      "kind": "write",
+      "id": "ea-dlg",
+      "text": "Kichik sahna: Malika yangi sinfdoshidan ismini so‘rayapti. Ali ismini harflab beradi.",
+      "chalk": [
+        { "op": "erase", "target": "all" },
+        { "op": "divider", "id": "div", "x": 630 },
+        { "op": "write", "id": "n5", "x": 644, "y": 26, "text": "A — ey", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "n6", "x": 644, "y": 97, "text": "E — i", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "n7", "x": 644, "y": 145, "text": "I — ay", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "n8", "x": 644, "y": 217, "text": "cat: mushuk", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "n9", "x": 644, "y": 268, "text": "L — el", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "r10", "x": 24, "y": 20, "text": "M: What is your name?", "size": "s" },
+        { "op": "write", "id": "r11", "x": 24, "y": 91, "text": "A: My name is Ali.", "size": "s" },
+        { "op": "write", "id": "r12", "x": 24, "y": 162, "text": "M: How do you spell it?", "size": "s" },
+        { "op": "write", "id": "q2", "x": 24, "y": 233, "text": "A: ___", "size": "s" }
+      ]
+    },
+    {
+      "kind": "ask",
+      "id": "ea-ask-ali",
+      "text": "Ali ismini qanday harflaydi? Harflarning inglizcha nomini tanla.",
+      "expect": { "kind": "choice", "answer": "ey-el-ay", "choices": ["a-el-i", "ey-el-ay", "ey-el-i"] },
+      "answerMode": "choice",
+      "skills": ["en-alphabet"],
+      "hints": ["Birinchi harfning nomi ey, oxirgisiniki ay.", "O‘rtadagi L harfining nomi el."],
+      "right": "Barakalla, to‘g‘ri! Endi o‘z isming ham harflay olasan.",
+      "wrong": "Hechqisi yo‘q, birga topamiz. Har bir harfning inglizcha nomini doskadan top.",
+      "distractors": [
+        {
+          "answer": "a-el-i",
+          "misconception": "uzbek-letter-names",
+          "feedback": "Bu harflarning o‘zbekcha o‘qilishi. Inglizcha birinchi harf ey, oxirgisi ay."
+        },
+        { "answer": "ey-el-i", "misconception": "e-i-name-swap", "feedback": "Oxirgi harfning nomi ay. I esa boshqa harfning nomi." }
+      ],
+      "english": [{ "word": "A", "say": "ey" }, { "word": "I", "say": "ay" }, { "word": "L", "say": "el" }, { "word": "E", "say": "i" }]
+    },
+    {
+      "kind": "write",
+      "id": "ea-a2",
+      "chalk": [
+        { "op": "write", "id": "q2", "x": 24, "y": 233, "text": "A: A-L-I.", "size": "s", "color": "green" },
+        { "op": "tick", "id": "q2-ok", "x": 225, "y": 251 }
+      ]
+    },
+    {
+      "kind": "say",
+      "id": "ea-recap",
+      "text": "Eslab qol: harfning nomi bilan tovushi har xil bo‘lishi mumkin. Birinchi harfning nomi ey, to‘qqizinchisiniki ay.",
+      "emotion": "neutral",
+      "gesture": "nod",
+      "look": "board",
+      "english": [{ "word": "A", "say": "ey" }, { "word": "I", "say": "ay" }]
+    },
+    {
+      "kind": "write",
+      "id": "ea-p",
+      "text": "Endi o‘zing. Yangi harf ham bor: T, uning nomi ti.",
+      "chalk": [
+        { "op": "erase", "target": "all" },
+        { "op": "divider", "id": "div", "x": 630 },
+        { "op": "write", "id": "n5", "x": 644, "y": 26, "text": "A — ey", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "n6", "x": 644, "y": 97, "text": "E — i", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "n7", "x": 644, "y": 145, "text": "I — ay", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "n8", "x": 644, "y": 217, "text": "cat: mushuk", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "n9", "x": 644, "y": 268, "text": "L — el", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "n13", "x": 644, "y": 317, "text": "T — ti", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "p1", "x": 24, "y": 21, "text": "T-E-A", "size": "m" }
+      ],
+      "english": [{ "word": "T", "say": "ti" }]
+    },
+    {
+      "kind": "ask",
+      "id": "ea-ask-tea",
+      "text": "Doskadagi harflar: ti-i-ey. Qaysi so‘z chiqadi?",
+      "expect": { "kind": "choice", "answer": "tea", "choices": ["tia", "tea", "ti"] },
+      "answerMode": "choice",
+      "skills": ["en-alphabet"],
+      "hints": ["Ikkinchi harfning nomi i, u E harfi.", "Oxirgi harfning nomi ey, u A harfi."],
+      "right": "Zo‘r, bu choy degani!",
+      "wrong": "Hechqisi yo‘q, birga o‘qiymiz. Doskadagi harflarni birma-bir ayt.",
+      "distractors": [
+        {
+          "answer": "tia",
+          "misconception": "e-i-name-swap",
+          "feedback": "Ikkinchi harfning nomi i, demak u E. Ay deb ataladigan harf boshqa."
+        },
+        {
+          "answer": "ti",
+          "misconception": "spell-by-uzbek-sound",
+          "feedback": "Bu so‘z o‘zbekcha eshitilganidek yozilmaydi. Doskada uchta harf bor, uchtasini ham yoz."
+        }
+      ],
+      "english": [
+        { "word": "T-E-A", "say": "ti-i-ey" },
+        { "word": "T", "say": "ti" },
+        { "word": "E", "say": "i" },
+        { "word": "A", "say": "ey" },
+        { "word": "I", "say": "ay" }
+      ]
+    },
+    {
+      "kind": "write",
+      "id": "ea-p1-done",
+      "chalk": [
+        { "op": "write", "id": "p1", "x": 24, "y": 21, "text": "T-E-A: tea", "size": "m", "color": "green" },
+        { "op": "tick", "id": "p1-ok", "x": 444, "y": 49 },
+        { "op": "write", "id": "n14", "x": 644, "y": 365, "text": "tea: choy", "size": "s", "color": "yellow" }
+      ]
+    },
+    {
+      "kind": "ask",
+      "id": "ea-ask-spell",
+      "text": "Endi teskarisi: mushuk so‘zini harflab ayt. Qaysi biri to‘g‘ri?",
+      "expect": { "kind": "choice", "answer": "si-ey-ti", "choices": ["ke-a-te", "si-i-ti", "si-ey-ti"] },
+      "answerMode": "choice",
+      "skills": ["en-alphabet"],
+      "hints": ["Doskadagi si-ey-ti ni esla.", "Birinchi harfning nomi si, ikkinchisiniki ey."],
+      "right": "Ofarin, si-ey-ti! Endi so‘zni harflab bera olasan.",
+      "wrong": "Hechqisi yo‘q, birga topamiz. Mushuk inglizcha qanday yozilardi?",
+      "distractors": [
+        {
+          "answer": "ke-a-te",
+          "misconception": "uzbek-letter-names",
+          "feedback": "Bu harflarning o‘zbekcha nomi. Inglizcha nomlari boshqacha: si, ey, ti."
+        },
+        { "answer": "si-i-ti", "misconception": "a-e-name-swap", "feedback": "O‘rtadagi harf A, uning nomi ey. I degani boshqa harf." }
+      ],
+      "english": [{ "word": "C-A-T", "say": "si-ey-ti" }, { "word": "C", "say": "si" }, { "word": "A", "say": "ey" }, { "word": "E", "say": "i" }]
+    },
+    {
+      "kind": "ask",
+      "id": "ea-ask-vowels",
+      "text": "Oxirgi savol: ingliz alifbosida nechta unli harf bor?",
+      "expect": { "kind": "number", "answer": "5", "choices": ["6", "5", "10"] },
+      "answerMode": "choice",
+      "skills": ["en-alphabet"],
+      "hints": ["Ko‘k rangdagi harflarni esla.", "Ular beshta edi."],
+      "right": "Barakalla, beshta unli harf!",
+      "wrong": "Hechqisi yo‘q, birga sanaymiz. Ko‘k harflar nechta edi?",
+      "distractors": [
+        {
+          "answer": "6",
+          "misconception": "uzbek-vowel-count",
+          "feedback": "Olti, bu o‘zbek tilidagi unlilar soni. Inglizcha unli harflar beshta."
+        },
+        {
+          "answer": "10",
+          "misconception": "russian-vowel-count",
+          "feedback": "O‘n, bu rus tilidagi unlilar soni. Inglizcha unli harflar beshta."
+        }
+      ]
+    },
+    {
+      "kind": "write",
+      "id": "ea-vowels-done",
+      "chalk": [{ "op": "write", "id": "p3", "x": 24, "y": 130, "text": "A E I O U", "size": "m", "color": "blue" }]
+    },
+    {
       "kind": "say",
       "id": "ea-bye",
-      "text": "Sen ingliz alifbosi bilan tanishding! Harflarning nomini takrorlab yur.",
+      "text": "Barakalla! Endi ismingni inglizcha harflab ayta olasan.",
       "emotion": "excited",
       "gesture": "celebrate",
       "look": "learner"

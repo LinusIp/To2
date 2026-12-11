@@ -89,10 +89,13 @@ describe("lesson scripts", () => {
         expect(v.ok).toBe(true);
       });
 
-      it("is 8–14 steps, at least 2 asks, at most 1 self-correction", () => {
-        expect(s.steps.length).toBeGreaterThanOrEqual(8);
-        expect(s.steps.length).toBeLessThanOrEqual(14);
-        expect(asks(s).length).toBeGreaterThanOrEqual(2);
+      // Ingliz tili lessons are longer on purpose (docs/english/teacher-voice.md §3, learners' feedback 11 Dec 2026):
+      // hook → tiny steps → 3+ examples → guided asks → a mini dialogue → recap → 3–5 practice asks.
+      const english = ENGLISH_SCRIPTS.includes(s);
+      it(english ? "is 20–36 steps, at least 6 asks, at most 1 self-correction" : "is 8–14 steps, at least 2 asks, at most 1 self-correction", () => {
+        expect(s.steps.length).toBeGreaterThanOrEqual(english ? 20 : 8);
+        expect(s.steps.length).toBeLessThanOrEqual(english ? 36 : 14);
+        expect(asks(s).length).toBeGreaterThanOrEqual(english ? 6 : 2);
         expect(chalkOf(s).filter((c) => c.op === "strike").length).toBeLessThanOrEqual(1);
       });
 
@@ -139,7 +142,8 @@ describe("lesson scripts", () => {
         const div = chalk.find((c) => c.op === "divider");
         expect(div).toBeTruthy();
         const dx = (div as { x: number }).x;
-        const side = chalk.filter((c) => (c.op === "write" || c.op === "latex") && c.size === "s" && c.color === "yellow");
+        // (a circled answer, id "ans" / "…-ans", is yellow too but belongs on its own line in the main work)
+        const side = chalk.filter((c) => (c.op === "write" || c.op === "latex") && c.size === "s" && c.color === "yellow" && !/(^|-)ans$/.test(c.id));
         expect(side.length).toBeGreaterThan(0);
         for (const c of side) expect((c as { x: number }).x, (c as { id: string }).id).toBeGreaterThan(dx);
       });

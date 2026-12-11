@@ -10,9 +10,17 @@
    {
     "kind": "say",
     "id": "ea-hello",
-    "text": "Salom, men {tutor}! Bugun ingliz alifbosini o‘rganamiz.",
+    "text": "Salom, men {tutor}! Bugun inglizcha harflar bilan do‘stlashasan.",
     "emotion": "happy",
     "gesture": "wave",
+    "look": "learner"
+   },
+   {
+    "kind": "say",
+    "id": "ea-hook",
+    "text": "Telefoningdagi klaviaturani eslaysanmi? Undagi harflar aynan ingliz alifbosi!",
+    "emotion": "excited",
+    "gesture": "encourage",
     "look": "learner"
    },
    {
@@ -37,7 +45,7 @@
      "Yigirma oltita."
     ],
     "right": "To‘g‘ri, yigirma olti harf!",
-    "wrong": "Deyarli! Ingliz alifbosi o‘zbek alifbosidan qisqaroq.",
+    "wrong": "Hechqisi yo‘q, hozir birga sanaymiz. Ingliz alifbosi o‘zbek alifbosidan qisqaroq.",
     "distractors": [
      {
       "answer": "29",
@@ -54,15 +62,25 @@
    {
     "kind": "write",
     "id": "ea-board",
-    "text": "Mana ular, yigirma olti harf. Unli harflarni ko‘k rangda yozdim."
+    "text": "Mana ular, yigirma olti harf. Ko‘zing bilan bir qarab chiq."
+   },
+   {
+    "kind": "write",
+    "id": "ea-vowels",
+    "text": "Ko‘k harflarni ko‘ryapsanmi? Ular unlilar, so‘zning ovozi shular."
    },
    {
     "kind": "say",
-    "id": "ea-names1",
-    "text": "Harflarning nomi o‘zbekchadan farq qiladi. Birinchi harf ey deb o‘qiladi.",
-    "emotion": "neutral",
-    "gesture": "point",
-    "look": "board",
+    "id": "ea-names",
+    "text": "Eng qizig‘i: harfning nomi o‘zbekchadagidek emas. Hozir uchta eng ayyor harfni ko‘rsataman.",
+    "emotion": "thinking",
+    "gesture": "think",
+    "look": "learner"
+   },
+   {
+    "kind": "write",
+    "id": "ea-a",
+    "text": "Birinchi harf. Uning nomi ey, a emas!",
     "english": [
      {
       "word": "A",
@@ -71,20 +89,28 @@
     ]
    },
    {
-    "kind": "say",
-    "id": "ea-names2",
-    "text": "Beshinchi harf i deb o‘qiladi. To‘qqizinchisi esa ay.",
-    "emotion": "neutral",
-    "gesture": "point",
-    "look": "board",
+    "kind": "write",
+    "id": "ea-e",
+    "text": "Beshinchi harf. Uning nomi i.",
     "english": [
      {
       "word": "E",
       "say": "i"
-     },
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "ea-i",
+    "text": "To‘qqizinchi harf esa ay. Ehtiyot bo‘l, uni i bilan adashtirma!",
+    "english": [
      {
       "word": "I",
       "say": "ay"
+     },
+     {
+      "word": "E",
+      "say": "i"
      }
     ]
    },
@@ -110,7 +136,7 @@
      "Ey deb o‘qiladigan harf alifboda birinchi turadi."
     ],
     "right": "To‘g‘ri, bu A harfi!",
-    "wrong": "Deyarli! Doskadagi harflar nomiga qara.",
+    "wrong": "Hechqisi yo‘q, birga topamiz. Doskadagi harflar nomiga qara.",
     "distractors": [
      {
       "answer": "E",
@@ -159,7 +185,7 @@
      "Doskada ay deb o‘qiladigan harfni top.",
      "Bu harf o‘zbekcha i ga o‘xshaydi, lekin nomi ay."
     ],
-    "right": "Barakalla, to‘g‘ri topding!",
+    "right": "Barakalla, bu I harfi! Uning nomi ay.",
     "wrong": "Hechqisi yo‘q! Doskadagi nomlarga qara.",
     "distractors": [
      {
@@ -189,9 +215,59 @@
     ]
    },
    {
+    "kind": "ask",
+    "id": "ea-ask-e",
+    "text": "Endi i deyman. Bu qaysi harf?",
+    "expect": {
+     "kind": "choice",
+     "answer": "E",
+     "choices": [
+      "A",
+      "I",
+      "E"
+     ]
+    },
+    "answerMode": "choice",
+    "skills": [
+     "en-alphabet"
+    ],
+    "hints": [
+     "Doskaga qara: qaysi harfning yonida i yozilgan?",
+     "Bu alifboning beshinchi harfi."
+    ],
+    "right": "Zo‘r, bu E harfi! Uning nomi i.",
+    "wrong": "Hechqisi yo‘q, birga topamiz. Doskadagi nomlarga qara.",
+    "distractors": [
+     {
+      "answer": "I",
+      "misconception": "e-i-name-swap",
+      "feedback": "Bu harfning nomi ay. Bizga esa i deb ataladigan harf kerak."
+     },
+     {
+      "answer": "A",
+      "misconception": "a-e-name-swap",
+      "feedback": "Bu harfning nomi ey. Bizga esa i deb ataladigan harf kerak."
+     }
+    ],
+    "english": [
+     {
+      "word": "E",
+      "say": "i"
+     },
+     {
+      "word": "I",
+      "say": "ay"
+     },
+     {
+      "word": "A",
+      "say": "ey"
+     }
+    ]
+   },
+   {
     "kind": "write",
     "id": "ea-spell",
-    "text": "Endi harflardan so‘z yasaymiz."
+    "text": "Endi harflardan so‘z yasaymiz. Men harflarni aytaman, sen so‘zni topasan."
    },
    {
     "kind": "ask",
@@ -215,7 +291,7 @@
      "Ikkinchi harf ey, u A harfi."
     ],
     "right": "To‘g‘ri, ket! Ya’ni mushuk.",
-    "wrong": "Deyarli! Doskadagi harflarni birma-bir o‘qi.",
+    "wrong": "Hechqisi yo‘q, birga o‘qiymiz. Doskadagi harflarni birma-bir ayt.",
     "distractors": [
      {
       "answer": "kat",
@@ -259,9 +335,268 @@
     ]
    },
    {
+    "kind": "write",
+    "id": "ea-l",
+    "text": "Endi ismlarni harflaymiz. Yana bitta harf kerak: L, uning nomi el.",
+    "english": [
+     {
+      "word": "L",
+      "say": "el"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "ea-dlg",
+    "text": "Kichik sahna: Malika yangi sinfdoshidan ismini so‘rayapti. Ali ismini harflab beradi."
+   },
+   {
+    "kind": "ask",
+    "id": "ea-ask-ali",
+    "text": "Ali ismini qanday harflaydi? Harflarning inglizcha nomini tanla.",
+    "expect": {
+     "kind": "choice",
+     "answer": "ey-el-ay",
+     "choices": [
+      "a-el-i",
+      "ey-el-ay",
+      "ey-el-i"
+     ]
+    },
+    "answerMode": "choice",
+    "skills": [
+     "en-alphabet"
+    ],
+    "hints": [
+     "Birinchi harfning nomi ey, oxirgisiniki ay.",
+     "O‘rtadagi L harfining nomi el."
+    ],
+    "right": "Barakalla, to‘g‘ri! Endi o‘z isming ham harflay olasan.",
+    "wrong": "Hechqisi yo‘q, birga topamiz. Har bir harfning inglizcha nomini doskadan top.",
+    "distractors": [
+     {
+      "answer": "a-el-i",
+      "misconception": "uzbek-letter-names",
+      "feedback": "Bu harflarning o‘zbekcha o‘qilishi. Inglizcha birinchi harf ey, oxirgisi ay."
+     },
+     {
+      "answer": "ey-el-i",
+      "misconception": "e-i-name-swap",
+      "feedback": "Oxirgi harfning nomi ay. I esa boshqa harfning nomi."
+     }
+    ],
+    "english": [
+     {
+      "word": "A",
+      "say": "ey"
+     },
+     {
+      "word": "I",
+      "say": "ay"
+     },
+     {
+      "word": "L",
+      "say": "el"
+     },
+     {
+      "word": "E",
+      "say": "i"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "ea-a2"
+   },
+   {
+    "kind": "say",
+    "id": "ea-recap",
+    "text": "Eslab qol: harfning nomi bilan tovushi har xil bo‘lishi mumkin. Birinchi harfning nomi ey, to‘qqizinchisiniki ay.",
+    "emotion": "neutral",
+    "gesture": "nod",
+    "look": "board",
+    "english": [
+     {
+      "word": "A",
+      "say": "ey"
+     },
+     {
+      "word": "I",
+      "say": "ay"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "ea-p",
+    "text": "Endi o‘zing. Yangi harf ham bor: T, uning nomi ti.",
+    "english": [
+     {
+      "word": "T",
+      "say": "ti"
+     }
+    ]
+   },
+   {
+    "kind": "ask",
+    "id": "ea-ask-tea",
+    "text": "Doskadagi harflar: ti-i-ey. Qaysi so‘z chiqadi?",
+    "expect": {
+     "kind": "choice",
+     "answer": "tea",
+     "choices": [
+      "tia",
+      "tea",
+      "ti"
+     ]
+    },
+    "answerMode": "choice",
+    "skills": [
+     "en-alphabet"
+    ],
+    "hints": [
+     "Ikkinchi harfning nomi i, u E harfi.",
+     "Oxirgi harfning nomi ey, u A harfi."
+    ],
+    "right": "Zo‘r, bu choy degani!",
+    "wrong": "Hechqisi yo‘q, birga o‘qiymiz. Doskadagi harflarni birma-bir ayt.",
+    "distractors": [
+     {
+      "answer": "tia",
+      "misconception": "e-i-name-swap",
+      "feedback": "Ikkinchi harfning nomi i, demak u E. Ay deb ataladigan harf boshqa."
+     },
+     {
+      "answer": "ti",
+      "misconception": "spell-by-uzbek-sound",
+      "feedback": "Bu so‘z o‘zbekcha eshitilganidek yozilmaydi. Doskada uchta harf bor, uchtasini ham yoz."
+     }
+    ],
+    "english": [
+     {
+      "word": "T-E-A",
+      "say": "ti-i-ey"
+     },
+     {
+      "word": "T",
+      "say": "ti"
+     },
+     {
+      "word": "E",
+      "say": "i"
+     },
+     {
+      "word": "A",
+      "say": "ey"
+     },
+     {
+      "word": "I",
+      "say": "ay"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "ea-p1-done"
+   },
+   {
+    "kind": "ask",
+    "id": "ea-ask-spell",
+    "text": "Endi teskarisi: mushuk so‘zini harflab ayt. Qaysi biri to‘g‘ri?",
+    "expect": {
+     "kind": "choice",
+     "answer": "si-ey-ti",
+     "choices": [
+      "ke-a-te",
+      "si-i-ti",
+      "si-ey-ti"
+     ]
+    },
+    "answerMode": "choice",
+    "skills": [
+     "en-alphabet"
+    ],
+    "hints": [
+     "Doskadagi si-ey-ti ni esla.",
+     "Birinchi harfning nomi si, ikkinchisiniki ey."
+    ],
+    "right": "Ofarin, si-ey-ti! Endi so‘zni harflab bera olasan.",
+    "wrong": "Hechqisi yo‘q, birga topamiz. Mushuk inglizcha qanday yozilardi?",
+    "distractors": [
+     {
+      "answer": "ke-a-te",
+      "misconception": "uzbek-letter-names",
+      "feedback": "Bu harflarning o‘zbekcha nomi. Inglizcha nomlari boshqacha: si, ey, ti."
+     },
+     {
+      "answer": "si-i-ti",
+      "misconception": "a-e-name-swap",
+      "feedback": "O‘rtadagi harf A, uning nomi ey. I degani boshqa harf."
+     }
+    ],
+    "english": [
+     {
+      "word": "C-A-T",
+      "say": "si-ey-ti"
+     },
+     {
+      "word": "C",
+      "say": "si"
+     },
+     {
+      "word": "A",
+      "say": "ey"
+     },
+     {
+      "word": "E",
+      "say": "i"
+     }
+    ]
+   },
+   {
+    "kind": "ask",
+    "id": "ea-ask-vowels",
+    "text": "Oxirgi savol: ingliz alifbosida nechta unli harf bor?",
+    "expect": {
+     "kind": "number",
+     "answer": "5",
+     "choices": [
+      "6",
+      "5",
+      "10"
+     ]
+    },
+    "answerMode": "choice",
+    "skills": [
+     "en-alphabet"
+    ],
+    "hints": [
+     "Ko‘k rangdagi harflarni esla.",
+     "Ular beshta edi."
+    ],
+    "right": "Barakalla, beshta unli harf!",
+    "wrong": "Hechqisi yo‘q, birga sanaymiz. Ko‘k harflar nechta edi?",
+    "distractors": [
+     {
+      "answer": "6",
+      "misconception": "uzbek-vowel-count",
+      "feedback": "Olti, bu o‘zbek tilidagi unlilar soni. Inglizcha unli harflar beshta."
+     },
+     {
+      "answer": "10",
+      "misconception": "russian-vowel-count",
+      "feedback": "O‘n, bu rus tilidagi unlilar soni. Inglizcha unli harflar beshta."
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "ea-vowels-done"
+   },
+   {
     "kind": "say",
     "id": "ea-bye",
-    "text": "Sen ingliz alifbosi bilan tanishding! Harflarning nomini takrorlab yur.",
+    "text": "Barakalla! Endi ismingni inglizcha harflab ayta olasan.",
     "emotion": "excited",
     "gesture": "celebrate",
     "look": "learner"
@@ -279,59 +614,64 @@
    {
     "kind": "say",
     "id": "er-hello",
-    "text": "Salom, men {tutor}! Bugun artikllarni o‘rganamiz: o‘zbek tilida ular yo‘q, inglizchada esa bor.",
+    "text": "Salom, men {tutor}! Bugun so‘z oldidagi kichkina yordamchilar bilan tanishasan.",
     "emotion": "happy",
     "gesture": "wave",
     "look": "learner"
    },
    {
+    "kind": "say",
+    "id": "er-hook",
+    "text": "Qiziq fakt: o‘zbek tilida bunday so‘zlar yo‘q. Ingliz tilida esa ular deyarli har bir gapda bor!",
+    "emotion": "excited",
+    "gesture": "encourage",
+    "look": "learner"
+   },
+   {
     "kind": "write",
     "id": "er-a",
-    "text": "Bitta narsani birinchi marta aytsak, oldiga artikl qo‘yamiz: e buk.",
+    "text": "Sumkangda bitta kitob bor. Inglizcha shunday deysan: e buk.",
     "english": [
      {
-      "word": "a",
-      "say": "e"
+      "word": "a book",
+      "say": "e buk"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "er-a2",
+    "text": "Ruchka va mushuk ham xuddi shunday: e pen, e ket.",
+    "english": [
+     {
+      "word": "a pen",
+      "say": "e pen"
      },
      {
-      "word": "book",
-      "say": "buk"
+      "word": "a cat",
+      "say": "e ket"
      }
     ]
    },
    {
     "kind": "write",
     "id": "er-an",
-    "text": "So‘z unli tovush bilan boshlansa, artikl en bo‘ladi.",
+    "text": "Endi ehtiyot bo‘l: so‘z unli tovush bilan boshlansa, en deysan. Masalan, en epl.",
     "english": [
      {
       "word": "an",
       "say": "en"
-     }
-    ]
-   },
-   {
-    "kind": "say",
-    "id": "er-the",
-    "text": "Hammaga tanish yoki yagona narsa oldida ze qo‘yamiz. Masalan, quyosh: san.",
-    "emotion": "neutral",
-    "gesture": "point",
-    "look": "board",
-    "english": [
-     {
-      "word": "the",
-      "say": "ze"
      },
      {
-      "word": "sun",
-      "say": "san"
+      "word": "an apple",
+      "say": "en epl"
      }
     ]
    },
    {
     "kind": "write",
     "id": "er-q1",
-    "text": "Endi sen tanla: tuxum, ya’ni eg.",
+    "text": "Endi sen. Bitta tuxum, ya’ni eg: qaysi biri?",
     "english": [
      {
       "word": "egg",
@@ -342,7 +682,7 @@
    {
     "kind": "ask",
     "id": "er-ask-an",
-    "text": "Bo‘sh joyga qaysi artikl keladi?",
+    "text": "Bo‘sh joyga qaysi so‘z keladi?",
     "expect": {
      "kind": "choice",
      "answer": "an",
@@ -358,11 +698,11 @@
      "en-articles"
     ],
     "hints": [
-     "Eg so‘zi qaysi tovush bilan boshlanadi?",
-     "Unli tovush oldida en qo‘yamiz."
+     "Eg qaysi tovush bilan boshlanyapti?",
+     "Unli tovush oldida en."
     ],
-    "right": "To‘g‘ri, en eg! Bitta tuxum.",
-    "wrong": "Deyarli! So‘zning birinchi tovushiga qara.",
+    "right": "Topding, en! Eg unli tovush bilan boshlanadi.",
+    "wrong": "Hechqisi yo‘q, birga topamiz. So‘zning birinchi tovushini eshit: eg.",
     "distractors": [
      {
       "answer": "a",
@@ -396,12 +736,46 @@
    },
    {
     "kind": "write",
-    "id": "er-q1-done"
+    "id": "er-a1"
+   },
+   {
+    "kind": "say",
+    "id": "er-sun",
+    "text": "Endi osmonga qara: quyosh nechta? Bitta, va uni hamma biladi!",
+    "emotion": "thinking",
+    "gesture": "point",
+    "look": "learner"
+   },
+   {
+    "kind": "write",
+    "id": "er-the",
+    "text": "Shunday yagona narsa oldiga ze qo‘yasan: ze san.",
+    "english": [
+     {
+      "word": "the",
+      "say": "ze"
+     },
+     {
+      "word": "the sun",
+      "say": "ze san"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "er-the2",
+    "text": "Sinfdagi eshik ham hammaga tanish: ze dor. O‘qituvchi aynan shu eshikni aytyapti.",
+    "english": [
+     {
+      "word": "the door",
+      "say": "ze dor"
+     }
+    ]
    },
    {
     "kind": "write",
     "id": "er-q2",
-    "text": "Yana bittasi: osmondagi oy, ya’ni mun.",
+    "text": "Endi sen: osmondagi oy, ya’ni mun.",
     "english": [
      {
       "word": "moon",
@@ -412,7 +786,7 @@
    {
     "kind": "ask",
     "id": "er-ask-the",
-    "text": "Oy bitta, hammaga tanish. Qaysi artikl keladi?",
+    "text": "Oy bitta, hammaga tanish. Qaysi so‘z keladi?",
     "expect": {
      "kind": "choice",
      "answer": "the",
@@ -432,7 +806,7 @@
      "Yagona narsa oldida ze qo‘yamiz."
     ],
     "right": "Barakalla, ze mun!",
-    "wrong": "Hechqisi yo‘q! Osmonda nechta oy bor?",
+    "wrong": "Hechqisi yo‘q, birga o‘ylaymiz. Osmonda nechta oy bor?",
     "distractors": [
      {
       "answer": "a",
@@ -466,8 +840,161 @@
    },
    {
     "kind": "write",
-    "id": "er-answer",
-    "text": "Javob: ze.",
+    "id": "er-a2-done"
+   },
+   {
+    "kind": "ask",
+    "id": "er-ask-ball",
+    "text": "Bekzodda yangi to‘p bor: bo‘sh joy, bol. Nima qo‘yasan?",
+    "expect": {
+     "kind": "choice",
+     "answer": "a",
+     "choices": [
+      "the",
+      "a",
+      "an"
+     ],
+     "prompt": "___ ball"
+    },
+    "answerMode": "choice",
+    "skills": [
+     "en-articles"
+    ],
+    "hints": [
+     "Bol undosh tovush bilan boshlanadi.",
+     "Bitta oddiy narsa, undosh bilan: e."
+    ],
+    "right": "To‘g‘ri, e bol! Bitta to‘p.",
+    "wrong": "Hechqisi yo‘q, birga topamiz. Bol qaysi tovush bilan boshlanyapti?",
+    "distractors": [
+     {
+      "answer": "an",
+      "misconception": "an-before-consonant",
+      "feedback": "En unli tovush oldida keladi. Bol esa undosh bilan boshlanadi."
+     },
+     {
+      "answer": "the",
+      "misconception": "the-for-first-mention",
+      "feedback": "Ze tanish yoki yagona narsa uchun. Bu to‘p haqida birinchi marta eshityapsan."
+     }
+    ],
+    "english": [
+     {
+      "word": "a",
+      "say": "e"
+     },
+     {
+      "word": "ball",
+      "say": "bol"
+     },
+     {
+      "word": "an",
+      "say": "en"
+     },
+     {
+      "word": "the",
+      "say": "ze"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "er-a3"
+   },
+   {
+    "kind": "write",
+    "id": "er-dlg",
+    "text": "Kichik sahna: Malika sumkasidan narsalarni olyapti, Aziz ularning nomini aytadi."
+   },
+   {
+    "kind": "ask",
+    "id": "er-ask-dlg",
+    "text": "Malika ruchka ko‘rsatyapti. Aziz nima deydi: it iz, bo‘sh joy, pen?",
+    "expect": {
+     "kind": "choice",
+     "answer": "a",
+     "choices": [
+      "an",
+      "the",
+      "a"
+     ],
+     "prompt": "It is ___ pen."
+    },
+    "answerMode": "choice",
+    "skills": [
+     "en-articles"
+    ],
+    "hints": [
+     "Pen qaysi tovush bilan boshlanyapti?",
+     "Undosh oldida e."
+    ],
+    "right": "To‘g‘ri, e pen! Bitta ruchka.",
+    "wrong": "Hechqisi yo‘q, birga o‘ylaymiz. Pen unli bilan boshlanyaptimi?",
+    "distractors": [
+     {
+      "answer": "an",
+      "misconception": "an-before-consonant",
+      "feedback": "En faqat unli tovush oldida. Pen esa undosh bilan boshlanadi."
+     },
+     {
+      "answer": "the",
+      "misconception": "the-for-first-mention",
+      "feedback": "Ze tanish narsa uchun. Malika bu ruchkani endi ko‘rsatyapti."
+     }
+    ],
+    "english": [
+     {
+      "word": "It is",
+      "say": "it iz"
+     },
+     {
+      "word": "pen",
+      "say": "pen"
+     },
+     {
+      "word": "a pen",
+      "say": "e pen"
+     },
+     {
+      "word": "an",
+      "say": "en"
+     },
+     {
+      "word": "the",
+      "say": "ze"
+     },
+     {
+      "word": "a",
+      "say": "e"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "er-a4"
+   },
+   {
+    "kind": "write",
+    "id": "er-recap",
+    "text": "Eslab qol: oddiy so‘z oldida e, unli tovush oldida en.",
+    "english": [
+     {
+      "word": "a",
+      "say": "e"
+     },
+     {
+      "word": "an",
+      "say": "en"
+     }
+    ]
+   },
+   {
+    "kind": "say",
+    "id": "er-recap2",
+    "text": "Quyosh, oy, sinfdagi eshik kabi yagona narsaga esa ze.",
+    "emotion": "neutral",
+    "gesture": "nod",
+    "look": "board",
     "english": [
      {
       "word": "the",
@@ -477,52 +1004,105 @@
    },
    {
     "kind": "write",
-    "id": "er-q3",
-    "text": "Oxirgisi: ruchka, ya’ni pen.",
-    "english": [
-     {
-      "word": "pen",
-      "say": "pen"
-     }
-    ]
+    "id": "er-p",
+    "text": "Endi o‘zing. Uchta tez savol!"
    },
    {
     "kind": "ask",
-    "id": "er-ask-a",
-    "text": "Bitta ruchka haqida birinchi marta aytyapman. Qaysi artikl?",
+    "id": "er-ask-p1",
+    "text": "Yomg‘ir yog‘yapti, senga bitta zontik kerak: ambrela. Qaysi so‘z?",
     "expect": {
      "kind": "choice",
-     "answer": "a",
+     "answer": "an",
      "choices": [
-      "an",
       "a",
-      "the"
+      "the",
+      "an"
      ],
-     "prompt": "___ pen"
+     "prompt": "___ umbrella"
     },
     "answerMode": "choice",
     "skills": [
      "en-articles"
     ],
     "hints": [
-     "Pen undosh tovush bilan boshlanadi.",
-     "Undosh oldida e qo‘yamiz."
+     "Ambrela qaysi tovush bilan boshlanyapti?",
+     "Unli tovush oldida en."
     ],
-    "right": "To‘g‘ri, e pen!",
-    "wrong": "Deyarli! Pen qaysi tovush bilan boshlanadi?",
+    "right": "Zo‘r, en ambrela!",
+    "wrong": "Hechqisi yo‘q, birga eshitamiz: ambrela. Birinchi tovush qanday?",
     "distractors": [
      {
-      "answer": "an",
-      "misconception": "an-before-consonant",
-      "feedback": "En unli tovush oldida keladi. Pen esa undosh bilan boshlanadi."
+      "answer": "a",
+      "misconception": "a-before-vowel",
+      "feedback": "Ambrela unli tovush bilan boshlanadi. Unli oldida en."
      },
      {
       "answer": "the",
       "misconception": "the-for-first-mention",
-      "feedback": "Ze tanish narsa uchun. Bu ruchkani birinchi marta aytyapmiz."
+      "feedback": "Ze tanish narsa uchun. Bu zontikni endi aytyapsan."
      }
     ],
     "english": [
+     {
+      "word": "umbrella",
+      "say": "ambrela"
+     },
+     {
+      "word": "an",
+      "say": "en"
+     },
+     {
+      "word": "the",
+      "say": "ze"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "er-p1-done"
+   },
+   {
+    "kind": "ask",
+    "id": "er-ask-p2",
+    "text": "Ko‘chada bitta kuchukni ko‘rding: dog. Qaysi so‘z?",
+    "expect": {
+     "kind": "choice",
+     "answer": "a",
+     "choices": [
+      "a",
+      "an",
+      "the"
+     ],
+     "prompt": "___ dog"
+    },
+    "answerMode": "choice",
+    "skills": [
+     "en-articles"
+    ],
+    "hints": [
+     "Dog undosh tovush bilan boshlanadi.",
+     "Bitta oddiy narsa, undosh bilan: e."
+    ],
+    "right": "To‘g‘ri, e! Dog undosh bilan boshlanadi.",
+    "wrong": "Hechqisi yo‘q, birga o‘ylaymiz. Dog unli bilan boshlanyaptimi?",
+    "distractors": [
+     {
+      "answer": "an",
+      "misconception": "an-before-consonant",
+      "feedback": "En faqat unli tovush oldida. Dog esa undosh bilan boshlanadi."
+     },
+     {
+      "answer": "the",
+      "misconception": "the-for-first-mention",
+      "feedback": "Ze tanish narsa uchun. Bu kuchukni birinchi marta ko‘ryapsan."
+     }
+    ],
+    "english": [
+     {
+      "word": "dog",
+      "say": "dog"
+     },
      {
       "word": "a",
       "say": "e"
@@ -534,21 +1114,76 @@
      {
       "word": "the",
       "say": "ze"
-     },
-     {
-      "word": "pen",
-      "say": "pen"
      }
     ]
    },
    {
     "kind": "write",
-    "id": "er-q3-done"
+    "id": "er-p2-done"
+   },
+   {
+    "kind": "ask",
+    "id": "er-ask-p3",
+    "text": "Boshing tepasida bitta osmon bor: skay. Qaysi so‘z?",
+    "expect": {
+     "kind": "choice",
+     "answer": "the",
+     "choices": [
+      "an",
+      "the",
+      "a"
+     ],
+     "prompt": "___ sky"
+    },
+    "answerMode": "choice",
+    "skills": [
+     "en-articles"
+    ],
+    "hints": [
+     "Osmon nechta? Uni hamma biladimi?",
+     "Yagona narsa oldida ze."
+    ],
+    "right": "Barakalla, ze skay! Osmon bitta, hammaga tanish.",
+    "wrong": "Hechqisi yo‘q, birga o‘ylaymiz. Osmon bittami yoki ko‘pmi?",
+    "distractors": [
+     {
+      "answer": "a",
+      "misconception": "a-for-unique",
+      "feedback": "E ko‘p narsadan bittasi uchun. Osmon esa yagona, demak ze."
+     },
+     {
+      "answer": "an",
+      "misconception": "an-before-consonant",
+      "feedback": "En faqat unli tovush oldida. Skay esa undosh bilan boshlanadi."
+     }
+    ],
+    "english": [
+     {
+      "word": "the",
+      "say": "ze"
+     },
+     {
+      "word": "sky",
+      "say": "skay"
+     },
+     {
+      "word": "a",
+      "say": "e"
+     },
+     {
+      "word": "an",
+      "say": "en"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "er-p3-done"
    },
    {
     "kind": "say",
     "id": "er-bye",
-    "text": "Sen artikllarni o‘rganding! Doskadagi misollarni yana bir o‘qib chiq.",
+    "text": "Barakalla! Endi sen har bir so‘z oldiga to‘g‘ri yordamchini qo‘ya olasan.",
     "emotion": "excited",
     "gesture": "celebrate",
     "look": "learner"
@@ -567,15 +1202,23 @@
    {
     "kind": "say",
     "id": "el-hello",
-    "text": "Salom, men {tutor}! Bugun inglizcha ko‘plikni o‘rganamiz.",
+    "text": "Salom, men {tutor}! Bugun bitta narsani ko‘p qilishni o‘rganasan.",
     "emotion": "happy",
     "gesture": "wave",
     "look": "learner"
    },
    {
+    "kind": "say",
+    "id": "el-hook",
+    "text": "O‘zbekchada ko‘plik uchun lar qo‘shasan: kitoblar. Inglizchada ham shunday sehrli qo‘shimcha bor!",
+    "emotion": "thinking",
+    "gesture": "think",
+    "look": "learner"
+   },
+   {
     "kind": "write",
     "id": "el-s",
-    "text": "Inglizchada ko‘plik uchun so‘z oxiriga s qo‘shamiz. Buk, buks.",
+    "text": "Bitta kitob: buk, ko‘p kitob-chi? Oxiriga s qo‘shasan: buks.",
     "english": [
      {
       "word": "book",
@@ -589,9 +1232,94 @@
    },
    {
     "kind": "write",
-    "id": "el-es",
-    "text": "So‘z s, sh, ch yoki eks bilan tugasa, e va s qo‘shamiz. O‘qilishi boksiz.",
+    "id": "el-s2",
+    "text": "Ruchka va mushuk ham xuddi shunday: penz, kets.",
     "english": [
+     {
+      "word": "pens",
+      "say": "penz"
+     },
+     {
+      "word": "cats",
+      "say": "kets"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "el-q0",
+    "text": "Endi sen sinab ko‘r. Sumka, ya’ni beg.",
+    "english": [
+     {
+      "word": "bag",
+      "say": "beg"
+     }
+    ]
+   },
+   {
+    "kind": "ask",
+    "id": "el-ask-bags",
+    "text": "Ko‘p sumka inglizchada qanday bo‘ladi?",
+    "expect": {
+     "kind": "choice",
+     "answer": "bags",
+     "choices": [
+      "bag",
+      "bags",
+      "bages"
+     ],
+     "prompt": "bag — ?"
+    },
+    "answerMode": "choice",
+    "skills": [
+     "en-plurals"
+    ],
+    "hints": [
+     "Buks kabi: oxiriga bitta harf qo‘shasan.",
+     "Beg oxiri s, sh, ch yoki eks emas, faqat s."
+    ],
+    "right": "To‘g‘ri, begz! Ko‘p sumka.",
+    "wrong": "Hechqisi yo‘q, birga topamiz. Doskadagi buks ni esla.",
+    "distractors": [
+     {
+      "answer": "bag",
+      "misconception": "plural-unchanged",
+      "feedback": "Bu bitta sumka. Ko‘p sumka uchun oxiriga s qo‘shamiz."
+     },
+     {
+      "answer": "bages",
+      "misconception": "es-for-every-word",
+      "feedback": "E va s faqat s, sh, ch yoki eks bilan tugagan so‘zlarga. Beg esa boshqa harf bilan tugaydi."
+     }
+    ],
+    "english": [
+     {
+      "word": "bags",
+      "say": "begz"
+     },
+     {
+      "word": "bag",
+      "say": "beg"
+     },
+     {
+      "word": "books",
+      "say": "buks"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "el-a0"
+   },
+   {
+    "kind": "write",
+    "id": "el-es",
+    "text": "Endi ayyor so‘zlar: oxiri s, sh, ch yoki eks bo‘lsa, e va s qo‘shasan. Boks, boksiz.",
+    "english": [
+     {
+      "word": "box",
+      "say": "boks"
+     },
      {
       "word": "boxes",
       "say": "boksiz"
@@ -599,86 +1327,23 @@
     ]
    },
    {
-    "kind": "say",
-    "id": "el-num",
-    "text": "Diqqat: o‘zbekchada ikkita kitob deymiz, kitoblar emas. Inglizchada esa son bilan ham ko‘plik qo‘shiladi: tu buks.",
-    "emotion": "neutral",
-    "gesture": "point",
-    "look": "board",
+    "kind": "write",
+    "id": "el-es2",
+    "text": "Qo‘l soati ham shunday: uoch, uochiz.",
     "english": [
      {
-      "word": "two books",
-      "say": "tu buks"
+      "word": "watch",
+      "say": "uoch"
+     },
+     {
+      "word": "watches",
+      "say": "uochiz"
      }
     ]
    },
    {
     "kind": "write",
     "id": "el-q1",
-    "text": "Endi sen: uchta xarita."
-   },
-   {
-    "kind": "ask",
-    "id": "el-ask-maps",
-    "text": "Uchta xarita inglizchada qanday bo‘ladi?",
-    "expect": {
-     "kind": "choice",
-     "answer": "maps",
-     "choices": [
-      "map",
-      "maps",
-      "mapes"
-     ],
-     "prompt": "three ___"
-    },
-    "answerMode": "choice",
-    "skills": [
-     "en-plurals"
-    ],
-    "hints": [
-     "Tu buks kabi: son bilan ham ko‘plik qo‘shiladi.",
-     "Mep s, sh, ch yoki eks bilan tugamaydi, shuning uchun faqat s qo‘shamiz."
-    ],
-    "right": "To‘g‘ri, sri meps! Uchta xarita.",
-    "wrong": "Deyarli! Son bilan ham ko‘plik kerak.",
-    "distractors": [
-     {
-      "answer": "map",
-      "misconception": "no-plural-after-number",
-      "feedback": "O‘zbekchada uchta xarita deymiz, lekin inglizchada son bilan ham s qo‘shamiz."
-     },
-     {
-      "answer": "mapes",
-      "misconception": "es-for-every-word",
-      "feedback": "Mep so‘zi s, sh, ch yoki eks bilan tugamaydi. Shuning uchun faqat s qo‘shamiz."
-     }
-    ],
-    "english": [
-     {
-      "word": "two books",
-      "say": "tu buks"
-     },
-     {
-      "word": "map",
-      "say": "mep"
-     },
-     {
-      "word": "three",
-      "say": "sri"
-     },
-     {
-      "word": "maps",
-      "say": "meps"
-     }
-    ]
-   },
-   {
-    "kind": "write",
-    "id": "el-q1-done"
-   },
-   {
-    "kind": "write",
-    "id": "el-q2",
     "text": "Endi avtobus: bas.",
     "english": [
      {
@@ -736,19 +1401,160 @@
    },
    {
     "kind": "write",
-    "id": "el-answer",
-    "text": "Javob: basiz.",
+    "id": "el-a1"
+   },
+   {
+    "kind": "say",
+    "id": "el-num",
+    "text": "Endi bir sir. O‘zbekchada ikkita kitob deysan, ikkita kitoblar emas.",
+    "emotion": "thinking",
+    "gesture": "think",
+    "look": "learner"
+   },
+   {
+    "kind": "write",
+    "id": "el-num2",
+    "text": "Inglizchada esa son bo‘lsa ham s qo‘shasan: tu buks.",
     "english": [
      {
-      "word": "buses",
-      "say": "basiz"
+      "word": "two books",
+      "say": "tu buks"
      }
     ]
    },
    {
     "kind": "write",
-    "id": "el-q3",
-    "text": "Oxirgisi: ikkita olma."
+    "id": "el-q1b",
+    "text": "Endi sen: uchta xarita."
+   },
+   {
+    "kind": "ask",
+    "id": "el-ask-maps",
+    "text": "Uchta xarita inglizchada qanday bo‘ladi?",
+    "expect": {
+     "kind": "choice",
+     "answer": "maps",
+     "choices": [
+      "map",
+      "maps",
+      "mapes"
+     ],
+     "prompt": "three ___"
+    },
+    "answerMode": "choice",
+    "skills": [
+     "en-plurals"
+    ],
+    "hints": [
+     "Tu buks kabi: son bilan ham ko‘plik qo‘shiladi.",
+     "Mep s, sh, ch yoki eks bilan tugamaydi, shuning uchun faqat s qo‘shamiz."
+    ],
+    "right": "To‘g‘ri, sri meps! Uchta xarita.",
+    "wrong": "Hechqisi yo‘q, birga o‘ylaymiz. Son bo‘lsa ham ko‘plik kerak.",
+    "distractors": [
+     {
+      "answer": "map",
+      "misconception": "no-plural-after-number",
+      "feedback": "O‘zbekchada uchta xarita deymiz, lekin inglizchada son bilan ham s qo‘shamiz."
+     },
+     {
+      "answer": "mapes",
+      "misconception": "es-for-every-word",
+      "feedback": "Mep so‘zi s, sh, ch yoki eks bilan tugamaydi. Shuning uchun faqat s qo‘shamiz."
+     }
+    ],
+    "english": [
+     {
+      "word": "two books",
+      "say": "tu buks"
+     },
+     {
+      "word": "map",
+      "say": "mep"
+     },
+     {
+      "word": "three",
+      "say": "sri"
+     },
+     {
+      "word": "maps",
+      "say": "meps"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "el-a2"
+   },
+   {
+    "kind": "write",
+    "id": "el-dlg",
+    "text": "Kichik sahna: Aziz bozorda tuxum sotib olyapti. Sotuvchi bilan gaplashadi."
+   },
+   {
+    "kind": "ask",
+    "id": "el-ask-dlg",
+    "text": "Aziz uchta tuxum so‘rayapti: sri, bo‘sh joy. Nima deydi?",
+    "expect": {
+     "kind": "choice",
+     "answer": "eggs",
+     "choices": [
+      "egg",
+      "egges",
+      "eggs"
+     ],
+     "prompt": "Three ___, please."
+    },
+    "answerMode": "choice",
+    "skills": [
+     "en-plurals"
+    ],
+    "hints": [
+     "Uchta tuxum: son bor, demak ko‘plik.",
+     "Eg so‘zi s, sh, ch yoki eks bilan tugamaydi, faqat s."
+    ],
+    "right": "Zo‘r, sri egz! Sotuvchi seni darrov tushunadi.",
+    "wrong": "Hechqisi yo‘q, birga topamiz. Tuxum bitta emas, uchta.",
+    "distractors": [
+     {
+      "answer": "egg",
+      "misconception": "no-plural-after-number",
+      "feedback": "O‘zbekchada uchta tuxum deymiz, lekin inglizchada son bilan ham s qo‘shamiz."
+     },
+     {
+      "answer": "egges",
+      "misconception": "es-for-every-word",
+      "feedback": "Eg s, sh, ch yoki eks bilan tugamaydi. Shuning uchun faqat s: egz."
+     }
+    ],
+    "english": [
+     {
+      "word": "three",
+      "say": "sri"
+     },
+     {
+      "word": "eggs",
+      "say": "egz"
+     },
+     {
+      "word": "egg",
+      "say": "eg"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "el-a3"
+   },
+   {
+    "kind": "write",
+    "id": "el-recap",
+    "text": "Eslab qol: ko‘pincha s qo‘shasan. Oxiri s, sh, ch yoki eks bo‘lsa, e va s."
+   },
+   {
+    "kind": "write",
+    "id": "el-p",
+    "text": "Endi o‘zing. Uchta tez savol!"
    },
    {
     "kind": "ask",
@@ -773,7 +1579,7 @@
      "Epl s, sh, ch yoki eks bilan tugamaydi, faqat s qo‘shamiz."
     ],
     "right": "Zo‘r, tu epls!",
-    "wrong": "Deyarli! Son bilan ham ko‘plik kerak.",
+    "wrong": "Hechqisi yo‘q, birga o‘ylaymiz. Olma nechta?",
     "distractors": [
      {
       "answer": "apple",
@@ -803,12 +1609,118 @@
    },
    {
     "kind": "write",
-    "id": "el-q3-done"
+    "id": "el-p1-done"
+   },
+   {
+    "kind": "ask",
+    "id": "el-ask-classes",
+    "text": "Maktabingda ko‘p sinf bor. Klas so‘zining ko‘pligi qanday?",
+    "expect": {
+     "kind": "choice",
+     "answer": "classes",
+     "choices": [
+      "classs",
+      "class",
+      "classes"
+     ],
+     "prompt": "class — ?"
+    },
+    "answerMode": "choice",
+    "skills": [
+     "en-plurals"
+    ],
+    "hints": [
+     "Klas qaysi harf bilan tugaydi?",
+     "Oxiri s bo‘lsa, e va s qo‘shasan."
+    ],
+    "right": "Ofarin, klasiz! Oxiri s, shuning uchun e va s.",
+    "wrong": "Hechqisi yo‘q, birga topamiz. So‘zning oxirgi harfiga qara.",
+    "distractors": [
+     {
+      "answer": "classs",
+      "misconception": "s-after-sibilant",
+      "feedback": "Faqat s qo‘shsak, uchta s yonma-yon qoladi. Oxiri s bo‘lsa, e va s qo‘shamiz."
+     },
+     {
+      "answer": "class",
+      "misconception": "plural-unchanged",
+      "feedback": "Bu bitta sinf. Ko‘p sinf uchun oxiriga qo‘shimcha kerak."
+     }
+    ],
+    "english": [
+     {
+      "word": "class",
+      "say": "klas"
+     },
+     {
+      "word": "classes",
+      "say": "klasiz"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "el-p2-done"
+   },
+   {
+    "kind": "ask",
+    "id": "el-ask-balls",
+    "text": "To‘rtta to‘p: for, bo‘sh joy. Nima yozasan?",
+    "expect": {
+     "kind": "choice",
+     "answer": "balls",
+     "choices": [
+      "balles",
+      "balls",
+      "ball"
+     ],
+     "prompt": "four ___"
+    },
+    "answerMode": "choice",
+    "skills": [
+     "en-plurals"
+    ],
+    "hints": [
+     "Son bor: to‘rtta, demak ko‘plik.",
+     "Bol oxiri s, sh, ch yoki eks emas, faqat s."
+    ],
+    "right": "To‘g‘ri, for bolz! To‘rtta to‘p.",
+    "wrong": "Hechqisi yo‘q, birga o‘ylaymiz. To‘p bitta emas, to‘rtta.",
+    "distractors": [
+     {
+      "answer": "ball",
+      "misconception": "no-plural-after-number",
+      "feedback": "Inglizchada son bilan ham s qo‘shamiz: for bolz."
+     },
+     {
+      "answer": "balles",
+      "misconception": "es-for-every-word",
+      "feedback": "Bol s, sh, ch yoki eks bilan tugamaydi. Faqat s qo‘shamiz."
+     }
+    ],
+    "english": [
+     {
+      "word": "four",
+      "say": "for"
+     },
+     {
+      "word": "balls",
+      "say": "bolz"
+     },
+     {
+      "word": "ball",
+      "say": "bol"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "el-p3-done"
    },
    {
     "kind": "say",
     "id": "el-bye",
-    "text": "Sen ko‘plikni o‘rganding! Ko‘pincha s, ba’zan e va s qo‘shamiz.",
+    "text": "Ofarin! Endi sumkangdagi hamma narsani inglizcha sanay olasan.",
     "emotion": "excited",
     "gesture": "celebrate",
     "look": "learner"
@@ -826,15 +1738,23 @@
    {
     "kind": "say",
     "id": "ep-hello",
-    "text": "Salom, men {tutor}! Bugun inglizcha olmoshlarni o‘rganamiz: men, sen, u, biz, ular.",
+    "text": "Salom, men {tutor}! Bugun inglizcha men, sen, u deyishni o‘rganasan.",
     "emotion": "happy",
     "gesture": "wave",
     "look": "learner"
    },
    {
+    "kind": "say",
+    "id": "ep-hook",
+    "text": "Bir sir aytaymi? O‘zbekchada u bitta so‘z, inglizchada esa uchta!",
+    "emotion": "excited",
+    "gesture": "encourage",
+    "look": "learner"
+   },
+   {
     "kind": "write",
     "id": "ep-i",
-    "text": "Men, bu ay. Ingliz tilida u doim katta harf bilan yoziladi.",
+    "text": "O‘zingni ko‘rsat va ayt: ay. Bu men degani, doim katta harf bilan yoziladi.",
     "english": [
      {
       "word": "I",
@@ -845,7 +1765,7 @@
    {
     "kind": "write",
     "id": "ep-you",
-    "text": "Sen va siz, ikkalasi ham yu.",
+    "text": "Endi menga qarab ayt: yu. Sen ham, siz ham yu bo‘ladi.",
     "english": [
      {
       "word": "you",
@@ -854,17 +1774,71 @@
     ]
    },
    {
-    "kind": "say",
-    "id": "ep-u",
-    "text": "O‘zbekchada u bitta so‘z, inglizchada esa uchta. Erkak yoki o‘g‘il bola haqida hi, ayol yoki qiz bola haqida shi.",
-    "emotion": "neutral",
-    "gesture": "point",
-    "look": "board",
+    "kind": "ask",
+    "id": "ep-ask-you",
+    "text": "Do‘stingga sen demoqchisan. Inglizchada qaysi so‘z?",
+    "expect": {
+     "kind": "choice",
+     "answer": "you",
+     "choices": [
+      "I",
+      "you",
+      "they"
+     ]
+    },
+    "answerMode": "choice",
+    "skills": [
+     "en-pronouns"
+    ],
+    "hints": [
+     "Do‘stingga qarab gapiryapsan.",
+     "Sen ham, siz ham yu."
+    ],
+    "right": "Ofarin, yu! Do‘stingga ham, o‘qituvchingga ham yu deysan.",
+    "wrong": "Hechqisi yo‘q, birga topamiz. Doskada sen qaysi so‘z bilan turibdi?",
+    "distractors": [
+     {
+      "answer": "I",
+      "misconception": "i-you-swap",
+      "feedback": "Ay, bu sen emas, men. Do‘stingga yu deysan."
+     },
+     {
+      "answer": "they",
+      "misconception": "plural-for-singular",
+      "feedback": "Zey ko‘p odam uchun. Do‘sting bitta, unga yu."
+     }
+    ],
+    "english": [
+     {
+      "word": "you",
+      "say": "yu"
+     },
+     {
+      "word": "I",
+      "say": "ay"
+     },
+     {
+      "word": "they",
+      "say": "zey"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "ep-he",
+    "text": "Endi u. Dadang yoki akang haqida: hi.",
     "english": [
      {
       "word": "he",
       "say": "hi"
-     },
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "ep-she",
+    "text": "Onang yoki opang haqida esa: shi.",
+    "english": [
      {
       "word": "she",
       "say": "shi"
@@ -872,12 +1846,9 @@
     ]
    },
    {
-    "kind": "say",
+    "kind": "write",
     "id": "ep-it",
-    "text": "Narsa yoki hayvon haqida esa it deymiz, masalan, kitob yoki mushuk.",
-    "emotion": "neutral",
-    "gesture": "point",
-    "look": "board",
+    "text": "To‘p yoki mushuk haqida: it. Kulgili-a, bu o‘zbekcha it emas!",
     "english": [
      {
       "word": "it",
@@ -886,18 +1857,9 @@
     ]
    },
    {
-    "kind": "say",
-    "id": "ep-it-note",
-    "text": "Diqqat: inglizcha it, bu o‘zbekcha it emas, bu olmosh!",
-    "emotion": "encouraging",
-    "gesture": "encourage",
-    "look": "learner",
-    "english": [
-     {
-      "word": "it",
-      "say": "it"
-     }
-    ]
+    "kind": "write",
+    "id": "ep-q1",
+    "text": "Endi o‘yin: men kimnidir aytaman, sen olmoshni tanlaysan."
    },
    {
     "kind": "ask",
@@ -918,10 +1880,10 @@
     ],
     "hints": [
      "Opa, bu ayol kishi.",
-     "Ayol yoki qiz bola uchun shi deymiz."
+     "Ayol yoki qiz bola uchun shi."
     ],
     "right": "To‘g‘ri, shi! Opa ayol kishi.",
-    "wrong": "Deyarli! Opa erkakmi yoki ayolmi?",
+    "wrong": "Hechqisi yo‘q, birga o‘ylaymiz. Opa erkakmi yoki ayolmi?",
     "distractors": [
      {
       "answer": "he",
@@ -951,8 +1913,66 @@
    },
    {
     "kind": "write",
+    "id": "ep-a1"
+   },
+   {
+    "kind": "ask",
+    "id": "ep-ask-he",
+    "text": "Endi akam haqida: u futbol o‘ynaydi. Qaysi olmosh?",
+    "expect": {
+     "kind": "choice",
+     "answer": "he",
+     "choices": [
+      "she",
+      "it",
+      "he"
+     ]
+    },
+    "answerMode": "choice",
+    "skills": [
+     "en-pronouns"
+    ],
+    "hints": [
+     "Aka, bu erkak kishi.",
+     "Erkak va o‘g‘il bolalar uchun hi."
+    ],
+    "right": "Zo‘r, hi! Aka o‘g‘il bola.",
+    "wrong": "Hechqisi yo‘q, birga topamiz. Aka erkakmi yoki ayolmi?",
+    "distractors": [
+     {
+      "answer": "she",
+      "misconception": "pronoun-no-gender",
+      "feedback": "Shi faqat ayol va qizlar uchun. Akang erkak, unga hi."
+     },
+     {
+      "answer": "it",
+      "misconception": "it-for-person",
+      "feedback": "It narsa yoki hayvon uchun. Akang esa odam, unga hi."
+     }
+    ],
+    "english": [
+     {
+      "word": "he",
+      "say": "hi"
+     },
+     {
+      "word": "she",
+      "say": "shi"
+     },
+     {
+      "word": "it",
+      "say": "it"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "ep-a2"
+   },
+   {
+    "kind": "write",
     "id": "ep-we",
-    "text": "Men va do‘stim birga, ya’ni biz, inglizchada ui.",
+    "text": "Sen va do‘sting birga bo‘lsangiz: ui. Bu biz degani.",
     "english": [
      {
       "word": "we",
@@ -961,18 +1981,20 @@
     ]
    },
    {
-    "kind": "say",
+    "kind": "write",
     "id": "ep-they",
-    "text": "Ular esa zey. Ular, bu boshqa odamlar yoki narsalar.",
-    "emotion": "neutral",
-    "gesture": "point",
-    "look": "board",
+    "text": "Boshqalar haqida esa zey: masalan, sinfdoshlaring.",
     "english": [
      {
       "word": "they",
       "say": "zey"
      }
     ]
+   },
+   {
+    "kind": "write",
+    "id": "ep-q3",
+    "text": "Endi sen top. Men va akam haqida gapiryapman."
    },
    {
     "kind": "ask",
@@ -996,7 +2018,7 @@
      "Men ham bor bo‘lsam, ui deymiz."
     ],
     "right": "Barakalla, ui! Men va akam, ya’ni biz.",
-    "wrong": "Hechqisi yo‘q! Men ham shu guruhdaman, buni esla.",
+    "wrong": "Hechqisi yo‘q, birga o‘ylaymiz. Men ham shu guruhdamanmi?",
     "distractors": [
      {
       "answer": "they",
@@ -1026,13 +2048,136 @@
    },
    {
     "kind": "write",
-    "id": "ep-cat",
-    "text": "Endi mushuk haqida o‘ylab ko‘r."
+    "id": "ep-a3"
+   },
+   {
+    "kind": "ask",
+    "id": "ep-ask-they",
+    "text": "Aziz va Malika maktabga ketishdi. Ular haqida nima deysan?",
+    "expect": {
+     "kind": "choice",
+     "answer": "they",
+     "choices": [
+      "we",
+      "they",
+      "he"
+     ]
+    },
+    "answerMode": "choice",
+    "skills": [
+     "en-pronouns"
+    ],
+    "hints": [
+     "Sen ular bilan ketmading, ular boshqalar.",
+     "Boshqalar haqida zey."
+    ],
+    "right": "Ofarin, zey! Aziz va Malika, ya’ni ular.",
+    "wrong": "Hechqisi yo‘q, birga topamiz. Sen ham ular bilan birgamisan?",
+    "distractors": [
+     {
+      "answer": "we",
+      "misconception": "we-they-swap",
+      "feedback": "Ui deganda sen ham guruhda bo‘lasan. Aziz va Malika esa boshqalar: zey."
+     },
+     {
+      "answer": "he",
+      "misconception": "singular-for-plural",
+      "feedback": "Hi bitta bola uchun. Aziz va Malika ikkita, ular zey."
+     }
+    ],
+    "english": [
+     {
+      "word": "they",
+      "say": "zey"
+     },
+     {
+      "word": "we",
+      "say": "ui"
+     },
+     {
+      "word": "he",
+      "say": "hi"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "ep-a4"
+   },
+   {
+    "kind": "write",
+    "id": "ep-dlg",
+    "text": "Kichik sahna: Malika Azizning oilaviy suratini ko‘ryapti. Aziz javob beradi."
+   },
+   {
+    "kind": "ask",
+    "id": "ep-ask-dlg",
+    "text": "Aziz dadasini ko‘rsatyapti. Gapning boshiga qaysi olmosh?",
+    "expect": {
+     "kind": "choice",
+     "answer": "He",
+     "choices": [
+      "She",
+      "He",
+      "It"
+     ],
+     "prompt": "___ is my dad."
+    },
+    "answerMode": "choice",
+    "skills": [
+     "en-pronouns"
+    ],
+    "hints": [
+     "Dada, bu erkak kishi.",
+     "Erkak haqida hi."
+    ],
+    "right": "To‘g‘ri, hi! Dadang erkak kishi.",
+    "wrong": "Hechqisi yo‘q, birga topamiz. Dada erkakmi yoki ayolmi?",
+    "distractors": [
+     {
+      "answer": "She",
+      "misconception": "pronoun-no-gender",
+      "feedback": "Shi onang, opang kabi ayollar uchun. Dadang haqida hi."
+     },
+     {
+      "answer": "It",
+      "misconception": "it-for-person",
+      "feedback": "It narsa yoki hayvon uchun. Dadang odam, unga hi."
+     }
+    ],
+    "english": [
+     {
+      "word": "He",
+      "say": "hi"
+     },
+     {
+      "word": "She",
+      "say": "shi"
+     },
+     {
+      "word": "It",
+      "say": "it"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "ep-a5"
+   },
+   {
+    "kind": "write",
+    "id": "ep-recap",
+    "text": "Mana barcha olmoshlar bitta jadvalda. Eslab qol: o‘zbekcha u uchun inglizchada uchta so‘z."
+   },
+   {
+    "kind": "write",
+    "id": "ep-p",
+    "text": "Endi o‘zing. Uchta tez savol!"
    },
    {
     "kind": "ask",
     "id": "ep-ask-it",
-    "text": "Mushuk haqida gapirganda qaysi olmosh kerak?",
+    "text": "Mushuging haqida gapiryapsan. Qaysi olmosh kerak?",
     "expect": {
      "kind": "choice",
      "answer": "it",
@@ -1048,10 +2193,10 @@
     ],
     "hints": [
      "Mushuk odam emas, hayvon.",
-     "Hayvon va narsalar uchun it deymiz."
+     "Hayvon va narsalar uchun it."
     ],
-    "right": "To‘g‘ri, it!",
-    "wrong": "Deyarli! Mushuk odam emas, hayvon.",
+    "right": "To‘g‘ri, it! Mushuk hayvon.",
+    "wrong": "Hechqisi yo‘q, birga o‘ylaymiz. Mushuk odammi yoki hayvonmi?",
     "distractors": [
      {
       "answer": "she",
@@ -1081,19 +2226,116 @@
    },
    {
     "kind": "write",
-    "id": "ep-answer",
-    "text": "Javob: it.",
+    "id": "ep-p1-done"
+   },
+   {
+    "kind": "ask",
+    "id": "ep-ask-books",
+    "text": "Stolda uchta kitob turibdi. Kitoblar haqida qaysi olmosh?",
+    "expect": {
+     "kind": "choice",
+     "answer": "they",
+     "choices": [
+      "it",
+      "we",
+      "they"
+     ]
+    },
+    "answerMode": "choice",
+    "skills": [
+     "en-pronouns"
+    ],
+    "hints": [
+     "Kitob bitta emas, uchta.",
+     "Ko‘p narsa yoki odam haqida zey."
+    ],
+    "right": "Zo‘r, zey! Zey odamlar uchun ham, narsalar uchun ham.",
+    "wrong": "Hechqisi yo‘q, birga topamiz. Kitob nechta?",
+    "distractors": [
+     {
+      "answer": "it",
+      "misconception": "singular-for-plural",
+      "feedback": "It bitta narsa uchun. Kitoblar ko‘p, ular zey."
+     },
+     {
+      "answer": "we",
+      "misconception": "we-they-swap",
+      "feedback": "Ui deganda sen ham guruhda bo‘lasan. Kitoblar esa boshqa narsalar: zey."
+     }
+    ],
     "english": [
+     {
+      "word": "they",
+      "say": "zey"
+     },
      {
       "word": "it",
       "say": "it"
+     },
+     {
+      "word": "we",
+      "say": "ui"
      }
     ]
    },
    {
+    "kind": "write",
+    "id": "ep-p2-done"
+   },
+   {
+    "kind": "ask",
+    "id": "ep-ask-buvi",
+    "text": "Buving haqida gapiryapsan. Inglizchada qaysi olmosh?",
+    "expect": {
+     "kind": "choice",
+     "answer": "she",
+     "choices": [
+      "he",
+      "they",
+      "she"
+     ]
+    },
+    "answerMode": "choice",
+    "skills": [
+     "en-pronouns"
+    ],
+    "hints": [
+     "Buvi, bu ayol kishi, bitta odam.",
+     "Ayol haqida shi."
+    ],
+    "right": "Barakalla, shi! Buving bitta, ayol kishi.",
+    "wrong": "Hechqisi yo‘q, birga o‘ylaymiz. Buvi erkakmi yoki ayolmi?",
+    "distractors": [
+     {
+      "answer": "he",
+      "misconception": "pronoun-no-gender",
+      "feedback": "Hi erkaklar uchun: bobong, dadang. Buving haqida shi."
+     },
+     {
+      "answer": "they",
+      "misconception": "respect-plural",
+      "feedback": "O‘zbekchada hurmat uchun ular deymiz. Inglizchada esa bitta odam, demak shi."
+     }
+    ],
+    "english": [
+     {
+      "word": "she",
+      "say": "shi"
+     },
+     {
+      "word": "he",
+      "say": "hi"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "ep-p3-done"
+   },
+   {
     "kind": "say",
     "id": "ep-bye",
-    "text": "Sen olmoshlarni o‘rganding! Doskadagi jadvalni yana bir o‘qib chiq.",
+    "text": "Barakalla! Endi oilang, do‘stlaring va mushuging haqida inglizcha gapira olasan.",
     "emotion": "excited",
     "gesture": "celebrate",
     "look": "learner"
@@ -1112,31 +2354,35 @@
    {
     "kind": "say",
     "id": "eb-hello",
-    "text": "Salom, men {tutor}! Bugun eng muhim fe’lni o‘rganamiz: tu bi.",
+    "text": "Salom, men {tutor}! Bugun o‘zing haqingda inglizcha gapirishni o‘rganasan.",
     "emotion": "happy",
     "gesture": "wave",
-    "look": "learner",
+    "look": "learner"
+   },
+   {
+    "kind": "say",
+    "id": "eb-hook",
+    "text": "Tasavvur qil: sinfingga yangi bola keldi. Unga inglizcha birinchi nima deysan?",
+    "emotion": "thinking",
+    "gesture": "think",
+    "look": "learner"
+   },
+   {
+    "kind": "write",
+    "id": "eb-iam",
+    "text": "Mana bunday: ay em Aziz, ya’ni men Azizman. Sen ham isming bilan aytib ko‘r!",
     "english": [
      {
-      "word": "to be",
-      "say": "tu bi"
+      "word": "I am",
+      "say": "ay em"
      }
     ]
    },
    {
     "kind": "write",
     "id": "eb-forms",
-    "text": "Hozirgi zamonda uning uchta shakli bor. Doskaga qara."
-   },
-   {
-    "kind": "write",
-    "id": "eb-am",
-    "text": "Ay, ya’ni men bilan faqat em keladi.",
+    "text": "Shu em kichkina, lekin juda muhim so‘z. Uning yana ikkita ukasi bor, doskaga qara.",
     "english": [
-     {
-      "word": "I",
-      "say": "ay"
-     },
      {
       "word": "am",
       "say": "em"
@@ -1145,120 +2391,28 @@
    },
    {
     "kind": "write",
-    "id": "eb-is",
-    "text": "Bitta odam yoki narsa haqida, ya’ni u haqida gapirsak, iz keladi.",
+    "id": "eb-am",
+    "text": "O‘zing haqingda doim em: ay em hepi, ya’ni men xursandman.",
     "english": [
      {
-      "word": "is",
-      "say": "iz"
-     }
-    ]
-   },
-   {
-    "kind": "write",
-    "id": "eb-are",
-    "text": "Biz, sen, siz va ular bilan esa ar.",
-    "english": [
+      "word": "am",
+      "say": "em"
+     },
      {
-      "word": "are",
-      "say": "ar"
+      "word": "I am happy",
+      "say": "ay em hepi"
      }
     ]
    },
    {
     "kind": "write",
     "id": "eb-q1",
-    "text": "Endi gapni to‘ldiramiz: shi, bo‘sh joy, ticher.",
-    "english": [
-     {
-      "word": "She",
-      "say": "shi"
-     },
-     {
-      "word": "teacher",
-      "say": "ticher"
-     }
-    ]
-   },
-   {
-    "kind": "ask",
-    "id": "eb-ask-is",
-    "text": "Shi bilan qaysi so‘z keladi?",
-    "expect": {
-     "kind": "choice",
-     "answer": "is",
-     "choices": [
-      "am",
-      "is",
-      "are"
-     ],
-     "prompt": "She ___ a teacher."
-    },
-    "answerMode": "choice",
-    "skills": [
-     "en-to-be"
-    ],
-    "hints": [
-     "Shi, bu u: bitta ayol.",
-     "Shi, ya’ni u bilan iz keladi."
-    ],
-    "right": "To‘g‘ri, iz! U o‘qituvchi.",
-    "wrong": "Deyarli! Shi bitta odammi yoki ko‘pmi?",
-    "distractors": [
-     {
-      "answer": "am",
-      "misconception": "am-with-other-pronouns",
-      "feedback": "Em faqat men, ya’ni ay bilan keladi."
-     },
-     {
-      "answer": "are",
-      "misconception": "are-with-singular",
-      "feedback": "Ar biz, siz va ular bilan keladi. U esa bitta odam, u bilan iz."
-     }
-    ],
-    "english": [
-     {
-      "word": "she",
-      "say": "shi"
-     },
-     {
-      "word": "is",
-      "say": "iz"
-     },
-     {
-      "word": "am",
-      "say": "em"
-     },
-     {
-      "word": "I",
-      "say": "ay"
-     },
-     {
-      "word": "are",
-      "say": "ar"
-     }
-    ]
-   },
-   {
-    "kind": "write",
-    "id": "eb-q1-done",
-    "text": "Javob: iz. U o‘qituvchi.",
-    "english": [
-     {
-      "word": "is",
-      "say": "iz"
-     }
-    ]
-   },
-   {
-    "kind": "write",
-    "id": "eb-q2",
-    "text": "Yana ikkita gap. Doskaga qara."
+    "text": "Endi sen. Doskadagi gapni to‘ldir."
    },
    {
     "kind": "ask",
     "id": "eb-ask-am",
-    "text": "Men o‘quvchiman: ay, bo‘sh joy, pyupil. Bo‘sh joyga nima keladi?",
+    "text": "Sen o‘quvchisan: ay, bo‘sh joy, e pyupil. Nima qo‘yasan?",
     "expect": {
      "kind": "choice",
      "answer": "am",
@@ -1274,21 +2428,21 @@
      "en-to-be"
     ],
     "hints": [
-     "Ay bilan faqat bitta shakl keladi.",
-     "Ay em, ya’ni men...man."
+     "Doskaga qara: ay bilan qaysi so‘z turibdi?",
+     "O‘zing haqingda doim em."
     ],
-    "right": "Barakalla, em!",
-    "wrong": "Hechqisi yo‘q! Doskada ay bilan qaysi so‘z turibdi?",
+    "right": "Barakalla, em! Men o‘quvchiman: ay em.",
+    "wrong": "Hechqisi yo‘q, birga topamiz. Gap ay bilan boshlanyapti, bu sen o‘zing.",
     "distractors": [
      {
       "answer": "is",
       "misconception": "is-for-all",
-      "feedback": "Iz faqat u haqida gapirganda keladi, ay bilan emas."
+      "feedback": "Iz bitta boshqa odam yoki narsa uchun. O‘zing haqingda doim em."
      },
      {
       "answer": "are",
       "misconception": "are-with-singular",
-      "feedback": "Ar biz, siz va ular bilan keladi, men bilan emas."
+      "feedback": "Ar ko‘p odam uchun. Sen esa bittasan, o‘zing haqingda em."
      }
     ],
     "english": [
@@ -1305,6 +2459,10 @@
       "say": "em"
      },
      {
+      "word": "I am",
+      "say": "ay em"
+     },
+     {
       "word": "is",
       "say": "iz"
      },
@@ -1316,12 +2474,62 @@
    },
    {
     "kind": "write",
-    "id": "eb-q2-done"
+    "id": "eb-a1"
+   },
+   {
+    "kind": "write",
+    "id": "eb-is",
+    "text": "Endi opang haqida gapiraylik. U bitta odam, shuning uchun iz: shi iz tuelv.",
+    "english": [
+     {
+      "word": "is",
+      "say": "iz"
+     },
+     {
+      "word": "She is twelve",
+      "say": "shi iz tuelv"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "eb-he",
+    "text": "Akang haqida ham iz: hi iz tol, ya’ni u baland bo‘yli.",
+    "english": [
+     {
+      "word": "is",
+      "say": "iz"
+     },
+     {
+      "word": "He is tall",
+      "say": "hi iz tol"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "eb-are",
+    "text": "Ko‘p odam bo‘lsa-chi? Unda ar: ui ar frends, ya’ni biz do‘stmiz.",
+    "english": [
+     {
+      "word": "are",
+      "say": "ar"
+     },
+     {
+      "word": "We are friends",
+      "say": "ui ar frends"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "eb-q2",
+    "text": "Endi Toshkent haqida bitta gap. Bo‘sh joyni sen to‘ldirasan."
    },
    {
     "kind": "ask",
     "id": "eb-ask-are",
-    "text": "Ular do‘stlar: zey, bo‘sh joy, frends. Nima keladi?",
+    "text": "Aziz va Malika Toshkentda yashaydi. Zey bilan nima qo‘yasan?",
     "expect": {
      "kind": "choice",
      "answer": "are",
@@ -1330,7 +2538,7 @@
       "is",
       "am"
      ],
-     "prompt": "They ___ friends."
+     "prompt": "They ___ in Tashkent."
     },
     "answerMode": "choice",
     "skills": [
@@ -1338,31 +2546,27 @@
      "en-pronouns"
     ],
     "hints": [
-     "Zey, bu ular, ya’ni ko‘plik.",
-     "Ko‘plik bilan ar keladi."
+     "Zey, bu ular: Aziz va Malika, ikki kishi.",
+     "Ko‘p odam bo‘lsa, ar."
     ],
-    "right": "Zo‘r, ar!",
-    "wrong": "Deyarli! Ular bittami yoki ko‘pmi?",
+    "right": "Zo‘r, ar! Aziz va Malika ikkita, shuning uchun ar.",
+    "wrong": "Hechqisi yo‘q, birga o‘ylaymiz. Zey bitta odammi yoki ko‘pmi?",
     "distractors": [
      {
       "answer": "is",
       "misconception": "is-for-all",
-      "feedback": "Iz faqat u haqida gapirganda keladi. Ular esa ko‘p."
+      "feedback": "Iz bitta odam uchun edi. Ular esa ikkita, demak ar."
      },
      {
       "answer": "am",
       "misconception": "am-with-other-pronouns",
-      "feedback": "Em faqat men bilan keladi. Ular bilan boshqa so‘z kerak."
+      "feedback": "Em faqat o‘zing haqingda gapirganda. Ular bilan ar keladi."
      }
     ],
     "english": [
      {
-      "word": "they",
+      "word": "They",
       "say": "zey"
-     },
-     {
-      "word": "friends",
-      "say": "frends"
      },
      {
       "word": "are",
@@ -1380,21 +2584,349 @@
    },
    {
     "kind": "write",
-    "id": "eb-q3-done"
+    "id": "eb-a2"
+   },
+   {
+    "kind": "ask",
+    "id": "eb-ask-is",
+    "text": "Onang o‘qituvchi: shi, bo‘sh joy, e ticher. Nima qo‘yasan?",
+    "expect": {
+     "kind": "choice",
+     "answer": "is",
+     "choices": [
+      "am",
+      "is",
+      "are"
+     ],
+     "prompt": "She ___ a teacher."
+    },
+    "answerMode": "choice",
+    "skills": [
+     "en-to-be"
+    ],
+    "hints": [
+     "Shi, bu onang: bitta odam.",
+     "Bitta odam haqida doim iz."
+    ],
+    "right": "To‘g‘ri, iz! Onang bitta odam.",
+    "wrong": "Hechqisi yo‘q, birga topamiz. Shi bitta odammi yoki ko‘pmi?",
+    "distractors": [
+     {
+      "answer": "am",
+      "misconception": "am-with-other-pronouns",
+      "feedback": "Em faqat o‘zing haqingda. Onang haqida iz deysan."
+     },
+     {
+      "answer": "are",
+      "misconception": "are-with-singular",
+      "feedback": "Ar ko‘p odam uchun. Onang esa bitta, unga iz."
+     }
+    ],
+    "english": [
+     {
+      "word": "She",
+      "say": "shi"
+     },
+     {
+      "word": "teacher",
+      "say": "ticher"
+     },
+     {
+      "word": "is",
+      "say": "iz"
+     },
+     {
+      "word": "am",
+      "say": "em"
+     },
+     {
+      "word": "are",
+      "say": "ar"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "eb-a3"
+   },
+   {
+    "kind": "write",
+    "id": "eb-dlg",
+    "text": "Endi kichik sahna: Aziz va Malika tanishyapti. Keyin Aziz do‘sti Jasurni tanishtiradi."
+   },
+   {
+    "kind": "ask",
+    "id": "eb-ask-dlg",
+    "text": "Jasur haqida: hi, bo‘sh joy, may frend. Nima qo‘yasan?",
+    "expect": {
+     "kind": "choice",
+     "answer": "is",
+     "choices": [
+      "is",
+      "are",
+      "am"
+     ],
+     "prompt": "He ___ my friend."
+    },
+    "answerMode": "choice",
+    "skills": [
+     "en-to-be",
+     "en-pronouns"
+    ],
+    "hints": [
+     "Jasur bitta bola.",
+     "Hi bilan doim iz."
+    ],
+    "right": "Ofarin, iz! Jasur bitta, shuning uchun hi iz.",
+    "wrong": "Hechqisi yo‘q, birga o‘ylaymiz. Jasur bitta bolami yoki ko‘pmi?",
+    "distractors": [
+     {
+      "answer": "are",
+      "misconception": "are-with-singular",
+      "feedback": "Ar ko‘p odam uchun. Jasur esa bitta, unga iz."
+     },
+     {
+      "answer": "am",
+      "misconception": "am-with-other-pronouns",
+      "feedback": "Em faqat o‘zing haqingda. Jasur haqida iz deysan."
+     }
+    ],
+    "english": [
+     {
+      "word": "He",
+      "say": "hi"
+     },
+     {
+      "word": "my friend",
+      "say": "may frend"
+     },
+     {
+      "word": "is",
+      "say": "iz"
+     },
+     {
+      "word": "He is",
+      "say": "hi iz"
+     },
+     {
+      "word": "are",
+      "say": "ar"
+     },
+     {
+      "word": "am",
+      "say": "em"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "eb-a4"
+   },
+   {
+    "kind": "write",
+    "id": "eb-recap",
+    "text": "Mana butun qoida bitta jadvalda. Uni bir marta ovoz chiqarib o‘qib chiq."
+   },
+   {
+    "kind": "write",
+    "id": "eb-p",
+    "text": "Endi o‘zing. Uchta tez savol!"
+   },
+   {
+    "kind": "ask",
+    "id": "eb-ask-p1",
+    "text": "Do‘stingga aytyapsan: yu, bo‘sh joy, may frend. Nima qo‘yasan?",
+    "expect": {
+     "kind": "choice",
+     "answer": "are",
+     "choices": [
+      "is",
+      "are",
+      "am"
+     ],
+     "prompt": "You ___ my friend."
+    },
+    "answerMode": "choice",
+    "skills": [
+     "en-to-be",
+     "en-pronouns"
+    ],
+    "hints": [
+     "Yu, bu sen yoki siz.",
+     "Yu bilan doim ar."
+    ],
+    "right": "Barakalla, ar! Do‘stingga aynan shunday deysan.",
+    "wrong": "Hechqisi yo‘q, birga o‘ylaymiz. Jadvalda yu qaysi qatorda turibdi?",
+    "distractors": [
+     {
+      "answer": "is",
+      "misconception": "is-for-all",
+      "feedback": "Iz boshqa bitta odam haqida. Do‘stingga gapirganda doim ar."
+     },
+     {
+      "answer": "am",
+      "misconception": "am-with-other-pronouns",
+      "feedback": "Em faqat o‘zing haqingda. Do‘stingga gapirganda esa ar."
+     }
+    ],
+    "english": [
+     {
+      "word": "You",
+      "say": "yu"
+     },
+     {
+      "word": "my friend",
+      "say": "may frend"
+     },
+     {
+      "word": "are",
+      "say": "ar"
+     },
+     {
+      "word": "is",
+      "say": "iz"
+     },
+     {
+      "word": "am",
+      "say": "em"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "eb-p1-done"
+   },
+   {
+    "kind": "ask",
+    "id": "eb-ask-p2",
+    "text": "Mushuk haqida: it, bo‘sh joy, e ket. Nima qo‘yasan?",
+    "expect": {
+     "kind": "choice",
+     "answer": "is",
+     "choices": [
+      "are",
+      "am",
+      "is"
+     ],
+     "prompt": "It ___ a cat."
+    },
+    "answerMode": "choice",
+    "skills": [
+     "en-to-be",
+     "en-pronouns"
+    ],
+    "hints": [
+     "It, bu bitta narsa yoki hayvon.",
+     "It bilan doim iz."
+    ],
+    "right": "Zo‘r, iz! Mushuk bitta hayvon.",
+    "wrong": "Hechqisi yo‘q, birga topamiz. Mushuk nechta?",
+    "distractors": [
+     {
+      "answer": "are",
+      "misconception": "are-with-singular",
+      "feedback": "Ar ko‘p narsa uchun. Mushuk esa bitta, unga iz."
+     },
+     {
+      "answer": "am",
+      "misconception": "am-with-other-pronouns",
+      "feedback": "Em faqat o‘zing haqingda. Mushuk haqida iz deysan."
+     }
+    ],
+    "english": [
+     {
+      "word": "It",
+      "say": "it"
+     },
+     {
+      "word": "cat",
+      "say": "ket"
+     },
+     {
+      "word": "is",
+      "say": "iz"
+     },
+     {
+      "word": "are",
+      "say": "ar"
+     },
+     {
+      "word": "am",
+      "say": "em"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "eb-p2-done"
+   },
+   {
+    "kind": "ask",
+    "id": "eb-ask-p3",
+    "text": "Sen va sinfdoshlaring sinfdasizlar. Ui bilan nima qo‘yasan?",
+    "expect": {
+     "kind": "choice",
+     "answer": "are",
+     "choices": [
+      "am",
+      "are",
+      "is"
+     ],
+     "prompt": "We ___ in class."
+    },
+    "answerMode": "choice",
+    "skills": [
+     "en-to-be",
+     "en-pronouns"
+    ],
+    "hints": [
+     "Ui, bu biz: sen va sinfdoshlaring.",
+     "Ko‘p odam bo‘lsa, ar."
+    ],
+    "right": "Ana shunaqa, ar! Biz ko‘pchilikmiz.",
+    "wrong": "Hechqisi yo‘q, birga o‘ylaymiz. Ui bitta odammi yoki ko‘pmi?",
+    "distractors": [
+     {
+      "answer": "is",
+      "misconception": "is-for-all",
+      "feedback": "Iz bitta odam uchun. Ui esa ko‘p: sen va sinfdoshlaring."
+     },
+     {
+      "answer": "am",
+      "misconception": "am-with-other-pronouns",
+      "feedback": "Em faqat sen bir o‘zing bo‘lganda. Ko‘pchilik bilan ar."
+     }
+    ],
+    "english": [
+     {
+      "word": "We",
+      "say": "ui"
+     },
+     {
+      "word": "are",
+      "say": "ar"
+     },
+     {
+      "word": "is",
+      "say": "iz"
+     },
+     {
+      "word": "am",
+      "say": "em"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "eb-p3-done"
    },
    {
     "kind": "say",
     "id": "eb-bye",
-    "text": "Sen tu bi fe’lini o‘rganding! Endi o‘zing haqingda gap tuza olasan.",
+    "text": "Ofarin! Endi o‘zing, oilang va do‘stlaring haqida gap tuza olasan.",
     "emotion": "excited",
     "gesture": "celebrate",
-    "look": "learner",
-    "english": [
-     {
-      "word": "to be",
-      "say": "tu bi"
-     }
-    ]
+    "look": "learner"
    }
   ]
  },

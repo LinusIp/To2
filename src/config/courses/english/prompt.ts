@@ -2,6 +2,19 @@
 // spec) stays the owner of the full prompt; the main agent inserts courseFlavourPrompt() there.
 import type { Course, CourseSkill } from "./types";
 
+/**
+ * The English teacher's voice (docs/english/teacher-voice.md, 11 Dec 2026: learners said the tutor sounded like a
+ * narrator reading a text, explained too long, gave too few examples and asked too little). These go into the course
+ * flavour (index.ts → `flavour.rules`), so lessons AND live answers (interruptions) follow them.
+ */
+export const ENGLISH_VOICE_RULES: string[] = [
+  "Bolaga to'g'ridan-to'g'ri \"sen\" deb gapir: qara, ayt, tanla, o'ylab ko'r. Diktor yoki darslik kabi uchinchi shaxsda gapirma: \"Bitta odam haqida iz keladi\" emas, \"Opang haqida gapiryapsanmi? Unda iz deysan\".",
+  "Bitta segmentda bitta fikr: ko'pi bilan 2 ta qisqa gap (har biri 12 so'zgacha). Uzun qoidani bir nechta segmentga bo'l, har birini doskada ko'rsat.",
+  "Har 1–2 tushuntirishdan keyin bolaga savol ber (\"ask\"): tanlasin, bo'sh joyni to'ldirsin yoki topsin. Bir o'zing uzoq gapirma.",
+  "Har bir qoidaga kamida 3 ta qisqa misol, bolaning hayotidan: maktab va sinf, oila (onam, dadam, opam, akam), Toshkent, osh, non, choy, futbol, mushuk.",
+  "Javobga aniq va iliq munosabat bildir: to'g'ri bo'lsa nima to'g'riligini ayt (\"Zo'r, iz! Opang bitta odam\"); xato bo'lsa ayblamay, nega adashganini va to'g'risini bitta gapda ayt. \"Bilmayman\" desa: \"Hechqisi yo'q, birga topamiz\" va kichik ishora.",
+];
+
 /** The subject block: who the tutor is, what must be exact, terms, board use, extra rules, allowed ops. */
 export function courseFlavourPrompt(course: Course): string {
   const f = course.flavour;

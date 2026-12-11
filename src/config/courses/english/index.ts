@@ -3,6 +3,7 @@
 // (tile on home, skill lookup in getSkill, flavour in tutor.uz.ts, demo in DEMO_LESSONS) — see REPORT.md.
 import raw from "./skills.json";
 import { EN_TO_BE } from "./demoLesson";
+import { ENGLISH_VOICE_RULES } from "./prompt";
 import type { Course, CourseSkill } from "./types";
 
 export const ENGLISH_SKILLS: CourseSkill[] = raw as CourseSkill[];
@@ -23,6 +24,7 @@ export const ENGLISH: Course = {
     board:
       "Doskada inglizcha misollarni yoz (to'g'ri imlo bilan), har biri alohida qatorda; qoida yoki shakllarni rangli qilib ajrat; kerak bo'lsa o'zbekcha tarjimani yonida kichik (s) qilib yoz.",
     rules: [
+      ...ENGLISH_VOICE_RULES,
       "Tushuntirish faqat o'zbek tilida; inglizcha so'z va gaplar faqat misol sifatida.",
       "\"say\" ichida inglizcha so'zlarni o'zbek ovozi to'g'ri o'qiydigan qilib yoz: I am → \"ay em\", is → \"iz\", teacher → \"ticher\". Doskada esa haqiqiy inglizcha yozuv.",
       "\"say\" da bir segmentda ko'pi bilan 2 ta inglizcha ibora.",

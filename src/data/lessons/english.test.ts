@@ -16,39 +16,100 @@ const lesson = (id: string) => ENGLISH_SCRIPTS.find((s) => s.skillId === id)!;
 
 // ── the grammar, written independently of the lessons ──────────────────────
 const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const VOWELS = "AEIOU";
 /** English letter names, as the Uzbek voice reads them */
-const LETTER_NAME: Record<string, string> = { A: "ey", C: "si", E: "i", I: "ay", T: "ti" };
+const LETTER_NAME: Record<string, string> = { A: "ey", C: "si", E: "i", I: "ay", L: "el", T: "ti" };
+const letterOf = (name: string) => Object.keys(LETTER_NAME).find((l) => LETTER_NAME[l] === name)!;
+/** spell a word the English way: letter names joined with "-" (CAT → si-ey-ti) */
+const spell = (word: string) => word.toUpperCase().split("").map((l) => LETTER_NAME[l]).join("-");
+/** read a spelling back: si-ey-ti → cat */
+const unspell = (names: string) => names.split("-").map(letterOf).join("").toLowerCase();
 const BE: Record<string, string> = { i: "am", he: "is", she: "is", it: "is", we: "are", you: "are", they: "are" };
-type Who = "female" | "male" | "thing" | "speaker+others" | "others" | "listener";
-const PRONOUN: Record<Who, string> = { female: "she", male: "he", thing: "it", "speaker+others": "we", others: "they", listener: "you" };
+type Who = "female" | "male" | "thing" | "speaker+others" | "others" | "things" | "listener";
+const PRONOUN: Record<Who, string> = { female: "she", male: "he", thing: "it", "speaker+others": "we", others: "they", things: "they", listener: "you" };
+const cap = (w: string) => w[0].toUpperCase() + w.slice(1);
 const VOWEL_SOUND = /^[aeiou]/i; // enough for the lesson words (no "hour" / "university")
+/** nouns that take "the": one of a kind (sun, moon, sky) or known to everyone in the room (the classroom door) */
+const UNIQUE = new Set(["sun", "moon", "sky", "door"]);
 function article(noun: string, opts: { unique?: boolean } = {}): string {
-  if (opts.unique) return "the";
+  if (opts.unique ?? UNIQUE.has(noun)) return "the";
   return VOWEL_SOUND.test(noun) ? "an" : "a";
 }
 const plural = (noun: string) => (/(s|x|sh|ch)$/.test(noun) ? noun + "es" : noun + "s");
-const NUMBERS: Record<string, number> = { one: 1, two: 2, three: 3 };
-const SINGULAR: Record<string, string> = { books: "book", maps: "map", apples: "apple" };
+/** a regular plural of some noun (maps ← map, boxes ← box) */
+const isPlural = (w: string) => [w.slice(0, -1), w.slice(0, -2)].some((base) => base && plural(base) === w);
 
 /** Every ask, with the key answer, the key's wrong answers and the rule that gives the answer. */
 const KEY: Record<string, { answer: string; wrong: string[]; rule: () => string }> = {
+  // alphabet
   "ea-ask-26": { answer: "26", wrong: ["29", "33"], rule: () => String(ALPHABET.length) }, // 29 = Uzbek Latin, 33 = Russian
-  "ea-ask-a": { answer: "A", wrong: ["E", "I"], rule: () => Object.keys(LETTER_NAME).find((l) => LETTER_NAME[l] === "ey")! },
-  "ea-ask-i": { answer: "I", wrong: ["A", "E"], rule: () => Object.keys(LETTER_NAME).find((l) => LETTER_NAME[l] === "ay")! },
-  "ea-ask-cat": { answer: "cat", wrong: ["kat", "set"], rule: () => ["si", "ey", "ti"].map((n) => Object.keys(LETTER_NAME).find((l) => LETTER_NAME[l] === n)!).join("").toLowerCase() },
+  "ea-ask-a": { answer: "A", wrong: ["E", "I"], rule: () => letterOf("ey") },
+  "ea-ask-i": { answer: "I", wrong: ["A", "E"], rule: () => letterOf("ay") },
+  "ea-ask-e": { answer: "E", wrong: ["A", "I"], rule: () => letterOf("i") },
+  "ea-ask-cat": { answer: "cat", wrong: ["kat", "set"], rule: () => unspell("si-ey-ti") },
+  "ea-ask-ali": { answer: "ey-el-ay", wrong: ["a-el-i", "ey-el-i"], rule: () => spell("ali") },
+  "ea-ask-tea": { answer: "tea", wrong: ["tia", "ti"], rule: () => unspell("ti-i-ey") },
+  "ea-ask-spell": { answer: "si-ey-ti", wrong: ["ke-a-te", "si-i-ti"], rule: () => spell("cat") },
+  "ea-ask-vowels": { answer: "5", wrong: ["6", "10"], rule: () => String(VOWELS.length) }, // 6 = Uzbek vowels, 10 = Russian
+  // pronouns
+  "ep-ask-you": { answer: "you", wrong: ["I", "they"], rule: () => PRONOUN.listener }, // do‘stingga
   "ep-ask-she": { answer: "she", wrong: ["he", "it"], rule: () => PRONOUN.female }, // opa (elder sister)
+  "ep-ask-he": { answer: "he", wrong: ["she", "it"], rule: () => PRONOUN.male }, // aka (elder brother)
   "ep-ask-we": { answer: "we", wrong: ["they", "you"], rule: () => PRONOUN["speaker+others"] }, // men va akam
+  "ep-ask-they": { answer: "they", wrong: ["we", "he"], rule: () => PRONOUN.others }, // Aziz va Malika
+  "ep-ask-dlg": { answer: "He", wrong: ["She", "It"], rule: () => cap(PRONOUN.male) }, // ___ is my dad.
   "ep-ask-it": { answer: "it", wrong: ["she", "they"], rule: () => PRONOUN.thing }, // mushuk (an animal)
-  "eb-ask-is": { answer: "is", wrong: ["am", "are"], rule: () => BE.she },
+  "ep-ask-books": { answer: "they", wrong: ["it", "we"], rule: () => PRONOUN.things }, // uchta kitob
+  "ep-ask-buvi": { answer: "she", wrong: ["he", "they"], rule: () => PRONOUN.female }, // buvi: one person, not "ular"
+  // to be
   "eb-ask-am": { answer: "am", wrong: ["is", "are"], rule: () => BE.i },
   "eb-ask-are": { answer: "are", wrong: ["is", "am"], rule: () => BE.they },
-  "er-ask-an": { answer: "an", wrong: ["a", "the"], rule: () => article("egg") }, // first mention
-  "er-ask-the": { answer: "the", wrong: ["a", "an"], rule: () => article("moon", { unique: true }) },
-  "er-ask-a": { answer: "a", wrong: ["an", "the"], rule: () => article("pen") }, // first mention
-  "el-ask-maps": { answer: "maps", wrong: ["map", "mapes"], rule: () => plural("map") }, // three ___
+  "eb-ask-is": { answer: "is", wrong: ["am", "are"], rule: () => BE.she },
+  "eb-ask-dlg": { answer: "is", wrong: ["are", "am"], rule: () => BE.he },
+  "eb-ask-p1": { answer: "are", wrong: ["is", "am"], rule: () => BE.you },
+  "eb-ask-p2": { answer: "is", wrong: ["are", "am"], rule: () => BE.it },
+  "eb-ask-p3": { answer: "are", wrong: ["is", "am"], rule: () => BE.we },
+  // articles (first mention unless the thing is one of a kind)
+  "er-ask-an": { answer: "an", wrong: ["a", "the"], rule: () => article("egg") },
+  "er-ask-the": { answer: "the", wrong: ["a", "an"], rule: () => article("moon") },
+  "er-ask-ball": { answer: "a", wrong: ["an", "the"], rule: () => article("ball") },
+  "er-ask-dlg": { answer: "a", wrong: ["an", "the"], rule: () => article("pen") },
+  "er-ask-p1": { answer: "an", wrong: ["a", "the"], rule: () => article("umbrella") },
+  "er-ask-p2": { answer: "a", wrong: ["an", "the"], rule: () => article("dog") },
+  "er-ask-p3": { answer: "the", wrong: ["a", "an"], rule: () => article("sky") },
+  // plurals
+  "el-ask-bags": { answer: "bags", wrong: ["bag", "bages"], rule: () => plural("bag") },
   "el-ask-buses": { answer: "buses", wrong: ["buss", "bus"], rule: () => plural("bus") },
+  "el-ask-maps": { answer: "maps", wrong: ["map", "mapes"], rule: () => plural("map") }, // three ___
+  "el-ask-dlg": { answer: "eggs", wrong: ["egg", "egges"], rule: () => plural("egg") }, // Three ___, please.
   "el-ask-apples": { answer: "apples", wrong: ["apple", "applees"], rule: () => plural("apple") },
+  "el-ask-classes": { answer: "classes", wrong: ["classs", "class"], rule: () => plural("class") },
+  "el-ask-balls": { answer: "balls", wrong: ["balles", "ball"], rule: () => plural("ball") }, // four ___
 };
+
+/** every grammar rule this file knows, applied to one English text; returns how many checks ran */
+function checkGrammar(t: string): number {
+  let n = 0;
+  // to be after a pronoun, anywhere: "I am a pupil.", "A: He is my friend.", "They are in Tashkent."
+  for (const m of t.matchAll(/\b(I|you|he|she|it|we|they) (am|is|are)\b/gi)) expect(m[2], t).toBe(BE[m[1].toLowerCase()]), n++;
+  // "he / she / it is", "we / you / they are"
+  const list = /^([a-z]+(?: \/ [a-z]+)+) (am|is|are)$/.exec(t);
+  if (list) for (const p of list[1].split(" / ")) expect(BE[p], t).toBe(list[2]), n++;
+  // the be table: "I — am", "he, she, it — is", "we, you, they — are"
+  const table = /^([a-zI, ]+) — (am|is|are)$/.exec(t);
+  if (table) for (const p of table[1].split(", ")) expect(BE[p.toLowerCase()], t).toBe(table[2]), n++;
+  // articles, anywhere: "a book", "an egg", "the sun", "It is a pen."
+  for (const m of t.matchAll(/(?<![A-Za-z])(a|an|the) ([a-z]{2,})\b/g)) expect(m[1], t).toBe(article(m[2])), n++;
+  // plurals: "book — books", "box — boxes", "class — classes"
+  const pl = /^([a-z]+) — ([a-z]+)$/.exec(t);
+  if (pl && pl[2] !== pl[1] && pl[2].startsWith(pl[1].slice(0, 2))) expect(pl[2], t).toBe(plural(pl[1])), n++;
+  // a number takes a plural: "two books", "three maps", "Three eggs, please.", "four balls"
+  for (const m of t.matchAll(/\b(two|three|four) ([a-z]+)\b/gi)) expect(isPlural(m[2]), t).toBe(true), n++;
+  // pronoun table: "men — I", "biz — we", "ular — they", "sen, siz — you"
+  const pr = /^(men|biz|ular|sen, siz) — (I|we|they|you)$/.exec(t);
+  if (pr) expect({ men: "I", biz: "we", ular: "they", "sen, siz": "you" }[pr[1]], t).toBe(pr[2]), n++;
+  return n;
+}
 
 describe("Ingliz tili lessons: the answers", () => {
   it("every ask has a key", () => {
@@ -68,15 +129,15 @@ describe("Ingliz tili lessons: the answers", () => {
   }
 
   it("the fill-in prompts agree with the rules", () => {
+    let checked = 0;
     for (const a of allAsks) {
       const p = a.expect.prompt;
-      if (!p || !p.includes("___")) continue;
-      const filled = p.replace("___", a.expect.answer);
-      const words = filled.replace(/[.?]/g, "").split(" ");
-      if (words[0].toLowerCase() in BE) expect(words[1], filled).toBe(BE[words[0].toLowerCase()]);
-      else if (["a", "an", "the"].includes(words[0])) expect(words[0], filled).toBe(article(words[1], { unique: words[1] === "moon" || words[1] === "sun" }));
-      else if (words[0] in NUMBERS) expect(words[1], filled).toBe(plural(a.id === "el-ask-maps" ? "map" : "apple"));
+      if (!p) continue;
+      const word = /^([a-z]+) — \?$/.exec(p); // "bus — ?": the answer is its plural
+      if (word) expect(a.expect.answer, p).toBe(plural(word[1])), checked++;
+      if (p.includes("___")) checked += checkGrammar(p.replace("___", a.expect.answer));
     }
+    expect(checked).toBeGreaterThanOrEqual(20);
   });
 });
 
@@ -93,28 +154,8 @@ describe("Ingliz tili lessons: the board", () => {
 
   it("every English example on the board obeys the rules", () => {
     let checked = 0;
-    for (const s of ENGLISH_SCRIPTS)
-      for (const t of boardTexts(s)) {
-        // to be: "I am a pupil.", "They are friends.", "he / she / it is", "we / you / they are"
-        const be = /^(I|You|He|She|It|We|They) (am|is|are)\b/i.exec(t);
-        if (be) expect(be[2], t).toBe(BE[be[1].toLowerCase()]), checked++;
-        const list = /^([a-z]+(?: \/ [a-z]+)+) (am|is|are)$/.exec(t);
-        if (list) for (const p of list[1].split(" / ")) expect(BE[p], t).toBe(list[2]), checked++;
-        const table = /^([a-zI, ]+) — (am|is|are)$/.exec(t);
-        if (table) for (const p of table[1].split(", ")) expect(BE[p.toLowerCase()], t).toBe(table[2]), checked++;
-        // articles: "a book", "an apple", "the sun", "an egg", "a pen"
-        const art = /^(a|an|the) ([a-z]+)$/.exec(t);
-        if (art) expect(art[1], t).toBe(article(art[2], { unique: art[2] === "sun" || art[2] === "moon" })), checked++;
-        // plurals: "book — books", "box — boxes", "two books", "three maps", "two apples"
-        const pl = /^([a-z]+) — ([a-z]+)$/.exec(t);
-        if (pl && pl[2] !== pl[1] && pl[2].startsWith(pl[1].slice(0, 2))) expect(pl[2], t).toBe(plural(pl[1])), checked++;
-        const num = /^(two|three) ([a-z]+)$/.exec(t);
-        if (num) expect(num[2], t).toBe(plural(SINGULAR[num[2]])), checked++;
-        // pronoun table: "men — I", "biz — we", "ular — they", "sen, siz — you"
-        const pr = /^(men|biz|ular|sen, siz) — (I|we|they|you)$/.exec(t);
-        if (pr) expect({ men: "I", biz: "we", ular: "they", "sen, siz": "you" }[pr[1]], t).toBe(pr[2]), checked++;
-      }
-    expect(checked).toBeGreaterThanOrEqual(25);
+    for (const s of ENGLISH_SCRIPTS) for (const t of boardTexts(s)) checked += checkGrammar(t);
+    expect(checked).toBeGreaterThanOrEqual(60);
   });
 
   it("every board English is spelled with English letters only (no Uzbek ‘ inside an English word)", () => {
@@ -125,7 +166,7 @@ describe("Ingliz tili lessons: the board", () => {
 
 describe("Ingliz tili lessons: English inside Uzbek lines", () => {
   // how many spoken lines carry English (the Uzbek voice reads the marked Uzbek form) — the numbers the team asked for
-  const ENGLISH_LINES: Record<string, number> = { "en-alphabet": 19, "en-pronouns": 20, "en-to-be": 27, "en-articles": 22, "en-plurals": 16 };
+  const ENGLISH_LINES: Record<string, number> = { "en-alphabet": 42, "en-pronouns": 43, "en-to-be": 52, "en-articles": 52, "en-plurals": 35 };
 
   it("every lesson marks its English; the line counts are known", () => {
     const counts = Object.fromEntries(ENGLISH_SCRIPTS.map((s) => [s.skillId, englishLines(s).length]));

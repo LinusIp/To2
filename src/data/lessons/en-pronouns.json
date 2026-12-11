@@ -7,59 +7,92 @@
     {
       "kind": "say",
       "id": "ep-hello",
-      "text": "Salom, men {tutor}! Bugun inglizcha olmoshlarni o‘rganamiz: men, sen, u, biz, ular.",
+      "text": "Salom, men {tutor}! Bugun inglizcha men, sen, u deyishni o‘rganasan.",
       "emotion": "happy",
       "gesture": "wave",
+      "look": "learner",
+      "chalk": [{ "op": "divider", "id": "div", "x": 630 }]
+    },
+    {
+      "kind": "say",
+      "id": "ep-hook",
+      "text": "Bir sir aytaymi? O‘zbekchada u bitta so‘z, inglizchada esa uchta!",
+      "emotion": "excited",
+      "gesture": "encourage",
       "look": "learner"
     },
     {
       "kind": "write",
       "id": "ep-i",
-      "text": "Men, bu ay. Ingliz tilida u doim katta harf bilan yoziladi.",
-      "chalk": [{ "op": "write", "id": "i", "x": 24, "y": 27, "text": "men — I", "size": "m" }, { "op": "divider", "id": "div", "x": 652 }],
+      "text": "O‘zingni ko‘rsat va ayt: ay. Bu men degani, doim katta harf bilan yoziladi.",
+      "chalk": [{ "op": "write", "id": "r1", "x": 24, "y": 21, "text": "men — I", "size": "m" }],
       "english": [{ "word": "I", "say": "ay" }]
     },
     {
       "kind": "write",
       "id": "ep-you",
-      "text": "Sen va siz, ikkalasi ham yu.",
-      "chalk": [{ "op": "write", "id": "you", "x": 24, "y": 112, "text": "sen, siz — you", "size": "m" }],
+      "text": "Endi menga qarab ayt: yu. Sen ham, siz ham yu bo‘ladi.",
+      "chalk": [{ "op": "write", "id": "r2", "x": 24, "y": 130, "text": "sen, siz — you", "size": "m" }],
       "english": [{ "word": "you", "say": "yu" }]
     },
     {
-      "kind": "say",
-      "id": "ep-u",
-      "text": "O‘zbekchada u bitta so‘z, inglizchada esa uchta. Erkak yoki o‘g‘il bola haqida hi, ayol yoki qiz bola haqida shi.",
-      "emotion": "neutral",
-      "gesture": "point",
-      "look": "board",
-      "chalk": [
-        { "op": "write", "id": "he", "x": 24, "y": 218, "text": "u — he / she / it", "size": "m" },
-        { "op": "write", "id": "n1", "x": 667, "y": 37, "text": "he: erkak,", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "n1b", "x": 707, "y": 92, "text": "o‘g‘il bola", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "n2", "x": 667, "y": 160, "text": "she: ayol,", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "n2b", "x": 707, "y": 227, "text": "qiz bola", "size": "s", "color": "yellow" }
+      "kind": "ask",
+      "id": "ep-ask-you",
+      "text": "Do‘stingga sen demoqchisan. Inglizchada qaysi so‘z?",
+      "expect": { "kind": "choice", "answer": "you", "choices": ["I", "you", "they"] },
+      "answerMode": "choice",
+      "skills": ["en-pronouns"],
+      "hints": ["Do‘stingga qarab gapiryapsan.", "Sen ham, siz ham yu."],
+      "right": "Ofarin, yu! Do‘stingga ham, o‘qituvchingga ham yu deysan.",
+      "wrong": "Hechqisi yo‘q, birga topamiz. Doskada sen qaysi so‘z bilan turibdi?",
+      "distractors": [
+        { "answer": "I", "misconception": "i-you-swap", "feedback": "Ay, bu sen emas, men. Do‘stingga yu deysan." },
+        { "answer": "they", "misconception": "plural-for-singular", "feedback": "Zey ko‘p odam uchun. Do‘sting bitta, unga yu." }
       ],
-      "english": [{ "word": "he", "say": "hi" }, { "word": "she", "say": "shi" }]
+      "english": [{ "word": "you", "say": "yu" }, { "word": "I", "say": "ay" }, { "word": "they", "say": "zey" }]
     },
     {
-      "kind": "say",
+      "kind": "write",
+      "id": "ep-he",
+      "text": "Endi u. Dadang yoki akang haqida: hi.",
+      "chalk": [
+        { "op": "write", "id": "r3", "x": 24, "y": 239, "text": "dadam — he", "size": "m" },
+        { "op": "write", "id": "n4", "x": 644, "y": 27, "text": "he: erkak", "size": "s", "color": "yellow" }
+      ],
+      "english": [{ "word": "he", "say": "hi" }]
+    },
+    {
+      "kind": "write",
+      "id": "ep-she",
+      "text": "Onang yoki opang haqida esa: shi.",
+      "chalk": [
+        { "op": "write", "id": "r5", "x": 24, "y": 348, "text": "onam — she", "size": "m" },
+        { "op": "write", "id": "n6", "x": 644, "y": 78, "text": "she: ayol", "size": "s", "color": "yellow" }
+      ],
+      "english": [{ "word": "she", "say": "shi" }]
+    },
+    {
+      "kind": "write",
       "id": "ep-it",
-      "text": "Narsa yoki hayvon haqida esa it deymiz, masalan, kitob yoki mushuk.",
-      "emotion": "neutral",
-      "gesture": "point",
-      "look": "board",
-      "chalk": [{ "op": "write", "id": "n3", "x": 667, "y": 294, "text": "it: hayvon", "size": "s", "color": "yellow" }],
+      "text": "To‘p yoki mushuk haqida: it. Kulgili-a, bu o‘zbekcha it emas!",
+      "chalk": [
+        { "op": "write", "id": "r7", "x": 24, "y": 457, "text": "to‘p — it", "size": "m" },
+        { "op": "write", "id": "n8", "x": 644, "y": 149, "text": "it: narsa", "size": "s", "color": "yellow" }
+      ],
       "english": [{ "word": "it", "say": "it" }]
     },
     {
-      "kind": "say",
-      "id": "ep-it-note",
-      "text": "Diqqat: inglizcha it, bu o‘zbekcha it emas, bu olmosh!",
-      "emotion": "encouraging",
-      "gesture": "encourage",
-      "look": "learner",
-      "english": [{ "word": "it", "say": "it" }]
+      "kind": "write",
+      "id": "ep-q1",
+      "text": "Endi o‘yin: men kimnidir aytaman, sen olmoshni tanlaysan.",
+      "chalk": [
+        { "op": "erase", "target": "all" },
+        { "op": "divider", "id": "div", "x": 630 },
+        { "op": "write", "id": "n4", "x": 644, "y": 27, "text": "he: erkak", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "n6", "x": 644, "y": 78, "text": "she: ayol", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "n8", "x": 644, "y": 149, "text": "it: narsa", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "q1", "x": 24, "y": 21, "text": "opam — ?", "size": "m" }
+      ]
     },
     {
       "kind": "ask",
@@ -68,31 +101,80 @@
       "expect": { "kind": "choice", "answer": "she", "choices": ["he", "she", "it"] },
       "answerMode": "choice",
       "skills": ["en-pronouns"],
-      "hints": ["Opa, bu ayol kishi.", "Ayol yoki qiz bola uchun shi deymiz."],
+      "hints": ["Opa, bu ayol kishi.", "Ayol yoki qiz bola uchun shi."],
       "right": "To‘g‘ri, shi! Opa ayol kishi.",
-      "wrong": "Deyarli! Opa erkakmi yoki ayolmi?",
+      "wrong": "Hechqisi yo‘q, birga o‘ylaymiz. Opa erkakmi yoki ayolmi?",
       "distractors": [
-        { "answer": "he", "misconception": "pronoun-no-gender", "feedback": "Hi faqat erkak va o‘g‘il bolalar uchun. Ayol haqida shi deymiz." },
+        {
+          "answer": "he",
+          "misconception": "pronoun-no-gender",
+          "feedback": "Hi faqat erkak va o‘g‘il bolalar uchun. Ayol haqida shi deymiz."
+        },
         { "answer": "it", "misconception": "it-for-person", "feedback": "It narsa va hayvonlar uchun. Odam haqida bunday demaymiz." }
       ],
       "english": [{ "word": "she", "say": "shi" }, { "word": "he", "say": "hi" }, { "word": "it", "say": "it" }]
     },
     {
       "kind": "write",
+      "id": "ep-a1",
+      "chalk": [
+        { "op": "write", "id": "q1", "x": 24, "y": 21, "text": "opam —", "size": "m" },
+        { "op": "write", "id": "ans", "x": 340, "y": 21, "text": "she", "size": "m", "color": "yellow" },
+        { "op": "ellipse", "id": "ring", "x": 305, "y": 11, "w": 214, "h": 77, "color": "yellow" },
+        { "op": "tick", "id": "q1-ok", "x": 527, "y": 49 },
+        { "op": "write", "id": "q2", "x": 24, "y": 130, "text": "akam — ?", "size": "m" }
+      ]
+    },
+    {
+      "kind": "ask",
+      "id": "ep-ask-he",
+      "text": "Endi akam haqida: u futbol o‘ynaydi. Qaysi olmosh?",
+      "expect": { "kind": "choice", "answer": "he", "choices": ["she", "it", "he"] },
+      "answerMode": "choice",
+      "skills": ["en-pronouns"],
+      "hints": ["Aka, bu erkak kishi.", "Erkak va o‘g‘il bolalar uchun hi."],
+      "right": "Zo‘r, hi! Aka o‘g‘il bola.",
+      "wrong": "Hechqisi yo‘q, birga topamiz. Aka erkakmi yoki ayolmi?",
+      "distractors": [
+        { "answer": "she", "misconception": "pronoun-no-gender", "feedback": "Shi faqat ayol va qizlar uchun. Akang erkak, unga hi." },
+        { "answer": "it", "misconception": "it-for-person", "feedback": "It narsa yoki hayvon uchun. Akang esa odam, unga hi." }
+      ],
+      "english": [{ "word": "he", "say": "hi" }, { "word": "she", "say": "shi" }, { "word": "it", "say": "it" }]
+    },
+    {
+      "kind": "write",
+      "id": "ep-a2",
+      "chalk": [
+        { "op": "write", "id": "q2", "x": 24, "y": 130, "text": "akam — he", "size": "m", "color": "green" },
+        { "op": "tick", "id": "q2-ok", "x": 445, "y": 158 }
+      ]
+    },
+    {
+      "kind": "write",
       "id": "ep-we",
-      "text": "Men va do‘stim birga, ya’ni biz, inglizchada ui.",
-      "chalk": [{ "op": "write", "id": "we", "x": 24, "y": 303, "text": "biz — we", "size": "m" }],
+      "text": "Sen va do‘sting birga bo‘lsangiz: ui. Bu biz degani.",
+      "chalk": [
+        { "op": "erase", "target": "all" },
+        { "op": "divider", "id": "div", "x": 630 },
+        { "op": "write", "id": "n4", "x": 644, "y": 27, "text": "he: erkak", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "n6", "x": 644, "y": 78, "text": "she: ayol", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "n8", "x": 644, "y": 149, "text": "it: narsa", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "r9", "x": 24, "y": 21, "text": "biz — we", "size": "m" }
+      ],
       "english": [{ "word": "we", "say": "ui" }]
     },
     {
-      "kind": "say",
+      "kind": "write",
       "id": "ep-they",
-      "text": "Ular esa zey. Ular, bu boshqa odamlar yoki narsalar.",
-      "emotion": "neutral",
-      "gesture": "point",
-      "look": "board",
-      "chalk": [{ "op": "write", "id": "they", "x": 24, "y": 389, "text": "ular — they", "size": "m" }],
+      "text": "Boshqalar haqida esa zey: masalan, sinfdoshlaring.",
+      "chalk": [{ "op": "write", "id": "r10", "x": 24, "y": 130, "text": "ular — they", "size": "m" }],
       "english": [{ "word": "they", "say": "zey" }]
+    },
+    {
+      "kind": "write",
+      "id": "ep-q3",
+      "text": "Endi sen top. Men va akam haqida gapiryapman.",
+      "chalk": [{ "op": "write", "id": "q3", "x": 24, "y": 238, "text": "men va akam — ?", "size": "s" }]
     },
     {
       "kind": "ask",
@@ -103,7 +185,7 @@
       "skills": ["en-pronouns"],
       "hints": ["Gapiruvchining o‘zi ham bor: men va akam.", "Men ham bor bo‘lsam, ui deymiz."],
       "right": "Barakalla, ui! Men va akam, ya’ni biz.",
-      "wrong": "Hechqisi yo‘q! Men ham shu guruhdaman, buni esla.",
+      "wrong": "Hechqisi yo‘q, birga o‘ylaymiz. Men ham shu guruhdamanmi?",
       "distractors": [
         {
           "answer": "they",
@@ -116,20 +198,122 @@
     },
     {
       "kind": "write",
-      "id": "ep-cat",
-      "text": "Endi mushuk haqida o‘ylab ko‘r.",
-      "chalk": [{ "op": "write", "id": "q", "x": 24, "y": 495, "text": "cat — ?", "size": "m" }]
+      "id": "ep-a3",
+      "chalk": [
+        { "op": "write", "id": "q3", "x": 24, "y": 238, "text": "men va akam — we", "size": "s", "color": "green" },
+        { "op": "tick", "id": "q3-ok", "x": 503, "y": 257 },
+        { "op": "write", "id": "q4", "x": 24, "y": 309, "text": "Aziz va Malika — ?", "size": "s" }
+      ]
+    },
+    {
+      "kind": "ask",
+      "id": "ep-ask-they",
+      "text": "Aziz va Malika maktabga ketishdi. Ular haqida nima deysan?",
+      "expect": { "kind": "choice", "answer": "they", "choices": ["we", "they", "he"] },
+      "answerMode": "choice",
+      "skills": ["en-pronouns"],
+      "hints": ["Sen ular bilan ketmading, ular boshqalar.", "Boshqalar haqida zey."],
+      "right": "Ofarin, zey! Aziz va Malika, ya’ni ular.",
+      "wrong": "Hechqisi yo‘q, birga topamiz. Sen ham ular bilan birgamisan?",
+      "distractors": [
+        {
+          "answer": "we",
+          "misconception": "we-they-swap",
+          "feedback": "Ui deganda sen ham guruhda bo‘lasan. Aziz va Malika esa boshqalar: zey."
+        },
+        { "answer": "he", "misconception": "singular-for-plural", "feedback": "Hi bitta bola uchun. Aziz va Malika ikkita, ular zey." }
+      ],
+      "english": [{ "word": "they", "say": "zey" }, { "word": "we", "say": "ui" }, { "word": "he", "say": "hi" }]
+    },
+    {
+      "kind": "write",
+      "id": "ep-a4",
+      "chalk": [
+        { "op": "write", "id": "q4", "x": 24, "y": 309, "text": "Aziz va Malika — they", "size": "s", "color": "green" },
+        { "op": "tick", "id": "q4-ok", "x": 570, "y": 338 }
+      ]
+    },
+    {
+      "kind": "write",
+      "id": "ep-dlg",
+      "text": "Kichik sahna: Malika Azizning oilaviy suratini ko‘ryapti. Aziz javob beradi.",
+      "chalk": [
+        { "op": "erase", "target": "all" },
+        { "op": "divider", "id": "div", "x": 630 },
+        { "op": "write", "id": "n4", "x": 644, "y": 27, "text": "he: erkak", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "n6", "x": 644, "y": 78, "text": "she: ayol", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "n8", "x": 644, "y": 149, "text": "it: narsa", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "r11", "x": 24, "y": 20, "text": "M: Who is she?", "size": "s" },
+        { "op": "write", "id": "r12", "x": 24, "y": 91, "text": "A: She is my mum.", "size": "s" },
+        { "op": "write", "id": "r13", "x": 24, "y": 162, "text": "M: And who is he?", "size": "s" },
+        { "op": "write", "id": "q5", "x": 24, "y": 233, "text": "A: ___ is my dad.", "size": "s" },
+        { "op": "write", "id": "n14", "x": 644, "y": 198, "text": "A: Aziz", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "n15", "x": 644, "y": 249, "text": "M: Malika", "size": "s", "color": "yellow" }
+      ]
+    },
+    {
+      "kind": "ask",
+      "id": "ep-ask-dlg",
+      "text": "Aziz dadasini ko‘rsatyapti. Gapning boshiga qaysi olmosh?",
+      "expect": { "kind": "choice", "answer": "He", "choices": ["She", "He", "It"], "prompt": "___ is my dad." },
+      "answerMode": "choice",
+      "skills": ["en-pronouns"],
+      "hints": ["Dada, bu erkak kishi.", "Erkak haqida hi."],
+      "right": "To‘g‘ri, hi! Dadang erkak kishi.",
+      "wrong": "Hechqisi yo‘q, birga topamiz. Dada erkakmi yoki ayolmi?",
+      "distractors": [
+        { "answer": "She", "misconception": "pronoun-no-gender", "feedback": "Shi onang, opang kabi ayollar uchun. Dadang haqida hi." },
+        { "answer": "It", "misconception": "it-for-person", "feedback": "It narsa yoki hayvon uchun. Dadang odam, unga hi." }
+      ],
+      "english": [{ "word": "He", "say": "hi" }, { "word": "She", "say": "shi" }, { "word": "It", "say": "it" }]
+    },
+    {
+      "kind": "write",
+      "id": "ep-a5",
+      "chalk": [
+        { "op": "write", "id": "q5", "x": 24, "y": 233, "text": "A: He is my dad.", "size": "s", "color": "green" },
+        { "op": "tick", "id": "q5-ok", "x": 429, "y": 262 }
+      ]
+    },
+    {
+      "kind": "write",
+      "id": "ep-recap",
+      "text": "Mana barcha olmoshlar bitta jadvalda. Eslab qol: o‘zbekcha u uchun inglizchada uchta so‘z.",
+      "chalk": [
+        { "op": "erase", "target": "all" },
+        { "op": "divider", "id": "div", "x": 630 },
+        { "op": "write", "id": "n4", "x": 644, "y": 27, "text": "he: erkak", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "n6", "x": 644, "y": 78, "text": "she: ayol", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "n8", "x": 644, "y": 149, "text": "it: narsa", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "n14", "x": 644, "y": 198, "text": "A: Aziz", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "n15", "x": 644, "y": 249, "text": "M: Malika", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "r16", "x": 24, "y": 20, "text": "men — I", "size": "s" },
+        { "op": "write", "id": "r17", "x": 24, "y": 91, "text": "sen, siz — you", "size": "s" },
+        { "op": "write", "id": "r18", "x": 24, "y": 162, "text": "u — he / she / it", "size": "s" },
+        { "op": "write", "id": "r19", "x": 24, "y": 233, "text": "biz — we", "size": "s" },
+        { "op": "write", "id": "r20", "x": 24, "y": 304, "text": "ular — they", "size": "s" }
+      ]
+    },
+    {
+      "kind": "write",
+      "id": "ep-p",
+      "text": "Endi o‘zing. Uchta tez savol!",
+      "chalk": [
+        { "op": "write", "id": "p1", "x": 24, "y": 391, "text": "cat — ?", "size": "s" },
+        { "op": "write", "id": "p2", "x": 24, "y": 462, "text": "books — ?", "size": "s" },
+        { "op": "write", "id": "p3", "x": 24, "y": 533, "text": "buvim — ?", "size": "s" }
+      ]
     },
     {
       "kind": "ask",
       "id": "ep-ask-it",
-      "text": "Mushuk haqida gapirganda qaysi olmosh kerak?",
+      "text": "Mushuging haqida gapiryapsan. Qaysi olmosh kerak?",
       "expect": { "kind": "choice", "answer": "it", "choices": ["it", "she", "they"] },
       "answerMode": "choice",
       "skills": ["en-pronouns"],
-      "hints": ["Mushuk odam emas, hayvon.", "Hayvon va narsalar uchun it deymiz."],
-      "right": "To‘g‘ri, it!",
-      "wrong": "Deyarli! Mushuk odam emas, hayvon.",
+      "hints": ["Mushuk odam emas, hayvon.", "Hayvon va narsalar uchun it."],
+      "right": "To‘g‘ri, it! Mushuk hayvon.",
+      "wrong": "Hechqisi yo‘q, birga o‘ylaymiz. Mushuk odammi yoki hayvonmi?",
       "distractors": [
         { "answer": "she", "misconception": "person-pronoun-for-animal", "feedback": "Shi qiz bola uchun. Mushuk haqida odatda it deymiz." },
         { "answer": "they", "misconception": "plural-for-singular", "feedback": "Zey ko‘plik uchun, ya’ni ular. Mushuk esa bitta." }
@@ -138,20 +322,72 @@
     },
     {
       "kind": "write",
-      "id": "ep-answer",
-      "text": "Javob: it.",
+      "id": "ep-p1-done",
       "chalk": [
-        { "op": "write", "id": "q", "x": 24, "y": 495, "text": "cat —", "size": "m" },
-        { "op": "write", "id": "ans", "x": 271, "y": 495, "text": "it", "size": "m", "color": "yellow" },
-        { "op": "ellipse", "id": "ring", "x": 279, "y": 474, "w": 61, "h": 98, "color": "yellow" },
-        { "op": "tick", "id": "ok", "x": 348, "y": 512 }
+        { "op": "write", "id": "p1", "x": 24, "y": 391, "text": "cat — it", "size": "s", "color": "green" },
+        { "op": "tick", "id": "p1-ok", "x": 228, "y": 410 }
+      ]
+    },
+    {
+      "kind": "ask",
+      "id": "ep-ask-books",
+      "text": "Stolda uchta kitob turibdi. Kitoblar haqida qaysi olmosh?",
+      "expect": { "kind": "choice", "answer": "they", "choices": ["it", "we", "they"] },
+      "answerMode": "choice",
+      "skills": ["en-pronouns"],
+      "hints": ["Kitob bitta emas, uchta.", "Ko‘p narsa yoki odam haqida zey."],
+      "right": "Zo‘r, zey! Zey odamlar uchun ham, narsalar uchun ham.",
+      "wrong": "Hechqisi yo‘q, birga topamiz. Kitob nechta?",
+      "distractors": [
+        { "answer": "it", "misconception": "singular-for-plural", "feedback": "It bitta narsa uchun. Kitoblar ko‘p, ular zey." },
+        {
+          "answer": "we",
+          "misconception": "we-they-swap",
+          "feedback": "Ui deganda sen ham guruhda bo‘lasan. Kitoblar esa boshqa narsalar: zey."
+        }
       ],
-      "english": [{ "word": "it", "say": "it" }]
+      "english": [{ "word": "they", "say": "zey" }, { "word": "it", "say": "it" }, { "word": "we", "say": "ui" }]
+    },
+    {
+      "kind": "write",
+      "id": "ep-p2-done",
+      "chalk": [
+        { "op": "write", "id": "p2", "x": 24, "y": 462, "text": "books — they", "size": "s", "color": "green" },
+        { "op": "tick", "id": "p2-ok", "x": 369, "y": 491 }
+      ]
+    },
+    {
+      "kind": "ask",
+      "id": "ep-ask-buvi",
+      "text": "Buving haqida gapiryapsan. Inglizchada qaysi olmosh?",
+      "expect": { "kind": "choice", "answer": "she", "choices": ["he", "they", "she"] },
+      "answerMode": "choice",
+      "skills": ["en-pronouns"],
+      "hints": ["Buvi, bu ayol kishi, bitta odam.", "Ayol haqida shi."],
+      "right": "Barakalla, shi! Buving bitta, ayol kishi.",
+      "wrong": "Hechqisi yo‘q, birga o‘ylaymiz. Buvi erkakmi yoki ayolmi?",
+      "distractors": [
+        { "answer": "he", "misconception": "pronoun-no-gender", "feedback": "Hi erkaklar uchun: bobong, dadang. Buving haqida shi." },
+        {
+          "answer": "they",
+          "misconception": "respect-plural",
+          "feedback": "O‘zbekchada hurmat uchun ular deymiz. Inglizchada esa bitta odam, demak shi."
+        }
+      ],
+      "english": [{ "word": "she", "say": "shi" }, { "word": "he", "say": "hi" }]
+    },
+    {
+      "kind": "write",
+      "id": "ep-p3-done",
+      "chalk": [
+        { "op": "write", "id": "p3", "x": 24, "y": 533, "text": "buvim — she", "size": "s", "color": "green" },
+        { "op": "tick", "id": "p3-ok", "x": 340, "y": 551 }
+      ]
     },
     {
       "kind": "say",
       "id": "ep-bye",
-      "text": "Sen olmoshlarni o‘rganding! Doskadagi jadvalni yana bir o‘qib chiq.",
+      "text": "Barakalla! Endi oilang, do‘stlaring va mushuging haqida inglizcha gapira olasan.",
       "emotion": "excited",
       "gesture": "celebrate",
       "look": "learner"
