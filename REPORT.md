@@ -2350,3 +2350,19 @@ Branch `worktree-agent-aac15f0da3e73f7a3` (base `claude/start-3e8a21`, merged up
 - **Open:** the native launch splash, offline page and installer art are still old blue To2. The Dunyo hero still uses the waist-up art.
 
 - **7db03d1 (10 Dec):** the owner's hi-res renders of Ziyo, Blokbek and Lola (`public/v5/tutors/`, cut out from white with a flood fill and the largest figure kept). `TUTOR_RENDERS = true`: picker, splash, Welcome and the Ustoz stage use them.
+
+## 🚀 Release fe99eb0 (orchestrator, 11 Dec 2026) — 3-tap first run + Google-only accounts
+- **What:** `feat/google-onboarding` (report: `docs/plan/registration/google-only-report.md`).
+  - **First run:** Welcome → tutor → Google («Google bilan davom etish») or «Keyinroq» → first lesson, 3 taps.
+  - **Removed steps:** grade (default 7), placement, goal, reminder, profile, ready and the pre-lesson qulaylik. Goal and grade stay editable in Settings.
+- **Accounts:** Google only (`src/config/auth.ts`: `EMAIL_ACCOUNTS=false`, `CONSENT_EMAIL=false`, `GOOGLE_HOSTS=["buddyapp.uz"]`).
+  - No age or parent email; `consent_status="not_asked"`.
+  - Guest progress merges into the account on sign-in.
+  - www → apex and http → https (301).
+  - Google is off on workers.dev and in the Android app.
+- **Google Cloud:** project "Buddy", web client "Buddy web", published (In production), scopes openid/email/profile.
+  - Owner set `GOOGLE_CLIENT_SECRET` (wrangler); the client id is in `cloudflare.config.ts`.
+  - Live checks: `/api/auth/config` gives buddyapp.uz `google:"real"` and workers.dev `"off"`; the start URL carries the registered client_id + `https://buddyapp.uz/api/auth/google/callback`.
+- **Checks:** cloud e2e `google-onboarding` 10/10 plus welcome/app-feel/progress/tabbar/learn/a11y; here tsc clean and 122 auth/onboarding unit tests; CI dry run ✔.
+- **Not verified:** a real Google sign-in end to end; the owner tests on the phone.
+- **Legal (owner's lawyer):** §6 of the report (children without parent consent, real names, data outside UZ, retro-consent).
