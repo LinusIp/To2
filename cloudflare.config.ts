@@ -43,6 +43,10 @@ export default defineConfig({
         }),
       ),
       VOICELAB_API_KEY: bindings.secret(),
+      // Google sign-in (Google Cloud project "Buddy", web client "Buddy web"; redirect https://buddyapp.uz/api/auth/google/callback).
+      // The client id is public; the secret is set by the owner: wrangler secret put GOOGLE_CLIENT_SECRET --name to2
+      GOOGLE_CLIENT_ID: bindings.text("932409199775-t6n96csusgoga7e19ldnap55k7aasrs9.apps.googleusercontent.com"),
+      GOOGLE_CLIENT_SECRET: bindings.secret(),
     },
   }),
 });
