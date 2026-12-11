@@ -2373,5 +2373,5 @@ Branch `worktree-agent-aac15f0da3e73f7a3` (base `claude/start-3e8a21`, merged up
   - Self-hosted at `public/fonts/lilita-one/` (11 KB, OFL; the owner OK'd the download). Token `--font-logo` is in globals.css and `tokens.ts`.
   - Used on the splash, Welcome and intro (white on teal) and the `Logo` in the tab shell (lowercase, teal-ink on paper).
   - `public/icon.svg` is the browser tab icon: the font's "b", white on a teal rounded square.
-- **Hiccup:** the first try (b4c3a1e…) failed CI on the token parity test and nothing deployed; fixed in 884aa39.
+- **Hiccup:** the first try (eb5d638) failed CI on the token parity test and nothing deployed; fixed in 884aa39.
 - **Still old:** the Android launcher icon, native splash and offline page. They need a new APK build, an owner item.
