@@ -1,6 +1,8 @@
 // Who teaches speaking lessons (/speaking/<unitId>): ALWAYS `speaking-buddy` (owner, 8 Dec 2026). There is no tutor
-// picker here, and the learner's maths tutor (Blokbek, Lola, …) is never used. The other way round too: speaking-buddy
-// is not in src/config/characters.ts (the picker) and no other subject uses him.
+// picker here, and the learner's maths tutor (Blokbek, Lola, …) is never used. Since 11 Dec 2026 ("one English
+// teacher") he also teaches every English board lesson (/lesson/en-*, via `tutor` in src/config/subjects.ts; his
+// persona for /api/tutor is ./persona.ts). He is still not in src/config/characters.ts (the picker), and maths and
+// the other subjects keep the learner's tutor.
 //   - voice: /api/tts?voice=speaking-buddy → Mirzaev on lison-v2 (src/lib/ai/index.ts DEFAULT_VOICES / EXTRA_TUTOR_TTS)
 //   - portraits: public/characters/speaking-buddy_* (rendered on origin/art/speaking-buddy)
 //   - reactions / catchphrases: SPEAKING_BUDDY in ./character.ts (the lesson's praise / retry lines come from it)

@@ -33,7 +33,7 @@ import { newStepState, segmentToAnswerStep, segmentsToSteps, stepContinuationMes
 import { stepsLessonMessages } from "@/lib/ai/prompts/tutor.uz";
 import { stepWithTutor } from "@/lib/lesson/tutorName";
 import { classifyQuestion, redirectLine, sanitizeSpoken } from "@/lib/ai/safety";
-import { getCharacter } from "@/config/characters";
+import { lessonCharacter } from "@/config/courses/english/speaking/persona";
 import { CANONICAL, matchPinned, normalizeQuestion, pinnedAnswer } from "@/lib/ai/pinned";
 import { storeGetJson, storeGetText, storePut } from "@/lib/server/store";
 import { emptyBoard, fitToBoard, freeArea, noteLayouter } from "@/lib/board/model";
@@ -186,7 +186,8 @@ export async function POST(req: Request) {
   const b = parsed.data;
   const skill = getSkill(b.skillId);
   if (!skill) return bad("Mavzu topilmadi", 404);
-  const ch = getCharacter(b.characterId);
+  // the learner's tutor, or a subject's fixed teacher (English: the speaking tutor) with his own persona
+  const ch = lessonCharacter(b.characterId);
   const userId = await userIdFor(req);
   const env = getEnv();
   const ai = getAI(env);

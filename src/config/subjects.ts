@@ -3,6 +3,7 @@
 // file in src/data/, an entry in SKILL_GRAPHS (src/data/skills.ts) and an entry here.
 import { SKILL_GRAPHS, type Skill } from "@/data/skills";
 import { ENGLISH } from "@/config/courses/english";
+import { SPEAKING_TUTOR_ID } from "@/config/courses/english/speaking/tutor3d";
 
 export type SubjectStatus = "live" | "beta" | "soon";
 
@@ -29,6 +30,11 @@ export interface SubjectConfig {
   exact: string;
   /** board ops the prompt offers for this subject (the renderer still accepts all) */
   boardOps: string[];
+  /**
+   * A fixed teacher for every lesson of this subject (his own 3D model, name and voice); unset = the learner's own
+   * tutor. English: the speaking tutor (owner, 11 Dec 2026: "one English teacher", docs/english/rig-swap.md).
+   */
+  tutor?: typeof SPEAKING_TUTOR_ID;
 }
 
 const ALL_OPS = ["write", "latex", "line", "rect", "circle", "ellipse", "numberline", "fractionbar", "plot", "plane", "point", "highlight", "erase", "pause"];
@@ -95,6 +101,7 @@ export const SUBJECTS: SubjectConfig[] = [
     terms: ENGLISH.flavour.terms,
     exact: "Inglizcha grammatika va imlo",
     boardOps: [...ENGLISH.boardOps],
+    tutor: SPEAKING_TUTOR_ID,
   },
 ];
 

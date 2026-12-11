@@ -21,4 +21,5 @@ export const SPEAKING_CHARACTER = {
   /** ONE LINE to switch the model (any GLB with the same skeleton names) */
   model: "speaking-buddy" as SpeakingModelId,
 } as const;
-// Speaking section only: he is NOT in the normal tutor picker (src/config/characters.ts) and has no fallback model.
+// The English teacher (Speaking + every English lesson since 11 Dec 2026): he is NOT in the normal tutor picker
+// (src/config/characters.ts) and has no fallback model.

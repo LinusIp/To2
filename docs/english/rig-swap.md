@@ -46,3 +46,10 @@ About a day of work, mostly testing.
    - Recommended for consistency.
 2. **Keep the learner's tutor**, re-built on the speaking rig: the blokbek, lola and ziyo looks re-skinned onto the 52-bone skeleton. Best result, but a Blender job (cloud, not the laptop) of several days.
 3. **Mixed**: the speaking rig in English, but the learner's tutor's name and voice. This is the mismatch problem above, so not recommended.
+
+## Decision (owner, 11 Dec 2026): one English teacher — done on this branch
+
+- `src/config/subjects.ts`: `tutor: "speaking-buddy"` on English. `src/app/lesson/[skillId]/page.tsx` passes `cast={SPEAKING_CAST}` for English skills, so every English lesson shows his 3D model, his name and his voice. Maths and the other subjects keep the learner's tutor.
+- `src/config/courses/english/speaking/persona.ts`: `lessonCharacter()` gives `/api/tutor` his persona (name, style, own cache keys) and fixes the fallback to the first picker tutor. The Speaking section had the same fallback before and is fixed too.
+- `VOICED_ENGLISH_LESSONS` (`speaking/voice.ts`) is empty, so English lessons play **captions-only** until his voice for them is approved and warmed. No live TTS spend after a deploy. Voicing the 5 rewritten lessons in his voice is ≈ 14,100 characters ≈ **21,200 credits** (lison-v2), once.
+- Not verified on a device: writing reach on the low rows, and fps on a cheap Android. Run the board-monitor shots and a phone check (cloud, not the laptop) before release.

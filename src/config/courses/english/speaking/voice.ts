@@ -37,3 +37,12 @@ export const VOICED_SPEAKING_UNITS: ReadonlySet<string> = new Set(FIRST_STEPS_UN
 
 /** true = this unit's lines are voiced (TTS); false = captions-only */
 export const speakingVoiced = (unitId: string) => VOICED_SPEAKING_UNITS.has(unitId);
+
+// ── English board lessons (owner, 11 Dec 2026: the speaking tutor teaches all of English) ──────────────────────────
+// The rewritten English lessons are not voiced in his voice yet (≈ 14,100 new characters ≈ 21,200 credits on
+// lison-v2, docs/english/rig-swap.md). Until the owner approves that spend they play captions-only, so no lesson
+// line is synthesised live. Add a lesson's skill id here once its lines are warmed.
+export const VOICED_ENGLISH_LESSONS: ReadonlySet<string> = new Set<string>();
+
+/** true = this English lesson's lines are voiced in the speaking tutor's voice; false = captions-only */
+export const englishLessonVoiced = (skillId: string) => VOICED_ENGLISH_LESSONS.has(skillId);
