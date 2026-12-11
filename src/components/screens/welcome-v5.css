@@ -44,7 +44,7 @@
 .w5-tag { z-index: 5; display: flex; align-items: center; gap: calc(7 * var(--u)); height: calc(34 * var(--u)); padding: 0 calc(12 * var(--u)); border-radius: calc(17 * var(--u)); background: #fff; box-shadow: 0 calc(8 * var(--u)) calc(18 * var(--u)) rgba(0, 60, 62, 0.18); font-family: var(--font-head); font-weight: 600; font-size: calc(14 * var(--u)); line-height: 1.35; white-space: nowrap; color: var(--color-ink); }
 .w5-tag i { width: calc(10 * var(--u)); height: calc(10 * var(--u)); border-radius: 50%; flex: none; }
 .w5-edge { position: absolute; z-index: 6; left: 0; right: 0; bottom: -1px; width: 100%; height: 28px; display: block; }
-.w5-wm { position: absolute; z-index: 7; top: calc(var(--st) + 13px); left: 22px; margin: 0; font-family: var(--font-text); font-weight: 1000; font-size: 30px; line-height: 1.35; letter-spacing: -0.04em; color: #fff; }
+.w5-wm { position: absolute; z-index: 7; top: calc(var(--st) + 13px); left: 22px; margin: 0; font-family: var(--font-logo); font-weight: 400; font-synthesis: none; letter-spacing: 0; font-size: 32px; line-height: 1.35; color: #fff; }
 .w5-wm::before { content: attr(data-wm); }
 
 .w5-copy { padding: 28px 22px 0; }
@@ -101,7 +101,7 @@
 /* the splash (while the learner loads): the Welcome stage colour, so Welcome slides in without a flash */
 .w5-splash { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 32px; background: var(--color-teal); color: var(--color-ink); text-align: center; }
 .w5-splash img { display: block; width: auto; height: 206px; }
-.w5-splash h1 { margin: 18px 0 0; font-family: var(--font-text); font-weight: 1000; font-size: 56px; line-height: 1; letter-spacing: -0.04em; color: #fff; } /* white (owner, 10 Dec): a logotype, drawn from data-wm like .w5-wm */
+.w5-splash h1 { margin: 18px 0 0; font-family: var(--font-logo); font-weight: 400; font-synthesis: none; letter-spacing: 0; font-size: 60px; line-height: 1; color: #fff; } /* white (owner, 10 Dec): a logotype, drawn from data-wm like .w5-wm */
 .w5-splash h1::before, .w5-intro h1::before { content: attr(data-wm); }
 .w5-splash p { margin: 14px 0 0; font-family: var(--font-head); font-weight: 600; font-size: 17px; color: var(--color-ink); }
 .w5-splash .w5-load { position: absolute; bottom: calc(72px + env(safe-area-inset-bottom)); width: 90px; height: 6px; overflow: hidden; border-radius: 3px; background: rgba(255, 255, 255, 0.4); }
@@ -161,7 +161,7 @@ html[data-calm] :is(.w5-swipe .w5-knob, .w5-swipe .w5-trail, .w5p-card, .w5p-bac
 .w5-intro { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; overflow: hidden; background: linear-gradient(180deg, #7ecdcc 0 50%, #b8e2d8 50% 100%); }
 .w5-intro video { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
 @media (orientation: landscape) { .w5-intro video { object-fit: cover; } }
-.w5-intro h1 { position: absolute; top: calc(max(24px, env(safe-area-inset-top)) + 20px); left: 0; right: 0; margin: 0; text-align: center; font-family: var(--font-text); font-weight: 1000; font-size: 44px; line-height: 1; letter-spacing: -0.04em; color: #fff; }
+.w5-intro h1 { position: absolute; top: calc(max(24px, env(safe-area-inset-top)) + 20px); left: 0; right: 0; margin: 0; text-align: center; font-family: var(--font-logo); font-weight: 400; font-synthesis: none; letter-spacing: 0; font-size: 48px; line-height: 1; color: #fff; }
 .w5-intro-skip { position: absolute; right: 16px; bottom: calc(max(16px, env(safe-area-inset-bottom)) + 16px); min-height: 44px; padding: 0 18px; border: 0; border-radius: var(--radius-pill); background: rgba(255, 255, 255, 0.85); color: var(--color-ink); font-family: var(--font-head); font-weight: 600; font-size: 15px; cursor: pointer; }
 .w5-intro-skip:active { transform: scale(0.97); }
 

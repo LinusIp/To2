@@ -11,6 +11,7 @@ export const metadata: Metadata = {
   description: t.meta.description,
   applicationName: brand.name,
   manifest: "/manifest.webmanifest",
+  icons: { icon: [{ url: "/icon.svg", type: "image/svg+xml" }] },
 };
 
 export const viewport: Viewport = {

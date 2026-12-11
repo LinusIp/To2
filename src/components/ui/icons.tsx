@@ -270,10 +270,10 @@ export const ReplayIcon = ({ size = 18, className }: P) => (
     <path d="M4 4v5h5" />
   </svg>
 );
+/** the Buddy wordmark (owner pick 11 Dec 2026, logo option 4): lowercase, Lilita One, dark teal on paper */
 export const Logo = ({ size = 36 }: { size?: number }) => (
-  <span style={{ fontFamily: "var(--font-text)", fontWeight: 1000, letterSpacing: "-0.04em", lineHeight: 1, fontSize: size }}>
-    {brand.wordmark[0]}
-    <span style={{ color: "var(--color-teal-ink)" }}>{brand.wordmark[1]}</span>
+  <span translate="no" style={{ fontFamily: "var(--font-logo)", fontWeight: 400, fontSynthesis: "none", lineHeight: 1, fontSize: size, color: "var(--color-teal-ink)" }}>
+    {brand.name.toLowerCase()}
   </span>
 );
 /** a little stack of voxel blocks (was the O'yinlar tab icon) */

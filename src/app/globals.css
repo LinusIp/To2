@@ -1,6 +1,15 @@
 @import "tailwindcss";
 
 /* ── v2 fonts, self-hosted (public/fonts, SIL OFL 1.1 — public/fonts/OFL-nunito-outfit.txt); no Google Fonts at runtime ── */
+/* the Buddy wordmark only (owner pick, 11 Dec 2026: logo option 4). Google Fonts, OFL; public/fonts/lilita-one/OFL.txt */
+@font-face {
+  font-family: "Lilita One";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/lilita-one/lilita-one-latin.woff2") format("woff2");
+}
+
 @font-face {
   font-family: Nunito;
   font-style: normal;
@@ -172,6 +181,7 @@
   --font-head: Outfit, Nunito, system-ui, sans-serif;
   --font-display: Outfit, Nunito, system-ui, sans-serif;
   --font-text: Nunito, system-ui, sans-serif;
+  --font-logo: "Lilita One", Nunito, system-ui, sans-serif;
   --font-chalk: Kalam, "Chalkboard SE", "Segoe Print", "Comic Sans MS", cursive;
   /* ── size scale → text-<name>; scripts/postcss/text-scale.mjs multiplies each by --ts (inclusive text size) ── */
   --text-display: 30px;
