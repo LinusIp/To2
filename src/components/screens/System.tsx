@@ -1,6 +1,6 @@
 "use client";
 // v4 system screens (canvas page "system") + the lesson Loading card (page "learn"):
-//   <LessonLoading tutorId/>  the classroom, blurred, behind a white card: tutor face, "Ziyo sinfxonaga kelyapti…",
+//   <LessonLoading tutorId/>  the lesson's own classroom painting (/stage/classroom-941.webp), blurred, behind a white card: tutor face, "Ziyo sinfxonaga kelyapti…",
 //                             a "Bilasanmi?" fact and a green bar. To2-scene shows it while the stage loads.
 //   <OfflineScreen/>          no internet: globe, the promise that downloaded lessons still work.
 //   <AIErrorScreen/>          the tutor didn't hear: speak again / type the answer (for the lesson runner).
@@ -40,7 +40,7 @@ export function LessonLoading({ tutorId, cast, progress }: { tutorId?: string | 
   }, [progress]);
   return (
     <Main className="fixed inset-0 z-40 grid place-items-center overflow-hidden bg-ground-2 px-6" data-testid="lesson-loading" aria-busy="true">
-      <img src={cast ? "/ui/classroom.webp" : `/ui/class_${id}.webp`} alt="" width={780} height={900} className="absolute inset-0 h-full w-full scale-110 object-cover blur-xl" />
+      <img src="/stage/classroom-941.webp" alt="" width={941} height={1672} className="absolute inset-0 h-full w-full scale-110 object-cover blur-xl" />
       <div className="relative w-full max-w-[340px] rounded-[24px] border-2 border-line bg-card px-5 pt-6 pb-5 text-center shadow-[0_6px_0_var(--color-line)]">
         <img src={cast?.art.face ?? tutorArt(id, "idle_face")} alt="" width={72} height={72} className="v4-avatar mx-auto" style={{ width: 72, height: 72 }} />
         <h1 className="m-0 mt-3 text-[20px] font-black" role="status">
