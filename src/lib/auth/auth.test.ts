@@ -25,7 +25,7 @@ import {
   userHash,
 } from "./accounts";
 import { createSessionRow, revokeAllSessions, sessionUser } from "./sessions";
-import { identityFromIdToken, pkceChallenge } from "./google";
+import { googleMode, identityFromIdToken, pkceChallenge } from "./google";
 import { addUser, migratedDb, migration, type TestDb } from "./testkit";
 
 const DAY = 86_400_000;
@@ -393,12 +393,27 @@ describe("Google", () => {
   const jwt = (claims: Record<string, unknown>) => `x.${Buffer.from(JSON.stringify(claims)).toString("base64url")}.sig`;
   it("checks iss, aud, exp and reads sub + verified email", () => {
     const ok = { iss: "https://accounts.google.com", aud: "cid", exp: NOW / 1000 + 60, sub: "123", email: "A@Gmail.com", email_verified: true };
-    expect(identityFromIdToken(jwt(ok), "cid", NOW)).toEqual({ sub: "123", email: "a@gmail.com", emailVerified: true });
+    expect(identityFromIdToken(jwt(ok), "cid", NOW)).toEqual({ sub: "123", email: "a@gmail.com", emailVerified: true, name: null, givenName: null });
+    // the profile scope's name claims (cleaned: trimmed, spaces collapsed, ≤ 40 characters); the picture is never read
+    const named = { ...ok, name: "  Aziz   Karimov ", given_name: "Aziz", picture: "https://lh3.example/p.jpg" };
+    expect(identityFromIdToken(jwt(named), "cid", NOW)).toMatchObject({ name: "Aziz Karimov", givenName: "Aziz" });
+    expect(identityFromIdToken(jwt({ ...ok, given_name: "Lola" }), "cid", NOW)).toMatchObject({ name: "Lola", givenName: "Lola" });
+    expect(identityFromIdToken(jwt(named), "cid", NOW)).not.toHaveProperty("picture");
     expect(identityFromIdToken(jwt({ ...ok, aud: "other" }), "cid", NOW)).toBeNull();
     expect(identityFromIdToken(jwt({ ...ok, iss: "https://evil.example" }), "cid", NOW)).toBeNull();
     expect(identityFromIdToken(jwt({ ...ok, exp: NOW / 1000 - 3600 }), "cid", NOW)).toBeNull();
     expect(identityFromIdToken(jwt({ ...ok, sub: "" }), "cid", NOW)).toBeNull();
     expect(identityFromIdToken("garbage", "cid", NOW)).toBeNull();
+  });
+
+  it("googleMode: real only with id + secret; in production only on GOOGLE_HOSTS (buddyapp.uz)", () => {
+    const env = { GOOGLE_CLIENT_ID: "cid", GOOGLE_CLIENT_SECRET: "s" };
+    expect(googleMode({}, false, "localhost")).toBe("mock");
+    expect(googleMode(env, false, "localhost")).toBe("real");
+    expect(googleMode({}, true, "buddyapp.uz")).toBe("off");
+    expect(googleMode(env, true, "buddyapp.uz")).toBe("real");
+    expect(googleMode(env, true, "to2.locallabs-io.workers.dev")).toBe("off");
+    expect(googleMode(env, true, "www.buddyapp.uz")).toBe("off"); // redirected to buddyapp.uz before it gets here
   });
 
   it("PKCE S256 matches the RFC 7636 example", async () => {

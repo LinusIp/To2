@@ -15,6 +15,7 @@ import {
   needsConsent,
   pendingDaysLeft,
   CONSENT_LINK_DAYS,
+  NO_BIRTH_YEAR,
   POLICY_VERSION,
   type ConsentStatus,
 } from "./consent";
@@ -90,7 +91,10 @@ export interface SignupInput {
   /** the device's guest, which becomes the account (null = a fresh device: a new learner is created) */
   guestId: string | null;
   displayName: string;
-  age: number;
+  /** the nickname shown in the app (default: displayName); at most 24 characters are kept */
+  nickname?: string;
+  /** null = not asked (Google-only sign-up while CONSENT_EMAIL is off): consent "not_asked", no birth year, grade 7 */
+  age: number | null;
   email: string | null;
   password?: string;
   googleSub?: string;
@@ -103,10 +107,13 @@ export type SignupResult =
   | { ok: true; userId: string; consentToken: string | null; verifyToken: string | null }
   | { ok: false; reason: "email-taken" | "google-taken" | "already-account" | "parent-email-needed" | "parent-email-same" };
 
-const gradeFromAge = (age: number) => Math.min(9, Math.max(5, age - 6));
+/** the default grade (the onboarding's default) when the age is not known */
+export const DEFAULT_GRADE = 7;
+const gradeFromAge = (age: number | null) => (age == null ? DEFAULT_GRADE : Math.min(9, Math.max(5, age - 6)));
 
 export async function signup(db: SqlDb, input: SignupInput, now = Date.now()): Promise<SignupResult> {
-  const under16 = needsConsent(input.age);
+  const asked = input.age != null;
+  const under16 = asked && needsConsent(input.age!);
   if (under16 && !input.parentEmail) return { ok: false, reason: "parent-email-needed" };
   if (under16 && input.parentEmail && input.parentEmail === input.email) return { ok: false, reason: "parent-email-same" };
   if (input.email && (await accountByEmail(db, input.email))) return { ok: false, reason: "email-taken" };
@@ -119,7 +126,7 @@ export async function signup(db: SqlDb, input: SignupInput, now = Date.now()): P
     if (!exists) userId = null;
   }
   const stmts = [];
-  const nickname = input.displayName.slice(0, 24);
+  const nickname = (input.nickname || input.displayName).slice(0, 24);
   if (!userId) {
     userId = crypto.randomUUID();
     stmts.push(db.prepare("INSERT INTO users (id, nickname, grade, character_id, xp, streak_days, last_active_at, created_at) VALUES (?, ?, ?, 'blokbek', 0, 1, ?, ?)").bind(userId, nickname, gradeFromAge(input.age), now, now));
@@ -127,15 +134,15 @@ export async function signup(db: SqlDb, input: SignupInput, now = Date.now()): P
     stmts.push(db.prepare("UPDATE users SET nickname = ? WHERE id = ?").bind(nickname, userId));
   }
   const pw = input.password ? await hashPassword(input.password) : null;
-  const consent: ConsentStatus = under16 ? "pending" : "not_needed";
+  const consent: ConsentStatus = !asked ? "not_asked" : under16 ? "pending" : "not_needed";
   stmts.push(
     db
       .prepare(
         "INSERT INTO accounts (user_id, email, email_verified_at, pw_hash, pw_salt, pw_iter, google_sub, display_name, birth_year, consent_status, created_at, updated_at, last_login_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
       )
-      .bind(userId, input.email, input.emailVerified ? now : null, pw?.hash ?? null, pw?.salt ?? null, pw?.iterations ?? null, input.googleSub ?? null, input.displayName, birthYearFromAge(input.age, now), consent, now, now, now),
+      .bind(userId, input.email, input.emailVerified ? now : null, pw?.hash ?? null, pw?.salt ?? null, pw?.iterations ?? null, input.googleSub ?? null, input.displayName, asked ? birthYearFromAge(input.age!, now) : NO_BIRTH_YEAR, consent, now, now, now),
   );
-  stmts.push(await audit(db, userId, "account_created", { method: input.googleSub ? "google" : "password", under16 }, now));
+  stmts.push(await audit(db, userId, "account_created", { method: input.googleSub ? "google" : "password", under16, ...(asked ? {} : { consent: "not_asked" }) }, now));
   try {
     await db.batch(stmts);
   } catch (e) {
@@ -308,7 +315,8 @@ export interface AccountView {
   emailVerified: boolean;
   method: "google" | "password";
   hasPassword: boolean;
-  age: number;
+  /** null = never asked (consent "not_asked") */
+  age: number | null;
   consent: { status: ConsentStatus; parentEmail: string | null; daysLeft: number | null };
 }
 
@@ -320,7 +328,7 @@ export async function accountView(db: SqlDb, acc: AccountRow, now = Date.now()):
     emailVerified: !!acc.email_verified_at,
     method: acc.google_sub ? "google" : "password",
     hasPassword: !!acc.pw_hash,
-    age: ageFromBirthYear(acc.birth_year, now),
+    age: acc.birth_year === NO_BIRTH_YEAR ? null : ageFromBirthYear(acc.birth_year, now),
     consent: {
       status: acc.consent_status,
       parentEmail: c?.parent_email ?? null,

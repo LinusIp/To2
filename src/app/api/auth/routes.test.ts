@@ -15,6 +15,21 @@ let production = false;
 vi.mock("@/lib/server/devKey", async (orig) => ({ ...(await orig<typeof import("@/lib/server/devKey")>()), isProductionBuild: () => production }));
 // the random cleanup must not touch rows mid-test (it has its own tests in src/lib/auth/cleanup.test.ts)
 vi.mock("@/lib/auth/cleanup", () => ({ maybeSweep: () => null }));
+// the account switches (src/config/auth.ts): Google-only now; the consent-email flow is kept for later and tested with it on
+let consentEmail = false;
+let emailAccounts = false;
+vi.mock("@/config/auth", async (orig) => {
+  const real = await orig<typeof import("@/config/auth")>();
+  return {
+    ...real,
+    get CONSENT_EMAIL() {
+      return consentEmail;
+    },
+    get EMAIL_ACCOUNTS() {
+      return emailAccounts;
+    },
+  };
+});
 
 const { setEmailSender } = await import("@/lib/auth/email/sender");
 const { createSessionRow } = await import("@/lib/auth/sessions");
@@ -36,11 +51,12 @@ const sent: EmailMessage[] = [];
 const ORIGIN = "http://localhost:5190";
 let ipN = 0;
 
-function req(path: string, body?: unknown, o: { cookie?: string; method?: string; origin?: string | null; ip?: string } = {}) {
+function req(path: string, body?: unknown, o: { cookie?: string; method?: string; origin?: string | null; ip?: string; base?: string } = {}) {
+  const base = o.base ?? ORIGIN;
   const headers: Record<string, string> = { "content-type": "application/json", "cf-connecting-ip": o.ip ?? `10.0.0.${ipN}` };
-  if (o.origin !== null) headers.origin = o.origin ?? ORIGIN;
+  if (o.origin !== null) headers.origin = o.origin ?? base;
   if (o.cookie) headers.cookie = o.cookie;
-  return new Request(`${ORIGIN}${path}`, { method: o.method ?? "POST", headers, body: body === undefined ? undefined : JSON.stringify(body) });
+  return new Request(`${base}${path}`, { method: o.method ?? "POST", headers, body: body === undefined ? undefined : JSON.stringify(body) });
 }
 /** the to2_sid value a response sets ("" = cleared) */
 const sid = (r: Response) => {
@@ -59,6 +75,8 @@ async function guest(id: string, xp = 0) {
 beforeEach(() => {
   db = migratedDb();
   production = false;
+  consentEmail = false;
+  emailAccounts = false;
   extraEnv = {};
   sent.length = 0;
   ipN++;
@@ -241,17 +259,91 @@ describe("parent consent routes", () => {
   });
 });
 
-describe("Google (dev mock)", () => {
-  async function google(intent: "signup" | "login", body: Record<string, unknown>, cookie: string | undefined, email: string) {
-    const s = await gStart.POST(req("/api/auth/google/start", { intent, ...body }, { cookie }));
-    expect(s.status).toBe(200);
-    const { url } = (await s.json()) as { url: string };
-    expect(url).toMatch(/\/kirish\/google-mock\?state=/);
-    const state = new URL(url).searchParams.get("state")!;
-    const oauth = s.headers.getSetCookie().find((x) => x.startsWith("to2_oauth="))!;
-    const cookies = [cookie, oauth.slice(0, oauth.indexOf(";"))].filter(Boolean).join("; ");
-    return gCallback.GET(new Request(`${ORIGIN}/api/auth/google/callback?state=${state}&code=${encodeURIComponent(`mock:${email}`)}`, { headers: { cookie: cookies } }));
-  }
+/** start → (the dev mock picker) → callback, as the browser would; `code` defaults to "mock:<email>" */
+async function google(intent: "signup" | "login", body: Record<string, unknown>, cookie: string | undefined, email: string, code = `mock:${email}`) {
+  const s = await gStart.POST(req("/api/auth/google/start", { intent, ...body }, { cookie }));
+  expect(s.status).toBe(200);
+  const { url } = (await s.json()) as { url: string };
+  expect(url).toMatch(/\/kirish\/google-mock\?state=/);
+  const state = new URL(url).searchParams.get("state")!;
+  const oauth = s.headers.getSetCookie().find((x) => x.startsWith("to2_oauth="))!;
+  const cookies = [cookie, oauth.slice(0, oauth.indexOf(";"))].filter(Boolean).join("; ");
+  return gCallback.GET(new Request(`${ORIGIN}/api/auth/google/callback?state=${state}&code=${encodeURIComponent(code)}`, { headers: { cookie: cookies } }));
+}
+
+describe("Google-only accounts (now: CONSENT_EMAIL and EMAIL_ACCOUNTS off)", () => {
+  it("sign-up: no age or parent email asked; the guest becomes the account with Google's name, consent not_asked; → next", async () => {
+    const g = await guest("g1", 40);
+    const r = await google("signup", { next: "/lesson/frac-add-unlike" }, g, "aziz@gmail.com", "mock:aziz@gmail.com|Aziz Karimov");
+    expect(r.status).toBe(302);
+    expect(r.headers.get("location")).toBe(`${ORIGIN}/kirish/tayyor?new=1&next=%2Flesson%2Ffrac-add-unlike`);
+    expect(await getAccount(db, "g1")).toMatchObject({ email: "aziz@gmail.com", display_name: "Aziz Karimov", consent_status: "not_asked", birth_year: 0, pw_hash: null });
+    expect(db.raw.prepare("SELECT nickname, xp FROM users WHERE id = 'g1'").get()).toEqual({ nickname: "Aziz", xp: 40 }); // progress kept
+    expect(db.raw.prepare("SELECT kind FROM sessions WHERE user_id = 'g1'").all()).toEqual([{ kind: "account" }]);
+    expect(sent).toEqual([]); // no consent / verify email
+    expect(count("SELECT count(*) AS n FROM parent_consents")).toBe(0);
+  });
+
+  it("the account view: Google, email, no age, consent not_asked", async () => {
+    const { accountView } = await import("@/lib/auth/accounts");
+    await google("signup", {}, await guest("g1"), "lola@gmail.com", "mock:lola@gmail.com|Lola");
+    expect(await accountView(db, (await getAccount(db, "g1"))!)).toMatchObject({ displayName: "Lola", email: "lola@gmail.com", method: "google", age: null, consent: { status: "not_asked" } });
+  });
+
+  it("«Menda hisob bor» on a fresh device with an unknown Google account: the account is created (grade 7) → pick a tutor", async () => {
+    const r = await google("login", {}, undefined, "new@gmail.com", "mock:new@gmail.com|Yangi Bola");
+    expect(r.headers.get("location")).toBe(`${ORIGIN}/onboarding`);
+    expect(db.raw.prepare("SELECT u.nickname, u.grade FROM users u JOIN accounts a ON a.user_id = u.id WHERE a.email = 'new@gmail.com'").get()).toEqual({ nickname: "Yangi", grade: 7 });
+  });
+
+  it("a known Google account logs in from another guest device (merging it) and lands on next", async () => {
+    await google("signup", {}, await guest("g1", 40), "ziyo@gmail.com");
+    const r = await google("login", { next: "/profile" }, await guest("g2", 15), "ziyo@gmail.com");
+    expect(r.headers.get("location")).toBe(`${ORIGIN}/kirish/tayyor?xp=15&next=%2Fprofile`);
+    expect(db.raw.prepare("SELECT xp FROM users WHERE id = 'g1'").get()).toEqual({ xp: 55 });
+  });
+
+  it("next is same-site only; a name-less Google account gets the guest name", async () => {
+    const r = await google("signup", { next: "//evil.example/x" }, await guest("g1"), "anon@gmail.com");
+    expect(r.headers.get("location")).toBe(`${ORIGIN}/kirish/tayyor?new=1&next=%2Fhome`);
+    expect((await getAccount(db, "g1"))?.display_name).toBeTruthy();
+  });
+
+  it("an error goes back to the screen with next kept", async () => {
+    const s = await gStart.POST(req("/api/auth/google/start", { intent: "signup", next: "/profile" }));
+    const state = new URL(((await s.json()) as { url: string }).url).searchParams.get("state")!;
+    const r = await gCallback.GET(new Request(`${ORIGIN}/api/auth/google/callback?state=${state}&code=mock:a@b.uz`)); // no binding cookie
+    expect(r.headers.get("location")).toBe(`${ORIGIN}/profil-yarat?next=%2Fprofile&e=google`);
+  });
+
+  it("config: email is off (EMAIL_ACCOUNTS), Google is the mock on the dev server", async () => {
+    expect(await (await configRoute.GET(req("/api/auth/config", undefined, { method: "GET" }))).json()).toEqual({ google: "mock", email: "off" });
+  });
+
+  it("production: Google only on buddyapp.uz with the client id; off on workers.dev and without the id", async () => {
+    production = true;
+    const cfg = async (base: string) => (await (await configRoute.GET(req("/api/auth/config", undefined, { method: "GET", base }))).json()) as { google: string };
+    expect((await cfg("https://buddyapp.uz")).google).toBe("off"); // no client id yet
+    extraEnv = { GOOGLE_CLIENT_ID: "test-client.apps.googleusercontent.com", GOOGLE_CLIENT_SECRET: "test-secret" };
+    expect((await cfg("https://buddyapp.uz")).google).toBe("real");
+    expect((await cfg("https://to2.locallabs-io.workers.dev")).google).toBe("off");
+    const off = await gStart.POST(req("/api/auth/google/start", { intent: "signup" }, { base: "https://to2.locallabs-io.workers.dev" }));
+    expect(off.status).toBe(404);
+    const on = await gStart.POST(req("/api/auth/google/start", { intent: "signup", next: "/home" }, { base: "https://buddyapp.uz" }));
+    expect(on.status).toBe(200);
+    const u = new URL(((await on.json()) as { url: string }).url);
+    expect(u.origin + u.pathname).toBe("https://accounts.google.com/o/oauth2/v2/auth");
+    expect(u.searchParams.get("redirect_uri")).toBe("https://buddyapp.uz/api/auth/google/callback");
+    expect(u.searchParams.get("scope")).toBe("openid email profile");
+    expect(u.searchParams.get("client_id")).toBe("test-client.apps.googleusercontent.com");
+    expect(on.headers.getSetCookie().find((c) => c.startsWith("to2_oauth="))).toMatch(/; Secure/);
+  });
+});
+
+describe("Google with the consent email on (CONSENT_EMAIL, once email is back)", () => {
+  beforeEach(() => {
+    consentEmail = true;
+  });
 
   it("sign-up with Google: the guest becomes the account, email verified; under 16 → parent email", async () => {
     const r = await google("signup", { age: 13, displayName: "Ziyo", parentEmail: "ota@mail.uz" }, await guest("g1", 40), "ziyo@gmail.com");
@@ -288,10 +380,12 @@ describe("Google (dev mock)", () => {
 });
 
 describe("no email provider / a failed send", () => {
-  it("config: email mock on the dev server, off in a production build without a provider", async () => {
-    expect(await (await configRoute.GET()).json()).toEqual({ google: "mock", email: "mock" });
+  it("config (EMAIL_ACCOUNTS on): email mock on the dev server, off in a production build without a provider", async () => {
+    emailAccounts = true;
+    const get = async () => (await configRoute.GET(req("/api/auth/config", undefined, { method: "GET", base: "https://buddyapp.uz" }))).json();
+    expect(await get()).toEqual({ google: "mock", email: "mock" });
     production = true;
-    expect(await (await configRoute.GET()).json()).toEqual({ google: "off", email: "off" });
+    expect(await get()).toEqual({ google: "off", email: "off" });
   });
 
   it("production without a provider: sign-up, forgot, consent resend and Google sign-up answer 503 in Uzbek, nothing is created", async () => {
@@ -308,11 +402,16 @@ describe("no email provider / a failed send", () => {
     }
     expect(count("SELECT count(*) AS n FROM accounts")).toBe(0);
     expect(count("SELECT count(*) AS n FROM parent_consents")).toBe(0);
-    // Google set up but no email provider: a Google sign-up is refused too; a Google log-in may still start
+    // Google set up but no email provider: with the consent email on, a Google sign-up is refused too; a log-in may start.
+    // Google-only (consent email off, now): the sign-up starts, it needs no email.
     extraEnv = { GOOGLE_CLIENT_ID: "test-client", GOOGLE_CLIENT_SECRET: "test-secret" };
-    const gs = await gStart.POST(req("/api/auth/google/start", { intent: "signup", age: 12, displayName: "Lola", parentEmail: "ona@mail.uz" }));
+    const base = "https://buddyapp.uz";
+    consentEmail = true;
+    const gs = await gStart.POST(req("/api/auth/google/start", { intent: "signup", age: 12, displayName: "Lola", parentEmail: "ona@mail.uz" }, { base }));
     expect(gs.status).toBe(503);
-    expect((await gStart.POST(req("/api/auth/google/start", { intent: "login" }))).status).toBe(200);
+    expect((await gStart.POST(req("/api/auth/google/start", { intent: "login" }, { base }))).status).toBe(200);
+    consentEmail = false;
+    expect((await gStart.POST(req("/api/auth/google/start", { intent: "signup" }, { base }))).status).toBe(200);
   });
 
   it("log-in still works without a provider (it sends nothing)", async () => {
@@ -347,6 +446,7 @@ describe("no email provider / a failed send", () => {
   });
 
   it("Google sign-up whose consent email fails lands on the «Qayta yuborish» screen", async () => {
+    consentEmail = true;
     setEmailSender({ name: "down", send: async () => ({ ok: false }) });
     const g = await guest("g1");
     const start = await gStart.POST(req("/api/auth/google/start", { intent: "signup", age: 12, displayName: "Lola", parentEmail: "ona@mail.uz" }, { cookie: g }));

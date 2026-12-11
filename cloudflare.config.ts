@@ -43,6 +43,11 @@ export default defineConfig({
         }),
       ),
       VOICELAB_API_KEY: bindings.secret(),
+      // Google sign-in (Google-only accounts, docs/plan/registration/google-only-report.md). Unset until the owner sends the
+      // Client ID: production then keeps Google "off" (the sign-in screen is skipped, tutor → lesson). The main session
+      // uncomments this with the real id, then: pnpm wrangler secret put GOOGLE_CLIENT_SECRET. Offered on buddyapp.uz only.
+      // GOOGLE_CLIENT_ID: bindings.text("<client-id>.apps.googleusercontent.com"),
+      // GOOGLE_CLIENT_SECRET: bindings.secret(),
     },
   }),
 });
