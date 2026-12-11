@@ -236,6 +236,20 @@ export interface ConverseState {
   done: boolean;
 }
 
+/** a state sent back by the browser (/api/converse): checked, bounded, never trusted further than this */
+const short = z.string().max(300);
+export const ConverseStateSchema = z.object({
+  turn: z.number().int().min(0).max(7),
+  spoken: z.number().int().min(0).max(20),
+  misses: z.number().int().min(0).max(3),
+  answered: z.array(z.object({ turnId: z.string().max(40), said: short, recast: short.optional(), fix: short.optional() })).max(10),
+  stuckOn: z.array(z.string().max(40)).max(10),
+  mistakes: z.array(z.string().max(40)).max(20),
+  memory: z.object({ name: z.string().max(40), number: z.string().max(40), any: z.string().max(80), letters: z.string().max(40) }).partial(),
+  history: z.array(z.object({ who: z.enum(["tutor", "child"]), en: short })).max(40),
+  done: z.boolean(),
+});
+
 export const startConverse = (spec: ConverseStep): { state: ConverseState; say: Line[]; uz: string } => ({
   state: { turn: 0, spoken: 0, misses: 0, answered: [], stuckOn: [], mistakes: [], memory: {}, history: [{ who: "tutor", en: spec.turns[0].ask.en }], done: false },
   uz: spec.intro,
@@ -341,6 +355,27 @@ function recapOf(spec: ConverseStep, state: ConverseState): Recap {
     : "Yaxshi urinding! Bu suhbatni keyinroq yana bir marta qilamiz.";
   return { answered: state.answered.length, well, saidWell, ...(practise_uz ? { practise_uz } : {}), uz };
 }
+/** the model-answer lead after two misses (a fixed, pre-voiced line) */
+export const MODEL_LEAD_UZ = "Hechqisi yo‘q, mana shunday deyish mumkin.";
+
+/**
+ * Every Uzbek line the runner can say in this talk (the tutor's own voice, pre-voiced like any lesson line): the
+ * intro, each turn's hint in its three forms (stuck / silent / Uzbek answer), the model lead, the outro alone (left
+ * early) and every recap + outro. English lines are not here: they go to the English voice.
+ */
+export function talkUzLines(spec: ConverseStep): { text: string; emotion: "happy" | "encouraging" | "excited"; kind: "intro" | "hint" | "outro" | "recap" }[] {
+  const out: ReturnType<typeof talkUzLines> = [{ text: spec.intro, emotion: "happy", kind: "intro" }];
+  for (const t of spec.turns)
+    for (const uz of [t.hint_uz, `Eshitmadim. ${t.hint_uz}`, `O‘zbekcha tushundim! Endi inglizcha ayt. ${t.hint_uz}`]) out.push({ text: firstTwo(uz), emotion: "encouraging", kind: "hint" });
+  out.push({ text: MODEL_LEAD_UZ, emotion: "encouraging", kind: "hint" });
+  out.push({ text: spec.outro, emotion: "encouraging", kind: "outro" });
+  const most = Math.min(spec.turns.length, spec.maxTurns);
+  for (let n = spec.success.minAnswered; n <= most; n++)
+    out.push({ text: `Zo‘r suhbat bo‘ldi! Sen ${num(n)} savolga inglizcha javob berding. ${spec.outro}`, emotion: "excited", kind: "recap" });
+  out.push({ text: `Yaxshi urinding! Bu suhbatni keyinroq yana bir marta qilamiz. ${spec.outro}`, emotion: "excited", kind: "recap" });
+  return out;
+}
+
 const UZ_NUM = ["nol", "bitta", "ikkita", "uchta", "to‘rtta", "beshta", "oltita", "yettita", "sakkizta", "to‘qqizta", "o‘nta"];
 const num = (n: number) => UZ_NUM[n] ?? String(n);
 
@@ -399,7 +434,7 @@ export async function converseTurn(spec: ConverseStep, state: ConverseState, tra
   const misses = st.misses + 1;
   if (misses >= 2) {
     return advance(spec, { ...st, misses, stuckOn: [...st.stuckOn, turn.id] }, [turn.model], h.kind === "unclear" && opts.llm ? "fallback" : "script", {
-      lead_uz: "Hechqisi yo‘q, mana shunday deyish mumkin.",
+      lead_uz: MODEL_LEAD_UZ,
     });
   }
   const uz =

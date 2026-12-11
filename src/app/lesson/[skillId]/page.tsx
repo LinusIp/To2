@@ -20,7 +20,8 @@ export default async function LessonPage({ params, searchParams }: { params: Pro
     skillId = decodeURIComponent(raw);
   } catch {}
   const script = demoScriptFor(skillId);
-  const skill = getSkill(skillId);
+  // a pronunciation unit (/lesson/en-say-letters-1) is not a skill itself: it belongs to its script's skill
+  const skill = getSkill(skillId) ?? (script ? getSkill(script.skillId) : undefined);
   const ui = sp.ui === "v2" || (!script && !skill) ? "v2" : "v4";
   if (ui === "v4") {
     const subject = skill ? subjectOfSkill(skill) : null;

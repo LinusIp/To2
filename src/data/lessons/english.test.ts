@@ -38,6 +38,19 @@ function article(noun: string, opts: { unique?: boolean } = {}): string {
 const plural = (noun: string) => (/(s|x|sh|ch)$/.test(noun) ? noun + "es" : noun + "s");
 /** a regular plural of some noun (maps ← map, boxes ← box) */
 const isPlural = (w: string) => [w.slice(0, -1), w.slice(0, -2)].some((base) => base && plural(base) === w);
+/** have got: has with he / she / it (and one person by name), have with the rest */
+const HAVE: Record<string, string> = { i: "have", you: "have", we: "have", they: "have", he: "has", she: "has", it: "has" };
+/** age is said with be, never have: "I am twelve" */
+const AGE_VERB = (who: string) => BE[who];
+/** Present Simple: he / she / it adds -s, -es after s, x, sh, ch, o (watches, goes) */
+const third = (v: string) => (/(s|x|sh|ch|o)$/.test(v) ? v + "es" : v + "s");
+const simple = (who: string, v: string) => (["he", "she", "it"].includes(who) ? third(v) : v);
+/** -ing: a silent e drops (write → writing); one short vowel + one consonant doubles it (swim → swimming, run → running) */
+const ing = (v: string) => (/[^e]e$/.test(v) ? v.slice(0, -1) + "ing" : /^[^aeiou]*[aeiou][^aeiouwxy]$/.test(v) ? v + v.slice(-1) + "ing" : v + "ing");
+const continuous = (who: string, v: string) => `${BE[who]} ${ing(v)}`;
+/** Past Simple: -ed (-d after e), the irregular verbs the lesson teaches by heart */
+const IRREGULAR: Record<string, string> = { go: "went", eat: "ate", see: "saw", have: "had" };
+const past = (v: string) => IRREGULAR[v] ?? (v.endsWith("e") ? v + "d" : v + "ed");
 
 /** Every ask, with the key answer, the key's wrong answers and the rule that gives the answer. */
 const KEY: Record<string, { answer: string; wrong: string[]; rule: () => string }> = {
@@ -85,6 +98,41 @@ const KEY: Record<string, { answer: string; wrong: string[]; rule: () => string 
   "el-ask-apples": { answer: "apples", wrong: ["apple", "applees"], rule: () => plural("apple") },
   "el-ask-classes": { answer: "classes", wrong: ["classs", "class"], rule: () => plural("class") },
   "el-ask-balls": { answer: "balls", wrong: ["balles", "ball"], rule: () => plural("ball") }, // four ___
+  // have got (a person by name = he / she)
+  "eh-ask-they": { answer: "have", wrong: ["has", "are"], rule: () => HAVE.they },
+  "eh-ask-sister": { answer: "has", wrong: ["have", "is"], rule: () => HAVE.she }, // Malika
+  "eh-ask-brother": { answer: "have got", wrong: ["am", "has got"], rule: () => `${HAVE.i} got` },
+  "eh-ask-dlg": { answer: "have not", wrong: ["has not", "am not"], rule: () => `${HAVE.i} not` }, // No, I ___.
+  "eh-ask-p1": { answer: "has", wrong: ["have", "is"], rule: () => HAVE.he }, // my dad
+  "eh-ask-p2": { answer: "Have", wrong: ["Has", "Are"], rule: () => cap(HAVE.you) }, // ___ you got a pen?
+  "eh-ask-p3": { answer: "am", wrong: ["have", "have got"], rule: () => AGE_VERB("i") }, // I ___ twelve.
+  // present simple
+  "es-ask-they": { answer: "play", wrong: ["plays", "are play"], rule: () => simple("they", "play") },
+  "es-ask-she": { answer: "plays", wrong: ["play", "is play"], rule: () => simple("she", "play") }, // Dilnoza
+  "es-ask-watches": { answer: "watches", wrong: ["watchs", "watch"], rule: () => simple("he", "watch") }, // Jasur
+  "es-ask-dlg": { answer: "goes", wrong: ["gos", "go"], rule: () => simple("he", "go") }, // Dad
+  "es-ask-p1": { answer: "drinks", wrong: ["drink", "is drink"], rule: () => simple("she", "drink") }, // my mum
+  "es-ask-p2": { answer: "go", wrong: ["goes", "am go"], rule: () => simple("i", "go") },
+  "es-ask-p3": { answer: "plays", wrong: ["playes", "play"], rule: () => simple("he", "play") }, // Bekzod
+  // present continuous
+  "ec-ask-am": { answer: "am playing", wrong: ["playing", "am play"], rule: () => continuous("i", "play") },
+  "ec-ask-is": { answer: "is", wrong: ["are", "am"], rule: () => BE.she },
+  "ec-ask-are": { answer: "are", wrong: ["is", "am"], rule: () => BE.we },
+  "ec-ask-write": { answer: "writing", wrong: ["writeing", "write"], rule: () => ing("write") },
+  "ec-ask-now": { answer: "is running", wrong: ["runs", "running"], rule: () => continuous("he", "run") },
+  "ec-ask-dlg": { answer: "am reading", wrong: ["reading", "am read"], rule: () => continuous("i", "read") },
+  "ec-ask-p1": { answer: "are", wrong: ["is", "am"], rule: () => BE.they },
+  "ec-ask-p2": { answer: "swimming", wrong: ["swiming", "swim"], rule: () => ing("swim") },
+  "ec-ask-p3": { answer: "is sleeping", wrong: ["sleeping", "sleeps"], rule: () => continuous("he", "sleep") }, // Dad
+  // past simple
+  "ed-ask-watched": { answer: "watched", wrong: ["watch", "watching"], rule: () => past("watch") },
+  "ed-ask-helped": { answer: "helped", wrong: ["help", "helping"], rule: () => past("help") },
+  "ed-ask-went": { answer: "went", wrong: ["goed", "go"], rule: () => past("go") },
+  "ed-ask-saw": { answer: "saw", wrong: ["see", "sawed"], rule: () => past("see") },
+  "ed-ask-dlg": { answer: "went", wrong: ["wented", "go"], rule: () => past("go") },
+  "ed-ask-p1": { answer: "cleaned", wrong: ["cleaning", "clean"], rule: () => past("clean") },
+  "ed-ask-p2": { answer: "ate", wrong: ["eat", "eated"], rule: () => past("eat") },
+  "ed-ask-p3": { answer: "had", wrong: ["have", "haved"], rule: () => past("have") },
 };
 
 /** every grammar rule this file knows, applied to one English text; returns how many checks ran */
@@ -166,7 +214,8 @@ describe("Ingliz tili lessons: the board", () => {
 
 describe("Ingliz tili lessons: English inside Uzbek lines", () => {
   // how many spoken lines carry English (the Uzbek voice reads the marked Uzbek form) — the numbers the team asked for
-  const ENGLISH_LINES: Record<string, number> = { "en-alphabet": 42, "en-pronouns": 43, "en-to-be": 52, "en-articles": 52, "en-plurals": 35 };
+  const ENGLISH_LINES: Record<string, number> = { "en-alphabet": 42, "en-pronouns": 43, "en-to-be": 52, "en-articles": 52, "en-plurals": 35,
+    "en-have-got": 50, "en-present-simple": 45, "en-present-continuous": 65, "en-past-simple": 58 };
 
   it("every lesson marks its English; the line counts are known", () => {
     const counts = Object.fromEntries(ENGLISH_SCRIPTS.map((s) => [s.skillId, englishLines(s).length]));

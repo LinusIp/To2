@@ -29,6 +29,10 @@ import { SUBJECT_BY_ID } from "@/config/subjects";
 import { findCourseSection } from "@/data/curricula";
 import { lockText } from "@/lib/learning/access";
 import { topicLock } from "@/components/home/units";
+import { PRON_UNITS } from "@/config/courses/english/pronunciation/items";
+
+/** English "Asoslar": the pronunciation units come first (owner, 11 Dec: say it aloud before the grammar) */
+const PRON_SECTION = { subject: "ingliz", section: "Asoslar", title: "Talaffuz: avval ovoz chiqarib ayt", meta: "Gapirib mashq · mikrofon" } as const;
 import { buildTower, LESSON_MINUTES, LESSON_XP, sectionSlug, type TowerStop } from "@/lib/learning/tower";
 import { lessons as L, topic as S, uzText } from "@/i18n/uz-v5-home";
 
@@ -173,6 +177,32 @@ export default function TopicScreen({ slug, course }: { slug: string; course?: s
       )}
 
       {cta && <div className="h5-cta">{cta}</div>}
+
+      {subjectId === PRON_SECTION.subject && found?.section === PRON_SECTION.section && (
+        <section className="h5-sec" aria-labelledby="h5-pron" data-testid="topic-pronunciation">
+          <div className="v5-sec">
+            <h2 className="v5-sec-title" id="h5-pron">
+              {PRON_SECTION.title}
+            </h2>
+          </div>
+          <ol className="h5-list">
+            {PRON_UNITS.map((u, i) => (
+              <li key={u.id}>
+                <Link href={`/lesson/${u.id}`} className="v5-bento h5-row ui-ring no-underline" data-tone={i === 0 ? "cyan" : "sand-soft"} data-testid={`pron-${u.id}`}>
+                  <IconChip>{i + 1}</IconChip>
+                  <span className="h5-rtx">
+                    <span className="v5-bento-title h5-nm" lang="uz">
+                      {u.title}
+                    </span>
+                    <span className="v5-bento-meta">{PRON_SECTION.meta}</span>
+                  </span>
+                  <ArrowCircle />
+                </Link>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
 
       <section className="h5-sec" aria-labelledby="h5-lessons">
         <div className="v5-sec">

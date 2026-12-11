@@ -7,24 +7,23 @@
 import type { BoardCommand } from "@/lib/ai/schema";
 import type { AskStep, LessonScript, Step } from "@/lib/lesson/script";
 import { PRON_UNITS, type PronItem } from "./items";
+import { Board } from "@/data/lessons/en-src/dsl";
 
-const PER_BOARD = 3;
-const ROW_Y = [40, 230, 420];
+const PER_BOARD = 2; // a big letter + its example take ~280 px: two items per board
 
 const english = (it: PronItem) => [{ word: it.en.replace(/[!?.]$/, ""), say: it.say }];
 
-function boardFor(it: PronItem, slot: number): BoardCommand[] {
-  const y = ROW_Y[slot];
+/**
+ * The item on the board, laid out with the measured handwriting (the lesson-source Board: nothing overlaps or runs
+ * off the board): the letter / word big, its example under it in yellow. Three items per board, then a wipe.
+ */
+function boardFor(it: PronItem, b: Board, slot: number): BoardCommand[] {
   const out: BoardCommand[] = [];
   if (slot === 0) out.push({ op: "erase", target: "all" } as BoardCommand);
-  if (it.kind === "letter") {
-    out.push({ op: "write", id: `${it.id}-big`, x: 60, y, text: `${it.en} ${it.en.toLowerCase()}`, size: "l" } as BoardCommand);
-    if (it.example) out.push({ op: "write", id: `${it.id}-ex`, x: 300, y: y + 20, text: `${it.example.en} — ${it.example.uz}`, size: "m" } as BoardCommand);
-  } else {
-    out.push({ op: "write", id: `${it.id}-big`, x: 60, y, text: it.en, size: "m" } as BoardCommand);
-    if (it.example && it.example.en !== it.en) out.push({ op: "write", id: `${it.id}-ex`, x: 60, y: y + 80, text: `${it.example.en} — ${it.example.uz}`, size: "s", color: "yellow" } as BoardCommand);
-    else if (it.example) out.push({ op: "write", id: `${it.id}-ex`, x: 60, y: y + 80, text: it.example.uz, size: "s", color: "yellow" } as BoardCommand);
-  }
+  const big = it.kind === "letter" ? `${it.en} ${it.en.toLowerCase()}` : it.en;
+  out.push(b.row(big, { id: `${it.id}-big`, size: it.kind === "letter" ? "l" : "m" }));
+  const ex = it.example ? (it.example.en !== it.en ? `${it.example.en} — ${it.example.uz}` : it.example.uz) : null;
+  if (ex) out.push(b.row(ex, { id: `${it.id}-ex`, color: "yellow" }));
   return out;
 }
 
@@ -52,6 +51,7 @@ function askFor(it: PronItem, i: number): AskStep {
     right: ["Barakalla, juda aniq!", "Zo‘r, xuddi inglizlardek!", "Ofarin, to‘g‘ri eshitdim!"][i % 3],
     wrong: "Yaxshi urinish! Yana bir bor ayt.",
     answerMode: "voice",
+    pronounce: it.id,
     ...(distractors.length ? { distractors } : {}),
     english: english(it),
   };
@@ -85,8 +85,10 @@ export function pronunciationScript(unitId: (typeof PRON_UNITS)[number]["id"]): 
   const [o1, o2] = OPENERS[unit.id];
   steps.push({ kind: "say", id: "hello", text: o1, emotion: "happy", gesture: "wave", cue: "wave", look: "learner" });
   steps.push({ kind: "say", id: "how", text: o2, emotion: "encouraging", gesture: "nod", look: "learner" });
+  let b = new Board(986);
   unit.items.forEach((it, i) => {
-    steps.push({ kind: "write", id: `${it.id}-show`, text: introLine(it), chalk: boardFor(it, i % PER_BOARD), english: english(it) });
+    if (i % PER_BOARD === 0) b = new Board(986);
+    steps.push({ kind: "write", id: `${it.id}-show`, text: introLine(it), chalk: boardFor(it, b, i % PER_BOARD), english: english(it) });
     steps.push(askFor(it, i));
   });
   steps.push({ kind: "say", id: "bye", text: CLOSERS[unit.id], emotion: "excited", gesture: "celebrate", cue: "celebrate", look: "learner" });

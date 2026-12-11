@@ -594,6 +594,113 @@
     "id": "ea-vowels-done"
    },
    {
+    "kind": "converse",
+    "id": "ea-talk",
+    "intro": "Endi men bilan inglizcha gaplash! Ismingni harflab berasan.",
+    "goal_uz": "Bola ismini aytadi va uni ingliz harflari nomi bilan harflaydi.",
+    "level": "pre-A1",
+    "vocabulary": [
+     "What is your name?",
+     "How do you spell it?",
+     "my name is",
+     "letters A–Z by name",
+     "yes",
+     "no",
+     "friend"
+    ],
+    "turns": [
+     {
+      "id": "name",
+      "ask": {
+       "en": "What is your name?",
+       "say": "uot iz yor neym?",
+       "uz": "Isming nima?"
+      },
+      "accept": [
+       "my name is {name}",
+       "i am {name}",
+       "{name}"
+      ],
+      "traps": [],
+      "react": {
+       "en": "Nice to meet you, {name}!",
+       "say": "nays tu mit yu, {name}!",
+       "uz": "Tanishganimdan xursandman, {name}!"
+      },
+      "hint_uz": "Ismingni ayt: may neym iz, keyin isming.",
+      "starters": [
+       "My name is …",
+       "I am …"
+      ],
+      "model": {
+       "en": "My name is Aziz.",
+       "say": "may neym iz Aziz",
+       "uz": "Mening ismim Aziz."
+      }
+     },
+     {
+      "id": "spell",
+      "ask": {
+       "en": "How do you spell it?",
+       "say": "hau du yu spel it?",
+       "uz": "Uni qanday harflaysan?"
+      },
+      "accept": [
+       "{letters}"
+      ],
+      "traps": [],
+      "react": {
+       "en": "{letters}! Great spelling!",
+       "say": "zo‘r, grit speling!",
+       "uz": "Ajoyib harflading!"
+      },
+      "hint_uz": "Ismingning har bir harfini nomi bilan ayt, masalan: ey, zed, ay, zed.",
+      "starters": [
+       "A-Z-I-Z",
+       "M-A-L-I-K-A"
+      ],
+      "model": {
+       "en": "A-Z-I-Z.",
+       "say": "ey, zed, ay, zed",
+       "uz": "A-Z-I-Z."
+      }
+     },
+     {
+      "id": "friend",
+      "ask": {
+       "en": "And your friend? Spell the name, please.",
+       "say": "end yor frend? spel ze neym, pliz.",
+       "uz": "Do‘stingning ismi-chi? Harflab ber."
+      },
+      "accept": [
+       "{letters}"
+      ],
+      "traps": [],
+      "react": {
+       "en": "Super! You know the letters!",
+       "say": "super! yu nou ze leterz!",
+       "uz": "Zo‘r! Sen harflarni bilasan!"
+      },
+      "hint_uz": "Do‘stingning ismini harfma-harf ayt.",
+      "starters": [
+       "S-A-R-D-O-R",
+       "L-O-L-A"
+      ],
+      "model": {
+       "en": "L-O-L-A.",
+       "say": "el, ou, el, ey",
+       "uz": "L-O-L-A."
+      }
+     }
+    ],
+    "maxTurns": 6,
+    "success": {
+     "minAnswered": 2,
+     "mustUse": []
+    },
+    "outro": "Darsga qaytamiz."
+   },
+   {
     "kind": "say",
     "id": "ea-bye",
     "text": "Barakalla! Endi ismingni inglizcha harflab ayta olasan.",
@@ -1181,9 +1288,1870 @@
     "id": "er-p3-done"
    },
    {
+    "kind": "converse",
+    "id": "er-talk",
+    "intro": "Endi sumkangda nima borligini inglizcha aytib ber!",
+    "goal_uz": "Bola narsalarni a, an, the bilan aytadi.",
+    "level": "pre-A1",
+    "vocabulary": [
+     "a",
+     "an",
+     "the",
+     "pen",
+     "book",
+     "bag",
+     "apple",
+     "egg",
+     "orange",
+     "banana",
+     "sun",
+     "moon",
+     "sky",
+     "I have",
+     "yes",
+     "no"
+    ],
+    "turns": [
+     {
+      "id": "bag",
+      "ask": {
+       "en": "What is in your bag?",
+       "say": "uot iz in yor beg?",
+       "uz": "Sumkangda nima bor?"
+      },
+      "accept": [
+       "a {any}",
+       "an {any}",
+       "i have a {any}",
+       "{any}"
+      ],
+      "traps": [],
+      "react": {
+       "en": "A {any|book}! Cool.",
+       "say": "e {any|buk}! kul.",
+       "uz": "Zo‘r!"
+      },
+      "hint_uz": "Bitta narsani e bilan ayt: e pen, e buk.",
+      "starters": [
+       "A pen.",
+       "A book.",
+       "I have a pen."
+      ],
+      "model": {
+       "en": "A pen and a book.",
+       "say": "e pen end e buk",
+       "uz": "Ruchka va kitob."
+      }
+     },
+     {
+      "id": "fruit",
+      "ask": {
+       "en": "An apple or a banana?",
+       "say": "en epl or e benana?",
+       "uz": "Olmami yoki bananmi?"
+      },
+      "accept": [
+       "an apple",
+       "a banana",
+       "apple",
+       "banana"
+      ],
+      "traps": [
+       {
+        "said": "a apple",
+        "mistake": "a-before-vowel",
+        "recast": {
+         "en": "Oh, an apple! An before a, e, i, o, u.",
+         "say": "ou, en epl! en — unli oldidan.",
+         "uz": "Ha, olma! Unli oldidan en."
+        },
+        "fix": "An apple."
+       },
+       {
+        "said": "an banana",
+        "mistake": "an-before-consonant",
+        "recast": {
+         "en": "Yes, a banana! Yum.",
+         "say": "yes, e benana! yam.",
+         "uz": "Ha, banan! Mazali."
+        },
+        "fix": "A banana."
+       }
+      ],
+      "react": {
+       "en": "Yum! I like it too.",
+       "say": "yam! ay layk it tu.",
+       "uz": "Mazali! Menga ham yoqadi."
+      },
+      "hint_uz": "Olma unli bilan boshlanadi, shuning uchun en epl.",
+      "starters": [
+       "An apple.",
+       "A banana."
+      ],
+      "model": {
+       "en": "An apple, please.",
+       "say": "en epl, pliz",
+       "uz": "Olma, iltimos."
+      }
+     },
+     {
+      "id": "sky",
+      "ask": {
+       "en": "Look up. What is in the sky?",
+       "say": "luk ap. uot iz in ze skay?",
+       "uz": "Tepaga qara. Osmonda nima bor?"
+      },
+      "accept": [
+       "the sun",
+       "the moon",
+       "sun",
+       "moon",
+       "the sky"
+      ],
+      "traps": [
+       {
+        "said": "a sun",
+        "mistake": "a-for-unique",
+        "recast": {
+         "en": "Yes, the sun! There is only one sun.",
+         "say": "yes, ze san! zer iz ounli uan san.",
+         "uz": "Ha, quyosh! U bitta, shuning uchun ze."
+        },
+        "fix": "The sun."
+       }
+      ],
+      "react": {
+       "en": "Yes! The sun is hot today.",
+       "say": "yes! ze san iz hot tudey.",
+       "uz": "Ha! Bugun quyosh issiq."
+      },
+      "hint_uz": "Quyosh bitta, shuning uchun ze: ze san.",
+      "starters": [
+       "The sun.",
+       "The moon."
+      ],
+      "model": {
+       "en": "The sun.",
+       "say": "ze san",
+       "uz": "Quyosh."
+      }
+     }
+    ],
+    "maxTurns": 6,
+    "success": {
+     "minAnswered": 2,
+     "mustUse": []
+    },
+    "outro": "Barakalla! Darsga qaytamiz."
+   },
+   {
     "kind": "say",
     "id": "er-bye",
     "text": "Barakalla! Endi sen har bir so‘z oldiga to‘g‘ri yordamchini qo‘ya olasan.",
+    "emotion": "excited",
+    "gesture": "celebrate",
+    "look": "learner"
+   }
+  ]
+ },
+ "en-have-got": {
+  "id": "path-en-have-got",
+  "skillId": "en-have-got",
+  "title": "Have got / has got",
+  "skills": [
+   "en-have-got",
+   "en-to-be"
+  ],
+  "steps": [
+   {
+    "kind": "say",
+    "id": "eh-hello",
+    "text": "Salom, men {tutor}! Bugun nimang borligini inglizcha aytishni o‘rganasan.",
+    "emotion": "happy",
+    "gesture": "wave",
+    "look": "learner"
+   },
+   {
+    "kind": "say",
+    "id": "eh-hook",
+    "text": "Mushuging, velosipeding yoki akang bormi? Inglizchada «bor» deyish uchun ikkita kichkina so‘z kerak.",
+    "emotion": "thinking",
+    "gesture": "think",
+    "look": "learner"
+   },
+   {
+    "kind": "write",
+    "id": "eh-i",
+    "text": "Mana bunday: ay hev got e ket, ya’ni mening mushugim bor.",
+    "english": [
+     {
+      "word": "I have got",
+      "say": "ay hev got"
+     },
+     {
+      "word": "a cat",
+      "say": "e ket"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "eh-we",
+    "text": "Biz bilan ham hev got: ui hev got e dog, ya’ni bizning kuchugimiz bor.",
+    "english": [
+     {
+      "word": "have got",
+      "say": "hev got"
+     },
+     {
+      "word": "We have got a dog",
+      "say": "ui hev got e dog"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "eh-q1",
+    "text": "Endi sen. Doskadagi gapni to‘ldir."
+   },
+   {
+    "kind": "ask",
+    "id": "eh-ask-they",
+    "text": "Aziz va Malikaning mushugi bor: zey, bo‘sh joy, got e ket. Nima qo‘yasan?",
+    "expect": {
+     "kind": "choice",
+     "answer": "have",
+     "choices": [
+      "has",
+      "have",
+      "are"
+     ],
+     "prompt": "They ___ got a cat."
+    },
+    "answerMode": "choice",
+    "skills": [
+     "en-have-got"
+    ],
+    "hints": [
+     "Doskaga qara: ui bilan qaysi so‘z turibdi?",
+     "Ko‘p odam bo‘lsa, hev got."
+    ],
+    "right": "Barakalla, hev! Zey ko‘p odam, ko‘pchilik bilan doim shunday.",
+    "wrong": "Hechqisi yo‘q, birga topamiz. Zey bitta odammi yoki ko‘pmi?",
+    "distractors": [
+     {
+      "answer": "has",
+      "misconception": "has-for-all",
+      "feedback": "Hez bitta odam uchun. Aziz va Malika esa ikki kishi, ularga hev."
+     },
+     {
+      "answer": "are",
+      "misconception": "be-for-possession",
+      "feedback": "Ar «bor» degani emas. Bor deyish uchun hev got kerak."
+     }
+    ],
+    "english": [
+     {
+      "word": "They",
+      "say": "zey"
+     },
+     {
+      "word": "a cat",
+      "say": "e ket"
+     },
+     {
+      "word": "have",
+      "say": "hev"
+     },
+     {
+      "word": "has",
+      "say": "hez"
+     },
+     {
+      "word": "are",
+      "say": "ar"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "eh-a1"
+   },
+   {
+    "kind": "write",
+    "id": "eh-has",
+    "text": "Endi opang haqida gapir. U bitta odam, shuning uchun hez got: shi hez got e foun.",
+    "english": [
+     {
+      "word": "has got",
+      "say": "hez got"
+     },
+     {
+      "word": "She has got a phone",
+      "say": "shi hez got e foun"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "eh-he",
+    "text": "Akang haqida ham shunday: hi hez got e bol, ya’ni uning to‘pi bor.",
+    "english": [
+     {
+      "word": "He has got a ball",
+      "say": "hi hez got e bol"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "eh-it",
+    "text": "Mushuging ham bitta: it hez got for legz. Uning to‘rtta oyog‘i bor.",
+    "english": [
+     {
+      "word": "It has got four legs",
+      "say": "it hez got for legz"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "eh-q2",
+    "text": "Endi sen to‘ldirasan."
+   },
+   {
+    "kind": "ask",
+    "id": "eh-ask-sister",
+    "text": "Malikaning sumkasi bor: Malika, bo‘sh joy, got e beg. Nima qo‘yasan?",
+    "expect": {
+     "kind": "choice",
+     "answer": "has",
+     "choices": [
+      "have",
+      "has",
+      "is"
+     ],
+     "prompt": "Malika ___ got a bag."
+    },
+    "answerMode": "choice",
+    "skills": [
+     "en-have-got"
+    ],
+    "hints": [
+     "Malika bitta qiz: u shi.",
+     "Hi, shi, it bilan doim hez got."
+    ],
+    "right": "Zo‘r, hez! Malika bitta qiz, shuning uchun hez got.",
+    "wrong": "Hechqisi yo‘q, birga o‘ylaymiz. Malika bitta odammi yoki ko‘pmi?",
+    "distractors": [
+     {
+      "answer": "have",
+      "misconception": "have-with-third-person",
+      "feedback": "Hev men, sen, biz va ular uchun. Malika bitta, unga hez got."
+     },
+     {
+      "answer": "is",
+      "misconception": "be-for-possession",
+      "feedback": "Iz «bor» degani emas. Sumka bor deyish uchun hez got kerak."
+     }
+    ],
+    "english": [
+     {
+      "word": "a bag",
+      "say": "e beg"
+     },
+     {
+      "word": "has",
+      "say": "hez"
+     },
+     {
+      "word": "have",
+      "say": "hev"
+     },
+     {
+      "word": "is",
+      "say": "iz"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "eh-a2"
+   },
+   {
+    "kind": "write",
+    "id": "eh-am",
+    "text": "Bir sir aytaymi? Ay em e ket desang, «men mushukman» degan bo‘lasan!",
+    "english": [
+     {
+      "word": "I am a cat",
+      "say": "ay em e ket"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "eh-am-fix",
+    "text": "Sen mushuk emassan, mushuk seniki. Shuning uchun ay hev got e ket.",
+    "english": [
+     {
+      "word": "I have got a cat",
+      "say": "ay hev got e ket"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "eh-age",
+    "text": "Yoshingda esa teskari: hev emas, em. Ay em tuelv, ya’ni men o‘n ikki yoshdaman.",
+    "english": [
+     {
+      "word": "I am twelve",
+      "say": "ay em tuelv"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "eh-q3",
+    "text": "Endi sen. Akang bor bo‘lsa, nima deysan?"
+   },
+   {
+    "kind": "ask",
+    "id": "eh-ask-brother",
+    "text": "Ay, bo‘sh joy, e brazer. Qaysi so‘zlar keladi?",
+    "expect": {
+     "kind": "choice",
+     "answer": "have got",
+     "choices": [
+      "am",
+      "have got",
+      "has got"
+     ],
+     "prompt": "I ___ a brother."
+    },
+    "answerMode": "choice",
+    "skills": [
+     "en-have-got",
+     "en-to-be"
+    ],
+    "hints": [
+     "Akang bor: bu egalik, demak hev got yoki hez got.",
+     "Ay bilan doim hev got."
+    ],
+    "right": "Topding, hev got! Akang bor bo‘lsa, ay bilan hev got.",
+    "wrong": "Hechqisi yo‘q, birga topamiz. Sen akang haqida gapiryapsanmi yoki o‘zing kimligingni aytyapsanmi?",
+    "distractors": [
+     {
+      "answer": "am",
+      "misconception": "be-for-possession",
+      "feedback": "Em desang, «men akaman» bo‘ladi. Akang bor bo‘lsa, hev got."
+     },
+     {
+      "answer": "has got",
+      "misconception": "has-for-all",
+      "feedback": "Hez got hi, shi, it uchun. Ay bilan hev got keladi."
+     }
+    ],
+    "english": [
+     {
+      "word": "a brother",
+      "say": "e brazer"
+     },
+     {
+      "word": "have got",
+      "say": "hev got"
+     },
+     {
+      "word": "has got",
+      "say": "hez got"
+     },
+     {
+      "word": "am",
+      "say": "em"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "eh-a3"
+   },
+   {
+    "kind": "write",
+    "id": "eh-qq",
+    "text": "Endi savol berasan. Hev oldinga chiqadi: hev yu got e ket?",
+    "english": [
+     {
+      "word": "Have you got",
+      "say": "hev yu got"
+     },
+     {
+      "word": "a cat",
+      "say": "e ket"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "eh-yesno",
+    "text": "Bor bo‘lsa: yes, ay hev. Yo‘q bo‘lsa: nou, ay hev not.",
+    "english": [
+     {
+      "word": "I have",
+      "say": "ay hev"
+     },
+     {
+      "word": "I have not",
+      "say": "ay hev not"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "eh-dlg",
+    "text": "Kichik sahna: darsda Aziz Malikadan ruchka va chizg‘ich so‘rayapti."
+   },
+   {
+    "kind": "ask",
+    "id": "eh-ask-dlg",
+    "text": "Malikada chizg‘ich yo‘q. U nima deydi?",
+    "expect": {
+     "kind": "choice",
+     "answer": "have not",
+     "choices": [
+      "have not",
+      "has not",
+      "am not"
+     ],
+     "prompt": "M: No, I ___."
+    },
+    "answerMode": "choice",
+    "skills": [
+     "en-have-got"
+    ],
+    "hints": [
+     "Savolda hev bor edi, javobda ham hev.",
+     "Yo‘q bo‘lsa: nou, ay hev not."
+    ],
+    "right": "Ofarin, hev not! Malika to‘g‘ri javob berdi.",
+    "wrong": "Hechqisi yo‘q, birga o‘ylaymiz. Malika o‘zi haqida gapiryapti: ay bilan qaysi so‘z?",
+    "distractors": [
+     {
+      "answer": "has not",
+      "misconception": "has-for-all",
+      "feedback": "Hez not hi, shi, it uchun. Malika o‘zi haqida ay deydi, demak hev not."
+     },
+     {
+      "answer": "am not",
+      "misconception": "be-for-possession",
+      "feedback": "Ay em not «men emasman» degani. Narsa yo‘q bo‘lsa, ay hev not."
+     }
+    ],
+    "english": [
+     {
+      "word": "I have not",
+      "say": "ay hev not"
+     },
+     {
+      "word": "have not",
+      "say": "hev not"
+     },
+     {
+      "word": "has not",
+      "say": "hez not"
+     },
+     {
+      "word": "am not",
+      "say": "em not"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "eh-a-dlg"
+   },
+   {
+    "kind": "write",
+    "id": "eh-recap",
+    "text": "Mana butun qoida: ko‘pchilik bilan hev got, hi, shi, it bilan hez got.",
+    "english": [
+     {
+      "word": "have got",
+      "say": "hev got"
+     },
+     {
+      "word": "has got",
+      "say": "hez got"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "eh-p",
+    "text": "Endi o‘zing. Uchta tez savol!"
+   },
+   {
+    "kind": "ask",
+    "id": "eh-ask-p1",
+    "text": "Dadangning mashinasi bor: may ded, bo‘sh joy, got e kar. Nima qo‘yasan?",
+    "expect": {
+     "kind": "choice",
+     "answer": "has",
+     "choices": [
+      "has",
+      "have",
+      "is"
+     ],
+     "prompt": "My dad ___ got a car."
+    },
+    "answerMode": "choice",
+    "skills": [
+     "en-have-got"
+    ],
+    "hints": [
+     "Dadang bitta odam: u hi.",
+     "Hi bilan doim hez got."
+    ],
+    "right": "Ana shunaqa, hez! Dadang bitta odam.",
+    "wrong": "Hechqisi yo‘q, birga o‘ylaymiz. Jadvalda hi qaysi qatorda turibdi?",
+    "distractors": [
+     {
+      "answer": "have",
+      "misconception": "have-with-third-person",
+      "feedback": "Hev ko‘pchilik uchun. Dadang bitta, unga hez got."
+     },
+     {
+      "answer": "is",
+      "misconception": "be-for-possession",
+      "feedback": "Iz «bor» degani emas. Mashina bor deyish uchun hez got."
+     }
+    ],
+    "english": [
+     {
+      "word": "My dad",
+      "say": "may ded"
+     },
+     {
+      "word": "a car",
+      "say": "e kar"
+     },
+     {
+      "word": "has",
+      "say": "hez"
+     },
+     {
+      "word": "have",
+      "say": "hev"
+     },
+     {
+      "word": "is",
+      "say": "iz"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "eh-p1-done"
+   },
+   {
+    "kind": "ask",
+    "id": "eh-ask-p2",
+    "text": "Do‘stingdan ruchka so‘raysan: bo‘sh joy, yu got e pen? Nima bilan boshlaysan?",
+    "expect": {
+     "kind": "choice",
+     "answer": "Have",
+     "choices": [
+      "Has",
+      "Have",
+      "Are"
+     ],
+     "prompt": "___ you got a pen?"
+    },
+    "answerMode": "choice",
+    "skills": [
+     "en-have-got"
+    ],
+    "hints": [
+     "Savolda hev oldinga chiqadi.",
+     "Savolni shunday boshlaysan: hev yu got e pen?"
+    ],
+    "right": "Juda yaxshi, hev! Hev yu got e pen?",
+    "wrong": "Hechqisi yo‘q, birga topamiz. Savol yu haqida: yu bilan qaysi so‘z keladi?",
+    "distractors": [
+     {
+      "answer": "Has",
+      "misconception": "has-for-all",
+      "feedback": "Hez hi, shi, it uchun. Do‘stingga gapirganda hev."
+     },
+     {
+      "answer": "Are",
+      "misconception": "be-for-possession",
+      "feedback": "Ar «bor» degani emas. Narsa bormi deb so‘rasang, hev."
+     }
+    ],
+    "english": [
+     {
+      "word": "you",
+      "say": "yu"
+     },
+     {
+      "word": "Have you got a pen",
+      "say": "hev yu got e pen"
+     },
+     {
+      "word": "Have",
+      "say": "hev"
+     },
+     {
+      "word": "Has",
+      "say": "hez"
+     },
+     {
+      "word": "Are",
+      "say": "ar"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "eh-p2-done"
+   },
+   {
+    "kind": "ask",
+    "id": "eh-ask-p3",
+    "text": "Ayyor savol! Yoshingni aytyapsan: ay, bo‘sh joy, tuelv.",
+    "expect": {
+     "kind": "choice",
+     "answer": "am",
+     "choices": [
+      "have",
+      "am",
+      "have got"
+     ],
+     "prompt": "I ___ twelve."
+    },
+    "answerMode": "choice",
+    "skills": [
+     "en-to-be",
+     "en-have-got"
+    ],
+    "hints": [
+     "Yoshni hev bilan aytmaysan.",
+     "Yosh uchun em: ay em tuelv."
+    ],
+    "right": "To‘g‘ri, em! Ay em tuelv, ya’ni men o‘n ikki yoshdaman.",
+    "wrong": "Hechqisi yo‘q, birga o‘ylaymiz. Yoshingni aytganda qaysi so‘z kerak edi?",
+    "distractors": [
+     {
+      "answer": "have",
+      "misconception": "have-for-age",
+      "feedback": "O‘zbekchada «o‘n ikki yoshim bor» deymiz, lekin inglizchada yosh em bilan."
+     },
+     {
+      "answer": "have got",
+      "misconception": "have-for-age",
+      "feedback": "Hev got narsa bor degani. Yoshingni aytganda: ay em tuelv."
+     }
+    ],
+    "english": [
+     {
+      "word": "twelve",
+      "say": "tuelv"
+     },
+     {
+      "word": "I am twelve",
+      "say": "ay em tuelv"
+     },
+     {
+      "word": "am",
+      "say": "em"
+     },
+     {
+      "word": "have",
+      "say": "hev"
+     },
+     {
+      "word": "have got",
+      "say": "hev got"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "eh-p3-done"
+   },
+   {
+    "kind": "converse",
+    "id": "eh-talk",
+    "intro": "Endi men bilan inglizcha gaplash! Men so‘rayman, sen nimang borligini aytasan.",
+    "goal_uz": "Bola o‘zi va oilasi haqida have got / has got bilan javob beradi: Yes, I have yoki No, I have not.",
+    "level": "pre-A1",
+    "vocabulary": [
+     "I have got",
+     "she has got",
+     "Have you got",
+     "Yes, I have",
+     "No, I have not",
+     "a cat",
+     "a dog",
+     "a phone",
+     "a brother",
+     "a sister",
+     "mum",
+     "two",
+     "three",
+     "yes",
+     "no"
+    ],
+    "turns": [
+     {
+      "id": "pet",
+      "ask": {
+       "en": "Have you got a cat or a dog?",
+       "say": "hev yu got e ket or e dog?",
+       "uz": "Mushuging yoki kuchuging bormi?"
+      },
+      "accept": [
+       "no i have not",
+       "i have got {any}",
+       "yes i have",
+       "no",
+       "yes",
+       "{any}"
+      ],
+      "traps": [
+       {
+        "said": "i has",
+        "mistake": "has-for-all",
+        "recast": {
+         "en": "Oh, nice! We say: I have got.",
+         "say": "ou, nays! ui sey: ay hev got.",
+         "uz": "Zo‘r! Ay hev got deymiz."
+        },
+        "fix": "I have got a cat."
+       },
+       {
+        "said": "i am a",
+        "mistake": "be-for-possession",
+        "recast": {
+         "en": "Oh, you have got a pet! You are not a cat.",
+         "say": "ou, yu hev got e pet! yu ar not e ket.",
+         "uz": "Ha, uy hayvoning bor! Sen mushuk emassan."
+        },
+        "fix": "I have got a cat."
+       }
+      ],
+      "react": {
+       "en": "Oh, {any|nice}! I like animals.",
+       "say": "ou, {any|nays}! ay layk enimalz.",
+       "uz": "Zo‘r! Men hayvonlarni yaxshi ko‘raman."
+      },
+      "no": {
+       "en": "Okay! Maybe a cat one day?",
+       "say": "okey! meybi e ket uan dey?",
+       "uz": "Mayli! Balki bir kun mushuk olarsan?"
+      },
+      "hint_uz": "Bor bo‘lsa: yes, ay hev. Yoki to‘liq: ay hev got e ket.",
+      "starters": [
+       "Yes, I have.",
+       "I have got a cat.",
+       "No, I have not."
+      ],
+      "model": {
+       "en": "Yes, I have got a cat.",
+       "say": "yes, ay hev got e ket",
+       "uz": "Ha, mening mushugim bor."
+      }
+     },
+     {
+      "id": "family",
+      "ask": {
+       "en": "Have you got a brother or a sister?",
+       "say": "hev yu got e brazer or e sister?",
+       "uz": "Aka-uka yoki opa-singling bormi?"
+      },
+      "accept": [
+       "no i have not",
+       "i have got {any}",
+       "yes i have",
+       "no",
+       "yes",
+       "{any}"
+      ],
+      "traps": [
+       {
+        "said": "i has",
+        "mistake": "has-for-all",
+        "recast": {
+         "en": "Oh, nice! We say: I have got.",
+         "say": "ou, nays! ui sey: ay hev got.",
+         "uz": "Zo‘r! Ay hev got deymiz."
+        },
+        "fix": "I have got a brother."
+       },
+       {
+        "said": "two brother",
+        "mistake": "no-plural-after-number",
+        "recast": {
+         "en": "Oh, two brothers! Cool.",
+         "say": "ou, tu brazerz! kul.",
+         "uz": "Ha, ikkita aka-ukang bor! Oxirida s."
+        },
+        "fix": "I have got two brothers."
+       },
+       {
+        "said": "two sister",
+        "mistake": "no-plural-after-number",
+        "recast": {
+         "en": "Oh, two sisters! Cool.",
+         "say": "ou, tu sisterz! kul.",
+         "uz": "Ha, ikkita opa-singling bor! Oxirida s."
+        },
+        "fix": "I have got two sisters."
+       }
+      ],
+      "react": {
+       "en": "Oh, {any|nice}! Cool.",
+       "say": "ou, {any|nays}! kul.",
+       "uz": "Zo‘r!"
+      },
+      "no": {
+       "en": "Okay! Then all the toys are yours!",
+       "say": "okey! zen ol ze toyz ar yorz!",
+       "uz": "Mayli! Unda hamma o‘yinchoqlar seniki!"
+      },
+      "hint_uz": "Akang bor bo‘lsa: ay hev got e brazer. Yo‘q bo‘lsa: nou, ay hev not.",
+      "starters": [
+       "I have got a brother.",
+       "I have got two sisters.",
+       "No, I have not."
+      ],
+      "model": {
+       "en": "I have got a sister.",
+       "say": "ay hev got e sister",
+       "uz": "Mening opam bor."
+      }
+     },
+     {
+      "id": "mum",
+      "ask": {
+       "en": "Has your mum got a phone?",
+       "say": "hez yor mam got e foun?",
+       "uz": "Onangning telefoni bormi?"
+      },
+      "accept": [
+       "no she has not",
+       "she has got {any}",
+       "yes she has",
+       "she got {any}",
+       "no",
+       "yes",
+       "{any}"
+      ],
+      "traps": [
+       {
+        "said": "she have",
+        "mistake": "have-with-third-person",
+        "recast": {
+         "en": "Oh, she has got a phone! She has got.",
+         "say": "ou, shi hez got e foun! shi hez got.",
+         "uz": "Ha, onangning telefoni bor! Shi hez got."
+        },
+        "fix": "She has got a phone."
+       },
+       {
+        "said": "he has",
+        "mistake": "pronoun-no-gender",
+        "recast": {
+         "en": "Oh, she has got a phone! Mum is she.",
+         "say": "ou, shi hez got e foun! mam iz shi.",
+         "uz": "Ha, onangning telefoni bor! Ona — shi."
+        },
+        "fix": "She has got a phone."
+       }
+      ],
+      "react": {
+       "en": "Cool, she has got {any|a phone}!",
+       "say": "kul, shi hez got {any|e foun}!",
+       "uz": "Zo‘r, onangning telefoni bor!"
+      },
+      "no": {
+       "en": "Okay! Books are cool too.",
+       "say": "okey! buks ar kul tu.",
+       "uz": "Mayli! Kitob ham zo‘r."
+      },
+      "hint_uz": "Onang haqida shi deysan: yes, shi hez. Yoki: shi hez got e foun.",
+      "starters": [
+       "Yes, she has.",
+       "She has got a phone.",
+       "No, she has not."
+      ],
+      "model": {
+       "en": "Yes, she has got a phone.",
+       "say": "yes, shi hez got e foun",
+       "uz": "Ha, onamning telefoni bor."
+      }
+     }
+    ],
+    "maxTurns": 6,
+    "success": {
+     "minAnswered": 2,
+     "mustUse": [
+      "have"
+     ]
+    },
+    "outro": "Barakalla! Darsga qaytamiz."
+   },
+   {
+    "kind": "say",
+    "id": "eh-bye",
+    "text": "Ofarin! Endi oilang, mushuging va sumkangdagi narsalar haqida inglizcha ayta olasan.",
+    "emotion": "excited",
+    "gesture": "celebrate",
+    "look": "learner"
+   }
+  ]
+ },
+ "en-past-simple": {
+  "id": "path-en-past-simple",
+  "skillId": "en-past-simple",
+  "title": "Past Simple: played / went",
+  "skills": [
+   "en-past-simple"
+  ],
+  "steps": [
+   {
+    "kind": "say",
+    "id": "ed-hello",
+    "text": "Salom, men {tutor}! Bugun kecha nima qilganingni inglizcha aytishni o‘rganasan.",
+    "emotion": "happy",
+    "gesture": "wave",
+    "look": "learner"
+   },
+   {
+    "kind": "say",
+    "id": "ed-hook",
+    "text": "Kecha maktabdan keyin nima qilding? Futbol o‘ynadingmi yoki multfilm ko‘rdingmi?",
+    "emotion": "thinking",
+    "gesture": "think",
+    "look": "learner"
+   },
+   {
+    "kind": "write",
+    "id": "ed-yesterday",
+    "text": "Kecha inglizcha yesterdey bo‘ladi. Shu so‘zni eshitsang, gap o‘tib ketgan ish haqida.",
+    "english": [
+     {
+      "word": "yesterday",
+      "say": "yesterdey"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "ed-played",
+    "text": "O‘tgan ish uchun ko‘p fe’l oxiriga ed qo‘shasan. Pley, ya’ni o‘ynamoq, pleyd bo‘ladi.",
+    "english": [
+     {
+      "word": "play",
+      "say": "pley"
+     },
+     {
+      "word": "played",
+      "say": "pleyd"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "ed-sentence",
+    "text": "Mana to‘liq gap: ay pleyd futbol. Ya’ni kecha futbol o‘ynadim.",
+    "english": [
+     {
+      "word": "I played",
+      "say": "ay pleyd"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "ed-q1",
+    "text": "Endi sen. Kecha kino ko‘rding, ko‘rmoq esa uoch.",
+    "english": [
+     {
+      "word": "watch",
+      "say": "uoch"
+     }
+    ]
+   },
+   {
+    "kind": "ask",
+    "id": "ed-ask-watched",
+    "text": "Kecha kino ko‘rding. Bo‘sh joyga nima qo‘yasan?",
+    "expect": {
+     "kind": "choice",
+     "answer": "watched",
+     "choices": [
+      "watch",
+      "watching",
+      "watched"
+     ],
+     "prompt": "I ___ a film."
+    },
+    "answerMode": "choice",
+    "skills": [
+     "en-past-simple"
+    ],
+    "hints": [
+     "Ish kecha bo‘ldi: yesterdey, demak o‘tib ketgan.",
+     "Pleyd kabi: uoch oxiriga ed qo‘shasan."
+    ],
+    "right": "Barakalla, uochd! Kechagi ishga ed qo‘shding.",
+    "wrong": "Hechqisi yo‘q, birga topamiz. Kino qachon bo‘ldi: hozirmi yoki kecha?",
+    "distractors": [
+     {
+      "answer": "watch",
+      "misconception": "present-for-past",
+      "feedback": "Uoch hozirgi yoki har kungi ish uchun. Kecha bo‘lgan ishga ed qo‘shasan: uochd."
+     },
+     {
+      "answer": "watching",
+      "misconception": "ing-for-past",
+      "feedback": "Uoching hozir bo‘layotgan ish uchun. Kecha bo‘lgan ishga uochd deysan."
+     }
+    ],
+    "english": [
+     {
+      "word": "yesterday",
+      "say": "yesterdey"
+     },
+     {
+      "word": "played",
+      "say": "pleyd"
+     },
+     {
+      "word": "watch",
+      "say": "uoch"
+     },
+     {
+      "word": "watched",
+      "say": "uochd"
+     },
+     {
+      "word": "watching",
+      "say": "uoching"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "ed-a1"
+   },
+   {
+    "kind": "write",
+    "id": "ed-sound",
+    "text": "Bir sir: ed har doim ham ed deb o‘qilmaydi. Pleyd, uochd: oxirida d yoki t eshitiladi.",
+    "english": [
+     {
+      "word": "played",
+      "say": "pleyd"
+     },
+     {
+      "word": "watched",
+      "say": "uochd"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "ed-visited",
+    "text": "Fe’l t bilan tugasa, id eshitiladi. Ui vizitid grenma: buvimnikiga bordik.",
+    "english": [
+     {
+      "word": "visited",
+      "say": "vizitid"
+     },
+     {
+      "word": "We visited Grandma",
+      "say": "ui vizitid grenma"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "ed-q2",
+    "text": "O‘tgan yakshanba esa last Sandey. Endi sen: o‘tgan yakshanba dadangga yordam berding.",
+    "english": [
+     {
+      "word": "last Sunday",
+      "say": "last Sandey"
+     }
+    ]
+   },
+   {
+    "kind": "ask",
+    "id": "ed-ask-helped",
+    "text": "Help, ya’ni yordam bermoq. Bo‘sh joyga nima qo‘yasan?",
+    "expect": {
+     "kind": "choice",
+     "answer": "helped",
+     "choices": [
+      "helped",
+      "help",
+      "helping"
+     ],
+     "prompt": "I ___ my dad."
+    },
+    "answerMode": "choice",
+    "skills": [
+     "en-past-simple"
+    ],
+    "hints": [
+     "Last Sandey: bu ish o‘tib ketgan.",
+     "Pleyd kabi: help oxiriga ed qo‘shasan."
+    ],
+    "right": "Zo‘r, helpt! O‘tgan yakshanbadagi ishga ed qo‘shding.",
+    "wrong": "Hechqisi yo‘q, birga o‘ylaymiz. Bu ish hozirmi yoki o‘tib ketganmi?",
+    "distractors": [
+     {
+      "answer": "help",
+      "misconception": "present-for-past",
+      "feedback": "Help hozirgi yoki har kungi ish uchun. O‘tgan yakshanbadagi ishga helpt deysan."
+     },
+     {
+      "answer": "helping",
+      "misconception": "ing-for-past",
+      "feedback": "Helping hozir bo‘layotgan ish uchun. O‘tgan ish uchun helpt deysan."
+     }
+    ],
+    "english": [
+     {
+      "word": "help",
+      "say": "help"
+     },
+     {
+      "word": "helped",
+      "say": "helpt"
+     },
+     {
+      "word": "helping",
+      "say": "helping"
+     },
+     {
+      "word": "last Sunday",
+      "say": "last Sandey"
+     },
+     {
+      "word": "played",
+      "say": "pleyd"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "ed-a2"
+   },
+   {
+    "kind": "write",
+    "id": "ed-went",
+    "text": "Bir sir: ba’zi fe’llar ed olmaydi, butunlay o‘zgaradi! Gou, ya’ni bormoq, uent bo‘ladi.",
+    "english": [
+     {
+      "word": "go",
+      "say": "gou"
+     },
+     {
+      "word": "went",
+      "say": "uent"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "ed-ate",
+    "text": "Iit, ya’ni yemoq, eyt bo‘ladi. Bunday ayyor fe’llarni yodlab olasan.",
+    "english": [
+     {
+      "word": "eat",
+      "say": "iit"
+     },
+     {
+      "word": "ate",
+      "say": "eyt"
+     }
+    ]
+   },
+   {
+    "kind": "ask",
+    "id": "ed-ask-went",
+    "text": "Kecha maktabga bording. Bo‘sh joyga nima qo‘yasan?",
+    "expect": {
+     "kind": "choice",
+     "answer": "went",
+     "choices": [
+      "goed",
+      "went",
+      "go"
+     ],
+     "prompt": "I ___ to school."
+    },
+    "answerMode": "choice",
+    "skills": [
+     "en-past-simple"
+    ],
+    "hints": [
+     "Gou ayyor fe’l: u ed olmaydi.",
+     "Doskaga qara: gou, uent."
+    ],
+    "right": "Ofarin, uent! Ayyor fe’lni darrov eslading.",
+    "wrong": "Hechqisi yo‘q, birga topamiz. Gou oddiy fe’lmi yoki ayyormi?",
+    "distractors": [
+     {
+      "answer": "goed",
+      "misconception": "ed-on-irregular",
+      "feedback": "Ko‘p fe’lga ed qo‘shiladi, lekin gou ayyor. U uent bo‘ladi."
+     },
+     {
+      "answer": "go",
+      "misconception": "present-for-past",
+      "feedback": "Gou hozirgi yoki har kungi ish uchun. Kecha bo‘lgan ishga uent deysan."
+     }
+    ],
+    "english": [
+     {
+      "word": "go",
+      "say": "gou"
+     },
+     {
+      "word": "went",
+      "say": "uent"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "ed-a3"
+   },
+   {
+    "kind": "write",
+    "id": "ed-saw",
+    "text": "Yana bittasi: si, ya’ni ko‘rmoq, so bo‘ladi.",
+    "english": [
+     {
+      "word": "see",
+      "say": "si"
+     },
+     {
+      "word": "saw",
+      "say": "so"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "ed-had",
+    "text": "Hev ham ayyor fe’l: u hed bo‘ladi. Doskadagi gapni o‘qi: kuning ajoyib o‘tdi!",
+    "english": [
+     {
+      "word": "have",
+      "say": "hev"
+     },
+     {
+      "word": "had",
+      "say": "hed"
+     }
+    ]
+   },
+   {
+    "kind": "ask",
+    "id": "ed-ask-saw",
+    "text": "Kecha ko‘chada mushuk ko‘rding. Bo‘sh joyga nima qo‘yasan?",
+    "expect": {
+     "kind": "choice",
+     "answer": "saw",
+     "choices": [
+      "see",
+      "saw",
+      "sawed"
+     ],
+     "prompt": "I ___ a cat."
+    },
+    "answerMode": "choice",
+    "skills": [
+     "en-past-simple"
+    ],
+    "hints": [
+     "Si ham ayyor fe’l: u ed olmaydi.",
+     "Doskaga qara: si, so."
+    ],
+    "right": "Juda yaxshi, so! Kecha mushuk ko‘rding.",
+    "wrong": "Hechqisi yo‘q, birga o‘ylaymiz. Bu ish kecha bo‘lganmi yoki hozirmi?",
+    "distractors": [
+     {
+      "answer": "see",
+      "misconception": "present-for-past",
+      "feedback": "Si hozirgi yoki har kungi ish uchun. Kecha bo‘lgan ishga so deysan."
+     },
+     {
+      "answer": "sawed",
+      "misconception": "double-past",
+      "feedback": "So allaqachon o‘tgan zamon, unga ed kerak emas. Bitta so yetadi."
+     }
+    ],
+    "english": [
+     {
+      "word": "see",
+      "say": "si"
+     },
+     {
+      "word": "saw",
+      "say": "so"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "ed-a4"
+   },
+   {
+    "kind": "write",
+    "id": "ed-dlg",
+    "text": "Kichik sahna: Aziz Malikadan dam olish kuni haqida so‘rayapti. Malika Buxoroga borgan."
+   },
+   {
+    "kind": "ask",
+    "id": "ed-ask-dlg",
+    "text": "Aziz so‘rayapti: uot did yu du, ya’ni nima qilding? Malika Buxoroga borgan, nima deydi?",
+    "expect": {
+     "kind": "choice",
+     "answer": "went",
+     "choices": [
+      "went",
+      "wented",
+      "go"
+     ],
+     "prompt": "M: I ___ to Bukhara."
+    },
+    "answerMode": "choice",
+    "skills": [
+     "en-past-simple"
+    ],
+    "hints": [
+     "Malika o‘tib ketgan ish haqida gapiryapti: gou ayyor fe’l.",
+     "Bitta so‘z kifoya: uent."
+    ],
+    "right": "Ana shunaqa, uent! Malika Buxoroga borgan.",
+    "wrong": "Hechqisi yo‘q, birga topamiz. Gou o‘tgan zamonda nima bo‘ladi?",
+    "distractors": [
+     {
+      "answer": "wented",
+      "misconception": "double-past",
+      "feedback": "Uent allaqachon o‘tgan zamon, unga ed qo‘shilmaydi. Bitta uent yetadi."
+     },
+     {
+      "answer": "go",
+      "misconception": "present-for-past",
+      "feedback": "Gou hozirgi yoki har kungi ish uchun. O‘tib ketgan ish uchun uent deysan."
+     }
+    ],
+    "english": [
+     {
+      "word": "What did you do",
+      "say": "uot did yu du"
+     },
+     {
+      "word": "go",
+      "say": "gou"
+     },
+     {
+      "word": "went",
+      "say": "uent"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "ed-a5"
+   },
+   {
+    "kind": "write",
+    "id": "ed-recap",
+    "text": "Eslab qol: har kungi ish va kechagi ish boshqacha. Ko‘p fe’lga ed, ayyorlarini esa yodlaysan."
+   },
+   {
+    "kind": "write",
+    "id": "ed-p",
+    "text": "Endi o‘zing. Hammasi kecha bo‘lgan, uchta tez savol!"
+   },
+   {
+    "kind": "ask",
+    "id": "ed-ask-p1",
+    "text": "Kecha xonangni yig‘ishtirding: klin, ya’ni tozalamoq. Nima qo‘yasan?",
+    "expect": {
+     "kind": "choice",
+     "answer": "cleaned",
+     "choices": [
+      "cleaning",
+      "cleaned",
+      "clean"
+     ],
+     "prompt": "I ___ my room."
+    },
+    "answerMode": "choice",
+    "skills": [
+     "en-past-simple"
+    ],
+    "hints": [
+     "Doskada yesterdey bor: demak ish o‘tib ketgan.",
+     "Klin oddiy fe’l: oxiriga ed qo‘shasan."
+    ],
+    "right": "Barakalla, klind! Oddiy fe’lga ed qo‘shding.",
+    "wrong": "Hechqisi yo‘q, birga o‘ylaymiz. Doskada yesterdey turibdi, bu qachon?",
+    "distractors": [
+     {
+      "answer": "clean",
+      "misconception": "present-for-past",
+      "feedback": "Klin hozirgi yoki har kungi ish uchun. Kecha bo‘lgan ishga klind deysan."
+     },
+     {
+      "answer": "cleaning",
+      "misconception": "ing-for-past",
+      "feedback": "Klining hozir bo‘layotgan ish uchun. Kecha bo‘lgan ishga klind deysan."
+     }
+    ],
+    "english": [
+     {
+      "word": "clean",
+      "say": "klin"
+     },
+     {
+      "word": "cleaned",
+      "say": "klind"
+     },
+     {
+      "word": "cleaning",
+      "say": "klining"
+     },
+     {
+      "word": "yesterday",
+      "say": "yesterdey"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "ed-p1-done"
+   },
+   {
+    "kind": "ask",
+    "id": "ed-ask-p2",
+    "text": "Kecha olma yeding. Bo‘sh joyga nima qo‘yasan?",
+    "expect": {
+     "kind": "choice",
+     "answer": "ate",
+     "choices": [
+      "eat",
+      "eated",
+      "ate"
+     ],
+     "prompt": "I ___ an apple."
+    },
+    "answerMode": "choice",
+    "skills": [
+     "en-past-simple"
+    ],
+    "hints": [
+     "Iit ayyor fe’l: u ed olmaydi.",
+     "Iit o‘tgan zamonda eyt bo‘ladi."
+    ],
+    "right": "Topding, eyt! Ayyor fe’lni yodda tutding.",
+    "wrong": "Hechqisi yo‘q, birga topamiz. Iit oddiy fe’lmi yoki ayyormi?",
+    "distractors": [
+     {
+      "answer": "eated",
+      "misconception": "ed-on-irregular",
+      "feedback": "Iit ayyor fe’l, unga ed qo‘shilmaydi. U eyt bo‘ladi."
+     },
+     {
+      "answer": "eat",
+      "misconception": "present-for-past",
+      "feedback": "Iit hozirgi yoki har kungi ish uchun. Kecha bo‘lgan ishga eyt deysan."
+     }
+    ],
+    "english": [
+     {
+      "word": "eat",
+      "say": "iit"
+     },
+     {
+      "word": "ate",
+      "say": "eyt"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "ed-p2-done"
+   },
+   {
+    "kind": "ask",
+    "id": "ed-ask-p3",
+    "text": "Kecha oilang bilan kuning ajoyib o‘tdi. Bo‘sh joyga nima qo‘yasan?",
+    "expect": {
+     "kind": "choice",
+     "answer": "had",
+     "choices": [
+      "had",
+      "have",
+      "haved"
+     ],
+     "prompt": "We ___ a great day."
+    },
+    "answerMode": "choice",
+    "skills": [
+     "en-past-simple"
+    ],
+    "hints": [
+     "Hev ham ayyor fe’l: u ed olmaydi.",
+     "Ay hed e greyt dey gapini esla."
+    ],
+    "right": "Zo‘r, hed! Endi kechagi kuning haqida gapira olasan.",
+    "wrong": "Hechqisi yo‘q, birga o‘ylaymiz. Bu kun o‘tib ketganmi yoki hozirmi?",
+    "distractors": [
+     {
+      "answer": "have",
+      "misconception": "present-for-past",
+      "feedback": "Hev hozirgi ish uchun. Kechagi kun haqida hed deysan."
+     },
+     {
+      "answer": "haved",
+      "misconception": "ed-on-irregular",
+      "feedback": "Hev ayyor fe’l, unga ed qo‘shilmaydi. U hed bo‘ladi."
+     }
+    ],
+    "english": [
+     {
+      "word": "have",
+      "say": "hev"
+     },
+     {
+      "word": "had",
+      "say": "hed"
+     },
+     {
+      "word": "I had a great day",
+      "say": "ay hed e greyt dey"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "ed-p3-done"
+   },
+   {
+    "kind": "converse",
+    "id": "ed-talk",
+    "intro": "Endi men bilan inglizcha gaplash! Kecha nima qilganingni so‘rayman.",
+    "goal_uz": "Bola kecha va o‘tgan yakshanba nima qilganini o‘tgan zamon fe’llari bilan aytadi.",
+    "level": "A1",
+    "vocabulary": [
+     "yesterday",
+     "last Sunday",
+     "played",
+     "watched",
+     "visited",
+     "helped",
+     "cleaned",
+     "went",
+     "ate",
+     "saw",
+     "had",
+     "football",
+     "a film",
+     "Grandma",
+     "school",
+     "an apple",
+     "a great day",
+     "What did you do?",
+     "yes",
+     "no"
+    ],
+    "turns": [
+     {
+      "id": "yesterday",
+      "ask": {
+       "en": "What did you do yesterday?",
+       "say": "uot did yu du yesterdey?",
+       "uz": "Kecha nima qilding?"
+      },
+      "accept": [
+       "i played {any}",
+       "i watched {any}",
+       "i went {any}",
+       "i helped {any}",
+       "i visited {any}",
+       "i cleaned {any}",
+       "i ate {any}",
+       "i saw {any}",
+       "i had {any}"
+      ],
+      "traps": [
+       {
+        "said": "i play",
+        "mistake": "present-for-past",
+        "recast": {
+         "en": "Oh, you played! Yesterday, played.",
+         "say": "ou, yu pleyd! yesterdey, pleyd.",
+         "uz": "Ha, sen o‘ynading! Kecha, demak pleyd."
+        },
+        "fix": "I played football."
+       },
+       {
+        "said": "i go",
+        "mistake": "present-for-past",
+        "recast": {
+         "en": "Oh, you went! Yesterday, went.",
+         "say": "ou, yu uent! yesterdey, uent.",
+         "uz": "Ha, sen bording! Kecha, demak uent."
+        },
+        "fix": "I went to school."
+       },
+       {
+        "said": "i goed",
+        "mistake": "ed-on-irregular",
+        "recast": {
+         "en": "Oh, you went! Go, went.",
+         "say": "ou, yu uent! gou, uent.",
+         "uz": "Ha, sen bording! Gou, uent."
+        },
+        "fix": "I went to school."
+       }
+      ],
+      "react": {
+       "en": "Nice! I watched a film yesterday.",
+       "say": "nays! ay uochd e film yesterdey.",
+       "uz": "Zo‘r! Men esa kecha kino ko‘rdim."
+      },
+      "hint_uz": "Kecha nima qilding? Ay pleyd futbol yoki ay uochd e film de.",
+      "starters": [
+       "I played football.",
+       "I watched a film."
+      ],
+      "model": {
+       "en": "I played football yesterday.",
+       "say": "ay pleyd futbol yesterdey",
+       "uz": "Kecha futbol o‘ynadim."
+      }
+     },
+     {
+      "id": "sunday",
+      "ask": {
+       "en": "Did you visit Grandma last Sunday?",
+       "say": "did yu vizit grenma last Sandey?",
+       "uz": "O‘tgan yakshanba buvingnikiga bordingmi?"
+      },
+      "accept": [
+       "no i did not",
+       "no",
+       "yes i visited {any}",
+       "i visited {any}",
+       "yes i did",
+       "yes"
+      ],
+      "traps": [
+       {
+        "said": "i visit",
+        "mistake": "present-for-past",
+        "recast": {
+         "en": "Oh, you visited Grandma! Nice.",
+         "say": "ou, yu vizitid grenma! nays.",
+         "uz": "Ha, buvingnikiga bording! Zo‘r."
+        },
+        "fix": "I visited Grandma."
+       }
+      ],
+      "react": {
+       "en": "How nice! I visited my grandma too.",
+       "say": "hau nays! ay vizitid may grenma tu.",
+       "uz": "Qanday yaxshi! Men ham buvimnikiga bordim."
+      },
+      "no": {
+       "en": "Okay! I helped my mum last Sunday.",
+       "say": "okey! ay helpt may mam last Sandey.",
+       "uz": "Mayli! Men o‘tgan yakshanba onamga yordam berdim."
+      },
+      "hint_uz": "Ha bo‘lsa: yes, ay vizitid grenma. Yo‘q bo‘lsa: nou.",
+      "starters": [
+       "Yes, I visited Grandma.",
+       "No."
+      ],
+      "model": {
+       "en": "Yes, I visited Grandma.",
+       "say": "yes, ay vizitid grenma",
+       "uz": "Ha, buvimnikiga bordim."
+      }
+     },
+     {
+      "id": "ate",
+      "ask": {
+       "en": "What did you eat yesterday?",
+       "say": "uot did yu iit yesterdey?",
+       "uz": "Kecha nima yeding?"
+      },
+      "accept": [
+       "i ate {any}",
+       "ate {any}"
+      ],
+      "traps": [
+       {
+        "said": "i eat",
+        "mistake": "present-for-past",
+        "recast": {
+         "en": "Oh, you ate {any|plov}! Eat, ate.",
+         "say": "ou, yu eyt {any|plov}! iit, eyt.",
+         "uz": "Ha, sen yeding! Iit, eyt."
+        },
+        "fix": "I ate plov."
+       },
+       {
+        "said": "i eated",
+        "mistake": "ed-on-irregular",
+        "recast": {
+         "en": "Oh, you ate {any|plov}! Not eated: ate.",
+         "say": "ou, yu eyt {any|plov}! not itid: eyt.",
+         "uz": "Ha, sen yeding! Itid emas, eyt."
+        },
+        "fix": "I ate plov."
+       }
+      ],
+      "react": {
+       "en": "Yum! I ate {any|plov} too.",
+       "say": "yam! ay eyt {any|plov} tu.",
+       "uz": "Mazali! Men ham yedim."
+      },
+      "hint_uz": "Ay eyt, keyin taomning nomi: ay eyt plov.",
+      "starters": [
+       "I ate plov.",
+       "I ate an apple."
+      ],
+      "model": {
+       "en": "I ate plov.",
+       "say": "ay eyt plov",
+       "uz": "Men osh yedim."
+      }
+     }
+    ],
+    "maxTurns": 7,
+    "success": {
+     "minAnswered": 2,
+     "mustUse": []
+    },
+    "outro": "Zo‘r suhbat bo‘ldi! Darsga qaytamiz."
+   },
+   {
+    "kind": "say",
+    "id": "ed-bye",
+    "text": "Ofarin! Endi kecha nima qilganingni do‘stingga inglizcha aytib bera olasan.",
     "emotion": "excited",
     "gesture": "celebrate",
     "look": "learner"
@@ -1718,9 +3686,1913 @@
     "id": "el-p3-done"
    },
    {
+    "kind": "converse",
+    "id": "el-talk",
+    "intro": "Endi sanab gaplashamiz! Men so‘rayman, sen inglizcha javob ber.",
+    "goal_uz": "Bola son bilan ko‘plikdagi so‘zni aytadi: tu buks, sri kets.",
+    "level": "pre-A1",
+    "vocabulary": [
+     "one",
+     "two",
+     "three",
+     "four",
+     "five",
+     "ten",
+     "twenty",
+     "book",
+     "books",
+     "cat",
+     "cats",
+     "dog",
+     "dogs",
+     "pupils",
+     "I have",
+     "yes",
+     "no"
+    ],
+    "turns": [
+     {
+      "id": "books",
+      "ask": {
+       "en": "How many books are in your bag?",
+       "say": "hau meni buks ar in yor beg?",
+       "uz": "Sumkangda nechta kitob bor?"
+      },
+      "accept": [
+       "{number} books",
+       "{number}",
+       "one book"
+      ],
+      "traps": [
+       {
+        "said": "two book",
+        "mistake": "singular-for-plural",
+        "recast": {
+         "en": "Oh, {number|two} books! Nice.",
+         "say": "ou, {number|tu} buks! nays.",
+         "uz": "Ha, bir nechta kitob! Oxirida s."
+        },
+        "fix": "{number|Two} books."
+       },
+       {
+        "said": "three book",
+        "mistake": "singular-for-plural",
+        "recast": {
+         "en": "Oh, {number|two} books! Nice.",
+         "say": "ou, {number|tu} buks! nays.",
+         "uz": "Ha, bir nechta kitob! Oxirida s."
+        },
+        "fix": "{number|Two} books."
+       },
+       {
+        "said": "four book",
+        "mistake": "singular-for-plural",
+        "recast": {
+         "en": "Oh, {number|two} books! Nice.",
+         "say": "ou, {number|tu} buks! nays.",
+         "uz": "Ha, bir nechta kitob! Oxirida s."
+        },
+        "fix": "{number|Two} books."
+       },
+       {
+        "said": "five book",
+        "mistake": "singular-for-plural",
+        "recast": {
+         "en": "Oh, {number|two} books! Nice.",
+         "say": "ou, {number|tu} buks! nays.",
+         "uz": "Ha, bir nechta kitob! Oxirida s."
+        },
+        "fix": "{number|Two} books."
+       },
+       {
+        "said": "six book",
+        "mistake": "singular-for-plural",
+        "recast": {
+         "en": "Oh, {number|two} books! Nice.",
+         "say": "ou, {number|tu} buks! nays.",
+         "uz": "Ha, bir nechta kitob! Oxirida s."
+        },
+        "fix": "{number|Two} books."
+       }
+      ],
+      "react": {
+       "en": "{number|Five} books! You are a good pupil.",
+       "say": "{number|fayv} buks! yu ar e gud pyupil.",
+       "uz": "Shuncha kitob! Sen yaxshi o‘quvchisan."
+      },
+      "hint_uz": "Son va so‘z, oxirida s: tu buks.",
+      "starters": [
+       "Two books.",
+       "Three books."
+      ],
+      "model": {
+       "en": "Three books.",
+       "say": "sri buks",
+       "uz": "Uchta kitob."
+      }
+     },
+     {
+      "id": "pets",
+      "ask": {
+       "en": "Do you have cats or dogs?",
+       "say": "du yu hev kets or dogz?",
+       "uz": "Mushuk yoki iting bormi?"
+      },
+      "accept": [
+       "no",
+       "i have {number} {any}",
+       "i have a {any}",
+       "a {any}",
+       "cats",
+       "dogs"
+      ],
+      "traps": [
+       {
+        "said": "two cat",
+        "mistake": "singular-for-plural",
+        "recast": {
+         "en": "Oh, two cats! I like cats.",
+         "say": "ou, tu kets! ay layk kets.",
+         "uz": "Ha, ikkita mushuk! Oxirida s."
+        },
+        "fix": "I have two cats."
+       }
+      ],
+      "react": {
+       "en": "Cool! I like animals too.",
+       "say": "kul! ay layk enimalz tu.",
+       "uz": "Zo‘r! Men ham hayvonlarni yaxshi ko‘raman."
+      },
+      "no": {
+       "en": "Okay! Maybe a fish one day?",
+       "say": "okey! meybi e fish uan dey?",
+       "uz": "Mayli! Balki bir kun baliq?"
+      },
+      "hint_uz": "Bitta bo‘lsa e ket, ko‘p bo‘lsa tu kets.",
+      "starters": [
+       "I have a cat.",
+       "I have two dogs.",
+       "No."
+      ],
+      "model": {
+       "en": "I have a cat.",
+       "say": "ay hev e ket",
+       "uz": "Mening mushugim bor."
+      }
+     },
+     {
+      "id": "class",
+      "ask": {
+       "en": "How many pupils are in your class?",
+       "say": "hau meni pyupilz ar in yor klas?",
+       "uz": "Sinfingda nechta o‘quvchi bor?"
+      },
+      "accept": [
+       "{number} pupils",
+       "{number}"
+      ],
+      "traps": [],
+      "react": {
+       "en": "{number|Twenty} pupils! A big class.",
+       "say": "{number|tuenti} pyupilz! e big klas.",
+       "uz": "Shuncha o‘quvchi! Katta sinf."
+      },
+      "hint_uz": "Sonni ayt, keyin pyupilz: tuenti pyupilz.",
+      "starters": [
+       "Twenty pupils.",
+       "Thirty pupils."
+      ],
+      "model": {
+       "en": "Twenty pupils.",
+       "say": "tuenti pyupilz",
+       "uz": "Yigirmata o‘quvchi."
+      }
+     }
+    ],
+    "maxTurns": 6,
+    "success": {
+     "minAnswered": 2,
+     "mustUse": []
+    },
+    "outro": "Ofarin! Darsga qaytamiz."
+   },
+   {
     "kind": "say",
     "id": "el-bye",
     "text": "Ofarin! Endi sumkangdagi hamma narsani inglizcha sanay olasan.",
+    "emotion": "excited",
+    "gesture": "celebrate",
+    "look": "learner"
+   }
+  ]
+ },
+ "en-present-continuous": {
+  "id": "path-en-present-continuous",
+  "skillId": "en-present-continuous",
+  "title": "Present Continuous: I am playing",
+  "skills": [
+   "en-present-continuous",
+   "en-to-be"
+  ],
+  "steps": [
+   {
+    "kind": "say",
+    "id": "ec-hello",
+    "text": "Salom, men {tutor}! Bugun hozir nima qilayotganingni inglizcha aytishni o‘rganasan.",
+    "emotion": "happy",
+    "gesture": "wave",
+    "look": "learner"
+   },
+   {
+    "kind": "say",
+    "id": "ec-hook",
+    "text": "Tasavvur qil: do‘sting qo‘ng‘iroq qilib, nima qilyapsan deb so‘radi. Sen esa hozir kitob o‘qiyapsan!",
+    "emotion": "thinking",
+    "gesture": "think",
+    "look": "learner"
+   },
+   {
+    "kind": "write",
+    "id": "ec-iam",
+    "text": "Inglizcha shunday deysan: ay em riding. Ya’ni men hozir o‘qiyapman.",
+    "english": [
+     {
+      "word": "I am reading",
+      "say": "ay em riding"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "ec-parts",
+    "text": "Siri ikki bo‘lakda: avval em, keyin fe’l oxiriga ing. Ikkalasi ham kerak!",
+    "english": [
+     {
+      "word": "am",
+      "say": "em"
+     },
+     {
+      "word": "ing",
+      "say": "ing"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "ec-q1",
+    "text": "Endi sen. Hozir futbol o‘ynayapsan, doskadagi gapni to‘ldir."
+   },
+   {
+    "kind": "ask",
+    "id": "ec-ask-am",
+    "text": "Futbol o‘ynayapsan, aynan hozir. Bo‘sh joyga nima qo‘yasan?",
+    "expect": {
+     "kind": "choice",
+     "answer": "am playing",
+     "choices": [
+      "playing",
+      "am playing",
+      "am play"
+     ],
+     "prompt": "I ___ football."
+    },
+    "answerMode": "choice",
+    "skills": [
+     "en-present-continuous"
+    ],
+    "hints": [
+     "Ikkita bo‘lak kerak: em va ing.",
+     "Ay em pleying: ikkala bo‘lak ham joyida."
+    ],
+    "right": "Barakalla, ay em pleying! Ikkala bo‘lakni ham qo‘yding.",
+    "wrong": "Hechqisi yo‘q, birga topamiz. Doskadagi ay em riding gapiga qara.",
+    "distractors": [
+     {
+      "answer": "playing",
+      "misconception": "continuous-no-be",
+      "feedback": "Pleying yolg‘iz qolibdi, oldida em yo‘q. Inglizchada u tushib qolmaydi."
+     },
+     {
+      "answer": "am play",
+      "misconception": "continuous-no-ing",
+      "feedback": "Em joyida, lekin fe’lning oxiri qani? Hozirgi ish uchun pleying deysan."
+     }
+    ],
+    "english": [
+     {
+      "word": "am playing",
+      "say": "em pleying"
+     },
+     {
+      "word": "playing",
+      "say": "pleying"
+     },
+     {
+      "word": "am",
+      "say": "em"
+     },
+     {
+      "word": "ing",
+      "say": "ing"
+     },
+     {
+      "word": "I am reading",
+      "say": "ay em riding"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "ec-a1"
+   },
+   {
+    "kind": "write",
+    "id": "ec-she",
+    "text": "Endi opang haqida gapir. U bitta odam, shuning uchun iz: shi iz pleying.",
+    "english": [
+     {
+      "word": "She is playing",
+      "say": "shi iz pleying"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "ec-he",
+    "text": "Akang esa kitob o‘qiyapti: hi iz riding. Endi sen davom et!",
+    "english": [
+     {
+      "word": "He is reading",
+      "say": "hi iz riding"
+     }
+    ]
+   },
+   {
+    "kind": "ask",
+    "id": "ec-ask-is",
+    "text": "Singling raqsga tushyapti: shi, bo‘sh joy, densing. Nima qo‘yasan?",
+    "expect": {
+     "kind": "choice",
+     "answer": "is",
+     "choices": [
+      "are",
+      "is",
+      "am"
+     ],
+     "prompt": "She ___ dancing."
+    },
+    "answerMode": "choice",
+    "skills": [
+     "en-present-continuous",
+     "en-to-be"
+    ],
+    "hints": [
+     "Shi, bu singling: bitta odam.",
+     "Bitta odam haqida doim iz."
+    ],
+    "right": "Zo‘r, iz! Singling bitta odam, shuning uchun iz.",
+    "wrong": "Hechqisi yo‘q, birga o‘ylaymiz. Shi bitta odammi yoki ko‘pmi?",
+    "distractors": [
+     {
+      "answer": "are",
+      "misconception": "are-with-singular",
+      "feedback": "Ar ko‘p odam uchun. Singling esa bitta, unga iz."
+     },
+     {
+      "answer": "am",
+      "misconception": "am-with-other-pronouns",
+      "feedback": "Em faqat o‘zing haqingda. Singling haqida iz deysan."
+     }
+    ],
+    "english": [
+     {
+      "word": "She",
+      "say": "shi"
+     },
+     {
+      "word": "dancing",
+      "say": "densing"
+     },
+     {
+      "word": "is",
+      "say": "iz"
+     },
+     {
+      "word": "are",
+      "say": "ar"
+     },
+     {
+      "word": "am",
+      "say": "em"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "ec-a2"
+   },
+   {
+    "kind": "write",
+    "id": "ec-they",
+    "text": "Ko‘p odam bo‘lsa-chi? Unda ar: zey ar raning.",
+    "english": [
+     {
+      "word": "They are running",
+      "say": "zey ar raning"
+     }
+    ]
+   },
+   {
+    "kind": "ask",
+    "id": "ec-ask-are",
+    "text": "Sen va do‘stlaring suzyapsizlar: ui, bo‘sh joy, suiming. Nima qo‘yasan?",
+    "expect": {
+     "kind": "choice",
+     "answer": "are",
+     "choices": [
+      "is",
+      "am",
+      "are"
+     ],
+     "prompt": "We ___ swimming."
+    },
+    "answerMode": "choice",
+    "skills": [
+     "en-present-continuous",
+     "en-to-be"
+    ],
+    "hints": [
+     "Ui, bu biz: sen va do‘stlaring.",
+     "Ko‘p odam bo‘lsa, doim ar."
+    ],
+    "right": "Ana shunaqa, ar! Sen va do‘stlaring ko‘pchiliksiz.",
+    "wrong": "Hechqisi yo‘q, birga o‘ylaymiz. Ui bitta odammi yoki ko‘pmi?",
+    "distractors": [
+     {
+      "answer": "is",
+      "misconception": "is-for-all",
+      "feedback": "Iz bitta odam uchun. Ui esa ko‘p: sen va do‘stlaring."
+     },
+     {
+      "answer": "am",
+      "misconception": "am-with-other-pronouns",
+      "feedback": "Em faqat sen bir o‘zing bo‘lganda. Ko‘pchilik bilan ar."
+     }
+    ],
+    "english": [
+     {
+      "word": "We",
+      "say": "ui"
+     },
+     {
+      "word": "swimming",
+      "say": "suiming"
+     },
+     {
+      "word": "are",
+      "say": "ar"
+     },
+     {
+      "word": "is",
+      "say": "iz"
+     },
+     {
+      "word": "am",
+      "say": "em"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "ec-a3"
+   },
+   {
+    "kind": "write",
+    "id": "ec-make",
+    "text": "Ehtiyot bo‘l, ayyor fe’llar ham bor! Meyk oxiridagi e tushib qoladi: meyking.",
+    "english": [
+     {
+      "word": "make",
+      "say": "meyk"
+     },
+     {
+      "word": "making",
+      "say": "meyking"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "ec-run",
+    "text": "Ran esa boshqacha: oxirgi n ikki marta yoziladi, raning. Endi sen sinab ko‘r!",
+    "english": [
+     {
+      "word": "run",
+      "say": "ran"
+     },
+     {
+      "word": "running",
+      "say": "raning"
+     }
+    ]
+   },
+   {
+    "kind": "ask",
+    "id": "ec-ask-write",
+    "text": "Rayt, ya’ni yozmoq. Hozir yozyapman, qanday bo‘ladi?",
+    "expect": {
+     "kind": "choice",
+     "answer": "writing",
+     "choices": [
+      "writeing",
+      "writing",
+      "write"
+     ],
+     "prompt": "write + ing = ?"
+    },
+    "answerMode": "choice",
+    "skills": [
+     "en-present-continuous"
+    ],
+    "hints": [
+     "Meyking so‘zini esla: oxirgi e nima bo‘ldi?",
+     "E tushib qoladi, keyin ing qo‘shasan."
+    ],
+    "right": "Ofarin, rayting! Oxirgi e tushib qoldi.",
+    "wrong": "Hechqisi yo‘q, birga topamiz. Rayt so‘zining oxirgi harfiga qara.",
+    "distractors": [
+     {
+      "answer": "writeing",
+      "misconception": "ing-keep-silent-e",
+      "feedback": "E ni qoldirding, lekin u tushib qoladi. Meyking kabi: rayting."
+     },
+     {
+      "answer": "write",
+      "misconception": "continuous-no-ing",
+      "feedback": "Bu fe’lning o‘zi, unda ing yo‘q. Hozirgi ish uchun rayting."
+     }
+    ],
+    "english": [
+     {
+      "word": "write",
+      "say": "rayt"
+     },
+     {
+      "word": "writing",
+      "say": "rayting"
+     },
+     {
+      "word": "making",
+      "say": "meyking"
+     },
+     {
+      "word": "ing",
+      "say": "ing"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "ec-a4"
+   },
+   {
+    "kind": "write",
+    "id": "ec-every",
+    "text": "Endi farqiga qara. Har kuni qiladigan ishingda ing yo‘q: ay pley, evri dey.",
+    "english": [
+     {
+      "word": "I play",
+      "say": "ay pley"
+     },
+     {
+      "word": "every day",
+      "say": "evri dey"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "ec-now",
+    "text": "Aynan hozir o‘ynayotgan bo‘lsang esa: ay em pleying, nau.",
+    "english": [
+     {
+      "word": "I am playing",
+      "say": "ay em pleying"
+     },
+     {
+      "word": "now",
+      "say": "nau"
+     }
+    ]
+   },
+   {
+    "kind": "ask",
+    "id": "ec-ask-now",
+    "text": "Luk, ya’ni qara: Aziz aynan hozir yuguryapti! Qaysi javob to‘g‘ri?",
+    "expect": {
+     "kind": "choice",
+     "answer": "is running",
+     "choices": [
+      "runs",
+      "is running",
+      "running"
+     ],
+     "prompt": "Look! He ___."
+    },
+    "answerMode": "choice",
+    "skills": [
+     "en-present-continuous"
+    ],
+    "hints": [
+     "Luk degani: bu ish aynan hozir bo‘lyapti.",
+     "Hozirgi ish uchun iz raning."
+    ],
+    "right": "Topding, iz raning! Luk so‘zi hozirni bildiradi.",
+    "wrong": "Hechqisi yo‘q, birga o‘ylaymiz. Bu ish har kuni bo‘ladimi yoki aynan hozirmi?",
+    "distractors": [
+     {
+      "answer": "runs",
+      "misconception": "simple-for-now",
+      "feedback": "Ranz har kungi ish uchun. Aziz esa aynan hozir yuguryapti: iz raning."
+     },
+     {
+      "answer": "running",
+      "misconception": "continuous-no-be",
+      "feedback": "Raning oldida kichkina so‘z tushib qoldi. Aziz bitta, unga iz raning."
+     }
+    ],
+    "english": [
+     {
+      "word": "Look",
+      "say": "luk"
+     },
+     {
+      "word": "is running",
+      "say": "iz raning"
+     },
+     {
+      "word": "runs",
+      "say": "ranz"
+     },
+     {
+      "word": "running",
+      "say": "raning"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "ec-a5"
+   },
+   {
+    "kind": "write",
+    "id": "ec-dlg",
+    "text": "Endi kichik sahna: Aziz Malikaga qo‘ng‘iroq qilyapti. Malika uyda kitob o‘qiyapti."
+   },
+   {
+    "kind": "ask",
+    "id": "ec-ask-dlg",
+    "text": "Aziz so‘rayapti: uot ar yu duing, ya’ni nima qilyapsan? Malika kitob o‘qiyapti, nima deydi?",
+    "expect": {
+     "kind": "choice",
+     "answer": "am reading",
+     "choices": [
+      "am reading",
+      "reading",
+      "am read"
+     ],
+     "prompt": "M: I ___."
+    },
+    "answerMode": "choice",
+    "skills": [
+     "en-present-continuous"
+    ],
+    "hints": [
+     "Malika o‘zi haqida gapiryapti, aynan hozir.",
+     "Em va ing ikkalasi kerak: ay em riding."
+    ],
+    "right": "Juda yaxshi, ay em riding! Malika hozir kitob o‘qiyapti.",
+    "wrong": "Hechqisi yo‘q, birga topamiz. Malika o‘zi haqida, hozirgi ish haqida gapiryapti.",
+    "distractors": [
+     {
+      "answer": "reading",
+      "misconception": "continuous-no-be",
+      "feedback": "Riding oldida kichkina so‘z tushib qoldi. Malika o‘zi haqida: ay em riding."
+     },
+     {
+      "answer": "am read",
+      "misconception": "continuous-no-ing",
+      "feedback": "Kichkina so‘z joyida, lekin rid oxirida ing yo‘q. Hozirgi ish uchun em riding."
+     }
+    ],
+    "english": [
+     {
+      "word": "What are you doing",
+      "say": "uot ar yu duing"
+     },
+     {
+      "word": "am reading",
+      "say": "em riding"
+     },
+     {
+      "word": "reading",
+      "say": "riding"
+     },
+     {
+      "word": "read",
+      "say": "rid"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "ec-a6"
+   },
+   {
+    "kind": "write",
+    "id": "ec-recap",
+    "text": "Eslab qol: hozirgi ish uchun ikki bo‘lak kerak. Jadvalni bir marta ovoz chiqarib o‘qi."
+   },
+   {
+    "kind": "write",
+    "id": "ec-p",
+    "text": "Endi o‘zing. Uchta tez savol!"
+   },
+   {
+    "kind": "ask",
+    "id": "ec-ask-p1",
+    "text": "Ukang va singling olma yeyapti: zey, bo‘sh joy, iting. Nima qo‘yasan?",
+    "expect": {
+     "kind": "choice",
+     "answer": "are",
+     "choices": [
+      "is",
+      "are",
+      "am"
+     ],
+     "prompt": "They ___ eating."
+    },
+    "answerMode": "choice",
+    "skills": [
+     "en-present-continuous",
+     "en-to-be"
+    ],
+    "hints": [
+     "Zey, bu ular: ikki kishi.",
+     "Ko‘p odam bo‘lsa, doim ar."
+    ],
+    "right": "Barakalla, zey ar! Ular ikkita.",
+    "wrong": "Hechqisi yo‘q, birga o‘ylaymiz. Zey bitta odammi yoki ko‘pmi?",
+    "distractors": [
+     {
+      "answer": "is",
+      "misconception": "is-for-all",
+      "feedback": "Iz bitta odam uchun. Ukang va singling esa ikkita, demak ar."
+     },
+     {
+      "answer": "am",
+      "misconception": "am-with-other-pronouns",
+      "feedback": "Em faqat o‘zing haqingda. Ular bilan ar keladi."
+     }
+    ],
+    "english": [
+     {
+      "word": "They",
+      "say": "zey"
+     },
+     {
+      "word": "eating",
+      "say": "iting"
+     },
+     {
+      "word": "are",
+      "say": "ar"
+     },
+     {
+      "word": "is",
+      "say": "iz"
+     },
+     {
+      "word": "am",
+      "say": "em"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "ec-p1-done"
+   },
+   {
+    "kind": "ask",
+    "id": "ec-ask-p2",
+    "text": "Suim, ya’ni suzmoq. Hozir suzyapman, qanday yoziladi?",
+    "expect": {
+     "kind": "choice",
+     "answer": "swimming",
+     "choices": [
+      "swiming",
+      "swim",
+      "swimming"
+     ],
+     "prompt": "swim + ing = ?"
+    },
+    "answerMode": "choice",
+    "skills": [
+     "en-present-continuous"
+    ],
+    "hints": [
+     "Raning so‘zini esla: unda nechta n bor?",
+     "Oxirgi m ikki marta yoziladi, keyin ing."
+    ],
+    "right": "Zo‘r, suiming! Ikkita m bilan, xuddi raning kabi.",
+    "wrong": "Hechqisi yo‘q, birga topamiz. Suim so‘zining oxirgi harfiga qara.",
+    "distractors": [
+     {
+      "answer": "swiming",
+      "misconception": "ing-no-double",
+      "feedback": "Ran kabi qisqa so‘zda oxirgi harf ikki marta yoziladi. Shuning uchun ikkita m."
+     },
+     {
+      "answer": "swim",
+      "misconception": "continuous-no-ing",
+      "feedback": "Bu fe’lning o‘zi, unda ing yo‘q. Hozirgi ish uchun suiming."
+     }
+    ],
+    "english": [
+     {
+      "word": "swim",
+      "say": "suim"
+     },
+     {
+      "word": "swimming",
+      "say": "suiming"
+     },
+     {
+      "word": "running",
+      "say": "raning"
+     },
+     {
+      "word": "run",
+      "say": "ran"
+     },
+     {
+      "word": "ing",
+      "say": "ing"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "ec-p2-done"
+   },
+   {
+    "kind": "ask",
+    "id": "ec-ask-p3",
+    "text": "Jim, dadang aynan hozir uxlayapti! Qaysi javob to‘g‘ri?",
+    "expect": {
+     "kind": "choice",
+     "answer": "is sleeping",
+     "choices": [
+      "is sleeping",
+      "sleeping",
+      "sleeps"
+     ],
+     "prompt": "Shh! Dad ___."
+    },
+    "answerMode": "choice",
+    "skills": [
+     "en-present-continuous"
+    ],
+    "hints": [
+     "Bu ish aynan hozir bo‘lyapti.",
+     "Dadang bitta odam, unga iz sliping."
+    ],
+    "right": "Ofarin, iz sliping! Endi sekinroq gapiramiz.",
+    "wrong": "Hechqisi yo‘q, birga o‘ylaymiz. Bu ish aynan hozirmi yoki har kunimi?",
+    "distractors": [
+     {
+      "answer": "sleeps",
+      "misconception": "simple-for-now",
+      "feedback": "Slips har kungi ish uchun. Dadang esa aynan hozir uxlayapti."
+     },
+     {
+      "answer": "sleeping",
+      "misconception": "continuous-no-be",
+      "feedback": "Sliping oldida kichkina so‘z tushib qoldi. Dadang bitta, unga iz sliping."
+     }
+    ],
+    "english": [
+     {
+      "word": "is sleeping",
+      "say": "iz sliping"
+     },
+     {
+      "word": "sleeping",
+      "say": "sliping"
+     },
+     {
+      "word": "sleeps",
+      "say": "slips"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "ec-p3-done"
+   },
+   {
+    "kind": "converse",
+    "id": "ec-talk",
+    "intro": "Endi men bilan inglizcha gaplash! Hozir nima qilayotganingni so‘rayman.",
+    "goal_uz": "Bola hozir bo‘layotgan ishlar haqida am, is, are va -ing bilan javob beradi.",
+    "level": "A1",
+    "vocabulary": [
+     "I am",
+     "she is",
+     "he is",
+     "we are",
+     "they are",
+     "reading",
+     "playing",
+     "dancing",
+     "running",
+     "swimming",
+     "writing",
+     "eating",
+     "sleeping",
+     "doing my homework",
+     "What are you doing?",
+     "now",
+     "football",
+     "yes",
+     "no"
+    ],
+    "turns": [
+     {
+      "id": "now",
+      "ask": {
+       "en": "What are you doing now?",
+       "say": "uot ar yu duing nau?",
+       "uz": "Hozir nima qilyapsan?"
+      },
+      "accept": [
+       "i am {any}",
+       "{any}"
+      ],
+      "traps": [
+       {
+        "said": "i playing",
+        "mistake": "continuous-no-be",
+        "recast": {
+         "en": "Oh, you are playing! I am playing.",
+         "say": "ou, yu ar pleying! ay em pleying.",
+         "uz": "Ha, sen o‘ynayapsan! Ay em pleying."
+        },
+        "fix": "I am playing."
+       },
+       {
+        "said": "i reading",
+        "mistake": "continuous-no-be",
+        "recast": {
+         "en": "Oh, you are reading! I am reading.",
+         "say": "ou, yu ar riding! ay em riding.",
+         "uz": "Ha, sen o‘qiyapsan! Ay em riding."
+        },
+        "fix": "I am reading."
+       },
+       {
+        "said": "i am play",
+        "mistake": "continuous-no-ing",
+        "recast": {
+         "en": "Oh, you are playing! Play, playing.",
+         "say": "ou, yu ar pleying! pley, pleying.",
+         "uz": "Ha, sen o‘ynayapsan! Pley, pleying."
+        },
+        "fix": "I am playing."
+       }
+      ],
+      "react": {
+       "en": "Cool! I am reading a book now.",
+       "say": "kul! ay em riding e buk nau.",
+       "uz": "Zo‘r! Men esa hozir kitob o‘qiyapman."
+      },
+      "hint_uz": "Ay em, keyin ish va ing: ay em duing may houmuork.",
+      "starters": [
+       "I am doing my homework.",
+       "I am reading."
+      ],
+      "model": {
+       "en": "I am doing my homework.",
+       "say": "ay em duing may houmuork",
+       "uz": "Men uy vazifamni qilyapman."
+      }
+     },
+     {
+      "id": "mum",
+      "ask": {
+       "en": "And your mum? What is she doing?",
+       "say": "end yor mam? uot iz shi duing?",
+       "uz": "Onang-chi? U nima qilyapti?"
+      },
+      "accept": [
+       "she is {any}",
+       "my mum is {any}",
+       "mum is {any}"
+      ],
+      "traps": [
+       {
+        "said": "she are",
+        "mistake": "are-with-singular",
+        "recast": {
+         "en": "Oh, she is {any|reading}! She is.",
+         "say": "ou, shi iz {any|riding}! shi iz.",
+         "uz": "Ha, u shu ish bilan band! Shi iz."
+        },
+        "fix": "She is reading."
+       }
+      ],
+      "react": {
+       "en": "Nice! She is {any|reading} now.",
+       "say": "nays! shi iz {any|riding} nau.",
+       "uz": "Zo‘r! U hozir shu ish bilan band."
+      },
+      "hint_uz": "Ona haqida shi iz, keyin ish va ing: shi iz riding.",
+      "starters": [
+       "She is reading.",
+       "She is sleeping."
+      ],
+      "model": {
+       "en": "She is reading.",
+       "say": "shi iz riding",
+       "uz": "U kitob o‘qiyapti."
+      }
+     },
+     {
+      "id": "friends",
+      "ask": {
+       "en": "Are your friends playing football now?",
+       "say": "ar yor frendz pleying futbol nau?",
+       "uz": "Do‘stlaring hozir futbol o‘ynayaptimi?"
+      },
+      "accept": [
+       "no they are not",
+       "no",
+       "yes they are",
+       "they are {any}",
+       "yes"
+      ],
+      "traps": [
+       {
+        "said": "they is",
+        "mistake": "is-for-all",
+        "recast": {
+         "en": "Yes, they are playing! They are.",
+         "say": "yes, zey ar pleying! zey ar.",
+         "uz": "Ha, ular o‘ynayapti! Zey ar."
+        },
+        "fix": "They are playing."
+       }
+      ],
+      "react": {
+       "en": "Cool! They are playing football now.",
+       "say": "kul! zey ar pleying futbol nau.",
+       "uz": "Zo‘r! Ular hozir futbol o‘ynayapti."
+      },
+      "no": {
+       "en": "Okay, no football now!",
+       "say": "okey, nou futbol nau!",
+       "uz": "Mayli, hozir futbol yo‘q!"
+      },
+      "hint_uz": "Ha bo‘lsa: yes, zey ar. Yo‘q bo‘lsa: nou.",
+      "starters": [
+       "Yes, they are.",
+       "No, they are not."
+      ],
+      "model": {
+       "en": "Yes, they are playing.",
+       "say": "yes, zey ar pleying",
+       "uz": "Ha, ular o‘ynayapti."
+      }
+     }
+    ],
+    "maxTurns": 7,
+    "success": {
+     "minAnswered": 2,
+     "mustUse": [
+      "am"
+     ]
+    },
+    "outro": "Zo‘r suhbat bo‘ldi! Darsga qaytamiz."
+   },
+   {
+    "kind": "say",
+    "id": "ec-bye",
+    "text": "Ajoyib! Endi do‘stingga hozir nima qilayotganingni inglizcha ayta olasan.",
+    "emotion": "excited",
+    "gesture": "celebrate",
+    "look": "learner"
+   }
+  ]
+ },
+ "en-present-simple": {
+  "id": "path-en-present-simple",
+  "skillId": "en-present-simple",
+  "title": "Present Simple: I play / he plays",
+  "skills": [
+   "en-present-simple",
+   "en-pronouns"
+  ],
+  "steps": [
+   {
+    "kind": "say",
+    "id": "es-hello",
+    "text": "Salom, men {tutor}! Bugun o‘z kuningni inglizcha aytib berishni o‘rganasan.",
+    "emotion": "happy",
+    "gesture": "wave",
+    "look": "learner"
+   },
+   {
+    "kind": "say",
+    "id": "es-hook",
+    "text": "Har kuni ertalab nima qilasan? Turasan, nonushta qilasan, maktabga borasan, to‘g‘rimi?",
+    "emotion": "thinking",
+    "gesture": "think",
+    "look": "learner"
+   },
+   {
+    "kind": "write",
+    "id": "es-getup",
+    "text": "Ertalab turasan: ay get ap. Buni har kuni qilasan.",
+    "english": [
+     {
+      "word": "I get up",
+      "say": "ay get ap"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "es-go",
+    "text": "Keyin maktabga borasan: ay gou tu skul.",
+    "english": [
+     {
+      "word": "I go to school",
+      "say": "ay gou tu skul"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "es-play",
+    "text": "Darsdan keyin-chi? Ay pley futbol, ya’ni men futbol o‘ynayman.",
+    "english": [
+     {
+      "word": "I play football",
+      "say": "ay pley futbol"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "es-we",
+    "text": "Do‘stlaring bilan ham fe’l o‘zgarmaydi: ui pley futbol.",
+    "english": [
+     {
+      "word": "We play football",
+      "say": "ui pley futbol"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "es-q1",
+    "text": "Endi sen. Aziz va Jasur har kuni futbol o‘ynaydi."
+   },
+   {
+    "kind": "ask",
+    "id": "es-ask-they",
+    "text": "Ular ikki kishi: zey, bo‘sh joy, futbol. Nima qo‘yasan?",
+    "expect": {
+     "kind": "choice",
+     "answer": "play",
+     "choices": [
+      "plays",
+      "play",
+      "are play"
+     ],
+     "prompt": "They ___ football."
+    },
+    "answerMode": "choice",
+    "skills": [
+     "en-present-simple",
+     "en-pronouns"
+    ],
+    "hints": [
+     "Doskaga qara: ui bilan fe’l qanday turibdi?",
+     "Ko‘p odam bilan fe’l o‘zgarmaydi: pley."
+    ],
+    "right": "Barakalla, pley! Zey bilan fe’l o‘zgarmaydi.",
+    "wrong": "Hechqisi yo‘q, birga topamiz. Zey bitta odammi yoki ko‘pmi?",
+    "distractors": [
+     {
+      "answer": "plays",
+      "misconception": "s-with-i-you-we-they",
+      "feedback": "Pleyz faqat bitta odam uchun. Ular ko‘p, demak pley."
+     },
+     {
+      "answer": "are play",
+      "misconception": "be-with-verb",
+      "feedback": "Fe’l bor gapda ar kerak emas. Shunchaki pley."
+     }
+    ],
+    "english": [
+     {
+      "word": "They",
+      "say": "zey"
+     },
+     {
+      "word": "play",
+      "say": "pley"
+     },
+     {
+      "word": "plays",
+      "say": "pleyz"
+     },
+     {
+      "word": "are",
+      "say": "ar"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "es-a1"
+   },
+   {
+    "kind": "write",
+    "id": "es-s",
+    "text": "Endi eng muhim sir! Opang haqida gapirsang, fe’l oxiriga s qo‘shasan: shi pleyz tenis.",
+    "english": [
+     {
+      "word": "She plays tennis",
+      "say": "shi pleyz tenis"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "es-he",
+    "text": "Dadang haqida ham s: hi layks ti, ya’ni u choyni yaxshi ko‘radi.",
+    "english": [
+     {
+      "word": "He likes tea",
+      "say": "hi layks ti"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "es-q2",
+    "text": "Endi sen to‘ldirasan."
+   },
+   {
+    "kind": "ask",
+    "id": "es-ask-she",
+    "text": "Dilnoza har kuni tenis o‘ynaydi: Dilnoza, bo‘sh joy, tenis. Nima qo‘yasan?",
+    "expect": {
+     "kind": "choice",
+     "answer": "plays",
+     "choices": [
+      "play",
+      "plays",
+      "is play"
+     ],
+     "prompt": "Dilnoza ___ tennis."
+    },
+    "answerMode": "choice",
+    "skills": [
+     "en-present-simple",
+     "en-pronouns"
+    ],
+    "hints": [
+     "Dilnoza bitta qiz: u shi.",
+     "Hi, shi, it bilan fe’lga s qo‘shasan: pleyz."
+    ],
+    "right": "Zo‘r, pleyz! Dilnoza bitta, shuning uchun s qo‘shding.",
+    "wrong": "Hechqisi yo‘q, birga o‘ylaymiz. Dilnoza bitta odammi yoki ko‘pmi?",
+    "distractors": [
+     {
+      "answer": "play",
+      "misconception": "no-third-person-s",
+      "feedback": "Pley men, sen, biz va ular uchun. Dilnoza bitta, unga pleyz."
+     },
+     {
+      "answer": "is play",
+      "misconception": "be-with-verb",
+      "feedback": "Fe’l bor gapda iz kerak emas. Shunchaki pleyz."
+     }
+    ],
+    "english": [
+     {
+      "word": "play",
+      "say": "pley"
+     },
+     {
+      "word": "plays",
+      "say": "pleyz"
+     },
+     {
+      "word": "is",
+      "say": "iz"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "es-a2"
+   },
+   {
+    "kind": "write",
+    "id": "es-es",
+    "text": "Ba’zi fe’llar ayyor! Oxiri ch, sh yoki o bo‘lsa, e va s qo‘shasan: uoch, uochiz.",
+    "english": [
+     {
+      "word": "watch",
+      "say": "uoch"
+     },
+     {
+      "word": "watches",
+      "say": "uochiz"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "es-es2",
+    "text": "Akang kechqurun televizor ko‘radi: hi uochiz tivi.",
+    "english": [
+     {
+      "word": "He watches TV",
+      "say": "hi uochiz tivi"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "es-goes",
+    "text": "Oxiri o bo‘lsa ham e va s: shi gouz tu skul. Du ham shunday: daz.",
+    "english": [
+     {
+      "word": "She goes to school",
+      "say": "shi gouz tu skul"
+     },
+     {
+      "word": "does",
+      "say": "daz"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "es-q3",
+    "text": "Endi sen. Jasur har kuni multfilm ko‘radi."
+   },
+   {
+    "kind": "ask",
+    "id": "es-ask-watches",
+    "text": "Jasur, bo‘sh joy, tivi. Qaysi shakl to‘g‘ri?",
+    "expect": {
+     "kind": "choice",
+     "answer": "watches",
+     "choices": [
+      "watchs",
+      "watches",
+      "watch"
+     ],
+     "prompt": "Jasur ___ TV."
+    },
+    "answerMode": "choice",
+    "skills": [
+     "en-present-simple"
+    ],
+    "hints": [
+     "Uoch so‘zi ch bilan tugaydi.",
+     "Ch bilan tugasa, e va s qo‘shasan: uochiz."
+    ],
+    "right": "Topding, uochiz! Oxiri ch, shuning uchun e va s.",
+    "wrong": "Hechqisi yo‘q, birga topamiz. Jasur bitta bola, endi fe’lning oxiriga qara.",
+    "distractors": [
+     {
+      "answer": "watchs",
+      "misconception": "s-for-es-verb",
+      "feedback": "Uoch ch bilan tugaydi. Unga faqat s emas, e va s qo‘shasan: uochiz."
+     },
+     {
+      "answer": "watch",
+      "misconception": "no-third-person-s",
+      "feedback": "Uoch men, sen, biz va ular uchun. Jasur bitta, unga uochiz."
+     }
+    ],
+    "english": [
+     {
+      "word": "TV",
+      "say": "tivi"
+     },
+     {
+      "word": "watch",
+      "say": "uoch"
+     },
+     {
+      "word": "watches",
+      "say": "uochiz"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "es-a3"
+   },
+   {
+    "kind": "write",
+    "id": "es-be",
+    "text": "Ehtiyot bo‘l, bu ayyor joy! Ay em pley futbol deb bo‘lmaydi.",
+    "english": [
+     {
+      "word": "I am play football",
+      "say": "ay em pley futbol"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "es-be-fix",
+    "text": "Fe’l bor gapda em kerak emas. To‘g‘risi shunday: ay pley futbol.",
+    "english": [
+     {
+      "word": "I play football",
+      "say": "ay pley futbol"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "es-dlg",
+    "text": "Kichik sahna: Aziz va Malika ertalab nima qilishini aytyapti."
+   },
+   {
+    "kind": "ask",
+    "id": "es-ask-dlg",
+    "text": "Malikaning dadasi har kuni ishga boradi. Bo‘sh joyga nima qo‘yasan?",
+    "expect": {
+     "kind": "choice",
+     "answer": "goes",
+     "choices": [
+      "gos",
+      "go",
+      "goes"
+     ],
+     "prompt": "M: Dad ___ to work."
+    },
+    "answerMode": "choice",
+    "skills": [
+     "en-present-simple"
+    ],
+    "hints": [
+     "Dada bitta odam: u hi.",
+     "Gou oxiri o, shuning uchun e va s: gouz."
+    ],
+    "right": "Ofarin, gouz! Dada bitta, oxiri o, demak e va s.",
+    "wrong": "Hechqisi yo‘q, birga o‘ylaymiz. Dada bitta odammi yoki ko‘pmi?",
+    "distractors": [
+     {
+      "answer": "gos",
+      "misconception": "s-for-es-verb",
+      "feedback": "Oxiri o bo‘lgan fe’lga e va s qo‘shiladi: gouz."
+     },
+     {
+      "answer": "go",
+      "misconception": "no-third-person-s",
+      "feedback": "Gou men, sen, biz va ular uchun. Dada bitta, unga gouz."
+     }
+    ],
+    "english": [
+     {
+      "word": "go",
+      "say": "gou"
+     },
+     {
+      "word": "goes",
+      "say": "gouz"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "es-a-dlg"
+   },
+   {
+    "kind": "write",
+    "id": "es-recap",
+    "text": "Mana butun qoida: ko‘pchilik bilan pley, hi, shi, it bilan pleyz.",
+    "english": [
+     {
+      "word": "play",
+      "say": "pley"
+     },
+     {
+      "word": "plays",
+      "say": "pleyz"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "es-p",
+    "text": "Endi o‘zing. Uchta tez savol!"
+   },
+   {
+    "kind": "ask",
+    "id": "es-ask-p1",
+    "text": "Onang har kuni choy ichadi: may mam, bo‘sh joy, ti. Nima qo‘yasan?",
+    "expect": {
+     "kind": "choice",
+     "answer": "drinks",
+     "choices": [
+      "drink",
+      "drinks",
+      "is drink"
+     ],
+     "prompt": "My mum ___ tea."
+    },
+    "answerMode": "choice",
+    "skills": [
+     "en-present-simple"
+    ],
+    "hints": [
+     "Onang bitta odam: u shi.",
+     "Shi bilan fe’lga s: drinks."
+    ],
+    "right": "Juda yaxshi, drinks! Onang bitta, shuning uchun s.",
+    "wrong": "Hechqisi yo‘q, birga o‘ylaymiz. Jadvalda shi qaysi qatorda turibdi?",
+    "distractors": [
+     {
+      "answer": "drink",
+      "misconception": "no-third-person-s",
+      "feedback": "Drink men, sen, biz va ular uchun. Onang bitta, unga drinks."
+     },
+     {
+      "answer": "is drink",
+      "misconception": "be-with-verb",
+      "feedback": "Fe’l bor gapda iz kerak emas. Shunchaki drinks."
+     }
+    ],
+    "english": [
+     {
+      "word": "My mum",
+      "say": "may mam"
+     },
+     {
+      "word": "tea",
+      "say": "ti"
+     },
+     {
+      "word": "drink",
+      "say": "drink"
+     },
+     {
+      "word": "drinks",
+      "say": "drinks"
+     },
+     {
+      "word": "is",
+      "say": "iz"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "es-p1-done"
+   },
+   {
+    "kind": "ask",
+    "id": "es-ask-p2",
+    "text": "Endi o‘zing haqingda: ay, bo‘sh joy, tu skul. Nima qo‘yasan?",
+    "expect": {
+     "kind": "choice",
+     "answer": "go",
+     "choices": [
+      "goes",
+      "go",
+      "am go"
+     ],
+     "prompt": "I ___ to school."
+    },
+    "answerMode": "choice",
+    "skills": [
+     "en-present-simple"
+    ],
+    "hints": [
+     "Ay bilan fe’l o‘zgarmaydi.",
+     "O‘zing haqingda shunchaki gou."
+    ],
+    "right": "Ana shunaqa, gou! Ay gou tu skul.",
+    "wrong": "Hechqisi yo‘q, birga topamiz. Bu gap o‘zing haqingda.",
+    "distractors": [
+     {
+      "answer": "goes",
+      "misconception": "s-with-i-you-we-they",
+      "feedback": "Gouz faqat hi, shi, it uchun. O‘zing haqingda gou."
+     },
+     {
+      "answer": "am go",
+      "misconception": "be-with-verb",
+      "feedback": "Fe’l bor gapda em kerak emas. Shunchaki: ay gou tu skul."
+     }
+    ],
+    "english": [
+     {
+      "word": "go",
+      "say": "gou"
+     },
+     {
+      "word": "goes",
+      "say": "gouz"
+     },
+     {
+      "word": "am",
+      "say": "em"
+     },
+     {
+      "word": "I go to school",
+      "say": "ay gou tu skul"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "es-p2-done"
+   },
+   {
+    "kind": "ask",
+    "id": "es-ask-p3",
+    "text": "Bekzod har kuni futbol o‘ynaydi: Bekzod, bo‘sh joy, futbol. Qaysi shakl to‘g‘ri?",
+    "expect": {
+     "kind": "choice",
+     "answer": "plays",
+     "choices": [
+      "playes",
+      "play",
+      "plays"
+     ],
+     "prompt": "Bekzod ___ football."
+    },
+    "answerMode": "choice",
+    "skills": [
+     "en-present-simple"
+    ],
+    "hints": [
+     "Bekzod bitta bola: u hi.",
+     "Pley oxiri ch, sh yoki o emas, shunchaki s: pleyz."
+    ],
+    "right": "To‘g‘ri, pleyz! Bekzod bitta bola.",
+    "wrong": "Hechqisi yo‘q, birga o‘ylaymiz. Bekzod bitta bolami yoki ko‘pmi?",
+    "distractors": [
+     {
+      "answer": "playes",
+      "misconception": "es-for-every-verb",
+      "feedback": "E va s faqat ch, sh yoki o bilan tugasa. Pley oxiri boshqa, shunchaki pleyz."
+     },
+     {
+      "answer": "play",
+      "misconception": "no-third-person-s",
+      "feedback": "Bekzod bitta bola, unga s kerak: pleyz."
+     }
+    ],
+    "english": [
+     {
+      "word": "play",
+      "say": "pley"
+     },
+     {
+      "word": "plays",
+      "say": "pleyz"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "es-p3-done"
+   },
+   {
+    "kind": "converse",
+    "id": "es-talk",
+    "intro": "Endi men bilan inglizcha gaplash! Kuning haqida so‘rayman, sen javob berasan.",
+    "goal_uz": "Bola o‘z kuni va oilasining odatlari haqida Present Simple bilan gapiradi: I play, she likes.",
+    "level": "pre-A1",
+    "vocabulary": [
+     "I get up",
+     "I go to school",
+     "I play",
+     "he plays",
+     "she likes",
+     "he likes",
+     "she drinks",
+     "at six",
+     "at seven",
+     "football",
+     "tennis",
+     "tea",
+     "milk",
+     "mum",
+     "dad",
+     "yes",
+     "no"
+    ],
+    "turns": [
+     {
+      "id": "morning",
+      "ask": {
+       "en": "I get up at seven. And you?",
+       "say": "ay get ap et seven. end yu?",
+       "uz": "Men yettida turaman. Sen-chi?"
+      },
+      "accept": [
+       "i get up at {number}",
+       "at {number}",
+       "{number}"
+      ],
+      "traps": [
+       {
+        "said": "i am get",
+        "mistake": "be-with-verb",
+        "recast": {
+         "en": "Oh, you get up at {number|seven}! I get up, you get up.",
+         "say": "ou, yu get ap et {number|seven}! ay get ap, yu get ap.",
+         "uz": "Ha, sen shu paytda turasan! Ay get ap deymiz."
+        },
+        "fix": "I get up at seven."
+       },
+       {
+        "said": "i gets",
+        "mistake": "s-with-i-you-we-they",
+        "recast": {
+         "en": "Oh, you get up at {number|seven}! I get up, he gets up.",
+         "say": "ou, yu get ap et {number|seven}! ay get ap, hi gets ap.",
+         "uz": "Ha, sen shu paytda turasan! Ay bilan s yo‘q."
+        },
+        "fix": "I get up at seven."
+       }
+      ],
+      "react": {
+       "en": "Oh, at {number|seven}! Good morning to you.",
+       "say": "ou, et {number|seven}! gud morning tu yu.",
+       "uz": "Shu paytdami? Xayrli tong!"
+      },
+      "hint_uz": "Qachon turasan? Ay get ap et seven, ya’ni men yettida turaman.",
+      "starters": [
+       "I get up at seven.",
+       "I get up at six."
+      ],
+      "model": {
+       "en": "I get up at seven.",
+       "say": "ay get ap et seven",
+       "uz": "Men yettida turaman."
+      }
+     },
+     {
+      "id": "play",
+      "ask": {
+       "en": "I play football. Do you play football?",
+       "say": "ay pley futbol. du yu pley futbol?",
+       "uz": "Men futbol o‘ynayman. Sen-chi?"
+      },
+      "accept": [
+       "no i do not",
+       "i play {any}",
+       "yes i do",
+       "no",
+       "yes",
+       "{any}"
+      ],
+      "traps": [
+       {
+        "said": "i plays",
+        "mistake": "s-with-i-you-we-they",
+        "recast": {
+         "en": "Oh, you play football! I play, you play.",
+         "say": "ou, yu pley futbol! ay pley, yu pley.",
+         "uz": "Ha, sen futbol o‘ynaysan! Ay bilan s yo‘q."
+        },
+        "fix": "I play football."
+       },
+       {
+        "said": "i am play",
+        "mistake": "be-with-verb",
+        "recast": {
+         "en": "Oh, you play football! Cool.",
+         "say": "ou, yu pley futbol! kul.",
+         "uz": "Ha, sen futbol o‘ynaysan! Zo‘r."
+        },
+        "fix": "I play football."
+       }
+      ],
+      "react": {
+       "en": "Cool! We can play together.",
+       "say": "kul! ui ken pley tugezer.",
+       "uz": "Zo‘r! Birga o‘ynashimiz mumkin."
+      },
+      "no": {
+       "en": "Okay! Football is not for everyone.",
+       "say": "okey! futbol iz not for evrivan.",
+       "uz": "Mayli! Futbol hammaga ham yoqavermaydi."
+      },
+      "hint_uz": "O‘ynasang: yes, ay pley futbol. Boshqa o‘yin bo‘lsa: ay pley tenis.",
+      "starters": [
+       "Yes, I play football.",
+       "I play tennis."
+      ],
+      "model": {
+       "en": "Yes, I play football.",
+       "say": "yes, ay pley futbol",
+       "uz": "Ha, men futbol o‘ynayman."
+      }
+     },
+     {
+      "id": "family",
+      "ask": {
+       "en": "My mum likes tea. And your mum or dad?",
+       "say": "may mam layks ti. end yor mam or ded?",
+       "uz": "Onam choyni yaxshi ko‘radi. Sening onang yoki dadang-chi?"
+      },
+      "accept": [
+       "she likes {any}",
+       "he likes {any}",
+       "my mum likes {any}",
+       "my dad likes {any}",
+       "she drinks {any}",
+       "he drinks {any}",
+       "{any}"
+      ],
+      "traps": [
+       {
+        "said": "she like",
+        "mistake": "no-third-person-s",
+        "recast": {
+         "en": "Oh, she likes it! She likes, he likes.",
+         "say": "ou, shi layks it! shi layks, hi layks.",
+         "uz": "Ha, u yaxshi ko‘radi! Shi bilan layks."
+        },
+        "fix": "She likes tea."
+       },
+       {
+        "said": "he like",
+        "mistake": "no-third-person-s",
+        "recast": {
+         "en": "Oh, he likes it! She likes, he likes.",
+         "say": "ou, hi layks it! shi layks, hi layks.",
+         "uz": "Ha, u yaxshi ko‘radi! Hi bilan layks."
+        },
+        "fix": "He likes tea."
+       },
+       {
+        "said": "she is like",
+        "mistake": "be-with-verb",
+        "recast": {
+         "en": "Oh, she likes it! Nice.",
+         "say": "ou, shi layks it! nays.",
+         "uz": "Ha, u yaxshi ko‘radi! Zo‘r."
+        },
+        "fix": "She likes tea."
+       }
+      ],
+      "react": {
+       "en": "Oh, {any|tea}! Nice.",
+       "say": "ou, {any|ti}! nays.",
+       "uz": "Zo‘r!"
+      },
+      "hint_uz": "Onang haqida: shi layks ti. Dadang haqida: hi layks futbol.",
+      "starters": [
+       "She likes tea.",
+       "My dad likes football."
+      ],
+      "model": {
+       "en": "She likes tea.",
+       "say": "shi layks ti",
+       "uz": "Onam choyni yaxshi ko‘radi."
+      }
+     }
+    ],
+    "maxTurns": 6,
+    "success": {
+     "minAnswered": 2,
+     "mustUse": []
+    },
+    "outro": "Ofarin! Darsga qaytamiz."
+   },
+   {
+    "kind": "say",
+    "id": "es-bye",
+    "text": "Barakalla! Endi o‘z kuningni va oilangning odatlarini inglizcha aytib bera olasan.",
     "emotion": "excited",
     "gesture": "celebrate",
     "look": "learner"
@@ -2333,11 +6205,2317 @@
     "id": "ep-p3-done"
    },
    {
+    "kind": "converse",
+    "id": "ep-talk",
+    "intro": "Endi oilang haqida inglizcha gaplashamiz. Men so‘rayman, sen javob berasan!",
+    "goal_uz": "Bola oila a’zolari haqida he, she, we bilan gapiradi.",
+    "level": "pre-A1",
+    "vocabulary": [
+     "I",
+     "you",
+     "he",
+     "she",
+     "it",
+     "we",
+     "they",
+     "is",
+     "are",
+     "mum",
+     "dad",
+     "friend",
+     "kind",
+     "tall",
+     "funny",
+     "yes",
+     "no"
+    ],
+    "turns": [
+     {
+      "id": "mum",
+      "ask": {
+       "en": "Tell me about your mum. Is she kind?",
+       "say": "tel mi ebaut yor mam. iz shi kaynd?",
+       "uz": "Onang haqida ayt. U mehribonmi?"
+      },
+      "accept": [
+       "she is {any}",
+       "yes she is",
+       "yes",
+       "she {any}"
+      ],
+      "traps": [
+       {
+        "said": "he is",
+        "mistake": "he-she-swap",
+        "recast": {
+         "en": "Oh, she is {any|kind}! Mum is she.",
+         "say": "ou, shi iz {any|kaynd}! mam iz shi.",
+         "uz": "Ha, u mehribon! Ona — shi."
+        },
+        "fix": "She is kind."
+       }
+      ],
+      "react": {
+       "en": "Yes, she is {any|kind}! Nice.",
+       "say": "yes, shi iz {any|kaynd}! nays.",
+       "uz": "Ha, u mehribon! Zo‘r."
+      },
+      "hint_uz": "Ona haqida shi deysan: shi iz kaynd.",
+      "starters": [
+       "She is kind.",
+       "Yes, she is."
+      ],
+      "model": {
+       "en": "Yes, she is kind.",
+       "say": "yes, shi iz kaynd",
+       "uz": "Ha, u mehribon."
+      }
+     },
+     {
+      "id": "dad",
+      "ask": {
+       "en": "And your dad? Is he tall?",
+       "say": "end yor ded? iz hi tol?",
+       "uz": "Dadang-chi? U baland bo‘yimi?"
+      },
+      "accept": [
+       "no he is not",
+       "no",
+       "he is {any}",
+       "yes he is",
+       "yes"
+      ],
+      "traps": [
+       {
+        "said": "she is",
+        "mistake": "he-she-swap",
+        "recast": {
+         "en": "Oh, he is {any|tall}! Dad is he.",
+         "say": "ou, hi iz {any|tol}! ded iz hi.",
+         "uz": "Ha, u baland! Dada — hi."
+        },
+        "fix": "He is tall."
+       }
+      ],
+      "react": {
+       "en": "Cool, he is {any|tall}!",
+       "say": "kul, hi iz {any|tol}!",
+       "uz": "Zo‘r, u baland!"
+      },
+      "no": {
+       "en": "Okay, he is not tall. My dad is not tall too!",
+       "say": "okey, hi iz not tol. may ded iz not tol tu!",
+       "uz": "Mayli, u baland emas. Mening dadam ham!"
+      },
+      "hint_uz": "Dada haqida hi deysan: hi iz tol.",
+      "starters": [
+       "He is tall.",
+       "Yes, he is.",
+       "No, he is not."
+      ],
+      "model": {
+       "en": "Yes, he is tall.",
+       "say": "yes, hi iz tol",
+       "uz": "Ha, u baland."
+      }
+     },
+     {
+      "id": "we",
+      "ask": {
+       "en": "You and your friends: are you pupils?",
+       "say": "yu end yor frendz: ar yu pyupilz?",
+       "uz": "Sen va do‘stlaring o‘quvchimisizlar?"
+      },
+      "accept": [
+       "we are {any}",
+       "yes we are",
+       "yes"
+      ],
+      "traps": [
+       {
+        "said": "they are",
+        "mistake": "we-they-swap",
+        "recast": {
+         "en": "Yes, we are pupils! You and friends — we.",
+         "say": "yes, ui ar pyupilz! yu end frendz — ui.",
+         "uz": "Ha, biz o‘quvchimiz! Sen va do‘stlar — ui."
+        },
+        "fix": "We are pupils."
+       }
+      ],
+      "react": {
+       "en": "Yes, we are {any|pupils}! Me too.",
+       "say": "yes, ui ar {any|pyupilz}! mi tu.",
+       "uz": "Ha, biz o‘quvchimiz! Men ham."
+      },
+      "hint_uz": "O‘zing va do‘stlaring — biz, ya’ni ui: ui ar pyupilz.",
+      "starters": [
+       "We are pupils.",
+       "Yes, we are."
+      ],
+      "model": {
+       "en": "Yes, we are pupils.",
+       "say": "yes, ui ar pyupilz",
+       "uz": "Ha, biz o‘quvchimiz."
+      }
+     }
+    ],
+    "maxTurns": 6,
+    "success": {
+     "minAnswered": 2,
+     "mustUse": []
+    },
+    "outro": "Barakalla! Darsga qaytamiz."
+   },
+   {
     "kind": "say",
     "id": "ep-bye",
     "text": "Barakalla! Endi oilang, do‘stlaring va mushuging haqida inglizcha gapira olasan.",
     "emotion": "excited",
     "gesture": "celebrate",
+    "look": "learner"
+   }
+  ]
+ },
+ "en-say-letters-1": {
+  "id": "path-en-say-letters-1",
+  "skillId": "en-alphabet",
+  "title": "Harflarni ayt: A dan I gacha",
+  "skills": [
+   "en-alphabet"
+  ],
+  "steps": [
+   {
+    "kind": "say",
+    "id": "hello",
+    "text": "Salom, men {tutor}! Ingliz tilini ovoz chiqarib gapirishdan boshlaymiz.",
+    "emotion": "happy",
+    "gesture": "wave",
+    "cue": "wave",
+    "look": "learner"
+   },
+   {
+    "kind": "say",
+    "id": "how",
+    "text": "Men harfni aytaman, sen esa takrorlaysan. Men eshitib, qanday chiqqanini aytaman!",
+    "emotion": "encouraging",
+    "gesture": "nod",
+    "look": "learner"
+   },
+   {
+    "kind": "write",
+    "id": "letter-a-show",
+    "text": "Bu harfning nomi ey. Masalan, epl, ya’ni olma.",
+    "english": [
+     {
+      "word": "A",
+      "say": "ey"
+     }
+    ]
+   },
+   {
+    "kind": "ask",
+    "id": "letter-a-say",
+    "text": "Endi sen ayt: ey!",
+    "expect": {
+     "kind": "phrase",
+     "answer": "A (ey)",
+     "accept": [
+      "ey",
+      "ay",
+      "eh",
+      "hey"
+     ],
+     "prompt": "Ovoz chiqarib ayt…"
+    },
+    "hints": [
+     "Qani, birga aytamiz: ey.",
+     "Sekin eshit: ey. Yaxshi urinding, davom etamiz!"
+    ],
+    "right": "Barakalla, juda aniq!",
+    "wrong": "Yaxshi urinish! Yana bir bor ayt.",
+    "answerMode": "voice",
+    "pronounce": "letter-a",
+    "distractors": [
+     {
+      "answer": "a",
+      "misconception": "near-miss-sound",
+      "feedback": "Juda yaqin! Bu o‘zbekcha a emas, og‘zingni kengroq och: ey."
+     }
+    ],
+    "english": [
+     {
+      "word": "A",
+      "say": "ey"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "letter-b-show",
+    "text": "Bu harfning nomi bi. Masalan, bol, ya’ni to‘p.",
+    "english": [
+     {
+      "word": "B",
+      "say": "bi"
+     }
+    ]
+   },
+   {
+    "kind": "ask",
+    "id": "letter-b-say",
+    "text": "Navbat senda, baland ayt: bi!",
+    "expect": {
+     "kind": "phrase",
+     "answer": "B (bi)",
+     "accept": [
+      "bi",
+      "b",
+      "bee"
+     ],
+     "prompt": "Ovoz chiqarib ayt…"
+    },
+    "hints": [
+     "Qani, birga aytamiz: bi.",
+     "Sekin eshit: bi. Yaxshi urinding, davom etamiz!"
+    ],
+    "right": "Zo‘r, xuddi inglizlardek!",
+    "wrong": "Yaxshi urinish! Yana bir bor ayt.",
+    "answerMode": "voice",
+    "pronounce": "letter-b",
+    "distractors": [
+     {
+      "answer": "be",
+      "misconception": "near-miss-sound",
+      "feedback": "Juda yaqin! Oxiri e emas, i: bi."
+     }
+    ],
+    "english": [
+     {
+      "word": "B",
+      "say": "bi"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "letter-c-show",
+    "text": "Bu harfning nomi si. Masalan, ket, ya’ni mushuk.",
+    "english": [
+     {
+      "word": "C",
+      "say": "si"
+     }
+    ]
+   },
+   {
+    "kind": "ask",
+    "id": "letter-c-say",
+    "text": "Endi sen ayt: si!",
+    "expect": {
+     "kind": "phrase",
+     "answer": "C (si)",
+     "accept": [
+      "si",
+      "c",
+      "see",
+      "sea"
+     ],
+     "prompt": "Ovoz chiqarib ayt…"
+    },
+    "hints": [
+     "Qani, birga aytamiz: si.",
+     "Sekin eshit: si. Yaxshi urinding, davom etamiz!"
+    ],
+    "right": "Ofarin, to‘g‘ri eshitdim!",
+    "wrong": "Yaxshi urinish! Yana bir bor ayt.",
+    "answerMode": "voice",
+    "pronounce": "letter-c",
+    "distractors": [
+     {
+      "answer": "se",
+      "misconception": "near-miss-sound",
+      "feedback": "Juda yaqin! Oxirini i qilib cho‘z: si."
+     },
+     {
+      "answer": "ts",
+      "misconception": "near-miss-sound",
+      "feedback": "Juda yaqin! Oxirini i qilib cho‘z: si."
+     }
+    ],
+    "english": [
+     {
+      "word": "C",
+      "say": "si"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "letter-d-show",
+    "text": "Bu harfning nomi di. Masalan, dog, ya’ni kuchukcha.",
+    "english": [
+     {
+      "word": "D",
+      "say": "di"
+     }
+    ]
+   },
+   {
+    "kind": "ask",
+    "id": "letter-d-say",
+    "text": "Navbat senda, baland ayt: di!",
+    "expect": {
+     "kind": "phrase",
+     "answer": "D (di)",
+     "accept": [
+      "di",
+      "d",
+      "dee"
+     ],
+     "prompt": "Ovoz chiqarib ayt…"
+    },
+    "hints": [
+     "Qani, birga aytamiz: di.",
+     "Sekin eshit: di. Yaxshi urinding, davom etamiz!"
+    ],
+    "right": "Barakalla, juda aniq!",
+    "wrong": "Yaxshi urinish! Yana bir bor ayt.",
+    "answerMode": "voice",
+    "pronounce": "letter-d",
+    "distractors": [
+     {
+      "answer": "de",
+      "misconception": "near-miss-sound",
+      "feedback": "Juda yaqin! Oxiri i bo‘ladi: di."
+     }
+    ],
+    "english": [
+     {
+      "word": "D",
+      "say": "di"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "letter-e-show",
+    "text": "Bu harfning nomi i. Masalan, eg, ya’ni tuxum.",
+    "english": [
+     {
+      "word": "E",
+      "say": "i"
+     }
+    ]
+   },
+   {
+    "kind": "ask",
+    "id": "letter-e-say",
+    "text": "Endi sen ayt: i!",
+    "expect": {
+     "kind": "phrase",
+     "answer": "E (i)",
+     "accept": [
+      "i",
+      "e",
+      "ee",
+      "ii"
+     ],
+     "prompt": "Ovoz chiqarib ayt…"
+    },
+    "hints": [
+     "Qani, birga aytamiz: i.",
+     "Sekin eshit: i. Yaxshi urinding, davom etamiz!"
+    ],
+    "right": "Zo‘r, xuddi inglizlardek!",
+    "wrong": "Yaxshi urinish! Yana bir bor ayt.",
+    "answerMode": "voice",
+    "pronounce": "letter-e",
+    "distractors": [
+     {
+      "answer": "ye",
+      "misconception": "near-miss-sound",
+      "feedback": "Juda yaqin! Bu harf i deb o‘qiladi, ye emas: i."
+     },
+     {
+      "answer": "ie",
+      "misconception": "near-miss-sound",
+      "feedback": "Juda yaqin! Bu harf i deb o‘qiladi, ye emas: i."
+     }
+    ],
+    "english": [
+     {
+      "word": "E",
+      "say": "i"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "letter-f-show",
+    "text": "Bu harfning nomi ef. Masalan, fish, ya’ni baliq.",
+    "english": [
+     {
+      "word": "F",
+      "say": "ef"
+     }
+    ]
+   },
+   {
+    "kind": "ask",
+    "id": "letter-f-say",
+    "text": "Navbat senda, baland ayt: ef!",
+    "expect": {
+     "kind": "phrase",
+     "answer": "F (ef)",
+     "accept": [
+      "ef",
+      "f",
+      "eff"
+     ],
+     "prompt": "Ovoz chiqarib ayt…"
+    },
+    "hints": [
+     "Qani, birga aytamiz: ef.",
+     "Sekin eshit: ef. Yaxshi urinding, davom etamiz!"
+    ],
+    "right": "Ofarin, to‘g‘ri eshitdim!",
+    "wrong": "Yaxshi urinish! Yana bir bor ayt.",
+    "answerMode": "voice",
+    "pronounce": "letter-f",
+    "english": [
+     {
+      "word": "F",
+      "say": "ef"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "letter-g-show",
+    "text": "Bu harfning nomi ji. Masalan, gyorl, ya’ni qiz.",
+    "english": [
+     {
+      "word": "G",
+      "say": "ji"
+     }
+    ]
+   },
+   {
+    "kind": "ask",
+    "id": "letter-g-say",
+    "text": "Endi sen ayt: ji!",
+    "expect": {
+     "kind": "phrase",
+     "answer": "G (ji)",
+     "accept": [
+      "ji",
+      "g",
+      "gee",
+      "jee"
+     ],
+     "prompt": "Ovoz chiqarib ayt…"
+    },
+    "hints": [
+     "Qani, birga aytamiz: ji.",
+     "Sekin eshit: ji. Yaxshi urinding, davom etamiz!"
+    ],
+    "right": "Barakalla, juda aniq!",
+    "wrong": "Yaxshi urinish! Yana bir bor ayt.",
+    "answerMode": "voice",
+    "pronounce": "letter-g",
+    "distractors": [
+     {
+      "answer": "ge",
+      "misconception": "near-miss-sound",
+      "feedback": "Juda yaqin! Bu harf ji deb o‘qiladi, ge emas: ji."
+     },
+     {
+      "answer": "gi",
+      "misconception": "near-miss-sound",
+      "feedback": "Juda yaqin! Bu harf ji deb o‘qiladi, ge emas: ji."
+     }
+    ],
+    "english": [
+     {
+      "word": "G",
+      "say": "ji"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "letter-h-show",
+    "text": "Bu harfning nomi eych. Masalan, het, ya’ni shapka.",
+    "english": [
+     {
+      "word": "H",
+      "say": "eych"
+     }
+    ]
+   },
+   {
+    "kind": "ask",
+    "id": "letter-h-say",
+    "text": "Navbat senda, baland ayt: eych!",
+    "expect": {
+     "kind": "phrase",
+     "answer": "H (eych)",
+     "accept": [
+      "eych",
+      "h",
+      "aitch",
+      "eich",
+      "eytch"
+     ],
+     "prompt": "Ovoz chiqarib ayt…"
+    },
+    "hints": [
+     "Qani, birga aytamiz: eych.",
+     "Sekin eshit: eych. Yaxshi urinding, davom etamiz!"
+    ],
+    "right": "Zo‘r, xuddi inglizlardek!",
+    "wrong": "Yaxshi urinish! Yana bir bor ayt.",
+    "answerMode": "voice",
+    "pronounce": "letter-h",
+    "distractors": [
+     {
+      "answer": "ha",
+      "misconception": "near-miss-sound",
+      "feedback": "Juda yaqin! Bu harf eych deb o‘qiladi: ey, keyin ch."
+     },
+     {
+      "answer": "ash",
+      "misconception": "near-miss-sound",
+      "feedback": "Juda yaqin! Bu harf eych deb o‘qiladi: ey, keyin ch."
+     }
+    ],
+    "english": [
+     {
+      "word": "H",
+      "say": "eych"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "letter-i-show",
+    "text": "Bu harfning nomi ay. Masalan, ays krim, ya’ni muzqaymoq.",
+    "english": [
+     {
+      "word": "I",
+      "say": "ay"
+     }
+    ]
+   },
+   {
+    "kind": "ask",
+    "id": "letter-i-say",
+    "text": "Endi sen ayt: ay!",
+    "expect": {
+     "kind": "phrase",
+     "answer": "I (ay)",
+     "accept": [
+      "ay",
+      "eye",
+      "aye",
+      "ai"
+     ],
+     "prompt": "Ovoz chiqarib ayt…"
+    },
+    "hints": [
+     "Qani, birga aytamiz: ay.",
+     "Sekin eshit: ay. Yaxshi urinding, davom etamiz!"
+    ],
+    "right": "Ofarin, to‘g‘ri eshitdim!",
+    "wrong": "Yaxshi urinish! Yana bir bor ayt.",
+    "answerMode": "voice",
+    "pronounce": "letter-i",
+    "distractors": [
+     {
+      "answer": "i",
+      "misconception": "near-miss-sound",
+      "feedback": "Juda yaqin! Bu o‘zbekcha i emas, ay deysan: ay."
+     },
+     {
+      "answer": "ii",
+      "misconception": "near-miss-sound",
+      "feedback": "Juda yaqin! Bu o‘zbekcha i emas, ay deysan: ay."
+     }
+    ],
+    "english": [
+     {
+      "word": "I",
+      "say": "ay"
+     }
+    ]
+   },
+   {
+    "kind": "say",
+    "id": "bye",
+    "text": "Barakalla, birinchi to‘qqizta harfni aytding! Keyingi safar yana to‘qqiztasi.",
+    "emotion": "excited",
+    "gesture": "celebrate",
+    "cue": "celebrate",
+    "look": "learner"
+   }
+  ]
+ },
+ "en-say-letters-2": {
+  "id": "path-en-say-letters-2",
+  "skillId": "en-alphabet",
+  "title": "Harflarni ayt: J dan R gacha",
+  "skills": [
+   "en-alphabet"
+  ],
+  "steps": [
+   {
+    "kind": "say",
+    "id": "hello",
+    "text": "Salom, men {tutor}! Bugun yana to‘qqizta harfni ovoz chiqarib aytamiz.",
+    "emotion": "happy",
+    "gesture": "wave",
+    "cue": "wave",
+    "look": "learner"
+   },
+   {
+    "kind": "say",
+    "id": "how",
+    "text": "Men aytaman, sen takrorlaysan, tayyormisan?",
+    "emotion": "encouraging",
+    "gesture": "nod",
+    "look": "learner"
+   },
+   {
+    "kind": "write",
+    "id": "letter-j-show",
+    "text": "Bu harfning nomi jey. Masalan, jus, ya’ni sharbat.",
+    "english": [
+     {
+      "word": "J",
+      "say": "jey"
+     }
+    ]
+   },
+   {
+    "kind": "ask",
+    "id": "letter-j-say",
+    "text": "Endi sen ayt: jey!",
+    "expect": {
+     "kind": "phrase",
+     "answer": "J (jey)",
+     "accept": [
+      "jey",
+      "j",
+      "jay",
+      "jei"
+     ],
+     "prompt": "Ovoz chiqarib ayt…"
+    },
+    "hints": [
+     "Qani, birga aytamiz: jey.",
+     "Sekin eshit: jey. Yaxshi urinding, davom etamiz!"
+    ],
+    "right": "Barakalla, juda aniq!",
+    "wrong": "Yaxshi urinish! Yana bir bor ayt.",
+    "answerMode": "voice",
+    "pronounce": "letter-j",
+    "distractors": [
+     {
+      "answer": "je",
+      "misconception": "near-miss-sound",
+      "feedback": "Juda yaqin! Oxirini ey qil: jey."
+     },
+     {
+      "answer": "yot",
+      "misconception": "near-miss-sound",
+      "feedback": "Juda yaqin! Oxirini ey qil: jey."
+     }
+    ],
+    "english": [
+     {
+      "word": "J",
+      "say": "jey"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "letter-k-show",
+    "text": "Bu harfning nomi key. Masalan, kayt, ya’ni varrak.",
+    "english": [
+     {
+      "word": "K",
+      "say": "key"
+     }
+    ]
+   },
+   {
+    "kind": "ask",
+    "id": "letter-k-say",
+    "text": "Navbat senda, baland ayt: key!",
+    "expect": {
+     "kind": "phrase",
+     "answer": "K (key)",
+     "accept": [
+      "key",
+      "k",
+      "kay",
+      "kei"
+     ],
+     "prompt": "Ovoz chiqarib ayt…"
+    },
+    "hints": [
+     "Qani, birga aytamiz: key.",
+     "Sekin eshit: key. Yaxshi urinding, davom etamiz!"
+    ],
+    "right": "Zo‘r, xuddi inglizlardek!",
+    "wrong": "Yaxshi urinish! Yana bir bor ayt.",
+    "answerMode": "voice",
+    "pronounce": "letter-k",
+    "distractors": [
+     {
+      "answer": "ka",
+      "misconception": "near-miss-sound",
+      "feedback": "Juda yaqin! Bu harf key deb o‘qiladi, ka emas: key."
+     },
+     {
+      "answer": "ke",
+      "misconception": "near-miss-sound",
+      "feedback": "Juda yaqin! Bu harf key deb o‘qiladi, ka emas: key."
+     }
+    ],
+    "english": [
+     {
+      "word": "K",
+      "say": "key"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "letter-l-show",
+    "text": "Bu harfning nomi el. Masalan, lemon, ya’ni limon.",
+    "english": [
+     {
+      "word": "L",
+      "say": "el"
+     }
+    ]
+   },
+   {
+    "kind": "ask",
+    "id": "letter-l-say",
+    "text": "Endi sen ayt: el!",
+    "expect": {
+     "kind": "phrase",
+     "answer": "L (el)",
+     "accept": [
+      "el",
+      "l",
+      "ell"
+     ],
+     "prompt": "Ovoz chiqarib ayt…"
+    },
+    "hints": [
+     "Qani, birga aytamiz: el.",
+     "Sekin eshit: el. Yaxshi urinding, davom etamiz!"
+    ],
+    "right": "Ofarin, to‘g‘ri eshitdim!",
+    "wrong": "Yaxshi urinish! Yana bir bor ayt.",
+    "answerMode": "voice",
+    "pronounce": "letter-l",
+    "distractors": [
+     {
+      "answer": "le",
+      "misconception": "near-miss-sound",
+      "feedback": "Juda yaqin! Avval e, keyin l: el."
+     }
+    ],
+    "english": [
+     {
+      "word": "L",
+      "say": "el"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "letter-m-show",
+    "text": "Bu harfning nomi em. Masalan, milk, ya’ni sut.",
+    "english": [
+     {
+      "word": "M",
+      "say": "em"
+     }
+    ]
+   },
+   {
+    "kind": "ask",
+    "id": "letter-m-say",
+    "text": "Navbat senda, baland ayt: em!",
+    "expect": {
+     "kind": "phrase",
+     "answer": "M (em)",
+     "accept": [
+      "em",
+      "m"
+     ],
+     "prompt": "Ovoz chiqarib ayt…"
+    },
+    "hints": [
+     "Qani, birga aytamiz: em.",
+     "Sekin eshit: em. Yaxshi urinding, davom etamiz!"
+    ],
+    "right": "Barakalla, juda aniq!",
+    "wrong": "Yaxshi urinish! Yana bir bor ayt.",
+    "answerMode": "voice",
+    "pronounce": "letter-m",
+    "distractors": [
+     {
+      "answer": "me",
+      "misconception": "near-miss-sound",
+      "feedback": "Juda yaqin! Avval e, keyin m: em."
+     }
+    ],
+    "english": [
+     {
+      "word": "M",
+      "say": "em"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "letter-n-show",
+    "text": "Bu harfning nomi en. Masalan, nouz, ya’ni burun.",
+    "english": [
+     {
+      "word": "N",
+      "say": "en"
+     }
+    ]
+   },
+   {
+    "kind": "ask",
+    "id": "letter-n-say",
+    "text": "Endi sen ayt: en!",
+    "expect": {
+     "kind": "phrase",
+     "answer": "N (en)",
+     "accept": [
+      "en",
+      "n"
+     ],
+     "prompt": "Ovoz chiqarib ayt…"
+    },
+    "hints": [
+     "Qani, birga aytamiz: en.",
+     "Sekin eshit: en. Yaxshi urinding, davom etamiz!"
+    ],
+    "right": "Zo‘r, xuddi inglizlardek!",
+    "wrong": "Yaxshi urinish! Yana bir bor ayt.",
+    "answerMode": "voice",
+    "pronounce": "letter-n",
+    "distractors": [
+     {
+      "answer": "ne",
+      "misconception": "near-miss-sound",
+      "feedback": "Juda yaqin! Avval e, keyin n: en."
+     }
+    ],
+    "english": [
+     {
+      "word": "N",
+      "say": "en"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "letter-o-show",
+    "text": "Bu harfning nomi ou. Masalan, orinj, ya’ni apelsin.",
+    "english": [
+     {
+      "word": "O",
+      "say": "ou"
+     }
+    ]
+   },
+   {
+    "kind": "ask",
+    "id": "letter-o-say",
+    "text": "Navbat senda, baland ayt: ou!",
+    "expect": {
+     "kind": "phrase",
+     "answer": "O (ou)",
+     "accept": [
+      "ou",
+      "o",
+      "oh",
+      "ow",
+      "owe"
+     ],
+     "prompt": "Ovoz chiqarib ayt…"
+    },
+    "hints": [
+     "Qani, birga aytamiz: ou.",
+     "Sekin eshit: ou. Yaxshi urinding, davom etamiz!"
+    ],
+    "right": "Ofarin, to‘g‘ri eshitdim!",
+    "wrong": "Yaxshi urinish! Yana bir bor ayt.",
+    "answerMode": "voice",
+    "pronounce": "letter-o",
+    "english": [
+     {
+      "word": "O",
+      "say": "ou"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "letter-p-show",
+    "text": "Bu harfning nomi pi. Masalan, pen, ya’ni ruchka.",
+    "english": [
+     {
+      "word": "P",
+      "say": "pi"
+     }
+    ]
+   },
+   {
+    "kind": "ask",
+    "id": "letter-p-say",
+    "text": "Endi sen ayt: pi!",
+    "expect": {
+     "kind": "phrase",
+     "answer": "P (pi)",
+     "accept": [
+      "pi",
+      "p",
+      "pee",
+      "pea"
+     ],
+     "prompt": "Ovoz chiqarib ayt…"
+    },
+    "hints": [
+     "Qani, birga aytamiz: pi.",
+     "Sekin eshit: pi. Yaxshi urinding, davom etamiz!"
+    ],
+    "right": "Barakalla, juda aniq!",
+    "wrong": "Yaxshi urinish! Yana bir bor ayt.",
+    "answerMode": "voice",
+    "pronounce": "letter-p",
+    "distractors": [
+     {
+      "answer": "pe",
+      "misconception": "near-miss-sound",
+      "feedback": "Juda yaqin! Oxiri i bo‘ladi: pi."
+     }
+    ],
+    "english": [
+     {
+      "word": "P",
+      "say": "pi"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "letter-q-show",
+    "text": "Bu harfning nomi kyu. Masalan, kuin, ya’ni qirolicha.",
+    "english": [
+     {
+      "word": "Q",
+      "say": "kyu"
+     }
+    ]
+   },
+   {
+    "kind": "ask",
+    "id": "letter-q-say",
+    "text": "Navbat senda, baland ayt: kyu!",
+    "expect": {
+     "kind": "phrase",
+     "answer": "Q (kyu)",
+     "accept": [
+      "kyu",
+      "q",
+      "queue",
+      "cue",
+      "kiu"
+     ],
+     "prompt": "Ovoz chiqarib ayt…"
+    },
+    "hints": [
+     "Qani, birga aytamiz: kyu.",
+     "Sekin eshit: kyu. Yaxshi urinding, davom etamiz!"
+    ],
+    "right": "Zo‘r, xuddi inglizlardek!",
+    "wrong": "Yaxshi urinish! Yana bir bor ayt.",
+    "answerMode": "voice",
+    "pronounce": "letter-q",
+    "distractors": [
+     {
+      "answer": "ku",
+      "misconception": "near-miss-sound",
+      "feedback": "Juda yaqin! Bu harf kyu deb o‘qiladi: k, keyin yu."
+     },
+     {
+      "answer": "qu",
+      "misconception": "near-miss-sound",
+      "feedback": "Juda yaqin! Bu harf kyu deb o‘qiladi: k, keyin yu."
+     }
+    ],
+    "english": [
+     {
+      "word": "Q",
+      "say": "kyu"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "letter-r-show",
+    "text": "Bu harfning nomi ar. Masalan, red, ya’ni qizil.",
+    "english": [
+     {
+      "word": "R",
+      "say": "ar"
+     }
+    ]
+   },
+   {
+    "kind": "ask",
+    "id": "letter-r-say",
+    "text": "Endi sen ayt: ar!",
+    "expect": {
+     "kind": "phrase",
+     "answer": "R (ar)",
+     "accept": [
+      "ar",
+      "r",
+      "are",
+      "aar"
+     ],
+     "prompt": "Ovoz chiqarib ayt…"
+    },
+    "hints": [
+     "Qani, birga aytamiz: ar.",
+     "Sekin eshit: ar. Yaxshi urinding, davom etamiz!"
+    ],
+    "right": "Ofarin, to‘g‘ri eshitdim!",
+    "wrong": "Yaxshi urinish! Yana bir bor ayt.",
+    "answerMode": "voice",
+    "pronounce": "letter-r",
+    "distractors": [
+     {
+      "answer": "er",
+      "misconception": "near-miss-sound",
+      "feedback": "Juda yaqin! Bu harf ar deb o‘qiladi, er emas: ar."
+     },
+     {
+      "answer": "re",
+      "misconception": "near-miss-sound",
+      "feedback": "Juda yaqin! Bu harf ar deb o‘qiladi, er emas: ar."
+     }
+    ],
+    "english": [
+     {
+      "word": "R",
+      "say": "ar"
+     }
+    ]
+   },
+   {
+    "kind": "say",
+    "id": "bye",
+    "text": "Zo‘r ishlading, alifboning yarmidan ko‘pini bilasan!",
+    "emotion": "excited",
+    "gesture": "celebrate",
+    "cue": "celebrate",
+    "look": "learner"
+   }
+  ]
+ },
+ "en-say-letters-3": {
+  "id": "path-en-say-letters-3",
+  "skillId": "en-alphabet",
+  "title": "Harflarni ayt: S dan Z gacha",
+  "skills": [
+   "en-alphabet"
+  ],
+  "steps": [
+   {
+    "kind": "say",
+    "id": "hello",
+    "text": "Salom, men {tutor}! Bugun alifboning oxirgi harflari.",
+    "emotion": "happy",
+    "gesture": "wave",
+    "cue": "wave",
+    "look": "learner"
+   },
+   {
+    "kind": "say",
+    "id": "how",
+    "text": "Bular oxirgi sakkizta, keyin butun alifboni bilasan!",
+    "emotion": "encouraging",
+    "gesture": "nod",
+    "look": "learner"
+   },
+   {
+    "kind": "write",
+    "id": "letter-s-show",
+    "text": "Bu harfning nomi es. Masalan, san, ya’ni quyosh.",
+    "english": [
+     {
+      "word": "S",
+      "say": "es"
+     }
+    ]
+   },
+   {
+    "kind": "ask",
+    "id": "letter-s-say",
+    "text": "Endi sen ayt: es!",
+    "expect": {
+     "kind": "phrase",
+     "answer": "S (es)",
+     "accept": [
+      "es",
+      "s",
+      "ess"
+     ],
+     "prompt": "Ovoz chiqarib ayt…"
+    },
+    "hints": [
+     "Qani, birga aytamiz: es.",
+     "Sekin eshit: es. Yaxshi urinding, davom etamiz!"
+    ],
+    "right": "Barakalla, juda aniq!",
+    "wrong": "Yaxshi urinish! Yana bir bor ayt.",
+    "answerMode": "voice",
+    "pronounce": "letter-s",
+    "distractors": [
+     {
+      "answer": "se",
+      "misconception": "near-miss-sound",
+      "feedback": "Juda yaqin! Avval e, keyin s: es."
+     }
+    ],
+    "english": [
+     {
+      "word": "S",
+      "say": "es"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "letter-t-show",
+    "text": "Bu harfning nomi ti. Masalan, ti, ya’ni choy.",
+    "english": [
+     {
+      "word": "T",
+      "say": "ti"
+     }
+    ]
+   },
+   {
+    "kind": "ask",
+    "id": "letter-t-say",
+    "text": "Navbat senda, baland ayt: ti!",
+    "expect": {
+     "kind": "phrase",
+     "answer": "T (ti)",
+     "accept": [
+      "ti",
+      "t",
+      "tee",
+      "tea"
+     ],
+     "prompt": "Ovoz chiqarib ayt…"
+    },
+    "hints": [
+     "Qani, birga aytamiz: ti.",
+     "Sekin eshit: ti. Yaxshi urinding, davom etamiz!"
+    ],
+    "right": "Zo‘r, xuddi inglizlardek!",
+    "wrong": "Yaxshi urinish! Yana bir bor ayt.",
+    "answerMode": "voice",
+    "pronounce": "letter-t",
+    "distractors": [
+     {
+      "answer": "te",
+      "misconception": "near-miss-sound",
+      "feedback": "Juda yaqin! Oxiri i bo‘ladi: ti."
+     }
+    ],
+    "english": [
+     {
+      "word": "T",
+      "say": "ti"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "letter-u-show",
+    "text": "Bu harfning nomi yu. Masalan, ambrella, ya’ni soyabon.",
+    "english": [
+     {
+      "word": "U",
+      "say": "yu"
+     }
+    ]
+   },
+   {
+    "kind": "ask",
+    "id": "letter-u-say",
+    "text": "Endi sen ayt: yu!",
+    "expect": {
+     "kind": "phrase",
+     "answer": "U (yu)",
+     "accept": [
+      "yu",
+      "you",
+      "yoo"
+     ],
+     "prompt": "Ovoz chiqarib ayt…"
+    },
+    "hints": [
+     "Qani, birga aytamiz: yu.",
+     "Sekin eshit: yu. Yaxshi urinding, davom etamiz!"
+    ],
+    "right": "Ofarin, to‘g‘ri eshitdim!",
+    "wrong": "Yaxshi urinish! Yana bir bor ayt.",
+    "answerMode": "voice",
+    "pronounce": "letter-u",
+    "distractors": [
+     {
+      "answer": "u",
+      "misconception": "near-miss-sound",
+      "feedback": "Juda yaqin! Bu harf yu deb o‘qiladi, u emas: yu."
+     }
+    ],
+    "english": [
+     {
+      "word": "U",
+      "say": "yu"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "letter-v-show",
+    "text": "Bu harfning nomi vi. Masalan, ven, ya’ni furgon.",
+    "english": [
+     {
+      "word": "V",
+      "say": "vi"
+     }
+    ]
+   },
+   {
+    "kind": "ask",
+    "id": "letter-v-say",
+    "text": "Navbat senda, baland ayt: vi!",
+    "expect": {
+     "kind": "phrase",
+     "answer": "V (vi)",
+     "accept": [
+      "vi",
+      "v",
+      "vee"
+     ],
+     "prompt": "Ovoz chiqarib ayt…"
+    },
+    "hints": [
+     "Qani, birga aytamiz: vi.",
+     "Sekin eshit: vi. Yaxshi urinding, davom etamiz!"
+    ],
+    "right": "Barakalla, juda aniq!",
+    "wrong": "Yaxshi urinish! Yana bir bor ayt.",
+    "answerMode": "voice",
+    "pronounce": "letter-v",
+    "distractors": [
+     {
+      "answer": "ve",
+      "misconception": "near-miss-sound",
+      "feedback": "Juda yaqin! Oxiri i bo‘ladi: vi."
+     }
+    ],
+    "english": [
+     {
+      "word": "V",
+      "say": "vi"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "letter-w-show",
+    "text": "Bu harfning nomi dabl yu. Masalan, uoter, ya’ni suv.",
+    "english": [
+     {
+      "word": "W",
+      "say": "dabl yu"
+     }
+    ]
+   },
+   {
+    "kind": "ask",
+    "id": "letter-w-say",
+    "text": "Endi sen ayt: dabl yu!",
+    "expect": {
+     "kind": "phrase",
+     "answer": "W (dabl yu)",
+     "accept": [
+      "dabl yu",
+      "w",
+      "double you",
+      "double u",
+      "dablyu"
+     ],
+     "prompt": "Ovoz chiqarib ayt…"
+    },
+    "hints": [
+     "Qani, birga aytamiz: dabl yu.",
+     "Sekin eshit: dabl yu. Yaxshi urinding, davom etamiz!"
+    ],
+    "right": "Zo‘r, xuddi inglizlardek!",
+    "wrong": "Yaxshi urinish! Yana bir bor ayt.",
+    "answerMode": "voice",
+    "pronounce": "letter-w",
+    "distractors": [
+     {
+      "answer": "ve",
+      "misconception": "near-miss-sound",
+      "feedback": "Juda yaqin! Bu harf dabl yu deb o‘qiladi, ya’ni ikkita yu."
+     },
+     {
+      "answer": "dubl ve",
+      "misconception": "near-miss-sound",
+      "feedback": "Juda yaqin! Bu harf dabl yu deb o‘qiladi, ya’ni ikkita yu."
+     }
+    ],
+    "english": [
+     {
+      "word": "W",
+      "say": "dabl yu"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "letter-x-show",
+    "text": "Bu harfning nomi eks. Masalan, boks, ya’ni quti.",
+    "english": [
+     {
+      "word": "X",
+      "say": "eks"
+     }
+    ]
+   },
+   {
+    "kind": "ask",
+    "id": "letter-x-say",
+    "text": "Navbat senda, baland ayt: eks!",
+    "expect": {
+     "kind": "phrase",
+     "answer": "X (eks)",
+     "accept": [
+      "eks",
+      "x",
+      "ex",
+      "ecks"
+     ],
+     "prompt": "Ovoz chiqarib ayt…"
+    },
+    "hints": [
+     "Qani, birga aytamiz: eks.",
+     "Sekin eshit: eks. Yaxshi urinding, davom etamiz!"
+    ],
+    "right": "Ofarin, to‘g‘ri eshitdim!",
+    "wrong": "Yaxshi urinish! Yana bir bor ayt.",
+    "answerMode": "voice",
+    "pronounce": "letter-x",
+    "distractors": [
+     {
+      "answer": "iks",
+      "misconception": "near-miss-sound",
+      "feedback": "Juda yaqin! Bu harf eks deb o‘qiladi, iks emas: eks."
+     },
+     {
+      "answer": "ks",
+      "misconception": "near-miss-sound",
+      "feedback": "Juda yaqin! Bu harf eks deb o‘qiladi, iks emas: eks."
+     }
+    ],
+    "english": [
+     {
+      "word": "X",
+      "say": "eks"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "letter-y-show",
+    "text": "Bu harfning nomi uay. Masalan, yes, ya’ni ha.",
+    "english": [
+     {
+      "word": "Y",
+      "say": "uay"
+     }
+    ]
+   },
+   {
+    "kind": "ask",
+    "id": "letter-y-say",
+    "text": "Endi sen ayt: uay!",
+    "expect": {
+     "kind": "phrase",
+     "answer": "Y (uay)",
+     "accept": [
+      "uay",
+      "y",
+      "why",
+      "wai",
+      "way",
+      "vay"
+     ],
+     "prompt": "Ovoz chiqarib ayt…"
+    },
+    "hints": [
+     "Qani, birga aytamiz: uay.",
+     "Sekin eshit: uay. Yaxshi urinding, davom etamiz!"
+    ],
+    "right": "Barakalla, juda aniq!",
+    "wrong": "Yaxshi urinish! Yana bir bor ayt.",
+    "answerMode": "voice",
+    "pronounce": "letter-y",
+    "distractors": [
+     {
+      "answer": "igrek",
+      "misconception": "near-miss-sound",
+      "feedback": "Juda yaqin! Bu harf uay deb o‘qiladi: u, keyin ay."
+     },
+     {
+      "answer": "ye",
+      "misconception": "near-miss-sound",
+      "feedback": "Juda yaqin! Bu harf uay deb o‘qiladi: u, keyin ay."
+     }
+    ],
+    "english": [
+     {
+      "word": "Y",
+      "say": "uay"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "letter-z-show",
+    "text": "Bu harfning nomi zed. Masalan, zu, ya’ni hayvonot bog‘i.",
+    "english": [
+     {
+      "word": "Z",
+      "say": "zed"
+     }
+    ]
+   },
+   {
+    "kind": "ask",
+    "id": "letter-z-say",
+    "text": "Navbat senda, baland ayt: zed!",
+    "expect": {
+     "kind": "phrase",
+     "answer": "Z (zed)",
+     "accept": [
+      "zed",
+      "z",
+      "zee",
+      "zi"
+     ],
+     "prompt": "Ovoz chiqarib ayt…"
+    },
+    "hints": [
+     "Qani, birga aytamiz: zed.",
+     "Sekin eshit: zed. Yaxshi urinding, davom etamiz!"
+    ],
+    "right": "Zo‘r, xuddi inglizlardek!",
+    "wrong": "Yaxshi urinish! Yana bir bor ayt.",
+    "answerMode": "voice",
+    "pronounce": "letter-z",
+    "distractors": [
+     {
+      "answer": "ze",
+      "misconception": "near-miss-sound",
+      "feedback": "Juda yaqin! Bu harf zed yoki zi deb o‘qiladi: zed."
+     },
+     {
+      "answer": "zet",
+      "misconception": "near-miss-sound",
+      "feedback": "Juda yaqin! Bu harf zed yoki zi deb o‘qiladi: zed."
+     }
+    ],
+    "english": [
+     {
+      "word": "Z",
+      "say": "zed"
+     }
+    ]
+   },
+   {
+    "kind": "say",
+    "id": "bye",
+    "text": "Ofarin, endi butun ingliz alifbosini ayta olasan!",
+    "emotion": "excited",
+    "gesture": "celebrate",
+    "cue": "celebrate",
+    "look": "learner"
+   }
+  ]
+ },
+ "en-say-phrases": {
+  "id": "path-en-say-phrases",
+  "skillId": "en-alphabet",
+  "title": "Birinchi gaplar",
+  "skills": [
+   "en-alphabet"
+  ],
+  "steps": [
+   {
+    "kind": "say",
+    "id": "hello",
+    "text": "Salom, men {tutor}! Bugun birinchi inglizcha gaplarni aytamiz.",
+    "emotion": "happy",
+    "gesture": "wave",
+    "cue": "wave",
+    "look": "learner"
+   },
+   {
+    "kind": "say",
+    "id": "how",
+    "text": "Bular bilan inglizcha salomlashib, tanisha olasan!",
+    "emotion": "encouraging",
+    "gesture": "nod",
+    "look": "learner"
+   },
+   {
+    "kind": "write",
+    "id": "phrase-1-show",
+    "text": "Eshit: hellou. Bu salom degani.",
+    "english": [
+     {
+      "word": "Hello",
+      "say": "hellou"
+     }
+    ]
+   },
+   {
+    "kind": "ask",
+    "id": "phrase-1-say",
+    "text": "Endi sen ayt: hellou!",
+    "expect": {
+     "kind": "phrase",
+     "answer": "Hello",
+     "accept": [
+      "hello",
+      "helo",
+      "hallo",
+      "hi",
+      "hellou"
+     ],
+     "prompt": "Ovoz chiqarib ayt…"
+    },
+    "hints": [
+     "Qani, birga aytamiz: hellou.",
+     "Sekin eshit: hellou. Yaxshi urinding, davom etamiz!"
+    ],
+    "right": "Barakalla, juda aniq!",
+    "wrong": "Yaxshi urinish! Yana bir bor ayt.",
+    "answerMode": "voice",
+    "pronounce": "phrase-1",
+    "distractors": [
+     {
+      "answer": "xello",
+      "misconception": "near-miss-sound",
+      "feedback": "Juda yaqin! Boshidagi h yumshoq: hellou."
+     },
+     {
+      "answer": "ello",
+      "misconception": "near-miss-sound",
+      "feedback": "Juda yaqin! Boshidagi h yumshoq: hellou."
+     }
+    ],
+    "english": [
+     {
+      "word": "Hello",
+      "say": "hellou"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "phrase-2-show",
+    "text": "Eshit: thenk yu. Bu rahmat degani.",
+    "english": [
+     {
+      "word": "Thank you",
+      "say": "thenk yu"
+     }
+    ]
+   },
+   {
+    "kind": "ask",
+    "id": "phrase-2-say",
+    "text": "Navbat senda, baland ayt: thenk yu!",
+    "expect": {
+     "kind": "phrase",
+     "answer": "Thank you",
+     "accept": [
+      "thank you",
+      "thanks",
+      "thank",
+      "thenk yu"
+     ],
+     "prompt": "Ovoz chiqarib ayt…"
+    },
+    "hints": [
+     "Qani, birga aytamiz: thenk yu.",
+     "Sekin eshit: thenk yu. Yaxshi urinding, davom etamiz!"
+    ],
+    "right": "Zo‘r, xuddi inglizlardek!",
+    "wrong": "Yaxshi urinish! Yana bir bor ayt.",
+    "answerMode": "voice",
+    "pronounce": "phrase-2",
+    "distractors": [
+     {
+      "answer": "sank you",
+      "misconception": "near-miss-sound",
+      "feedback": "Juda yaqin! Til uchini tishlar orasiga qo‘y: th, thank you."
+     },
+     {
+      "answer": "tank you",
+      "misconception": "near-miss-sound",
+      "feedback": "Juda yaqin! Til uchini tishlar orasiga qo‘y: th, thank you."
+     }
+    ],
+    "english": [
+     {
+      "word": "Thank you",
+      "say": "thenk yu"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "phrase-3-show",
+    "text": "Eshit: may neym iz Aziz. Bu mening ismim Aziz degani.",
+    "english": [
+     {
+      "word": "My name is Aziz",
+      "say": "may neym iz Aziz"
+     }
+    ]
+   },
+   {
+    "kind": "ask",
+    "id": "phrase-3-say",
+    "text": "Endi sen ayt: may neym iz Aziz!",
+    "expect": {
+     "kind": "phrase",
+     "answer": "My name is Aziz",
+     "accept": [
+      "my name is",
+      "name is",
+      "may neym iz"
+     ],
+     "prompt": "Ovoz chiqarib ayt…"
+    },
+    "hints": [
+     "Qani, birga aytamiz: may neym iz Aziz.",
+     "Sekin eshit: may neym iz Aziz. Yaxshi urinding, davom etamiz!"
+    ],
+    "right": "Ofarin, to‘g‘ri eshitdim!",
+    "wrong": "Yaxshi urinish! Yana bir bor ayt.",
+    "answerMode": "voice",
+    "pronounce": "phrase-3",
+    "english": [
+     {
+      "word": "My name is Aziz",
+      "say": "may neym iz Aziz"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "phrase-4-show",
+    "text": "Eshit: hau ar yu. Bu qalaysan degani.",
+    "english": [
+     {
+      "word": "How are you",
+      "say": "hau ar yu"
+     }
+    ]
+   },
+   {
+    "kind": "ask",
+    "id": "phrase-4-say",
+    "text": "Navbat senda, baland ayt: hau ar yu!",
+    "expect": {
+     "kind": "phrase",
+     "answer": "How are you",
+     "accept": [
+      "how are you",
+      "how are u",
+      "hau ar yu"
+     ],
+     "prompt": "Ovoz chiqarib ayt…"
+    },
+    "hints": [
+     "Qani, birga aytamiz: hau ar yu.",
+     "Sekin eshit: hau ar yu. Yaxshi urinding, davom etamiz!"
+    ],
+    "right": "Barakalla, juda aniq!",
+    "wrong": "Yaxshi urinish! Yana bir bor ayt.",
+    "answerMode": "voice",
+    "pronounce": "phrase-4",
+    "english": [
+     {
+      "word": "How are you",
+      "say": "hau ar yu"
+     }
+    ]
+   },
+   {
+    "kind": "say",
+    "id": "bye",
+    "text": "Ofarin! Endi suhbat bo‘limida bu gaplarni ishlatasan.",
+    "emotion": "excited",
+    "gesture": "celebrate",
+    "cue": "celebrate",
+    "look": "learner"
+   }
+  ]
+ },
+ "en-say-sounds": {
+  "id": "path-en-say-sounds",
+  "skillId": "en-alphabet",
+  "title": "Qiyin tovushlar: th, w, h",
+  "skills": [
+   "en-alphabet"
+  ],
+  "steps": [
+   {
+    "kind": "say",
+    "id": "hello",
+    "text": "Salom, men {tutor}! Bugun o‘zbek tilida yo‘q tovushlarni mashq qilamiz.",
+    "emotion": "happy",
+    "gesture": "wave",
+    "cue": "wave",
+    "look": "learner"
+   },
+   {
+    "kind": "say",
+    "id": "how",
+    "text": "Ular qiyin, lekin sen uddalaysan!",
+    "emotion": "encouraging",
+    "gesture": "nod",
+    "look": "learner"
+   },
+   {
+    "kind": "write",
+    "id": "sound-th-show",
+    "text": "Eshit: think, ya’ni o‘ylamoq. Til uchi tishlar orasida, havo sekin chiqadi.",
+    "english": [
+     {
+      "word": "think",
+      "say": "think"
+     }
+    ]
+   },
+   {
+    "kind": "ask",
+    "id": "sound-th-say",
+    "text": "Endi sen ayt: think!",
+    "expect": {
+     "kind": "phrase",
+     "answer": "think",
+     "accept": [
+      "think",
+      "thing",
+      "thin"
+     ],
+     "prompt": "Ovoz chiqarib ayt…"
+    },
+    "hints": [
+     "Qani, birga aytamiz: think.",
+     "Sekin eshit: think. Yaxshi urinding, davom etamiz!"
+    ],
+    "right": "Barakalla, juda aniq!",
+    "wrong": "Yaxshi urinish! Yana bir bor ayt.",
+    "answerMode": "voice",
+    "pronounce": "sound-th",
+    "distractors": [
+     {
+      "answer": "sink",
+      "misconception": "near-miss-sound",
+      "feedback": "Juda yaqin! Til uchini tishlaring orasiga qo‘y va sekin puflab ayt: th."
+     },
+     {
+      "answer": "tink",
+      "misconception": "near-miss-sound",
+      "feedback": "Juda yaqin! Til uchini tishlaring orasiga qo‘y va sekin puflab ayt: th."
+     }
+    ],
+    "english": [
+     {
+      "word": "think",
+      "say": "think"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "sound-w-show",
+    "text": "Eshit: uoter, ya’ni suv. w — lablar yumaloq, v — tish pastki labda.",
+    "english": [
+     {
+      "word": "water",
+      "say": "uoter"
+     }
+    ]
+   },
+   {
+    "kind": "ask",
+    "id": "sound-w-say",
+    "text": "Navbat senda, baland ayt: uoter!",
+    "expect": {
+     "kind": "phrase",
+     "answer": "water",
+     "accept": [
+      "water",
+      "woter",
+      "uoter",
+      "wota"
+     ],
+     "prompt": "Ovoz chiqarib ayt…"
+    },
+    "hints": [
+     "Qani, birga aytamiz: uoter.",
+     "Sekin eshit: uoter. Yaxshi urinding, davom etamiz!"
+    ],
+    "right": "Zo‘r, xuddi inglizlardek!",
+    "wrong": "Yaxshi urinish! Yana bir bor ayt.",
+    "answerMode": "voice",
+    "pronounce": "sound-w",
+    "distractors": [
+     {
+      "answer": "voter",
+      "misconception": "near-miss-sound",
+      "feedback": "Juda yaqin! Lablaringni u deganday yumaloq qil, tishing labga tegmasin: uoter."
+     },
+     {
+      "answer": "vater",
+      "misconception": "near-miss-sound",
+      "feedback": "Juda yaqin! Lablaringni u deganday yumaloq qil, tishing labga tegmasin: uoter."
+     }
+    ],
+    "english": [
+     {
+      "word": "water",
+      "say": "uoter"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "sound-short-a-show",
+    "text": "Eshit: ket, ya’ni mushuk. Bu tovush a bilan e o‘rtasida.",
+    "english": [
+     {
+      "word": "cat",
+      "say": "ket"
+     }
+    ]
+   },
+   {
+    "kind": "ask",
+    "id": "sound-short-a-say",
+    "text": "Endi sen ayt: ket!",
+    "expect": {
+     "kind": "phrase",
+     "answer": "cat",
+     "accept": [
+      "cat",
+      "ket",
+      "kaet"
+     ],
+     "prompt": "Ovoz chiqarib ayt…"
+    },
+    "hints": [
+     "Qani, birga aytamiz: ket.",
+     "Sekin eshit: ket. Yaxshi urinding, davom etamiz!"
+    ],
+    "right": "Ofarin, to‘g‘ri eshitdim!",
+    "wrong": "Yaxshi urinish! Yana bir bor ayt.",
+    "answerMode": "voice",
+    "pronounce": "sound-short-a",
+    "distractors": [
+     {
+      "answer": "kat",
+      "misconception": "near-miss-sound",
+      "feedback": "Juda yaqin! Og‘zingni kengroq och, a bilan e o‘rtasida: ket."
+     },
+     {
+      "answer": "kot",
+      "misconception": "near-miss-sound",
+      "feedback": "Juda yaqin! Og‘zingni kengroq och, a bilan e o‘rtasida: ket."
+     }
+    ],
+    "english": [
+     {
+      "word": "cat",
+      "say": "ket"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "sound-h-show",
+    "text": "Eshit: hellou, ya’ni salom. h — yumshoq, xuddi oynaga puflaganday.",
+    "english": [
+     {
+      "word": "hello",
+      "say": "hellou"
+     }
+    ]
+   },
+   {
+    "kind": "ask",
+    "id": "sound-h-say",
+    "text": "Navbat senda, baland ayt: hellou!",
+    "expect": {
+     "kind": "phrase",
+     "answer": "hello",
+     "accept": [
+      "hello",
+      "helo",
+      "hallo",
+      "hellou"
+     ],
+     "prompt": "Ovoz chiqarib ayt…"
+    },
+    "hints": [
+     "Qani, birga aytamiz: hellou.",
+     "Sekin eshit: hellou. Yaxshi urinding, davom etamiz!"
+    ],
+    "right": "Barakalla, juda aniq!",
+    "wrong": "Yaxshi urinish! Yana bir bor ayt.",
+    "answerMode": "voice",
+    "pronounce": "sound-h",
+    "distractors": [
+     {
+      "answer": "xello",
+      "misconception": "near-miss-sound",
+      "feedback": "Juda yaqin! Bu yumshoq h, tomoqdan emas: issiq havo pufla, hellou."
+     },
+     {
+      "answer": "ello",
+      "misconception": "near-miss-sound",
+      "feedback": "Juda yaqin! Bu yumshoq h, tomoqdan emas: issiq havo pufla, hellou."
+     }
+    ],
+    "english": [
+     {
+      "word": "hello",
+      "say": "hellou"
+     }
+    ]
+   },
+   {
+    "kind": "say",
+    "id": "bye",
+    "text": "Barakalla! Bu tovushlarni har kuni bir marta takrorlab yur.",
+    "emotion": "excited",
+    "gesture": "celebrate",
+    "cue": "celebrate",
+    "look": "learner"
+   }
+  ]
+ },
+ "en-say-words": {
+  "id": "path-en-say-words",
+  "skillId": "en-alphabet",
+  "title": "Birinchi so‘zlar",
+  "skills": [
+   "en-alphabet"
+  ],
+  "steps": [
+   {
+    "kind": "say",
+    "id": "hello",
+    "text": "Salom, men {tutor}! Endi harflardan so‘zlarga o‘tamiz.",
+    "emotion": "happy",
+    "gesture": "wave",
+    "cue": "wave",
+    "look": "learner"
+   },
+   {
+    "kind": "say",
+    "id": "how",
+    "text": "Har bir so‘zni eshitasan, keyin o‘zing aytasan.",
+    "emotion": "encouraging",
+    "gesture": "nod",
+    "look": "learner"
+   },
+   {
+    "kind": "write",
+    "id": "word-apple-show",
+    "text": "Eshit: epl. Bu olma degani.",
+    "english": [
+     {
+      "word": "apple",
+      "say": "epl"
+     }
+    ]
+   },
+   {
+    "kind": "ask",
+    "id": "word-apple-say",
+    "text": "Endi sen ayt: epl!",
+    "expect": {
+     "kind": "phrase",
+     "answer": "apple",
+     "accept": [
+      "apple",
+      "epl",
+      "eppl",
+      "aple"
+     ],
+     "prompt": "Ovoz chiqarib ayt…"
+    },
+    "hints": [
+     "Qani, birga aytamiz: epl.",
+     "Sekin eshit: epl. Yaxshi urinding, davom etamiz!"
+    ],
+    "right": "Barakalla, juda aniq!",
+    "wrong": "Yaxshi urinish! Yana bir bor ayt.",
+    "answerMode": "voice",
+    "pronounce": "word-apple",
+    "english": [
+     {
+      "word": "apple",
+      "say": "epl"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "word-water-show",
+    "text": "Eshit: uoter. Bu suv degani.",
+    "english": [
+     {
+      "word": "water",
+      "say": "uoter"
+     }
+    ]
+   },
+   {
+    "kind": "ask",
+    "id": "word-water-say",
+    "text": "Navbat senda, baland ayt: uoter!",
+    "expect": {
+     "kind": "phrase",
+     "answer": "water",
+     "accept": [
+      "water",
+      "uoter",
+      "woter"
+     ],
+     "prompt": "Ovoz chiqarib ayt…"
+    },
+    "hints": [
+     "Qani, birga aytamiz: uoter.",
+     "Sekin eshit: uoter. Yaxshi urinding, davom etamiz!"
+    ],
+    "right": "Zo‘r, xuddi inglizlardek!",
+    "wrong": "Yaxshi urinish! Yana bir bor ayt.",
+    "answerMode": "voice",
+    "pronounce": "word-water",
+    "distractors": [
+     {
+      "answer": "voter",
+      "misconception": "near-miss-sound",
+      "feedback": "Juda yaqin! Boshini lablar bilan ayt, u deganday: uoter."
+     },
+     {
+      "answer": "vater",
+      "misconception": "near-miss-sound",
+      "feedback": "Juda yaqin! Boshini lablar bilan ayt, u deganday: uoter."
+     }
+    ],
+    "english": [
+     {
+      "word": "water",
+      "say": "uoter"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "word-three-show",
+    "text": "Eshit: thri. Bu uch degani.",
+    "english": [
+     {
+      "word": "three",
+      "say": "thri"
+     }
+    ]
+   },
+   {
+    "kind": "ask",
+    "id": "word-three-say",
+    "text": "Endi sen ayt: thri!",
+    "expect": {
+     "kind": "phrase",
+     "answer": "three",
+     "accept": [
+      "three",
+      "thri"
+     ],
+     "prompt": "Ovoz chiqarib ayt…"
+    },
+    "hints": [
+     "Qani, birga aytamiz: thri.",
+     "Sekin eshit: thri. Yaxshi urinding, davom etamiz!"
+    ],
+    "right": "Ofarin, to‘g‘ri eshitdim!",
+    "wrong": "Yaxshi urinish! Yana bir bor ayt.",
+    "answerMode": "voice",
+    "pronounce": "word-three",
+    "distractors": [
+     {
+      "answer": "tri",
+      "misconception": "near-miss-sound",
+      "feedback": "Juda yaqin! Avval tilingni tishlaring orasiga qo‘y: three."
+     },
+     {
+      "answer": "sri",
+      "misconception": "near-miss-sound",
+      "feedback": "Juda yaqin! Avval tilingni tishlaring orasiga qo‘y: three."
+     }
+    ],
+    "english": [
+     {
+      "word": "three",
+      "say": "thri"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "word-teacher-show",
+    "text": "Eshit: ticher. Bu o‘qituvchi degani.",
+    "english": [
+     {
+      "word": "teacher",
+      "say": "ticher"
+     }
+    ]
+   },
+   {
+    "kind": "ask",
+    "id": "word-teacher-say",
+    "text": "Navbat senda, baland ayt: ticher!",
+    "expect": {
+     "kind": "phrase",
+     "answer": "teacher",
+     "accept": [
+      "teacher",
+      "ticher",
+      "teecher"
+     ],
+     "prompt": "Ovoz chiqarib ayt…"
+    },
+    "hints": [
+     "Qani, birga aytamiz: ticher.",
+     "Sekin eshit: ticher. Yaxshi urinding, davom etamiz!"
+    ],
+    "right": "Barakalla, juda aniq!",
+    "wrong": "Yaxshi urinish! Yana bir bor ayt.",
+    "answerMode": "voice",
+    "pronounce": "word-teacher",
+    "english": [
+     {
+      "word": "teacher",
+      "say": "ticher"
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "word-school-show",
+    "text": "Eshit: skul. Bu maktab degani.",
+    "english": [
+     {
+      "word": "school",
+      "say": "skul"
+     }
+    ]
+   },
+   {
+    "kind": "ask",
+    "id": "word-school-say",
+    "text": "Endi sen ayt: skul!",
+    "expect": {
+     "kind": "phrase",
+     "answer": "school",
+     "accept": [
+      "school",
+      "skul",
+      "skool"
+     ],
+     "prompt": "Ovoz chiqarib ayt…"
+    },
+    "hints": [
+     "Qani, birga aytamiz: skul.",
+     "Sekin eshit: skul. Yaxshi urinding, davom etamiz!"
+    ],
+    "right": "Zo‘r, xuddi inglizlardek!",
+    "wrong": "Yaxshi urinish! Yana bir bor ayt.",
+    "answerMode": "voice",
+    "pronounce": "word-school",
+    "distractors": [
+     {
+      "answer": "shkola",
+      "misconception": "near-miss-sound",
+      "feedback": "Juda yaqin! Bu inglizcha skul, sh emas, s bilan boshlanadi."
+     },
+     {
+      "answer": "shkul",
+      "misconception": "near-miss-sound",
+      "feedback": "Juda yaqin! Bu inglizcha skul, sh emas, s bilan boshlanadi."
+     }
+    ],
+    "english": [
+     {
+      "word": "school",
+      "say": "skul"
+     }
+    ]
+   },
+   {
+    "kind": "say",
+    "id": "bye",
+    "text": "Zo‘r, beshta so‘zni aniq aytding!",
+    "emotion": "excited",
+    "gesture": "celebrate",
+    "cue": "celebrate",
     "look": "learner"
    }
   ]
@@ -2919,6 +9097,212 @@
    {
     "kind": "write",
     "id": "eb-p3-done"
+   },
+   {
+    "kind": "converse",
+    "id": "eb-talk",
+    "intro": "Endi men bilan tanish! Men inglizcha so‘rayman, sen inglizcha javob berasan.",
+    "goal_uz": "Bola o‘zi va oilasi haqida am, is, are bilan javob beradi.",
+    "level": "pre-A1",
+    "vocabulary": [
+     "I am",
+     "you are",
+     "he is",
+     "she is",
+     "we are",
+     "they are",
+     "a pupil",
+     "a teacher",
+     "twelve",
+     "numbers",
+     "yes",
+     "no",
+     "my name"
+    ],
+    "turns": [
+     {
+      "id": "who",
+      "ask": {
+       "en": "I am {tutor}. Who are you?",
+       "say": "ay em {tutor}. hu ar yu?",
+       "uz": "Men {tutor}man. Sen kimsan?"
+      },
+      "accept": [
+       "i am {name}",
+       "my name is {name}",
+       "{name}"
+      ],
+      "traps": [
+       {
+        "said": "i is",
+        "mistake": "be-agreement",
+        "recast": {
+         "en": "Oh, you are {name|my friend}! I am, you are.",
+         "say": "ou, yu ar {name|may frend}! ay em, yu ar.",
+         "uz": "Ha, sen {name}san! Ay em, yu ar."
+        },
+        "fix": "I am {name|Aziz}."
+       }
+      ],
+      "react": {
+       "en": "Hi, {name}! Nice to meet you.",
+       "say": "hay, {name}! nays tu mit yu.",
+       "uz": "Salom, {name}! Tanishganimdan xursandman."
+      },
+      "hint_uz": "O‘zingni tanishtir: ay em, keyin isming.",
+      "starters": [
+       "I am …",
+       "My name is …"
+      ],
+      "model": {
+       "en": "I am Aziz.",
+       "say": "ay em Aziz",
+       "uz": "Men Azizman."
+      }
+     },
+     {
+      "id": "pupil",
+      "ask": {
+       "en": "Are you a pupil?",
+       "say": "ar yu e pyupil?",
+       "uz": "Sen o‘quvchimisan?"
+      },
+      "accept": [
+       "no i am not",
+       "yes i am",
+       "i am a pupil",
+       "i am a student",
+       "yes"
+      ],
+      "traps": [
+       {
+        "said": "i am pupil",
+        "mistake": "article-missing",
+        "recast": {
+         "en": "Yes, you are a pupil! I am a pupil.",
+         "say": "yes, yu ar e pyupil! ay em e pyupil.",
+         "uz": "Ha, sen o‘quvchisan! Ay em e pyupil."
+        },
+        "fix": "I am a pupil."
+       }
+      ],
+      "react": {
+       "en": "Great! I am a teacher.",
+       "say": "greyt! ay em e ticher.",
+       "uz": "Zo‘r! Men esa o‘qituvchiman."
+      },
+      "no": {
+       "en": "Oh, okay! I am a teacher.",
+       "say": "ou, okey! ay em e ticher.",
+       "uz": "Ha, mayli! Men esa o‘qituvchiman."
+      },
+      "hint_uz": "Ha bo‘lsa: yes, ay em. Yoki to‘liq: ay em e pyupil.",
+      "starters": [
+       "Yes, I am.",
+       "I am a pupil."
+      ],
+      "model": {
+       "en": "Yes, I am a pupil.",
+       "say": "yes, ay em e pyupil",
+       "uz": "Ha, men o‘quvchiman."
+      }
+     },
+     {
+      "id": "age",
+      "ask": {
+       "en": "How old are you?",
+       "say": "hau ould ar yu?",
+       "uz": "Necha yoshdasan?"
+      },
+      "accept": [
+       "i am {number}",
+       "{number}"
+      ],
+      "traps": [
+       {
+        "said": "i have",
+        "mistake": "have-for-age",
+        "recast": {
+         "en": "Oh, you are {number|twelve}! I am {number|twelve}.",
+         "say": "ou, yu ar {number|tuelv}! ay em {number|tuelv}.",
+         "uz": "Ha, sen o‘n ikki yoshdasan! Ay em…"
+        },
+        "fix": "I am {number|twelve}."
+       }
+      ],
+      "react": {
+       "en": "{number|Twelve}? Cool!",
+       "say": "{number|tuelv}? kul!",
+       "uz": "Shuncha yoshdamisan? Zo‘r!"
+      },
+      "hint_uz": "Yoshingni ay em bilan ayt: ay em tuelv.",
+      "starters": [
+       "I am twelve.",
+       "I am eleven."
+      ],
+      "model": {
+       "en": "I am twelve.",
+       "say": "ay em tuelv",
+       "uz": "Men o‘n ikki yoshdaman."
+      }
+     },
+     {
+      "id": "mum",
+      "ask": {
+       "en": "Is your mum a teacher?",
+       "say": "iz yor mam e ticher?",
+       "uz": "Onang o‘qituvchimi?"
+      },
+      "accept": [
+       "no she is not",
+       "no",
+       "yes she is",
+       "she is a {any}",
+       "yes"
+      ],
+      "traps": [
+       {
+        "said": "she are",
+        "mistake": "be-agreement",
+        "recast": {
+         "en": "Oh, she is a {any|teacher}! She is.",
+         "say": "ou, shi iz e {any|ticher}! shi iz.",
+         "uz": "Ha, u o‘qituvchi! Shi iz."
+        },
+        "fix": "She is a {any|teacher}."
+       }
+      ],
+      "react": {
+       "en": "Thank you! Now I know your family.",
+       "say": "senk yu! nau ay nou yor femili.",
+       "uz": "Rahmat! Endi oilangni bilaman."
+      },
+      "no": {
+       "en": "Okay! Thank you, now I know your family.",
+       "say": "okey! senk yu, nau ay nou yor femili.",
+       "uz": "Mayli! Rahmat, endi oilangni bilaman."
+      },
+      "hint_uz": "Ona haqida shi iz: yes, shi iz yoki shi iz e doktor.",
+      "starters": [
+       "Yes, she is.",
+       "No, she is not.",
+       "She is a doctor."
+      ],
+      "model": {
+       "en": "Yes, she is.",
+       "say": "yes, shi iz",
+       "uz": "Ha, u o‘qituvchi."
+      }
+     }
+    ],
+    "maxTurns": 7,
+    "success": {
+     "minAnswered": 3,
+     "mustUse": [
+      "am"
+     ]
+    },
+    "outro": "Darsga qaytamiz."
    },
    {
     "kind": "say",

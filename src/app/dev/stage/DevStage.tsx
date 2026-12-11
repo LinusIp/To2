@@ -151,6 +151,7 @@ export default function DevStage() {
       setPhase("script");
       for (const s of script.steps) {
         alive();
+        if (s.kind === "converse") continue; // the dev stage only plays the board steps
         if (s.kind === "pause") await new Promise((r) => setTimeout(r, s.ms));
         else if (s.kind === "say") {
           if (s.look) tutor.lookAt(s.look);

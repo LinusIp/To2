@@ -26,7 +26,7 @@ const ttsLines = (s: Pick<LessonScript, "steps">) =>
   s.steps.flatMap((st, i) => spokenLines(st).map((l) => `${"id" in st ? st.id : `#${i}`}/${l.label}: ${speechText(l.text)}`));
 
 describe("re-layouts never change voiced text (paid TTS cache)", () => {
-  it("the same 19 lesson files as the snapshot", () => {
+  it("the same lesson files as the snapshot", () => {
     expect(files.map((f) => f.replace(/\.json$/, ""))).toEqual(Object.keys(SNAP).sort());
   });
 

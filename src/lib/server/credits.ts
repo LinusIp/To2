@@ -11,7 +11,8 @@ export const warnCapFor = (day: string) => (DEMO_DAYS.has(day) ? 40_000 : DAILY_
 /** over this a day: no new generation at all — captions only (cached audio still plays).
  *  60,000 since 18 Nov (VoiceLab balance ~140k): the demo must never fall to captions-only because of our own cap. */
 export const HARD_CAP = 60_000;
-export const RATE: Record<string, number> = { lison: 1, "lison-v2": 1.5 };
+/** credits per character; "llm-turn" = one live conversation turn (~7.3 credits, logged with chars = 1) */
+export const RATE: Record<string, number> = { lison: 1, "lison-v2": 1.5, "llm-turn": 7.3 };
 export const creditsFor = (model: string, chars: number) => chars * (RATE[model] ?? 1);
 
 /** Tashkent calendar day (UTC+5), e.g. "2026-11-18". */

@@ -1,0 +1,225 @@
+import { Board, ask, say, write } from "../dsl";
+import { CONVERSE_ALPHABET } from "@/config/courses/english/converse/specs";
+
+const SK = ["en-alphabet"];
+
+export function alphabet() {
+  const b = new Board(630);
+  return {
+    id: "path-en-alphabet",
+    skillId: "en-alphabet",
+    title: "Alifbo va harflar talaffuzi",
+    skills: SK,
+    steps: [
+      say("ea-hello", "Salom, men {tutor}! Bugun inglizcha harflar bilan do‘stlashasan.", {
+        emotion: "happy",
+        gesture: "wave",
+        look: "learner",
+        chalk: [b.divider()],
+      }),
+      say("ea-hook", "Telefoningdagi klaviaturani eslaysanmi? Undagi harflar aynan ingliz alifbosi!", { emotion: "excited", gesture: "encourage", look: "learner" }),
+      ask("ea-ask-26", {
+        kind: "number",
+        text: "Ingliz alifbosida nechta harf bor? Taxmin qil!",
+        answer: "26",
+        choices: ["26", "29", "33"],
+        skills: ["en-alphabet"],
+        hints: ["O‘zbek alifbosidan kamroq: inglizchada o‘, g‘, sh va ch harflari yo‘q.", "Yigirma oltita."],
+        right: "To‘g‘ri, yigirma olti harf!",
+        wrong: "Hechqisi yo‘q, hozir birga sanaymiz. Ingliz alifbosi o‘zbek alifbosidan qisqaroq.",
+        d: [
+          ["29", "uzbek-alphabet-count", "Yigirma to‘qqiz, bu o‘zbek lotin alifbosi. Ingliz alifbosida yigirma olti harf bor."],
+          ["33", "russian-alphabet-count", "O‘ttiz uch, bu rus alifbosi. Ingliz alifbosida yigirma olti harf bor."],
+        ],
+      }),
+      write("ea-board", "Mana ular, yigirma olti harf. Ko‘zing bilan bir qarab chiq.", [
+        b.row("A B C D E F G H I", { size: "s" }),
+        b.row("J K L M N O P Q R", { size: "s" }),
+        b.row("S T U V W X Y Z", { size: "s" }),
+      ]),
+      write("ea-vowels", "Ko‘k harflarni ko‘ryapsanmi? Ular unlilar, so‘zning ovozi shular.", [b.row("A E I O U", { color: "blue" })]),
+      say("ea-names", "Eng qizig‘i: harfning nomi o‘zbekchadagidek emas. Hozir uchta eng ayyor harfni ko‘rsataman.", {
+        emotion: "thinking",
+        gesture: "think",
+        look: "learner",
+      }),
+      write("ea-a", "Birinchi harf. Uning nomi ey, a emas!", [b.note("A — ey")], [["A", "ey"]]),
+      write("ea-e", "Beshinchi harf. Uning nomi i.", [b.note("E — i")], [["E", "i"]]),
+      write("ea-i", "To‘qqizinchi harf esa ay. Ehtiyot bo‘l, uni i bilan adashtirma!", [b.note("I — ay")], [
+        ["I", "ay"],
+        ["E", "i"],
+      ]),
+      ask("ea-ask-a", {
+        text: "Men ey deyman. Bu qaysi harf?",
+        answer: "A",
+        choices: ["E", "A", "I"],
+        skills: ["en-alphabet"],
+        hints: ["Doskaga qara: ey, bu alifboning birinchi harfi.", "Ey deb o‘qiladigan harf alifboda birinchi turadi."],
+        right: "To‘g‘ri, bu A harfi!",
+        wrong: "Hechqisi yo‘q, birga topamiz. Doskadagi harflar nomiga qara.",
+        d: [
+          ["E", "a-e-name-swap", "E harfi ey emas, i deb o‘qiladi. Bizga birinchi harf kerak."],
+          ["I", "a-i-name-swap", "Bu harf ay deb o‘qiladi. Bizga esa birinchi harf kerak."],
+        ],
+        en: [
+          ["A", "ey"],
+          ["E", "i"],
+          ["I", "ay"],
+        ],
+      }),
+      ask("ea-ask-i", {
+        text: "Endi men ay deyman. Qaysi harf?",
+        answer: "I",
+        choices: ["I", "A", "E"],
+        skills: ["en-alphabet"],
+        hints: ["Doskada ay deb o‘qiladigan harfni top.", "Bu harf o‘zbekcha i ga o‘xshaydi, lekin nomi ay."],
+        right: "Barakalla, bu I harfi! Uning nomi ay.",
+        wrong: "Hechqisi yo‘q! Doskadagi nomlarga qara.",
+        d: [
+          ["A", "a-i-name-swap", "Birinchi harfning nomi ey. Ay deb o‘qiladigani boshqa harf."],
+          ["E", "e-i-name-swap", "Bu harfning nomi i, ay emas. Doskaga yana bir qara."],
+        ],
+        en: [
+          ["I", "ay"],
+          ["A", "ey"],
+          ["E", "i"],
+        ],
+      }),
+      ask("ea-ask-e", {
+        text: "Endi i deyman. Bu qaysi harf?",
+        answer: "E",
+        choices: ["A", "I", "E"],
+        skills: ["en-alphabet"],
+        hints: ["Doskaga qara: qaysi harfning yonida i yozilgan?", "Bu alifboning beshinchi harfi."],
+        right: "Zo‘r, bu E harfi! Uning nomi i.",
+        wrong: "Hechqisi yo‘q, birga topamiz. Doskadagi nomlarga qara.",
+        d: [
+          ["I", "e-i-name-swap", "Bu harfning nomi ay. Bizga esa i deb ataladigan harf kerak."],
+          ["A", "a-e-name-swap", "Bu harfning nomi ey. Bizga esa i deb ataladigan harf kerak."],
+        ],
+        en: [
+          ["E", "i"],
+          ["I", "ay"],
+          ["A", "ey"],
+        ],
+      }),
+      write("ea-spell", "Endi harflardan so‘z yasaymiz. Men harflarni aytaman, sen so‘zni topasan.", [b.row("C-A-T", { id: "sp" })]),
+      ask("ea-ask-cat", {
+        text: "Si-ey-ti: bu qaysi so‘z?",
+        answer: "cat",
+        choices: ["cat", "kat", "set"],
+        skills: ["en-alphabet"],
+        hints: ["Birinchi harf si, u C harfi.", "Ikkinchi harf ey, u A harfi."],
+        right: "To‘g‘ri, ket! Ya’ni mushuk.",
+        wrong: "Hechqisi yo‘q, birga o‘qiymiz. Doskadagi harflarni birma-bir ayt.",
+        d: [
+          ["kat", "spell-by-uzbek-sound", "Bu so‘z o‘zbekcha eshitilganidek yozilmaydi. Birinchi harf si, u C harfi."],
+          ["set", "a-e-name-swap", "Ikkinchi harf ey, u A harfi. Shuning uchun so‘z E bilan emas, A bilan yoziladi."],
+        ],
+        en: [
+          ["C-A-T", "si-ey-ti"],
+          ["cat", "ket"],
+          ["C", "si"],
+          ["A", "ey"],
+        ],
+      }),
+      write("ea-answer", "Javob: ket, ya’ni mushuk.", [b.answer("sp", "C-A-T:", "cat"), b.note("cat: mushuk")], [["cat", "ket"]]),
+      write("ea-l", "Endi ismlarni harflaymiz. Yana bitta harf kerak: L, uning nomi el.", [b.note("L — el")], [["L", "el"]]),
+      write("ea-dlg", "Kichik sahna: Malika yangi sinfdoshidan ismini so‘rayapti. Ali ismini harflab beradi.", [
+        b.wipe({ keepNotes: true }),
+        b.row("M: What is your name?", { size: "s" }),
+        b.row("A: My name is Ali.", { size: "s" }),
+        b.row("M: How do you spell it?", { size: "s" }),
+        b.row("A: ___", { size: "s", id: "q2" }),
+      ]),
+      ask("ea-ask-ali", {
+        text: "Ali ismini qanday harflaydi? Harflarning inglizcha nomini tanla.",
+        answer: "ey-el-ay",
+        choices: ["a-el-i", "ey-el-ay", "ey-el-i"],
+        skills: ["en-alphabet"],
+        hints: ["Birinchi harfning nomi ey, oxirgisiniki ay.", "O‘rtadagi L harfining nomi el."],
+        right: "Barakalla, to‘g‘ri! Endi o‘z isming ham harflay olasan.",
+        wrong: "Hechqisi yo‘q, birga topamiz. Har bir harfning inglizcha nomini doskadan top.",
+        d: [
+          ["a-el-i", "uzbek-letter-names", "Bu harflarning o‘zbekcha o‘qilishi. Inglizcha birinchi harf ey, oxirgisi ay."],
+          ["ey-el-i", "e-i-name-swap", "Oxirgi harfning nomi ay. I esa boshqa harfning nomi."],
+        ],
+        en: [
+          ["A", "ey"],
+          ["I", "ay"],
+          ["L", "el"],
+          ["E", "i"],
+        ],
+      }),
+      write("ea-a2", null, [b.redo("q2", "A: A-L-I.", { color: "green", tick: true })]),
+      say("ea-recap", "Eslab qol: harfning nomi bilan tovushi har xil bo‘lishi mumkin. Birinchi harfning nomi ey, to‘qqizinchisiniki ay.", {
+        emotion: "neutral",
+        gesture: "nod",
+        look: "board",
+        en: [
+          ["A", "ey"],
+          ["I", "ay"],
+        ],
+      }),
+      write("ea-p", "Endi o‘zing. Yangi harf ham bor: T, uning nomi ti.", [b.wipe({ keepNotes: true }), b.note("T — ti"), b.row("T-E-A", { id: "p1" })], [["T", "ti"]]),
+      ask("ea-ask-tea", {
+        text: "Doskadagi harflar: ti-i-ey. Qaysi so‘z chiqadi?",
+        answer: "tea",
+        choices: ["tia", "tea", "ti"],
+        skills: ["en-alphabet"],
+        hints: ["Ikkinchi harfning nomi i, u E harfi.", "Oxirgi harfning nomi ey, u A harfi."],
+        right: "Zo‘r, bu choy degani!",
+        wrong: "Hechqisi yo‘q, birga o‘qiymiz. Doskadagi harflarni birma-bir ayt.",
+        d: [
+          ["tia", "e-i-name-swap", "Ikkinchi harfning nomi i, demak u E. Ay deb ataladigan harf boshqa."],
+          ["ti", "spell-by-uzbek-sound", "Bu so‘z o‘zbekcha eshitilganidek yozilmaydi. Doskada uchta harf bor, uchtasini ham yoz."],
+        ],
+        en: [
+          ["T-E-A", "ti-i-ey"],
+          ["T", "ti"],
+          ["E", "i"],
+          ["A", "ey"],
+          ["I", "ay"],
+        ],
+      }),
+      write("ea-p1-done", null, [b.redo("p1", "T-E-A: tea", { color: "green", tick: true }), b.note("tea: choy")]),
+      ask("ea-ask-spell", {
+        text: "Endi teskarisi: mushuk so‘zini harflab ayt. Qaysi biri to‘g‘ri?",
+        answer: "si-ey-ti",
+        choices: ["ke-a-te", "si-i-ti", "si-ey-ti"],
+        skills: ["en-alphabet"],
+        hints: ["Doskadagi si-ey-ti ni esla.", "Birinchi harfning nomi si, ikkinchisiniki ey."],
+        right: "Ofarin, si-ey-ti! Endi so‘zni harflab bera olasan.",
+        wrong: "Hechqisi yo‘q, birga topamiz. Mushuk inglizcha qanday yozilardi?",
+        d: [
+          ["ke-a-te", "uzbek-letter-names", "Bu harflarning o‘zbekcha nomi. Inglizcha nomlari boshqacha: si, ey, ti."],
+          ["si-i-ti", "a-e-name-swap", "O‘rtadagi harf A, uning nomi ey. I degani boshqa harf."],
+        ],
+        en: [
+          ["C-A-T", "si-ey-ti"],
+          ["C", "si"],
+          ["A", "ey"],
+          ["E", "i"],
+        ],
+      }),
+      ask("ea-ask-vowels", {
+        kind: "number",
+        text: "Oxirgi savol: ingliz alifbosida nechta unli harf bor?",
+        answer: "5",
+        choices: ["6", "5", "10"],
+        skills: ["en-alphabet"],
+        hints: ["Ko‘k rangdagi harflarni esla.", "Ular beshta edi."],
+        right: "Barakalla, beshta unli harf!",
+        wrong: "Hechqisi yo‘q, birga sanaymiz. Ko‘k harflar nechta edi?",
+        d: [
+          ["6", "uzbek-vowel-count", "Olti, bu o‘zbek tilidagi unlilar soni. Inglizcha unli harflar beshta."],
+          ["10", "russian-vowel-count", "O‘n, bu rus tilidagi unlilar soni. Inglizcha unli harflar beshta."],
+        ],
+      }),
+      write("ea-vowels-done", null, [b.row("A E I O U", { id: "p3", color: "blue" })]),
+      // the talk: the child uses today's English with the tutor (src/lib/lesson/converse.ts)
+      CONVERSE_ALPHABET,
+      say("ea-bye", "Barakalla! Endi ismingni inglizcha harflab ayta olasan.", { emotion: "excited", gesture: "celebrate", look: "learner" }),
+    ],
+  };
+}

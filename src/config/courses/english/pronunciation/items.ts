@@ -175,3 +175,7 @@ export const PRON_UNITS = [
   { id: "en-say-words", title: "Birinchi so‘zlar", items: WORDS },
   { id: "en-say-phrases", title: "Birinchi gaplar", items: PHRASES },
 ] as const;
+
+const BY_ID = new Map(ALL_ITEMS.map((it) => [it.id, it]));
+/** an item by id (an ask step's `pronounce`), or undefined */
+export const pronItem = (id: string): PronItem | undefined => BY_ID.get(id);

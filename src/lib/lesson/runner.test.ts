@@ -1469,3 +1469,120 @@ describe("boardOnlyWrite", () => {
     expect(log).toEqual(["x:main:undefined"]);
   });
 });
+
+// ── English: pronunciation asks and conversations (phase 2 wiring) ─────────────────────────────────────────────
+import { pronunciationScript } from "@/config/courses/english/pronunciation/lesson";
+import { CONVERSE_TO_BE } from "@/config/courses/english/converse/specs";
+import { converseTurn } from "./converse";
+
+describe("runner: pronunciation asks", () => {
+  const unit = pronunciationScript("en-say-letters-1");
+  const askB = unit.steps.find((s) => s.kind === "ask" && s.pronounce === "letter-b")!;
+  const one = (steps: Step[]): LessonScript => ({ id: "pron", skillId: "en-alphabet", title: "Talaffuz", steps });
+
+  it("a near-miss gets the 'fix this sound' line, then a right try gets praise; the runner's verdict is recorded", async () => {
+    const f = fake();
+    const verdicts: (boolean | undefined)[] = [];
+    f.io.check = async (_s, _g, ctx) => {
+      verdicts.push(ctx.verdict);
+      return { correct: !!ctx.verdict, xp: 5 };
+    };
+    const run = runLesson(one([askB, { kind: "say", id: "after", text: "Davom etamiz." }]), f.stage, f.io);
+    await until(run, (st) => st.status === "awaiting");
+    run.answer("be");
+    await until(run, () => f.log.some((l) => l.includes("Oxiri e emas, i: bi.")));
+    const heard = f.events.find((e) => e.type === "pronounce");
+    expect(heard).toMatchObject({ type: "pronounce", check: { verdict: "close" } });
+    run.answer("bi");
+    await run.done;
+    expect(verdicts).toEqual([false, true]);
+    expect(f.log.join("\n")).toMatch(/Juda yaqin!/);
+    expect(f.log).toContain("say:main:Davom etamiz.");
+  });
+
+  it("two misses: the tutor models it slowly and the lesson goes on (no penalty, no 'show answer')", async () => {
+    const f = fake();
+    const run = runLesson(one([askB, { kind: "say", id: "after", text: "Davom etamiz." }]), f.stage, f.io);
+    await until(run, (st) => st.status === "awaiting");
+    run.answer("qwerty");
+    await until(run, (st) => st.ask?.misses === 1);
+    run.answer("zzz");
+    await run.done;
+    expect(f.log).toContain("say:main:Sekin eshit: bi.");
+    expect(f.log).toContain("say:main:Davom etamiz.");
+    expect(f.log.join("\n")).not.toContain(REVEAL_PREFIX);
+  });
+
+  it("«O‘tkazib yuborish» leaves the item politely", async () => {
+    const f = fake();
+    const run = runLesson(one([askB]), f.stage, f.io);
+    await until(run, (st) => st.status === "awaiting");
+    run.skip();
+    await run.done;
+    expect(f.log).toContain("say:main:Mayli, buni keyinroq birga aytamiz.");
+  });
+
+  it("every ask of the pronunciation units names a known item", () => {
+    for (const id of ["en-say-letters-1", "en-say-letters-2", "en-say-letters-3", "en-say-sounds", "en-say-words", "en-say-phrases"] as const)
+      for (const s of pronunciationScript(id).steps) if (s.kind === "ask") expect(s.pronounce, s.id).toBeTruthy();
+  });
+});
+
+describe("runner: converse step", () => {
+  const talk = (): LessonScript => ({ id: "talk", skillId: "en-to-be", title: "To be", steps: [CONVERSE_TO_BE, { kind: "say", id: "back", text: "Darsga qaytdik." }] });
+
+  it("plays a whole talk: Uzbek intro in the tutor voice, English lines in the English voice, the learner's name reused", async () => {
+    const f = fake();
+    const english: string[] = [];
+    f.io.speakEnglish = (line) => {
+      english.push(line.en);
+      return fakeSpeech(line.en, 0, 2);
+    };
+    const run = runLesson(talk(), f.stage, f.io, { tutorName: "Buddy" });
+    for (const said of ["My name is Aziz", "Yes, I am", "I am twelve", "No"]) {
+      await until(run, (st) => st.status === "awaiting");
+      run.answer(said);
+      await until(run, (st) => st.status !== "awaiting");
+    }
+    await run.done;
+    expect(f.log[0] ?? "").not.toContain("{tutor}");
+    expect(f.log.some((l) => l.startsWith("say:main:Endi men bilan tanish!"))).toBe(true);
+    expect(english[0]).toBe("I am Buddy. Who are you?");
+    expect(english).toContain("Hi, Aziz! Nice to meet you.");
+    expect(english).toContain("Okay! Thank you, now I know your family.");
+    expect(f.events.find((e) => e.type === "converse" && e.phase === "done")).toMatchObject({ recap: { answered: 4 } });
+    expect(f.log).toContain("say:main:Darsga qaytdik.");
+    // English lines never went to the tutor's (VoiceLab) voice
+    expect(f.log.some((l) => l.includes("Nice to meet you"))).toBe(false);
+  });
+
+  it("an answer the script did not expect goes to the live AI (io.converse); a failing AI falls back to the script", async () => {
+    const f = fake();
+    const asked: string[] = [];
+    f.io.converse = async (req) => {
+      asked.push(req.transcript);
+      const r = await converseTurn(CONVERSE_TO_BE, req.state, "My name is Aziz");
+      return { ...r, say: [{ en: "Cool name, Aziz!", say: "kul neym, Aziz!", uz: "Zo‘r ism!" }, ...r.say.slice(1)], source: "llm" };
+    };
+    const run = runLesson(talk(), f.stage, f.io);
+    await until(run, (st) => st.status === "awaiting");
+    run.answer("people call me Aziz at home");
+    await until(run, (st) => st.status !== "awaiting");
+    await until(run, (st) => st.status === "awaiting");
+    expect(asked).toEqual(["people call me Aziz at home"]);
+    expect(f.events.some((e) => e.type === "converse" && e.phase === "turn" && e.source === "llm")).toBe(true);
+    // (no English voice here: the tutor reads the Uzbek-letters form)
+    expect(f.log.some((l) => l.includes("kul neym, Aziz!"))).toBe(true);
+    // the AI fails on the next unexpected answer → the scripted hint (no crash)
+    f.io.converse = async () => {
+      throw new Error("down");
+    };
+    run.answer("purple elephants dance on Tuesday");
+    await until(run, () => f.events.some((e) => e.type === "error" && e.where === "converse"));
+    await until(run, (st) => st.status === "awaiting");
+    expect(run.state().ask?.hint).toContain("Yes, I am.");
+    run.skip();
+    await run.done;
+    expect(f.log).toContain("say:main:Darsga qaytamiz.");
+  });
+});

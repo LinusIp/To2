@@ -351,6 +351,113 @@
       ]
     },
     {
+      "kind": "converse",
+      "id": "eb-talk",
+      "intro": "Endi men bilan tanish! Men inglizcha so‘rayman, sen inglizcha javob berasan.",
+      "goal_uz": "Bola o‘zi va oilasi haqida am, is, are bilan javob beradi.",
+      "level": "pre-A1",
+      "vocabulary": ["I am", "you are", "he is", "she is", "we are", "they are", "a pupil", "a teacher", "twelve", "numbers", "yes", "no", "my name"],
+      "turns": [
+        {
+          "id": "who",
+          "ask": { "en": "I am {tutor}. Who are you?", "say": "ay em {tutor}. hu ar yu?", "uz": "Men {tutor}man. Sen kimsan?" },
+          "accept": ["i am {name}", "my name is {name}", "{name}"],
+          "traps": [
+            {
+              "said": "i is",
+              "mistake": "be-agreement",
+              "recast": {
+                "en": "Oh, you are {name|my friend}! I am, you are.",
+                "say": "ou, yu ar {name|may frend}! ay em, yu ar.",
+                "uz": "Ha, sen {name}san! Ay em, yu ar."
+              },
+              "fix": "I am {name|Aziz}."
+            }
+          ],
+          "react": {
+            "en": "Hi, {name}! Nice to meet you.",
+            "say": "hay, {name}! nays tu mit yu.",
+            "uz": "Salom, {name}! Tanishganimdan xursandman."
+          },
+          "hint_uz": "O‘zingni tanishtir: ay em, keyin isming.",
+          "starters": ["I am …", "My name is …"],
+          "model": { "en": "I am Aziz.", "say": "ay em Aziz", "uz": "Men Azizman." }
+        },
+        {
+          "id": "pupil",
+          "ask": { "en": "Are you a pupil?", "say": "ar yu e pyupil?", "uz": "Sen o‘quvchimisan?" },
+          "accept": ["no i am not", "yes i am", "i am a pupil", "i am a student", "yes"],
+          "traps": [
+            {
+              "said": "i am pupil",
+              "mistake": "article-missing",
+              "recast": {
+                "en": "Yes, you are a pupil! I am a pupil.",
+                "say": "yes, yu ar e pyupil! ay em e pyupil.",
+                "uz": "Ha, sen o‘quvchisan! Ay em e pyupil."
+              },
+              "fix": "I am a pupil."
+            }
+          ],
+          "react": { "en": "Great! I am a teacher.", "say": "greyt! ay em e ticher.", "uz": "Zo‘r! Men esa o‘qituvchiman." },
+          "no": { "en": "Oh, okay! I am a teacher.", "say": "ou, okey! ay em e ticher.", "uz": "Ha, mayli! Men esa o‘qituvchiman." },
+          "hint_uz": "Ha bo‘lsa: yes, ay em. Yoki to‘liq: ay em e pyupil.",
+          "starters": ["Yes, I am.", "I am a pupil."],
+          "model": { "en": "Yes, I am a pupil.", "say": "yes, ay em e pyupil", "uz": "Ha, men o‘quvchiman." }
+        },
+        {
+          "id": "age",
+          "ask": { "en": "How old are you?", "say": "hau ould ar yu?", "uz": "Necha yoshdasan?" },
+          "accept": ["i am {number}", "{number}"],
+          "traps": [
+            {
+              "said": "i have",
+              "mistake": "have-for-age",
+              "recast": {
+                "en": "Oh, you are {number|twelve}! I am {number|twelve}.",
+                "say": "ou, yu ar {number|tuelv}! ay em {number|tuelv}.",
+                "uz": "Ha, sen o‘n ikki yoshdasan! Ay em…"
+              },
+              "fix": "I am {number|twelve}."
+            }
+          ],
+          "react": { "en": "{number|Twelve}? Cool!", "say": "{number|tuelv}? kul!", "uz": "Shuncha yoshdamisan? Zo‘r!" },
+          "hint_uz": "Yoshingni ay em bilan ayt: ay em tuelv.",
+          "starters": ["I am twelve.", "I am eleven."],
+          "model": { "en": "I am twelve.", "say": "ay em tuelv", "uz": "Men o‘n ikki yoshdaman." }
+        },
+        {
+          "id": "mum",
+          "ask": { "en": "Is your mum a teacher?", "say": "iz yor mam e ticher?", "uz": "Onang o‘qituvchimi?" },
+          "accept": ["no she is not", "no", "yes she is", "she is a {any}", "yes"],
+          "traps": [
+            {
+              "said": "she are",
+              "mistake": "be-agreement",
+              "recast": {
+                "en": "Oh, she is a {any|teacher}! She is.",
+                "say": "ou, shi iz e {any|ticher}! shi iz.",
+                "uz": "Ha, u o‘qituvchi! Shi iz."
+              },
+              "fix": "She is a {any|teacher}."
+            }
+          ],
+          "react": { "en": "Thank you! Now I know your family.", "say": "senk yu! nau ay nou yor femili.", "uz": "Rahmat! Endi oilangni bilaman." },
+          "no": {
+            "en": "Okay! Thank you, now I know your family.",
+            "say": "okey! senk yu, nau ay nou yor femili.",
+            "uz": "Mayli! Rahmat, endi oilangni bilaman."
+          },
+          "hint_uz": "Ona haqida shi iz: yes, shi iz yoki shi iz e doktor.",
+          "starters": ["Yes, she is.", "No, she is not.", "She is a doctor."],
+          "model": { "en": "Yes, she is.", "say": "yes, shi iz", "uz": "Ha, u o‘qituvchi." }
+        }
+      ],
+      "maxTurns": 7,
+      "success": { "minAnswered": 3, "mustUse": ["am"] },
+      "outro": "Darsga qaytamiz."
+    },
+    {
       "kind": "say",
       "id": "eb-bye",
       "text": "Ofarin! Endi o‘zing, oilang va do‘stlaring haqida gap tuza olasan.",

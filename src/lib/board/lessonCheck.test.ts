@@ -5,7 +5,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { LESSON_SCRIPTS } from "@/data/lessons";
+import { LESSON_SCRIPTS, PRONUNCIATION_SCRIPTS } from "@/data/lessons";
 import { pathD, rngFrom, strokesFor } from "@/components/board/handwriting";
 import { TYPICAL_ANSWER, checkLesson, wrongMaths } from "./lessonCheck";
 import { SIDE_BOARD, SIDE_PAD_X, applyAll, sideSpot, type BoardEl } from "./model";
@@ -23,7 +23,14 @@ describe("wrongMaths", () => {
   ])("%s", (t, want) => expect(wrongMaths(t)).toBe(want));
 });
 
-const results = Object.values(LESSON_SCRIPTS).map((s) => checkLesson(s));
+// Pronunciation drills (en-say-*) have no "final answer": the child says each item
+// aloud and moves on, so the circled-answer + tick rule does not apply to them.
+const DRILLS = new Set(PRONUNCIATION_SCRIPTS.map((s) => s.id));
+const NO_FINAL = new Set(["final answer not circled", "no tick next to the circled answer"]);
+const results = Object.values(LESSON_SCRIPTS).map((s) => {
+  const r = checkLesson(s);
+  return DRILLS.has(s.id) ? { ...r, issues: r.issues.filter((i) => !NO_FINAL.has(i)) } : r;
+});
 
 describe("every bundled lesson, step by step", () => {
   for (const r of results) it(r.id, () => expect(r.issues).toEqual([]));

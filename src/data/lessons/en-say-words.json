@@ -1,0 +1,163 @@
+{
+  "id": "path-en-say-words",
+  "skillId": "en-alphabet",
+  "title": "Birinchi so‘zlar",
+  "skills": ["en-alphabet"],
+  "steps": [
+    {
+      "kind": "say",
+      "id": "hello",
+      "text": "Salom, men {tutor}! Endi harflardan so‘zlarga o‘tamiz.",
+      "emotion": "happy",
+      "gesture": "wave",
+      "cue": "wave",
+      "look": "learner"
+    },
+    {
+      "kind": "say",
+      "id": "how",
+      "text": "Har bir so‘zni eshitasan, keyin o‘zing aytasan.",
+      "emotion": "encouraging",
+      "gesture": "nod",
+      "look": "learner"
+    },
+    {
+      "kind": "write",
+      "id": "word-apple-show",
+      "text": "Eshit: epl. Bu olma degani.",
+      "chalk": [
+        { "op": "erase", "target": "all" },
+        { "op": "write", "id": "word-apple-big", "x": 24, "y": 21, "text": "apple", "size": "m" },
+        { "op": "write", "id": "word-apple-ex", "x": 24, "y": 130, "text": "olma", "size": "m", "color": "yellow" }
+      ],
+      "english": [{ "word": "apple", "say": "epl" }]
+    },
+    {
+      "kind": "ask",
+      "id": "word-apple-say",
+      "text": "Endi sen ayt: epl!",
+      "expect": { "kind": "phrase", "answer": "apple", "accept": ["apple", "epl", "eppl", "aple"], "prompt": "Ovoz chiqarib ayt…" },
+      "hints": ["Qani, birga aytamiz: epl.", "Sekin eshit: epl. Yaxshi urinding, davom etamiz!"],
+      "right": "Barakalla, juda aniq!",
+      "wrong": "Yaxshi urinish! Yana bir bor ayt.",
+      "answerMode": "voice",
+      "pronounce": "word-apple",
+      "english": [{ "word": "apple", "say": "epl" }]
+    },
+    {
+      "kind": "write",
+      "id": "word-water-show",
+      "text": "Eshit: uoter. Bu suv degani.",
+      "chalk": [
+        { "op": "write", "id": "word-water-big", "x": 24, "y": 239, "text": "water", "size": "m" },
+        { "op": "write", "id": "word-water-ex", "x": 24, "y": 348, "text": "suv", "size": "m", "color": "yellow" }
+      ],
+      "english": [{ "word": "water", "say": "uoter" }]
+    },
+    {
+      "kind": "ask",
+      "id": "word-water-say",
+      "text": "Navbat senda, baland ayt: uoter!",
+      "expect": { "kind": "phrase", "answer": "water", "accept": ["water", "uoter", "woter"], "prompt": "Ovoz chiqarib ayt…" },
+      "hints": ["Qani, birga aytamiz: uoter.", "Sekin eshit: uoter. Yaxshi urinding, davom etamiz!"],
+      "right": "Zo‘r, xuddi inglizlardek!",
+      "wrong": "Yaxshi urinish! Yana bir bor ayt.",
+      "answerMode": "voice",
+      "pronounce": "word-water",
+      "distractors": [
+        { "answer": "voter", "misconception": "near-miss-sound", "feedback": "Juda yaqin! Boshini lablar bilan ayt, u deganday: uoter." },
+        { "answer": "vater", "misconception": "near-miss-sound", "feedback": "Juda yaqin! Boshini lablar bilan ayt, u deganday: uoter." }
+      ],
+      "english": [{ "word": "water", "say": "uoter" }]
+    },
+    {
+      "kind": "write",
+      "id": "word-three-show",
+      "text": "Eshit: thri. Bu uch degani.",
+      "chalk": [
+        { "op": "erase", "target": "all" },
+        { "op": "write", "id": "word-three-big", "x": 24, "y": 21, "text": "three", "size": "m" },
+        { "op": "write", "id": "word-three-ex", "x": 24, "y": 130, "text": "uch", "size": "m", "color": "yellow" }
+      ],
+      "english": [{ "word": "three", "say": "thri" }]
+    },
+    {
+      "kind": "ask",
+      "id": "word-three-say",
+      "text": "Endi sen ayt: thri!",
+      "expect": { "kind": "phrase", "answer": "three", "accept": ["three", "thri"], "prompt": "Ovoz chiqarib ayt…" },
+      "hints": ["Qani, birga aytamiz: thri.", "Sekin eshit: thri. Yaxshi urinding, davom etamiz!"],
+      "right": "Ofarin, to‘g‘ri eshitdim!",
+      "wrong": "Yaxshi urinish! Yana bir bor ayt.",
+      "answerMode": "voice",
+      "pronounce": "word-three",
+      "distractors": [
+        { "answer": "tri", "misconception": "near-miss-sound", "feedback": "Juda yaqin! Avval tilingni tishlaring orasiga qo‘y: three." },
+        { "answer": "sri", "misconception": "near-miss-sound", "feedback": "Juda yaqin! Avval tilingni tishlaring orasiga qo‘y: three." }
+      ],
+      "english": [{ "word": "three", "say": "thri" }]
+    },
+    {
+      "kind": "write",
+      "id": "word-teacher-show",
+      "text": "Eshit: ticher. Bu o‘qituvchi degani.",
+      "chalk": [
+        { "op": "write", "id": "word-teacher-big", "x": 24, "y": 239, "text": "teacher", "size": "m" },
+        { "op": "write", "id": "word-teacher-ex", "x": 24, "y": 348, "text": "o‘qituvchi", "size": "m", "color": "yellow" }
+      ],
+      "english": [{ "word": "teacher", "say": "ticher" }]
+    },
+    {
+      "kind": "ask",
+      "id": "word-teacher-say",
+      "text": "Navbat senda, baland ayt: ticher!",
+      "expect": { "kind": "phrase", "answer": "teacher", "accept": ["teacher", "ticher", "teecher"], "prompt": "Ovoz chiqarib ayt…" },
+      "hints": ["Qani, birga aytamiz: ticher.", "Sekin eshit: ticher. Yaxshi urinding, davom etamiz!"],
+      "right": "Barakalla, juda aniq!",
+      "wrong": "Yaxshi urinish! Yana bir bor ayt.",
+      "answerMode": "voice",
+      "pronounce": "word-teacher",
+      "english": [{ "word": "teacher", "say": "ticher" }]
+    },
+    {
+      "kind": "write",
+      "id": "word-school-show",
+      "text": "Eshit: skul. Bu maktab degani.",
+      "chalk": [
+        { "op": "erase", "target": "all" },
+        { "op": "write", "id": "word-school-big", "x": 24, "y": 21, "text": "school", "size": "m" },
+        { "op": "write", "id": "word-school-ex", "x": 24, "y": 130, "text": "maktab", "size": "m", "color": "yellow" }
+      ],
+      "english": [{ "word": "school", "say": "skul" }]
+    },
+    {
+      "kind": "ask",
+      "id": "word-school-say",
+      "text": "Endi sen ayt: skul!",
+      "expect": { "kind": "phrase", "answer": "school", "accept": ["school", "skul", "skool"], "prompt": "Ovoz chiqarib ayt…" },
+      "hints": ["Qani, birga aytamiz: skul.", "Sekin eshit: skul. Yaxshi urinding, davom etamiz!"],
+      "right": "Zo‘r, xuddi inglizlardek!",
+      "wrong": "Yaxshi urinish! Yana bir bor ayt.",
+      "answerMode": "voice",
+      "pronounce": "word-school",
+      "distractors": [
+        {
+          "answer": "shkola",
+          "misconception": "near-miss-sound",
+          "feedback": "Juda yaqin! Bu inglizcha skul, sh emas, s bilan boshlanadi."
+        },
+        { "answer": "shkul", "misconception": "near-miss-sound", "feedback": "Juda yaqin! Bu inglizcha skul, sh emas, s bilan boshlanadi." }
+      ],
+      "english": [{ "word": "school", "say": "skul" }]
+    },
+    {
+      "kind": "say",
+      "id": "bye",
+      "text": "Zo‘r, beshta so‘zni aniq aytding!",
+      "emotion": "excited",
+      "gesture": "celebrate",
+      "cue": "celebrate",
+      "look": "learner"
+    }
+  ]
+}

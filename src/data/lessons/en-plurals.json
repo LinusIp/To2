@@ -367,6 +367,114 @@
       ]
     },
     {
+      "kind": "converse",
+      "id": "el-talk",
+      "intro": "Endi sanab gaplashamiz! Men so‘rayman, sen inglizcha javob ber.",
+      "goal_uz": "Bola son bilan ko‘plikdagi so‘zni aytadi: tu buks, sri kets.",
+      "level": "pre-A1",
+      "vocabulary": [
+        "one",
+        "two",
+        "three",
+        "four",
+        "five",
+        "ten",
+        "twenty",
+        "book",
+        "books",
+        "cat",
+        "cats",
+        "dog",
+        "dogs",
+        "pupils",
+        "I have",
+        "yes",
+        "no"
+      ],
+      "turns": [
+        {
+          "id": "books",
+          "ask": { "en": "How many books are in your bag?", "say": "hau meni buks ar in yor beg?", "uz": "Sumkangda nechta kitob bor?" },
+          "accept": ["{number} books", "{number}", "one book"],
+          "traps": [
+            {
+              "said": "two book",
+              "mistake": "singular-for-plural",
+              "recast": { "en": "Oh, {number|two} books! Nice.", "say": "ou, {number|tu} buks! nays.", "uz": "Ha, bir nechta kitob! Oxirida s." },
+              "fix": "{number|Two} books."
+            },
+            {
+              "said": "three book",
+              "mistake": "singular-for-plural",
+              "recast": { "en": "Oh, {number|two} books! Nice.", "say": "ou, {number|tu} buks! nays.", "uz": "Ha, bir nechta kitob! Oxirida s." },
+              "fix": "{number|Two} books."
+            },
+            {
+              "said": "four book",
+              "mistake": "singular-for-plural",
+              "recast": { "en": "Oh, {number|two} books! Nice.", "say": "ou, {number|tu} buks! nays.", "uz": "Ha, bir nechta kitob! Oxirida s." },
+              "fix": "{number|Two} books."
+            },
+            {
+              "said": "five book",
+              "mistake": "singular-for-plural",
+              "recast": { "en": "Oh, {number|two} books! Nice.", "say": "ou, {number|tu} buks! nays.", "uz": "Ha, bir nechta kitob! Oxirida s." },
+              "fix": "{number|Two} books."
+            },
+            {
+              "said": "six book",
+              "mistake": "singular-for-plural",
+              "recast": { "en": "Oh, {number|two} books! Nice.", "say": "ou, {number|tu} buks! nays.", "uz": "Ha, bir nechta kitob! Oxirida s." },
+              "fix": "{number|Two} books."
+            }
+          ],
+          "react": {
+            "en": "{number|Five} books! You are a good pupil.",
+            "say": "{number|fayv} buks! yu ar e gud pyupil.",
+            "uz": "Shuncha kitob! Sen yaxshi o‘quvchisan."
+          },
+          "hint_uz": "Son va so‘z, oxirida s: tu buks.",
+          "starters": ["Two books.", "Three books."],
+          "model": { "en": "Three books.", "say": "sri buks", "uz": "Uchta kitob." }
+        },
+        {
+          "id": "pets",
+          "ask": { "en": "Do you have cats or dogs?", "say": "du yu hev kets or dogz?", "uz": "Mushuk yoki iting bormi?" },
+          "accept": ["no", "i have {number} {any}", "i have a {any}", "a {any}", "cats", "dogs"],
+          "traps": [
+            {
+              "said": "two cat",
+              "mistake": "singular-for-plural",
+              "recast": { "en": "Oh, two cats! I like cats.", "say": "ou, tu kets! ay layk kets.", "uz": "Ha, ikkita mushuk! Oxirida s." },
+              "fix": "I have two cats."
+            }
+          ],
+          "react": { "en": "Cool! I like animals too.", "say": "kul! ay layk enimalz tu.", "uz": "Zo‘r! Men ham hayvonlarni yaxshi ko‘raman." },
+          "no": { "en": "Okay! Maybe a fish one day?", "say": "okey! meybi e fish uan dey?", "uz": "Mayli! Balki bir kun baliq?" },
+          "hint_uz": "Bitta bo‘lsa e ket, ko‘p bo‘lsa tu kets.",
+          "starters": ["I have a cat.", "I have two dogs.", "No."],
+          "model": { "en": "I have a cat.", "say": "ay hev e ket", "uz": "Mening mushugim bor." }
+        },
+        {
+          "id": "class",
+          "ask": { "en": "How many pupils are in your class?", "say": "hau meni pyupilz ar in yor klas?", "uz": "Sinfingda nechta o‘quvchi bor?" },
+          "accept": ["{number} pupils", "{number}"],
+          "traps": [],
+          "react": {
+            "en": "{number|Twenty} pupils! A big class.",
+            "say": "{number|tuenti} pyupilz! e big klas.",
+            "uz": "Shuncha o‘quvchi! Katta sinf."
+          },
+          "hint_uz": "Sonni ayt, keyin pyupilz: tuenti pyupilz.",
+          "starters": ["Twenty pupils.", "Thirty pupils."],
+          "model": { "en": "Twenty pupils.", "say": "tuenti pyupilz", "uz": "Yigirmata o‘quvchi." }
+        }
+      ],
+      "maxTurns": 6,
+      "success": { "minAnswered": 2, "mustUse": [] },
+      "outro": "Ofarin! Darsga qaytamiz."
+    },
+    {
       "kind": "say",
       "id": "el-bye",
       "text": "Ofarin! Endi sumkangdagi hamma narsani inglizcha sanay olasan.",

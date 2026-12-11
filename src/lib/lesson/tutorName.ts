@@ -4,6 +4,7 @@
 // bundled scripts, LLM steps, canned steps and interrupt answers. Text without the token is returned unchanged.
 // Pure + tested (tutorName.test.ts).
 import { getCharacter } from "@/config/characters";
+import { SPEAKING_CHARACTER_ID, WORKING_NAME } from "@/config/courses/english/speaking/character";
 import type { BoardCommand } from "@/lib/ai/schema";
 import type { LessonScript, Step } from "./script";
 
@@ -22,6 +23,8 @@ export function hasTutorToken(script: LessonScript): boolean {
 
 /** The display name of a tutor id ("ziyo" → "Ziyo"); unknown ids fall back like getCharacter (Blokbek). */
 export function tutorDisplayName(tutorId: string | null | undefined): string {
+  // the English teacher is not in the picker roster (getCharacter would fall back to its first tutor)
+  if (tutorId === SPEAKING_CHARACTER_ID) return WORKING_NAME;
   return getCharacter(tutorId).name;
 }
 
@@ -47,6 +50,10 @@ export function stepWithTutor(step: Step, name: string): Step {
   switch (step.kind) {
     case "pause":
       return step;
+    case "converse":
+      if (!JSON.stringify(step).includes("{tutor}")) return step;
+      // every line of a conversation may name the tutor ("I am {tutor}. Who are you?"): the whole step, as data
+      return JSON.parse(JSON.stringify(step), (_k, v: unknown) => (typeof v === "string" ? f(v) : v)) as Step;
     case "say":
       if (!JSON.stringify(step).includes("{tutor}")) return step;
       return { ...step, text: f(step.text), ...(step.chalk ? { chalk: fillChalk(step.chalk, name) } : {}) };

@@ -182,8 +182,11 @@ export interface Speech {
   readonly audio: HTMLAudioElement | null;
 }
 
-/** Speak `text` with the character voice via /api/tts. `fromMs` seeks (resume after interruption). */
-export function speak(text: string, voice: string, opts: { rate?: number; fromMs?: number; muted?: boolean; startTimeoutMs?: number; clip?: Clip } & Tone = {}): Speech {
+/**
+ * Speak `text` with the character voice via /api/tts. `fromMs` seeks (resume after interruption). `src`: play this
+ * URL's audio instead (an English line in the English voice, /api/english/say); a failing src goes captions-only.
+ */
+export function speak(text: string, voice: string, opts: { rate?: number; fromMs?: number; muted?: boolean; startTimeoutMs?: number; clip?: Clip; src?: string } & Tone = {}): Speech {
   // `started` resolves on REAL playback (the audio's `playing` event) or when the line goes captions-only: the v4
   // runner starts the tutor's talking and the chalk on it, so mouth, actions and voice stay together.
   const a = audioEl();
@@ -280,6 +283,12 @@ export function speak(text: string, voice: string, opts: { rate?: number; fromMs
           // loaded ahead (loadSpeech): plays at once
           envelope = opts.clip.env;
           blob = opts.clip.blob;
+        } else if (opts.src) {
+          // another voice's audio (English lines): no envelope header, the live analyser drives the mouth
+          const r = await fetch(opts.src, { signal: ctrl.signal });
+          if (done || fallback) return;
+          if (!r.ok) return startFallback();
+          blob = await r.blob();
         } else {
           // shared with prefetchLine(): a line loaded ahead plays at once, never a second request
           const c = await takeClip(ttsUrl(text, voice, { emotion: opts.emotion, lead: opts.lead, keep: opts.keep }), ctrl.signal);

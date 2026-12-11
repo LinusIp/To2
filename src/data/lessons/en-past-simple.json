@@ -1,0 +1,616 @@
+{
+  "id": "path-en-past-simple",
+  "skillId": "en-past-simple",
+  "title": "Past Simple: played / went",
+  "skills": ["en-past-simple"],
+  "steps": [
+    {
+      "kind": "say",
+      "id": "ed-hello",
+      "text": "Salom, men {tutor}! Bugun kecha nima qilganingni inglizcha aytishni o‘rganasan.",
+      "emotion": "happy",
+      "gesture": "wave",
+      "look": "learner",
+      "chalk": [{ "op": "divider", "id": "div", "x": 630 }]
+    },
+    {
+      "kind": "say",
+      "id": "ed-hook",
+      "text": "Kecha maktabdan keyin nima qilding? Futbol o‘ynadingmi yoki multfilm ko‘rdingmi?",
+      "emotion": "thinking",
+      "gesture": "think",
+      "look": "learner"
+    },
+    {
+      "kind": "write",
+      "id": "ed-yesterday",
+      "text": "Kecha inglizcha yesterdey bo‘ladi. Shu so‘zni eshitsang, gap o‘tib ketgan ish haqida.",
+      "chalk": [
+        { "op": "write", "id": "r1", "x": 24, "y": 21, "text": "yesterday", "size": "m" },
+        { "op": "write", "id": "n2", "x": 644, "y": 27, "text": "yesterday:", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "n3", "x": 644, "y": 99, "text": "kecha", "size": "s", "color": "yellow" }
+      ],
+      "english": [{ "word": "yesterday", "say": "yesterdey" }]
+    },
+    {
+      "kind": "write",
+      "id": "ed-played",
+      "text": "O‘tgan ish uchun ko‘p fe’l oxiriga ed qo‘shasan. Pley, ya’ni o‘ynamoq, pleyd bo‘ladi.",
+      "chalk": [
+        { "op": "write", "id": "r4", "x": 24, "y": 129, "text": "play + ed = played", "size": "s" },
+        { "op": "write", "id": "n5", "x": 644, "y": 148, "text": "-ed = o‘tgan", "size": "s", "color": "yellow" }
+      ],
+      "english": [{ "word": "play", "say": "pley" }, { "word": "played", "say": "pleyd" }]
+    },
+    {
+      "kind": "write",
+      "id": "ed-sentence",
+      "text": "Mana to‘liq gap: ay pleyd futbol. Ya’ni kecha futbol o‘ynadim.",
+      "chalk": [{ "op": "write", "id": "r6", "x": 24, "y": 200, "text": "I played football.", "size": "s" }],
+      "english": [{ "word": "I played", "say": "ay pleyd" }]
+    },
+    {
+      "kind": "write",
+      "id": "ed-q1",
+      "text": "Endi sen. Kecha kino ko‘rding, ko‘rmoq esa uoch.",
+      "chalk": [
+        { "op": "write", "id": "q1", "x": 24, "y": 272, "text": "I ___ a film.", "size": "s" },
+        { "op": "write", "id": "n7", "x": 644, "y": 219, "text": "watch:", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "n8", "x": 644, "y": 268, "text": "ko‘rmoq", "size": "s", "color": "yellow" }
+      ],
+      "english": [{ "word": "watch", "say": "uoch" }]
+    },
+    {
+      "kind": "ask",
+      "id": "ed-ask-watched",
+      "text": "Kecha kino ko‘rding. Bo‘sh joyga nima qo‘yasan?",
+      "expect": { "kind": "choice", "answer": "watched", "choices": ["watch", "watching", "watched"], "prompt": "I ___ a film." },
+      "answerMode": "choice",
+      "skills": ["en-past-simple"],
+      "hints": ["Ish kecha bo‘ldi: yesterdey, demak o‘tib ketgan.", "Pleyd kabi: uoch oxiriga ed qo‘shasan."],
+      "right": "Barakalla, uochd! Kechagi ishga ed qo‘shding.",
+      "wrong": "Hechqisi yo‘q, birga topamiz. Kino qachon bo‘ldi: hozirmi yoki kecha?",
+      "distractors": [
+        {
+          "answer": "watch",
+          "misconception": "present-for-past",
+          "feedback": "Uoch hozirgi yoki har kungi ish uchun. Kecha bo‘lgan ishga ed qo‘shasan: uochd."
+        },
+        {
+          "answer": "watching",
+          "misconception": "ing-for-past",
+          "feedback": "Uoching hozir bo‘layotgan ish uchun. Kecha bo‘lgan ishga uochd deysan."
+        }
+      ],
+      "english": [
+        { "word": "yesterday", "say": "yesterdey" },
+        { "word": "played", "say": "pleyd" },
+        { "word": "watch", "say": "uoch" },
+        { "word": "watched", "say": "uochd" },
+        { "word": "watching", "say": "uoching" }
+      ]
+    },
+    {
+      "kind": "write",
+      "id": "ed-a1",
+      "chalk": [
+        { "op": "write", "id": "q1", "x": 24, "y": 272, "text": "I watched a film.", "size": "s", "color": "green" },
+        { "op": "tick", "id": "q1-ok", "x": 456, "y": 289 }
+      ]
+    },
+    {
+      "kind": "write",
+      "id": "ed-sound",
+      "text": "Bir sir: ed har doim ham ed deb o‘qilmaydi. Pleyd, uochd: oxirida d yoki t eshitiladi.",
+      "chalk": [
+        { "op": "erase", "target": "all" },
+        { "op": "divider", "id": "div", "x": 630 },
+        { "op": "write", "id": "n2", "x": 644, "y": 27, "text": "yesterday:", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "n3", "x": 644, "y": 99, "text": "kecha", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "n5", "x": 644, "y": 148, "text": "-ed = o‘tgan", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "n7", "x": 644, "y": 219, "text": "watch:", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "n8", "x": 644, "y": 268, "text": "ko‘rmoq", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "r9", "x": 24, "y": 27, "text": "played (d)", "size": "s" },
+        { "op": "write", "id": "r10", "x": 24, "y": 105, "text": "watched (t)", "size": "s" }
+      ],
+      "english": [{ "word": "played", "say": "pleyd" }, { "word": "watched", "say": "uochd" }]
+    },
+    {
+      "kind": "write",
+      "id": "ed-visited",
+      "text": "Fe’l t bilan tugasa, id eshitiladi. Ui vizitid grenma: buvimnikiga bordik.",
+      "chalk": [
+        { "op": "write", "id": "r11", "x": 24, "y": 183, "text": "visited (id)", "size": "s" },
+        { "op": "write", "id": "r12", "x": 24, "y": 254, "text": "We visited Grandma.", "size": "s" }
+      ],
+      "english": [{ "word": "visited", "say": "vizitid" }, { "word": "We visited Grandma", "say": "ui vizitid grenma" }]
+    },
+    {
+      "kind": "write",
+      "id": "ed-q2",
+      "text": "O‘tgan yakshanba esa last Sandey. Endi sen: o‘tgan yakshanba dadangga yordam berding.",
+      "chalk": [
+        { "op": "erase", "target": "all" },
+        { "op": "divider", "id": "div", "x": 630 },
+        { "op": "write", "id": "n2", "x": 644, "y": 27, "text": "yesterday:", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "n3", "x": 644, "y": 99, "text": "kecha", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "n5", "x": 644, "y": 148, "text": "-ed = o‘tgan", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "n7", "x": 644, "y": 219, "text": "watch:", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "n8", "x": 644, "y": 268, "text": "ko‘rmoq", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "r13", "x": 24, "y": 20, "text": "last Sunday", "size": "s" },
+        { "op": "write", "id": "q2", "x": 24, "y": 91, "text": "I ___ my dad.", "size": "s" },
+        { "op": "write", "id": "n14", "x": 644, "y": 338, "text": "yakshanba", "size": "s", "color": "yellow" }
+      ],
+      "english": [{ "word": "last Sunday", "say": "last Sandey" }]
+    },
+    {
+      "kind": "ask",
+      "id": "ed-ask-helped",
+      "text": "Help, ya’ni yordam bermoq. Bo‘sh joyga nima qo‘yasan?",
+      "expect": { "kind": "choice", "answer": "helped", "choices": ["helped", "help", "helping"], "prompt": "I ___ my dad." },
+      "answerMode": "choice",
+      "skills": ["en-past-simple"],
+      "hints": ["Last Sandey: bu ish o‘tib ketgan.", "Pleyd kabi: help oxiriga ed qo‘shasan."],
+      "right": "Zo‘r, helpt! O‘tgan yakshanbadagi ishga ed qo‘shding.",
+      "wrong": "Hechqisi yo‘q, birga o‘ylaymiz. Bu ish hozirmi yoki o‘tib ketganmi?",
+      "distractors": [
+        {
+          "answer": "help",
+          "misconception": "present-for-past",
+          "feedback": "Help hozirgi yoki har kungi ish uchun. O‘tgan yakshanbadagi ishga helpt deysan."
+        },
+        {
+          "answer": "helping",
+          "misconception": "ing-for-past",
+          "feedback": "Helping hozir bo‘layotgan ish uchun. O‘tgan ish uchun helpt deysan."
+        }
+      ],
+      "english": [
+        { "word": "help", "say": "help" },
+        { "word": "helped", "say": "helpt" },
+        { "word": "helping", "say": "helping" },
+        { "word": "last Sunday", "say": "last Sandey" },
+        { "word": "played", "say": "pleyd" }
+      ]
+    },
+    {
+      "kind": "write",
+      "id": "ed-a2",
+      "chalk": [
+        { "op": "write", "id": "q2", "x": 24, "y": 91, "text": "I", "size": "s" },
+        { "op": "write", "id": "ans", "x": 57, "y": 91, "text": "helped", "size": "s", "color": "yellow" },
+        { "op": "ellipse", "id": "ring", "x": 12, "y": 82, "w": 257, "h": 74, "color": "yellow" },
+        { "op": "tick", "id": "q2-ok", "x": 277, "y": 119 },
+        { "op": "write", "id": "q2-end", "x": 329, "y": 91, "text": "my dad.", "size": "s" }
+      ]
+    },
+    {
+      "kind": "write",
+      "id": "ed-went",
+      "text": "Bir sir: ba’zi fe’llar ed olmaydi, butunlay o‘zgaradi! Gou, ya’ni bormoq, uent bo‘ladi.",
+      "chalk": [
+        { "op": "erase", "target": "all" },
+        { "op": "divider", "id": "div", "x": 630 },
+        { "op": "write", "id": "r15", "x": 24, "y": 21, "text": "go — went", "size": "m" },
+        { "op": "write", "id": "n16", "x": 644, "y": 27, "text": "go: bormoq", "size": "s", "color": "yellow" }
+      ],
+      "english": [{ "word": "go", "say": "gou" }, { "word": "went", "say": "uent" }]
+    },
+    {
+      "kind": "write",
+      "id": "ed-ate",
+      "text": "Iit, ya’ni yemoq, eyt bo‘ladi. Bunday ayyor fe’llarni yodlab olasan.",
+      "chalk": [
+        { "op": "write", "id": "r17", "x": 24, "y": 130, "text": "eat — ate", "size": "m" },
+        { "op": "write", "id": "n18", "x": 644, "y": 98, "text": "eat: yemoq", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "r19", "x": 24, "y": 238, "text": "yesterday:", "size": "s" },
+        { "op": "write", "id": "q3", "x": 24, "y": 309, "text": "I ___ to school.", "size": "s" }
+      ],
+      "english": [{ "word": "eat", "say": "iit" }, { "word": "ate", "say": "eyt" }]
+    },
+    {
+      "kind": "ask",
+      "id": "ed-ask-went",
+      "text": "Kecha maktabga bording. Bo‘sh joyga nima qo‘yasan?",
+      "expect": { "kind": "choice", "answer": "went", "choices": ["goed", "went", "go"], "prompt": "I ___ to school." },
+      "answerMode": "choice",
+      "skills": ["en-past-simple"],
+      "hints": ["Gou ayyor fe’l: u ed olmaydi.", "Doskaga qara: gou, uent."],
+      "right": "Ofarin, uent! Ayyor fe’lni darrov eslading.",
+      "wrong": "Hechqisi yo‘q, birga topamiz. Gou oddiy fe’lmi yoki ayyormi?",
+      "distractors": [
+        { "answer": "goed", "misconception": "ed-on-irregular", "feedback": "Ko‘p fe’lga ed qo‘shiladi, lekin gou ayyor. U uent bo‘ladi." },
+        {
+          "answer": "go",
+          "misconception": "present-for-past",
+          "feedback": "Gou hozirgi yoki har kungi ish uchun. Kecha bo‘lgan ishga uent deysan."
+        }
+      ],
+      "english": [{ "word": "go", "say": "gou" }, { "word": "went", "say": "uent" }]
+    },
+    {
+      "kind": "write",
+      "id": "ed-a3",
+      "chalk": [
+        { "op": "write", "id": "q3", "x": 24, "y": 309, "text": "I", "size": "s" },
+        { "op": "write", "id": "q3-ans", "x": 57, "y": 309, "text": "went", "size": "s", "color": "yellow" },
+        { "op": "ellipse", "id": "q3-ring", "x": 19, "y": 301, "w": 206, "h": 51, "color": "yellow" },
+        { "op": "tick", "id": "q3-ok", "x": 233, "y": 327 },
+        { "op": "write", "id": "q3-end", "x": 285, "y": 309, "text": "to school.", "size": "s" }
+      ]
+    },
+    {
+      "kind": "write",
+      "id": "ed-saw",
+      "text": "Yana bittasi: si, ya’ni ko‘rmoq, so bo‘ladi.",
+      "chalk": [
+        { "op": "erase", "target": "all" },
+        { "op": "divider", "id": "div", "x": 630 },
+        { "op": "write", "id": "n16", "x": 644, "y": 27, "text": "go: bormoq", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "n18", "x": 644, "y": 98, "text": "eat: yemoq", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "r20", "x": 24, "y": 21, "text": "see — saw", "size": "m" },
+        { "op": "write", "id": "n21", "x": 644, "y": 169, "text": "see: ko‘rmoq", "size": "s", "color": "yellow" }
+      ],
+      "english": [{ "word": "see", "say": "si" }, { "word": "saw", "say": "so" }]
+    },
+    {
+      "kind": "write",
+      "id": "ed-had",
+      "text": "Hev ham ayyor fe’l: u hed bo‘ladi. Doskadagi gapni o‘qi: kuning ajoyib o‘tdi!",
+      "chalk": [
+        { "op": "write", "id": "r22", "x": 24, "y": 129, "text": "I had a great day.", "size": "s" },
+        { "op": "write", "id": "n23", "x": 644, "y": 240, "text": "have / had", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "q4", "x": 24, "y": 200, "text": "I ___ a cat.", "size": "s" }
+      ],
+      "english": [{ "word": "have", "say": "hev" }, { "word": "had", "say": "hed" }]
+    },
+    {
+      "kind": "ask",
+      "id": "ed-ask-saw",
+      "text": "Kecha ko‘chada mushuk ko‘rding. Bo‘sh joyga nima qo‘yasan?",
+      "expect": { "kind": "choice", "answer": "saw", "choices": ["see", "saw", "sawed"], "prompt": "I ___ a cat." },
+      "answerMode": "choice",
+      "skills": ["en-past-simple"],
+      "hints": ["Si ham ayyor fe’l: u ed olmaydi.", "Doskaga qara: si, so."],
+      "right": "Juda yaxshi, so! Kecha mushuk ko‘rding.",
+      "wrong": "Hechqisi yo‘q, birga o‘ylaymiz. Bu ish kecha bo‘lganmi yoki hozirmi?",
+      "distractors": [
+        {
+          "answer": "see",
+          "misconception": "present-for-past",
+          "feedback": "Si hozirgi yoki har kungi ish uchun. Kecha bo‘lgan ishga so deysan."
+        },
+        {
+          "answer": "sawed",
+          "misconception": "double-past",
+          "feedback": "So allaqachon o‘tgan zamon, unga ed kerak emas. Bitta so yetadi."
+        }
+      ],
+      "english": [{ "word": "see", "say": "si" }, { "word": "saw", "say": "so" }]
+    },
+    {
+      "kind": "write",
+      "id": "ed-a4",
+      "chalk": [
+        { "op": "write", "id": "q4", "x": 24, "y": 200, "text": "I", "size": "s" },
+        { "op": "write", "id": "q4-ans", "x": 57, "y": 200, "text": "saw", "size": "s", "color": "yellow" },
+        { "op": "ellipse", "id": "q4-ring", "x": 26, "y": 205, "w": 167, "h": 38, "color": "yellow" },
+        { "op": "tick", "id": "q4-ok", "x": 201, "y": 224 },
+        { "op": "write", "id": "q4-end", "x": 253, "y": 200, "text": "a cat.", "size": "s" }
+      ]
+    },
+    {
+      "kind": "write",
+      "id": "ed-dlg",
+      "text": "Kichik sahna: Aziz Malikadan dam olish kuni haqida so‘rayapti. Malika Buxoroga borgan.",
+      "chalk": [
+        { "op": "erase", "target": "all" },
+        { "op": "divider", "id": "div", "x": 630 },
+        { "op": "write", "id": "n16", "x": 644, "y": 27, "text": "go: bormoq", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "n18", "x": 644, "y": 98, "text": "eat: yemoq", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "n21", "x": 644, "y": 169, "text": "see: ko‘rmoq", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "n23", "x": 644, "y": 240, "text": "have / had", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "r24", "x": 24, "y": 20, "text": "A: What did you do?", "size": "s" },
+        { "op": "write", "id": "q5", "x": 24, "y": 91, "text": "M: I ___ to Bukhara.", "size": "s" },
+        { "op": "write", "id": "r25", "x": 24, "y": 162, "text": "A: I played football.", "size": "s" },
+        { "op": "write", "id": "n26", "x": 644, "y": 289, "text": "A: Aziz", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "n27", "x": 644, "y": 340, "text": "M: Malika", "size": "s", "color": "yellow" }
+      ]
+    },
+    {
+      "kind": "ask",
+      "id": "ed-ask-dlg",
+      "text": "Aziz so‘rayapti: uot did yu du, ya’ni nima qilding? Malika Buxoroga borgan, nima deydi?",
+      "expect": { "kind": "choice", "answer": "went", "choices": ["went", "wented", "go"], "prompt": "M: I ___ to Bukhara." },
+      "answerMode": "choice",
+      "skills": ["en-past-simple"],
+      "hints": ["Malika o‘tib ketgan ish haqida gapiryapti: gou ayyor fe’l.", "Bitta so‘z kifoya: uent."],
+      "right": "Ana shunaqa, uent! Malika Buxoroga borgan.",
+      "wrong": "Hechqisi yo‘q, birga topamiz. Gou o‘tgan zamonda nima bo‘ladi?",
+      "distractors": [
+        {
+          "answer": "wented",
+          "misconception": "double-past",
+          "feedback": "Uent allaqachon o‘tgan zamon, unga ed qo‘shilmaydi. Bitta uent yetadi."
+        },
+        {
+          "answer": "go",
+          "misconception": "present-for-past",
+          "feedback": "Gou hozirgi yoki har kungi ish uchun. O‘tib ketgan ish uchun uent deysan."
+        }
+      ],
+      "english": [{ "word": "What did you do", "say": "uot did yu du" }, { "word": "go", "say": "gou" }, { "word": "went", "say": "uent" }]
+    },
+    {
+      "kind": "write",
+      "id": "ed-a5",
+      "chalk": [
+        { "op": "write", "id": "q5", "x": 24, "y": 91, "text": "M: I went to Bukhara.", "size": "s", "color": "green" },
+        { "op": "tick", "id": "q5-ok", "x": 565, "y": 109 }
+      ]
+    },
+    {
+      "kind": "write",
+      "id": "ed-recap",
+      "text": "Eslab qol: har kungi ish va kechagi ish boshqacha. Ko‘p fe’lga ed, ayyorlarini esa yodlaysan.",
+      "chalk": [
+        { "op": "erase", "target": "all" },
+        { "op": "divider", "id": "div", "x": 630 },
+        { "op": "write", "id": "r28", "x": 24, "y": 20, "text": "every day: I play", "size": "s" },
+        { "op": "write", "id": "r29", "x": 24, "y": 92, "text": "yesterday: I played", "size": "s" },
+        { "op": "write", "id": "r30", "x": 24, "y": 164, "text": "go — went, see — saw", "size": "s" },
+        { "op": "write", "id": "n31", "x": 644, "y": 26, "text": "-ed = o‘tgan", "size": "s", "color": "yellow" }
+      ]
+    },
+    {
+      "kind": "write",
+      "id": "ed-p",
+      "text": "Endi o‘zing. Hammasi kecha bo‘lgan, uchta tez savol!",
+      "chalk": [
+        { "op": "write", "id": "r32", "x": 24, "y": 247, "text": "yesterday:", "size": "s" },
+        { "op": "write", "id": "p1", "x": 24, "y": 318, "text": "I ___ my room.", "size": "s" },
+        { "op": "write", "id": "p2", "x": 24, "y": 390, "text": "I ___ an apple.", "size": "s" },
+        { "op": "write", "id": "p3", "x": 24, "y": 461, "text": "We ___ a great day.", "size": "s" }
+      ]
+    },
+    {
+      "kind": "ask",
+      "id": "ed-ask-p1",
+      "text": "Kecha xonangni yig‘ishtirding: klin, ya’ni tozalamoq. Nima qo‘yasan?",
+      "expect": { "kind": "choice", "answer": "cleaned", "choices": ["cleaning", "cleaned", "clean"], "prompt": "I ___ my room." },
+      "answerMode": "choice",
+      "skills": ["en-past-simple"],
+      "hints": ["Doskada yesterdey bor: demak ish o‘tib ketgan.", "Klin oddiy fe’l: oxiriga ed qo‘shasan."],
+      "right": "Barakalla, klind! Oddiy fe’lga ed qo‘shding.",
+      "wrong": "Hechqisi yo‘q, birga o‘ylaymiz. Doskada yesterdey turibdi, bu qachon?",
+      "distractors": [
+        {
+          "answer": "clean",
+          "misconception": "present-for-past",
+          "feedback": "Klin hozirgi yoki har kungi ish uchun. Kecha bo‘lgan ishga klind deysan."
+        },
+        {
+          "answer": "cleaning",
+          "misconception": "ing-for-past",
+          "feedback": "Klining hozir bo‘layotgan ish uchun. Kecha bo‘lgan ishga klind deysan."
+        }
+      ],
+      "english": [
+        { "word": "clean", "say": "klin" },
+        { "word": "cleaned", "say": "klind" },
+        { "word": "cleaning", "say": "klining" },
+        { "word": "yesterday", "say": "yesterdey" }
+      ]
+    },
+    {
+      "kind": "write",
+      "id": "ed-p1-done",
+      "chalk": [
+        { "op": "write", "id": "p1", "x": 24, "y": 318, "text": "I cleaned my room.", "size": "s", "color": "green" },
+        { "op": "tick", "id": "p1-ok", "x": 510, "y": 347 }
+      ]
+    },
+    {
+      "kind": "ask",
+      "id": "ed-ask-p2",
+      "text": "Kecha olma yeding. Bo‘sh joyga nima qo‘yasan?",
+      "expect": { "kind": "choice", "answer": "ate", "choices": ["eat", "eated", "ate"], "prompt": "I ___ an apple." },
+      "answerMode": "choice",
+      "skills": ["en-past-simple"],
+      "hints": ["Iit ayyor fe’l: u ed olmaydi.", "Iit o‘tgan zamonda eyt bo‘ladi."],
+      "right": "Topding, eyt! Ayyor fe’lni yodda tutding.",
+      "wrong": "Hechqisi yo‘q, birga topamiz. Iit oddiy fe’lmi yoki ayyormi?",
+      "distractors": [
+        { "answer": "eated", "misconception": "ed-on-irregular", "feedback": "Iit ayyor fe’l, unga ed qo‘shilmaydi. U eyt bo‘ladi." },
+        {
+          "answer": "eat",
+          "misconception": "present-for-past",
+          "feedback": "Iit hozirgi yoki har kungi ish uchun. Kecha bo‘lgan ishga eyt deysan."
+        }
+      ],
+      "english": [{ "word": "eat", "say": "iit" }, { "word": "ate", "say": "eyt" }]
+    },
+    {
+      "kind": "write",
+      "id": "ed-p2-done",
+      "chalk": [
+        { "op": "write", "id": "p2", "x": 24, "y": 390, "text": "I ate an apple.", "size": "s", "color": "green" },
+        { "op": "tick", "id": "p2-ok", "x": 369, "y": 417 }
+      ]
+    },
+    {
+      "kind": "ask",
+      "id": "ed-ask-p3",
+      "text": "Kecha oilang bilan kuning ajoyib o‘tdi. Bo‘sh joyga nima qo‘yasan?",
+      "expect": { "kind": "choice", "answer": "had", "choices": ["had", "have", "haved"], "prompt": "We ___ a great day." },
+      "answerMode": "choice",
+      "skills": ["en-past-simple"],
+      "hints": ["Hev ham ayyor fe’l: u ed olmaydi.", "Ay hed e greyt dey gapini esla."],
+      "right": "Zo‘r, hed! Endi kechagi kuning haqida gapira olasan.",
+      "wrong": "Hechqisi yo‘q, birga o‘ylaymiz. Bu kun o‘tib ketganmi yoki hozirmi?",
+      "distractors": [
+        { "answer": "have", "misconception": "present-for-past", "feedback": "Hev hozirgi ish uchun. Kechagi kun haqida hed deysan." },
+        { "answer": "haved", "misconception": "ed-on-irregular", "feedback": "Hev ayyor fe’l, unga ed qo‘shilmaydi. U hed bo‘ladi." }
+      ],
+      "english": [{ "word": "have", "say": "hev" }, { "word": "had", "say": "hed" }, { "word": "I had a great day", "say": "ay hed e greyt dey" }]
+    },
+    {
+      "kind": "write",
+      "id": "ed-p3-done",
+      "chalk": [
+        { "op": "write", "id": "p3", "x": 24, "y": 461, "text": "We had a great day.", "size": "s", "color": "green" },
+        { "op": "tick", "id": "p3-ok", "x": 548, "y": 490 }
+      ]
+    },
+    {
+      "kind": "converse",
+      "id": "ed-talk",
+      "intro": "Endi men bilan inglizcha gaplash! Kecha nima qilganingni so‘rayman.",
+      "goal_uz": "Bola kecha va o‘tgan yakshanba nima qilganini o‘tgan zamon fe’llari bilan aytadi.",
+      "level": "A1",
+      "vocabulary": [
+        "yesterday",
+        "last Sunday",
+        "played",
+        "watched",
+        "visited",
+        "helped",
+        "cleaned",
+        "went",
+        "ate",
+        "saw",
+        "had",
+        "football",
+        "a film",
+        "Grandma",
+        "school",
+        "an apple",
+        "a great day",
+        "What did you do?",
+        "yes",
+        "no"
+      ],
+      "turns": [
+        {
+          "id": "yesterday",
+          "ask": { "en": "What did you do yesterday?", "say": "uot did yu du yesterdey?", "uz": "Kecha nima qilding?" },
+          "accept": [
+            "i played {any}",
+            "i watched {any}",
+            "i went {any}",
+            "i helped {any}",
+            "i visited {any}",
+            "i cleaned {any}",
+            "i ate {any}",
+            "i saw {any}",
+            "i had {any}"
+          ],
+          "traps": [
+            {
+              "said": "i play",
+              "mistake": "present-for-past",
+              "recast": {
+                "en": "Oh, you played! Yesterday, played.",
+                "say": "ou, yu pleyd! yesterdey, pleyd.",
+                "uz": "Ha, sen o‘ynading! Kecha, demak pleyd."
+              },
+              "fix": "I played football."
+            },
+            {
+              "said": "i go",
+              "mistake": "present-for-past",
+              "recast": {
+                "en": "Oh, you went! Yesterday, went.",
+                "say": "ou, yu uent! yesterdey, uent.",
+                "uz": "Ha, sen bording! Kecha, demak uent."
+              },
+              "fix": "I went to school."
+            },
+            {
+              "said": "i goed",
+              "mistake": "ed-on-irregular",
+              "recast": { "en": "Oh, you went! Go, went.", "say": "ou, yu uent! gou, uent.", "uz": "Ha, sen bording! Gou, uent." },
+              "fix": "I went to school."
+            }
+          ],
+          "react": {
+            "en": "Nice! I watched a film yesterday.",
+            "say": "nays! ay uochd e film yesterdey.",
+            "uz": "Zo‘r! Men esa kecha kino ko‘rdim."
+          },
+          "hint_uz": "Kecha nima qilding? Ay pleyd futbol yoki ay uochd e film de.",
+          "starters": ["I played football.", "I watched a film."],
+          "model": { "en": "I played football yesterday.", "say": "ay pleyd futbol yesterdey", "uz": "Kecha futbol o‘ynadim." }
+        },
+        {
+          "id": "sunday",
+          "ask": {
+            "en": "Did you visit Grandma last Sunday?",
+            "say": "did yu vizit grenma last Sandey?",
+            "uz": "O‘tgan yakshanba buvingnikiga bordingmi?"
+          },
+          "accept": ["no i did not", "no", "yes i visited {any}", "i visited {any}", "yes i did", "yes"],
+          "traps": [
+            {
+              "said": "i visit",
+              "mistake": "present-for-past",
+              "recast": { "en": "Oh, you visited Grandma! Nice.", "say": "ou, yu vizitid grenma! nays.", "uz": "Ha, buvingnikiga bording! Zo‘r." },
+              "fix": "I visited Grandma."
+            }
+          ],
+          "react": {
+            "en": "How nice! I visited my grandma too.",
+            "say": "hau nays! ay vizitid may grenma tu.",
+            "uz": "Qanday yaxshi! Men ham buvimnikiga bordim."
+          },
+          "no": {
+            "en": "Okay! I helped my mum last Sunday.",
+            "say": "okey! ay helpt may mam last Sandey.",
+            "uz": "Mayli! Men o‘tgan yakshanba onamga yordam berdim."
+          },
+          "hint_uz": "Ha bo‘lsa: yes, ay vizitid grenma. Yo‘q bo‘lsa: nou.",
+          "starters": ["Yes, I visited Grandma.", "No."],
+          "model": { "en": "Yes, I visited Grandma.", "say": "yes, ay vizitid grenma", "uz": "Ha, buvimnikiga bordim." }
+        },
+        {
+          "id": "ate",
+          "ask": { "en": "What did you eat yesterday?", "say": "uot did yu iit yesterdey?", "uz": "Kecha nima yeding?" },
+          "accept": ["i ate {any}", "ate {any}"],
+          "traps": [
+            {
+              "said": "i eat",
+              "mistake": "present-for-past",
+              "recast": { "en": "Oh, you ate {any|plov}! Eat, ate.", "say": "ou, yu eyt {any|plov}! iit, eyt.", "uz": "Ha, sen yeding! Iit, eyt." },
+              "fix": "I ate plov."
+            },
+            {
+              "said": "i eated",
+              "mistake": "ed-on-irregular",
+              "recast": {
+                "en": "Oh, you ate {any|plov}! Not eated: ate.",
+                "say": "ou, yu eyt {any|plov}! not itid: eyt.",
+                "uz": "Ha, sen yeding! Itid emas, eyt."
+              },
+              "fix": "I ate plov."
+            }
+          ],
+          "react": { "en": "Yum! I ate {any|plov} too.", "say": "yam! ay eyt {any|plov} tu.", "uz": "Mazali! Men ham yedim." },
+          "hint_uz": "Ay eyt, keyin taomning nomi: ay eyt plov.",
+          "starters": ["I ate plov.", "I ate an apple."],
+          "model": { "en": "I ate plov.", "say": "ay eyt plov", "uz": "Men osh yedim." }
+        }
+      ],
+      "maxTurns": 7,
+      "success": { "minAnswered": 2, "mustUse": [] },
+      "outro": "Zo‘r suhbat bo‘ldi! Darsga qaytamiz."
+    },
+    {
+      "kind": "say",
+      "id": "ed-bye",
+      "text": "Ofarin! Endi kecha nima qilganingni do‘stingga inglizcha aytib bera olasan.",
+      "emotion": "excited",
+      "gesture": "celebrate",
+      "look": "learner"
+    }
+  ]
+}

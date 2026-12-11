@@ -33,6 +33,8 @@ async function play(script: LessonScript, tutorId: string, wrongFirst: boolean, 
   const said: { text: string; emotion: string }[] = [];
   const io: RunnerIO = {
     speak: (text, o) => (said.push({ text: ttsText(text), emotion: o.emotion ?? "neutral" }), speech()),
+    // a talk's English lines go to the English voice (StageLesson: /api/english/say), never /api/tts
+    speakEnglish: () => speech(),
     check: async (step, given) => ({ correct: checkAnswer(step.expect, given).correct, xp: 1 }),
     interrupt: async () => interrupt ?? [],
     spokenAnswer: speakMath,
@@ -86,7 +88,8 @@ describe("warm lines = what the runner says", () => {
         expect(missing, `${script.skillId} × ${tutorId}`).toEqual([]);
         expect(JSON.stringify([...warm])).not.toContain("{tutor}");
       }
-  }, 120_000);
+    // 29 lessons × 3 tutors ≈ 90 s on its own (English lessons ~2.5 s each); more under a parallel run
+  }, 300_000);
 
   it("QA B1: for each tutor the runner says exactly the warm text of every {tutor} line; never another tutor's name", async () => {
     const withToken = scripts.filter((sc) => JSON.stringify(sc).includes("{tutor}"));

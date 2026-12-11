@@ -1,0 +1,621 @@
+{
+  "id": "path-en-present-continuous",
+  "skillId": "en-present-continuous",
+  "title": "Present Continuous: I am playing",
+  "skills": ["en-present-continuous", "en-to-be"],
+  "steps": [
+    {
+      "kind": "say",
+      "id": "ec-hello",
+      "text": "Salom, men {tutor}! Bugun hozir nima qilayotganingni inglizcha aytishni o‘rganasan.",
+      "emotion": "happy",
+      "gesture": "wave",
+      "look": "learner",
+      "chalk": [{ "op": "divider", "id": "div", "x": 630 }]
+    },
+    {
+      "kind": "say",
+      "id": "ec-hook",
+      "text": "Tasavvur qil: do‘sting qo‘ng‘iroq qilib, nima qilyapsan deb so‘radi. Sen esa hozir kitob o‘qiyapsan!",
+      "emotion": "thinking",
+      "gesture": "think",
+      "look": "learner"
+    },
+    {
+      "kind": "write",
+      "id": "ec-iam",
+      "text": "Inglizcha shunday deysan: ay em riding. Ya’ni men hozir o‘qiyapman.",
+      "chalk": [
+        { "op": "write", "id": "r1", "x": 24, "y": 21, "text": "I am reading.", "size": "m" },
+        { "op": "write", "id": "n2", "x": 644, "y": 26, "text": "now: hozir", "size": "s", "color": "yellow" }
+      ],
+      "english": [{ "word": "I am reading", "say": "ay em riding" }]
+    },
+    {
+      "kind": "write",
+      "id": "ec-parts",
+      "text": "Siri ikki bo‘lakda: avval em, keyin fe’l oxiriga ing. Ikkalasi ham kerak!",
+      "chalk": [
+        { "op": "write", "id": "r3", "x": 24, "y": 129, "text": "am + read + -ing", "size": "s" },
+        { "op": "write", "id": "n4", "x": 644, "y": 74, "text": "am + -ing", "size": "s", "color": "yellow" }
+      ],
+      "english": [{ "word": "am", "say": "em" }, { "word": "ing", "say": "ing" }]
+    },
+    {
+      "kind": "write",
+      "id": "ec-q1",
+      "text": "Endi sen. Hozir futbol o‘ynayapsan, doskadagi gapni to‘ldir.",
+      "chalk": [{ "op": "write", "id": "q1", "x": 24, "y": 200, "text": "I ___ football.", "size": "s" }]
+    },
+    {
+      "kind": "ask",
+      "id": "ec-ask-am",
+      "text": "Futbol o‘ynayapsan, aynan hozir. Bo‘sh joyga nima qo‘yasan?",
+      "expect": { "kind": "choice", "answer": "am playing", "choices": ["playing", "am playing", "am play"], "prompt": "I ___ football." },
+      "answerMode": "choice",
+      "skills": ["en-present-continuous"],
+      "hints": ["Ikkita bo‘lak kerak: em va ing.", "Ay em pleying: ikkala bo‘lak ham joyida."],
+      "right": "Barakalla, ay em pleying! Ikkala bo‘lakni ham qo‘yding.",
+      "wrong": "Hechqisi yo‘q, birga topamiz. Doskadagi ay em riding gapiga qara.",
+      "distractors": [
+        {
+          "answer": "playing",
+          "misconception": "continuous-no-be",
+          "feedback": "Pleying yolg‘iz qolibdi, oldida em yo‘q. Inglizchada u tushib qolmaydi."
+        },
+        {
+          "answer": "am play",
+          "misconception": "continuous-no-ing",
+          "feedback": "Em joyida, lekin fe’lning oxiri qani? Hozirgi ish uchun pleying deysan."
+        }
+      ],
+      "english": [
+        { "word": "am playing", "say": "em pleying" },
+        { "word": "playing", "say": "pleying" },
+        { "word": "am", "say": "em" },
+        { "word": "ing", "say": "ing" },
+        { "word": "I am reading", "say": "ay em riding" }
+      ]
+    },
+    {
+      "kind": "write",
+      "id": "ec-a1",
+      "chalk": [
+        { "op": "write", "id": "q1", "x": 24, "y": 200, "text": "I am playing football.", "size": "s", "color": "green" },
+        { "op": "tick", "id": "q1-ok", "x": 562, "y": 229 }
+      ]
+    },
+    {
+      "kind": "write",
+      "id": "ec-she",
+      "text": "Endi opang haqida gapir. U bitta odam, shuning uchun iz: shi iz pleying.",
+      "chalk": [
+        { "op": "erase", "target": "all" },
+        { "op": "divider", "id": "div", "x": 630 },
+        { "op": "write", "id": "n2", "x": 644, "y": 26, "text": "now: hozir", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "n4", "x": 644, "y": 74, "text": "am + -ing", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "r5", "x": 24, "y": 20, "text": "She is playing.", "size": "s" },
+        { "op": "write", "id": "n6", "x": 644, "y": 144, "text": "he, she — is", "size": "s", "color": "yellow" }
+      ],
+      "english": [{ "word": "She is playing", "say": "shi iz pleying" }]
+    },
+    {
+      "kind": "write",
+      "id": "ec-he",
+      "text": "Akang esa kitob o‘qiyapti: hi iz riding. Endi sen davom et!",
+      "chalk": [
+        { "op": "write", "id": "r7", "x": 24, "y": 91, "text": "He is reading.", "size": "s" },
+        { "op": "write", "id": "q2", "x": 24, "y": 162, "text": "She ___ dancing.", "size": "s" }
+      ],
+      "english": [{ "word": "He is reading", "say": "hi iz riding" }]
+    },
+    {
+      "kind": "ask",
+      "id": "ec-ask-is",
+      "text": "Singling raqsga tushyapti: shi, bo‘sh joy, densing. Nima qo‘yasan?",
+      "expect": { "kind": "choice", "answer": "is", "choices": ["are", "is", "am"], "prompt": "She ___ dancing." },
+      "answerMode": "choice",
+      "skills": ["en-present-continuous", "en-to-be"],
+      "hints": ["Shi, bu singling: bitta odam.", "Bitta odam haqida doim iz."],
+      "right": "Zo‘r, iz! Singling bitta odam, shuning uchun iz.",
+      "wrong": "Hechqisi yo‘q, birga o‘ylaymiz. Shi bitta odammi yoki ko‘pmi?",
+      "distractors": [
+        { "answer": "are", "misconception": "are-with-singular", "feedback": "Ar ko‘p odam uchun. Singling esa bitta, unga iz." },
+        { "answer": "am", "misconception": "am-with-other-pronouns", "feedback": "Em faqat o‘zing haqingda. Singling haqida iz deysan." }
+      ],
+      "english": [
+        { "word": "She", "say": "shi" },
+        { "word": "dancing", "say": "densing" },
+        { "word": "is", "say": "iz" },
+        { "word": "are", "say": "ar" },
+        { "word": "am", "say": "em" }
+      ]
+    },
+    {
+      "kind": "write",
+      "id": "ec-a2",
+      "chalk": [
+        { "op": "write", "id": "q2", "x": 24, "y": 162, "text": "She", "size": "s" },
+        { "op": "write", "id": "ans", "x": 146, "y": 162, "text": "is", "size": "s", "color": "yellow" },
+        { "op": "ellipse", "id": "ring", "x": 131, "y": 158, "w": 83, "h": 47, "color": "yellow" },
+        { "op": "tick", "id": "q2-ok", "x": 222, "y": 181 },
+        { "op": "write", "id": "q2-end", "x": 274, "y": 162, "text": "dancing.", "size": "s" }
+      ]
+    },
+    {
+      "kind": "write",
+      "id": "ec-they",
+      "text": "Ko‘p odam bo‘lsa-chi? Unda ar: zey ar raning.",
+      "chalk": [
+        { "op": "write", "id": "r8", "x": 24, "y": 233, "text": "They are running.", "size": "s" },
+        { "op": "write", "id": "n9", "x": 644, "y": 198, "text": "they — are", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "q3", "x": 24, "y": 305, "text": "We ___ swimming.", "size": "s" }
+      ],
+      "english": [{ "word": "They are running", "say": "zey ar raning" }]
+    },
+    {
+      "kind": "ask",
+      "id": "ec-ask-are",
+      "text": "Sen va do‘stlaring suzyapsizlar: ui, bo‘sh joy, suiming. Nima qo‘yasan?",
+      "expect": { "kind": "choice", "answer": "are", "choices": ["is", "am", "are"], "prompt": "We ___ swimming." },
+      "answerMode": "choice",
+      "skills": ["en-present-continuous", "en-to-be"],
+      "hints": ["Ui, bu biz: sen va do‘stlaring.", "Ko‘p odam bo‘lsa, doim ar."],
+      "right": "Ana shunaqa, ar! Sen va do‘stlaring ko‘pchiliksiz.",
+      "wrong": "Hechqisi yo‘q, birga o‘ylaymiz. Ui bitta odammi yoki ko‘pmi?",
+      "distractors": [
+        { "answer": "is", "misconception": "is-for-all", "feedback": "Iz bitta odam uchun. Ui esa ko‘p: sen va do‘stlaring." },
+        { "answer": "am", "misconception": "am-with-other-pronouns", "feedback": "Em faqat sen bir o‘zing bo‘lganda. Ko‘pchilik bilan ar." }
+      ],
+      "english": [
+        { "word": "We", "say": "ui" },
+        { "word": "swimming", "say": "suiming" },
+        { "word": "are", "say": "ar" },
+        { "word": "is", "say": "iz" },
+        { "word": "am", "say": "em" }
+      ]
+    },
+    {
+      "kind": "write",
+      "id": "ec-a3",
+      "chalk": [
+        { "op": "write", "id": "q3", "x": 24, "y": 305, "text": "We", "size": "s" },
+        { "op": "write", "id": "q3-ans", "x": 136, "y": 305, "text": "are", "size": "s", "color": "yellow" },
+        { "op": "ellipse", "id": "q3-ring", "x": 107, "y": 309, "w": 152, "h": 39, "color": "yellow" },
+        { "op": "tick", "id": "q3-ok", "x": 267, "y": 328 },
+        { "op": "write", "id": "q3-end", "x": 319, "y": 305, "text": "swimming.", "size": "s" }
+      ]
+    },
+    {
+      "kind": "write",
+      "id": "ec-make",
+      "text": "Ehtiyot bo‘l, ayyor fe’llar ham bor! Meyk oxiridagi e tushib qoladi: meyking.",
+      "chalk": [
+        { "op": "erase", "target": "all" },
+        { "op": "divider", "id": "div", "x": 630 },
+        { "op": "write", "id": "n2", "x": 644, "y": 26, "text": "now: hozir", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "n4", "x": 644, "y": 74, "text": "am + -ing", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "n6", "x": 644, "y": 144, "text": "he, she — is", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "n9", "x": 644, "y": 198, "text": "they — are", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "r10", "x": 24, "y": 20, "text": "make + ing = making", "size": "s" },
+        { "op": "write", "id": "n11", "x": 644, "y": 269, "text": "make: -e", "size": "s", "color": "yellow" }
+      ],
+      "english": [{ "word": "make", "say": "meyk" }, { "word": "making", "say": "meyking" }]
+    },
+    {
+      "kind": "write",
+      "id": "ec-run",
+      "text": "Ran esa boshqacha: oxirgi n ikki marta yoziladi, raning. Endi sen sinab ko‘r!",
+      "chalk": [
+        { "op": "write", "id": "r12", "x": 24, "y": 92, "text": "run + ing = running", "size": "s" },
+        { "op": "write", "id": "n13", "x": 644, "y": 318, "text": "run: nn", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "q4", "x": 24, "y": 164, "text": "write + ing = ?", "size": "s" }
+      ],
+      "english": [{ "word": "run", "say": "ran" }, { "word": "running", "say": "raning" }]
+    },
+    {
+      "kind": "ask",
+      "id": "ec-ask-write",
+      "text": "Rayt, ya’ni yozmoq. Hozir yozyapman, qanday bo‘ladi?",
+      "expect": { "kind": "choice", "answer": "writing", "choices": ["writeing", "writing", "write"], "prompt": "write + ing = ?" },
+      "answerMode": "choice",
+      "skills": ["en-present-continuous"],
+      "hints": ["Meyking so‘zini esla: oxirgi e nima bo‘ldi?", "E tushib qoladi, keyin ing qo‘shasan."],
+      "right": "Ofarin, rayting! Oxirgi e tushib qoldi.",
+      "wrong": "Hechqisi yo‘q, birga topamiz. Rayt so‘zining oxirgi harfiga qara.",
+      "distractors": [
+        {
+          "answer": "writeing",
+          "misconception": "ing-keep-silent-e",
+          "feedback": "E ni qoldirding, lekin u tushib qoladi. Meyking kabi: rayting."
+        },
+        {
+          "answer": "write",
+          "misconception": "continuous-no-ing",
+          "feedback": "Bu fe’lning o‘zi, unda ing yo‘q. Hozirgi ish uchun rayting."
+        }
+      ],
+      "english": [
+        { "word": "write", "say": "rayt" },
+        { "word": "writing", "say": "rayting" },
+        { "word": "making", "say": "meyking" },
+        { "word": "ing", "say": "ing" }
+      ]
+    },
+    {
+      "kind": "write",
+      "id": "ec-a4",
+      "chalk": [
+        { "op": "write", "id": "q4", "x": 24, "y": 164, "text": "write + ing = writing", "size": "s", "color": "green" },
+        { "op": "tick", "id": "q4-ok", "x": 557, "y": 193 }
+      ]
+    },
+    {
+      "kind": "write",
+      "id": "ec-every",
+      "text": "Endi farqiga qara. Har kuni qiladigan ishingda ing yo‘q: ay pley, evri dey.",
+      "chalk": [
+        { "op": "erase", "target": "all" },
+        { "op": "divider", "id": "div", "x": 630 },
+        { "op": "write", "id": "r14", "x": 24, "y": 20, "text": "every day: I play.", "size": "s" },
+        { "op": "write", "id": "n15", "x": 644, "y": 26, "text": "every day:", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "n16", "x": 644, "y": 97, "text": "har kuni", "size": "s", "color": "yellow" }
+      ],
+      "english": [{ "word": "I play", "say": "ay pley" }, { "word": "every day", "say": "evri dey" }]
+    },
+    {
+      "kind": "write",
+      "id": "ec-now",
+      "text": "Aynan hozir o‘ynayotgan bo‘lsang esa: ay em pleying, nau.",
+      "chalk": [
+        { "op": "write", "id": "r17", "x": 24, "y": 92, "text": "now: I am playing.", "size": "s" },
+        { "op": "write", "id": "n18", "x": 644, "y": 146, "text": "now: hozir", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "q5", "x": 24, "y": 164, "text": "Look! He ___.", "size": "s" }
+      ],
+      "english": [{ "word": "I am playing", "say": "ay em pleying" }, { "word": "now", "say": "nau" }]
+    },
+    {
+      "kind": "ask",
+      "id": "ec-ask-now",
+      "text": "Luk, ya’ni qara: Aziz aynan hozir yuguryapti! Qaysi javob to‘g‘ri?",
+      "expect": { "kind": "choice", "answer": "is running", "choices": ["runs", "is running", "running"], "prompt": "Look! He ___." },
+      "answerMode": "choice",
+      "skills": ["en-present-continuous"],
+      "hints": ["Luk degani: bu ish aynan hozir bo‘lyapti.", "Hozirgi ish uchun iz raning."],
+      "right": "Topding, iz raning! Luk so‘zi hozirni bildiradi.",
+      "wrong": "Hechqisi yo‘q, birga o‘ylaymiz. Bu ish har kuni bo‘ladimi yoki aynan hozirmi?",
+      "distractors": [
+        {
+          "answer": "runs",
+          "misconception": "simple-for-now",
+          "feedback": "Ranz har kungi ish uchun. Aziz esa aynan hozir yuguryapti: iz raning."
+        },
+        {
+          "answer": "running",
+          "misconception": "continuous-no-be",
+          "feedback": "Raning oldida kichkina so‘z tushib qoldi. Aziz bitta, unga iz raning."
+        }
+      ],
+      "english": [
+        { "word": "Look", "say": "luk" },
+        { "word": "is running", "say": "iz raning" },
+        { "word": "runs", "say": "ranz" },
+        { "word": "running", "say": "raning" }
+      ]
+    },
+    {
+      "kind": "write",
+      "id": "ec-a5",
+      "chalk": [
+        { "op": "write", "id": "q5", "x": 24, "y": 164, "text": "Look! He is running.", "size": "s", "color": "green" },
+        { "op": "tick", "id": "q5-ok", "x": 514, "y": 193 }
+      ]
+    },
+    {
+      "kind": "write",
+      "id": "ec-dlg",
+      "text": "Endi kichik sahna: Aziz Malikaga qo‘ng‘iroq qilyapti. Malika uyda kitob o‘qiyapti.",
+      "chalk": [
+        { "op": "erase", "target": "all" },
+        { "op": "divider", "id": "div", "x": 630 },
+        { "op": "write", "id": "n15", "x": 644, "y": 26, "text": "every day:", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "n16", "x": 644, "y": 97, "text": "har kuni", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "n18", "x": 644, "y": 146, "text": "now: hozir", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "r19", "x": 18, "y": 20, "text": "A: What are you doing?", "size": "s" },
+        { "op": "write", "id": "q6", "x": 18, "y": 92, "text": "M: I ___.", "size": "s" },
+        { "op": "write", "id": "r20", "x": 18, "y": 164, "text": "A: Cool! I am playing.", "size": "s" },
+        { "op": "write", "id": "n21", "x": 644, "y": 194, "text": "A: Aziz", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "n22", "x": 644, "y": 245, "text": "M: Malika", "size": "s", "color": "yellow" }
+      ]
+    },
+    {
+      "kind": "ask",
+      "id": "ec-ask-dlg",
+      "text": "Aziz so‘rayapti: uot ar yu duing, ya’ni nima qilyapsan? Malika kitob o‘qiyapti, nima deydi?",
+      "expect": { "kind": "choice", "answer": "am reading", "choices": ["am reading", "reading", "am read"], "prompt": "M: I ___." },
+      "answerMode": "choice",
+      "skills": ["en-present-continuous"],
+      "hints": ["Malika o‘zi haqida gapiryapti, aynan hozir.", "Em va ing ikkalasi kerak: ay em riding."],
+      "right": "Juda yaxshi, ay em riding! Malika hozir kitob o‘qiyapti.",
+      "wrong": "Hechqisi yo‘q, birga topamiz. Malika o‘zi haqida, hozirgi ish haqida gapiryapti.",
+      "distractors": [
+        {
+          "answer": "reading",
+          "misconception": "continuous-no-be",
+          "feedback": "Riding oldida kichkina so‘z tushib qoldi. Malika o‘zi haqida: ay em riding."
+        },
+        {
+          "answer": "am read",
+          "misconception": "continuous-no-ing",
+          "feedback": "Kichkina so‘z joyida, lekin rid oxirida ing yo‘q. Hozirgi ish uchun em riding."
+        }
+      ],
+      "english": [
+        { "word": "What are you doing", "say": "uot ar yu duing" },
+        { "word": "am reading", "say": "em riding" },
+        { "word": "reading", "say": "riding" },
+        { "word": "read", "say": "rid" }
+      ]
+    },
+    {
+      "kind": "write",
+      "id": "ec-a6",
+      "chalk": [
+        { "op": "write", "id": "q6", "x": 18, "y": 92, "text": "M: I am reading.", "size": "s", "color": "green" },
+        { "op": "tick", "id": "q6-ok", "x": 419, "y": 122 }
+      ]
+    },
+    {
+      "kind": "write",
+      "id": "ec-recap",
+      "text": "Eslab qol: hozirgi ish uchun ikki bo‘lak kerak. Jadvalni bir marta ovoz chiqarib o‘qi.",
+      "chalk": [
+        { "op": "erase", "target": "all" },
+        { "op": "divider", "id": "div", "x": 630 },
+        { "op": "write", "id": "r23", "x": 24, "y": 20, "text": "I am ...ing", "size": "s" },
+        { "op": "write", "id": "r24", "x": 24, "y": 91, "text": "he, she, it is ...ing", "size": "s" },
+        { "op": "write", "id": "r25", "x": 24, "y": 163, "text": "we, you, they are ...ing", "size": "s" },
+        { "op": "write", "id": "n26", "x": 644, "y": 26, "text": "now: hozir", "size": "s", "color": "yellow" }
+      ]
+    },
+    {
+      "kind": "write",
+      "id": "ec-p",
+      "text": "Endi o‘zing. Uchta tez savol!",
+      "chalk": [
+        { "op": "write", "id": "p1", "x": 24, "y": 251, "text": "They ___ eating.", "size": "s" },
+        { "op": "write", "id": "p2", "x": 24, "y": 322, "text": "swim + ing = ?", "size": "s" },
+        { "op": "write", "id": "p3", "x": 24, "y": 393, "text": "Shh! Dad ___.", "size": "s" }
+      ]
+    },
+    {
+      "kind": "ask",
+      "id": "ec-ask-p1",
+      "text": "Ukang va singling olma yeyapti: zey, bo‘sh joy, iting. Nima qo‘yasan?",
+      "expect": { "kind": "choice", "answer": "are", "choices": ["is", "are", "am"], "prompt": "They ___ eating." },
+      "answerMode": "choice",
+      "skills": ["en-present-continuous", "en-to-be"],
+      "hints": ["Zey, bu ular: ikki kishi.", "Ko‘p odam bo‘lsa, doim ar."],
+      "right": "Barakalla, zey ar! Ular ikkita.",
+      "wrong": "Hechqisi yo‘q, birga o‘ylaymiz. Zey bitta odammi yoki ko‘pmi?",
+      "distractors": [
+        { "answer": "is", "misconception": "is-for-all", "feedback": "Iz bitta odam uchun. Ukang va singling esa ikkita, demak ar." },
+        { "answer": "am", "misconception": "am-with-other-pronouns", "feedback": "Em faqat o‘zing haqingda. Ular bilan ar keladi." }
+      ],
+      "english": [
+        { "word": "They", "say": "zey" },
+        { "word": "eating", "say": "iting" },
+        { "word": "are", "say": "ar" },
+        { "word": "is", "say": "iz" },
+        { "word": "am", "say": "em" }
+      ]
+    },
+    {
+      "kind": "write",
+      "id": "ec-p1-done",
+      "chalk": [
+        { "op": "write", "id": "p1", "x": 24, "y": 251, "text": "They are eating.", "size": "s", "color": "green" },
+        { "op": "tick", "id": "p1-ok", "x": 451, "y": 280 }
+      ]
+    },
+    {
+      "kind": "ask",
+      "id": "ec-ask-p2",
+      "text": "Suim, ya’ni suzmoq. Hozir suzyapman, qanday yoziladi?",
+      "expect": { "kind": "choice", "answer": "swimming", "choices": ["swiming", "swim", "swimming"], "prompt": "swim + ing = ?" },
+      "answerMode": "choice",
+      "skills": ["en-present-continuous"],
+      "hints": ["Raning so‘zini esla: unda nechta n bor?", "Oxirgi m ikki marta yoziladi, keyin ing."],
+      "right": "Zo‘r, suiming! Ikkita m bilan, xuddi raning kabi.",
+      "wrong": "Hechqisi yo‘q, birga topamiz. Suim so‘zining oxirgi harfiga qara.",
+      "distractors": [
+        {
+          "answer": "swiming",
+          "misconception": "ing-no-double",
+          "feedback": "Ran kabi qisqa so‘zda oxirgi harf ikki marta yoziladi. Shuning uchun ikkita m."
+        },
+        {
+          "answer": "swim",
+          "misconception": "continuous-no-ing",
+          "feedback": "Bu fe’lning o‘zi, unda ing yo‘q. Hozirgi ish uchun suiming."
+        }
+      ],
+      "english": [
+        { "word": "swim", "say": "suim" },
+        { "word": "swimming", "say": "suiming" },
+        { "word": "running", "say": "raning" },
+        { "word": "run", "say": "ran" },
+        { "word": "ing", "say": "ing" }
+      ]
+    },
+    {
+      "kind": "write",
+      "id": "ec-p2-done",
+      "chalk": [
+        { "op": "write", "id": "p2", "x": 24, "y": 322, "text": "swim + ing = swimming", "size": "s", "color": "green" },
+        { "op": "tick", "id": "p2-ok", "x": 570, "y": 352 }
+      ]
+    },
+    {
+      "kind": "ask",
+      "id": "ec-ask-p3",
+      "text": "Jim, dadang aynan hozir uxlayapti! Qaysi javob to‘g‘ri?",
+      "expect": { "kind": "choice", "answer": "is sleeping", "choices": ["is sleeping", "sleeping", "sleeps"], "prompt": "Shh! Dad ___." },
+      "answerMode": "choice",
+      "skills": ["en-present-continuous"],
+      "hints": ["Bu ish aynan hozir bo‘lyapti.", "Dadang bitta odam, unga iz sliping."],
+      "right": "Ofarin, iz sliping! Endi sekinroq gapiramiz.",
+      "wrong": "Hechqisi yo‘q, birga o‘ylaymiz. Bu ish aynan hozirmi yoki har kunimi?",
+      "distractors": [
+        {
+          "answer": "sleeps",
+          "misconception": "simple-for-now",
+          "feedback": "Slips har kungi ish uchun. Dadang esa aynan hozir uxlayapti."
+        },
+        {
+          "answer": "sleeping",
+          "misconception": "continuous-no-be",
+          "feedback": "Sliping oldida kichkina so‘z tushib qoldi. Dadang bitta, unga iz sliping."
+        }
+      ],
+      "english": [{ "word": "is sleeping", "say": "iz sliping" }, { "word": "sleeping", "say": "sliping" }, { "word": "sleeps", "say": "slips" }]
+    },
+    {
+      "kind": "write",
+      "id": "ec-p3-done",
+      "chalk": [
+        { "op": "write", "id": "p3", "x": 24, "y": 393, "text": "Shh! Dad is sleeping.", "size": "s", "color": "green" },
+        { "op": "tick", "id": "p3-ok", "x": 536, "y": 421 }
+      ]
+    },
+    {
+      "kind": "converse",
+      "id": "ec-talk",
+      "intro": "Endi men bilan inglizcha gaplash! Hozir nima qilayotganingni so‘rayman.",
+      "goal_uz": "Bola hozir bo‘layotgan ishlar haqida am, is, are va -ing bilan javob beradi.",
+      "level": "A1",
+      "vocabulary": [
+        "I am",
+        "she is",
+        "he is",
+        "we are",
+        "they are",
+        "reading",
+        "playing",
+        "dancing",
+        "running",
+        "swimming",
+        "writing",
+        "eating",
+        "sleeping",
+        "doing my homework",
+        "What are you doing?",
+        "now",
+        "football",
+        "yes",
+        "no"
+      ],
+      "turns": [
+        {
+          "id": "now",
+          "ask": { "en": "What are you doing now?", "say": "uot ar yu duing nau?", "uz": "Hozir nima qilyapsan?" },
+          "accept": ["i am {any}", "{any}"],
+          "traps": [
+            {
+              "said": "i playing",
+              "mistake": "continuous-no-be",
+              "recast": {
+                "en": "Oh, you are playing! I am playing.",
+                "say": "ou, yu ar pleying! ay em pleying.",
+                "uz": "Ha, sen o‘ynayapsan! Ay em pleying."
+              },
+              "fix": "I am playing."
+            },
+            {
+              "said": "i reading",
+              "mistake": "continuous-no-be",
+              "recast": {
+                "en": "Oh, you are reading! I am reading.",
+                "say": "ou, yu ar riding! ay em riding.",
+                "uz": "Ha, sen o‘qiyapsan! Ay em riding."
+              },
+              "fix": "I am reading."
+            },
+            {
+              "said": "i am play",
+              "mistake": "continuous-no-ing",
+              "recast": {
+                "en": "Oh, you are playing! Play, playing.",
+                "say": "ou, yu ar pleying! pley, pleying.",
+                "uz": "Ha, sen o‘ynayapsan! Pley, pleying."
+              },
+              "fix": "I am playing."
+            }
+          ],
+          "react": { "en": "Cool! I am reading a book now.", "say": "kul! ay em riding e buk nau.", "uz": "Zo‘r! Men esa hozir kitob o‘qiyapman." },
+          "hint_uz": "Ay em, keyin ish va ing: ay em duing may houmuork.",
+          "starters": ["I am doing my homework.", "I am reading."],
+          "model": { "en": "I am doing my homework.", "say": "ay em duing may houmuork", "uz": "Men uy vazifamni qilyapman." }
+        },
+        {
+          "id": "mum",
+          "ask": { "en": "And your mum? What is she doing?", "say": "end yor mam? uot iz shi duing?", "uz": "Onang-chi? U nima qilyapti?" },
+          "accept": ["she is {any}", "my mum is {any}", "mum is {any}"],
+          "traps": [
+            {
+              "said": "she are",
+              "mistake": "are-with-singular",
+              "recast": {
+                "en": "Oh, she is {any|reading}! She is.",
+                "say": "ou, shi iz {any|riding}! shi iz.",
+                "uz": "Ha, u shu ish bilan band! Shi iz."
+              },
+              "fix": "She is reading."
+            }
+          ],
+          "react": { "en": "Nice! She is {any|reading} now.", "say": "nays! shi iz {any|riding} nau.", "uz": "Zo‘r! U hozir shu ish bilan band." },
+          "hint_uz": "Ona haqida shi iz, keyin ish va ing: shi iz riding.",
+          "starters": ["She is reading.", "She is sleeping."],
+          "model": { "en": "She is reading.", "say": "shi iz riding", "uz": "U kitob o‘qiyapti." }
+        },
+        {
+          "id": "friends",
+          "ask": {
+            "en": "Are your friends playing football now?",
+            "say": "ar yor frendz pleying futbol nau?",
+            "uz": "Do‘stlaring hozir futbol o‘ynayaptimi?"
+          },
+          "accept": ["no they are not", "no", "yes they are", "they are {any}", "yes"],
+          "traps": [
+            {
+              "said": "they is",
+              "mistake": "is-for-all",
+              "recast": { "en": "Yes, they are playing! They are.", "say": "yes, zey ar pleying! zey ar.", "uz": "Ha, ular o‘ynayapti! Zey ar." },
+              "fix": "They are playing."
+            }
+          ],
+          "react": {
+            "en": "Cool! They are playing football now.",
+            "say": "kul! zey ar pleying futbol nau.",
+            "uz": "Zo‘r! Ular hozir futbol o‘ynayapti."
+          },
+          "no": { "en": "Okay, no football now!", "say": "okey, nou futbol nau!", "uz": "Mayli, hozir futbol yo‘q!" },
+          "hint_uz": "Ha bo‘lsa: yes, zey ar. Yo‘q bo‘lsa: nou.",
+          "starters": ["Yes, they are.", "No, they are not."],
+          "model": { "en": "Yes, they are playing.", "say": "yes, zey ar pleying", "uz": "Ha, ular o‘ynayapti." }
+        }
+      ],
+      "maxTurns": 7,
+      "success": { "minAnswered": 2, "mustUse": ["am"] },
+      "outro": "Zo‘r suhbat bo‘ldi! Darsga qaytamiz."
+    },
+    {
+      "kind": "say",
+      "id": "ec-bye",
+      "text": "Ajoyib! Endi do‘stingga hozir nima qilayotganingni inglizcha ayta olasan.",
+      "emotion": "excited",
+      "gesture": "celebrate",
+      "look": "learner"
+    }
+  ]
+}

@@ -347,6 +347,53 @@
       "chalk": [{ "op": "write", "id": "p3", "x": 24, "y": 130, "text": "A E I O U", "size": "m", "color": "blue" }]
     },
     {
+      "kind": "converse",
+      "id": "ea-talk",
+      "intro": "Endi men bilan inglizcha gaplash! Ismingni harflab berasan.",
+      "goal_uz": "Bola ismini aytadi va uni ingliz harflari nomi bilan harflaydi.",
+      "level": "pre-A1",
+      "vocabulary": ["What is your name?", "How do you spell it?", "my name is", "letters A–Z by name", "yes", "no", "friend"],
+      "turns": [
+        {
+          "id": "name",
+          "ask": { "en": "What is your name?", "say": "uot iz yor neym?", "uz": "Isming nima?" },
+          "accept": ["my name is {name}", "i am {name}", "{name}"],
+          "traps": [],
+          "react": { "en": "Nice to meet you, {name}!", "say": "nays tu mit yu, {name}!", "uz": "Tanishganimdan xursandman, {name}!" },
+          "hint_uz": "Ismingni ayt: may neym iz, keyin isming.",
+          "starters": ["My name is …", "I am …"],
+          "model": { "en": "My name is Aziz.", "say": "may neym iz Aziz", "uz": "Mening ismim Aziz." }
+        },
+        {
+          "id": "spell",
+          "ask": { "en": "How do you spell it?", "say": "hau du yu spel it?", "uz": "Uni qanday harflaysan?" },
+          "accept": ["{letters}"],
+          "traps": [],
+          "react": { "en": "{letters}! Great spelling!", "say": "zo‘r, grit speling!", "uz": "Ajoyib harflading!" },
+          "hint_uz": "Ismingning har bir harfini nomi bilan ayt, masalan: ey, zed, ay, zed.",
+          "starters": ["A-Z-I-Z", "M-A-L-I-K-A"],
+          "model": { "en": "A-Z-I-Z.", "say": "ey, zed, ay, zed", "uz": "A-Z-I-Z." }
+        },
+        {
+          "id": "friend",
+          "ask": {
+            "en": "And your friend? Spell the name, please.",
+            "say": "end yor frend? spel ze neym, pliz.",
+            "uz": "Do‘stingning ismi-chi? Harflab ber."
+          },
+          "accept": ["{letters}"],
+          "traps": [],
+          "react": { "en": "Super! You know the letters!", "say": "super! yu nou ze leterz!", "uz": "Zo‘r! Sen harflarni bilasan!" },
+          "hint_uz": "Do‘stingning ismini harfma-harf ayt.",
+          "starters": ["S-A-R-D-O-R", "L-O-L-A"],
+          "model": { "en": "L-O-L-A.", "say": "el, ou, el, ey", "uz": "L-O-L-A." }
+        }
+      ],
+      "maxTurns": 6,
+      "success": { "minAnswered": 2, "mustUse": [] },
+      "outro": "Darsga qaytamiz."
+    },
+    {
       "kind": "say",
       "id": "ea-bye",
       "text": "Barakalla! Endi ismingni inglizcha harflab ayta olasan.",

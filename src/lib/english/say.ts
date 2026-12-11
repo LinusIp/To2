@@ -2,12 +2,13 @@
 // The Uzbek tutor voice (VoiceLab) keeps explaining; only English words on the board use this.
 // Server-only use: the key is passed in by the route from env.GEMINI_API_KEY and never logged.
 
-export const MAX_PHRASE = 60;
-const ALLOWED = /^[A-Za-z' .?!]+$/;
+/** a board word … a conversation line (live AI replies are ≤ 160 characters, src/lib/lesson/converse.ts LlmReply) */
+export const MAX_PHRASE = 160;
+const ALLOWED = /^[A-Za-z' .,?!]+$/;
 
 /** Normalise + validate a phrase: ≤ 60 chars of A–Z, spaces, ' . ? !  → null when not allowed. */
 export function cleanPhrase(input: string | null | undefined): string | null {
-  const s = (input ?? "").replace(/[’‘]/g, "'").replace(/\s+/g, " ").trim();
+  const s = (input ?? "").replace(/[’‘]/g, "'").replace(/…/g, "...").replace(/\s+/g, " ").trim();
   if (!s || s.length > MAX_PHRASE || !ALLOWED.test(s) || !/[A-Za-z]/.test(s)) return null;
   return s;
 }

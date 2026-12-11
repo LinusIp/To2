@@ -1,7 +1,7 @@
 // The bundled lesson scripts: inventory, content rules, maths (mathjs + the real answer checker) and board layout.
 import { describe, expect, it } from "vitest";
 import { create, all } from "mathjs";
-import { DEMO_SCRIPTS, ENGLISH_SCRIPTS, LESSON_SCRIPTS, PATH_SCRIPTS, PHYSICS_SCRIPTS, SUBJECT_PATH_SCRIPTS, demoScriptFor, scriptFor } from "./index";
+import { DEMO_SCRIPTS, ENGLISH_SCRIPTS, LESSON_SCRIPTS, PATH_SCRIPTS, PHYSICS_SCRIPTS, PRONUNCIATION_SCRIPTS, PRONUNCIATION_UNIT_IDS, SUBJECT_PATH_SCRIPTS, demoScriptFor, scriptFor } from "./index";
 import { MISCONCEPTIONS, MISCONCEPTION_IDS } from "./misconceptions";
 import { CHOICE_COUNT, SCRIPT_BOARD, TUTOR_NAMES, TUTOR_TOKEN, speechText, withTutor, spokenLines, answerModeOf, feedbackFor, parseLessonScript, validateLessonScript, type AskStep, type LessonScript } from "@/lib/lesson/script";
 import { checkAnswer } from "@/lib/learning/checker";
@@ -16,7 +16,8 @@ import fracJson from "./frac-add-unlike.json";
 import mulJson from "./nat-mul.json";
 
 const math = create(all, { number: "number" });
-const scripts = Object.values(LESSON_SCRIPTS);
+/** the taught lessons (the "Talaffuz" spoken drills have their own rules, below) */
+const scripts = Object.values(LESSON_SCRIPTS).filter((s) => !PRONUNCIATION_SCRIPTS.includes(s));
 const asks = (s: LessonScript) => s.steps.filter((x): x is AskStep => x.kind === "ask");
 const chalkOf = (s: LessonScript): BoardCommand[] => s.steps.flatMap((x) => (x.kind === "say" || x.kind === "write" ? x.chalk ?? [] : []));
 /** every skill id of the three curricula (maths, Fizika, Ingliz tili) */
@@ -28,9 +29,23 @@ describe("lesson inventory", () => {
   it("has the 5 path lessons in path order and the 4 demo lessons", () => {
     expect(PATH_SCRIPTS.map((s) => s.skillId)).toEqual(["nat-place-value", "nat-add-sub", "nat-mul", "nat-div", "nat-order-ops"]);
     expect(Object.keys(DEMO_SCRIPTS).sort()).toEqual(["eq-two-step", "frac-add-unlike", "geo-area-rect", "pct-of-number"]);
-    expect(Object.keys(LESSON_SCRIPTS)).toHaveLength(19);
+    expect(Object.keys(LESSON_SCRIPTS)).toHaveLength(23 + PRONUNCIATION_SCRIPTS.length);
     expect(PHYSICS_SCRIPTS.map((s) => s.skillId)).toEqual(["fiz-masofa-vaqt", "fiz-tezlik", "fiz-ortacha-tezlik", "fiz-massa", "fiz-kuch"]);
-    expect(ENGLISH_SCRIPTS.map((s) => s.skillId)).toEqual(["en-alphabet", "en-pronouns", "en-to-be", "en-articles", "en-plurals"]);
+    expect(ENGLISH_SCRIPTS.map((s) => s.skillId)).toEqual([
+      "en-alphabet",
+      "en-pronouns",
+      "en-to-be",
+      "en-articles",
+      "en-plurals",
+      "en-have-got",
+      "en-present-simple",
+      "en-present-continuous",
+      "en-past-simple",
+    ]);
+    // the pronunciation units are found by their own id (their skill is en-alphabet, which keeps its own lesson)
+    expect(PRONUNCIATION_UNIT_IDS).toEqual(["en-say-letters-1", "en-say-letters-2", "en-say-letters-3", "en-say-sounds", "en-say-words", "en-say-phrases"]);
+    for (const [i, id] of PRONUNCIATION_UNIT_IDS.entries()) expect(scriptFor(id)).toBe(PRONUNCIATION_SCRIPTS[i]);
+    expect(scriptFor("en-alphabet")?.id).toBe("path-en-alphabet");
     expect(Object.keys(SUBJECT_PATH_SCRIPTS).sort()).toEqual(Object.keys(CURRICULA).sort());
     for (const s of [...PHYSICS_SCRIPTS, ...ENGLISH_SCRIPTS]) expect(scriptFor(s.skillId)).toBe(s);
     expect(scriptFor("nat-mul")?.id).toBe("path-nat-mul");
@@ -72,7 +87,7 @@ describe("lesson inventory", () => {
   });
 
   it("every misconception has a known skill and is used by some distractor", () => {
-    const used = new Set(scripts.flatMap(asks).flatMap((a) => (a.distractors ?? []).map((d) => d.misconception)));
+    const used = new Set(Object.values(LESSON_SCRIPTS).flatMap(asks).flatMap((a) => (a.distractors ?? []).map((d) => d.misconception)));
     for (const id of MISCONCEPTION_IDS) {
       expect(SKILL_IDS, id).toContain(MISCONCEPTIONS[id].skill);
       expect(used.has(id), `${id} is never used`).toBe(true);
@@ -501,7 +516,8 @@ describe("lesson text never names a tutor (the stage plays the learner's tutor)"
       expect(withTutor(first.kind === "say" ? first.text : "", "Lola")).toMatch(/^Salom, men Lola! /);
     }
     const all = scripts.flatMap(textOf).join(" ");
-    // the 3 maths path greetings that introduce the tutor + every Fizika / Ingliz tili greeting
+    // the 3 maths path greetings that introduce the tutor + every Fizika / Ingliz tili greeting (+ the to-be talk's
+    // "I am {tutor}. Who are you?", an English line: not in spokenLines, so not counted here)
     expect(all.split(TUTOR_TOKEN).length - 1).toBe(3 + PHYSICS_SCRIPTS.length + ENGLISH_SCRIPTS.length);
     for (const s of [...PHYSICS_SCRIPTS, ...ENGLISH_SCRIPTS]) {
       const first = s.steps[0];
@@ -518,4 +534,21 @@ describe("misconception catalogue text", () => {
     }
     expect(MISCONCEPTIONS["area-perimeter-confusion"].uz).toBe("Yuz o‘rniga perimetrni hisoblaydi");
   });
+});
+
+describe("Talaffuz (pronunciation units)", () => {
+  for (const s of PRONUNCIATION_SCRIPTS) {
+    it(`${s.id}: valid, greets with the tutor, every ask is a spoken pronunciation ask`, () => {
+      const v = validateLessonScript(s, { skillIds: SKILL_IDS, misconceptionIds: MISCONCEPTION_IDS });
+      expect(v.issues.filter((i) => i.level === "error").map((i) => `${i.stepId} ${i.rule}: ${i.message}`)).toEqual([]);
+      const first = s.steps[0];
+      expect(first.kind === "say" && first.text).toMatch(/^Salom, men \{tutor\}! /);
+      expect(asks(s).length).toBeGreaterThanOrEqual(4);
+      for (const a of asks(s)) {
+        expect(a.answerMode, a.id).toBe("voice");
+        expect(a.pronounce, a.id).toBeTruthy();
+        expect(a.expect.kind, a.id).toBe("phrase");
+      }
+    });
+  }
 });

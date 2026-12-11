@@ -385,6 +385,91 @@
       ]
     },
     {
+      "kind": "converse",
+      "id": "ep-talk",
+      "intro": "Endi oilang haqida inglizcha gaplashamiz. Men so‘rayman, sen javob berasan!",
+      "goal_uz": "Bola oila a’zolari haqida he, she, we bilan gapiradi.",
+      "level": "pre-A1",
+      "vocabulary": ["I", "you", "he", "she", "it", "we", "they", "is", "are", "mum", "dad", "friend", "kind", "tall", "funny", "yes", "no"],
+      "turns": [
+        {
+          "id": "mum",
+          "ask": {
+            "en": "Tell me about your mum. Is she kind?",
+            "say": "tel mi ebaut yor mam. iz shi kaynd?",
+            "uz": "Onang haqida ayt. U mehribonmi?"
+          },
+          "accept": ["she is {any}", "yes she is", "yes", "she {any}"],
+          "traps": [
+            {
+              "said": "he is",
+              "mistake": "he-she-swap",
+              "recast": {
+                "en": "Oh, she is {any|kind}! Mum is she.",
+                "say": "ou, shi iz {any|kaynd}! mam iz shi.",
+                "uz": "Ha, u mehribon! Ona — shi."
+              },
+              "fix": "She is kind."
+            }
+          ],
+          "react": { "en": "Yes, she is {any|kind}! Nice.", "say": "yes, shi iz {any|kaynd}! nays.", "uz": "Ha, u mehribon! Zo‘r." },
+          "hint_uz": "Ona haqida shi deysan: shi iz kaynd.",
+          "starters": ["She is kind.", "Yes, she is."],
+          "model": { "en": "Yes, she is kind.", "say": "yes, shi iz kaynd", "uz": "Ha, u mehribon." }
+        },
+        {
+          "id": "dad",
+          "ask": { "en": "And your dad? Is he tall?", "say": "end yor ded? iz hi tol?", "uz": "Dadang-chi? U baland bo‘yimi?" },
+          "accept": ["no he is not", "no", "he is {any}", "yes he is", "yes"],
+          "traps": [
+            {
+              "said": "she is",
+              "mistake": "he-she-swap",
+              "recast": { "en": "Oh, he is {any|tall}! Dad is he.", "say": "ou, hi iz {any|tol}! ded iz hi.", "uz": "Ha, u baland! Dada — hi." },
+              "fix": "He is tall."
+            }
+          ],
+          "react": { "en": "Cool, he is {any|tall}!", "say": "kul, hi iz {any|tol}!", "uz": "Zo‘r, u baland!" },
+          "no": {
+            "en": "Okay, he is not tall. My dad is not tall too!",
+            "say": "okey, hi iz not tol. may ded iz not tol tu!",
+            "uz": "Mayli, u baland emas. Mening dadam ham!"
+          },
+          "hint_uz": "Dada haqida hi deysan: hi iz tol.",
+          "starters": ["He is tall.", "Yes, he is.", "No, he is not."],
+          "model": { "en": "Yes, he is tall.", "say": "yes, hi iz tol", "uz": "Ha, u baland." }
+        },
+        {
+          "id": "we",
+          "ask": {
+            "en": "You and your friends: are you pupils?",
+            "say": "yu end yor frendz: ar yu pyupilz?",
+            "uz": "Sen va do‘stlaring o‘quvchimisizlar?"
+          },
+          "accept": ["we are {any}", "yes we are", "yes"],
+          "traps": [
+            {
+              "said": "they are",
+              "mistake": "we-they-swap",
+              "recast": {
+                "en": "Yes, we are pupils! You and friends — we.",
+                "say": "yes, ui ar pyupilz! yu end frendz — ui.",
+                "uz": "Ha, biz o‘quvchimiz! Sen va do‘stlar — ui."
+              },
+              "fix": "We are pupils."
+            }
+          ],
+          "react": { "en": "Yes, we are {any|pupils}! Me too.", "say": "yes, ui ar {any|pyupilz}! mi tu.", "uz": "Ha, biz o‘quvchimiz! Men ham." },
+          "hint_uz": "O‘zing va do‘stlaring — biz, ya’ni ui: ui ar pyupilz.",
+          "starters": ["We are pupils.", "Yes, we are."],
+          "model": { "en": "Yes, we are pupils.", "say": "yes, ui ar pyupilz", "uz": "Ha, biz o‘quvchimiz." }
+        }
+      ],
+      "maxTurns": 6,
+      "success": { "minAnswered": 2, "mustUse": [] },
+      "outro": "Barakalla! Darsga qaytamiz."
+    },
+    {
       "kind": "say",
       "id": "ep-bye",
       "text": "Barakalla! Endi oilang, do‘stlaring va mushuging haqida inglizcha gapira olasan.",

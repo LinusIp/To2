@@ -48,3 +48,11 @@ describe("{tutor} → the learner's tutor name", () => {
     expect(JSON.stringify(out)).not.toContain("{tutor}");
   });
 });
+
+describe("the English teacher's name", () => {
+  it("speaking-buddy is Buddy, never the picker's first tutor (warm-up lines = what the lesson says)", async () => {
+    const { tutorDisplayName } = await import("./tutorName");
+    const { SPEAKING_PERSONA } = await import("@/config/courses/english/speaking/persona");
+    expect(tutorDisplayName("speaking-buddy")).toBe(SPEAKING_PERSONA.name);
+  });
+});

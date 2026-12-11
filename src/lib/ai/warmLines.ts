@@ -17,8 +17,11 @@ import { ttsText } from "./ttsText";
 import { LLM_FAILED_LINE, RATE_LIMIT_LINE } from "./answers";
 import { OFFTOPIC_LINE, PERSONAL_LINE, SELFHARM_LINE, UNSAFE_LINE } from "./safety";
 import type { Emotion } from "./schema";
+import { talkUzLines } from "@/lib/lesson/converse";
+import { pronItem } from "@/config/courses/english/pronunciation/items";
+import { pronMoveLines } from "@/config/courses/english/pronunciation/check";
 
-export type WarmKind = "say" | "write" | "ask" | "hint" | "wrong" | "feedback" | "right" | "reveal" | "fixed" | "pinned";
+export type WarmKind = "say" | "write" | "ask" | "hint" | "wrong" | "feedback" | "right" | "reveal" | "fixed" | "pinned" | "pronounce" | "talk";
 
 export interface WarmLine {
   /** the TTS text, exactly as ttsUrl sends it */
@@ -62,6 +65,12 @@ export function lessonWarmLines(script: LessonScript, tutorId: string): WarmLine
       (st.distractors ?? []).forEach((d) => add(d.feedback, "encouraging", "feedback", st.id));
       add(st.right, "excited", "right", st.id);
       add(`${REVEAL_PREFIX} ${speakMath(st.expect.answer)}.`, "encouraging", "reveal", st.id);
+      // a pronunciation ask: the teacher's moves (praise, "fix this sound", model it slowly, skip)
+      const item = st.pronounce ? pronItem(st.pronounce) : undefined;
+      if (item) for (const l of pronMoveLines(item)) add(l.text, l.emotion, "pronounce", st.id);
+    } else if (st.kind === "converse") {
+      // a talk's Uzbek lines (its English lines go to the English voice, not /api/tts)
+      for (const l of talkUzLines(st)) add(l.text, l.emotion, "talk", st.id);
     }
   }
   return uniq(out);

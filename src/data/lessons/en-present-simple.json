@@ -1,0 +1,565 @@
+{
+  "id": "path-en-present-simple",
+  "skillId": "en-present-simple",
+  "title": "Present Simple: I play / he plays",
+  "skills": ["en-present-simple", "en-pronouns"],
+  "steps": [
+    {
+      "kind": "say",
+      "id": "es-hello",
+      "text": "Salom, men {tutor}! Bugun o‘z kuningni inglizcha aytib berishni o‘rganasan.",
+      "emotion": "happy",
+      "gesture": "wave",
+      "look": "learner",
+      "chalk": [{ "op": "divider", "id": "div", "x": 630 }]
+    },
+    {
+      "kind": "say",
+      "id": "es-hook",
+      "text": "Har kuni ertalab nima qilasan? Turasan, nonushta qilasan, maktabga borasan, to‘g‘rimi?",
+      "emotion": "thinking",
+      "gesture": "think",
+      "look": "learner"
+    },
+    {
+      "kind": "write",
+      "id": "es-getup",
+      "text": "Ertalab turasan: ay get ap. Buni har kuni qilasan.",
+      "chalk": [
+        { "op": "write", "id": "r1", "x": 24, "y": 21, "text": "I get up.", "size": "m" },
+        { "op": "write", "id": "n2", "x": 644, "y": 26, "text": "every day", "size": "s", "color": "yellow" }
+      ],
+      "english": [{ "word": "I get up", "say": "ay get ap" }]
+    },
+    {
+      "kind": "write",
+      "id": "es-go",
+      "text": "Keyin maktabga borasan: ay gou tu skul.",
+      "chalk": [{ "op": "write", "id": "r3", "x": 24, "y": 130, "text": "I go to school.", "size": "m" }],
+      "english": [{ "word": "I go to school", "say": "ay gou tu skul" }]
+    },
+    {
+      "kind": "write",
+      "id": "es-play",
+      "text": "Darsdan keyin-chi? Ay pley futbol, ya’ni men futbol o‘ynayman.",
+      "chalk": [{ "op": "write", "id": "r4", "x": 24, "y": 239, "text": "I play football.", "size": "m" }],
+      "english": [{ "word": "I play football", "say": "ay pley futbol" }]
+    },
+    {
+      "kind": "write",
+      "id": "es-we",
+      "text": "Do‘stlaring bilan ham fe’l o‘zgarmaydi: ui pley futbol.",
+      "chalk": [
+        { "op": "write", "id": "r5", "x": 24, "y": 348, "text": "We play football.", "size": "s" },
+        { "op": "write", "id": "n6", "x": 644, "y": 97, "text": "I, we — play", "size": "s", "color": "yellow" }
+      ],
+      "english": [{ "word": "We play football", "say": "ui pley futbol" }]
+    },
+    {
+      "kind": "write",
+      "id": "es-q1",
+      "text": "Endi sen. Aziz va Jasur har kuni futbol o‘ynaydi.",
+      "chalk": [{ "op": "write", "id": "q1", "x": 24, "y": 420, "text": "They ___ football.", "size": "s" }]
+    },
+    {
+      "kind": "ask",
+      "id": "es-ask-they",
+      "text": "Ular ikki kishi: zey, bo‘sh joy, futbol. Nima qo‘yasan?",
+      "expect": { "kind": "choice", "answer": "play", "choices": ["plays", "play", "are play"], "prompt": "They ___ football." },
+      "answerMode": "choice",
+      "skills": ["en-present-simple", "en-pronouns"],
+      "hints": ["Doskaga qara: ui bilan fe’l qanday turibdi?", "Ko‘p odam bilan fe’l o‘zgarmaydi: pley."],
+      "right": "Barakalla, pley! Zey bilan fe’l o‘zgarmaydi.",
+      "wrong": "Hechqisi yo‘q, birga topamiz. Zey bitta odammi yoki ko‘pmi?",
+      "distractors": [
+        { "answer": "plays", "misconception": "s-with-i-you-we-they", "feedback": "Pleyz faqat bitta odam uchun. Ular ko‘p, demak pley." },
+        { "answer": "are play", "misconception": "be-with-verb", "feedback": "Fe’l bor gapda ar kerak emas. Shunchaki pley." }
+      ],
+      "english": [
+        { "word": "They", "say": "zey" },
+        { "word": "play", "say": "pley" },
+        { "word": "plays", "say": "pleyz" },
+        { "word": "are", "say": "ar" }
+      ]
+    },
+    {
+      "kind": "write",
+      "id": "es-a1",
+      "chalk": [
+        { "op": "write", "id": "q1", "x": 24, "y": 420, "text": "They", "size": "s" },
+        { "op": "write", "id": "ans", "x": 180, "y": 420, "text": "play", "size": "s", "color": "yellow" },
+        { "op": "ellipse", "id": "ring", "x": 146, "y": 410, "w": 178, "h": 78, "color": "yellow" },
+        { "op": "tick", "id": "q1-ok", "x": 332, "y": 449 },
+        { "op": "write", "id": "q1-end", "x": 384, "y": 420, "text": "football.", "size": "s" }
+      ]
+    },
+    {
+      "kind": "write",
+      "id": "es-s",
+      "text": "Endi eng muhim sir! Opang haqida gapirsang, fe’l oxiriga s qo‘shasan: shi pleyz tenis.",
+      "chalk": [
+        { "op": "erase", "target": "all" },
+        { "op": "divider", "id": "div", "x": 630 },
+        { "op": "write", "id": "n2", "x": 644, "y": 26, "text": "every day", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "n6", "x": 644, "y": 97, "text": "I, we — play", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "r7", "x": 24, "y": 20, "text": "She plays tennis.", "size": "s" },
+        { "op": "write", "id": "n8", "x": 644, "y": 168, "text": "he, she: +s", "size": "s", "color": "yellow" }
+      ],
+      "english": [{ "word": "She plays tennis", "say": "shi pleyz tenis" }]
+    },
+    {
+      "kind": "write",
+      "id": "es-he",
+      "text": "Dadang haqida ham s: hi layks ti, ya’ni u choyni yaxshi ko‘radi.",
+      "chalk": [{ "op": "write", "id": "r9", "x": 24, "y": 94, "text": "He likes tea.", "size": "m" }],
+      "english": [{ "word": "He likes tea", "say": "hi layks ti" }]
+    },
+    {
+      "kind": "write",
+      "id": "es-q2",
+      "text": "Endi sen to‘ldirasan.",
+      "chalk": [{ "op": "write", "id": "q2", "x": 24, "y": 202, "text": "Dilnoza ___ tennis.", "size": "s" }]
+    },
+    {
+      "kind": "ask",
+      "id": "es-ask-she",
+      "text": "Dilnoza har kuni tenis o‘ynaydi: Dilnoza, bo‘sh joy, tenis. Nima qo‘yasan?",
+      "expect": { "kind": "choice", "answer": "plays", "choices": ["play", "plays", "is play"], "prompt": "Dilnoza ___ tennis." },
+      "answerMode": "choice",
+      "skills": ["en-present-simple", "en-pronouns"],
+      "hints": ["Dilnoza bitta qiz: u shi.", "Hi, shi, it bilan fe’lga s qo‘shasan: pleyz."],
+      "right": "Zo‘r, pleyz! Dilnoza bitta, shuning uchun s qo‘shding.",
+      "wrong": "Hechqisi yo‘q, birga o‘ylaymiz. Dilnoza bitta odammi yoki ko‘pmi?",
+      "distractors": [
+        {
+          "answer": "play",
+          "misconception": "no-third-person-s",
+          "feedback": "Pley men, sen, biz va ular uchun. Dilnoza bitta, unga pleyz."
+        },
+        { "answer": "is play", "misconception": "be-with-verb", "feedback": "Fe’l bor gapda iz kerak emas. Shunchaki pleyz." }
+      ],
+      "english": [{ "word": "play", "say": "pley" }, { "word": "plays", "say": "pleyz" }, { "word": "is", "say": "iz" }]
+    },
+    {
+      "kind": "write",
+      "id": "es-a2",
+      "chalk": [
+        { "op": "write", "id": "q2", "x": 24, "y": 202, "text": "Dilnoza", "size": "s" },
+        { "op": "write", "id": "q2-ans", "x": 233, "y": 202, "text": "plays", "size": "s", "color": "yellow" },
+        { "op": "ellipse", "id": "q2-ring", "x": 194, "y": 192, "w": 216, "h": 78, "color": "yellow" },
+        { "op": "tick", "id": "q2-ok", "x": 386, "y": 196 },
+        { "op": "write", "id": "q2-end", "x": 420, "y": 202, "text": "tennis.", "size": "s" }
+      ]
+    },
+    {
+      "kind": "write",
+      "id": "es-es",
+      "text": "Ba’zi fe’llar ayyor! Oxiri ch, sh yoki o bo‘lsa, e va s qo‘shasan: uoch, uochiz.",
+      "chalk": [
+        { "op": "erase", "target": "all" },
+        { "op": "divider", "id": "div", "x": 630 },
+        { "op": "write", "id": "n2", "x": 644, "y": 26, "text": "every day", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "n6", "x": 644, "y": 97, "text": "I, we — play", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "n8", "x": 644, "y": 168, "text": "he, she: +s", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "r10", "x": 24, "y": 20, "text": "watch — watches", "size": "s" },
+        { "op": "write", "id": "n11", "x": 644, "y": 222, "text": "ch, sh, o: +es", "size": "s", "color": "yellow" }
+      ],
+      "english": [{ "word": "watch", "say": "uoch" }, { "word": "watches", "say": "uochiz" }]
+    },
+    {
+      "kind": "write",
+      "id": "es-es2",
+      "text": "Akang kechqurun televizor ko‘radi: hi uochiz tivi.",
+      "chalk": [{ "op": "write", "id": "r12", "x": 24, "y": 91, "text": "He watches TV.", "size": "s" }],
+      "english": [{ "word": "He watches TV", "say": "hi uochiz tivi" }]
+    },
+    {
+      "kind": "write",
+      "id": "es-goes",
+      "text": "Oxiri o bo‘lsa ham e va s: shi gouz tu skul. Du ham shunday: daz.",
+      "chalk": [
+        { "op": "write", "id": "r13", "x": 24, "y": 162, "text": "She goes to school.", "size": "s" },
+        { "op": "write", "id": "n14", "x": 644, "y": 275, "text": "goes, does", "size": "s", "color": "yellow" }
+      ],
+      "english": [{ "word": "She goes to school", "say": "shi gouz tu skul" }, { "word": "does", "say": "daz" }]
+    },
+    {
+      "kind": "write",
+      "id": "es-q3",
+      "text": "Endi sen. Jasur har kuni multfilm ko‘radi.",
+      "chalk": [{ "op": "write", "id": "q3", "x": 24, "y": 233, "text": "Jasur ___ TV.", "size": "s" }]
+    },
+    {
+      "kind": "ask",
+      "id": "es-ask-watches",
+      "text": "Jasur, bo‘sh joy, tivi. Qaysi shakl to‘g‘ri?",
+      "expect": { "kind": "choice", "answer": "watches", "choices": ["watchs", "watches", "watch"], "prompt": "Jasur ___ TV." },
+      "answerMode": "choice",
+      "skills": ["en-present-simple"],
+      "hints": ["Uoch so‘zi ch bilan tugaydi.", "Ch bilan tugasa, e va s qo‘shasan: uochiz."],
+      "right": "Topding, uochiz! Oxiri ch, shuning uchun e va s.",
+      "wrong": "Hechqisi yo‘q, birga topamiz. Jasur bitta bola, endi fe’lning oxiriga qara.",
+      "distractors": [
+        {
+          "answer": "watchs",
+          "misconception": "s-for-es-verb",
+          "feedback": "Uoch ch bilan tugaydi. Unga faqat s emas, e va s qo‘shasan: uochiz."
+        },
+        {
+          "answer": "watch",
+          "misconception": "no-third-person-s",
+          "feedback": "Uoch men, sen, biz va ular uchun. Jasur bitta, unga uochiz."
+        }
+      ],
+      "english": [{ "word": "TV", "say": "tivi" }, { "word": "watch", "say": "uoch" }, { "word": "watches", "say": "uochiz" }]
+    },
+    {
+      "kind": "write",
+      "id": "es-a3",
+      "chalk": [
+        { "op": "write", "id": "q3", "x": 24, "y": 233, "text": "Jasur", "size": "s" },
+        { "op": "write", "id": "q3-ans", "x": 196, "y": 233, "text": "watches", "size": "s", "color": "yellow" },
+        { "op": "ellipse", "id": "q3-ring", "x": 138, "y": 226, "w": 340, "h": 51, "color": "yellow" },
+        { "op": "tick", "id": "q3-ok", "x": 454, "y": 230 },
+        { "op": "write", "id": "q3-end", "x": 488, "y": 233, "text": "TV.", "size": "s" }
+      ]
+    },
+    {
+      "kind": "write",
+      "id": "es-be",
+      "text": "Ehtiyot bo‘l, bu ayyor joy! Ay em pley futbol deb bo‘lmaydi.",
+      "chalk": [
+        { "op": "erase", "target": "all" },
+        { "op": "divider", "id": "div", "x": 630 },
+        { "op": "write", "id": "n2", "x": 644, "y": 26, "text": "every day", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "n6", "x": 644, "y": 97, "text": "I, we — play", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "n8", "x": 644, "y": 168, "text": "he, she: +s", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "n11", "x": 644, "y": 222, "text": "ch, sh, o: +es", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "n14", "x": 644, "y": 275, "text": "goes, does", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "bad", "x": 24, "y": 20, "text": "I am play football.", "size": "s" }
+      ],
+      "english": [{ "word": "I am play football", "say": "ay em pley futbol" }]
+    },
+    {
+      "kind": "write",
+      "id": "es-be-fix",
+      "text": "Fe’l bor gapda em kerak emas. To‘g‘risi shunday: ay pley futbol.",
+      "chalk": [
+        { "op": "strike", "id": "x-bad", "target": "bad", "color": "orange" },
+        { "op": "write", "id": "r15", "x": 24, "y": 92, "text": "I play football.", "size": "s", "color": "green" }
+      ],
+      "english": [{ "word": "I play football", "say": "ay pley futbol" }]
+    },
+    {
+      "kind": "write",
+      "id": "es-dlg",
+      "text": "Kichik sahna: Aziz va Malika ertalab nima qilishini aytyapti.",
+      "chalk": [
+        { "op": "erase", "target": "all" },
+        { "op": "divider", "id": "div", "x": 630 },
+        { "op": "write", "id": "n2", "x": 644, "y": 26, "text": "every day", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "n6", "x": 644, "y": 97, "text": "I, we — play", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "n8", "x": 644, "y": 168, "text": "he, she: +s", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "n11", "x": 644, "y": 222, "text": "ch, sh, o: +es", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "n14", "x": 644, "y": 275, "text": "goes, does", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "r16", "x": 24, "y": 20, "text": "A: I get up at seven.", "size": "s" },
+        { "op": "write", "id": "r17", "x": 24, "y": 91, "text": "M: I get up at six.", "size": "s" },
+        { "op": "write", "id": "r18", "x": 24, "y": 162, "text": "A: I go to school.", "size": "s" },
+        { "op": "write", "id": "qd", "x": 24, "y": 233, "text": "M: Dad ___ to work.", "size": "s" }
+      ]
+    },
+    {
+      "kind": "ask",
+      "id": "es-ask-dlg",
+      "text": "Malikaning dadasi har kuni ishga boradi. Bo‘sh joyga nima qo‘yasan?",
+      "expect": { "kind": "choice", "answer": "goes", "choices": ["gos", "go", "goes"], "prompt": "M: Dad ___ to work." },
+      "answerMode": "choice",
+      "skills": ["en-present-simple"],
+      "hints": ["Dada bitta odam: u hi.", "Gou oxiri o, shuning uchun e va s: gouz."],
+      "right": "Ofarin, gouz! Dada bitta, oxiri o, demak e va s.",
+      "wrong": "Hechqisi yo‘q, birga o‘ylaymiz. Dada bitta odammi yoki ko‘pmi?",
+      "distractors": [
+        { "answer": "gos", "misconception": "s-for-es-verb", "feedback": "Oxiri o bo‘lgan fe’lga e va s qo‘shiladi: gouz." },
+        { "answer": "go", "misconception": "no-third-person-s", "feedback": "Gou men, sen, biz va ular uchun. Dada bitta, unga gouz." }
+      ],
+      "english": [{ "word": "go", "say": "gou" }, { "word": "goes", "say": "gouz" }]
+    },
+    {
+      "kind": "write",
+      "id": "es-a-dlg",
+      "chalk": [
+        { "op": "write", "id": "qd", "x": 24, "y": 233, "text": "M: Dad goes to work.", "size": "s", "color": "green" },
+        { "op": "tick", "id": "qd-ok", "x": 566, "y": 262 }
+      ]
+    },
+    {
+      "kind": "write",
+      "id": "es-recap",
+      "text": "Mana butun qoida: ko‘pchilik bilan pley, hi, shi, it bilan pleyz.",
+      "chalk": [
+        { "op": "erase", "target": "all" },
+        { "op": "divider", "id": "div", "x": 630 },
+        { "op": "write", "id": "n2", "x": 644, "y": 26, "text": "every day", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "n6", "x": 644, "y": 97, "text": "I, we — play", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "n8", "x": 644, "y": 168, "text": "he, she: +s", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "n11", "x": 644, "y": 222, "text": "ch, sh, o: +es", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "n14", "x": 644, "y": 275, "text": "goes, does", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "r19", "x": 24, "y": 20, "text": "I, we, they — play", "size": "s" },
+        { "op": "write", "id": "r20", "x": 24, "y": 92, "text": "he, she, it — plays", "size": "s" }
+      ],
+      "english": [{ "word": "play", "say": "pley" }, { "word": "plays", "say": "pleyz" }]
+    },
+    {
+      "kind": "write",
+      "id": "es-p",
+      "text": "Endi o‘zing. Uchta tez savol!",
+      "chalk": [
+        { "op": "write", "id": "p1", "x": 24, "y": 180, "text": "My mum ___ tea.", "size": "s" },
+        { "op": "write", "id": "p2", "x": 24, "y": 251, "text": "I ___ to school.", "size": "s" },
+        { "op": "write", "id": "p3", "x": 24, "y": 322, "text": "Bekzod ___ football.", "size": "s" }
+      ]
+    },
+    {
+      "kind": "ask",
+      "id": "es-ask-p1",
+      "text": "Onang har kuni choy ichadi: may mam, bo‘sh joy, ti. Nima qo‘yasan?",
+      "expect": { "kind": "choice", "answer": "drinks", "choices": ["drink", "drinks", "is drink"], "prompt": "My mum ___ tea." },
+      "answerMode": "choice",
+      "skills": ["en-present-simple"],
+      "hints": ["Onang bitta odam: u shi.", "Shi bilan fe’lga s: drinks."],
+      "right": "Juda yaxshi, drinks! Onang bitta, shuning uchun s.",
+      "wrong": "Hechqisi yo‘q, birga o‘ylaymiz. Jadvalda shi qaysi qatorda turibdi?",
+      "distractors": [
+        {
+          "answer": "drink",
+          "misconception": "no-third-person-s",
+          "feedback": "Drink men, sen, biz va ular uchun. Onang bitta, unga drinks."
+        },
+        { "answer": "is drink", "misconception": "be-with-verb", "feedback": "Fe’l bor gapda iz kerak emas. Shunchaki drinks." }
+      ],
+      "english": [
+        { "word": "My mum", "say": "may mam" },
+        { "word": "tea", "say": "ti" },
+        { "word": "drink", "say": "drink" },
+        { "word": "drinks", "say": "drinks" },
+        { "word": "is", "say": "iz" }
+      ]
+    },
+    {
+      "kind": "write",
+      "id": "es-p1-done",
+      "chalk": [
+        { "op": "write", "id": "p1", "x": 24, "y": 180, "text": "My mum drinks tea.", "size": "s", "color": "green" },
+        { "op": "tick", "id": "p1-ok", "x": 533, "y": 209 }
+      ]
+    },
+    {
+      "kind": "ask",
+      "id": "es-ask-p2",
+      "text": "Endi o‘zing haqingda: ay, bo‘sh joy, tu skul. Nima qo‘yasan?",
+      "expect": { "kind": "choice", "answer": "go", "choices": ["goes", "go", "am go"], "prompt": "I ___ to school." },
+      "answerMode": "choice",
+      "skills": ["en-present-simple"],
+      "hints": ["Ay bilan fe’l o‘zgarmaydi.", "O‘zing haqingda shunchaki gou."],
+      "right": "Ana shunaqa, gou! Ay gou tu skul.",
+      "wrong": "Hechqisi yo‘q, birga topamiz. Bu gap o‘zing haqingda.",
+      "distractors": [
+        { "answer": "goes", "misconception": "s-with-i-you-we-they", "feedback": "Gouz faqat hi, shi, it uchun. O‘zing haqingda gou." },
+        { "answer": "am go", "misconception": "be-with-verb", "feedback": "Fe’l bor gapda em kerak emas. Shunchaki: ay gou tu skul." }
+      ],
+      "english": [
+        { "word": "go", "say": "gou" },
+        { "word": "goes", "say": "gouz" },
+        { "word": "am", "say": "em" },
+        { "word": "I go to school", "say": "ay gou tu skul" }
+      ]
+    },
+    {
+      "kind": "write",
+      "id": "es-p2-done",
+      "chalk": [
+        { "op": "write", "id": "p2", "x": 24, "y": 251, "text": "I go to school.", "size": "s", "color": "green" },
+        { "op": "tick", "id": "p2-ok", "x": 378, "y": 280 }
+      ]
+    },
+    {
+      "kind": "ask",
+      "id": "es-ask-p3",
+      "text": "Bekzod har kuni futbol o‘ynaydi: Bekzod, bo‘sh joy, futbol. Qaysi shakl to‘g‘ri?",
+      "expect": { "kind": "choice", "answer": "plays", "choices": ["playes", "play", "plays"], "prompt": "Bekzod ___ football." },
+      "answerMode": "choice",
+      "skills": ["en-present-simple"],
+      "hints": ["Bekzod bitta bola: u hi.", "Pley oxiri ch, sh yoki o emas, shunchaki s: pleyz."],
+      "right": "To‘g‘ri, pleyz! Bekzod bitta bola.",
+      "wrong": "Hechqisi yo‘q, birga o‘ylaymiz. Bekzod bitta bolami yoki ko‘pmi?",
+      "distractors": [
+        {
+          "answer": "playes",
+          "misconception": "es-for-every-verb",
+          "feedback": "E va s faqat ch, sh yoki o bilan tugasa. Pley oxiri boshqa, shunchaki pleyz."
+        },
+        { "answer": "play", "misconception": "no-third-person-s", "feedback": "Bekzod bitta bola, unga s kerak: pleyz." }
+      ],
+      "english": [{ "word": "play", "say": "pley" }, { "word": "plays", "say": "pleyz" }]
+    },
+    {
+      "kind": "write",
+      "id": "es-p3-done",
+      "chalk": [
+        { "op": "write", "id": "p3", "x": 24, "y": 322, "text": "Bekzod plays football.", "size": "s", "color": "green" },
+        { "op": "tick", "id": "p3-ok", "x": 570, "y": 351 }
+      ]
+    },
+    {
+      "kind": "converse",
+      "id": "es-talk",
+      "intro": "Endi men bilan inglizcha gaplash! Kuning haqida so‘rayman, sen javob berasan.",
+      "goal_uz": "Bola o‘z kuni va oilasining odatlari haqida Present Simple bilan gapiradi: I play, she likes.",
+      "level": "pre-A1",
+      "vocabulary": [
+        "I get up",
+        "I go to school",
+        "I play",
+        "he plays",
+        "she likes",
+        "he likes",
+        "she drinks",
+        "at six",
+        "at seven",
+        "football",
+        "tennis",
+        "tea",
+        "milk",
+        "mum",
+        "dad",
+        "yes",
+        "no"
+      ],
+      "turns": [
+        {
+          "id": "morning",
+          "ask": { "en": "I get up at seven. And you?", "say": "ay get ap et seven. end yu?", "uz": "Men yettida turaman. Sen-chi?" },
+          "accept": ["i get up at {number}", "at {number}", "{number}"],
+          "traps": [
+            {
+              "said": "i am get",
+              "mistake": "be-with-verb",
+              "recast": {
+                "en": "Oh, you get up at {number|seven}! I get up, you get up.",
+                "say": "ou, yu get ap et {number|seven}! ay get ap, yu get ap.",
+                "uz": "Ha, sen shu paytda turasan! Ay get ap deymiz."
+              },
+              "fix": "I get up at seven."
+            },
+            {
+              "said": "i gets",
+              "mistake": "s-with-i-you-we-they",
+              "recast": {
+                "en": "Oh, you get up at {number|seven}! I get up, he gets up.",
+                "say": "ou, yu get ap et {number|seven}! ay get ap, hi gets ap.",
+                "uz": "Ha, sen shu paytda turasan! Ay bilan s yo‘q."
+              },
+              "fix": "I get up at seven."
+            }
+          ],
+          "react": {
+            "en": "Oh, at {number|seven}! Good morning to you.",
+            "say": "ou, et {number|seven}! gud morning tu yu.",
+            "uz": "Shu paytdami? Xayrli tong!"
+          },
+          "hint_uz": "Qachon turasan? Ay get ap et seven, ya’ni men yettida turaman.",
+          "starters": ["I get up at seven.", "I get up at six."],
+          "model": { "en": "I get up at seven.", "say": "ay get ap et seven", "uz": "Men yettida turaman." }
+        },
+        {
+          "id": "play",
+          "ask": {
+            "en": "I play football. Do you play football?",
+            "say": "ay pley futbol. du yu pley futbol?",
+            "uz": "Men futbol o‘ynayman. Sen-chi?"
+          },
+          "accept": ["no i do not", "i play {any}", "yes i do", "no", "yes", "{any}"],
+          "traps": [
+            {
+              "said": "i plays",
+              "mistake": "s-with-i-you-we-they",
+              "recast": {
+                "en": "Oh, you play football! I play, you play.",
+                "say": "ou, yu pley futbol! ay pley, yu pley.",
+                "uz": "Ha, sen futbol o‘ynaysan! Ay bilan s yo‘q."
+              },
+              "fix": "I play football."
+            },
+            {
+              "said": "i am play",
+              "mistake": "be-with-verb",
+              "recast": { "en": "Oh, you play football! Cool.", "say": "ou, yu pley futbol! kul.", "uz": "Ha, sen futbol o‘ynaysan! Zo‘r." },
+              "fix": "I play football."
+            }
+          ],
+          "react": { "en": "Cool! We can play together.", "say": "kul! ui ken pley tugezer.", "uz": "Zo‘r! Birga o‘ynashimiz mumkin." },
+          "no": {
+            "en": "Okay! Football is not for everyone.",
+            "say": "okey! futbol iz not for evrivan.",
+            "uz": "Mayli! Futbol hammaga ham yoqavermaydi."
+          },
+          "hint_uz": "O‘ynasang: yes, ay pley futbol. Boshqa o‘yin bo‘lsa: ay pley tenis.",
+          "starters": ["Yes, I play football.", "I play tennis."],
+          "model": { "en": "Yes, I play football.", "say": "yes, ay pley futbol", "uz": "Ha, men futbol o‘ynayman." }
+        },
+        {
+          "id": "family",
+          "ask": {
+            "en": "My mum likes tea. And your mum or dad?",
+            "say": "may mam layks ti. end yor mam or ded?",
+            "uz": "Onam choyni yaxshi ko‘radi. Sening onang yoki dadang-chi?"
+          },
+          "accept": ["she likes {any}", "he likes {any}", "my mum likes {any}", "my dad likes {any}", "she drinks {any}", "he drinks {any}", "{any}"],
+          "traps": [
+            {
+              "said": "she like",
+              "mistake": "no-third-person-s",
+              "recast": {
+                "en": "Oh, she likes it! She likes, he likes.",
+                "say": "ou, shi layks it! shi layks, hi layks.",
+                "uz": "Ha, u yaxshi ko‘radi! Shi bilan layks."
+              },
+              "fix": "She likes tea."
+            },
+            {
+              "said": "he like",
+              "mistake": "no-third-person-s",
+              "recast": {
+                "en": "Oh, he likes it! She likes, he likes.",
+                "say": "ou, hi layks it! shi layks, hi layks.",
+                "uz": "Ha, u yaxshi ko‘radi! Hi bilan layks."
+              },
+              "fix": "He likes tea."
+            },
+            {
+              "said": "she is like",
+              "mistake": "be-with-verb",
+              "recast": { "en": "Oh, she likes it! Nice.", "say": "ou, shi layks it! nays.", "uz": "Ha, u yaxshi ko‘radi! Zo‘r." },
+              "fix": "She likes tea."
+            }
+          ],
+          "react": { "en": "Oh, {any|tea}! Nice.", "say": "ou, {any|ti}! nays.", "uz": "Zo‘r!" },
+          "hint_uz": "Onang haqida: shi layks ti. Dadang haqida: hi layks futbol.",
+          "starters": ["She likes tea.", "My dad likes football."],
+          "model": { "en": "She likes tea.", "say": "shi layks ti", "uz": "Onam choyni yaxshi ko‘radi." }
+        }
+      ],
+      "maxTurns": 6,
+      "success": { "minAnswered": 2, "mustUse": [] },
+      "outro": "Ofarin! Darsga qaytamiz."
+    },
+    {
+      "kind": "say",
+      "id": "es-bye",
+      "text": "Barakalla! Endi o‘z kuningni va oilangning odatlarini inglizcha aytib bera olasan.",
+      "emotion": "excited",
+      "gesture": "celebrate",
+      "look": "learner"
+    }
+  ]
+}

@@ -29,7 +29,10 @@
 //
 // Pure: no React, no three.js, no fetch. The stage, the voice, the answer check and the LLM are injected, so vitest
 // plays whole lessons with fakes (runner.test.ts). The status machine for barge-in is player.ts.
-import type { AskStep, LessonScript, Step } from "./script";
+import type { AskStep, ConverseStepT as ConverseStep, LessonScript, Step } from "./script";
+import { converseTurn, hear, startConverse, type ConverseState, type Line as TalkLine, type Recap, type TurnResult } from "./converse";
+import { pronItem } from "@/config/courses/english/pronunciation/items";
+import { checkPronunciation, teacherMove, type PronCheck } from "@/config/courses/english/pronunciation/check";
 import { answerModeOf, distractorFor, feedbackFor, type AnswerMode, type GestureName, type LookTarget } from "./script";
 import type { BoardCommand, Emotion } from "@/lib/ai/schema";
 import { applyCommand, clearNotes, commandWeight, describeBoard, emptyBoard, isDraw, LEAD_MS, type BoardEl, type BoardState, type Layer } from "@/lib/board/model";
@@ -132,6 +135,14 @@ export interface InterruptRequest {
   onStep?(step: Step): void;
 }
 
+export interface ConverseRequest {
+  scriptId: string;
+  skillId: string;
+  stepId: string;
+  state: ConverseState;
+  transcript: string;
+}
+
 export interface Checkpoint {
   scriptId: string;
   skillId: string;
@@ -160,8 +171,21 @@ export interface RunnerIO {
   prefetch?(text: string, opts: SpeakOpts): void;
   /** Drop the lines loaded ahead that were never said (StageLesson: player clearPrefetch). Called when the lesson ends / stops. */
   clearPrefetch?(): void;
-  /** Check an answer (mathjs locally / POST /api/answer). XP for the right sheet. */
-  check(step: AskStep, given: string, ctx: { misses: number; hintUsed: boolean }): Promise<{ correct: boolean; xp?: number }>;
+  /**
+   * Check an answer (mathjs locally / POST /api/answer). XP for the right sheet. `verdict`: the runner already decided
+   * (a pronunciation ask, checkPronunciation): use it, only record the attempt.
+   */
+  check(step: AskStep, given: string, ctx: { misses: number; hintUsed: boolean; verdict?: boolean }): Promise<{ correct: boolean; xp?: number }>;
+  /**
+   * Say an English line (a `converse` step) in the English voice (StageLesson: Gemini, /api/english/say, cached); the
+   * caption shows `en — uz`. Missing → the tutor's own voice reads `say` (the Uzbek-letters form).
+   */
+  speakEnglish?(line: TalkLine, opts: SpeakOpts): RunnerSpeech;
+  /**
+   * A conversation answer the script did not expect (hear() → "unclear"): the live AI, POST /api/converse (≤ 2
+   * sentences, on topic, capped). Missing / failing → the scripted stuck path (hint + starters, then the model answer).
+   */
+  converse?(req: ConverseRequest): Promise<TurnResult>;
   /** Barge-in answer: POST /api/tutor { mode: "interrupt", format: "steps" } → Step[]. Missing → a polite line. */
   interrupt?(req: InterruptRequest): Promise<Step[]>;
   /** One-shot events for the screens (captions, ask, answer result, hint, check, done…). */
@@ -190,6 +214,10 @@ export type RunnerEvent =
   /** the lesson's work is back on the board after an answer that had wiped it */
   | { type: "boardRestored" }
   | { type: "restart" }
+  /** a pronunciation ask was checked: the heard words, coloured (right / close / missing) */
+  | { type: "pronounce"; stepId: string; check: PronCheck }
+  /** a `converse` step: started, one turn done (its source), finished (the recap) */
+  | { type: "converse"; stepId: string; phase: "start" | "turn" | "done"; source?: TurnResult["source"]; starters?: string[]; recap?: Recap }
   | { type: "done"; xp: number; right: number; asked: number }
   | { type: "error"; where: string; message: string }
   /** show the v4 AIErrorScreen ("Ustoz eshitmadi"): `state().error` holds the same object until retry / dismiss */
@@ -469,7 +497,8 @@ function waiter<T>(): Waiter<T> {
   return { promise, resolve };
 }
 
-type AnswerInput = { kind: "answer"; text: string } | { kind: "show" } | { kind: "abort" };
+/** `skip`: «O‘tkazib yuborish» on a pronunciation ask, or leaving a conversation early */
+type AnswerInput = { kind: "answer"; text: string } | { kind: "show" } | { kind: "skip" } | { kind: "abort" };
 
 /**
  * The steps of one interruption answer as they stream in: the runner plays step 1 while step 2 is still being written.
@@ -795,6 +824,8 @@ class Runner<P> implements LessonRun {
         return;
       case "ask":
         return this.ask(step, i, g);
+      case "converse":
+        return this.converse(step, g);
     }
   }
 
@@ -806,10 +837,19 @@ class Runner<P> implements LessonRun {
   // ── speaking + chalk ──
 
   /** Start a line; resolves with its duration once the voice has started (or 0 if it ended first). */
-  private beginLine(text: string, layer: Layer, emotion?: Emotion, stepId?: string, fromMs = 0, remember = true): { sp: RunnerSpeech; started: Promise<number> } {
+  private beginLine(
+    text: string,
+    layer: Layer,
+    emotion?: Emotion,
+    stepId?: string,
+    fromMs = 0,
+    remember = true,
+    voice?: () => RunnerSpeech,
+  ): { sp: RunnerSpeech; started: Promise<number> } {
     const { tutor } = this.stage;
-    // the voice gets the TTS text (‘ → ', one cache entry per line); the caption below keeps the original
-    const sp = this.io.speak(ttsText(text), this.speakOpts(text, layer, emotion, stepId, fromMs));
+    // the voice gets the TTS text (‘ → ', one cache entry per line); the caption below keeps the original.
+    // `voice`: another voice for this caption (an English line of a conversation)
+    const sp = voice ? voice() : this.io.speak(ttsText(text), this.speakOpts(text, layer, emotion, stepId, fromMs));
     this.speech = sp;
     if (layer === "main") this.mainLine = text;
     if (!fromMs && remember) this.remember("tutor", text);
@@ -870,6 +910,7 @@ class Runner<P> implements LessonRun {
       if (st.kind === "say") return this.prefetch(st.text, "main", st.emotion, st.id);
       if (st.kind === "write" && st.text) return this.prefetch(st.text, "main", undefined, st.id);
       if (st.kind === "ask") return this.prefetch(st.text, "main", "encouraging", st.id);
+      if (st.kind === "converse") return this.prefetch(st.intro, "main", "happy", st.id);
     }
   }
 
@@ -983,7 +1024,7 @@ class Runner<P> implements LessonRun {
     for (let k = i + 1; k < this.script.steps.length; k++) {
       const st = this.script.steps[k];
       if (st.kind === "pause") continue;
-      if (st.kind === "ask") return false;
+      if (st.kind === "ask" || st.kind === "converse") return false;
       return (st.chalk ?? []).some(isDraw);
     }
     return false;
@@ -1059,6 +1100,9 @@ class Runner<P> implements LessonRun {
     tutor.event("askQuestion");
     let misses = this.misses.get(i) ?? 0;
     const canShow = () => misses >= (this.opts.showAnswerAfter ?? 2);
+    // a pronunciation ask: the spoken answer is judged here (checkPronunciation + teacherMove), not by io's checker
+    const item = step.pronounce ? pronItem(step.pronounce) : undefined;
+    const tries: PronCheck[] = [];
     this.fire({ type: "ASK_REACHED" });
     this.set({ activity: "speaking", ask: { step, mode, misses, hint: null, canShowAnswer: canShow() } });
     this.emit({ type: "ask", stepId: step.id, text: step.text, mode, choices: step.expect.choices, prompt: step.expect.prompt });
@@ -1082,7 +1126,14 @@ class Runner<P> implements LessonRun {
       this.speech?.stop();
       await talk;
       if (input.kind === "abort") throw new Aborted();
-      if (input.kind === "show") {
+      if (input.kind === "skip" && item) {
+        const mv = teacherMove(item, tries, true);
+        this.set({ ask: null, combo: 0, asked: this.s.asked + 1 });
+        this.fire({ type: "ANSWER_CORRECT" }); // back to "speaking": the lesson goes on
+        await this.speakWithChalk(mv.lines[0], [], "main", g, -1, "encouraging", step.id);
+        return;
+      }
+      if (input.kind === "show" || input.kind === "skip") {
         const ans = this.io.spokenAnswer?.(step.expect.answer) ?? step.expect.answer;
         this.emit({ type: "reveal", stepId: step.id, answer: step.expect.answer });
         this.set({ ask: null, combo: 0 });
@@ -1094,8 +1145,11 @@ class Runner<P> implements LessonRun {
       this.remember("learner", input.text);
       this.set({ activity: "thinking" });
       let res: { correct: boolean; xp?: number };
+      const heard = item ? checkPronunciation(item, input.text) : null;
+      const move = item && heard ? (tries.push(heard), teacherMove(item, tries, false, i)) : null;
+      if (heard) this.emit({ type: "pronounce", stepId: step.id, check: heard });
       try {
-        res = await this.io.check(step, input.text, { misses, hintUsed: misses > 0 });
+        res = await this.io.check(step, input.text, { misses, hintUsed: misses > 0, ...(move ? { verdict: move.move === "praise" } : {}) });
       } catch (e) {
         this.emit({ type: "error", where: "check", message: (e as Error).message });
         this.set({ activity: "waiting" });
@@ -1113,7 +1167,7 @@ class Runner<P> implements LessonRun {
         if (this.opts.confirmRight) {
           this.nextW = waiter();
           this.set({ awaitingNext: true });
-          const said = this.talk([step.right], g, "excited", step.id);
+          const said = this.talk([move?.move === "praise" ? move.lines[0] : step.right], g, "excited", step.id);
           await this.nextW.promise;
           this.nextW = null;
           this.set({ awaitingNext: false });
@@ -1121,7 +1175,7 @@ class Runner<P> implements LessonRun {
           await said;
           await this.gate(g);
         } else {
-          await this.speakWithChalk(step.right, [], "main", g, -1, "excited", step.id);
+          await this.speakWithChalk(move?.move === "praise" ? move.lines[0] : step.right, [], "main", g, -1, "excited", step.id);
         }
         return;
       }
@@ -1134,9 +1188,118 @@ class Runner<P> implements LessonRun {
       const misconception = distractorFor(step, input.text)?.misconception;
       this.emit({ type: "answer", stepId: step.id, given: input.text, correct: false, xp: 0, misses, ...(misconception ? { misconception } : {}) });
       this.emit({ type: "hint", stepId: step.id, text: hint, misses, canShowAnswer: canShow() });
+      if (move && move.move === "model-and-move-on") {
+        // two misses on a sound: the tutor says it slowly once more and the lesson goes on (no penalty)
+        this.set({ ask: null, asked: this.s.asked + 1 });
+        this.fire({ type: "ANSWER_CORRECT" });
+        for (const line of move.lines) await this.speakWithChalk(line, [], "main", g, -1, "encouraging", step.id);
+        return;
+      }
+      if (move) {
+        // the teacher's move: "Juda yaqin! <fix this sound>", "Eshitmadim…", "Qani, birga aytamiz: bi."
+        talk = this.talk(move.lines, g, "encouraging", step.id);
+        continue;
+      }
       // script v4.1: the matching distractor's feedback (why it's tempting + the fix), else the generic `wrong`
       const feedback = feedbackFor(step, input.text);
       talk = this.talk(hint ? [feedback, hint] : [feedback], g, "encouraging", step.id);
+    }
+  }
+
+  // ── converse ──
+
+  /**
+   * A short real conversation in English (src/lib/lesson/converse.ts): the Uzbek intro, then turn by turn — the
+   * question in the English voice, the learner answers by voice or typing (the answer UI shows starter phrases when
+   * stuck), the script matches it (or, for an answer it did not expect, the live AI via io.converse), the tutor
+   * reacts with the learner's own words. Ends with the recap + outro, or «O‘tkazib yuborish» (skip) → the outro.
+   */
+  private async converse(step: ConverseStep, g: number) {
+    const { tutor } = this.stage;
+    void this.toFront().catch(() => {});
+    await this.gate(g);
+    tutor.lookAt("learner");
+    const start = startConverse(step);
+    let state: ConverseState = start.state;
+    this.emit({ type: "converse", stepId: step.id, phase: "start" });
+    for (const t of step.turns) this.prefetch(t.hint_uz, "main", "encouraging", step.id);
+    await this.speakWithChalk(start.uz, [], "main", g, -1, "happy", step.id);
+    await this.sayEnglish(start.say, g, step.id);
+    let starters: string[] = [];
+    for (;;) {
+      const turn = step.turns[state.turn];
+      const ask = this.talkAsk(step, state.turn);
+      const hint = starters.length ? starters.join(" · ") : null;
+      this.fire({ type: "ASK_REACHED" });
+      this.set({ activity: "waiting", ask: { step: ask, mode: "voice", misses: state.misses, hint, canShowAnswer: true } });
+      this.emit({ type: "ask", stepId: ask.id, text: turn.ask.en, mode: "voice", prompt: ask.expect.prompt });
+      if (hint) this.emit({ type: "hint", stepId: ask.id, text: hint, misses: state.misses, canShowAnswer: true });
+      this.answerW = waiter<AnswerInput>();
+      if (this.pendingAnswer) this.answerW.resolve(this.pendingAnswer);
+      this.pendingAnswer = null;
+      const input = await this.answerW.promise;
+      this.answerW = null;
+      await this.gate(g);
+      if (input.kind === "abort") throw new Aborted();
+      this.fire({ type: "ANSWER_CORRECT" }); // the player leaves "asking": the tutor talks again
+      this.set({ ask: null });
+      if (input.kind === "skip") {
+        this.emit({ type: "converse", stepId: step.id, phase: "done" });
+        await this.speakWithChalk(step.outro, [], "main", g, -1, "encouraging", step.id);
+        return;
+      }
+      // "Javobni ko‘rsat" in a talk = "bilmayman": the stuck path (hint + starters, then the model answer)
+      const said = input.kind === "show" ? "bilmayman" : input.text;
+      this.remember("learner", said);
+      this.set({ activity: "thinking" });
+      let r: TurnResult;
+      const live = this.io.converse && hear(turn, said).kind === "unclear";
+      try {
+        r = live
+          ? await this.io.converse!({ scriptId: this.script.id, skillId: this.script.skillId, stepId: step.id, state, transcript: said })
+          : await converseTurn(step, state, said);
+      } catch (e) {
+        this.emit({ type: "error", where: "converse", message: (e as Error).message });
+        r = await converseTurn(step, state, said);
+      }
+      await this.gate(g);
+      state = r.state;
+      starters = r.starters ?? [];
+      this.emit({ type: "converse", stepId: step.id, phase: "turn", source: r.source, ...(starters.length ? { starters } : {}) });
+      if (r.lead_uz) await this.speakWithChalk(r.lead_uz, [], "main", g, -1, "encouraging", step.id);
+      await this.sayEnglish(r.say, g, step.id);
+      if (r.done) {
+        this.emit({ type: "converse", stepId: step.id, phase: "done", ...(r.recap ? { recap: r.recap } : {}) });
+        if (r.recap?.well) this.gesture("cheer");
+        if (r.uz) await this.speakWithChalk(r.uz, [], "main", g, -1, "excited", step.id);
+        return;
+      }
+    }
+  }
+
+  /** the answer UI's view of a conversation turn: a voice question, its model answer as "the answer" */
+  private talkAsk(step: ConverseStep, k: number): AskStep {
+    const turn = step.turns[k];
+    return {
+      kind: "ask",
+      id: `${step.id}-${turn.id}`,
+      text: turn.ask.en,
+      expect: { kind: "phrase", answer: turn.model.en, prompt: "Inglizcha javob ber…" },
+      hints: [],
+      right: turn.react.en,
+      wrong: turn.hint_uz,
+      answerMode: "voice",
+    };
+  }
+
+  /** English lines in the English voice (io.speakEnglish), caption "en — uz"; without it the tutor reads `say` */
+  private async sayEnglish(lines: TalkLine[], g: number, stepId: string) {
+    for (const l of lines) {
+      await this.gate(g);
+      const opts: SpeakOpts = { layer: "main", emotion: "happy", stepId, keep: true };
+      const voice = this.io.speakEnglish ? () => this.io.speakEnglish!(l, opts) : () => this.io.speak(ttsText(l.say), opts);
+      const { sp } = this.beginLine(l.uz && l.uz !== l.en ? `${l.en} — ${l.uz}` : l.en, "main", "happy", stepId, 0, true, voice);
+      await sp.ended;
     }
   }
 
@@ -1350,7 +1513,7 @@ class Runner<P> implements LessonRun {
 
   /** load an answer step's voice ahead, with exactly the text + options its speakWithChalk will use */
   private prefetchAnswerStep(step: Step) {
-    if (step.kind === "pause") return;
+    if (step.kind === "pause" || step.kind === "converse") return;
     if (step.kind === "ask") return this.prefetch(step.text, "note", "encouraging", step.id);
     if (step.text) this.prefetch(step.text, "note", step.kind === "say" ? step.emotion : undefined, step.id);
   }
@@ -1425,6 +1588,7 @@ class Runner<P> implements LessonRun {
         await this.sleep(step.ms);
         continue;
       }
+      if (step.kind === "converse") continue; // never part of a live answer
       if (step.kind === "ask") {
         // a question inside an answer is just said (the answer UI belongs to the main lesson)
         await this.speakWithChalk(step.text, [], "note", a, -1, "encouraging", step.id, gate);
@@ -1578,10 +1742,12 @@ class Runner<P> implements LessonRun {
     if (this.stopped || !this.inMain() || this.idx >= this.script.steps.length) return;
     const i = this.idx;
     const step = this.script.steps[i];
-    if (step.kind === "ask") {
-      // skipping a question reveals the answer (no XP), never a silent pass
-      if (this.answerW) this.answerW.resolve({ kind: "show" });
-      else this.pendingAnswer = { kind: "show" };
+    if (step.kind === "ask" || step.kind === "converse") {
+      // skipping a question reveals the answer (no XP), never a silent pass; a pronunciation ask / a conversation is
+      // left politely ("Mayli, buni keyinroq birga aytamiz.")
+      const input: AnswerInput = step.kind === "converse" || step.pronounce ? { kind: "skip" } : { kind: "show" };
+      if (this.answerW) this.answerW.resolve(input);
+      else this.pendingAnswer = input;
       return;
     }
     this.hush();

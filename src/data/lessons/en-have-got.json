@@ -1,0 +1,550 @@
+{
+  "id": "path-en-have-got",
+  "skillId": "en-have-got",
+  "title": "Have got / has got",
+  "skills": ["en-have-got", "en-to-be"],
+  "steps": [
+    {
+      "kind": "say",
+      "id": "eh-hello",
+      "text": "Salom, men {tutor}! Bugun nimang borligini inglizcha aytishni o‘rganasan.",
+      "emotion": "happy",
+      "gesture": "wave",
+      "look": "learner",
+      "chalk": [{ "op": "divider", "id": "div", "x": 630 }]
+    },
+    {
+      "kind": "say",
+      "id": "eh-hook",
+      "text": "Mushuging, velosipeding yoki akang bormi? Inglizchada «bor» deyish uchun ikkita kichkina so‘z kerak.",
+      "emotion": "thinking",
+      "gesture": "think",
+      "look": "learner"
+    },
+    {
+      "kind": "write",
+      "id": "eh-i",
+      "text": "Mana bunday: ay hev got e ket, ya’ni mening mushugim bor.",
+      "chalk": [
+        { "op": "write", "id": "r1", "x": 24, "y": 20, "text": "I have got a cat.", "size": "s" },
+        { "op": "write", "id": "n2", "x": 644, "y": 26, "text": "have got: bor", "size": "s", "color": "yellow" }
+      ],
+      "english": [{ "word": "I have got", "say": "ay hev got" }, { "word": "a cat", "say": "e ket" }]
+    },
+    {
+      "kind": "write",
+      "id": "eh-we",
+      "text": "Biz bilan ham hev got: ui hev got e dog, ya’ni bizning kuchugimiz bor.",
+      "chalk": [
+        { "op": "write", "id": "r3", "x": 24, "y": 91, "text": "We have got a dog.", "size": "s" },
+        { "op": "write", "id": "n4", "x": 644, "y": 96, "text": "I, we — have", "size": "s", "color": "yellow" }
+      ],
+      "english": [{ "word": "have got", "say": "hev got" }, { "word": "We have got a dog", "say": "ui hev got e dog" }]
+    },
+    {
+      "kind": "write",
+      "id": "eh-q1",
+      "text": "Endi sen. Doskadagi gapni to‘ldir.",
+      "chalk": [{ "op": "write", "id": "q1", "x": 24, "y": 163, "text": "They ___ got a cat.", "size": "s" }]
+    },
+    {
+      "kind": "ask",
+      "id": "eh-ask-they",
+      "text": "Aziz va Malikaning mushugi bor: zey, bo‘sh joy, got e ket. Nima qo‘yasan?",
+      "expect": { "kind": "choice", "answer": "have", "choices": ["has", "have", "are"], "prompt": "They ___ got a cat." },
+      "answerMode": "choice",
+      "skills": ["en-have-got"],
+      "hints": ["Doskaga qara: ui bilan qaysi so‘z turibdi?", "Ko‘p odam bo‘lsa, hev got."],
+      "right": "Barakalla, hev! Zey ko‘p odam, ko‘pchilik bilan doim shunday.",
+      "wrong": "Hechqisi yo‘q, birga topamiz. Zey bitta odammi yoki ko‘pmi?",
+      "distractors": [
+        { "answer": "has", "misconception": "has-for-all", "feedback": "Hez bitta odam uchun. Aziz va Malika esa ikki kishi, ularga hev." },
+        { "answer": "are", "misconception": "be-for-possession", "feedback": "Ar «bor» degani emas. Bor deyish uchun hev got kerak." }
+      ],
+      "english": [
+        { "word": "They", "say": "zey" },
+        { "word": "a cat", "say": "e ket" },
+        { "word": "have", "say": "hev" },
+        { "word": "has", "say": "hez" },
+        { "word": "are", "say": "ar" }
+      ]
+    },
+    {
+      "kind": "write",
+      "id": "eh-a1",
+      "chalk": [
+        { "op": "write", "id": "q1", "x": 24, "y": 163, "text": "They", "size": "s" },
+        { "op": "write", "id": "ans", "x": 180, "y": 163, "text": "have", "size": "s", "color": "yellow" },
+        { "op": "ellipse", "id": "ring", "x": 145, "y": 157, "w": 196, "h": 49, "color": "yellow" },
+        { "op": "tick", "id": "q1-ok", "x": 317, "y": 161 },
+        { "op": "write", "id": "q1-end", "x": 351, "y": 163, "text": "got a cat.", "size": "s" }
+      ]
+    },
+    {
+      "kind": "write",
+      "id": "eh-has",
+      "text": "Endi opang haqida gapir. U bitta odam, shuning uchun hez got: shi hez got e foun.",
+      "chalk": [
+        { "op": "erase", "target": "all" },
+        { "op": "divider", "id": "div", "x": 630 },
+        { "op": "write", "id": "n2", "x": 644, "y": 26, "text": "have got: bor", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "n4", "x": 644, "y": 96, "text": "I, we — have", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "r5", "x": 24, "y": 20, "text": "She has got a phone.", "size": "s" },
+        { "op": "write", "id": "n6", "x": 644, "y": 149, "text": "he, she — has", "size": "s", "color": "yellow" }
+      ],
+      "english": [{ "word": "has got", "say": "hez got" }, { "word": "She has got a phone", "say": "shi hez got e foun" }]
+    },
+    {
+      "kind": "write",
+      "id": "eh-he",
+      "text": "Akang haqida ham shunday: hi hez got e bol, ya’ni uning to‘pi bor.",
+      "chalk": [{ "op": "write", "id": "r7", "x": 24, "y": 92, "text": "He has got a ball.", "size": "s" }],
+      "english": [{ "word": "He has got a ball", "say": "hi hez got e bol" }]
+    },
+    {
+      "kind": "write",
+      "id": "eh-it",
+      "text": "Mushuging ham bitta: it hez got for legz. Uning to‘rtta oyog‘i bor.",
+      "chalk": [{ "op": "write", "id": "r8", "x": 24, "y": 163, "text": "It has got four legs.", "size": "s" }],
+      "english": [{ "word": "It has got four legs", "say": "it hez got for legz" }]
+    },
+    {
+      "kind": "write",
+      "id": "eh-q2",
+      "text": "Endi sen to‘ldirasan.",
+      "chalk": [{ "op": "write", "id": "q2", "x": 24, "y": 235, "text": "Malika ___ got a bag.", "size": "s" }]
+    },
+    {
+      "kind": "ask",
+      "id": "eh-ask-sister",
+      "text": "Malikaning sumkasi bor: Malika, bo‘sh joy, got e beg. Nima qo‘yasan?",
+      "expect": { "kind": "choice", "answer": "has", "choices": ["have", "has", "is"], "prompt": "Malika ___ got a bag." },
+      "answerMode": "choice",
+      "skills": ["en-have-got"],
+      "hints": ["Malika bitta qiz: u shi.", "Hi, shi, it bilan doim hez got."],
+      "right": "Zo‘r, hez! Malika bitta qiz, shuning uchun hez got.",
+      "wrong": "Hechqisi yo‘q, birga o‘ylaymiz. Malika bitta odammi yoki ko‘pmi?",
+      "distractors": [
+        {
+          "answer": "have",
+          "misconception": "have-with-third-person",
+          "feedback": "Hev men, sen, biz va ular uchun. Malika bitta, unga hez got."
+        },
+        { "answer": "is", "misconception": "be-for-possession", "feedback": "Iz «bor» degani emas. Sumka bor deyish uchun hez got kerak." }
+      ],
+      "english": [
+        { "word": "a bag", "say": "e beg" },
+        { "word": "has", "say": "hez" },
+        { "word": "have", "say": "hev" },
+        { "word": "is", "say": "iz" }
+      ]
+    },
+    {
+      "kind": "write",
+      "id": "eh-a2",
+      "chalk": [
+        { "op": "write", "id": "q2", "x": 24, "y": 235, "text": "Malika", "size": "s" },
+        { "op": "write", "id": "q2-ans", "x": 213, "y": 235, "text": "has", "size": "s", "color": "yellow" },
+        { "op": "ellipse", "id": "q2-ring", "x": 185, "y": 229, "w": 148, "h": 49, "color": "yellow" },
+        { "op": "tick", "id": "q2-ok", "x": 309, "y": 233 },
+        { "op": "write", "id": "q2-end", "x": 343, "y": 235, "text": "got a bag.", "size": "s" }
+      ]
+    },
+    {
+      "kind": "write",
+      "id": "eh-am",
+      "text": "Bir sir aytaymi? Ay em e ket desang, «men mushukman» degan bo‘lasan!",
+      "chalk": [
+        { "op": "erase", "target": "all" },
+        { "op": "divider", "id": "div", "x": 630 },
+        { "op": "write", "id": "n2", "x": 644, "y": 26, "text": "have got: bor", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "n4", "x": 644, "y": 96, "text": "I, we — have", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "n6", "x": 644, "y": 149, "text": "he, she — has", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "bad", "x": 24, "y": 21, "text": "I am a cat.", "size": "m" }
+      ],
+      "english": [{ "word": "I am a cat", "say": "ay em e ket" }]
+    },
+    {
+      "kind": "write",
+      "id": "eh-am-fix",
+      "text": "Sen mushuk emassan, mushuk seniki. Shuning uchun ay hev got e ket.",
+      "chalk": [
+        { "op": "strike", "id": "x-bad", "target": "bad", "color": "orange" },
+        { "op": "write", "id": "r9", "x": 24, "y": 129, "text": "I have got a cat.", "size": "s", "color": "green" }
+      ],
+      "english": [{ "word": "I have got a cat", "say": "ay hev got e ket" }]
+    },
+    {
+      "kind": "write",
+      "id": "eh-age",
+      "text": "Yoshingda esa teskari: hev emas, em. Ay em tuelv, ya’ni men o‘n ikki yoshdaman.",
+      "chalk": [{ "op": "write", "id": "r10", "x": 24, "y": 201, "text": "I am twelve.", "size": "m" }],
+      "english": [{ "word": "I am twelve", "say": "ay em tuelv" }]
+    },
+    {
+      "kind": "write",
+      "id": "eh-q3",
+      "text": "Endi sen. Akang bor bo‘lsa, nima deysan?",
+      "chalk": [{ "op": "write", "id": "q3", "x": 24, "y": 309, "text": "I ___ a brother.", "size": "s" }]
+    },
+    {
+      "kind": "ask",
+      "id": "eh-ask-brother",
+      "text": "Ay, bo‘sh joy, e brazer. Qaysi so‘zlar keladi?",
+      "expect": { "kind": "choice", "answer": "have got", "choices": ["am", "have got", "has got"], "prompt": "I ___ a brother." },
+      "answerMode": "choice",
+      "skills": ["en-have-got", "en-to-be"],
+      "hints": ["Akang bor: bu egalik, demak hev got yoki hez got.", "Ay bilan doim hev got."],
+      "right": "Topding, hev got! Akang bor bo‘lsa, ay bilan hev got.",
+      "wrong": "Hechqisi yo‘q, birga topamiz. Sen akang haqida gapiryapsanmi yoki o‘zing kimligingni aytyapsanmi?",
+      "distractors": [
+        { "answer": "am", "misconception": "be-for-possession", "feedback": "Em desang, «men akaman» bo‘ladi. Akang bor bo‘lsa, hev got." },
+        { "answer": "has got", "misconception": "has-for-all", "feedback": "Hez got hi, shi, it uchun. Ay bilan hev got keladi." }
+      ],
+      "english": [
+        { "word": "a brother", "say": "e brazer" },
+        { "word": "have got", "say": "hev got" },
+        { "word": "has got", "say": "hez got" },
+        { "word": "am", "say": "em" }
+      ]
+    },
+    {
+      "kind": "write",
+      "id": "eh-a3",
+      "chalk": [
+        { "op": "write", "id": "q3", "x": 24, "y": 309, "text": "I have got a brother.", "size": "s", "color": "green" },
+        { "op": "tick", "id": "q3-ok", "x": 554, "y": 338 }
+      ]
+    },
+    {
+      "kind": "write",
+      "id": "eh-qq",
+      "text": "Endi savol berasan. Hev oldinga chiqadi: hev yu got e ket?",
+      "chalk": [
+        { "op": "erase", "target": "all" },
+        { "op": "divider", "id": "div", "x": 630 },
+        { "op": "write", "id": "r11", "x": 24, "y": 20, "text": "Have you got a cat?", "size": "s" },
+        { "op": "write", "id": "n12", "x": 644, "y": 26, "text": "Have you ...?", "size": "s", "color": "yellow" }
+      ],
+      "english": [{ "word": "Have you got", "say": "hev yu got" }, { "word": "a cat", "say": "e ket" }]
+    },
+    {
+      "kind": "write",
+      "id": "eh-yesno",
+      "text": "Bor bo‘lsa: yes, ay hev. Yo‘q bo‘lsa: nou, ay hev not.",
+      "chalk": [
+        { "op": "write", "id": "r13", "x": 24, "y": 93, "text": "Yes, I have.", "size": "m" },
+        { "op": "write", "id": "r14", "x": 24, "y": 202, "text": "No, I have not.", "size": "m" }
+      ],
+      "english": [{ "word": "I have", "say": "ay hev" }, { "word": "I have not", "say": "ay hev not" }]
+    },
+    {
+      "kind": "write",
+      "id": "eh-dlg",
+      "text": "Kichik sahna: darsda Aziz Malikadan ruchka va chizg‘ich so‘rayapti.",
+      "chalk": [
+        { "op": "erase", "target": "all" },
+        { "op": "divider", "id": "div", "x": 630 },
+        { "op": "write", "id": "n12", "x": 644, "y": 26, "text": "Have you ...?", "size": "s", "color": "yellow" },
+        { "op": "write", "id": "r15", "x": 24, "y": 20, "text": "A: Have you got a pen?", "size": "s" },
+        { "op": "write", "id": "r16", "x": 24, "y": 93, "text": "M: Yes, I have.", "size": "s" },
+        { "op": "write", "id": "r17", "x": 24, "y": 164, "text": "A: And a ruler?", "size": "s" },
+        { "op": "write", "id": "qd", "x": 24, "y": 235, "text": "M: No, I ___.", "size": "s" }
+      ]
+    },
+    {
+      "kind": "ask",
+      "id": "eh-ask-dlg",
+      "text": "Malikada chizg‘ich yo‘q. U nima deydi?",
+      "expect": { "kind": "choice", "answer": "have not", "choices": ["have not", "has not", "am not"], "prompt": "M: No, I ___." },
+      "answerMode": "choice",
+      "skills": ["en-have-got"],
+      "hints": ["Savolda hev bor edi, javobda ham hev.", "Yo‘q bo‘lsa: nou, ay hev not."],
+      "right": "Ofarin, hev not! Malika to‘g‘ri javob berdi.",
+      "wrong": "Hechqisi yo‘q, birga o‘ylaymiz. Malika o‘zi haqida gapiryapti: ay bilan qaysi so‘z?",
+      "distractors": [
+        {
+          "answer": "has not",
+          "misconception": "has-for-all",
+          "feedback": "Hez not hi, shi, it uchun. Malika o‘zi haqida ay deydi, demak hev not."
+        },
+        {
+          "answer": "am not",
+          "misconception": "be-for-possession",
+          "feedback": "Ay em not «men emasman» degani. Narsa yo‘q bo‘lsa, ay hev not."
+        }
+      ],
+      "english": [
+        { "word": "I have not", "say": "ay hev not" },
+        { "word": "have not", "say": "hev not" },
+        { "word": "has not", "say": "hez not" },
+        { "word": "am not", "say": "em not" }
+      ]
+    },
+    {
+      "kind": "write",
+      "id": "eh-a-dlg",
+      "chalk": [
+        { "op": "write", "id": "qd", "x": 24, "y": 235, "text": "M: No, I have not.", "size": "s", "color": "green" },
+        { "op": "tick", "id": "qd-ok", "x": 448, "y": 255 }
+      ]
+    },
+    {
+      "kind": "write",
+      "id": "eh-recap",
+      "text": "Mana butun qoida: ko‘pchilik bilan hev got, hi, shi, it bilan hez got.",
+      "chalk": [
+        { "op": "erase", "target": "all" },
+        { "op": "divider", "id": "div", "x": 630 },
+        { "op": "write", "id": "r18", "x": 24, "y": 20, "text": "I, you — have got", "size": "s" },
+        { "op": "write", "id": "r19", "x": 24, "y": 91, "text": "we, they — have got", "size": "s" },
+        { "op": "write", "id": "r20", "x": 24, "y": 163, "text": "he, she, it — has got", "size": "s" },
+        { "op": "write", "id": "n21", "x": 644, "y": 26, "text": "have got: bor", "size": "s", "color": "yellow" }
+      ],
+      "english": [{ "word": "have got", "say": "hev got" }, { "word": "has got", "say": "hez got" }]
+    },
+    {
+      "kind": "write",
+      "id": "eh-p",
+      "text": "Endi o‘zing. Uchta tez savol!",
+      "chalk": [
+        { "op": "write", "id": "p1", "x": 24, "y": 251, "text": "My dad ___ got a car.", "size": "s" },
+        { "op": "write", "id": "p2", "x": 24, "y": 322, "text": "___ you got a pen?", "size": "s" },
+        { "op": "write", "id": "p3", "x": 24, "y": 394, "text": "I ___ twelve.", "size": "s" }
+      ]
+    },
+    {
+      "kind": "ask",
+      "id": "eh-ask-p1",
+      "text": "Dadangning mashinasi bor: may ded, bo‘sh joy, got e kar. Nima qo‘yasan?",
+      "expect": { "kind": "choice", "answer": "has", "choices": ["has", "have", "is"], "prompt": "My dad ___ got a car." },
+      "answerMode": "choice",
+      "skills": ["en-have-got"],
+      "hints": ["Dadang bitta odam: u hi.", "Hi bilan doim hez got."],
+      "right": "Ana shunaqa, hez! Dadang bitta odam.",
+      "wrong": "Hechqisi yo‘q, birga o‘ylaymiz. Jadvalda hi qaysi qatorda turibdi?",
+      "distractors": [
+        { "answer": "have", "misconception": "have-with-third-person", "feedback": "Hev ko‘pchilik uchun. Dadang bitta, unga hez got." },
+        { "answer": "is", "misconception": "be-for-possession", "feedback": "Iz «bor» degani emas. Mashina bor deyish uchun hez got." }
+      ],
+      "english": [
+        { "word": "My dad", "say": "may ded" },
+        { "word": "a car", "say": "e kar" },
+        { "word": "has", "say": "hez" },
+        { "word": "have", "say": "hev" },
+        { "word": "is", "say": "iz" }
+      ]
+    },
+    {
+      "kind": "write",
+      "id": "eh-p1-done",
+      "chalk": [
+        { "op": "write", "id": "p1", "x": 24, "y": 251, "text": "My dad has got a car.", "size": "s", "color": "green" },
+        { "op": "tick", "id": "p1-ok", "x": 570, "y": 280 }
+      ]
+    },
+    {
+      "kind": "ask",
+      "id": "eh-ask-p2",
+      "text": "Do‘stingdan ruchka so‘raysan: bo‘sh joy, yu got e pen? Nima bilan boshlaysan?",
+      "expect": { "kind": "choice", "answer": "Have", "choices": ["Has", "Have", "Are"], "prompt": "___ you got a pen?" },
+      "answerMode": "choice",
+      "skills": ["en-have-got"],
+      "hints": ["Savolda hev oldinga chiqadi.", "Savolni shunday boshlaysan: hev yu got e pen?"],
+      "right": "Juda yaxshi, hev! Hev yu got e pen?",
+      "wrong": "Hechqisi yo‘q, birga topamiz. Savol yu haqida: yu bilan qaysi so‘z keladi?",
+      "distractors": [
+        { "answer": "Has", "misconception": "has-for-all", "feedback": "Hez hi, shi, it uchun. Do‘stingga gapirganda hev." },
+        { "answer": "Are", "misconception": "be-for-possession", "feedback": "Ar «bor» degani emas. Narsa bormi deb so‘rasang, hev." }
+      ],
+      "english": [
+        { "word": "you", "say": "yu" },
+        { "word": "Have you got a pen", "say": "hev yu got e pen" },
+        { "word": "Have", "say": "hev" },
+        { "word": "Has", "say": "hez" },
+        { "word": "Are", "say": "ar" }
+      ]
+    },
+    {
+      "kind": "write",
+      "id": "eh-p2-done",
+      "chalk": [
+        { "op": "write", "id": "p2", "x": 24, "y": 322, "text": "Have you got a pen?", "size": "s", "color": "green" },
+        { "op": "tick", "id": "p2-ok", "x": 545, "y": 351 }
+      ]
+    },
+    {
+      "kind": "ask",
+      "id": "eh-ask-p3",
+      "text": "Ayyor savol! Yoshingni aytyapsan: ay, bo‘sh joy, tuelv.",
+      "expect": { "kind": "choice", "answer": "am", "choices": ["have", "am", "have got"], "prompt": "I ___ twelve." },
+      "answerMode": "choice",
+      "skills": ["en-to-be", "en-have-got"],
+      "hints": ["Yoshni hev bilan aytmaysan.", "Yosh uchun em: ay em tuelv."],
+      "right": "To‘g‘ri, em! Ay em tuelv, ya’ni men o‘n ikki yoshdaman.",
+      "wrong": "Hechqisi yo‘q, birga o‘ylaymiz. Yoshingni aytganda qaysi so‘z kerak edi?",
+      "distractors": [
+        {
+          "answer": "have",
+          "misconception": "have-for-age",
+          "feedback": "O‘zbekchada «o‘n ikki yoshim bor» deymiz, lekin inglizchada yosh em bilan."
+        },
+        { "answer": "have got", "misconception": "have-for-age", "feedback": "Hev got narsa bor degani. Yoshingni aytganda: ay em tuelv." }
+      ],
+      "english": [
+        { "word": "twelve", "say": "tuelv" },
+        { "word": "I am twelve", "say": "ay em tuelv" },
+        { "word": "am", "say": "em" },
+        { "word": "have", "say": "hev" },
+        { "word": "have got", "say": "hev got" }
+      ]
+    },
+    {
+      "kind": "write",
+      "id": "eh-p3-done",
+      "chalk": [
+        { "op": "write", "id": "p3", "x": 24, "y": 394, "text": "I am twelve.", "size": "s", "color": "green" },
+        { "op": "tick", "id": "p3-ok", "x": 328, "y": 412 }
+      ]
+    },
+    {
+      "kind": "converse",
+      "id": "eh-talk",
+      "intro": "Endi men bilan inglizcha gaplash! Men so‘rayman, sen nimang borligini aytasan.",
+      "goal_uz": "Bola o‘zi va oilasi haqida have got / has got bilan javob beradi: Yes, I have yoki No, I have not.",
+      "level": "pre-A1",
+      "vocabulary": [
+        "I have got",
+        "she has got",
+        "Have you got",
+        "Yes, I have",
+        "No, I have not",
+        "a cat",
+        "a dog",
+        "a phone",
+        "a brother",
+        "a sister",
+        "mum",
+        "two",
+        "three",
+        "yes",
+        "no"
+      ],
+      "turns": [
+        {
+          "id": "pet",
+          "ask": { "en": "Have you got a cat or a dog?", "say": "hev yu got e ket or e dog?", "uz": "Mushuging yoki kuchuging bormi?" },
+          "accept": ["no i have not", "i have got {any}", "yes i have", "no", "yes", "{any}"],
+          "traps": [
+            {
+              "said": "i has",
+              "mistake": "has-for-all",
+              "recast": { "en": "Oh, nice! We say: I have got.", "say": "ou, nays! ui sey: ay hev got.", "uz": "Zo‘r! Ay hev got deymiz." },
+              "fix": "I have got a cat."
+            },
+            {
+              "said": "i am a",
+              "mistake": "be-for-possession",
+              "recast": {
+                "en": "Oh, you have got a pet! You are not a cat.",
+                "say": "ou, yu hev got e pet! yu ar not e ket.",
+                "uz": "Ha, uy hayvoning bor! Sen mushuk emassan."
+              },
+              "fix": "I have got a cat."
+            }
+          ],
+          "react": {
+            "en": "Oh, {any|nice}! I like animals.",
+            "say": "ou, {any|nays}! ay layk enimalz.",
+            "uz": "Zo‘r! Men hayvonlarni yaxshi ko‘raman."
+          },
+          "no": { "en": "Okay! Maybe a cat one day?", "say": "okey! meybi e ket uan dey?", "uz": "Mayli! Balki bir kun mushuk olarsan?" },
+          "hint_uz": "Bor bo‘lsa: yes, ay hev. Yoki to‘liq: ay hev got e ket.",
+          "starters": ["Yes, I have.", "I have got a cat.", "No, I have not."],
+          "model": { "en": "Yes, I have got a cat.", "say": "yes, ay hev got e ket", "uz": "Ha, mening mushugim bor." }
+        },
+        {
+          "id": "family",
+          "ask": {
+            "en": "Have you got a brother or a sister?",
+            "say": "hev yu got e brazer or e sister?",
+            "uz": "Aka-uka yoki opa-singling bormi?"
+          },
+          "accept": ["no i have not", "i have got {any}", "yes i have", "no", "yes", "{any}"],
+          "traps": [
+            {
+              "said": "i has",
+              "mistake": "has-for-all",
+              "recast": { "en": "Oh, nice! We say: I have got.", "say": "ou, nays! ui sey: ay hev got.", "uz": "Zo‘r! Ay hev got deymiz." },
+              "fix": "I have got a brother."
+            },
+            {
+              "said": "two brother",
+              "mistake": "no-plural-after-number",
+              "recast": { "en": "Oh, two brothers! Cool.", "say": "ou, tu brazerz! kul.", "uz": "Ha, ikkita aka-ukang bor! Oxirida s." },
+              "fix": "I have got two brothers."
+            },
+            {
+              "said": "two sister",
+              "mistake": "no-plural-after-number",
+              "recast": { "en": "Oh, two sisters! Cool.", "say": "ou, tu sisterz! kul.", "uz": "Ha, ikkita opa-singling bor! Oxirida s." },
+              "fix": "I have got two sisters."
+            }
+          ],
+          "react": { "en": "Oh, {any|nice}! Cool.", "say": "ou, {any|nays}! kul.", "uz": "Zo‘r!" },
+          "no": {
+            "en": "Okay! Then all the toys are yours!",
+            "say": "okey! zen ol ze toyz ar yorz!",
+            "uz": "Mayli! Unda hamma o‘yinchoqlar seniki!"
+          },
+          "hint_uz": "Akang bor bo‘lsa: ay hev got e brazer. Yo‘q bo‘lsa: nou, ay hev not.",
+          "starters": ["I have got a brother.", "I have got two sisters.", "No, I have not."],
+          "model": { "en": "I have got a sister.", "say": "ay hev got e sister", "uz": "Mening opam bor." }
+        },
+        {
+          "id": "mum",
+          "ask": { "en": "Has your mum got a phone?", "say": "hez yor mam got e foun?", "uz": "Onangning telefoni bormi?" },
+          "accept": ["no she has not", "she has got {any}", "yes she has", "she got {any}", "no", "yes", "{any}"],
+          "traps": [
+            {
+              "said": "she have",
+              "mistake": "have-with-third-person",
+              "recast": {
+                "en": "Oh, she has got a phone! She has got.",
+                "say": "ou, shi hez got e foun! shi hez got.",
+                "uz": "Ha, onangning telefoni bor! Shi hez got."
+              },
+              "fix": "She has got a phone."
+            },
+            {
+              "said": "he has",
+              "mistake": "pronoun-no-gender",
+              "recast": {
+                "en": "Oh, she has got a phone! Mum is she.",
+                "say": "ou, shi hez got e foun! mam iz shi.",
+                "uz": "Ha, onangning telefoni bor! Ona — shi."
+              },
+              "fix": "She has got a phone."
+            }
+          ],
+          "react": { "en": "Cool, she has got {any|a phone}!", "say": "kul, shi hez got {any|e foun}!", "uz": "Zo‘r, onangning telefoni bor!" },
+          "no": { "en": "Okay! Books are cool too.", "say": "okey! buks ar kul tu.", "uz": "Mayli! Kitob ham zo‘r." },
+          "hint_uz": "Onang haqida shi deysan: yes, shi hez. Yoki: shi hez got e foun.",
+          "starters": ["Yes, she has.", "She has got a phone.", "No, she has not."],
+          "model": { "en": "Yes, she has got a phone.", "say": "yes, shi hez got e foun", "uz": "Ha, onamning telefoni bor." }
+        }
+      ],
+      "maxTurns": 6,
+      "success": { "minAnswered": 2, "mustUse": ["have"] },
+      "outro": "Barakalla! Darsga qaytamiz."
+    },
+    {
+      "kind": "say",
+      "id": "eh-bye",
+      "text": "Ofarin! Endi oilang, mushuging va sumkangdagi narsalar haqida inglizcha ayta olasan.",
+      "emotion": "excited",
+      "gesture": "celebrate",
+      "look": "learner"
+    }
+  ]
+}

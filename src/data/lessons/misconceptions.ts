@@ -94,6 +94,8 @@ export const MISCONCEPTIONS = {
   "uzbek-vowel-count": { skill: "en-alphabet", uz: "Ingliz unlilarini o‘zbek unlilari kabi oltita deb sanaydi", en: "Counts six English vowel letters, as in Uzbek" },
   "russian-vowel-count": { skill: "en-alphabet", uz: "Ingliz unlilarini rus unlilari kabi o‘nta deb sanaydi", en: "Counts ten English vowel letters, as in Russian" },
   "spell-by-uzbek-sound": { skill: "en-alphabet", uz: "So‘zni o‘zbekcha eshitilishi bo‘yicha yozadi (cat → kat)", en: "Spells a word the way it sounds in Uzbek (cat → kat)" },
+  // pronunciation (the "Talaffuz" units: a spoken answer close to the right sound)
+  "near-miss-sound": { skill: "en-alphabet", uz: "Inglizcha tovushni o‘zbekchaga yaqin qilib aytadi (bi o‘rniga be)", en: "Says an English sound the Uzbek way (be for bi)" },
   // pronouns
   "pronoun-no-gender": { skill: "en-pronouns", uz: "He va she ni adashtiradi (o‘zbekcha u jinsga qaramaydi)", en: "Mixes up he and she (Uzbek u has no gender)" },
   "it-for-person": { skill: "en-pronouns", uz: "Odam uchun it ishlatadi", en: "Uses it for a person" },
@@ -118,6 +120,28 @@ export const MISCONCEPTIONS = {
   "es-for-every-word": { skill: "en-plurals", uz: "Har qanday so‘zga -es qo‘shadi (mapes)", en: "Adds -es to every noun (mapes)" },
   "s-after-sibilant": { skill: "en-plurals", uz: "s, x, sh, ch bilan tugagan so‘zga faqat -s qo‘shadi (buss)", en: "Adds only -s after s, x, sh, ch (buss)" },
   "plural-unchanged": { skill: "en-plurals", uz: "Ko‘plikda so‘zni o‘zgartirmaydi", en: "Leaves the noun unchanged in the plural" },
+  // have got
+  "has-for-all": { skill: "en-have-got", uz: "I, you, we, they bilan ham has got ishlatadi (I has got)", en: "Uses has got with I/you/we/they (I has got)" },
+  "have-with-third-person": { skill: "en-have-got", uz: "He, she, it bilan have got ishlatadi (He have got)", en: "Uses have got with he/she/it (He have got)" },
+  "be-for-possession": { skill: "en-have-got", uz: "Egalik uchun have got o‘rniga am/is/are ishlatadi (I am a cat)", en: "Uses am/is/are instead of have got for possession (I am a cat)" },
+  "have-for-age": { skill: "en-have-got", uz: "Yoshni have bilan aytadi, o‘zbekcha «o‘n ikki yoshim bor» kabi (I have twelve)", en: "Says age with have, as in Uzbek (I have twelve)" },
+  // present simple
+  "no-third-person-s": { skill: "en-present-simple", uz: "He, she, it bilan fe’lga -s qo‘shmaydi (She play)", en: "Leaves off the -s with he/she/it (She play)" },
+  "s-with-i-you-we-they": { skill: "en-present-simple", uz: "I, you, we, they bilan ham fe’lga -s qo‘shadi (I plays)", en: "Adds -s with I/you/we/they (I plays)" },
+  "be-with-verb": { skill: "en-present-simple", uz: "Fe’l oldiga am/is/are qo‘yadi (I am play)", en: "Puts am/is/are before the verb (I am play)" },
+  "s-for-es-verb": { skill: "en-present-simple", uz: "ch, sh, o bilan tugagan fe’lga faqat -s qo‘shadi (watchs, gos)", en: "Adds only -s to verbs ending in ch, sh, o (watchs, gos)" },
+  "es-for-every-verb": { skill: "en-present-simple", uz: "Har qanday fe’lga -es qo‘shadi (playes)", en: "Adds -es to every verb (playes)" },
+  // present continuous
+  "continuous-no-be": { skill: "en-present-continuous", uz: "Fe’l oldidagi am/is/are ni tashlab ketadi (I playing)", en: "Drops am/is/are before the -ing verb (I playing)" },
+  "continuous-no-ing": { skill: "en-present-continuous", uz: "Hozir bo‘layotgan ishda fe’lga -ing qo‘shmaydi (She is play)", en: "Leaves the verb without -ing after am/is/are (She is play)" },
+  "ing-keep-silent-e": { skill: "en-present-continuous", uz: "-ing oldidan fe’l oxiridagi e ni qoldiradi (writeing)", en: "Keeps the final e before -ing (writeing)" },
+  "ing-no-double": { skill: "en-present-continuous", uz: "Qisqa fe’lning oxirgi harfini -ing oldidan ikkilamaydi (swiming)", en: "Does not double the last letter of a short verb before -ing (swiming)" },
+  "simple-for-now": { skill: "en-present-continuous", uz: "Aynan hozir bo‘layotgan ish uchun oddiy hozirgi zamonni ishlatadi (Look! He plays)", en: "Uses the present simple for something happening right now (Look! He plays)" },
+  // past simple
+  "present-for-past": { skill: "en-past-simple", uz: "O‘tgan ish uchun fe’lning hozirgi shaklini ishlatadi (Yesterday I play)", en: "Uses the present form for a past action (Yesterday I play)" },
+  "ing-for-past": { skill: "en-past-simple", uz: "O‘tgan ish uchun -ing shaklini ishlatadi (Yesterday I watching)", en: "Uses the -ing form for a past action (Yesterday I watching)" },
+  "ed-on-irregular": { skill: "en-past-simple", uz: "Noto‘g‘ri fe’lga -ed qo‘shadi (goed, eated)", en: "Adds -ed to an irregular verb (goed, eated)" },
+  "double-past": { skill: "en-past-simple", uz: "O‘tgan zamon shakliga yana -ed qo‘shadi (wented, sawed)", en: "Adds -ed to a verb that is already past (wented, sawed)" },
 } as const satisfies Record<string, Misconception>;
 
 export type MisconceptionId = keyof typeof MISCONCEPTIONS;

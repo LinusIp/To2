@@ -5,9 +5,11 @@
 import type { z } from "zod";
 import { ConverseStep, type Line } from "@/lib/lesson/converse";
 
-const ln = (en: string, say: string, uz: string): Line => ({ en, say, uz });
+/** a talk line: what is shown (en), what the voice reads (say), the Uzbek caption (uz) */
+export const ln = (en: string, say: string, uz: string): Line => ({ en, say, uz });
 
-const spec = (s: Omit<z.input<typeof ConverseStep>, "kind">): ConverseStep => ConverseStep.parse({ kind: "converse", ...s });
+/** a checked conversation step (throws on a bad spec) */
+export const spec = (s: Omit<z.input<typeof ConverseStep>, "kind">): ConverseStep => ConverseStep.parse({ kind: "converse", ...s });
 
 // ---------------------------------------------------------------------------------------------------------------
 // in-lesson conversations

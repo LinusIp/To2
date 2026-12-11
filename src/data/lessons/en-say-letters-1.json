@@ -1,0 +1,260 @@
+{
+  "id": "path-en-say-letters-1",
+  "skillId": "en-alphabet",
+  "title": "Harflarni ayt: A dan I gacha",
+  "skills": ["en-alphabet"],
+  "steps": [
+    {
+      "kind": "say",
+      "id": "hello",
+      "text": "Salom, men {tutor}! Ingliz tilini ovoz chiqarib gapirishdan boshlaymiz.",
+      "emotion": "happy",
+      "gesture": "wave",
+      "cue": "wave",
+      "look": "learner"
+    },
+    {
+      "kind": "say",
+      "id": "how",
+      "text": "Men harfni aytaman, sen esa takrorlaysan. Men eshitib, qanday chiqqanini aytaman!",
+      "emotion": "encouraging",
+      "gesture": "nod",
+      "look": "learner"
+    },
+    {
+      "kind": "write",
+      "id": "letter-a-show",
+      "text": "Bu harfning nomi ey. Masalan, epl, ya’ni olma.",
+      "chalk": [
+        { "op": "erase", "target": "all" },
+        { "op": "write", "id": "letter-a-big", "x": 24, "y": 22, "text": "A a", "size": "l" },
+        { "op": "write", "id": "letter-a-ex", "x": 24, "y": 168, "text": "apple — olma", "size": "m", "color": "yellow" }
+      ],
+      "english": [{ "word": "A", "say": "ey" }]
+    },
+    {
+      "kind": "ask",
+      "id": "letter-a-say",
+      "text": "Endi sen ayt: ey!",
+      "expect": { "kind": "phrase", "answer": "A (ey)", "accept": ["ey", "ay", "eh", "hey"], "prompt": "Ovoz chiqarib ayt…" },
+      "hints": ["Qani, birga aytamiz: ey.", "Sekin eshit: ey. Yaxshi urinding, davom etamiz!"],
+      "right": "Barakalla, juda aniq!",
+      "wrong": "Yaxshi urinish! Yana bir bor ayt.",
+      "answerMode": "voice",
+      "pronounce": "letter-a",
+      "distractors": [{ "answer": "a", "misconception": "near-miss-sound", "feedback": "Juda yaqin! Bu o‘zbekcha a emas, og‘zingni kengroq och: ey." }],
+      "english": [{ "word": "A", "say": "ey" }]
+    },
+    {
+      "kind": "write",
+      "id": "letter-b-show",
+      "text": "Bu harfning nomi bi. Masalan, bol, ya’ni to‘p.",
+      "chalk": [
+        { "op": "write", "id": "letter-b-big", "x": 24, "y": 278, "text": "B b", "size": "l" },
+        { "op": "write", "id": "letter-b-ex", "x": 24, "y": 424, "text": "ball — to‘p", "size": "m", "color": "yellow" }
+      ],
+      "english": [{ "word": "B", "say": "bi" }]
+    },
+    {
+      "kind": "ask",
+      "id": "letter-b-say",
+      "text": "Navbat senda, baland ayt: bi!",
+      "expect": { "kind": "phrase", "answer": "B (bi)", "accept": ["bi", "b", "bee"], "prompt": "Ovoz chiqarib ayt…" },
+      "hints": ["Qani, birga aytamiz: bi.", "Sekin eshit: bi. Yaxshi urinding, davom etamiz!"],
+      "right": "Zo‘r, xuddi inglizlardek!",
+      "wrong": "Yaxshi urinish! Yana bir bor ayt.",
+      "answerMode": "voice",
+      "pronounce": "letter-b",
+      "distractors": [{ "answer": "be", "misconception": "near-miss-sound", "feedback": "Juda yaqin! Oxiri e emas, i: bi." }],
+      "english": [{ "word": "B", "say": "bi" }]
+    },
+    {
+      "kind": "write",
+      "id": "letter-c-show",
+      "text": "Bu harfning nomi si. Masalan, ket, ya’ni mushuk.",
+      "chalk": [
+        { "op": "erase", "target": "all" },
+        { "op": "write", "id": "letter-c-big", "x": 24, "y": 22, "text": "C c", "size": "l" },
+        { "op": "write", "id": "letter-c-ex", "x": 24, "y": 168, "text": "cat — mushuk", "size": "m", "color": "yellow" }
+      ],
+      "english": [{ "word": "C", "say": "si" }]
+    },
+    {
+      "kind": "ask",
+      "id": "letter-c-say",
+      "text": "Endi sen ayt: si!",
+      "expect": { "kind": "phrase", "answer": "C (si)", "accept": ["si", "c", "see", "sea"], "prompt": "Ovoz chiqarib ayt…" },
+      "hints": ["Qani, birga aytamiz: si.", "Sekin eshit: si. Yaxshi urinding, davom etamiz!"],
+      "right": "Ofarin, to‘g‘ri eshitdim!",
+      "wrong": "Yaxshi urinish! Yana bir bor ayt.",
+      "answerMode": "voice",
+      "pronounce": "letter-c",
+      "distractors": [
+        { "answer": "se", "misconception": "near-miss-sound", "feedback": "Juda yaqin! Oxirini i qilib cho‘z: si." },
+        { "answer": "ts", "misconception": "near-miss-sound", "feedback": "Juda yaqin! Oxirini i qilib cho‘z: si." }
+      ],
+      "english": [{ "word": "C", "say": "si" }]
+    },
+    {
+      "kind": "write",
+      "id": "letter-d-show",
+      "text": "Bu harfning nomi di. Masalan, dog, ya’ni kuchukcha.",
+      "chalk": [
+        { "op": "write", "id": "letter-d-big", "x": 24, "y": 278, "text": "D d", "size": "l" },
+        { "op": "write", "id": "letter-d-ex", "x": 24, "y": 424, "text": "dog — kuchukcha", "size": "m", "color": "yellow" }
+      ],
+      "english": [{ "word": "D", "say": "di" }]
+    },
+    {
+      "kind": "ask",
+      "id": "letter-d-say",
+      "text": "Navbat senda, baland ayt: di!",
+      "expect": { "kind": "phrase", "answer": "D (di)", "accept": ["di", "d", "dee"], "prompt": "Ovoz chiqarib ayt…" },
+      "hints": ["Qani, birga aytamiz: di.", "Sekin eshit: di. Yaxshi urinding, davom etamiz!"],
+      "right": "Barakalla, juda aniq!",
+      "wrong": "Yaxshi urinish! Yana bir bor ayt.",
+      "answerMode": "voice",
+      "pronounce": "letter-d",
+      "distractors": [{ "answer": "de", "misconception": "near-miss-sound", "feedback": "Juda yaqin! Oxiri i bo‘ladi: di." }],
+      "english": [{ "word": "D", "say": "di" }]
+    },
+    {
+      "kind": "write",
+      "id": "letter-e-show",
+      "text": "Bu harfning nomi i. Masalan, eg, ya’ni tuxum.",
+      "chalk": [
+        { "op": "erase", "target": "all" },
+        { "op": "write", "id": "letter-e-big", "x": 24, "y": 22, "text": "E e", "size": "l" },
+        { "op": "write", "id": "letter-e-ex", "x": 24, "y": 168, "text": "egg — tuxum", "size": "m", "color": "yellow" }
+      ],
+      "english": [{ "word": "E", "say": "i" }]
+    },
+    {
+      "kind": "ask",
+      "id": "letter-e-say",
+      "text": "Endi sen ayt: i!",
+      "expect": { "kind": "phrase", "answer": "E (i)", "accept": ["i", "e", "ee", "ii"], "prompt": "Ovoz chiqarib ayt…" },
+      "hints": ["Qani, birga aytamiz: i.", "Sekin eshit: i. Yaxshi urinding, davom etamiz!"],
+      "right": "Zo‘r, xuddi inglizlardek!",
+      "wrong": "Yaxshi urinish! Yana bir bor ayt.",
+      "answerMode": "voice",
+      "pronounce": "letter-e",
+      "distractors": [
+        { "answer": "ye", "misconception": "near-miss-sound", "feedback": "Juda yaqin! Bu harf i deb o‘qiladi, ye emas: i." },
+        { "answer": "ie", "misconception": "near-miss-sound", "feedback": "Juda yaqin! Bu harf i deb o‘qiladi, ye emas: i." }
+      ],
+      "english": [{ "word": "E", "say": "i" }]
+    },
+    {
+      "kind": "write",
+      "id": "letter-f-show",
+      "text": "Bu harfning nomi ef. Masalan, fish, ya’ni baliq.",
+      "chalk": [
+        { "op": "write", "id": "letter-f-big", "x": 24, "y": 278, "text": "F f", "size": "l" },
+        { "op": "write", "id": "letter-f-ex", "x": 24, "y": 424, "text": "fish — baliq", "size": "m", "color": "yellow" }
+      ],
+      "english": [{ "word": "F", "say": "ef" }]
+    },
+    {
+      "kind": "ask",
+      "id": "letter-f-say",
+      "text": "Navbat senda, baland ayt: ef!",
+      "expect": { "kind": "phrase", "answer": "F (ef)", "accept": ["ef", "f", "eff"], "prompt": "Ovoz chiqarib ayt…" },
+      "hints": ["Qani, birga aytamiz: ef.", "Sekin eshit: ef. Yaxshi urinding, davom etamiz!"],
+      "right": "Ofarin, to‘g‘ri eshitdim!",
+      "wrong": "Yaxshi urinish! Yana bir bor ayt.",
+      "answerMode": "voice",
+      "pronounce": "letter-f",
+      "english": [{ "word": "F", "say": "ef" }]
+    },
+    {
+      "kind": "write",
+      "id": "letter-g-show",
+      "text": "Bu harfning nomi ji. Masalan, gyorl, ya’ni qiz.",
+      "chalk": [
+        { "op": "erase", "target": "all" },
+        { "op": "write", "id": "letter-g-big", "x": 24, "y": 22, "text": "G g", "size": "l" },
+        { "op": "write", "id": "letter-g-ex", "x": 24, "y": 168, "text": "girl — qiz", "size": "m", "color": "yellow" }
+      ],
+      "english": [{ "word": "G", "say": "ji" }]
+    },
+    {
+      "kind": "ask",
+      "id": "letter-g-say",
+      "text": "Endi sen ayt: ji!",
+      "expect": { "kind": "phrase", "answer": "G (ji)", "accept": ["ji", "g", "gee", "jee"], "prompt": "Ovoz chiqarib ayt…" },
+      "hints": ["Qani, birga aytamiz: ji.", "Sekin eshit: ji. Yaxshi urinding, davom etamiz!"],
+      "right": "Barakalla, juda aniq!",
+      "wrong": "Yaxshi urinish! Yana bir bor ayt.",
+      "answerMode": "voice",
+      "pronounce": "letter-g",
+      "distractors": [
+        { "answer": "ge", "misconception": "near-miss-sound", "feedback": "Juda yaqin! Bu harf ji deb o‘qiladi, ge emas: ji." },
+        { "answer": "gi", "misconception": "near-miss-sound", "feedback": "Juda yaqin! Bu harf ji deb o‘qiladi, ge emas: ji." }
+      ],
+      "english": [{ "word": "G", "say": "ji" }]
+    },
+    {
+      "kind": "write",
+      "id": "letter-h-show",
+      "text": "Bu harfning nomi eych. Masalan, het, ya’ni shapka.",
+      "chalk": [
+        { "op": "write", "id": "letter-h-big", "x": 24, "y": 278, "text": "H h", "size": "l" },
+        { "op": "write", "id": "letter-h-ex", "x": 24, "y": 424, "text": "hat — shapka", "size": "m", "color": "yellow" }
+      ],
+      "english": [{ "word": "H", "say": "eych" }]
+    },
+    {
+      "kind": "ask",
+      "id": "letter-h-say",
+      "text": "Navbat senda, baland ayt: eych!",
+      "expect": { "kind": "phrase", "answer": "H (eych)", "accept": ["eych", "h", "aitch", "eich", "eytch"], "prompt": "Ovoz chiqarib ayt…" },
+      "hints": ["Qani, birga aytamiz: eych.", "Sekin eshit: eych. Yaxshi urinding, davom etamiz!"],
+      "right": "Zo‘r, xuddi inglizlardek!",
+      "wrong": "Yaxshi urinish! Yana bir bor ayt.",
+      "answerMode": "voice",
+      "pronounce": "letter-h",
+      "distractors": [
+        { "answer": "ha", "misconception": "near-miss-sound", "feedback": "Juda yaqin! Bu harf eych deb o‘qiladi: ey, keyin ch." },
+        { "answer": "ash", "misconception": "near-miss-sound", "feedback": "Juda yaqin! Bu harf eych deb o‘qiladi: ey, keyin ch." }
+      ],
+      "english": [{ "word": "H", "say": "eych" }]
+    },
+    {
+      "kind": "write",
+      "id": "letter-i-show",
+      "text": "Bu harfning nomi ay. Masalan, ays krim, ya’ni muzqaymoq.",
+      "chalk": [
+        { "op": "erase", "target": "all" },
+        { "op": "write", "id": "letter-i-big", "x": 24, "y": 22, "text": "I i", "size": "l" },
+        { "op": "write", "id": "letter-i-ex", "x": 24, "y": 167, "text": "ice cream — muzqaymoq", "size": "s", "color": "yellow" }
+      ],
+      "english": [{ "word": "I", "say": "ay" }]
+    },
+    {
+      "kind": "ask",
+      "id": "letter-i-say",
+      "text": "Endi sen ayt: ay!",
+      "expect": { "kind": "phrase", "answer": "I (ay)", "accept": ["ay", "eye", "aye", "ai"], "prompt": "Ovoz chiqarib ayt…" },
+      "hints": ["Qani, birga aytamiz: ay.", "Sekin eshit: ay. Yaxshi urinding, davom etamiz!"],
+      "right": "Ofarin, to‘g‘ri eshitdim!",
+      "wrong": "Yaxshi urinish! Yana bir bor ayt.",
+      "answerMode": "voice",
+      "pronounce": "letter-i",
+      "distractors": [
+        { "answer": "i", "misconception": "near-miss-sound", "feedback": "Juda yaqin! Bu o‘zbekcha i emas, ay deysan: ay." },
+        { "answer": "ii", "misconception": "near-miss-sound", "feedback": "Juda yaqin! Bu o‘zbekcha i emas, ay deysan: ay." }
+      ],
+      "english": [{ "word": "I", "say": "ay" }]
+    },
+    {
+      "kind": "say",
+      "id": "bye",
+      "text": "Barakalla, birinchi to‘qqizta harfni aytding! Keyingi safar yana to‘qqiztasi.",
+      "emotion": "excited",
+      "gesture": "celebrate",
+      "cue": "celebrate",
+      "look": "learner"
+    }
+  ]
+}

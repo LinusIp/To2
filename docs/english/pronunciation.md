@@ -2,7 +2,12 @@
 
 Owner's request, 11 Dec 2026: the English course starts with pronunciation, letter by letter. After each "now you say it" the tutor checks the child's speech and gives feedback the way Duolingo does.
 
-Built so far (mock only, no paid calls, not wired into the app):
+**Wired (phase 2, 11 Dec 2026):** the six units are lessons (`/lesson/en-say-letters-1` …, JSON built from `src/data/lessons/en-src`). They are listed first on the English "Asoslar" topic page as "Talaffuz".
+- Ask steps carry `pronounce: <itemId>`. The runner judges the spoken answer with `checkPronunciation` + `teacherMove`: "Juda yaqin! <fix>", then after two misses "Sekin eshit: …" and it moves on (no penalty). «O‘tkazib yuborish» skips.
+- The screen shows «Tinglash», which plays the item in the English voice (`/api/english/say`), and «Eshitganim:» with what was heard.
+- The test set: `scripts/pron-stt-test.mjs <folder>` is a dry run by default (seconds → credits). `--run --max-credits=220` is the paid run.
+
+Built before wiring (mock only):
 
 | File | What it holds |
 |---|---|

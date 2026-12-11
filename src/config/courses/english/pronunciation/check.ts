@@ -134,6 +134,28 @@ export function teacherMove(item: PronItem, attempts: PronCheck[], skipped = fal
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
+/**
+ * Every line teacherMove can give for an item, with the emotion the runner says it in (praise = excited, the rest
+ * encouraging): what to pre-voice for a pronunciation ask (src/lib/ai/warmLines.ts).
+ */
+export function pronMoveLines(item: PronItem): { text: string; emotion: "excited" | "encouraging" }[] {
+  const said = item.say;
+  const enc = (text: string) => ({ text, emotion: "encouraging" as const });
+  return [
+    ...PRAISE.map((text) => ({ text, emotion: "excited" as const })),
+    enc("Juda yaqin!"),
+    ...item.close.map((c) => enc(c.focus_uz)),
+    enc(`Yana bir bor: ${said}.`),
+    enc("Eshitmadim. Tugmani bosib, balandroq ayt."),
+    enc(`${cap(said)}!`),
+    enc(`Qani, birga aytamiz: ${said}.`),
+    enc("Endi sen ayt!"),
+    enc(`Sekin eshit: ${said}.`),
+    enc("Yaxshi urinding! Keyinroq yana aytamiz, hozir davom etamiz."),
+    enc("Mayli, buni keyinroq birga aytamiz."),
+  ];
+}
+
 /** a scripted fake STT for tests and MOCK_AI: returns the queued transcripts in order, then "" */
 export function mockHearing(transcripts: string[]): () => Promise<{ text: string }> {
   let i = 0;

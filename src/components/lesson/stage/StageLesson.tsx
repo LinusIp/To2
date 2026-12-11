@@ -27,6 +27,10 @@ import { readPref, writePref } from "@/lib/client/prefs";
 import { isCalm, useA11y } from "@/lib/a11y/settings";
 import { clearPrefetch, prefetchLine, speak, unlockAudio, type Speech } from "@/lib/audio/player";
 import { speakMath } from "@/lib/ai/speakMath";
+import { converseVia } from "@/lib/lesson/converseClient";
+import EnglishAskBar from "./EnglishAskBar";
+import { pronItem } from "@/config/courses/english/pronunciation/items";
+import type { PronCheck } from "@/config/courses/english/pronunciation/check";
 import { getMic, micSupported } from "@/lib/audio/recorder";
 import { transcribe } from "@/lib/audio/transcribe";
 import { answeringNow as canAnswerNow, createVoiceAsk, type ListenView, type VoiceAsk } from "./voiceAsk";
@@ -301,6 +305,9 @@ export default function StageLesson({
   /** "Darsni boshidan" restarts the run from step 1 */
   const [runKey, setRunKey] = useState(0);
   const [doneSeen, setDoneSeen] = useState(false);
+  /** English: what the tutor heard on the current pronunciation ask; a conversation in progress */
+  const [heard, setHeard] = useState<PronCheck | null>(null);
+  const [talking, setTalking] = useState(false);
   const prefs = useRef({ muted, slow });
   prefs.current = { muted, slow };
   const speechRef = useRef<Speech | null>(null);
@@ -338,6 +345,20 @@ export default function StageLesson({
       },
       // the lesson ended / stopped: drop the lines loaded ahead that were never said
       clearPrefetch,
+      // an English line of a conversation: the English voice (Gemini, /api/english/say, cached on the server), never
+      // the tutor's VoiceLab voice — so it plays even while his Uzbek lines are captions-only (voiceOff)
+      speakEnglish: (line) => {
+        const src = `/api/english/say?text=${encodeURIComponent(line.en.replace(/…/g, "..."))}`;
+        const sp = sync.line(speak(line.en, who, { muted: prefs.current.muted, rate: (prefs.current.slow ? 0.85 : 1) * speed, src, startTimeoutMs: 8_000 }));
+        speechRef.current = sp;
+        speechDurRef.current = 0;
+        void sp.started.then((d) => {
+          if (speechRef.current === sp) speechDurRef.current = d;
+        });
+        return sp;
+      },
+      // a talk answer the script did not expect → the live AI on the server (capped); failing → the runner's script
+      converse: (req) => converseVia(req),
       // the tutor reacts on the LOCAL mathjs check at once (the same checkAnswer + xpFor the server runs); the answer is
       // recorded on the server in the background (mastery, XP, streak; attemptId: recorded once). Only if the checker
       // chunk can't load does the reaction wait for the server's answer.
@@ -347,11 +368,16 @@ export default function StageLesson({
           method: "POST",
           headers: { "content-type": "application/json" },
           // (a spoken English line can be long: the server keeps 100 chars, the local check above reads it all)
-          body: JSON.stringify({ skillId: script.skillId, expect: step.expect, given: answer.slice(0, 100), hintUsed: ctx.hintUsed, source: "lesson", attemptId }),
+          // a pronunciation ask was judged by the runner (ctx.verdict): a right try is recorded as the answer itself
+          body: JSON.stringify({ skillId: script.skillId, expect: step.expect, given: (ctx.verdict ? step.expect.answer : answer).slice(0, 100), hintUsed: ctx.hintUsed, source: "lesson", attemptId }),
           keepalive: true,
         })
           .then((r) => (r.ok ? (r.json() as Promise<{ correct: boolean; xp?: number }>) : null))
           .catch(() => null);
+        if (ctx.verdict !== undefined) {
+          void recorded;
+          return { correct: ctx.verdict, xp: ctx.verdict && !script.skillId.startsWith("t:") ? xpFor(true, ctx.hintUsed, true) : 0 };
+        }
         try {
           const { checkAnswer } = await loadChecker();
           const res = checkAnswer(step.expect, answer);
@@ -384,7 +410,10 @@ export default function StageLesson({
       emit: (ev) => {
         if (ev.type === "thinking") lastQuestion.current = ev.question;
         else if (ev.type === "caption" && ev.layer === "note" && !/^Tushunarli bo/.test(ev.text) && !ALL_FILLER_LINES.includes(ev.text)) lastNoteLine.current = ev.text;
+        if (ev.type === "pronounce") setHeard(ev.check);
+        else if (ev.type === "converse") setTalking(ev.phase !== "done");
         if (ev.type === "ask") {
+          setHeard(null);
           void loadChecker(); // the answer is checked on the phone: mathjs loads while the question is said
           setTypeOpen(false);
           setHintOpen(false);
@@ -857,6 +886,14 @@ export default function StageLesson({
                 }}
                 // (while an interruption answer plays the question stays on screen, but it can't be answered yet)
                 disabled={st.activity === "thinking" || !answeringNow}
+              />
+            ) : null}
+            {panel === "ask" && ask && (ask.step.pronounce || talking) ? (
+              <EnglishAskBar
+                mode={ask.step.pronounce ? "pronounce" : "talk"}
+                phrase={ask.step.pronounce ? pronItem(ask.step.pronounce)?.en : undefined}
+                heard={heard}
+                onSkip={() => run?.skip()}
               />
             ) : null}
             <TalkBar

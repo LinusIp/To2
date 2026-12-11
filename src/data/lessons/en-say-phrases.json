@@ -1,0 +1,140 @@
+{
+  "id": "path-en-say-phrases",
+  "skillId": "en-alphabet",
+  "title": "Birinchi gaplar",
+  "skills": ["en-alphabet"],
+  "steps": [
+    {
+      "kind": "say",
+      "id": "hello",
+      "text": "Salom, men {tutor}! Bugun birinchi inglizcha gaplarni aytamiz.",
+      "emotion": "happy",
+      "gesture": "wave",
+      "cue": "wave",
+      "look": "learner"
+    },
+    {
+      "kind": "say",
+      "id": "how",
+      "text": "Bular bilan inglizcha salomlashib, tanisha olasan!",
+      "emotion": "encouraging",
+      "gesture": "nod",
+      "look": "learner"
+    },
+    {
+      "kind": "write",
+      "id": "phrase-1-show",
+      "text": "Eshit: hellou. Bu salom degani.",
+      "chalk": [
+        { "op": "erase", "target": "all" },
+        { "op": "write", "id": "phrase-1-big", "x": 24, "y": 22, "text": "Hello!", "size": "m" },
+        { "op": "write", "id": "phrase-1-ex", "x": 24, "y": 131, "text": "salom", "size": "m", "color": "yellow" }
+      ],
+      "english": [{ "word": "Hello", "say": "hellou" }]
+    },
+    {
+      "kind": "ask",
+      "id": "phrase-1-say",
+      "text": "Endi sen ayt: hellou!",
+      "expect": { "kind": "phrase", "answer": "Hello", "accept": ["hello", "helo", "hallo", "hi", "hellou"], "prompt": "Ovoz chiqarib ayt…" },
+      "hints": ["Qani, birga aytamiz: hellou.", "Sekin eshit: hellou. Yaxshi urinding, davom etamiz!"],
+      "right": "Barakalla, juda aniq!",
+      "wrong": "Yaxshi urinish! Yana bir bor ayt.",
+      "answerMode": "voice",
+      "pronounce": "phrase-1",
+      "distractors": [
+        { "answer": "xello", "misconception": "near-miss-sound", "feedback": "Juda yaqin! Boshidagi h yumshoq: hellou." },
+        { "answer": "ello", "misconception": "near-miss-sound", "feedback": "Juda yaqin! Boshidagi h yumshoq: hellou." }
+      ],
+      "english": [{ "word": "Hello", "say": "hellou" }]
+    },
+    {
+      "kind": "write",
+      "id": "phrase-2-show",
+      "text": "Eshit: thenk yu. Bu rahmat degani.",
+      "chalk": [
+        { "op": "write", "id": "phrase-2-big", "x": 24, "y": 240, "text": "Thank you!", "size": "m" },
+        { "op": "write", "id": "phrase-2-ex", "x": 24, "y": 350, "text": "rahmat", "size": "m", "color": "yellow" }
+      ],
+      "english": [{ "word": "Thank you", "say": "thenk yu" }]
+    },
+    {
+      "kind": "ask",
+      "id": "phrase-2-say",
+      "text": "Navbat senda, baland ayt: thenk yu!",
+      "expect": { "kind": "phrase", "answer": "Thank you", "accept": ["thank you", "thanks", "thank", "thenk yu"], "prompt": "Ovoz chiqarib ayt…" },
+      "hints": ["Qani, birga aytamiz: thenk yu.", "Sekin eshit: thenk yu. Yaxshi urinding, davom etamiz!"],
+      "right": "Zo‘r, xuddi inglizlardek!",
+      "wrong": "Yaxshi urinish! Yana bir bor ayt.",
+      "answerMode": "voice",
+      "pronounce": "phrase-2",
+      "distractors": [
+        {
+          "answer": "sank you",
+          "misconception": "near-miss-sound",
+          "feedback": "Juda yaqin! Til uchini tishlar orasiga qo‘y: th, thank you."
+        },
+        {
+          "answer": "tank you",
+          "misconception": "near-miss-sound",
+          "feedback": "Juda yaqin! Til uchini tishlar orasiga qo‘y: th, thank you."
+        }
+      ],
+      "english": [{ "word": "Thank you", "say": "thenk yu" }]
+    },
+    {
+      "kind": "write",
+      "id": "phrase-3-show",
+      "text": "Eshit: may neym iz Aziz. Bu mening ismim Aziz degani.",
+      "chalk": [
+        { "op": "erase", "target": "all" },
+        { "op": "write", "id": "phrase-3-big", "x": 24, "y": 21, "text": "My name is Aziz.", "size": "m" },
+        { "op": "write", "id": "phrase-3-ex", "x": 24, "y": 130, "text": "mening ismim Aziz", "size": "m", "color": "yellow" }
+      ],
+      "english": [{ "word": "My name is Aziz", "say": "may neym iz Aziz" }]
+    },
+    {
+      "kind": "ask",
+      "id": "phrase-3-say",
+      "text": "Endi sen ayt: may neym iz Aziz!",
+      "expect": { "kind": "phrase", "answer": "My name is Aziz", "accept": ["my name is", "name is", "may neym iz"], "prompt": "Ovoz chiqarib ayt…" },
+      "hints": ["Qani, birga aytamiz: may neym iz Aziz.", "Sekin eshit: may neym iz Aziz. Yaxshi urinding, davom etamiz!"],
+      "right": "Ofarin, to‘g‘ri eshitdim!",
+      "wrong": "Yaxshi urinish! Yana bir bor ayt.",
+      "answerMode": "voice",
+      "pronounce": "phrase-3",
+      "english": [{ "word": "My name is Aziz", "say": "may neym iz Aziz" }]
+    },
+    {
+      "kind": "write",
+      "id": "phrase-4-show",
+      "text": "Eshit: hau ar yu. Bu qalaysan degani.",
+      "chalk": [
+        { "op": "write", "id": "phrase-4-big", "x": 24, "y": 239, "text": "How are you?", "size": "m" },
+        { "op": "write", "id": "phrase-4-ex", "x": 24, "y": 350, "text": "qalaysan", "size": "m", "color": "yellow" }
+      ],
+      "english": [{ "word": "How are you", "say": "hau ar yu" }]
+    },
+    {
+      "kind": "ask",
+      "id": "phrase-4-say",
+      "text": "Navbat senda, baland ayt: hau ar yu!",
+      "expect": { "kind": "phrase", "answer": "How are you", "accept": ["how are you", "how are u", "hau ar yu"], "prompt": "Ovoz chiqarib ayt…" },
+      "hints": ["Qani, birga aytamiz: hau ar yu.", "Sekin eshit: hau ar yu. Yaxshi urinding, davom etamiz!"],
+      "right": "Barakalla, juda aniq!",
+      "wrong": "Yaxshi urinish! Yana bir bor ayt.",
+      "answerMode": "voice",
+      "pronounce": "phrase-4",
+      "english": [{ "word": "How are you", "say": "hau ar yu" }]
+    },
+    {
+      "kind": "say",
+      "id": "bye",
+      "text": "Ofarin! Endi suhbat bo‘limida bu gaplarni ishlatasan.",
+      "emotion": "excited",
+      "gesture": "celebrate",
+      "cue": "celebrate",
+      "look": "learner"
+    }
+  ]
+}

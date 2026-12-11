@@ -52,6 +52,7 @@ export function safeStep(step: Step, st?: Pick<StepState, "flagged">): Step {
   };
   switch (step.kind) {
     case "pause":
+    case "converse": // only from bundled scripts; its lines are fixed and checked by the lesson tests
       return step;
     case "say":
       return { ...step, text: say(step.text), ...(step.chalk ? { chalk: safeChalk(step.chalk) } : {}) };
@@ -199,6 +200,7 @@ function cannedStep(step: Step): Step {
   const c = cannedSpoken;
   switch (step.kind) {
     case "pause":
+    case "converse":
       return step;
     case "say":
       return { ...step, text: c(step.text) };

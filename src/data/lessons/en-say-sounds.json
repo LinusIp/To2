@@ -1,0 +1,164 @@
+{
+  "id": "path-en-say-sounds",
+  "skillId": "en-alphabet",
+  "title": "Qiyin tovushlar: th, w, h",
+  "skills": ["en-alphabet"],
+  "steps": [
+    {
+      "kind": "say",
+      "id": "hello",
+      "text": "Salom, men {tutor}! Bugun o‘zbek tilida yo‘q tovushlarni mashq qilamiz.",
+      "emotion": "happy",
+      "gesture": "wave",
+      "cue": "wave",
+      "look": "learner"
+    },
+    {
+      "kind": "say",
+      "id": "how",
+      "text": "Ular qiyin, lekin sen uddalaysan!",
+      "emotion": "encouraging",
+      "gesture": "nod",
+      "look": "learner"
+    },
+    {
+      "kind": "write",
+      "id": "sound-th-show",
+      "text": "Eshit: think, ya’ni o‘ylamoq. Til uchi tishlar orasida, havo sekin chiqadi.",
+      "chalk": [
+        { "op": "erase", "target": "all" },
+        { "op": "write", "id": "sound-th-big", "x": 24, "y": 21, "text": "think", "size": "m" },
+        { "op": "write", "id": "sound-th-ex", "x": 24, "y": 130, "text": "o‘ylamoq", "size": "m", "color": "yellow" }
+      ],
+      "english": [{ "word": "think", "say": "think" }]
+    },
+    {
+      "kind": "ask",
+      "id": "sound-th-say",
+      "text": "Endi sen ayt: think!",
+      "expect": { "kind": "phrase", "answer": "think", "accept": ["think", "thing", "thin"], "prompt": "Ovoz chiqarib ayt…" },
+      "hints": ["Qani, birga aytamiz: think.", "Sekin eshit: think. Yaxshi urinding, davom etamiz!"],
+      "right": "Barakalla, juda aniq!",
+      "wrong": "Yaxshi urinish! Yana bir bor ayt.",
+      "answerMode": "voice",
+      "pronounce": "sound-th",
+      "distractors": [
+        {
+          "answer": "sink",
+          "misconception": "near-miss-sound",
+          "feedback": "Juda yaqin! Til uchini tishlaring orasiga qo‘y va sekin puflab ayt: th."
+        },
+        {
+          "answer": "tink",
+          "misconception": "near-miss-sound",
+          "feedback": "Juda yaqin! Til uchini tishlaring orasiga qo‘y va sekin puflab ayt: th."
+        }
+      ],
+      "english": [{ "word": "think", "say": "think" }]
+    },
+    {
+      "kind": "write",
+      "id": "sound-w-show",
+      "text": "Eshit: uoter, ya’ni suv. w — lablar yumaloq, v — tish pastki labda.",
+      "chalk": [
+        { "op": "write", "id": "sound-w-big", "x": 24, "y": 239, "text": "water", "size": "m" },
+        { "op": "write", "id": "sound-w-ex", "x": 24, "y": 348, "text": "suv", "size": "m", "color": "yellow" }
+      ],
+      "english": [{ "word": "water", "say": "uoter" }]
+    },
+    {
+      "kind": "ask",
+      "id": "sound-w-say",
+      "text": "Navbat senda, baland ayt: uoter!",
+      "expect": { "kind": "phrase", "answer": "water", "accept": ["water", "woter", "uoter", "wota"], "prompt": "Ovoz chiqarib ayt…" },
+      "hints": ["Qani, birga aytamiz: uoter.", "Sekin eshit: uoter. Yaxshi urinding, davom etamiz!"],
+      "right": "Zo‘r, xuddi inglizlardek!",
+      "wrong": "Yaxshi urinish! Yana bir bor ayt.",
+      "answerMode": "voice",
+      "pronounce": "sound-w",
+      "distractors": [
+        {
+          "answer": "voter",
+          "misconception": "near-miss-sound",
+          "feedback": "Juda yaqin! Lablaringni u deganday yumaloq qil, tishing labga tegmasin: uoter."
+        },
+        {
+          "answer": "vater",
+          "misconception": "near-miss-sound",
+          "feedback": "Juda yaqin! Lablaringni u deganday yumaloq qil, tishing labga tegmasin: uoter."
+        }
+      ],
+      "english": [{ "word": "water", "say": "uoter" }]
+    },
+    {
+      "kind": "write",
+      "id": "sound-short-a-show",
+      "text": "Eshit: ket, ya’ni mushuk. Bu tovush a bilan e o‘rtasida.",
+      "chalk": [
+        { "op": "erase", "target": "all" },
+        { "op": "write", "id": "sound-short-a-big", "x": 24, "y": 21, "text": "cat", "size": "m" },
+        { "op": "write", "id": "sound-short-a-ex", "x": 24, "y": 130, "text": "mushuk", "size": "m", "color": "yellow" }
+      ],
+      "english": [{ "word": "cat", "say": "ket" }]
+    },
+    {
+      "kind": "ask",
+      "id": "sound-short-a-say",
+      "text": "Endi sen ayt: ket!",
+      "expect": { "kind": "phrase", "answer": "cat", "accept": ["cat", "ket", "kaet"], "prompt": "Ovoz chiqarib ayt…" },
+      "hints": ["Qani, birga aytamiz: ket.", "Sekin eshit: ket. Yaxshi urinding, davom etamiz!"],
+      "right": "Ofarin, to‘g‘ri eshitdim!",
+      "wrong": "Yaxshi urinish! Yana bir bor ayt.",
+      "answerMode": "voice",
+      "pronounce": "sound-short-a",
+      "distractors": [
+        { "answer": "kat", "misconception": "near-miss-sound", "feedback": "Juda yaqin! Og‘zingni kengroq och, a bilan e o‘rtasida: ket." },
+        { "answer": "kot", "misconception": "near-miss-sound", "feedback": "Juda yaqin! Og‘zingni kengroq och, a bilan e o‘rtasida: ket." }
+      ],
+      "english": [{ "word": "cat", "say": "ket" }]
+    },
+    {
+      "kind": "write",
+      "id": "sound-h-show",
+      "text": "Eshit: hellou, ya’ni salom. h — yumshoq, xuddi oynaga puflaganday.",
+      "chalk": [
+        { "op": "write", "id": "sound-h-big", "x": 24, "y": 239, "text": "hello", "size": "m" },
+        { "op": "write", "id": "sound-h-ex", "x": 24, "y": 348, "text": "salom", "size": "m", "color": "yellow" }
+      ],
+      "english": [{ "word": "hello", "say": "hellou" }]
+    },
+    {
+      "kind": "ask",
+      "id": "sound-h-say",
+      "text": "Navbat senda, baland ayt: hellou!",
+      "expect": { "kind": "phrase", "answer": "hello", "accept": ["hello", "helo", "hallo", "hellou"], "prompt": "Ovoz chiqarib ayt…" },
+      "hints": ["Qani, birga aytamiz: hellou.", "Sekin eshit: hellou. Yaxshi urinding, davom etamiz!"],
+      "right": "Barakalla, juda aniq!",
+      "wrong": "Yaxshi urinish! Yana bir bor ayt.",
+      "answerMode": "voice",
+      "pronounce": "sound-h",
+      "distractors": [
+        {
+          "answer": "xello",
+          "misconception": "near-miss-sound",
+          "feedback": "Juda yaqin! Bu yumshoq h, tomoqdan emas: issiq havo pufla, hellou."
+        },
+        {
+          "answer": "ello",
+          "misconception": "near-miss-sound",
+          "feedback": "Juda yaqin! Bu yumshoq h, tomoqdan emas: issiq havo pufla, hellou."
+        }
+      ],
+      "english": [{ "word": "hello", "say": "hellou" }]
+    },
+    {
+      "kind": "say",
+      "id": "bye",
+      "text": "Barakalla! Bu tovushlarni har kuni bir marta takrorlab yur.",
+      "emotion": "excited",
+      "gesture": "celebrate",
+      "cue": "celebrate",
+      "look": "learner"
+    }
+  ]
+}

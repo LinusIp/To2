@@ -38,6 +38,7 @@
 //   validateLessonScript(script)   → content rules (sentence count, ask completeness, chalk validity, board bounds…)
 //   segmentsToScript(segments, m)  → converter from the existing LessonSegment[] format
 //   scriptToSegments(script)       → the reverse, so a script can play on the existing segment player
+import { ConverseStep } from "./converse";
 import { z } from "zod";
 import { BoardCommand, EMOTIONS, Expect, parseBoard, type LessonSegment } from "@/lib/ai/schema";
 import { bbox, isDraw } from "@/lib/board/model";
@@ -131,10 +132,18 @@ export const AskStep = z.object({
   skills: skillTags.optional(),
   distractors: z.array(Distractor).max(6).optional(),
   english: englishList.optional(),
+  /**
+   * A pronunciation ask (English): the id of a PronItem (config/courses/english/pronunciation/items.ts). The runner
+   * checks the spoken answer with checkPronunciation + teacherMove (near-miss → "fix this sound" line, two misses →
+   * the tutor models it and moves on, no penalty) instead of checkAnswer, and the learner may skip it.
+   */
+  pronounce: z.string().trim().regex(/^[a-z0-9-]+$/).max(40).optional(),
 });
 export const PauseStep = z.object({ kind: z.literal("pause"), ms: z.number().int().min(0).max(10_000) });
 
-export const Step = z.discriminatedUnion("kind", [SayStep, WriteStep, AskStep, PauseStep]);
+/** `converse`: a short real conversation in English inside the lesson (src/lib/lesson/converse.ts) */
+export { ConverseStep };
+export const Step = z.discriminatedUnion("kind", [SayStep, WriteStep, AskStep, PauseStep, ConverseStep]);
 export const Steps = z.array(Step).min(1).max(80);
 export const LessonScript = z.object({
   id: z.string().trim().min(1).max(64),
@@ -150,6 +159,7 @@ export type SayStep = z.infer<typeof SayStep>;
 export type WriteStep = z.infer<typeof WriteStep>;
 export type AskStep = z.infer<typeof AskStep>;
 export type PauseStep = z.infer<typeof PauseStep>;
+export type ConverseStepT = z.infer<typeof ConverseStep>;
 export type Distractor = z.infer<typeof Distractor>;
 export type EnglishWord = z.infer<typeof EnglishWord>;
 export type Step = z.infer<typeof Step>;
@@ -290,7 +300,7 @@ const wordRe = (form: string, flags = "iu") =>
 
 /** The English items a step lists (empty for steps without English). */
 export function englishOf(step: Step): EnglishWord[] {
-  return step.kind === "pause" ? [] : step.english ?? [];
+  return step.kind === "pause" || step.kind === "converse" ? [] : (step.english ?? []);
 }
 
 /** How many English items (their spoken forms) a line contains. */
@@ -362,6 +372,13 @@ export function spokenLines(step: Step): { label: string; text: string }[] {
       ];
     case "pause":
       return [];
+    case "converse":
+      // the Uzbek lines the tutor's voice says (the English lines go to the English voice: englishTalkLines)
+      return [
+        { label: "intro", text: step.intro },
+        ...step.turns.map((t, i) => ({ label: `turns[${i}].hint_uz`, text: t.hint_uz })),
+        { label: "outro", text: step.outro },
+      ];
   }
 }
 
@@ -606,6 +623,8 @@ export function scriptToSegments(script: LessonScript): LessonSegment[] {
       (cur.praise ? cur.praise.board : pending).push({ op: "pause", ms: step.ms });
       continue;
     }
+    // a conversation has no segment form (the classic player skips it)
+    if (step.kind === "converse") continue;
     if (step.kind === "write" && !step.text) {
       // only the first text-less write after an ask is the praise's board; later ones lead into the next segment
       if (cur.praise) cur.praise.board.push(...step.chalk);

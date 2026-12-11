@@ -29,6 +29,16 @@ import enPronouns from "./en-pronouns.json";
 import enToBe from "./en-to-be.json";
 import enArticles from "./en-articles.json";
 import enPlurals from "./en-plurals.json";
+import enHaveGot from "./en-have-got.json";
+import enPresentSimple from "./en-present-simple.json";
+import enPresentContinuous from "./en-present-continuous.json";
+import enPastSimple from "./en-past-simple.json";
+import enSayLetters1 from "./en-say-letters-1.json";
+import enSayLetters2 from "./en-say-letters-2.json";
+import enSayLetters3 from "./en-say-letters-3.json";
+import enSaySounds from "./en-say-sounds.json";
+import enSayWords from "./en-say-words.json";
+import enSayPhrases from "./en-say-phrases.json";
 
 const bySkill = (list: LessonScript[]): Record<string, LessonScript> => Object.fromEntries(list.map((s) => [s.skillId, s]));
 
@@ -57,14 +67,32 @@ export const PHYSICS_SCRIPTS: LessonScript[] = [
   loadLessonScript(fizKuch, "fiz-kuch.json"),
 ];
 
-/** The first 5 lessons of the Ingliz tili path, in order (taught in Uzbek; English words carry `english` marks). */
+/** The 9 lessons of the Ingliz tili path, in order (taught in Uzbek; English words carry `english` marks). */
 export const ENGLISH_SCRIPTS: LessonScript[] = [
   loadLessonScript(enAlphabet, "en-alphabet.json"),
   loadLessonScript(enPronouns, "en-pronouns.json"),
   loadLessonScript(enToBe, "en-to-be.json"),
   loadLessonScript(enArticles, "en-articles.json"),
   loadLessonScript(enPlurals, "en-plurals.json"),
+  loadLessonScript(enHaveGot, "en-have-got.json"),
+  loadLessonScript(enPresentSimple, "en-present-simple.json"),
+  loadLessonScript(enPresentContinuous, "en-present-continuous.json"),
+  loadLessonScript(enPastSimple, "en-past-simple.json"),
 ];
+
+/**
+ * "Talaffuz": the pronunciation units (say it aloud, letter by letter, checked by checkPronunciation). Their skill is
+ * en-alphabet (mastery), so they are found by their own unit id: /lesson/en-say-letters-1 …
+ */
+export const PRONUNCIATION_SCRIPTS: LessonScript[] = [
+  loadLessonScript(enSayLetters1, "en-say-letters-1.json"),
+  loadLessonScript(enSayLetters2, "en-say-letters-2.json"),
+  loadLessonScript(enSayLetters3, "en-say-letters-3.json"),
+  loadLessonScript(enSaySounds, "en-say-sounds.json"),
+  loadLessonScript(enSayWords, "en-say-words.json"),
+  loadLessonScript(enSayPhrases, "en-say-phrases.json"),
+];
+export const PRONUNCIATION_UNIT_IDS = PRONUNCIATION_SCRIPTS.map((s) => s.id.replace(/^path-/, ""));
 
 /** The path lessons by curriculum id. */
 export const SUBJECT_PATH_SCRIPTS: Record<string, LessonScript[]> = {
@@ -79,6 +107,7 @@ export const LESSON_SCRIPTS: Record<string, LessonScript> = {
   ...DEMO_SCRIPTS,
   ...bySkill(PHYSICS_SCRIPTS),
   ...bySkill(ENGLISH_SCRIPTS),
+  ...Object.fromEntries(PRONUNCIATION_SCRIPTS.map((s) => [s.id.replace(/^path-/, ""), s])),
 };
 
 /** The bundled script for a skill, or undefined (no "nearest lesson" guessing: the runner decides the fallback). */

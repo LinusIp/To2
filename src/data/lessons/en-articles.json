@@ -379,6 +379,77 @@
       ]
     },
     {
+      "kind": "converse",
+      "id": "er-talk",
+      "intro": "Endi sumkangda nima borligini inglizcha aytib ber!",
+      "goal_uz": "Bola narsalarni a, an, the bilan aytadi.",
+      "level": "pre-A1",
+      "vocabulary": ["a", "an", "the", "pen", "book", "bag", "apple", "egg", "orange", "banana", "sun", "moon", "sky", "I have", "yes", "no"],
+      "turns": [
+        {
+          "id": "bag",
+          "ask": { "en": "What is in your bag?", "say": "uot iz in yor beg?", "uz": "Sumkangda nima bor?" },
+          "accept": ["a {any}", "an {any}", "i have a {any}", "{any}"],
+          "traps": [],
+          "react": { "en": "A {any|book}! Cool.", "say": "e {any|buk}! kul.", "uz": "Zo‘r!" },
+          "hint_uz": "Bitta narsani e bilan ayt: e pen, e buk.",
+          "starters": ["A pen.", "A book.", "I have a pen."],
+          "model": { "en": "A pen and a book.", "say": "e pen end e buk", "uz": "Ruchka va kitob." }
+        },
+        {
+          "id": "fruit",
+          "ask": { "en": "An apple or a banana?", "say": "en epl or e benana?", "uz": "Olmami yoki bananmi?" },
+          "accept": ["an apple", "a banana", "apple", "banana"],
+          "traps": [
+            {
+              "said": "a apple",
+              "mistake": "a-before-vowel",
+              "recast": {
+                "en": "Oh, an apple! An before a, e, i, o, u.",
+                "say": "ou, en epl! en — unli oldidan.",
+                "uz": "Ha, olma! Unli oldidan en."
+              },
+              "fix": "An apple."
+            },
+            {
+              "said": "an banana",
+              "mistake": "an-before-consonant",
+              "recast": { "en": "Yes, a banana! Yum.", "say": "yes, e benana! yam.", "uz": "Ha, banan! Mazali." },
+              "fix": "A banana."
+            }
+          ],
+          "react": { "en": "Yum! I like it too.", "say": "yam! ay layk it tu.", "uz": "Mazali! Menga ham yoqadi." },
+          "hint_uz": "Olma unli bilan boshlanadi, shuning uchun en epl.",
+          "starters": ["An apple.", "A banana."],
+          "model": { "en": "An apple, please.", "say": "en epl, pliz", "uz": "Olma, iltimos." }
+        },
+        {
+          "id": "sky",
+          "ask": { "en": "Look up. What is in the sky?", "say": "luk ap. uot iz in ze skay?", "uz": "Tepaga qara. Osmonda nima bor?" },
+          "accept": ["the sun", "the moon", "sun", "moon", "the sky"],
+          "traps": [
+            {
+              "said": "a sun",
+              "mistake": "a-for-unique",
+              "recast": {
+                "en": "Yes, the sun! There is only one sun.",
+                "say": "yes, ze san! zer iz ounli uan san.",
+                "uz": "Ha, quyosh! U bitta, shuning uchun ze."
+              },
+              "fix": "The sun."
+            }
+          ],
+          "react": { "en": "Yes! The sun is hot today.", "say": "yes! ze san iz hot tudey.", "uz": "Ha! Bugun quyosh issiq." },
+          "hint_uz": "Quyosh bitta, shuning uchun ze: ze san.",
+          "starters": ["The sun.", "The moon."],
+          "model": { "en": "The sun.", "say": "ze san", "uz": "Quyosh." }
+        }
+      ],
+      "maxTurns": 6,
+      "success": { "minAnswered": 2, "mustUse": [] },
+      "outro": "Barakalla! Darsga qaytamiz."
+    },
+    {
       "kind": "say",
       "id": "er-bye",
       "text": "Barakalla! Endi sen har bir so‘z oldiga to‘g‘ri yordamchini qo‘ya olasan.",

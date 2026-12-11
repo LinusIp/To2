@@ -2,7 +2,12 @@
 
 Owner's request, 11 Dec 2026: the tutor must hold a real conversation. In the Speaking section, and inside every English lesson "when the lesson comes to that point", it reacts to what the child actually said, recasts mistakes gently, helps when the child is stuck, and then returns to the lesson.
 
-Built so far (mock only, not wired into the app):
+**Wired (phase 2, 11 Dec 2026):** every English lesson ends its practice with a talk (`converse` step) before the goodbye.
+- Runner: `converse` in `src/lib/lesson/runner.ts`. The Uzbek lines use the tutor's voice. The English lines use the English voice (`io.speakEnglish` → `/api/english/say`, Gemini, cached; the caption shows "en — uz"). The answer UI is the voice ask: say it or type it. When the child is stuck, the starters show in the hint sheet, and «Darsga qaytish» leaves the talk.
+- Live AI: `/api/converse` (`src/app/api/converse/route.ts`). It runs only when the script did not expect the answer (`hear()` → unclear). It needs all of these: not MOCK_AI, under 8 turns/min per learner, and today's credits under `DAILY_CAP` (15,000). Each AI turn is logged in `credits_log` as `llm-turn` (7.3 credits). On any failure the script answers instead.
+- Pre-voicing: `talkUzLines()` lists every Uzbek line of a talk, including each recap + outro. `warmLines.ts` includes them.
+
+Built before wiring (mock only):
 
 | File | What it holds |
 |---|---|

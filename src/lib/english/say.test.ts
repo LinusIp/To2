@@ -7,6 +7,8 @@ describe("English say — phrase whitelist", () => {
     expect(cleanPhrase("  I'm   a student. ")).toBe("I'm a student.");
     expect(cleanPhrase("Are you OK?")).toBe("Are you OK?");
     expect(cleanPhrase("I’m")).toBe("I'm");
+    // conversation lines: commas, up to MAX_PHRASE
+    expect(cleanPhrase("Hi, Aziz! Nice to meet you.")).toBe("Hi, Aziz! Nice to meet you.");
   });
   it("rejects anything else", () => {
     for (const bad of ["", "   ", "x".repeat(MAX_PHRASE + 1), "2 + 2", "she/he", "to be — bo", "<script>", "hi; DROP", "Привет", "..."]) expect(cleanPhrase(bad), bad).toBeNull();

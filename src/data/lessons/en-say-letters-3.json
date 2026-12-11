@@ -1,0 +1,243 @@
+{
+  "id": "path-en-say-letters-3",
+  "skillId": "en-alphabet",
+  "title": "Harflarni ayt: S dan Z gacha",
+  "skills": ["en-alphabet"],
+  "steps": [
+    {
+      "kind": "say",
+      "id": "hello",
+      "text": "Salom, men {tutor}! Bugun alifboning oxirgi harflari.",
+      "emotion": "happy",
+      "gesture": "wave",
+      "cue": "wave",
+      "look": "learner"
+    },
+    {
+      "kind": "say",
+      "id": "how",
+      "text": "Bular oxirgi sakkizta, keyin butun alifboni bilasan!",
+      "emotion": "encouraging",
+      "gesture": "nod",
+      "look": "learner"
+    },
+    {
+      "kind": "write",
+      "id": "letter-s-show",
+      "text": "Bu harfning nomi es. Masalan, san, ya’ni quyosh.",
+      "chalk": [
+        { "op": "erase", "target": "all" },
+        { "op": "write", "id": "letter-s-big", "x": 24, "y": 22, "text": "S s", "size": "l" },
+        { "op": "write", "id": "letter-s-ex", "x": 24, "y": 168, "text": "sun — quyosh", "size": "m", "color": "yellow" }
+      ],
+      "english": [{ "word": "S", "say": "es" }]
+    },
+    {
+      "kind": "ask",
+      "id": "letter-s-say",
+      "text": "Endi sen ayt: es!",
+      "expect": { "kind": "phrase", "answer": "S (es)", "accept": ["es", "s", "ess"], "prompt": "Ovoz chiqarib ayt…" },
+      "hints": ["Qani, birga aytamiz: es.", "Sekin eshit: es. Yaxshi urinding, davom etamiz!"],
+      "right": "Barakalla, juda aniq!",
+      "wrong": "Yaxshi urinish! Yana bir bor ayt.",
+      "answerMode": "voice",
+      "pronounce": "letter-s",
+      "distractors": [{ "answer": "se", "misconception": "near-miss-sound", "feedback": "Juda yaqin! Avval e, keyin s: es." }],
+      "english": [{ "word": "S", "say": "es" }]
+    },
+    {
+      "kind": "write",
+      "id": "letter-t-show",
+      "text": "Bu harfning nomi ti. Masalan, ti, ya’ni choy.",
+      "chalk": [
+        { "op": "write", "id": "letter-t-big", "x": 24, "y": 280, "text": "T t", "size": "l" },
+        { "op": "write", "id": "letter-t-ex", "x": 24, "y": 426, "text": "tea — choy", "size": "m", "color": "yellow" }
+      ],
+      "english": [{ "word": "T", "say": "ti" }]
+    },
+    {
+      "kind": "ask",
+      "id": "letter-t-say",
+      "text": "Navbat senda, baland ayt: ti!",
+      "expect": { "kind": "phrase", "answer": "T (ti)", "accept": ["ti", "t", "tee", "tea"], "prompt": "Ovoz chiqarib ayt…" },
+      "hints": ["Qani, birga aytamiz: ti.", "Sekin eshit: ti. Yaxshi urinding, davom etamiz!"],
+      "right": "Zo‘r, xuddi inglizlardek!",
+      "wrong": "Yaxshi urinish! Yana bir bor ayt.",
+      "answerMode": "voice",
+      "pronounce": "letter-t",
+      "distractors": [{ "answer": "te", "misconception": "near-miss-sound", "feedback": "Juda yaqin! Oxiri i bo‘ladi: ti." }],
+      "english": [{ "word": "T", "say": "ti" }]
+    },
+    {
+      "kind": "write",
+      "id": "letter-u-show",
+      "text": "Bu harfning nomi yu. Masalan, ambrella, ya’ni soyabon.",
+      "chalk": [
+        { "op": "erase", "target": "all" },
+        { "op": "write", "id": "letter-u-big", "x": 24, "y": 22, "text": "U u", "size": "l" },
+        { "op": "write", "id": "letter-u-ex", "x": 24, "y": 168, "text": "umbrella — soyabon", "size": "m", "color": "yellow" }
+      ],
+      "english": [{ "word": "U", "say": "yu" }]
+    },
+    {
+      "kind": "ask",
+      "id": "letter-u-say",
+      "text": "Endi sen ayt: yu!",
+      "expect": { "kind": "phrase", "answer": "U (yu)", "accept": ["yu", "you", "yoo"], "prompt": "Ovoz chiqarib ayt…" },
+      "hints": ["Qani, birga aytamiz: yu.", "Sekin eshit: yu. Yaxshi urinding, davom etamiz!"],
+      "right": "Ofarin, to‘g‘ri eshitdim!",
+      "wrong": "Yaxshi urinish! Yana bir bor ayt.",
+      "answerMode": "voice",
+      "pronounce": "letter-u",
+      "distractors": [{ "answer": "u", "misconception": "near-miss-sound", "feedback": "Juda yaqin! Bu harf yu deb o‘qiladi, u emas: yu." }],
+      "english": [{ "word": "U", "say": "yu" }]
+    },
+    {
+      "kind": "write",
+      "id": "letter-v-show",
+      "text": "Bu harfning nomi vi. Masalan, ven, ya’ni furgon.",
+      "chalk": [
+        { "op": "write", "id": "letter-v-big", "x": 24, "y": 278, "text": "V v", "size": "l" },
+        { "op": "write", "id": "letter-v-ex", "x": 24, "y": 424, "text": "van — furgon", "size": "m", "color": "yellow" }
+      ],
+      "english": [{ "word": "V", "say": "vi" }]
+    },
+    {
+      "kind": "ask",
+      "id": "letter-v-say",
+      "text": "Navbat senda, baland ayt: vi!",
+      "expect": { "kind": "phrase", "answer": "V (vi)", "accept": ["vi", "v", "vee"], "prompt": "Ovoz chiqarib ayt…" },
+      "hints": ["Qani, birga aytamiz: vi.", "Sekin eshit: vi. Yaxshi urinding, davom etamiz!"],
+      "right": "Barakalla, juda aniq!",
+      "wrong": "Yaxshi urinish! Yana bir bor ayt.",
+      "answerMode": "voice",
+      "pronounce": "letter-v",
+      "distractors": [{ "answer": "ve", "misconception": "near-miss-sound", "feedback": "Juda yaqin! Oxiri i bo‘ladi: vi." }],
+      "english": [{ "word": "V", "say": "vi" }]
+    },
+    {
+      "kind": "write",
+      "id": "letter-w-show",
+      "text": "Bu harfning nomi dabl yu. Masalan, uoter, ya’ni suv.",
+      "chalk": [
+        { "op": "erase", "target": "all" },
+        { "op": "write", "id": "letter-w-big", "x": 24, "y": 22, "text": "W w", "size": "l" },
+        { "op": "write", "id": "letter-w-ex", "x": 24, "y": 168, "text": "water — suv", "size": "m", "color": "yellow" }
+      ],
+      "english": [{ "word": "W", "say": "dabl yu" }]
+    },
+    {
+      "kind": "ask",
+      "id": "letter-w-say",
+      "text": "Endi sen ayt: dabl yu!",
+      "expect": {
+        "kind": "phrase",
+        "answer": "W (dabl yu)",
+        "accept": ["dabl yu", "w", "double you", "double u", "dablyu"],
+        "prompt": "Ovoz chiqarib ayt…"
+      },
+      "hints": ["Qani, birga aytamiz: dabl yu.", "Sekin eshit: dabl yu. Yaxshi urinding, davom etamiz!"],
+      "right": "Zo‘r, xuddi inglizlardek!",
+      "wrong": "Yaxshi urinish! Yana bir bor ayt.",
+      "answerMode": "voice",
+      "pronounce": "letter-w",
+      "distractors": [
+        { "answer": "ve", "misconception": "near-miss-sound", "feedback": "Juda yaqin! Bu harf dabl yu deb o‘qiladi, ya’ni ikkita yu." },
+        {
+          "answer": "dubl ve",
+          "misconception": "near-miss-sound",
+          "feedback": "Juda yaqin! Bu harf dabl yu deb o‘qiladi, ya’ni ikkita yu."
+        }
+      ],
+      "english": [{ "word": "W", "say": "dabl yu" }]
+    },
+    {
+      "kind": "write",
+      "id": "letter-x-show",
+      "text": "Bu harfning nomi eks. Masalan, boks, ya’ni quti.",
+      "chalk": [
+        { "op": "write", "id": "letter-x-big", "x": 24, "y": 278, "text": "X x", "size": "l" },
+        { "op": "write", "id": "letter-x-ex", "x": 24, "y": 424, "text": "box — quti", "size": "m", "color": "yellow" }
+      ],
+      "english": [{ "word": "X", "say": "eks" }]
+    },
+    {
+      "kind": "ask",
+      "id": "letter-x-say",
+      "text": "Navbat senda, baland ayt: eks!",
+      "expect": { "kind": "phrase", "answer": "X (eks)", "accept": ["eks", "x", "ex", "ecks"], "prompt": "Ovoz chiqarib ayt…" },
+      "hints": ["Qani, birga aytamiz: eks.", "Sekin eshit: eks. Yaxshi urinding, davom etamiz!"],
+      "right": "Ofarin, to‘g‘ri eshitdim!",
+      "wrong": "Yaxshi urinish! Yana bir bor ayt.",
+      "answerMode": "voice",
+      "pronounce": "letter-x",
+      "distractors": [
+        { "answer": "iks", "misconception": "near-miss-sound", "feedback": "Juda yaqin! Bu harf eks deb o‘qiladi, iks emas: eks." },
+        { "answer": "ks", "misconception": "near-miss-sound", "feedback": "Juda yaqin! Bu harf eks deb o‘qiladi, iks emas: eks." }
+      ],
+      "english": [{ "word": "X", "say": "eks" }]
+    },
+    {
+      "kind": "write",
+      "id": "letter-y-show",
+      "text": "Bu harfning nomi uay. Masalan, yes, ya’ni ha.",
+      "chalk": [
+        { "op": "erase", "target": "all" },
+        { "op": "write", "id": "letter-y-big", "x": 24, "y": 22, "text": "Y y", "size": "l" },
+        { "op": "write", "id": "letter-y-ex", "x": 24, "y": 168, "text": "yes — ha", "size": "m", "color": "yellow" }
+      ],
+      "english": [{ "word": "Y", "say": "uay" }]
+    },
+    {
+      "kind": "ask",
+      "id": "letter-y-say",
+      "text": "Endi sen ayt: uay!",
+      "expect": { "kind": "phrase", "answer": "Y (uay)", "accept": ["uay", "y", "why", "wai", "way", "vay"], "prompt": "Ovoz chiqarib ayt…" },
+      "hints": ["Qani, birga aytamiz: uay.", "Sekin eshit: uay. Yaxshi urinding, davom etamiz!"],
+      "right": "Barakalla, juda aniq!",
+      "wrong": "Yaxshi urinish! Yana bir bor ayt.",
+      "answerMode": "voice",
+      "pronounce": "letter-y",
+      "distractors": [
+        { "answer": "igrek", "misconception": "near-miss-sound", "feedback": "Juda yaqin! Bu harf uay deb o‘qiladi: u, keyin ay." },
+        { "answer": "ye", "misconception": "near-miss-sound", "feedback": "Juda yaqin! Bu harf uay deb o‘qiladi: u, keyin ay." }
+      ],
+      "english": [{ "word": "Y", "say": "uay" }]
+    },
+    {
+      "kind": "write",
+      "id": "letter-z-show",
+      "text": "Bu harfning nomi zed. Masalan, zu, ya’ni hayvonot bog‘i.",
+      "chalk": [
+        { "op": "write", "id": "letter-z-big", "x": 24, "y": 278, "text": "Z z", "size": "l" },
+        { "op": "write", "id": "letter-z-ex", "x": 24, "y": 424, "text": "zoo — hayvonot bog‘i", "size": "m", "color": "yellow" }
+      ],
+      "english": [{ "word": "Z", "say": "zed" }]
+    },
+    {
+      "kind": "ask",
+      "id": "letter-z-say",
+      "text": "Navbat senda, baland ayt: zed!",
+      "expect": { "kind": "phrase", "answer": "Z (zed)", "accept": ["zed", "z", "zee", "zi"], "prompt": "Ovoz chiqarib ayt…" },
+      "hints": ["Qani, birga aytamiz: zed.", "Sekin eshit: zed. Yaxshi urinding, davom etamiz!"],
+      "right": "Zo‘r, xuddi inglizlardek!",
+      "wrong": "Yaxshi urinish! Yana bir bor ayt.",
+      "answerMode": "voice",
+      "pronounce": "letter-z",
+      "distractors": [
+        { "answer": "ze", "misconception": "near-miss-sound", "feedback": "Juda yaqin! Bu harf zed yoki zi deb o‘qiladi: zed." },
+        { "answer": "zet", "misconception": "near-miss-sound", "feedback": "Juda yaqin! Bu harf zed yoki zi deb o‘qiladi: zed." }
+      ],
+      "english": [{ "word": "Z", "say": "zed" }]
+    },
+    {
+      "kind": "say",
+      "id": "bye",
+      "text": "Ofarin, endi butun ingliz alifbosini ayta olasan!",
+      "emotion": "excited",
+      "gesture": "celebrate",
+      "cue": "celebrate",
+      "look": "learner"
+    }
+  ]
+}
