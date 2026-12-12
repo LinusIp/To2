@@ -2400,3 +2400,7 @@ Branch `worktree-agent-aac15f0da3e73f7a3` (base `claude/start-3e8a21`, merged up
 ## 🇬🇧 Smoother English lessons live 7af3e24 (orchestrator, 12 Dec 2026)
 - From english-scripts (402144a + 7af3e24): bridged steps, every tutor sentence linked to the one before (flow.test.ts rule 6: 100 of 559 sentences flagged before, 0 now), captions held through the pause, teacher pace, less silent chalk. Dry run ✔, deploy ✔, /version 7af3e24, English pages 200.
 - Voicing still on hold: the final text of the 5 rewritten lessons costs ≈ 43,203 credits (production dry run), on top of 682.5 already spent, over the owner's 40,550. Lessons remain captions-only.
+
+## 🔊 English lessons voiced, live b5882cc (orchestrator, 12 Dec 2026)
+- All 439 lines of the 5 rewritten English lessons (alphabet, pronouns, to-be, articles, plurals) warmed in speaking-buddy's voice (Mirzaev, lison-v2), one line at a time (`--parallel=1 --pending-checks=15`): 41,025 credits total since 11 Dec, inside the owner's 43,900. Dry run afterwards: 0 not cached.
+- VOICED_ENGLISH_LESSONS lists the 5; the 4 new lessons and 6 drills stay captions-only (not approved). Not heard on a real phone yet.
