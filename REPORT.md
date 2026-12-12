@@ -2396,3 +2396,7 @@ Branch `worktree-agent-aac15f0da3e73f7a3` (base `claude/start-3e8a21`, merged up
 - Owner decisions: docs in `docs/english/`. Release run 48830859852 (dry run) ✔, deploy 48831277169 ✔, /version c2d1e5d, lesson pages 200.
 - Voicing (owner approved up to 40,550 credits for the 5 rewritten lessons): stopped after 682.5 credits / 5 of 439 lines. VoiceLab lison-v2 was slower than the 45 s + 80 s wait, so lines came back `v2-pending` and re-requests were billed again. Lessons play captions-only (VOICED_ENGLISH_LESSONS empty). Retry when VoiceLab is fast, one line at a time.
 - Not checked on a real phone yet: low board rows, fps on a cheap Android, the Talaffuz list and the listen/heard/skip bar, mic → transcript → word marks.
+
+## 🇬🇧 Smoother English lessons live 7af3e24 (orchestrator, 12 Dec 2026)
+- From english-scripts (402144a + 7af3e24): bridged steps, every tutor sentence linked to the one before (flow.test.ts rule 6: 100 of 559 sentences flagged before, 0 now), captions held through the pause, teacher pace, less silent chalk. Dry run ✔, deploy ✔, /version 7af3e24, English pages 200.
+- Voicing still on hold: the final text of the 5 rewritten lessons costs ≈ 43,203 credits (production dry run), on top of 682.5 already spent, over the owner's 40,550. Lessons remain captions-only.
