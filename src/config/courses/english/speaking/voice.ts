@@ -42,7 +42,8 @@ export const speakingVoiced = (unitId: string) => VOICED_SPEAKING_UNITS.has(unit
 // The rewritten English lessons are not voiced in his voice yet (≈ 14,100 new characters ≈ 21,200 credits on
 // lison-v2, docs/english/rig-swap.md). Until the owner approves that spend they play captions-only, so no lesson
 // line is synthesised live. Add a lesson's skill id here once its lines are warmed.
-export const VOICED_ENGLISH_LESSONS: ReadonlySet<string> = new Set<string>();
+// 12 Dec 2026: the 5 rewritten lessons are warmed in his voice (owner approved 43,900 credits; 41,025 spent, all 439 lines stored).
+export const VOICED_ENGLISH_LESSONS: ReadonlySet<string> = new Set<string>(["en-alphabet", "en-pronouns", "en-to-be", "en-articles", "en-plurals"]);
 
 /** true = this English lesson's lines are voiced in the speaking tutor's voice; false = captions-only */
 export const englishLessonVoiced = (skillId: string) => VOICED_ENGLISH_LESSONS.has(skillId);
