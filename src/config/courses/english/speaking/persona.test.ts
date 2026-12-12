@@ -23,10 +23,11 @@ describe("one English teacher (owner, 11 Dec 2026)", () => {
     expect(lessonCharacter("lola").id).toBe("lola");
     expect(lessonCharacter(undefined).id).toBe(CHARACTERS[0].id);
   });
-  it("only the 5 warmed English lessons play his voice; the rest stay captions-only (no live TTS spend)", () => {
-    expect([...VOICED_ENGLISH_LESSONS].sort()).toEqual(["en-alphabet", "en-articles", "en-plurals", "en-pronouns", "en-to-be"]);
+  it("only the warmed English lessons (5 lessons + 6 drills) play his voice; the rest stay captions-only (no live TTS spend)", () => {
+    expect(VOICED_ENGLISH_LESSONS.size).toBe(11);
     expect(englishLessonVoiced("en-to-be")).toBe(true);
     expect(englishLessonVoiced("en-past-simple")).toBe(false);
-    expect(englishLessonVoiced("en-say-letters-1")).toBe(false);
+    expect(englishLessonVoiced("en-say-letters-1")).toBe(true);
+    expect(englishLessonVoiced("en-have-got")).toBe(false);
   });
 });

@@ -2404,3 +2404,8 @@ Branch `worktree-agent-aac15f0da3e73f7a3` (base `claude/start-3e8a21`, merged up
 ## 🔊 English lessons voiced, live b5882cc (orchestrator, 12 Dec 2026)
 - All 439 lines of the 5 rewritten English lessons (alphabet, pronouns, to-be, articles, plurals) warmed in speaking-buddy's voice (Mirzaev, lison-v2), one line at a time (`--parallel=1 --pending-checks=15`): 41,025 credits total since 11 Dec, inside the owner's 43,900. Dry run afterwards: 0 not cached.
 - VOICED_ENGLISH_LESSONS lists the 5; the 4 new lessons and 6 drills stay captions-only (not approved). Not heard on a real phone yet.
+
+## 🔊 Pronunciation drills voiced (orchestrator, 12 Dec 2026)
+- Daily HARD_CAP raised 60k → 100k (owner, live aa8df08): drill voicing + live answers had passed 60k and new lines fell to captions-only.
+- All 588 lines of the 6 drills (en-say-*) warmed in speaking-buddy's voice: 37,293 credits (owner approved ~40,400). Laptop network dropped twice; the loop now waits and retries. English warm spend since 11 Dec: 78,318.
+- VOICED_ENGLISH_LESSONS now lists 11 (5 lessons + 6 drills). The 4 new lessons (≈ 34,500) stay captions-only.
