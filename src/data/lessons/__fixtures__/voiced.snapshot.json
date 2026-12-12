@@ -18,7 +18,7 @@
    {
     "kind": "say",
     "id": "ea-hook",
-    "text": "Telefoningdagi klaviaturani eslaysanmi? Undagi harflar aynan ingliz alifbosi!",
+    "text": "Shu harflarni sen har kuni ko‘rasan: telefoningdagi klaviaturani eslaysanmi? Undagi harflar aynan ingliz alifbosi!",
     "emotion": "excited",
     "gesture": "encourage",
     "look": "learner"
@@ -62,7 +62,7 @@
    {
     "kind": "write",
     "id": "ea-board",
-    "text": "Shu yigirma olti harf klaviaturangda ham bor, mana ular. Ko‘zing bilan bir qarab chiq."
+    "text": "Shu yigirma olti harf klaviaturangda ham bor, mana ular. Ularni ko‘zing bilan bir qarab chiq."
    },
    {
     "kind": "write",
@@ -117,7 +117,7 @@
    {
     "kind": "ask",
     "id": "ea-ask-a",
-    "text": "Men ey deyman. Bu qaysi harf?",
+    "text": "Shu uchta harfni sinab ko‘ramiz: men ey deyman. Bu qaysi harf?",
     "expect": {
      "kind": "choice",
      "answer": "A",
@@ -267,7 +267,7 @@
    {
     "kind": "write",
     "id": "ea-spell",
-    "text": "Demak, uchta ayyor harfning nomini bilasan, endi ulardan so‘z yasaymiz. Men harflarni aytaman, sen so‘zni topasan."
+    "text": "Demak, uchta ayyor harfning nomini bilasan, endi ulardan so‘z yasaymiz. Buning uchun men harflarni aytaman, sen esa so‘zni topasan."
    },
    {
     "kind": "ask",
@@ -341,7 +341,7 @@
    {
     "kind": "write",
     "id": "ea-dlg",
-    "text": "Doskani tozalab, kichik sahna ko‘ramiz: Malika yangi sinfdoshi Alidan ismini so‘rayapti. Ali uni harflab beradi."
+    "text": "Doskani tozalab, shu harf kerak bo‘ladigan kichik sahna ko‘ramiz: Malika yangi sinfdoshi Alidan ismini so‘rayapti. Ali esa ismini harflab beradi."
    },
    {
     "kind": "ask",
@@ -433,7 +433,7 @@
    {
     "kind": "ask",
     "id": "ea-ask-tea",
-    "text": "Doskadagi harflar: ti-i-ey. Qaysi so‘z chiqadi?",
+    "text": "Shu harf bilan boshlanadigan so‘z doskada: ti-i-ey. Qaysi so‘z chiqadi?",
     "expect": {
      "kind": "choice",
      "answer": "tea",
@@ -593,7 +593,7 @@
    {
     "kind": "converse",
     "id": "ea-talk",
-    "intro": "Mashqni tugatding, endi men bilan inglizcha gaplash! Ismingni harflab berasan.",
+    "intro": "Mashqni tugatding, endi men bilan inglizcha gaplash! Men ismingni so‘rayman, sen esa uni harflab berasan.",
     "goal_uz": "Bola ismini aytadi va uni ingliz harflari nomi bilan harflaydi.",
     "level": "pre-A1",
     "vocabulary": [
@@ -890,7 +890,7 @@
    {
     "kind": "ask",
     "id": "er-ask-the",
-    "text": "Oy bitta, hammaga tanish. Qaysi so‘z keladi?",
+    "text": "Xuddi quyoshdek, oy ham bitta va hammaga tanish. Qaysi so‘z keladi?",
     "expect": {
      "kind": "choice",
      "answer": "the",
@@ -956,7 +956,7 @@
    {
     "kind": "ask",
     "id": "er-ask-ball",
-    "text": "Bekzodda yangi to‘p bor: bo‘sh joy, bol. Nima qo‘yasan?",
+    "text": "Bu safar Bekzodda yangi to‘p bor: bo‘sh joy, bol. Nima qo‘yasan?",
     "expect": {
      "kind": "choice",
      "answer": "a",
@@ -1020,7 +1020,7 @@
    {
     "kind": "ask",
     "id": "er-ask-dlg",
-    "text": "Malika ruchka ko‘rsatyapti. Aziz nima deydi: it iz, bo‘sh joy, pen?",
+    "text": "Mana, Malika ruchka ko‘rsatyapti. Aziz nima deydi: it iz, bo‘sh joy, pen?",
     "expect": {
      "kind": "choice",
      "answer": "a",
@@ -1102,7 +1102,7 @@
    {
     "kind": "say",
     "id": "er-recap2",
-    "text": "Quyosh, oy, sinfdagi eshik kabi yagona narsaga esa ze.",
+    "text": "Lekin quyosh, oy, sinfdagi eshik kabi yagona narsaga ze.",
     "emotion": "neutral",
     "gesture": "nod",
     "look": "board",
@@ -1121,7 +1121,7 @@
    {
     "kind": "ask",
     "id": "er-ask-p1",
-    "text": "Yomg‘ir yog‘yapti, senga bitta zontik kerak: ambrela. Qaysi so‘z?",
+    "text": "Birinchi savolda yomg‘ir yog‘yapti, senga bitta zontik kerak: ambrela. Qaysi so‘z?",
     "expect": {
      "kind": "choice",
      "answer": "an",
@@ -1478,7 +1478,7 @@
    {
     "kind": "say",
     "id": "eh-hook",
-    "text": "Mushuging, velosipeding yoki akang bormi? Inglizchada «bor» deyish uchun ikkita kichkina so‘z kerak.",
+    "text": "Masalan, mushuging, velosipeding yoki akang bormi? Shuni inglizcha aytish uchun ikkita kichkina so‘z kerak.",
     "emotion": "thinking",
     "gesture": "think",
     "look": "learner"
@@ -1521,7 +1521,7 @@
    {
     "kind": "ask",
     "id": "eh-ask-they",
-    "text": "Aziz va Malikaning mushugi bor: zey, bo‘sh joy, got e ket. Nima qo‘yasan?",
+    "text": "Bu gapda Aziz va Malikaning mushugi bor: zey, bo‘sh joy, got e ket. Nima qo‘yasan?",
     "expect": {
      "kind": "choice",
      "answer": "have",
@@ -1626,7 +1626,7 @@
    {
     "kind": "ask",
     "id": "eh-ask-sister",
-    "text": "Malikaning sumkasi bor: Malika, bo‘sh joy, got e beg. Nima qo‘yasan?",
+    "text": "Bu safar Malikaning sumkasi bor: Malika, bo‘sh joy, got e beg. Nima qo‘yasan?",
     "expect": {
      "kind": "choice",
      "answer": "has",
@@ -1685,7 +1685,7 @@
    {
     "kind": "write",
     "id": "eh-am",
-    "text": "Doskani artib, bir sir aytaman. Ay em e ket desang, «men mushukman» degan bo‘lasan!",
+    "text": "Doskani artib, bir sir aytaman. Sir shu: ay em e ket desang, «men mushukman» degan bo‘lasan!",
     "english": [
      {
       "word": "I am a cat",
@@ -1723,7 +1723,7 @@
    {
     "kind": "ask",
     "id": "eh-ask-brother",
-    "text": "Ay, bo‘sh joy, e brazer. Qaysi so‘zlar keladi?",
+    "text": "Gap shunday: ay, bo‘sh joy, e brazer. Qaysi so‘zlar keladi?",
     "expect": {
      "kind": "choice",
      "answer": "have got",
@@ -1897,7 +1897,7 @@
    {
     "kind": "ask",
     "id": "eh-ask-p1",
-    "text": "Dadangning mashinasi bor: may ded, bo‘sh joy, got e kar. Nima qo‘yasan?",
+    "text": "Birinchi savolda dadangning mashinasi bor: may ded, bo‘sh joy, got e kar. Nima qo‘yasan?",
     "expect": {
      "kind": "choice",
      "answer": "has",
@@ -2023,7 +2023,7 @@
    {
     "kind": "ask",
     "id": "eh-ask-p3",
-    "text": "Ayyor savol! Yoshingni aytyapsan: ay, bo‘sh joy, tuelv.",
+    "text": "Ayyor savol! Bu safar yoshingni aytyapsan: ay, bo‘sh joy, tuelv.",
     "expect": {
      "kind": "choice",
      "answer": "am",
@@ -2343,7 +2343,7 @@
    {
     "kind": "write",
     "id": "ed-yesterday",
-    "text": "Kecha inglizcha yesterdey bo‘ladi. Shu so‘zni eshitsang, gap o‘tib ketgan ish haqida.",
+    "text": "O‘sha kecha so‘zi inglizchada yesterdey bo‘ladi. Shu so‘zni eshitsang, gap o‘tib ketgan ish haqida.",
     "english": [
      {
       "word": "yesterday",
@@ -2380,7 +2380,7 @@
    {
     "kind": "write",
     "id": "ed-q1",
-    "text": "Endi sen. Kecha kino ko‘rding, ko‘rmoq esa uoch.",
+    "text": "Endi sen. Doskadagi shu gap kino haqida, ko‘rmoq esa uoch.",
     "english": [
      {
       "word": "watch",
@@ -2454,7 +2454,7 @@
    {
     "kind": "write",
     "id": "ed-sound",
-    "text": "Doskani tozalab, bir sir aytaman: ed har doim ham ed deb o‘qilmaydi. Pleyd, uochd: oxirida d yoki t eshitiladi.",
+    "text": "Doskani tozalab, bir sir aytaman: ed har doim ham ed deb o‘qilmaydi. Masalan, pleyd, uochd: oxirida d yoki t eshitiladi.",
     "english": [
      {
       "word": "played",
@@ -2469,7 +2469,7 @@
    {
     "kind": "write",
     "id": "ed-visited",
-    "text": "Fe’l t bilan tugasa, id eshitiladi. Ui vizitid grenma: buvimnikiga bordik.",
+    "text": "Fe’l t bilan tugasa, id eshitiladi. Masalan, ui vizitid grenma: buvimnikiga bordik.",
     "english": [
      {
       "word": "visited",
@@ -2484,7 +2484,7 @@
    {
     "kind": "write",
     "id": "ed-q2",
-    "text": "Doskani artamiz: o‘tgan yakshanba inglizcha last Sandey. Endi sen: o‘tgan yakshanba dadangga yordam berding.",
+    "text": "Doskani artamiz, endi yana bir vaqt so‘zi: o‘tgan yakshanba inglizcha last Sandey. Endi sen: o‘tgan yakshanba dadangga yordam berding.",
     "english": [
      {
       "word": "last Sunday",
@@ -2588,7 +2588,7 @@
    {
     "kind": "ask",
     "id": "ed-ask-went",
-    "text": "Kecha maktabga bording. Bo‘sh joyga nima qo‘yasan?",
+    "text": "Masalan, kecha maktabga bording. Bo‘sh joyga nima qo‘yasan?",
     "expect": {
      "kind": "choice",
      "answer": "went",
@@ -2654,7 +2654,7 @@
    {
     "kind": "write",
     "id": "ed-had",
-    "text": "Hev ham ayyor fe’l: u hed bo‘ladi. Doskadagi gapni o‘qi: kuning ajoyib o‘tdi!",
+    "text": "Hev ham ayyor fe’l: u hed bo‘ladi. Uni doskadagi gapda o‘qi: kuning ajoyib o‘tdi!",
     "english": [
      {
       "word": "have",
@@ -2669,7 +2669,7 @@
    {
     "kind": "ask",
     "id": "ed-ask-saw",
-    "text": "Kecha ko‘chada mushuk ko‘rding. Bo‘sh joyga nima qo‘yasan?",
+    "text": "Xuddi shunday, kecha ko‘chada mushuk ko‘rding. Bo‘sh joyga nima qo‘yasan?",
     "expect": {
      "kind": "choice",
      "answer": "saw",
@@ -2780,7 +2780,7 @@
    {
     "kind": "write",
     "id": "ed-recap",
-    "text": "Shunday qilib, toza doskaga eng muhimini yozaman: har kungi ish va kechagi ish boshqacha. Ko‘p fe’lga ed, ayyorlarini esa yodlaysan."
+    "text": "Shunday qilib, toza doskaga eng muhimini yozaman: har kungi ish va kechagi ish boshqacha. Shuning uchun ko‘p fe’lga ed qo‘shasan, ayyorlarini esa yodlaysan."
    },
    {
     "kind": "write",
@@ -2955,7 +2955,7 @@
    {
     "kind": "converse",
     "id": "ed-talk",
-    "intro": "Uchala savolni ham yechding, endi men bilan inglizcha gaplash! Kecha nima qilganingni so‘rayman.",
+    "intro": "Uchala savolni ham yechding, endi men bilan inglizcha gaplash! Shu suhbatda kecha nima qilganingni so‘rayman.",
     "goal_uz": "Bola kecha va o‘tgan yakshanba nima qilganini o‘tgan zamon fe’llari bilan aytadi.",
     "level": "A1",
     "vocabulary": [
@@ -3182,7 +3182,7 @@
    {
     "kind": "say",
     "id": "el-hook",
-    "text": "O‘zbekchada ko‘plik uchun lar qo‘shasan: kitoblar. Inglizchada ham shunday sehrli qo‘shimcha bor!",
+    "text": "O‘zbekchada buni bilasan, ko‘plik uchun lar qo‘shasan: kitoblar. Inglizchada ham shunday sehrli qo‘shimcha bor!",
     "emotion": "thinking",
     "gesture": "think",
     "look": "learner"
@@ -3190,7 +3190,7 @@
    {
     "kind": "write",
     "id": "el-s",
-    "text": "Bitta kitob: buk, ko‘p kitob-chi? Oxiriga s qo‘shasan: buks.",
+    "text": "Masalan, bitta kitob: buk, ko‘p kitob-chi? Uning oxiriga s qo‘shasan: buks.",
     "english": [
      {
       "word": "book",
@@ -3286,7 +3286,7 @@
    {
     "kind": "write",
     "id": "el-es",
-    "text": "Doskani tozalab, endi ayyor so‘zlarni ko‘ramiz. Oxiri s, sh, ch yoki eks bo‘lsa, e va s qo‘shasan: boks, boksiz.",
+    "text": "Doskani tozalab, endi ayyor so‘zlarni ko‘ramiz. Ularning oxiri s, sh, ch yoki eks bo‘ladi, shunda e va s qo‘shasan: boks, boksiz.",
     "english": [
      {
       "word": "box",
@@ -3327,7 +3327,7 @@
    {
     "kind": "ask",
     "id": "el-ask-buses",
-    "text": "Ko‘plikda qanday yoziladi?",
+    "text": "Uning ko‘pligi qanday yoziladi?",
     "expect": {
      "kind": "choice",
      "answer": "buses",
@@ -3378,7 +3378,7 @@
    {
     "kind": "say",
     "id": "el-num",
-    "text": "Yana bir sir bor. O‘zbekchada ikkita kitob deysan, ikkita kitoblar emas.",
+    "text": "Yana bir sir bor. Esingdami, o‘zbekchada ikkita kitob deysan, ikkita kitoblar emas.",
     "emotion": "thinking",
     "gesture": "think",
     "look": "learner"
@@ -3466,7 +3466,7 @@
    {
     "kind": "ask",
     "id": "el-ask-dlg",
-    "text": "Aziz uchta tuxum so‘rayapti: sri, bo‘sh joy. Nima deydi?",
+    "text": "Mana, Aziz uchta tuxum so‘rayapti: sri, bo‘sh joy. Nima deydi?",
     "expect": {
      "kind": "choice",
      "answer": "eggs",
@@ -3521,7 +3521,7 @@
    {
     "kind": "write",
     "id": "el-recap",
-    "text": "Shunday qilib, toza doskaga eng muhimini yozaman: ko‘pincha s qo‘shasan. Oxiri s, sh, ch yoki eks bo‘lsa, e va s."
+    "text": "Shunday qilib, toza doskaga eng muhimini yozaman: ko‘pincha s qo‘shasan. Lekin oxiri s, sh, ch yoki eks bo‘lsa, e va s."
    },
    {
     "kind": "write",
@@ -3531,7 +3531,7 @@
    {
     "kind": "ask",
     "id": "el-ask-apples",
-    "text": "Ikkita olma inglizchada qanday?",
+    "text": "Birinchi savol: ikkita olma inglizchada qanday?",
     "expect": {
      "kind": "choice",
      "answer": "apples",
@@ -3692,7 +3692,7 @@
    {
     "kind": "converse",
     "id": "el-talk",
-    "intro": "Uchala savolni ham yechding, endi sanab gaplashamiz! Men so‘rayman, sen inglizcha javob ber.",
+    "intro": "Uchala savolni ham yechding, endi sanab gaplashamiz! Men so‘rayman, sen esa ularni inglizcha sanab ber.",
     "goal_uz": "Bola son bilan ko‘plikdagi so‘zni aytadi: tu buks, sri kets.",
     "level": "pre-A1",
     "vocabulary": [
@@ -3910,7 +3910,7 @@
    {
     "kind": "say",
     "id": "ec-hook",
-    "text": "Tasavvur qil: do‘sting qo‘ng‘iroq qilib, nima qilyapsan deb so‘radi. Sen esa hozir kitob o‘qiyapsan!",
+    "text": "Tasavvur qil: do‘sting qo‘ng‘iroq qilib, nima qilyapsan deb so‘radi. Sen esa aynan shu payt kitob o‘qiyapsan!",
     "emotion": "thinking",
     "gesture": "think",
     "look": "learner"
@@ -3944,12 +3944,12 @@
    {
     "kind": "write",
     "id": "ec-q1",
-    "text": "Endi sen. Hozir futbol o‘ynayapsan, doskadagi gapni to‘ldir."
+    "text": "Endi sen. Shu qoidani doskadagi gapda sinab ko‘r."
    },
    {
     "kind": "ask",
     "id": "ec-ask-am",
-    "text": "Futbol o‘ynayapsan, aynan hozir. Bo‘sh joyga nima qo‘yasan?",
+    "text": "Doskadagi gapda sen aynan hozir futbol o‘ynayapsan. Bo‘sh joyga nima qo‘yasan?",
     "expect": {
      "kind": "choice",
      "answer": "am playing",
@@ -4023,7 +4023,7 @@
    {
     "kind": "write",
     "id": "ec-he",
-    "text": "Akang esa kitob o‘qiyapti: hi iz riding. Endi sen davom et!",
+    "text": "Xuddi shunday, akang kitob o‘qiyapti: hi iz riding. Endi sen davom et!",
     "english": [
      {
       "word": "He is reading",
@@ -4034,7 +4034,7 @@
    {
     "kind": "ask",
     "id": "ec-ask-is",
-    "text": "Singling raqsga tushyapti: shi, bo‘sh joy, densing. Nima qo‘yasan?",
+    "text": "Masalan, singling raqsga tushyapti: shi, bo‘sh joy, densing. Nima qo‘yasan?",
     "expect": {
      "kind": "choice",
      "answer": "is",
@@ -4109,7 +4109,7 @@
    {
     "kind": "ask",
     "id": "ec-ask-are",
-    "text": "Sen va do‘stlaring suzyapsizlar: ui, bo‘sh joy, suiming. Nima qo‘yasan?",
+    "text": "Xuddi shunday, sen va do‘stlaring suzyapsizlar: ui, bo‘sh joy, suiming. Nima qo‘yasan?",
     "expect": {
      "kind": "choice",
      "answer": "are",
@@ -4173,7 +4173,7 @@
    {
     "kind": "write",
     "id": "ec-make",
-    "text": "Doskani artamiz, chunki ayyor fe’llar ham bor. Meyk oxiridagi e tushib qoladi: meyking.",
+    "text": "Doskani artamiz, chunki ayyor fe’llar ham bor. Masalan, meyk oxiridagi e tushib qoladi: meyking.",
     "english": [
      {
       "word": "make",
@@ -4262,7 +4262,7 @@
    {
     "kind": "write",
     "id": "ec-every",
-    "text": "Endi esa doskada joy ochib, farqiga qaraymiz. Har kuni qiladigan ishingda ing yo‘q: ay pley, evri dey.",
+    "text": "Endi esa doskada joy ochib, farqiga qaraymiz. Masalan, har kuni qiladigan ishingda ing yo‘q: ay pley, evri dey.",
     "english": [
      {
       "word": "I play",
@@ -4277,7 +4277,7 @@
    {
     "kind": "write",
     "id": "ec-now",
-    "text": "Aynan hozir o‘ynayotgan bo‘lsang esa: ay em pleying, nau.",
+    "text": "Lekin aynan hozir o‘ynayotgan bo‘lsang: ay em pleying, nau.",
     "english": [
      {
       "word": "I am playing",
@@ -4415,7 +4415,7 @@
    {
     "kind": "write",
     "id": "ec-recap",
-    "text": "Shunday qilib, toza doskaga eng muhimini yozaman: hozirgi ish uchun ikki bo‘lak kerak. Jadvalni bir marta ovoz chiqarib o‘qi."
+    "text": "Shunday qilib, toza doskaga eng muhimini yozaman: hozirgi ish uchun ikki bo‘lak kerak. Shu jadvalni bir marta ovoz chiqarib o‘qi."
    },
    {
     "kind": "write",
@@ -4425,7 +4425,7 @@
    {
     "kind": "ask",
     "id": "ec-ask-p1",
-    "text": "Ukang va singling olma yeyapti: zey, bo‘sh joy, iting. Nima qo‘yasan?",
+    "text": "Birinchi savolda ukang va singling olma yeyapti: zey, bo‘sh joy, iting. Nima qo‘yasan?",
     "expect": {
      "kind": "choice",
      "answer": "are",
@@ -4607,7 +4607,7 @@
    {
     "kind": "converse",
     "id": "ec-talk",
-    "intro": "Mashqni tugatding, endi men bilan inglizcha gaplash! Hozir nima qilayotganingni so‘rayman.",
+    "intro": "Mashqni tugatding, endi men bilan inglizcha gaplash! Shu suhbatda hozir nima qilayotganingni so‘rayman.",
     "goal_uz": "Bola hozir bo‘layotgan ishlar haqida am, is, are va -ing bilan javob beradi.",
     "level": "A1",
     "vocabulary": [
@@ -4818,7 +4818,7 @@
    {
     "kind": "say",
     "id": "es-hook",
-    "text": "Har kuni ertalab nima qilasan? Turasan, nonushta qilasan, maktabga borasan, to‘g‘rimi?",
+    "text": "Masalan, har kuni ertalab nima qilasan? Turasan, nonushta qilasan, maktabga borasan, to‘g‘rimi?",
     "emotion": "thinking",
     "gesture": "think",
     "look": "learner"
@@ -4870,7 +4870,7 @@
    {
     "kind": "write",
     "id": "es-q1",
-    "text": "Endi sen. Aziz va Jasur har kuni futbol o‘ynaydi."
+    "text": "Endi sen. Shu gapda Aziz va Jasur har kuni futbol o‘ynaydi."
    },
    {
     "kind": "ask",
@@ -4935,7 +4935,7 @@
    {
     "kind": "write",
     "id": "es-s",
-    "text": "Doskani tozalab, eng muhim sirni aytaman. Opang haqida gapirsang, fe’l oxiriga s qo‘shasan: shi pleyz tenis.",
+    "text": "Doskani tozalab, eng muhim sirni aytaman. Sir shunda: opang haqida gapirsang, fe’l oxiriga s qo‘shasan, shi pleyz tenis.",
     "english": [
      {
       "word": "She plays tennis",
@@ -4962,7 +4962,7 @@
    {
     "kind": "ask",
     "id": "es-ask-she",
-    "text": "Dilnoza har kuni tenis o‘ynaydi: Dilnoza, bo‘sh joy, tenis. Nima qo‘yasan?",
+    "text": "Bu safar Dilnoza har kuni tenis o‘ynaydi: Dilnoza, bo‘sh joy, tenis. Nima qo‘yasan?",
     "expect": {
      "kind": "choice",
      "answer": "plays",
@@ -5018,7 +5018,7 @@
    {
     "kind": "write",
     "id": "es-es",
-    "text": "Doskani artamiz, chunki ba’zi fe’llar ayyor. Oxiri ch, sh yoki o bo‘lsa, e va s qo‘shasan: uoch, uochiz.",
+    "text": "Doskani artamiz, chunki ba’zi fe’llar ayyor. Ularning oxiri ch, sh yoki o bo‘lsa, e va s qo‘shasan: uoch, uochiz.",
     "english": [
      {
       "word": "watch",
@@ -5059,7 +5059,7 @@
    {
     "kind": "write",
     "id": "es-q3",
-    "text": "Endi sen. Jasur har kuni multfilm ko‘radi."
+    "text": "Endi sen. Bu gapda Jasur har kuni multfilm ko‘radi."
    },
    {
     "kind": "ask",
@@ -5119,7 +5119,7 @@
    {
     "kind": "write",
     "id": "es-be",
-    "text": "Doskani artib, yana bitta ayyor joyni ko‘rsataman. Ay em pley futbol deb bo‘lmaydi.",
+    "text": "Doskani artib, yana bitta ayyor joyni ko‘rsataman. Masalan, ay em pley futbol deb bo‘lmaydi.",
     "english": [
      {
       "word": "I am play football",
@@ -5130,7 +5130,7 @@
    {
     "kind": "write",
     "id": "es-be-fix",
-    "text": "Fe’l bor gapda em kerak emas. To‘g‘risi shunday: ay pley futbol.",
+    "text": "Chunki fe’l bor gapda em kerak emas. To‘g‘risi shunday: ay pley futbol.",
     "english": [
      {
       "word": "I play football",
@@ -5217,7 +5217,7 @@
    {
     "kind": "ask",
     "id": "es-ask-p1",
-    "text": "Onang har kuni choy ichadi: may mam, bo‘sh joy, ti. Nima qo‘yasan?",
+    "text": "Birinchi savolda onang har kuni choy ichadi: may mam, bo‘sh joy, ti. Nima qo‘yasan?",
     "expect": {
      "kind": "choice",
      "answer": "drinks",
@@ -5390,7 +5390,7 @@
    {
     "kind": "converse",
     "id": "es-talk",
-    "intro": "Uchala savolni ham yechding, endi men bilan inglizcha gaplash! Kuning haqida so‘rayman, sen javob berasan.",
+    "intro": "Uchala savolni ham yechding, endi men bilan inglizcha gaplash! Men kuning haqida so‘rayman, sen esa unga inglizcha javob berasan.",
     "goal_uz": "Bola o‘z kuni va oilasining odatlari haqida Present Simple bilan gapiradi: I play, she likes.",
     "level": "pre-A1",
     "vocabulary": [
@@ -5622,7 +5622,7 @@
    {
     "kind": "say",
     "id": "ep-hook",
-    "text": "Bir sir aytaymi? O‘zbekchada u bitta so‘z, inglizchada esa uchta!",
+    "text": "Shu so‘zlar haqida bir sir aytaymi? O‘zbekchada u bitta so‘z, inglizchada esa uchta!",
     "emotion": "excited",
     "gesture": "encourage",
     "look": "learner"
@@ -5630,7 +5630,7 @@
    {
     "kind": "write",
     "id": "ep-i",
-    "text": "O‘zingni ko‘rsat va ayt: ay. Bu men degani, doim katta harf bilan yoziladi.",
+    "text": "Sirni keyinroq ochaman, avval o‘zingni ko‘rsat va ayt: ay. Bu men degani, doim katta harf bilan yoziladi.",
     "english": [
      {
       "word": "I",
@@ -5735,7 +5735,7 @@
    {
     "kind": "write",
     "id": "ep-q1",
-    "text": "Doskani tozalab, o‘yin o‘ynaymiz: men kimnidir aytaman, sen olmoshni tanlaysan."
+    "text": "Doskani tozalab, shu olmoshlar bilan o‘yin o‘ynaymiz: men kimnidir aytaman, sen olmoshni tanlaysan."
    },
    {
     "kind": "ask",
@@ -5870,7 +5870,7 @@
    {
     "kind": "write",
     "id": "ep-q3",
-    "text": "Endi sen top. Men va akam haqida gapiryapman."
+    "text": "Endi sen top. Bu safar men va akam haqida gapiryapman."
    },
    {
     "kind": "ask",
@@ -6053,7 +6053,7 @@
    {
     "kind": "ask",
     "id": "ep-ask-it",
-    "text": "Mushuging haqida gapiryapsan. Qaysi olmosh kerak?",
+    "text": "Birinchi savolda mushuging haqida gapiryapsan. Qaysi olmosh kerak?",
     "expect": {
      "kind": "choice",
      "answer": "it",
@@ -6211,7 +6211,7 @@
    {
     "kind": "converse",
     "id": "ep-talk",
-    "intro": "Uchala savolni ham yechding, endi oilang haqida inglizcha gaplashamiz. Men so‘rayman, sen javob berasan!",
+    "intro": "Uchala savolni ham yechding, endi oilang haqida inglizcha gaplashamiz. Men ular haqida so‘rayman, sen javob berasan!",
     "goal_uz": "Bola oila a’zolari haqida he, she, we bilan gapiradi.",
     "level": "pre-A1",
     "vocabulary": [
@@ -6374,7 +6374,7 @@
    {
     "kind": "say",
     "id": "ep-bye",
-    "text": "Barakalla, endi o‘sha sirni bilasan: o‘zbekcha u inglizchada uchta so‘z! Oilang, do‘stlaring va mushuging haqida bemalol gapira olasan.",
+    "text": "Barakalla, endi o‘sha sirni bilasan: o‘zbekcha u inglizchada uchta so‘z! Shuning uchun oilang, do‘stlaring va mushuging haqida bemalol gapira olasan.",
     "emotion": "excited",
     "gesture": "celebrate",
     "look": "learner"
@@ -6401,7 +6401,7 @@
    {
     "kind": "say",
     "id": "how",
-    "text": "Men harfni aytaman, sen esa takrorlaysan. Men eshitib, qanday chiqqanini aytaman!",
+    "text": "Buning uchun men harfni aytaman, sen esa takrorlaysan. Men eshitib, qanday chiqqanini aytaman!",
     "emotion": "encouraging",
     "gesture": "nod",
     "look": "learner"
@@ -6420,7 +6420,7 @@
    {
     "kind": "ask",
     "id": "letter-a-say",
-    "text": "Endi sen ayt: ey!",
+    "text": "Endi sen ham shu harfni ayt: ey!",
     "expect": {
      "kind": "phrase",
      "answer": "A (ey)",
@@ -6468,7 +6468,7 @@
    {
     "kind": "ask",
     "id": "letter-b-say",
-    "text": "Navbat senda, baland ayt: bi!",
+    "text": "Navbat senda, shu harfni baland ayt: bi!",
     "expect": {
      "kind": "phrase",
      "answer": "B (bi)",
@@ -6515,7 +6515,7 @@
    {
     "kind": "ask",
     "id": "letter-c-say",
-    "text": "Endi sen ayt: si!",
+    "text": "Endi sen ham shu harfni ayt: si!",
     "expect": {
      "kind": "phrase",
      "answer": "C (si)",
@@ -6568,7 +6568,7 @@
    {
     "kind": "ask",
     "id": "letter-d-say",
-    "text": "Navbat senda, baland ayt: di!",
+    "text": "Navbat senda, shu harfni baland ayt: di!",
     "expect": {
      "kind": "phrase",
      "answer": "D (di)",
@@ -6615,7 +6615,7 @@
    {
     "kind": "ask",
     "id": "letter-e-say",
-    "text": "Endi sen ayt: i!",
+    "text": "Endi sen ham shu harfni ayt: i!",
     "expect": {
      "kind": "phrase",
      "answer": "E (i)",
@@ -6668,7 +6668,7 @@
    {
     "kind": "ask",
     "id": "letter-f-say",
-    "text": "Navbat senda, baland ayt: ef!",
+    "text": "Navbat senda, shu harfni baland ayt: ef!",
     "expect": {
      "kind": "phrase",
      "answer": "F (ef)",
@@ -6708,7 +6708,7 @@
    {
     "kind": "ask",
     "id": "letter-g-say",
-    "text": "Endi sen ayt: ji!",
+    "text": "Endi sen ham shu harfni ayt: ji!",
     "expect": {
      "kind": "phrase",
      "answer": "G (ji)",
@@ -6761,7 +6761,7 @@
    {
     "kind": "ask",
     "id": "letter-h-say",
-    "text": "Navbat senda, baland ayt: eych!",
+    "text": "Navbat senda, shu harfni baland ayt: eych!",
     "expect": {
      "kind": "phrase",
      "answer": "H (eych)",
@@ -6815,7 +6815,7 @@
    {
     "kind": "ask",
     "id": "letter-i-say",
-    "text": "Endi sen ayt: ay!",
+    "text": "Endi sen ham shu harfni ayt: ay!",
     "expect": {
      "kind": "phrase",
      "answer": "I (ay)",
@@ -6904,7 +6904,7 @@
    {
     "kind": "ask",
     "id": "letter-j-say",
-    "text": "Endi sen ayt: jey!",
+    "text": "Endi sen ham shu harfni ayt: jey!",
     "expect": {
      "kind": "phrase",
      "answer": "J (jey)",
@@ -6957,7 +6957,7 @@
    {
     "kind": "ask",
     "id": "letter-k-say",
-    "text": "Navbat senda, baland ayt: key!",
+    "text": "Navbat senda, shu harfni baland ayt: key!",
     "expect": {
      "kind": "phrase",
      "answer": "K (key)",
@@ -7010,7 +7010,7 @@
    {
     "kind": "ask",
     "id": "letter-l-say",
-    "text": "Endi sen ayt: el!",
+    "text": "Endi sen ham shu harfni ayt: el!",
     "expect": {
      "kind": "phrase",
      "answer": "L (el)",
@@ -7057,7 +7057,7 @@
    {
     "kind": "ask",
     "id": "letter-m-say",
-    "text": "Navbat senda, baland ayt: em!",
+    "text": "Navbat senda, shu harfni baland ayt: em!",
     "expect": {
      "kind": "phrase",
      "answer": "M (em)",
@@ -7103,7 +7103,7 @@
    {
     "kind": "ask",
     "id": "letter-n-say",
-    "text": "Endi sen ayt: en!",
+    "text": "Endi sen ham shu harfni ayt: en!",
     "expect": {
      "kind": "phrase",
      "answer": "N (en)",
@@ -7149,7 +7149,7 @@
    {
     "kind": "ask",
     "id": "letter-o-say",
-    "text": "Navbat senda, baland ayt: ou!",
+    "text": "Navbat senda, shu harfni baland ayt: ou!",
     "expect": {
      "kind": "phrase",
      "answer": "O (ou)",
@@ -7191,7 +7191,7 @@
    {
     "kind": "ask",
     "id": "letter-p-say",
-    "text": "Endi sen ayt: pi!",
+    "text": "Endi sen ham shu harfni ayt: pi!",
     "expect": {
      "kind": "phrase",
      "answer": "P (pi)",
@@ -7239,7 +7239,7 @@
    {
     "kind": "ask",
     "id": "letter-q-say",
-    "text": "Navbat senda, baland ayt: kyu!",
+    "text": "Navbat senda, shu harfni baland ayt: kyu!",
     "expect": {
      "kind": "phrase",
      "answer": "Q (kyu)",
@@ -7293,7 +7293,7 @@
    {
     "kind": "ask",
     "id": "letter-r-say",
-    "text": "Endi sen ayt: ar!",
+    "text": "Endi sen ham shu harfni ayt: ar!",
     "expect": {
      "kind": "phrase",
      "answer": "R (ar)",
@@ -7382,7 +7382,7 @@
    {
     "kind": "ask",
     "id": "letter-s-say",
-    "text": "Endi sen ayt: es!",
+    "text": "Endi sen ham shu harfni ayt: es!",
     "expect": {
      "kind": "phrase",
      "answer": "S (es)",
@@ -7429,7 +7429,7 @@
    {
     "kind": "ask",
     "id": "letter-t-say",
-    "text": "Navbat senda, baland ayt: ti!",
+    "text": "Navbat senda, shu harfni baland ayt: ti!",
     "expect": {
      "kind": "phrase",
      "answer": "T (ti)",
@@ -7477,7 +7477,7 @@
    {
     "kind": "ask",
     "id": "letter-u-say",
-    "text": "Endi sen ayt: yu!",
+    "text": "Endi sen ham shu harfni ayt: yu!",
     "expect": {
      "kind": "phrase",
      "answer": "U (yu)",
@@ -7524,7 +7524,7 @@
    {
     "kind": "ask",
     "id": "letter-v-say",
-    "text": "Navbat senda, baland ayt: vi!",
+    "text": "Navbat senda, shu harfni baland ayt: vi!",
     "expect": {
      "kind": "phrase",
      "answer": "V (vi)",
@@ -7571,7 +7571,7 @@
    {
     "kind": "ask",
     "id": "letter-w-say",
-    "text": "Endi sen ayt: dabl yu!",
+    "text": "Endi sen ham shu harfni ayt: dabl yu!",
     "expect": {
      "kind": "phrase",
      "answer": "W (dabl yu)",
@@ -7625,7 +7625,7 @@
    {
     "kind": "ask",
     "id": "letter-x-say",
-    "text": "Navbat senda, baland ayt: eks!",
+    "text": "Navbat senda, shu harfni baland ayt: eks!",
     "expect": {
      "kind": "phrase",
      "answer": "X (eks)",
@@ -7678,7 +7678,7 @@
    {
     "kind": "ask",
     "id": "letter-y-say",
-    "text": "Endi sen ayt: uay!",
+    "text": "Endi sen ham shu harfni ayt: uay!",
     "expect": {
      "kind": "phrase",
      "answer": "Y (uay)",
@@ -7733,7 +7733,7 @@
    {
     "kind": "ask",
     "id": "letter-z-say",
-    "text": "Navbat senda, baland ayt: zed!",
+    "text": "Navbat senda, shu harfni baland ayt: zed!",
     "expect": {
      "kind": "phrase",
      "answer": "Z (zed)",
@@ -7822,7 +7822,7 @@
    {
     "kind": "ask",
     "id": "phrase-1-say",
-    "text": "Endi sen ayt: hellou!",
+    "text": "Endi sen ham shu gapni ayt: hellou!",
     "expect": {
      "kind": "phrase",
      "answer": "Hello",
@@ -7876,7 +7876,7 @@
    {
     "kind": "ask",
     "id": "phrase-2-say",
-    "text": "Navbat senda, baland ayt: thenk yu!",
+    "text": "Navbat senda, shu gapni baland ayt: thenk yu!",
     "expect": {
      "kind": "phrase",
      "answer": "Thank you",
@@ -7929,7 +7929,7 @@
    {
     "kind": "ask",
     "id": "phrase-3-say",
-    "text": "Endi sen ayt: may neym iz Aziz!",
+    "text": "Endi sen ham shu gapni ayt: may neym iz Aziz!",
     "expect": {
      "kind": "phrase",
      "answer": "My name is Aziz",
@@ -7969,7 +7969,7 @@
    {
     "kind": "ask",
     "id": "phrase-4-say",
-    "text": "Navbat senda, baland ayt: hau ar yu!",
+    "text": "Navbat senda, shu gapni baland ayt: hau ar yu!",
     "expect": {
      "kind": "phrase",
      "answer": "How are you",
@@ -8034,7 +8034,7 @@
    {
     "kind": "write",
     "id": "sound-th-show",
-    "text": "Birinchi tovushni eshit: think, ya’ni o‘ylamoq. Til uchi tishlar orasida, havo sekin chiqadi.",
+    "text": "Birinchi tovushni eshit: think, ya’ni o‘ylamoq. Uni aytish siri: til uchi tishlar orasida, havo sekin chiqadi.",
     "english": [
      {
       "word": "think",
@@ -8045,7 +8045,7 @@
    {
     "kind": "ask",
     "id": "sound-th-say",
-    "text": "Endi sen ayt: think!",
+    "text": "Endi sen ham shu tovushni ayt: think!",
     "expect": {
      "kind": "phrase",
      "answer": "think",
@@ -8086,7 +8086,7 @@
    {
     "kind": "write",
     "id": "sound-w-show",
-    "text": "Keyingi tovushni eshit: uoter, ya’ni suv. w — lablar yumaloq, v — tish pastki labda.",
+    "text": "Keyingi tovushni eshit: uoter, ya’ni suv. Uni aytish siri: w — lablar yumaloq, v — tish pastki labda.",
     "english": [
      {
       "word": "water",
@@ -8097,7 +8097,7 @@
    {
     "kind": "ask",
     "id": "sound-w-say",
-    "text": "Navbat senda, baland ayt: uoter!",
+    "text": "Navbat senda, shu tovushni baland ayt: uoter!",
     "expect": {
      "kind": "phrase",
      "answer": "water",
@@ -8139,7 +8139,7 @@
    {
     "kind": "write",
     "id": "sound-short-a-show",
-    "text": "Doskani tozalab, keyingi tovushga o‘tamiz, eshit: ket, ya’ni mushuk. Bu tovush a bilan e o‘rtasida.",
+    "text": "Doskani tozalab, keyingi tovushga o‘tamiz, eshit: ket, ya’ni mushuk. Uni aytish siri: bu tovush a bilan e o‘rtasida.",
     "english": [
      {
       "word": "cat",
@@ -8150,7 +8150,7 @@
    {
     "kind": "ask",
     "id": "sound-short-a-say",
-    "text": "Endi sen ayt: ket!",
+    "text": "Endi sen ham shu tovushni ayt: ket!",
     "expect": {
      "kind": "phrase",
      "answer": "cat",
@@ -8191,7 +8191,7 @@
    {
     "kind": "write",
     "id": "sound-h-show",
-    "text": "Oxirgi tovushni eshit: hellou, ya’ni salom. h — yumshoq, xuddi oynaga puflaganday.",
+    "text": "Oxirgi tovushni eshit: hellou, ya’ni salom. Uni aytish siri: h — yumshoq, xuddi oynaga puflaganday.",
     "english": [
      {
       "word": "hello",
@@ -8202,7 +8202,7 @@
    {
     "kind": "ask",
     "id": "sound-h-say",
-    "text": "Navbat senda, baland ayt: hellou!",
+    "text": "Navbat senda, shu tovushni baland ayt: hellou!",
     "expect": {
      "kind": "phrase",
      "answer": "hello",
@@ -8291,7 +8291,7 @@
    {
     "kind": "ask",
     "id": "word-apple-say",
-    "text": "Endi sen ayt: epl!",
+    "text": "Endi sen ham shu so‘zni ayt: epl!",
     "expect": {
      "kind": "phrase",
      "answer": "apple",
@@ -8332,7 +8332,7 @@
    {
     "kind": "ask",
     "id": "word-water-say",
-    "text": "Navbat senda, baland ayt: uoter!",
+    "text": "Navbat senda, shu so‘zni baland ayt: uoter!",
     "expect": {
      "kind": "phrase",
      "answer": "water",
@@ -8384,7 +8384,7 @@
    {
     "kind": "ask",
     "id": "word-three-say",
-    "text": "Endi sen ayt: thri!",
+    "text": "Endi sen ham shu so‘zni ayt: thri!",
     "expect": {
      "kind": "phrase",
      "answer": "three",
@@ -8435,7 +8435,7 @@
    {
     "kind": "ask",
     "id": "word-teacher-say",
-    "text": "Navbat senda, baland ayt: ticher!",
+    "text": "Navbat senda, shu so‘zni baland ayt: ticher!",
     "expect": {
      "kind": "phrase",
      "answer": "teacher",
@@ -8475,7 +8475,7 @@
    {
     "kind": "ask",
     "id": "word-school-say",
-    "text": "Endi sen ayt: skul!",
+    "text": "Endi sen ham shu so‘zni ayt: skul!",
     "expect": {
      "kind": "phrase",
      "answer": "school",
@@ -8544,7 +8544,7 @@
    {
     "kind": "say",
     "id": "eb-hook",
-    "text": "Tasavvur qil: sinfingga yangi bola keldi. Unga inglizcha birinchi nima deysan?",
+    "text": "Masalan, sinfingga yangi bola keldi, deylik. Unga inglizcha birinchi nima deysan?",
     "emotion": "thinking",
     "gesture": "think",
     "look": "learner"
@@ -8594,7 +8594,7 @@
    {
     "kind": "ask",
     "id": "eb-ask-am",
-    "text": "Sen o‘quvchisan: ay, bo‘sh joy, e pyupil. Nima qo‘yasan?",
+    "text": "Bu gapda sen o‘quvchisan: ay, bo‘sh joy, e pyupil. Nima qo‘yasan?",
     "expect": {
      "kind": "choice",
      "answer": "am",
@@ -8691,7 +8691,7 @@
    {
     "kind": "write",
     "id": "eb-are",
-    "text": "Ko‘p odam bo‘lsa-chi? Unda ar: ui ar frends, ya’ni biz do‘stmiz.",
+    "text": "Lekin ko‘p odam bo‘lsa-chi? Unda ar: ui ar frends, ya’ni biz do‘stmiz.",
     "english": [
      {
       "word": "are",
@@ -8706,12 +8706,12 @@
    {
     "kind": "write",
     "id": "eb-q2",
-    "text": "Endi Toshkent haqida bitta gap. Bo‘sh joyni sen to‘ldirasan."
+    "text": "Endi Toshkent haqida bitta gap. Undagi bo‘sh joyni sen to‘ldirasan."
    },
    {
     "kind": "ask",
     "id": "eb-ask-are",
-    "text": "Aziz va Malika Toshkentda yashaydi. Zey bilan nima qo‘yasan?",
+    "text": "Gap Aziz va Malika haqida: ular Toshkentda yashaydi. Zey bilan nima qo‘yasan?",
     "expect": {
      "kind": "choice",
      "answer": "are",
@@ -8917,7 +8917,7 @@
    {
     "kind": "ask",
     "id": "eb-ask-p1",
-    "text": "Do‘stingga aytyapsan: yu, bo‘sh joy, may frend. Nima qo‘yasan?",
+    "text": "Birinchi savolda do‘stingga aytyapsan: yu, bo‘sh joy, may frend. Nima qo‘yasan?",
     "expect": {
      "kind": "choice",
      "answer": "are",

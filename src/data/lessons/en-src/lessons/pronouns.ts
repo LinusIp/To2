@@ -17,8 +17,8 @@ export function pronouns() {
         look: "learner",
         chalk: [b.divider()],
       }),
-      say("ep-hook", "Bir sir aytaymi? O‘zbekchada u bitta so‘z, inglizchada esa uchta!", { emotion: "excited", gesture: "encourage", look: "learner" }),
-      write("ep-i", "O‘zingni ko‘rsat va ayt: ay. Bu men degani, doim katta harf bilan yoziladi.", [b.row("men — I")], [["I", "ay"]]),
+      say("ep-hook", "Shu so‘zlar haqida bir sir aytaymi? O‘zbekchada u bitta so‘z, inglizchada esa uchta!", { emotion: "excited", gesture: "encourage", look: "learner" }),
+      write("ep-i", "Sirni keyinroq ochaman, avval o‘zingni ko‘rsat va ayt: ay. Bu men degani, doim katta harf bilan yoziladi.", [b.row("men — I")], [["I", "ay"]]),
       write("ep-you", "Endi menga qarab ayt: yu. Sen ham, siz ham yu bo‘ladi.", [b.row("sen, siz — you")], [["you", "yu"]]),
       ask("ep-ask-you", {
         text: "Do‘stingga sen demoqchisan. Inglizchada qaysi so‘z?",
@@ -41,7 +41,7 @@ export function pronouns() {
       write("ep-he", "Endi esa o‘sha sirli u, inglizchada uchta so‘z. Birinchisi dadang yoki akang haqida: hi.", [b.row("dadam — he"), b.note("he: erkak")], [["he", "hi"]]),
       write("ep-she", "Ikkinchisi onang yoki opang haqida: shi.", [b.row("onam — she"), b.note("she: ayol")], [["she", "shi"]]),
       write("ep-it", "Uchinchisi to‘p yoki mushuk haqida: it. Kulgili-a, bu o‘zbekcha it emas!", [b.row("to‘p — it"), b.note("it: narsa")], [["it", "it"]]),
-      write("ep-q1", "Doskani tozalab, o‘yin o‘ynaymiz: men kimnidir aytaman, sen olmoshni tanlaysan.", [b.wipe({ keepNotes: true }), b.row("opam — ?", { id: "q1" })]),
+      write("ep-q1", "Doskani tozalab, shu olmoshlar bilan o‘yin o‘ynaymiz: men kimnidir aytaman, sen olmoshni tanlaysan.", [b.wipe({ keepNotes: true }), b.row("opam — ?", { id: "q1" })]),
       ask("ep-ask-she", {
         text: "Opam haqida gapiryapman: u o‘qituvchi. Inglizchada qaysi olmosh?",
         answer: "she",
@@ -82,7 +82,7 @@ export function pronouns() {
       write("ep-a2", null, [b.redo("q2", "akam — he", { color: "green", tick: true })]),
       write("ep-we", "Doskani artamiz: hozirgacha bitta odam haqida gapirdik. Sen va do‘sting birga bo‘lsangiz esa ui, ya’ni biz.", [b.wipe({ keepNotes: true }), b.row("biz — we")], [["we", "ui"]]),
       write("ep-they", "Boshqalar haqida esa zey: masalan, sinfdoshlaring.", [b.row("ular — they")], [["they", "zey"]]),
-      write("ep-q3", "Endi sen top. Men va akam haqida gapiryapman.", [b.row("men va akam — ?", { id: "q3" })]),
+      write("ep-q3", "Endi sen top. Bu safar men va akam haqida gapiryapman.", [b.row("men va akam — ?", { id: "q3" })]),
       ask("ep-ask-we", {
         text: "Men va akam futbol o‘ynaymiz. Inglizchada qaysi olmosh?",
         answer: "we",
@@ -163,7 +163,7 @@ export function pronouns() {
         b.row("buvim — ?", { id: "p3", size: "s" }),
       ]),
       ask("ep-ask-it", {
-        text: "Mushuging haqida gapiryapsan. Qaysi olmosh kerak?",
+        text: "Birinchi savolda mushuging haqida gapiryapsan. Qaysi olmosh kerak?",
         answer: "it",
         choices: ["it", "she", "they"],
         skills: ["en-pronouns"],
@@ -220,7 +220,7 @@ export function pronouns() {
       write("ep-p3-done", null, [b.redo("p3", "buvim — she", { color: "green", tick: true })]),
       // the talk: the child uses today's English with the tutor (src/lib/lesson/converse.ts)
       CONVERSE_PRONOUNS,
-      say("ep-bye", "Barakalla, endi o‘sha sirni bilasan: o‘zbekcha u inglizchada uchta so‘z! Oilang, do‘stlaring va mushuging haqida bemalol gapira olasan.", { emotion: "excited", gesture: "celebrate", look: "learner" }),
+      say("ep-bye", "Barakalla, endi o‘sha sirni bilasan: o‘zbekcha u inglizchada uchta so‘z! Shuning uchun oilang, do‘stlaring va mushuging haqida bemalol gapira olasan.", { emotion: "excited", gesture: "celebrate", look: "learner" }),
     ],
   };
 }

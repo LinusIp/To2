@@ -34,7 +34,7 @@
     {
       "kind": "ask",
       "id": "word-apple-say",
-      "text": "Endi sen ayt: epl!",
+      "text": "Endi sen ham shu so‘zni ayt: epl!",
       "expect": { "kind": "phrase", "answer": "apple", "accept": ["apple", "epl", "eppl", "aple"], "prompt": "Ovoz chiqarib ayt…" },
       "hints": ["Qani, birga aytamiz: epl.", "Sekin eshit: epl. Yaxshi urinding, davom etamiz!"],
       "right": "Barakalla, epl, juda aniq chiqdi!",
@@ -56,7 +56,7 @@
     {
       "kind": "ask",
       "id": "word-water-say",
-      "text": "Navbat senda, baland ayt: uoter!",
+      "text": "Navbat senda, shu so‘zni baland ayt: uoter!",
       "expect": { "kind": "phrase", "answer": "water", "accept": ["water", "uoter", "woter"], "prompt": "Ovoz chiqarib ayt…" },
       "hints": ["Qani, birga aytamiz: uoter.", "Sekin eshit: uoter. Yaxshi urinding, davom etamiz!"],
       "right": "Zo‘r, uoter, xuddi inglizlardek!",
@@ -83,7 +83,7 @@
     {
       "kind": "ask",
       "id": "word-three-say",
-      "text": "Endi sen ayt: thri!",
+      "text": "Endi sen ham shu so‘zni ayt: thri!",
       "expect": { "kind": "phrase", "answer": "three", "accept": ["three", "thri"], "prompt": "Ovoz chiqarib ayt…" },
       "hints": ["Qani, birga aytamiz: thri.", "Sekin eshit: thri. Yaxshi urinding, davom etamiz!"],
       "right": "Ofarin, thri deb to‘g‘ri aytding!",
@@ -109,7 +109,7 @@
     {
       "kind": "ask",
       "id": "word-teacher-say",
-      "text": "Navbat senda, baland ayt: ticher!",
+      "text": "Navbat senda, shu so‘zni baland ayt: ticher!",
       "expect": { "kind": "phrase", "answer": "teacher", "accept": ["teacher", "ticher", "teecher"], "prompt": "Ovoz chiqarib ayt…" },
       "hints": ["Qani, birga aytamiz: ticher.", "Sekin eshit: ticher. Yaxshi urinding, davom etamiz!"],
       "right": "Ana, bo‘ldi: ticher! Juda yaxshi.",
@@ -132,7 +132,7 @@
     {
       "kind": "ask",
       "id": "word-school-say",
-      "text": "Endi sen ayt: skul!",
+      "text": "Endi sen ham shu so‘zni ayt: skul!",
       "expect": { "kind": "phrase", "answer": "school", "accept": ["school", "skul", "skool"], "prompt": "Ovoz chiqarib ayt…" },
       "hints": ["Qani, birga aytamiz: skul.", "Sekin eshit: skul. Yaxshi urinding, davom etamiz!"],
       "right": "Barakalla, skul, juda aniq chiqdi!",

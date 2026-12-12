@@ -16,7 +16,7 @@
     {
       "kind": "say",
       "id": "eb-hook",
-      "text": "Tasavvur qil: sinfingga yangi bola keldi. Unga inglizcha birinchi nima deysan?",
+      "text": "Masalan, sinfingga yangi bola keldi, deylik. Unga inglizcha birinchi nima deysan?",
       "emotion": "thinking",
       "gesture": "think",
       "look": "learner"
@@ -57,7 +57,7 @@
     {
       "kind": "ask",
       "id": "eb-ask-am",
-      "text": "Sen o‘quvchisan: ay, bo‘sh joy, e pyupil. Nima qo‘yasan?",
+      "text": "Bu gapda sen o‘quvchisan: ay, bo‘sh joy, e pyupil. Nima qo‘yasan?",
       "expect": { "kind": "choice", "answer": "am", "choices": ["is", "am", "are"], "prompt": "I ___ a pupil." },
       "answerMode": "choice",
       "skills": ["en-to-be"],
@@ -109,7 +109,7 @@
     {
       "kind": "write",
       "id": "eb-are",
-      "text": "Ko‘p odam bo‘lsa-chi? Unda ar: ui ar frends, ya’ni biz do‘stmiz.",
+      "text": "Lekin ko‘p odam bo‘lsa-chi? Unda ar: ui ar frends, ya’ni biz do‘stmiz.",
       "chalk": [
         { "op": "write", "id": "r9", "x": 24, "y": 238, "text": "We are friends.", "size": "s" },
         { "op": "write", "id": "n10", "x": 644, "y": 176, "text": "we — are", "size": "s", "color": "yellow" }
@@ -119,13 +119,13 @@
     {
       "kind": "write",
       "id": "eb-q2",
-      "text": "Endi Toshkent haqida bitta gap. Bo‘sh joyni sen to‘ldirasan.",
+      "text": "Endi Toshkent haqida bitta gap. Undagi bo‘sh joyni sen to‘ldirasan.",
       "chalk": [{ "op": "write", "id": "q2", "x": 24, "y": 309, "text": "They ___ in Tashkent.", "size": "s" }]
     },
     {
       "kind": "ask",
       "id": "eb-ask-are",
-      "text": "Aziz va Malika Toshkentda yashaydi. Zey bilan nima qo‘yasan?",
+      "text": "Gap Aziz va Malika haqida: ular Toshkentda yashaydi. Zey bilan nima qo‘yasan?",
       "expect": { "kind": "choice", "answer": "are", "choices": ["are", "is", "am"], "prompt": "They ___ in Tashkent." },
       "answerMode": "choice",
       "skills": ["en-to-be", "en-pronouns"],
@@ -259,7 +259,7 @@
     {
       "kind": "ask",
       "id": "eb-ask-p1",
-      "text": "Do‘stingga aytyapsan: yu, bo‘sh joy, may frend. Nima qo‘yasan?",
+      "text": "Birinchi savolda do‘stingga aytyapsan: yu, bo‘sh joy, may frend. Nima qo‘yasan?",
       "expect": { "kind": "choice", "answer": "are", "choices": ["is", "are", "am"], "prompt": "You ___ my friend." },
       "answerMode": "choice",
       "skills": ["en-to-be", "en-pronouns"],

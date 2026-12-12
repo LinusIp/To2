@@ -6,7 +6,12 @@
 //      the child just did) instead of starting a new idea cold;
 //   3. the right-answer reaction names what the child said (the answer itself or how it sounds);
 //   4. the conversation is introduced from the practice before it and hands back to the lesson's close;
-//   5. the closing line ties back to the hook (shares a word with it).
+//   5. the closing line ties back to the hook (shares a word with it);
+//   6. inside the monologue every sentence follows from the one before it (owner, 12 Dec 2026: "poor contextual
+//      connections between his sentences"): it carries a connector (chunki, shuning uchun, masalan, ya’ni, lekin,
+//      xuddi shunday, esingdami…), points back (bu, shu, u, ular, o‘sha…), or picks up a word of the previous sentence.
+//      Exempt: the greeting, the first line after an answer (rule 2 covers it), and a short follow-up or a question
+//      that closes a line ("Taxmin qil!", "Qaysi harf?").
 import { describe, expect, it } from "vitest";
 import { ENGLISH_SCRIPTS, PRONUNCIATION_SCRIPTS } from "@/data/lessons";
 import type { LessonScript, Step } from "@/lib/lesson/script";
@@ -18,6 +23,47 @@ import { teacherMove } from "@/config/courses/english/pronunciation/check";
 export const BRIDGE =
   /(Esingdami|Demak|Endi esa|Xuddi shunday|Shunday qilib|Yana |yana |Keyingi|keyingi|Bu safar|Oxirgi|oxirgi|Doskani|doskani|o‘tamiz|davom et|Birinchi|Shu |shu |ham |ham,|[a-z‘]+(ding|dik|dim)\b)/;
 const WIPE_WORD = /dosk/i;
+
+/** a connector or a word pointing back at what was just said or written */
+export const LINK = new RegExp(
+  "(^|[^a-z‘’ʼ])(" +
+    [
+      "chunki", "shuning", "shunda", "shunday\\w*", "masalan", "ya’ni", "endi", "lekin", "ammo", "xuddi", "esingdami", "demak",
+      "yana", "ham", "keyin\\w*", "avval", "mana", "ana", "unda", "qara", "eshit",
+      "(bu|shu|u|o‘sha)(ning|ni|nga|nda|ndagi|ndan|lar|larni|larning|larga|day|nday)?", "buning", "bunday\\w*",
+      "(birinchi|ikkinchi|uchinchi|keyingi|oxirgi)\\w*",
+    ].join("|") +
+    ")(?![a-z‘’ʼ])",
+  "i",
+);
+const sentences = (t: string) => t.split(/(?<=[.!?])\s+/).filter(Boolean);
+const linkStems = (t: string) =>
+  new Set(
+    t
+      .toLowerCase()
+      .split(/[^a-z‘’ʼ]+/)
+      .filter((w) => w.length >= 3 && !["inglizcha", "barakalla", "ofarin", "haqida", "qilib", "bilan", "uchun", "kerak", "bitta", "degani"].includes(w))
+      .map((w) => w.slice(0, 5)),
+  );
+/** 6. sentences with no link to the sentence before them */
+export function unlinkedSentences(s: LessonScript): string[] {
+  const out: string[] = [];
+  let prev: string | null = null;
+  let afterAnswer = false;
+  let n = 0;
+  for (const st of s.steps) {
+    if (!isSpoken(st)) continue;
+    const greeting = n++ === 0;
+    sentences(lineOf(st)).forEach((x, k) => {
+      const exempt = prev == null || greeting || (k === 0 && afterAnswer) || (k > 0 && (/\?$/.test(x) || x.split(/\s+/).length <= 3));
+      if (!exempt && !LINK.test(x) && ![...linkStems(x)].some((w) => linkStems(prev!).has(w)))
+        out.push(`${idOf(st)}: "${x}" does not follow from "${prev}"`);
+      prev = x;
+    });
+    afterAnswer = st.kind === "ask" || st.kind === "converse";
+  }
+  return out;
+}
 
 const textOf = (s: Step): string | null => ("text" in s && typeof s.text === "string" && s.text.trim() ? s.text : null);
 const firstSentence = (t: string) => t.split(/(?<=[.!?])\s/)[0];
@@ -91,6 +137,7 @@ function flowIssues(s: LessonScript): string[] {
   const close = last ? (textOf(last) ?? "") : "";
   const h = stems(hook);
   if (![...stems(close)].some((w) => h.has(w))) out.push(`${idOf(last)}: closing line does not tie back to the hook "${hook}": "${close}"`);
+  out.push(...unlinkedSentences(s));
   return out;
 }
 

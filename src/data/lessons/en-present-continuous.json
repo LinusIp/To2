@@ -16,7 +16,7 @@
     {
       "kind": "say",
       "id": "ec-hook",
-      "text": "Tasavvur qil: do‘sting qo‘ng‘iroq qilib, nima qilyapsan deb so‘radi. Sen esa hozir kitob o‘qiyapsan!",
+      "text": "Tasavvur qil: do‘sting qo‘ng‘iroq qilib, nima qilyapsan deb so‘radi. Sen esa aynan shu payt kitob o‘qiyapsan!",
       "emotion": "thinking",
       "gesture": "think",
       "look": "learner"
@@ -44,13 +44,13 @@
     {
       "kind": "write",
       "id": "ec-q1",
-      "text": "Endi sen. Hozir futbol o‘ynayapsan, doskadagi gapni to‘ldir.",
+      "text": "Endi sen. Shu qoidani doskadagi gapda sinab ko‘r.",
       "chalk": [{ "op": "write", "id": "q1", "x": 24, "y": 200, "text": "I ___ football.", "size": "s" }]
     },
     {
       "kind": "ask",
       "id": "ec-ask-am",
-      "text": "Futbol o‘ynayapsan, aynan hozir. Bo‘sh joyga nima qo‘yasan?",
+      "text": "Doskadagi gapda sen aynan hozir futbol o‘ynayapsan. Bo‘sh joyga nima qo‘yasan?",
       "expect": { "kind": "choice", "answer": "am playing", "choices": ["playing", "am playing", "am play"], "prompt": "I ___ football." },
       "answerMode": "choice",
       "skills": ["en-present-continuous"],
@@ -99,7 +99,7 @@
     {
       "kind": "write",
       "id": "ec-he",
-      "text": "Akang esa kitob o‘qiyapti: hi iz riding. Endi sen davom et!",
+      "text": "Xuddi shunday, akang kitob o‘qiyapti: hi iz riding. Endi sen davom et!",
       "chalk": [
         { "op": "write", "id": "r7", "x": 24, "y": 91, "text": "He is reading.", "size": "s" },
         { "op": "write", "id": "q2", "x": 24, "y": 162, "text": "She ___ dancing.", "size": "s" }
@@ -109,7 +109,7 @@
     {
       "kind": "ask",
       "id": "ec-ask-is",
-      "text": "Singling raqsga tushyapti: shi, bo‘sh joy, densing. Nima qo‘yasan?",
+      "text": "Masalan, singling raqsga tushyapti: shi, bo‘sh joy, densing. Nima qo‘yasan?",
       "expect": { "kind": "choice", "answer": "is", "choices": ["are", "is", "am"], "prompt": "She ___ dancing." },
       "answerMode": "choice",
       "skills": ["en-present-continuous", "en-to-be"],
@@ -153,7 +153,7 @@
     {
       "kind": "ask",
       "id": "ec-ask-are",
-      "text": "Sen va do‘stlaring suzyapsizlar: ui, bo‘sh joy, suiming. Nima qo‘yasan?",
+      "text": "Xuddi shunday, sen va do‘stlaring suzyapsizlar: ui, bo‘sh joy, suiming. Nima qo‘yasan?",
       "expect": { "kind": "choice", "answer": "are", "choices": ["is", "am", "are"], "prompt": "We ___ swimming." },
       "answerMode": "choice",
       "skills": ["en-present-continuous", "en-to-be"],
@@ -186,7 +186,7 @@
     {
       "kind": "write",
       "id": "ec-make",
-      "text": "Doskani artamiz, chunki ayyor fe’llar ham bor. Meyk oxiridagi e tushib qoladi: meyking.",
+      "text": "Doskani artamiz, chunki ayyor fe’llar ham bor. Masalan, meyk oxiridagi e tushib qoladi: meyking.",
       "chalk": [
         { "op": "erase", "target": "work" },
         { "op": "write", "id": "r10", "x": 24, "y": 20, "text": "make + ing = making", "size": "s" },
@@ -245,7 +245,7 @@
     {
       "kind": "write",
       "id": "ec-every",
-      "text": "Endi esa doskada joy ochib, farqiga qaraymiz. Har kuni qiladigan ishingda ing yo‘q: ay pley, evri dey.",
+      "text": "Endi esa doskada joy ochib, farqiga qaraymiz. Masalan, har kuni qiladigan ishingda ing yo‘q: ay pley, evri dey.",
       "chalk": [
         { "op": "erase", "target": "all" },
         { "op": "divider", "id": "div", "x": 630 },
@@ -258,7 +258,7 @@
     {
       "kind": "write",
       "id": "ec-now",
-      "text": "Aynan hozir o‘ynayotgan bo‘lsang esa: ay em pleying, nau.",
+      "text": "Lekin aynan hozir o‘ynayotgan bo‘lsang: ay em pleying, nau.",
       "chalk": [
         { "op": "write", "id": "r17", "x": 24, "y": 92, "text": "now: I am playing.", "size": "s" },
         { "op": "write", "id": "n18", "x": 644, "y": 146, "text": "now: hozir", "size": "s", "color": "yellow" },
@@ -354,7 +354,7 @@
     {
       "kind": "write",
       "id": "ec-recap",
-      "text": "Shunday qilib, toza doskaga eng muhimini yozaman: hozirgi ish uchun ikki bo‘lak kerak. Jadvalni bir marta ovoz chiqarib o‘qi.",
+      "text": "Shunday qilib, toza doskaga eng muhimini yozaman: hozirgi ish uchun ikki bo‘lak kerak. Shu jadvalni bir marta ovoz chiqarib o‘qi.",
       "chalk": [
         { "op": "erase", "target": "all" },
         { "op": "divider", "id": "div", "x": 630 },
@@ -377,7 +377,7 @@
     {
       "kind": "ask",
       "id": "ec-ask-p1",
-      "text": "Ukang va singling olma yeyapti: zey, bo‘sh joy, iting. Nima qo‘yasan?",
+      "text": "Birinchi savolda ukang va singling olma yeyapti: zey, bo‘sh joy, iting. Nima qo‘yasan?",
       "expect": { "kind": "choice", "answer": "are", "choices": ["is", "are", "am"], "prompt": "They ___ eating." },
       "answerMode": "choice",
       "skills": ["en-present-continuous", "en-to-be"],
@@ -477,7 +477,7 @@
     {
       "kind": "converse",
       "id": "ec-talk",
-      "intro": "Mashqni tugatding, endi men bilan inglizcha gaplash! Hozir nima qilayotganingni so‘rayman.",
+      "intro": "Mashqni tugatding, endi men bilan inglizcha gaplash! Shu suhbatda hozir nima qilayotganingni so‘rayman.",
       "goal_uz": "Bola hozir bo‘layotgan ishlar haqida am, is, are va -ing bilan javob beradi.",
       "level": "A1",
       "vocabulary": [

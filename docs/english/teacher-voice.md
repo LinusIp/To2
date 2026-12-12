@@ -180,6 +180,12 @@ qilib o‘qing; har bir yangi fikr oldingisiga ulanadi. `src/data/lessons/flow.t
 4. **Suhbat** amaliyotdan keyin ulanib kiradi ("Mashqni tugatding, endi …") va oxiri darsni yakunlashga olib boradi
    ("Endi bugungi darsni yakunlaymiz."), "Darsga qaytamiz" emas: suhbatdan keyin dars tugaydi.
 5. **Oxirgi qator ilgakka qaytadi** (hook bilan umumiy so‘z): klaviatura → klaviatura, yangi bola → yangi bola.
+6. **Gap ichida ham bog‘lanish** (egasi: "gaplari orasida kontekst bog‘lanishi yo‘q"): har bir gap oldingisidan
+   kelib chiqadi — bog‘lovchi (*chunki, shuning uchun, masalan, ya’ni, lekin, xuddi shunday, esingdami*), orqaga
+   ishora (*bu, shu, u, ular, o‘sha, undagi*) yoki oldingi gapdagi so‘zni takrorlash. Misol keyingisiga olib boradi:
+   "Bitta kitob: buk. Uning oxiriga s qo‘shasan: buks." Sinov: hamma qatorni ketma-ket bitta paragraf qilib o‘qing —
+   ro‘yxatday eshitilsa, qayta yozing. Istisno: salom, javobdan keyingi birinchi qator (2-qoida), qatorni yopadigan
+   savol yoki qisqa buyruq ("Qaysi harf?", "Taxmin qil!"). Drillarda: "Navbat senda, shu harfni baland ayt: bi!".
 
 Ijro tomoni (`runner.ts` `teacherPace`, `player.ts` `captionMs`): ingliz darslarida qatorlar orasida nafas
 (`BEAT_MS` 350 ms, doska artilishidan oldin `WIPE_BEAT_MS` 650 ms); "Davom etish" ustozning javobga munosabatini

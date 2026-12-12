@@ -16,7 +16,7 @@
     {
       "kind": "say",
       "id": "ep-hook",
-      "text": "Bir sir aytaymi? O‘zbekchada u bitta so‘z, inglizchada esa uchta!",
+      "text": "Shu so‘zlar haqida bir sir aytaymi? O‘zbekchada u bitta so‘z, inglizchada esa uchta!",
       "emotion": "excited",
       "gesture": "encourage",
       "look": "learner"
@@ -24,7 +24,7 @@
     {
       "kind": "write",
       "id": "ep-i",
-      "text": "O‘zingni ko‘rsat va ayt: ay. Bu men degani, doim katta harf bilan yoziladi.",
+      "text": "Sirni keyinroq ochaman, avval o‘zingni ko‘rsat va ayt: ay. Bu men degani, doim katta harf bilan yoziladi.",
       "chalk": [{ "op": "write", "id": "r1", "x": 24, "y": 21, "text": "men — I", "size": "m" }],
       "english": [{ "word": "I", "say": "ay" }]
     },
@@ -84,7 +84,7 @@
     {
       "kind": "write",
       "id": "ep-q1",
-      "text": "Doskani tozalab, o‘yin o‘ynaymiz: men kimnidir aytaman, sen olmoshni tanlaysan.",
+      "text": "Doskani tozalab, shu olmoshlar bilan o‘yin o‘ynaymiz: men kimnidir aytaman, sen olmoshni tanlaysan.",
       "chalk": [{ "op": "erase", "target": "work" }, { "op": "write", "id": "q1", "x": 24, "y": 21, "text": "opam — ?", "size": "m" }]
     },
     {
@@ -159,7 +159,7 @@
     {
       "kind": "write",
       "id": "ep-q3",
-      "text": "Endi sen top. Men va akam haqida gapiryapman.",
+      "text": "Endi sen top. Bu safar men va akam haqida gapiryapman.",
       "chalk": [{ "op": "write", "id": "q3", "x": 24, "y": 238, "text": "men va akam — ?", "size": "s" }]
     },
     {
@@ -281,7 +281,7 @@
     {
       "kind": "ask",
       "id": "ep-ask-it",
-      "text": "Mushuging haqida gapiryapsan. Qaysi olmosh kerak?",
+      "text": "Birinchi savolda mushuging haqida gapiryapsan. Qaysi olmosh kerak?",
       "expect": { "kind": "choice", "answer": "it", "choices": ["it", "she", "they"] },
       "answerMode": "choice",
       "skills": ["en-pronouns"],
@@ -361,7 +361,7 @@
     {
       "kind": "converse",
       "id": "ep-talk",
-      "intro": "Uchala savolni ham yechding, endi oilang haqida inglizcha gaplashamiz. Men so‘rayman, sen javob berasan!",
+      "intro": "Uchala savolni ham yechding, endi oilang haqida inglizcha gaplashamiz. Men ular haqida so‘rayman, sen javob berasan!",
       "goal_uz": "Bola oila a’zolari haqida he, she, we bilan gapiradi.",
       "level": "pre-A1",
       "vocabulary": ["I", "you", "he", "she", "it", "we", "they", "is", "are", "mum", "dad", "friend", "kind", "tall", "funny", "yes", "no"],
@@ -446,7 +446,7 @@
     {
       "kind": "say",
       "id": "ep-bye",
-      "text": "Barakalla, endi o‘sha sirni bilasan: o‘zbekcha u inglizchada uchta so‘z! Oilang, do‘stlaring va mushuging haqida bemalol gapira olasan.",
+      "text": "Barakalla, endi o‘sha sirni bilasan: o‘zbekcha u inglizchada uchta so‘z! Shuning uchun oilang, do‘stlaring va mushuging haqida bemalol gapira olasan.",
       "emotion": "excited",
       "gesture": "celebrate",
       "look": "learner"

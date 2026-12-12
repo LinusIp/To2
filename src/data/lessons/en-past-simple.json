@@ -24,7 +24,7 @@
     {
       "kind": "write",
       "id": "ed-yesterday",
-      "text": "Kecha inglizcha yesterdey bo‘ladi. Shu so‘zni eshitsang, gap o‘tib ketgan ish haqida.",
+      "text": "O‘sha kecha so‘zi inglizchada yesterdey bo‘ladi. Shu so‘zni eshitsang, gap o‘tib ketgan ish haqida.",
       "chalk": [
         { "op": "write", "id": "r1", "x": 24, "y": 21, "text": "yesterday", "size": "m" },
         { "op": "write", "id": "n2", "x": 644, "y": 27, "text": "yesterday:", "size": "s", "color": "yellow" },
@@ -52,7 +52,7 @@
     {
       "kind": "write",
       "id": "ed-q1",
-      "text": "Endi sen. Kecha kino ko‘rding, ko‘rmoq esa uoch.",
+      "text": "Endi sen. Doskadagi shu gap kino haqida, ko‘rmoq esa uoch.",
       "chalk": [
         { "op": "write", "id": "q1", "x": 24, "y": 272, "text": "I ___ a film.", "size": "s" },
         { "op": "write", "id": "n7", "x": 644, "y": 219, "text": "watch:", "size": "s", "color": "yellow" },
@@ -101,7 +101,7 @@
     {
       "kind": "write",
       "id": "ed-sound",
-      "text": "Doskani tozalab, bir sir aytaman: ed har doim ham ed deb o‘qilmaydi. Pleyd, uochd: oxirida d yoki t eshitiladi.",
+      "text": "Doskani tozalab, bir sir aytaman: ed har doim ham ed deb o‘qilmaydi. Masalan, pleyd, uochd: oxirida d yoki t eshitiladi.",
       "chalk": [
         { "op": "erase", "target": "work" },
         { "op": "write", "id": "r9", "x": 24, "y": 27, "text": "played (d)", "size": "s" },
@@ -112,7 +112,7 @@
     {
       "kind": "write",
       "id": "ed-visited",
-      "text": "Fe’l t bilan tugasa, id eshitiladi. Ui vizitid grenma: buvimnikiga bordik.",
+      "text": "Fe’l t bilan tugasa, id eshitiladi. Masalan, ui vizitid grenma: buvimnikiga bordik.",
       "chalk": [
         { "op": "write", "id": "r11", "x": 24, "y": 183, "text": "visited (id)", "size": "s" },
         { "op": "write", "id": "r12", "x": 24, "y": 254, "text": "We visited Grandma.", "size": "s" }
@@ -122,7 +122,7 @@
     {
       "kind": "write",
       "id": "ed-q2",
-      "text": "Doskani artamiz: o‘tgan yakshanba inglizcha last Sandey. Endi sen: o‘tgan yakshanba dadangga yordam berding.",
+      "text": "Doskani artamiz, endi yana bir vaqt so‘zi: o‘tgan yakshanba inglizcha last Sandey. Endi sen: o‘tgan yakshanba dadangga yordam berding.",
       "chalk": [
         { "op": "erase", "target": "work" },
         { "op": "write", "id": "r13", "x": 24, "y": 20, "text": "last Sunday", "size": "s" },
@@ -199,7 +199,7 @@
     {
       "kind": "ask",
       "id": "ed-ask-went",
-      "text": "Kecha maktabga bording. Bo‘sh joyga nima qo‘yasan?",
+      "text": "Masalan, kecha maktabga bording. Bo‘sh joyga nima qo‘yasan?",
       "expect": { "kind": "choice", "answer": "went", "choices": ["goed", "went", "go"], "prompt": "I ___ to school." },
       "answerMode": "choice",
       "skills": ["en-past-simple"],
@@ -241,7 +241,7 @@
     {
       "kind": "write",
       "id": "ed-had",
-      "text": "Hev ham ayyor fe’l: u hed bo‘ladi. Doskadagi gapni o‘qi: kuning ajoyib o‘tdi!",
+      "text": "Hev ham ayyor fe’l: u hed bo‘ladi. Uni doskadagi gapda o‘qi: kuning ajoyib o‘tdi!",
       "chalk": [
         { "op": "write", "id": "r22", "x": 24, "y": 129, "text": "I had a great day.", "size": "s" },
         { "op": "write", "id": "n23", "x": 644, "y": 240, "text": "have / had", "size": "s", "color": "yellow" },
@@ -252,7 +252,7 @@
     {
       "kind": "ask",
       "id": "ed-ask-saw",
-      "text": "Kecha ko‘chada mushuk ko‘rding. Bo‘sh joyga nima qo‘yasan?",
+      "text": "Xuddi shunday, kecha ko‘chada mushuk ko‘rding. Bo‘sh joyga nima qo‘yasan?",
       "expect": { "kind": "choice", "answer": "saw", "choices": ["see", "saw", "sawed"], "prompt": "I ___ a cat." },
       "answerMode": "choice",
       "skills": ["en-past-simple"],
@@ -330,7 +330,7 @@
     {
       "kind": "write",
       "id": "ed-recap",
-      "text": "Shunday qilib, toza doskaga eng muhimini yozaman: har kungi ish va kechagi ish boshqacha. Ko‘p fe’lga ed, ayyorlarini esa yodlaysan.",
+      "text": "Shunday qilib, toza doskaga eng muhimini yozaman: har kungi ish va kechagi ish boshqacha. Shuning uchun ko‘p fe’lga ed qo‘shasan, ayyorlarini esa yodlaysan.",
       "chalk": [
         { "op": "erase", "target": "all" },
         { "op": "divider", "id": "div", "x": 630 },
@@ -443,7 +443,7 @@
     {
       "kind": "converse",
       "id": "ed-talk",
-      "intro": "Uchala savolni ham yechding, endi men bilan inglizcha gaplash! Kecha nima qilganingni so‘rayman.",
+      "intro": "Uchala savolni ham yechding, endi men bilan inglizcha gaplash! Shu suhbatda kecha nima qilganingni so‘rayman.",
       "goal_uz": "Bola kecha va o‘tgan yakshanba nima qilganini o‘tgan zamon fe’llari bilan aytadi.",
       "level": "A1",
       "vocabulary": [

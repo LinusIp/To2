@@ -30,6 +30,8 @@ function boardFor(it: PronItem, b: Board, slot: number, first: boolean): BoardCo
 }
 
 const NOUN: Record<PronItem["kind"], string> = { letter: "harf", sound: "tovush", word: "so‘z", phrase: "gap" };
+/** "Til uchi…" → "til uchi…" (a word only: "w — …" stays) */
+const lowerFirst = (t: string) => (/^[A-Z][a-z‘’]/.test(t) ? t[0].toLowerCase() + t.slice(1) : t);
 
 /**
  * The item's line, said as it is written. It links to what came before like a teacher would: "Birinchi harf…",
@@ -45,7 +47,7 @@ function introLine(it: PronItem, i: number, n: number, slot: number): string {
     return ex ? `${name} Masalan, ${ex.say}, ya’ni ${ex.uz}.` : name;
   }
   const hear = i > 0 && slot === 0 ? `${lead}, eshit: ${it.say}` : `${lead}ni eshit: ${it.say}`;
-  if (it.kind === "sound" && ex) return `${hear}, ya’ni ${ex.uz}. ${it.tip_uz ?? "Diqqat bilan eshit."}`;
+  if (it.kind === "sound" && ex) return `${hear}, ya’ni ${ex.uz}. ${it.tip_uz ? `Uni aytish siri: ${lowerFirst(it.tip_uz)}` : "Uni diqqat bilan eshit."}`;
   if (ex) return `${hear}. Bu ${ex.uz} degani.`;
   return `${hear}.`;
 }
@@ -59,7 +61,8 @@ function askFor(it: PronItem, i: number): AskStep {
   return {
     kind: "ask",
     id: `${it.id}-say`,
-    text: i % 2 ? `Navbat senda, baland ayt: ${say}!` : `Endi sen ayt: ${say}!`,
+    // "shu …ni": the turn points back at the item the tutor has just said (owner, 12 Dec: lines must follow on)
+    text: i % 2 ? `Navbat senda, shu ${NOUN[it.kind]}ni baland ayt: ${say}!` : `Endi sen ham shu ${NOUN[it.kind]}ni ayt: ${say}!`,
     // letters: "A (ey)", so the bare Uzbek vowel "a" (a near-miss) never passes as the letter's name
     expect: { kind: "phrase", answer: it.kind === "letter" ? `${it.en} (${say})` : it.en.replace(/[!?.]$/, ""), accept: it.accept.slice(0, 24), prompt: "Ovoz chiqarib ayt…" },
     hints: [`Qani, birga aytamiz: ${say}.`, `Sekin eshit: ${say}. Yaxshi urinding, davom etamiz!`],
@@ -75,7 +78,7 @@ function askFor(it: PronItem, i: number): AskStep {
 const OPENERS: Record<string, string[]> = {
   "en-say-letters-1": [
     "Salom, men {tutor}! Ingliz tilini ovoz chiqarib gapirishdan boshlaymiz.",
-    "Men harfni aytaman, sen esa takrorlaysan. Men eshitib, qanday chiqqanini aytaman!",
+    "Buning uchun men harfni aytaman, sen esa takrorlaysan. Men eshitib, qanday chiqqanini aytaman!",
   ],
   "en-say-letters-2": ["Salom, men {tutor}! Bugun yana to‘qqizta harfni ovoz chiqarib aytamiz.", "Men aytaman, sen takrorlaysan, tayyormisan?"],
   "en-say-letters-3": ["Salom, men {tutor}! Bugun alifboning oxirgi harflari.", "Bular oxirgi sakkizta, keyin butun alifboni bilasan!"],

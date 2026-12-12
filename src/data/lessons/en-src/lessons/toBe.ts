@@ -17,7 +17,7 @@ export function toBe() {
         look: "learner",
         chalk: [b.divider()],
       }),
-      say("eb-hook", "Tasavvur qil: sinfingga yangi bola keldi. Unga inglizcha birinchi nima deysan?", { emotion: "thinking", gesture: "think", look: "learner" }),
+      say("eb-hook", "Masalan, sinfingga yangi bola keldi, deylik. Unga inglizcha birinchi nima deysan?", { emotion: "thinking", gesture: "think", look: "learner" }),
       write("eb-iam", "Mana bunday: ay em Aziz, ya’ni men Azizman. Sen ham isming bilan aytib ko‘r!", [b.row("I am Aziz."), b.note("am: ...man")], [["I am", "ay em"]]),
       write("eb-forms", "Shu em kichkina, lekin juda muhim so‘z. Uning yana ikkita ukasi bor, doskaga qara.", [b.row("am / is / are")], [["am", "em"]]),
       write("eb-am", "O‘zing haqingda doim em: ay em hepi, ya’ni men xursandman.", [b.row("I am happy."), b.note("I — am")], [
@@ -26,7 +26,7 @@ export function toBe() {
       ]),
       write("eb-q1", "Endi sen. Doskadagi gapni to‘ldir.", [b.row("I ___ a pupil.", { id: "q1" })]),
       ask("eb-ask-am", {
-        text: "Sen o‘quvchisan: ay, bo‘sh joy, e pyupil. Nima qo‘yasan?",
+        text: "Bu gapda sen o‘quvchisan: ay, bo‘sh joy, e pyupil. Nima qo‘yasan?",
         answer: "am",
         choices: ["is", "am", "are"],
         prompt: "I ___ a pupil.",
@@ -60,13 +60,13 @@ export function toBe() {
         ["is", "iz"],
         ["He is tall", "hi iz tol"],
       ]),
-      write("eb-are", "Ko‘p odam bo‘lsa-chi? Unda ar: ui ar frends, ya’ni biz do‘stmiz.", [b.row("We are friends."), b.note("we — are")], [
+      write("eb-are", "Lekin ko‘p odam bo‘lsa-chi? Unda ar: ui ar frends, ya’ni biz do‘stmiz.", [b.row("We are friends."), b.note("we — are")], [
         ["are", "ar"],
         ["We are friends", "ui ar frends"],
       ]),
-      write("eb-q2", "Endi Toshkent haqida bitta gap. Bo‘sh joyni sen to‘ldirasan.", [b.row("They ___ in Tashkent.", { id: "q2" })]),
+      write("eb-q2", "Endi Toshkent haqida bitta gap. Undagi bo‘sh joyni sen to‘ldirasan.", [b.row("They ___ in Tashkent.", { id: "q2" })]),
       ask("eb-ask-are", {
-        text: "Aziz va Malika Toshkentda yashaydi. Zey bilan nima qo‘yasan?",
+        text: "Gap Aziz va Malika haqida: ular Toshkentda yashaydi. Zey bilan nima qo‘yasan?",
         answer: "are",
         choices: ["are", "is", "am"],
         prompt: "They ___ in Tashkent.",
@@ -152,7 +152,7 @@ export function toBe() {
         b.row("We ___ in class.", { id: "p3" }),
       ]),
       ask("eb-ask-p1", {
-        text: "Do‘stingga aytyapsan: yu, bo‘sh joy, may frend. Nima qo‘yasan?",
+        text: "Birinchi savolda do‘stingga aytyapsan: yu, bo‘sh joy, may frend. Nima qo‘yasan?",
         answer: "are",
         choices: ["is", "are", "am"],
         prompt: "You ___ my friend.",

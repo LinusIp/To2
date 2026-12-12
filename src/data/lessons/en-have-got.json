@@ -16,7 +16,7 @@
     {
       "kind": "say",
       "id": "eh-hook",
-      "text": "Mushuging, velosipeding yoki akang bormi? Inglizchada «bor» deyish uchun ikkita kichkina so‘z kerak.",
+      "text": "Masalan, mushuging, velosipeding yoki akang bormi? Shuni inglizcha aytish uchun ikkita kichkina so‘z kerak.",
       "emotion": "thinking",
       "gesture": "think",
       "look": "learner"
@@ -50,7 +50,7 @@
     {
       "kind": "ask",
       "id": "eh-ask-they",
-      "text": "Aziz va Malikaning mushugi bor: zey, bo‘sh joy, got e ket. Nima qo‘yasan?",
+      "text": "Bu gapda Aziz va Malikaning mushugi bor: zey, bo‘sh joy, got e ket. Nima qo‘yasan?",
       "expect": { "kind": "choice", "answer": "have", "choices": ["has", "have", "are"], "prompt": "They ___ got a cat." },
       "answerMode": "choice",
       "skills": ["en-have-got"],
@@ -114,7 +114,7 @@
     {
       "kind": "ask",
       "id": "eh-ask-sister",
-      "text": "Malikaning sumkasi bor: Malika, bo‘sh joy, got e beg. Nima qo‘yasan?",
+      "text": "Bu safar Malikaning sumkasi bor: Malika, bo‘sh joy, got e beg. Nima qo‘yasan?",
       "expect": { "kind": "choice", "answer": "has", "choices": ["have", "has", "is"], "prompt": "Malika ___ got a bag." },
       "answerMode": "choice",
       "skills": ["en-have-got"],
@@ -150,7 +150,7 @@
     {
       "kind": "write",
       "id": "eh-am",
-      "text": "Doskani artib, bir sir aytaman. Ay em e ket desang, «men mushukman» degan bo‘lasan!",
+      "text": "Doskani artib, bir sir aytaman. Sir shu: ay em e ket desang, «men mushukman» degan bo‘lasan!",
       "chalk": [{ "op": "erase", "target": "work" }, { "op": "write", "id": "bad", "x": 24, "y": 21, "text": "I am a cat.", "size": "m" }],
       "english": [{ "word": "I am a cat", "say": "ay em e ket" }]
     },
@@ -180,7 +180,7 @@
     {
       "kind": "ask",
       "id": "eh-ask-brother",
-      "text": "Ay, bo‘sh joy, e brazer. Qaysi so‘zlar keladi?",
+      "text": "Gap shunday: ay, bo‘sh joy, e brazer. Qaysi so‘zlar keladi?",
       "expect": { "kind": "choice", "answer": "have got", "choices": ["am", "have got", "has got"], "prompt": "I ___ a brother." },
       "answerMode": "choice",
       "skills": ["en-have-got", "en-to-be"],
@@ -304,7 +304,7 @@
     {
       "kind": "ask",
       "id": "eh-ask-p1",
-      "text": "Dadangning mashinasi bor: may ded, bo‘sh joy, got e kar. Nima qo‘yasan?",
+      "text": "Birinchi savolda dadangning mashinasi bor: may ded, bo‘sh joy, got e kar. Nima qo‘yasan?",
       "expect": { "kind": "choice", "answer": "has", "choices": ["has", "have", "is"], "prompt": "My dad ___ got a car." },
       "answerMode": "choice",
       "skills": ["en-have-got"],
@@ -364,7 +364,7 @@
     {
       "kind": "ask",
       "id": "eh-ask-p3",
-      "text": "Ayyor savol! Yoshingni aytyapsan: ay, bo‘sh joy, tuelv.",
+      "text": "Ayyor savol! Bu safar yoshingni aytyapsan: ay, bo‘sh joy, tuelv.",
       "expect": { "kind": "choice", "answer": "am", "choices": ["have", "am", "have got"], "prompt": "I ___ twelve." },
       "answerMode": "choice",
       "skills": ["en-to-be", "en-have-got"],

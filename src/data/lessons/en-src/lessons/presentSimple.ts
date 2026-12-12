@@ -17,7 +17,7 @@ export function presentSimple() {
         look: "learner",
         chalk: [b.divider()],
       }),
-      say("es-hook", "Har kuni ertalab nima qilasan? Turasan, nonushta qilasan, maktabga borasan, to‘g‘rimi?", {
+      say("es-hook", "Masalan, har kuni ertalab nima qilasan? Turasan, nonushta qilasan, maktabga borasan, to‘g‘rimi?", {
         emotion: "thinking",
         gesture: "think",
         look: "learner",
@@ -28,7 +28,7 @@ export function presentSimple() {
       write("es-we", "Do‘stlaring bilan ham fe’l o‘zgarmaydi: ui pley futbol.", [b.row("We play football.", { size: "s" }), b.note("I, we — play")], [
         ["We play football", "ui pley futbol"],
       ]),
-      write("es-q1", "Endi sen. Aziz va Jasur har kuni futbol o‘ynaydi.", [b.row("They ___ football.", { id: "q1", size: "s" })]),
+      write("es-q1", "Endi sen. Shu gapda Aziz va Jasur har kuni futbol o‘ynaydi.", [b.row("They ___ football.", { id: "q1", size: "s" })]),
       ask("es-ask-they", {
         text: "Ular ikki kishi: zey, bo‘sh joy, futbol. Nima qo‘yasan?",
         answer: "play",
@@ -50,7 +50,7 @@ export function presentSimple() {
         ],
       }),
       write("es-a1", null, [b.answer("q1", "They", "play", "football.")]),
-      write("es-s", "Doskani tozalab, eng muhim sirni aytaman. Opang haqida gapirsang, fe’l oxiriga s qo‘shasan: shi pleyz tenis.", [
+      write("es-s", "Doskani tozalab, eng muhim sirni aytaman. Sir shunda: opang haqida gapirsang, fe’l oxiriga s qo‘shasan, shi pleyz tenis.", [
         b.wipe({ keepNotes: true }),
         b.row("She plays tennis."),
         b.note("he, she: +s"),
@@ -58,7 +58,7 @@ export function presentSimple() {
       write("es-he", "Dadang haqida ham s: hi layks ti, ya’ni u choyni yaxshi ko‘radi.", [b.row("He likes tea.")], [["He likes tea", "hi layks ti"]]),
       write("es-q2", "Endi sen to‘ldirasan.", [b.row("Dilnoza ___ tennis.", { id: "q2", size: "s" })]),
       ask("es-ask-she", {
-        text: "Dilnoza har kuni tenis o‘ynaydi: Dilnoza, bo‘sh joy, tenis. Nima qo‘yasan?",
+        text: "Bu safar Dilnoza har kuni tenis o‘ynaydi: Dilnoza, bo‘sh joy, tenis. Nima qo‘yasan?",
         answer: "plays",
         choices: ["play", "plays", "is play"],
         prompt: "Dilnoza ___ tennis.",
@@ -77,7 +77,7 @@ export function presentSimple() {
         ],
       }),
       write("es-a2", null, [b.answer("q2", "Dilnoza", "plays", "tennis.")]),
-      write("es-es", "Doskani artamiz, chunki ba’zi fe’llar ayyor. Oxiri ch, sh yoki o bo‘lsa, e va s qo‘shasan: uoch, uochiz.", [
+      write("es-es", "Doskani artamiz, chunki ba’zi fe’llar ayyor. Ularning oxiri ch, sh yoki o bo‘lsa, e va s qo‘shasan: uoch, uochiz.", [
         b.wipe({ keepNotes: true }),
         b.row("watch — watches"),
         b.note("ch, sh, o: +es"),
@@ -90,7 +90,7 @@ export function presentSimple() {
         ["She goes to school", "shi gouz tu skul"],
         ["does", "daz"],
       ]),
-      write("es-q3", "Endi sen. Jasur har kuni multfilm ko‘radi.", [b.row("Jasur ___ TV.", { id: "q3", size: "s" })]),
+      write("es-q3", "Endi sen. Bu gapda Jasur har kuni multfilm ko‘radi.", [b.row("Jasur ___ TV.", { id: "q3", size: "s" })]),
       ask("es-ask-watches", {
         text: "Jasur, bo‘sh joy, tivi. Qaysi shakl to‘g‘ri?",
         answer: "watches",
@@ -111,11 +111,11 @@ export function presentSimple() {
         ],
       }),
       write("es-a3", null, [b.answer("q3", "Jasur", "watches", "TV.")]),
-      write("es-be", "Doskani artib, yana bitta ayyor joyni ko‘rsataman. Ay em pley futbol deb bo‘lmaydi.", [
+      write("es-be", "Doskani artib, yana bitta ayyor joyni ko‘rsataman. Masalan, ay em pley futbol deb bo‘lmaydi.", [
         b.wipe({ keepNotes: true }),
         b.row("I am play football.", { id: "bad", size: "s" }),
       ], [["I am play football", "ay em pley futbol"]]),
-      write("es-be-fix", "Fe’l bor gapda em kerak emas. To‘g‘risi shunday: ay pley futbol.", [
+      write("es-be-fix", "Chunki fe’l bor gapda em kerak emas. To‘g‘risi shunday: ay pley futbol.", [
         { op: "strike", id: "x-bad", target: "bad", color: "orange" } as never,
         b.row("I play football.", { color: "green", size: "s" }),
       ], [["I play football", "ay pley futbol"]]),
@@ -160,7 +160,7 @@ export function presentSimple() {
         b.row("Bekzod ___ football.", { id: "p3", size: "s" }),
       ]),
       ask("es-ask-p1", {
-        text: "Onang har kuni choy ichadi: may mam, bo‘sh joy, ti. Nima qo‘yasan?",
+        text: "Birinchi savolda onang har kuni choy ichadi: may mam, bo‘sh joy, ti. Nima qo‘yasan?",
         answer: "drinks",
         choices: ["drink", "drinks", "is drink"],
         prompt: "My mum ___ tea.",
@@ -235,7 +235,7 @@ export function presentSimple() {
 /** the end-of-lesson talk: the child's morning, games and a family habit in the Present Simple */
 export const presentSimpleTalk = spec({
   id: "es-talk",
-  intro: "Uchala savolni ham yechding, endi men bilan inglizcha gaplash! Kuning haqida so‘rayman, sen javob berasan.",
+  intro: "Uchala savolni ham yechding, endi men bilan inglizcha gaplash! Men kuning haqida so‘rayman, sen esa unga inglizcha javob berasan.",
   goal_uz: "Bola o‘z kuni va oilasining odatlari haqida Present Simple bilan gapiradi: I play, she likes.",
   level: "pre-A1",
   vocabulary: ["I get up", "I go to school", "I play", "he plays", "she likes", "he likes", "she drinks", "at six", "at seven", "football", "tennis", "tea", "milk", "mum", "dad", "yes", "no"],

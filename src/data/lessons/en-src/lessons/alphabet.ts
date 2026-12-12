@@ -17,7 +17,7 @@ export function alphabet() {
         look: "learner",
         chalk: [b.divider()],
       }),
-      say("ea-hook", "Telefoningdagi klaviaturani eslaysanmi? Undagi harflar aynan ingliz alifbosi!", { emotion: "excited", gesture: "encourage", look: "learner" }),
+      say("ea-hook", "Shu harflarni sen har kuni ko‘rasan: telefoningdagi klaviaturani eslaysanmi? Undagi harflar aynan ingliz alifbosi!", { emotion: "excited", gesture: "encourage", look: "learner" }),
       ask("ea-ask-26", {
         kind: "number",
         text: "Ingliz alifbosida nechta harf bor? Taxmin qil!",
@@ -32,7 +32,7 @@ export function alphabet() {
           ["33", "russian-alphabet-count", "O‘ttiz uch, bu rus alifbosi. Ingliz alifbosida yigirma olti harf bor."],
         ],
       }),
-      write("ea-board", "Shu yigirma olti harf klaviaturangda ham bor, mana ular. Ko‘zing bilan bir qarab chiq.", [
+      write("ea-board", "Shu yigirma olti harf klaviaturangda ham bor, mana ular. Ularni ko‘zing bilan bir qarab chiq.", [
         b.row("A B C D E F G H I", { size: "s" }),
         b.row("J K L M N O P Q R", { size: "s" }),
         b.row("S T U V W X Y Z", { size: "s" }),
@@ -50,7 +50,7 @@ export function alphabet() {
         ["E", "i"],
       ]),
       ask("ea-ask-a", {
-        text: "Men ey deyman. Bu qaysi harf?",
+        text: "Shu uchta harfni sinab ko‘ramiz: men ey deyman. Bu qaysi harf?",
         answer: "A",
         choices: ["E", "A", "I"],
         skills: ["en-alphabet"],
@@ -103,7 +103,7 @@ export function alphabet() {
           ["A", "ey"],
         ],
       }),
-      write("ea-spell", "Demak, uchta ayyor harfning nomini bilasan, endi ulardan so‘z yasaymiz. Men harflarni aytaman, sen so‘zni topasan.", [b.row("C-A-T", { id: "sp" })]),
+      write("ea-spell", "Demak, uchta ayyor harfning nomini bilasan, endi ulardan so‘z yasaymiz. Buning uchun men harflarni aytaman, sen esa so‘zni topasan.", [b.row("C-A-T", { id: "sp" })]),
       ask("ea-ask-cat", {
         text: "Si-ey-ti: bu qaysi so‘z?",
         answer: "cat",
@@ -125,7 +125,7 @@ export function alphabet() {
       }),
       write("ea-answer", null, [b.answer("sp", "C-A-T:", "cat"), b.note("cat: mushuk")]),
       write("ea-l", "Xuddi shunday ismlarni ham harflasa bo‘ladi. Buning uchun yana bitta harf kerak: L, uning nomi el.", [b.note("L — el")], [["L", "el"]]),
-      write("ea-dlg", "Doskani tozalab, kichik sahna ko‘ramiz: Malika yangi sinfdoshi Alidan ismini so‘rayapti. Ali uni harflab beradi.", [
+      write("ea-dlg", "Doskani tozalab, shu harf kerak bo‘ladigan kichik sahna ko‘ramiz: Malika yangi sinfdoshi Alidan ismini so‘rayapti. Ali esa ismini harflab beradi.", [
         b.wipe({ keepNotes: true }),
         b.row("M: What is your name?", { size: "s" }),
         b.row("A: My name is Ali.", { size: "s" }),
@@ -163,7 +163,7 @@ export function alphabet() {
       }),
       write("ea-p", "Doskani tozalaymiz, endi o‘zing harflaysan. Yangi harf ham bor: T, uning nomi ti.", [b.wipe({ keepNotes: true }), b.note("T — ti"), b.row("T-E-A", { id: "p1" })], [["T", "ti"]]),
       ask("ea-ask-tea", {
-        text: "Doskadagi harflar: ti-i-ey. Qaysi so‘z chiqadi?",
+        text: "Shu harf bilan boshlanadigan so‘z doskada: ti-i-ey. Qaysi so‘z chiqadi?",
         answer: "tea",
         choices: ["tia", "tea", "ti"],
         skills: ["en-alphabet"],

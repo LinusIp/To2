@@ -17,7 +17,7 @@ export function haveGot() {
         look: "learner",
         chalk: [b.divider()],
       }),
-      say("eh-hook", "Mushuging, velosipeding yoki akang bormi? Inglizchada «bor» deyish uchun ikkita kichkina so‘z kerak.", {
+      say("eh-hook", "Masalan, mushuging, velosipeding yoki akang bormi? Shuni inglizcha aytish uchun ikkita kichkina so‘z kerak.", {
         emotion: "thinking",
         gesture: "think",
         look: "learner",
@@ -32,7 +32,7 @@ export function haveGot() {
       ]),
       write("eh-q1", "Endi sen. Doskadagi gapni to‘ldir.", [b.row("They ___ got a cat.", { id: "q1" })]),
       ask("eh-ask-they", {
-        text: "Aziz va Malikaning mushugi bor: zey, bo‘sh joy, got e ket. Nima qo‘yasan?",
+        text: "Bu gapda Aziz va Malikaning mushugi bor: zey, bo‘sh joy, got e ket. Nima qo‘yasan?",
         answer: "have",
         choices: ["has", "have", "are"],
         prompt: "They ___ got a cat.",
@@ -67,7 +67,7 @@ export function haveGot() {
       ]),
       write("eh-q2", "Endi sen to‘ldirasan.", [b.row("Malika ___ got a bag.", { id: "q2" })]),
       ask("eh-ask-sister", {
-        text: "Malikaning sumkasi bor: Malika, bo‘sh joy, got e beg. Nima qo‘yasan?",
+        text: "Bu safar Malikaning sumkasi bor: Malika, bo‘sh joy, got e beg. Nima qo‘yasan?",
         answer: "has",
         choices: ["have", "has", "is"],
         prompt: "Malika ___ got a bag.",
@@ -87,7 +87,7 @@ export function haveGot() {
         ],
       }),
       write("eh-a2", null, [b.answer("q2", "Malika", "has", "got a bag.")]),
-      write("eh-am", "Doskani artib, bir sir aytaman. Ay em e ket desang, «men mushukman» degan bo‘lasan!", [
+      write("eh-am", "Doskani artib, bir sir aytaman. Sir shu: ay em e ket desang, «men mushukman» degan bo‘lasan!", [
         b.wipe({ keepNotes: true }),
         b.row("I am a cat.", { id: "bad" }),
       ], [["I am a cat", "ay em e ket"]]),
@@ -100,7 +100,7 @@ export function haveGot() {
       ]),
       write("eh-q3", "Endi sen. Akang bor bo‘lsa, nima deysan?", [b.row("I ___ a brother.", { id: "q3" })]),
       ask("eh-ask-brother", {
-        text: "Ay, bo‘sh joy, e brazer. Qaysi so‘zlar keladi?",
+        text: "Gap shunday: ay, bo‘sh joy, e brazer. Qaysi so‘zlar keladi?",
         answer: "have got",
         choices: ["am", "have got", "has got"],
         prompt: "I ___ a brother.",
@@ -177,7 +177,7 @@ export function haveGot() {
         b.row("I ___ twelve.", { id: "p3", size: "s" }),
       ]),
       ask("eh-ask-p1", {
-        text: "Dadangning mashinasi bor: may ded, bo‘sh joy, got e kar. Nima qo‘yasan?",
+        text: "Birinchi savolda dadangning mashinasi bor: may ded, bo‘sh joy, got e kar. Nima qo‘yasan?",
         answer: "has",
         choices: ["has", "have", "is"],
         prompt: "My dad ___ got a car.",
@@ -221,7 +221,7 @@ export function haveGot() {
       }),
       write("eh-p2-done", null, [b.redo("p2", "Have you got a pen?", { color: "green", tick: true })]),
       ask("eh-ask-p3", {
-        text: "Ayyor savol! Yoshingni aytyapsan: ay, bo‘sh joy, tuelv.",
+        text: "Ayyor savol! Bu safar yoshingni aytyapsan: ay, bo‘sh joy, tuelv.",
         answer: "am",
         choices: ["have", "am", "have got"],
         prompt: "I ___ twelve.",

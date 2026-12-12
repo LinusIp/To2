@@ -17,12 +17,12 @@ export function plurals() {
         look: "learner",
         chalk: [b.divider()],
       }),
-      say("el-hook", "O‘zbekchada ko‘plik uchun lar qo‘shasan: kitoblar. Inglizchada ham shunday sehrli qo‘shimcha bor!", {
+      say("el-hook", "O‘zbekchada buni bilasan, ko‘plik uchun lar qo‘shasan: kitoblar. Inglizchada ham shunday sehrli qo‘shimcha bor!", {
         emotion: "thinking",
         gesture: "think",
         look: "learner",
       }),
-      write("el-s", "Bitta kitob: buk, ko‘p kitob-chi? Oxiriga s qo‘shasan: buks.", [b.row("book — books"), b.note("-s: -lar")], [
+      write("el-s", "Masalan, bitta kitob: buk, ko‘p kitob-chi? Uning oxiriga s qo‘shasan: buks.", [b.row("book — books"), b.note("-s: -lar")], [
         ["book", "buk"],
         ["books", "buks"],
       ]),
@@ -51,7 +51,7 @@ export function plurals() {
         ],
       }),
       write("el-a0", null, [b.answer("q0", "bag —", "bags")]),
-      write("el-es", "Doskani tozalab, endi ayyor so‘zlarni ko‘ramiz. Oxiri s, sh, ch yoki eks bo‘lsa, e va s qo‘shasan: boks, boksiz.", [
+      write("el-es", "Doskani tozalab, endi ayyor so‘zlarni ko‘ramiz. Ularning oxiri s, sh, ch yoki eks bo‘ladi, shunda e va s qo‘shasan: boks, boksiz.", [
         b.wipe({ keepNotes: true }),
         b.row("box — boxes"),
         b.note("s x sh ch: -es"),
@@ -65,7 +65,7 @@ export function plurals() {
       ]),
       write("el-q1", "Endi avtobus: bas.", [b.row("bus — ?", { id: "q1" })], [["bus", "bas"]]),
       ask("el-ask-buses", {
-        text: "Ko‘plikda qanday yoziladi?",
+        text: "Uning ko‘pligi qanday yoziladi?",
         answer: "buses",
         choices: ["buss", "buses", "bus"],
         prompt: "bus — ?",
@@ -83,7 +83,7 @@ export function plurals() {
         ],
       }),
       write("el-a1", null, [b.redo("q1", "bus — buses", { color: "green", tick: true })]),
-      say("el-num", "Yana bir sir bor. O‘zbekchada ikkita kitob deysan, ikkita kitoblar emas.", { emotion: "thinking", gesture: "think", look: "learner" }),
+      say("el-num", "Yana bir sir bor. Esingdami, o‘zbekchada ikkita kitob deysan, ikkita kitoblar emas.", { emotion: "thinking", gesture: "think", look: "learner" }),
       write("el-num2", "Doskani artamiz, chunki inglizchada boshqacha. Son bo‘lsa ham s qo‘shasan: tu buks.", [b.wipe({ keepNotes: true }), b.row("two books"), b.note("son + -s")], [
         ["two books", "tu buks"],
       ]),
@@ -118,7 +118,7 @@ export function plurals() {
         b.note("egg: tuxum"),
       ]),
       ask("el-ask-dlg", {
-        text: "Aziz uchta tuxum so‘rayapti: sri, bo‘sh joy. Nima deydi?",
+        text: "Mana, Aziz uchta tuxum so‘rayapti: sri, bo‘sh joy. Nima deydi?",
         answer: "eggs",
         choices: ["egg", "egges", "eggs"],
         prompt: "Three ___, please.",
@@ -137,7 +137,7 @@ export function plurals() {
         ],
       }),
       write("el-a3", null, [b.redo("q3", "A: Three eggs, please.", { color: "green", tick: true })]),
-      write("el-recap", "Shunday qilib, toza doskaga eng muhimini yozaman: ko‘pincha s qo‘shasan. Oxiri s, sh, ch yoki eks bo‘lsa, e va s.", [
+      write("el-recap", "Shunday qilib, toza doskaga eng muhimini yozaman: ko‘pincha s qo‘shasan. Lekin oxiri s, sh, ch yoki eks bo‘lsa, e va s.", [
         b.wipe({ keepNotes: true }),
         b.row("book — books", { size: "s" }),
         b.row("box — boxes", { size: "s" }),
@@ -150,7 +150,7 @@ export function plurals() {
         b.row("four ___ (ball)", { id: "p3", size: "s" }),
       ]),
       ask("el-ask-apples", {
-        text: "Ikkita olma inglizchada qanday?",
+        text: "Birinchi savol: ikkita olma inglizchada qanday?",
         answer: "apples",
         choices: ["apples", "apple", "applees"],
         prompt: "two ___",

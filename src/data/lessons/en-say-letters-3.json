@@ -34,7 +34,7 @@
     {
       "kind": "ask",
       "id": "letter-s-say",
-      "text": "Endi sen ayt: es!",
+      "text": "Endi sen ham shu harfni ayt: es!",
       "expect": { "kind": "phrase", "answer": "S (es)", "accept": ["es", "s", "ess"], "prompt": "Ovoz chiqarib ayt…" },
       "hints": ["Qani, birga aytamiz: es.", "Sekin eshit: es. Yaxshi urinding, davom etamiz!"],
       "right": "Barakalla, es, juda aniq chiqdi!",
@@ -57,7 +57,7 @@
     {
       "kind": "ask",
       "id": "letter-t-say",
-      "text": "Navbat senda, baland ayt: ti!",
+      "text": "Navbat senda, shu harfni baland ayt: ti!",
       "expect": { "kind": "phrase", "answer": "T (ti)", "accept": ["ti", "t", "tee", "tea"], "prompt": "Ovoz chiqarib ayt…" },
       "hints": ["Qani, birga aytamiz: ti.", "Sekin eshit: ti. Yaxshi urinding, davom etamiz!"],
       "right": "Zo‘r, ti, xuddi inglizlardek!",
@@ -81,7 +81,7 @@
     {
       "kind": "ask",
       "id": "letter-u-say",
-      "text": "Endi sen ayt: yu!",
+      "text": "Endi sen ham shu harfni ayt: yu!",
       "expect": { "kind": "phrase", "answer": "U (yu)", "accept": ["yu", "you", "yoo"], "prompt": "Ovoz chiqarib ayt…" },
       "hints": ["Qani, birga aytamiz: yu.", "Sekin eshit: yu. Yaxshi urinding, davom etamiz!"],
       "right": "Ofarin, yu deb to‘g‘ri aytding!",
@@ -104,7 +104,7 @@
     {
       "kind": "ask",
       "id": "letter-v-say",
-      "text": "Navbat senda, baland ayt: vi!",
+      "text": "Navbat senda, shu harfni baland ayt: vi!",
       "expect": { "kind": "phrase", "answer": "V (vi)", "accept": ["vi", "v", "vee"], "prompt": "Ovoz chiqarib ayt…" },
       "hints": ["Qani, birga aytamiz: vi.", "Sekin eshit: vi. Yaxshi urinding, davom etamiz!"],
       "right": "Ana, bo‘ldi: vi! Juda yaxshi.",
@@ -128,7 +128,7 @@
     {
       "kind": "ask",
       "id": "letter-w-say",
-      "text": "Endi sen ayt: dabl yu!",
+      "text": "Endi sen ham shu harfni ayt: dabl yu!",
       "expect": {
         "kind": "phrase",
         "answer": "W (dabl yu)",
@@ -163,7 +163,7 @@
     {
       "kind": "ask",
       "id": "letter-x-say",
-      "text": "Navbat senda, baland ayt: eks!",
+      "text": "Navbat senda, shu harfni baland ayt: eks!",
       "expect": { "kind": "phrase", "answer": "X (eks)", "accept": ["eks", "x", "ex", "ecks"], "prompt": "Ovoz chiqarib ayt…" },
       "hints": ["Qani, birga aytamiz: eks.", "Sekin eshit: eks. Yaxshi urinding, davom etamiz!"],
       "right": "Zo‘r, eks, xuddi inglizlardek!",
@@ -190,7 +190,7 @@
     {
       "kind": "ask",
       "id": "letter-y-say",
-      "text": "Endi sen ayt: uay!",
+      "text": "Endi sen ham shu harfni ayt: uay!",
       "expect": { "kind": "phrase", "answer": "Y (uay)", "accept": ["uay", "y", "why", "wai", "way", "vay"], "prompt": "Ovoz chiqarib ayt…" },
       "hints": ["Qani, birga aytamiz: uay.", "Sekin eshit: uay. Yaxshi urinding, davom etamiz!"],
       "right": "Ofarin, uay deb to‘g‘ri aytding!",
@@ -216,7 +216,7 @@
     {
       "kind": "ask",
       "id": "letter-z-say",
-      "text": "Navbat senda, baland ayt: zed!",
+      "text": "Navbat senda, shu harfni baland ayt: zed!",
       "expect": { "kind": "phrase", "answer": "Z (zed)", "accept": ["zed", "z", "zee", "zi"], "prompt": "Ovoz chiqarib ayt…" },
       "hints": ["Qani, birga aytamiz: zed.", "Sekin eshit: zed. Yaxshi urinding, davom etamiz!"],
       "right": "Ana, bo‘ldi: zed! Juda yaxshi.",

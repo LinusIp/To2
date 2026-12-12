@@ -16,7 +16,7 @@ export const spec = (s: Omit<z.input<typeof ConverseStep>, "kind">): ConverseSte
 
 export const CONVERSE_ALPHABET = spec({
   id: "ea-talk",
-  intro: "Mashqni tugatding, endi men bilan inglizcha gaplash! Ismingni harflab berasan.",
+  intro: "Mashqni tugatding, endi men bilan inglizcha gaplash! Men ismingni so‘rayman, sen esa uni harflab berasan.",
   goal_uz: "Bola ismini aytadi va uni ingliz harflari nomi bilan harflaydi.",
   level: "pre-A1",
   vocabulary: ["What is your name?", "How do you spell it?", "my name is", "letters A–Z by name", "yes", "no", "friend"],
@@ -56,7 +56,7 @@ export const CONVERSE_ALPHABET = spec({
 
 export const CONVERSE_PRONOUNS = spec({
   id: "ep-talk",
-  intro: "Uchala savolni ham yechding, endi oilang haqida inglizcha gaplashamiz. Men so‘rayman, sen javob berasan!",
+  intro: "Uchala savolni ham yechding, endi oilang haqida inglizcha gaplashamiz. Men ular haqida so‘rayman, sen javob berasan!",
   goal_uz: "Bola oila a’zolari haqida he, she, we bilan gapiradi.",
   level: "pre-A1",
   vocabulary: ["I", "you", "he", "she", "it", "we", "they", "is", "are", "mum", "dad", "friend", "kind", "tall", "funny", "yes", "no"],
@@ -200,7 +200,7 @@ export const CONVERSE_ARTICLES = spec({
 
 export const CONVERSE_PLURALS = spec({
   id: "el-talk",
-  intro: "Uchala savolni ham yechding, endi sanab gaplashamiz! Men so‘rayman, sen inglizcha javob ber.",
+  intro: "Uchala savolni ham yechding, endi sanab gaplashamiz! Men so‘rayman, sen esa ularni inglizcha sanab ber.",
   goal_uz: "Bola son bilan ko‘plikdagi so‘zni aytadi: tu buks, sri kets.",
   level: "pre-A1",
   vocabulary: ["one", "two", "three", "four", "five", "ten", "twenty", "book", "books", "cat", "cats", "dog", "dogs", "pupils", "I have", "yes", "no"],

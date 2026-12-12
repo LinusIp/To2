@@ -16,7 +16,7 @@
     {
       "kind": "say",
       "id": "es-hook",
-      "text": "Har kuni ertalab nima qilasan? Turasan, nonushta qilasan, maktabga borasan, to‘g‘rimi?",
+      "text": "Masalan, har kuni ertalab nima qilasan? Turasan, nonushta qilasan, maktabga borasan, to‘g‘rimi?",
       "emotion": "thinking",
       "gesture": "think",
       "look": "learner"
@@ -58,7 +58,7 @@
     {
       "kind": "write",
       "id": "es-q1",
-      "text": "Endi sen. Aziz va Jasur har kuni futbol o‘ynaydi.",
+      "text": "Endi sen. Shu gapda Aziz va Jasur har kuni futbol o‘ynaydi.",
       "chalk": [{ "op": "write", "id": "q1", "x": 24, "y": 420, "text": "They ___ football.", "size": "s" }]
     },
     {
@@ -96,7 +96,7 @@
     {
       "kind": "write",
       "id": "es-s",
-      "text": "Doskani tozalab, eng muhim sirni aytaman. Opang haqida gapirsang, fe’l oxiriga s qo‘shasan: shi pleyz tenis.",
+      "text": "Doskani tozalab, eng muhim sirni aytaman. Sir shunda: opang haqida gapirsang, fe’l oxiriga s qo‘shasan, shi pleyz tenis.",
       "chalk": [
         { "op": "erase", "target": "work" },
         { "op": "write", "id": "r7", "x": 24, "y": 20, "text": "She plays tennis.", "size": "s" },
@@ -120,7 +120,7 @@
     {
       "kind": "ask",
       "id": "es-ask-she",
-      "text": "Dilnoza har kuni tenis o‘ynaydi: Dilnoza, bo‘sh joy, tenis. Nima qo‘yasan?",
+      "text": "Bu safar Dilnoza har kuni tenis o‘ynaydi: Dilnoza, bo‘sh joy, tenis. Nima qo‘yasan?",
       "expect": { "kind": "choice", "answer": "plays", "choices": ["play", "plays", "is play"], "prompt": "Dilnoza ___ tennis." },
       "answerMode": "choice",
       "skills": ["en-present-simple", "en-pronouns"],
@@ -151,7 +151,7 @@
     {
       "kind": "write",
       "id": "es-es",
-      "text": "Doskani artamiz, chunki ba’zi fe’llar ayyor. Oxiri ch, sh yoki o bo‘lsa, e va s qo‘shasan: uoch, uochiz.",
+      "text": "Doskani artamiz, chunki ba’zi fe’llar ayyor. Ularning oxiri ch, sh yoki o bo‘lsa, e va s qo‘shasan: uoch, uochiz.",
       "chalk": [
         { "op": "erase", "target": "work" },
         { "op": "write", "id": "r10", "x": 24, "y": 20, "text": "watch — watches", "size": "s" },
@@ -179,7 +179,7 @@
     {
       "kind": "write",
       "id": "es-q3",
-      "text": "Endi sen. Jasur har kuni multfilm ko‘radi.",
+      "text": "Endi sen. Bu gapda Jasur har kuni multfilm ko‘radi.",
       "chalk": [{ "op": "write", "id": "q3", "x": 24, "y": 233, "text": "Jasur ___ TV.", "size": "s" }]
     },
     {
@@ -220,14 +220,14 @@
     {
       "kind": "write",
       "id": "es-be",
-      "text": "Doskani artib, yana bitta ayyor joyni ko‘rsataman. Ay em pley futbol deb bo‘lmaydi.",
+      "text": "Doskani artib, yana bitta ayyor joyni ko‘rsataman. Masalan, ay em pley futbol deb bo‘lmaydi.",
       "chalk": [{ "op": "erase", "target": "work" }, { "op": "write", "id": "bad", "x": 24, "y": 20, "text": "I am play football.", "size": "s" }],
       "english": [{ "word": "I am play football", "say": "ay em pley futbol" }]
     },
     {
       "kind": "write",
       "id": "es-be-fix",
-      "text": "Fe’l bor gapda em kerak emas. To‘g‘risi shunday: ay pley futbol.",
+      "text": "Chunki fe’l bor gapda em kerak emas. To‘g‘risi shunday: ay pley futbol.",
       "chalk": [
         { "op": "strike", "id": "x-bad", "target": "bad", "color": "orange" },
         { "op": "write", "id": "r15", "x": 24, "y": 92, "text": "I play football.", "size": "s", "color": "green" }
@@ -294,7 +294,7 @@
     {
       "kind": "ask",
       "id": "es-ask-p1",
-      "text": "Onang har kuni choy ichadi: may mam, bo‘sh joy, ti. Nima qo‘yasan?",
+      "text": "Birinchi savolda onang har kuni choy ichadi: may mam, bo‘sh joy, ti. Nima qo‘yasan?",
       "expect": { "kind": "choice", "answer": "drinks", "choices": ["drink", "drinks", "is drink"], "prompt": "My mum ___ tea." },
       "answerMode": "choice",
       "skills": ["en-present-simple"],
@@ -385,7 +385,7 @@
     {
       "kind": "converse",
       "id": "es-talk",
-      "intro": "Uchala savolni ham yechding, endi men bilan inglizcha gaplash! Kuning haqida so‘rayman, sen javob berasan.",
+      "intro": "Uchala savolni ham yechding, endi men bilan inglizcha gaplash! Men kuning haqida so‘rayman, sen esa unga inglizcha javob berasan.",
       "goal_uz": "Bola o‘z kuni va oilasining odatlari haqida Present Simple bilan gapiradi: I play, she likes.",
       "level": "pre-A1",
       "vocabulary": [

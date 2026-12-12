@@ -16,7 +16,7 @@
     {
       "kind": "say",
       "id": "how",
-      "text": "Men harfni aytaman, sen esa takrorlaysan. Men eshitib, qanday chiqqanini aytaman!",
+      "text": "Buning uchun men harfni aytaman, sen esa takrorlaysan. Men eshitib, qanday chiqqanini aytaman!",
       "emotion": "encouraging",
       "gesture": "nod",
       "look": "learner"
@@ -34,7 +34,7 @@
     {
       "kind": "ask",
       "id": "letter-a-say",
-      "text": "Endi sen ayt: ey!",
+      "text": "Endi sen ham shu harfni ayt: ey!",
       "expect": { "kind": "phrase", "answer": "A (ey)", "accept": ["ey", "ay", "eh", "hey"], "prompt": "Ovoz chiqarib ayt…" },
       "hints": ["Qani, birga aytamiz: ey.", "Sekin eshit: ey. Yaxshi urinding, davom etamiz!"],
       "right": "Barakalla, ey, juda aniq chiqdi!",
@@ -57,7 +57,7 @@
     {
       "kind": "ask",
       "id": "letter-b-say",
-      "text": "Navbat senda, baland ayt: bi!",
+      "text": "Navbat senda, shu harfni baland ayt: bi!",
       "expect": { "kind": "phrase", "answer": "B (bi)", "accept": ["bi", "b", "bee"], "prompt": "Ovoz chiqarib ayt…" },
       "hints": ["Qani, birga aytamiz: bi.", "Sekin eshit: bi. Yaxshi urinding, davom etamiz!"],
       "right": "Zo‘r, bi, xuddi inglizlardek!",
@@ -81,7 +81,7 @@
     {
       "kind": "ask",
       "id": "letter-c-say",
-      "text": "Endi sen ayt: si!",
+      "text": "Endi sen ham shu harfni ayt: si!",
       "expect": { "kind": "phrase", "answer": "C (si)", "accept": ["si", "c", "see", "sea"], "prompt": "Ovoz chiqarib ayt…" },
       "hints": ["Qani, birga aytamiz: si.", "Sekin eshit: si. Yaxshi urinding, davom etamiz!"],
       "right": "Ofarin, si deb to‘g‘ri aytding!",
@@ -107,7 +107,7 @@
     {
       "kind": "ask",
       "id": "letter-d-say",
-      "text": "Navbat senda, baland ayt: di!",
+      "text": "Navbat senda, shu harfni baland ayt: di!",
       "expect": { "kind": "phrase", "answer": "D (di)", "accept": ["di", "d", "dee"], "prompt": "Ovoz chiqarib ayt…" },
       "hints": ["Qani, birga aytamiz: di.", "Sekin eshit: di. Yaxshi urinding, davom etamiz!"],
       "right": "Ana, bo‘ldi: di! Juda yaxshi.",
@@ -131,7 +131,7 @@
     {
       "kind": "ask",
       "id": "letter-e-say",
-      "text": "Endi sen ayt: i!",
+      "text": "Endi sen ham shu harfni ayt: i!",
       "expect": { "kind": "phrase", "answer": "E (i)", "accept": ["i", "e", "ee", "ii"], "prompt": "Ovoz chiqarib ayt…" },
       "hints": ["Qani, birga aytamiz: i.", "Sekin eshit: i. Yaxshi urinding, davom etamiz!"],
       "right": "Barakalla, i, juda aniq chiqdi!",
@@ -157,7 +157,7 @@
     {
       "kind": "ask",
       "id": "letter-f-say",
-      "text": "Navbat senda, baland ayt: ef!",
+      "text": "Navbat senda, shu harfni baland ayt: ef!",
       "expect": { "kind": "phrase", "answer": "F (ef)", "accept": ["ef", "f", "eff"], "prompt": "Ovoz chiqarib ayt…" },
       "hints": ["Qani, birga aytamiz: ef.", "Sekin eshit: ef. Yaxshi urinding, davom etamiz!"],
       "right": "Zo‘r, ef, xuddi inglizlardek!",
@@ -180,7 +180,7 @@
     {
       "kind": "ask",
       "id": "letter-g-say",
-      "text": "Endi sen ayt: ji!",
+      "text": "Endi sen ham shu harfni ayt: ji!",
       "expect": { "kind": "phrase", "answer": "G (ji)", "accept": ["ji", "g", "gee", "jee"], "prompt": "Ovoz chiqarib ayt…" },
       "hints": ["Qani, birga aytamiz: ji.", "Sekin eshit: ji. Yaxshi urinding, davom etamiz!"],
       "right": "Ofarin, ji deb to‘g‘ri aytding!",
@@ -206,7 +206,7 @@
     {
       "kind": "ask",
       "id": "letter-h-say",
-      "text": "Navbat senda, baland ayt: eych!",
+      "text": "Navbat senda, shu harfni baland ayt: eych!",
       "expect": { "kind": "phrase", "answer": "H (eych)", "accept": ["eych", "h", "aitch", "eich", "eytch"], "prompt": "Ovoz chiqarib ayt…" },
       "hints": ["Qani, birga aytamiz: eych.", "Sekin eshit: eych. Yaxshi urinding, davom etamiz!"],
       "right": "Ana, bo‘ldi: eych! Juda yaxshi.",
@@ -233,7 +233,7 @@
     {
       "kind": "ask",
       "id": "letter-i-say",
-      "text": "Endi sen ayt: ay!",
+      "text": "Endi sen ham shu harfni ayt: ay!",
       "expect": { "kind": "phrase", "answer": "I (ay)", "accept": ["ay", "eye", "aye", "ai"], "prompt": "Ovoz chiqarib ayt…" },
       "hints": ["Qani, birga aytamiz: ay.", "Sekin eshit: ay. Yaxshi urinding, davom etamiz!"],
       "right": "Barakalla, ay, juda aniq chiqdi!",

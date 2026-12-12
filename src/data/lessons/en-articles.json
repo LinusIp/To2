@@ -128,7 +128,7 @@
     {
       "kind": "ask",
       "id": "er-ask-the",
-      "text": "Oy bitta, hammaga tanish. Qaysi so‘z keladi?",
+      "text": "Xuddi quyoshdek, oy ham bitta va hammaga tanish. Qaysi so‘z keladi?",
       "expect": { "kind": "choice", "answer": "the", "choices": ["a", "an", "the"], "prompt": "___ moon" },
       "answerMode": "choice",
       "skills": ["en-articles"],
@@ -163,7 +163,7 @@
     {
       "kind": "ask",
       "id": "er-ask-ball",
-      "text": "Bekzodda yangi to‘p bor: bo‘sh joy, bol. Nima qo‘yasan?",
+      "text": "Bu safar Bekzodda yangi to‘p bor: bo‘sh joy, bol. Nima qo‘yasan?",
       "expect": { "kind": "choice", "answer": "a", "choices": ["the", "a", "an"], "prompt": "___ ball" },
       "answerMode": "choice",
       "skills": ["en-articles"],
@@ -207,7 +207,7 @@
     {
       "kind": "ask",
       "id": "er-ask-dlg",
-      "text": "Malika ruchka ko‘rsatyapti. Aziz nima deydi: it iz, bo‘sh joy, pen?",
+      "text": "Mana, Malika ruchka ko‘rsatyapti. Aziz nima deydi: it iz, bo‘sh joy, pen?",
       "expect": { "kind": "choice", "answer": "a", "choices": ["an", "the", "a"], "prompt": "It is ___ pen." },
       "answerMode": "choice",
       "skills": ["en-articles"],
@@ -258,7 +258,7 @@
     {
       "kind": "say",
       "id": "er-recap2",
-      "text": "Quyosh, oy, sinfdagi eshik kabi yagona narsaga esa ze.",
+      "text": "Lekin quyosh, oy, sinfdagi eshik kabi yagona narsaga ze.",
       "emotion": "neutral",
       "gesture": "nod",
       "look": "board",
@@ -277,7 +277,7 @@
     {
       "kind": "ask",
       "id": "er-ask-p1",
-      "text": "Yomg‘ir yog‘yapti, senga bitta zontik kerak: ambrela. Qaysi so‘z?",
+      "text": "Birinchi savolda yomg‘ir yog‘yapti, senga bitta zontik kerak: ambrela. Qaysi so‘z?",
       "expect": { "kind": "choice", "answer": "an", "choices": ["a", "the", "an"], "prompt": "___ umbrella" },
       "answerMode": "choice",
       "skills": ["en-articles"],

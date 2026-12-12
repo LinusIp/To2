@@ -22,7 +22,7 @@ export function pastSimple() {
         gesture: "think",
         look: "learner",
       }),
-      write("ed-yesterday", "Kecha inglizcha yesterdey bo‘ladi. Shu so‘zni eshitsang, gap o‘tib ketgan ish haqida.", [
+      write("ed-yesterday", "O‘sha kecha so‘zi inglizchada yesterdey bo‘ladi. Shu so‘zni eshitsang, gap o‘tib ketgan ish haqida.", [
         b.row("yesterday"),
         b.note("yesterday:"),
         b.note("kecha"),
@@ -35,7 +35,7 @@ export function pastSimple() {
         ["played", "pleyd"],
       ]),
       write("ed-sentence", "Mana to‘liq gap: ay pleyd futbol. Ya’ni kecha futbol o‘ynadim.", [b.row("I played football.", { size: "s" })], [["I played", "ay pleyd"]]),
-      write("ed-q1", "Endi sen. Kecha kino ko‘rding, ko‘rmoq esa uoch.", [
+      write("ed-q1", "Endi sen. Doskadagi shu gap kino haqida, ko‘rmoq esa uoch.", [
         b.row("I ___ a film.", { size: "s", id: "q1" }),
         b.note("watch:"),
         b.note("ko‘rmoq"),
@@ -62,7 +62,7 @@ export function pastSimple() {
         ],
       }),
       write("ed-a1", null, [b.redo("q1", "I watched a film.", { color: "green", tick: true })]),
-      write("ed-sound", "Doskani tozalab, bir sir aytaman: ed har doim ham ed deb o‘qilmaydi. Pleyd, uochd: oxirida d yoki t eshitiladi.", [
+      write("ed-sound", "Doskani tozalab, bir sir aytaman: ed har doim ham ed deb o‘qilmaydi. Masalan, pleyd, uochd: oxirida d yoki t eshitiladi.", [
         b.wipe({ keepNotes: true }),
         b.row("played (d)", { size: "s" }),
         b.row("watched (t)", { size: "s" }),
@@ -70,14 +70,14 @@ export function pastSimple() {
         ["played", "pleyd"],
         ["watched", "uochd"],
       ]),
-      write("ed-visited", "Fe’l t bilan tugasa, id eshitiladi. Ui vizitid grenma: buvimnikiga bordik.", [
+      write("ed-visited", "Fe’l t bilan tugasa, id eshitiladi. Masalan, ui vizitid grenma: buvimnikiga bordik.", [
         b.row("visited (id)", { size: "s" }),
         b.row("We visited Grandma.", { size: "s" }),
       ], [
         ["visited", "vizitid"],
         ["We visited Grandma", "ui vizitid grenma"],
       ]),
-      write("ed-q2", "Doskani artamiz: o‘tgan yakshanba inglizcha last Sandey. Endi sen: o‘tgan yakshanba dadangga yordam berding.", [
+      write("ed-q2", "Doskani artamiz, endi yana bir vaqt so‘zi: o‘tgan yakshanba inglizcha last Sandey. Endi sen: o‘tgan yakshanba dadangga yordam berding.", [
         b.wipe({ keepNotes: true }),
         b.row("last Sunday", { size: "s" }),
         b.row("I ___ my dad.", { size: "s", id: "q2" }),
@@ -123,7 +123,7 @@ export function pastSimple() {
         ["ate", "eyt"],
       ]),
       ask("ed-ask-went", {
-        text: "Kecha maktabga bording. Bo‘sh joyga nima qo‘yasan?",
+        text: "Masalan, kecha maktabga bording. Bo‘sh joyga nima qo‘yasan?",
         answer: "went",
         choices: ["goed", "went", "go"],
         prompt: "I ___ to school.",
@@ -149,7 +149,7 @@ export function pastSimple() {
         ["see", "si"],
         ["saw", "so"],
       ]),
-      write("ed-had", "Hev ham ayyor fe’l: u hed bo‘ladi. Doskadagi gapni o‘qi: kuning ajoyib o‘tdi!", [
+      write("ed-had", "Hev ham ayyor fe’l: u hed bo‘ladi. Uni doskadagi gapda o‘qi: kuning ajoyib o‘tdi!", [
         b.row("I had a great day.", { size: "s" }),
         b.note("have / had"),
         b.row("I ___ a cat.", { size: "s", id: "q4" }),
@@ -158,7 +158,7 @@ export function pastSimple() {
         ["had", "hed"],
       ]),
       ask("ed-ask-saw", {
-        text: "Kecha ko‘chada mushuk ko‘rding. Bo‘sh joyga nima qo‘yasan?",
+        text: "Xuddi shunday, kecha ko‘chada mushuk ko‘rding. Bo‘sh joyga nima qo‘yasan?",
         answer: "saw",
         choices: ["see", "saw", "sawed"],
         prompt: "I ___ a cat.",
@@ -202,7 +202,7 @@ export function pastSimple() {
         ],
       }),
       write("ed-a5", null, [b.redo("q5", "M: I went to Bukhara.", { color: "green", tick: true })]),
-      write("ed-recap", "Shunday qilib, toza doskaga eng muhimini yozaman: har kungi ish va kechagi ish boshqacha. Ko‘p fe’lga ed, ayyorlarini esa yodlaysan.", [
+      write("ed-recap", "Shunday qilib, toza doskaga eng muhimini yozaman: har kungi ish va kechagi ish boshqacha. Shuning uchun ko‘p fe’lga ed qo‘shasan, ayyorlarini esa yodlaysan.", [
         b.wipe(),
         b.row("every day: I play", { size: "s" }),
         b.row("yesterday: I played", { size: "s" }),
@@ -286,7 +286,7 @@ export function pastSimple() {
 /** the talk at the end of the lesson: what the child did yesterday and last Sunday */
 export const pastSimpleTalk = spec({
   id: "ed-talk",
-  intro: "Uchala savolni ham yechding, endi men bilan inglizcha gaplash! Kecha nima qilganingni so‘rayman.",
+  intro: "Uchala savolni ham yechding, endi men bilan inglizcha gaplash! Shu suhbatda kecha nima qilganingni so‘rayman.",
   goal_uz: "Bola kecha va o‘tgan yakshanba nima qilganini o‘tgan zamon fe’llari bilan aytadi.",
   level: "A1",
   vocabulary: [

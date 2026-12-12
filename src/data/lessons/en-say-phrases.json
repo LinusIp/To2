@@ -34,7 +34,7 @@
     {
       "kind": "ask",
       "id": "phrase-1-say",
-      "text": "Endi sen ayt: hellou!",
+      "text": "Endi sen ham shu gapni ayt: hellou!",
       "expect": { "kind": "phrase", "answer": "Hello", "accept": ["hello", "helo", "hallo", "hi", "hellou"], "prompt": "Ovoz chiqarib ayt…" },
       "hints": ["Qani, birga aytamiz: hellou.", "Sekin eshit: hellou. Yaxshi urinding, davom etamiz!"],
       "right": "Barakalla, hellou, juda aniq chiqdi!",
@@ -60,7 +60,7 @@
     {
       "kind": "ask",
       "id": "phrase-2-say",
-      "text": "Navbat senda, baland ayt: thenk yu!",
+      "text": "Navbat senda, shu gapni baland ayt: thenk yu!",
       "expect": { "kind": "phrase", "answer": "Thank you", "accept": ["thank you", "thanks", "thank", "thenk yu"], "prompt": "Ovoz chiqarib ayt…" },
       "hints": ["Qani, birga aytamiz: thenk yu.", "Sekin eshit: thenk yu. Yaxshi urinding, davom etamiz!"],
       "right": "Zo‘r, thenk yu, xuddi inglizlardek!",
@@ -95,7 +95,7 @@
     {
       "kind": "ask",
       "id": "phrase-3-say",
-      "text": "Endi sen ayt: may neym iz Aziz!",
+      "text": "Endi sen ham shu gapni ayt: may neym iz Aziz!",
       "expect": { "kind": "phrase", "answer": "My name is Aziz", "accept": ["my name is", "name is", "may neym iz"], "prompt": "Ovoz chiqarib ayt…" },
       "hints": ["Qani, birga aytamiz: may neym iz Aziz.", "Sekin eshit: may neym iz Aziz. Yaxshi urinding, davom etamiz!"],
       "right": "Ofarin, may neym iz Aziz deb to‘g‘ri aytding!",
@@ -117,7 +117,7 @@
     {
       "kind": "ask",
       "id": "phrase-4-say",
-      "text": "Navbat senda, baland ayt: hau ar yu!",
+      "text": "Navbat senda, shu gapni baland ayt: hau ar yu!",
       "expect": { "kind": "phrase", "answer": "How are you", "accept": ["how are you", "how are u", "hau ar yu"], "prompt": "Ovoz chiqarib ayt…" },
       "hints": ["Qani, birga aytamiz: hau ar yu.", "Sekin eshit: hau ar yu. Yaxshi urinding, davom etamiz!"],
       "right": "Ana, bo‘ldi: hau ar yu! Juda yaxshi.",

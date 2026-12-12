@@ -1616,6 +1616,23 @@ describe("runner: teacher pace (English lessons, 12 Dec 2026)", () => {
     }
   });
 
+  it("connected lines: said in order, and each caption stays up through the beat until the next line replaces it", async () => {
+    // owner, 12 Dec 2026: "poor contextual connections between his sentences" — the runner must not lose the link:
+    // no reordering, and no blank caption between a line and the one that follows from it
+    const f = fake();
+    const lines = ["Bitta kitob: buk.", "Uning oxiriga s qo‘shasan: buks.", "Xuddi shunday: penz, kets."];
+    let run: ReturnType<typeof runLesson> | null = null;
+    const during: (string | undefined)[] = [];
+    f.io.sleep = (ms) => {
+      if (ms === BEAT_MS) during.push(run?.state().caption?.text);
+      return tick();
+    };
+    run = runLesson(script(lines.map((text, i) => ({ kind: "say", id: `l${i}`, text }) as Step)), f.stage, f.io, { teacherPace: true });
+    await run.done;
+    expect(f.log.filter((l) => l.startsWith("say:main:")).map((l) => l.slice(9))).toEqual(lines.map((l) => l.replace(/‘/g, "'")));
+    expect(during).toEqual(lines.slice(0, -1));
+  });
+
   it("'Davom etish' never cuts the reaction to the answer with teacherPace (it did, and still does, without)", async () => {
     for (const teacherPace of [true, false]) {
       const f = fake({ speechTicks: 30 });

@@ -24,7 +24,7 @@
     {
       "kind": "write",
       "id": "sound-th-show",
-      "text": "Birinchi tovushni eshit: think, ya’ni o‘ylamoq. Til uchi tishlar orasida, havo sekin chiqadi.",
+      "text": "Birinchi tovushni eshit: think, ya’ni o‘ylamoq. Uni aytish siri: til uchi tishlar orasida, havo sekin chiqadi.",
       "chalk": [
         { "op": "write", "id": "sound-th-big", "x": 24, "y": 21, "text": "think", "size": "m" },
         { "op": "write", "id": "sound-th-ex", "x": 24, "y": 130, "text": "o‘ylamoq", "size": "m", "color": "yellow" }
@@ -34,7 +34,7 @@
     {
       "kind": "ask",
       "id": "sound-th-say",
-      "text": "Endi sen ayt: think!",
+      "text": "Endi sen ham shu tovushni ayt: think!",
       "expect": { "kind": "phrase", "answer": "think", "accept": ["think", "thing", "thin"], "prompt": "Ovoz chiqarib ayt…" },
       "hints": ["Qani, birga aytamiz: think.", "Sekin eshit: think. Yaxshi urinding, davom etamiz!"],
       "right": "Barakalla, think, juda aniq chiqdi!",
@@ -58,7 +58,7 @@
     {
       "kind": "write",
       "id": "sound-w-show",
-      "text": "Keyingi tovushni eshit: uoter, ya’ni suv. w — lablar yumaloq, v — tish pastki labda.",
+      "text": "Keyingi tovushni eshit: uoter, ya’ni suv. Uni aytish siri: w — lablar yumaloq, v — tish pastki labda.",
       "chalk": [
         { "op": "write", "id": "sound-w-big", "x": 24, "y": 239, "text": "water", "size": "m" },
         { "op": "write", "id": "sound-w-ex", "x": 24, "y": 348, "text": "suv", "size": "m", "color": "yellow" }
@@ -68,7 +68,7 @@
     {
       "kind": "ask",
       "id": "sound-w-say",
-      "text": "Navbat senda, baland ayt: uoter!",
+      "text": "Navbat senda, shu tovushni baland ayt: uoter!",
       "expect": { "kind": "phrase", "answer": "water", "accept": ["water", "woter", "uoter", "wota"], "prompt": "Ovoz chiqarib ayt…" },
       "hints": ["Qani, birga aytamiz: uoter.", "Sekin eshit: uoter. Yaxshi urinding, davom etamiz!"],
       "right": "Zo‘r, uoter, xuddi inglizlardek!",
@@ -92,7 +92,7 @@
     {
       "kind": "write",
       "id": "sound-short-a-show",
-      "text": "Doskani tozalab, keyingi tovushga o‘tamiz, eshit: ket, ya’ni mushuk. Bu tovush a bilan e o‘rtasida.",
+      "text": "Doskani tozalab, keyingi tovushga o‘tamiz, eshit: ket, ya’ni mushuk. Uni aytish siri: bu tovush a bilan e o‘rtasida.",
       "chalk": [
         { "op": "erase", "target": "all" },
         { "op": "write", "id": "sound-short-a-big", "x": 24, "y": 21, "text": "cat", "size": "m" },
@@ -103,7 +103,7 @@
     {
       "kind": "ask",
       "id": "sound-short-a-say",
-      "text": "Endi sen ayt: ket!",
+      "text": "Endi sen ham shu tovushni ayt: ket!",
       "expect": { "kind": "phrase", "answer": "cat", "accept": ["cat", "ket", "kaet"], "prompt": "Ovoz chiqarib ayt…" },
       "hints": ["Qani, birga aytamiz: ket.", "Sekin eshit: ket. Yaxshi urinding, davom etamiz!"],
       "right": "Ofarin, ket deb to‘g‘ri aytding!",
@@ -119,7 +119,7 @@
     {
       "kind": "write",
       "id": "sound-h-show",
-      "text": "Oxirgi tovushni eshit: hellou, ya’ni salom. h — yumshoq, xuddi oynaga puflaganday.",
+      "text": "Oxirgi tovushni eshit: hellou, ya’ni salom. Uni aytish siri: h — yumshoq, xuddi oynaga puflaganday.",
       "chalk": [
         { "op": "write", "id": "sound-h-big", "x": 24, "y": 239, "text": "hello", "size": "m" },
         { "op": "write", "id": "sound-h-ex", "x": 24, "y": 348, "text": "salom", "size": "m", "color": "yellow" }
@@ -129,7 +129,7 @@
     {
       "kind": "ask",
       "id": "sound-h-say",
-      "text": "Navbat senda, baland ayt: hellou!",
+      "text": "Navbat senda, shu tovushni baland ayt: hellou!",
       "expect": { "kind": "phrase", "answer": "hello", "accept": ["hello", "helo", "hallo", "hellou"], "prompt": "Ovoz chiqarib ayt…" },
       "hints": ["Qani, birga aytamiz: hellou.", "Sekin eshit: hellou. Yaxshi urinding, davom etamiz!"],
       "right": "Ana, bo‘ldi: hellou! Juda yaxshi.",

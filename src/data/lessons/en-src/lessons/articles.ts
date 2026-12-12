@@ -61,7 +61,7 @@ export function articles() {
       write("er-the2", "Sinfdagi eshik ham hammaga tanish: ze dor. O‘qituvchi aynan shu eshikni aytyapti.", [b.row("the door")], [["the door", "ze dor"]]),
       write("er-q2", "Endi sen: osmondagi oy, ya’ni mun.", [b.row("___ moon", { id: "q2" })], [["moon", "mun"]]),
       ask("er-ask-the", {
-        text: "Oy bitta, hammaga tanish. Qaysi so‘z keladi?",
+        text: "Xuddi quyoshdek, oy ham bitta va hammaga tanish. Qaysi so‘z keladi?",
         answer: "the",
         choices: ["a", "an", "the"],
         prompt: "___ moon",
@@ -82,7 +82,7 @@ export function articles() {
       }),
       write("er-a2-done", "Doskani artib, javobingni yashil bilan yozaman: ze mun. Endi yana bitta savol.", [b.wipe({ keepNotes: true }), b.row("the moon", { id: "q2b", color: "green" }), b.row("___ ball", { id: "q3" })], [["the moon", "ze mun"]]),
       ask("er-ask-ball", {
-        text: "Bekzodda yangi to‘p bor: bo‘sh joy, bol. Nima qo‘yasan?",
+        text: "Bu safar Bekzodda yangi to‘p bor: bo‘sh joy, bol. Nima qo‘yasan?",
         answer: "a",
         choices: ["the", "a", "an"],
         prompt: "___ ball",
@@ -110,7 +110,7 @@ export function articles() {
         b.row("A: It is ___ pen.", { size: "s", id: "q4" }),
       ]),
       ask("er-ask-dlg", {
-        text: "Malika ruchka ko‘rsatyapti. Aziz nima deydi: it iz, bo‘sh joy, pen?",
+        text: "Mana, Malika ruchka ko‘rsatyapti. Aziz nima deydi: it iz, bo‘sh joy, pen?",
         answer: "a",
         choices: ["an", "the", "a"],
         prompt: "It is ___ pen.",
@@ -141,7 +141,7 @@ export function articles() {
         ["a", "e"],
         ["an", "en"],
       ]),
-      say("er-recap2", "Quyosh, oy, sinfdagi eshik kabi yagona narsaga esa ze.", { emotion: "neutral", gesture: "nod", look: "board", en: [["the", "ze"]] }),
+      say("er-recap2", "Lekin quyosh, oy, sinfdagi eshik kabi yagona narsaga ze.", { emotion: "neutral", gesture: "nod", look: "board", en: [["the", "ze"]] }),
       write("er-p", "Uchala yordamchini bilasan, endi o‘zing tanla. Doskaga uchta savol yozaman, ularni birma-bir yechasan.", [
         b.space(16),
         b.row("___ umbrella", { id: "p1", size: "s" }),
@@ -149,7 +149,7 @@ export function articles() {
         b.row("___ sky", { id: "p3", size: "s" }),
       ]),
       ask("er-ask-p1", {
-        text: "Yomg‘ir yog‘yapti, senga bitta zontik kerak: ambrela. Qaysi so‘z?",
+        text: "Birinchi savolda yomg‘ir yog‘yapti, senga bitta zontik kerak: ambrela. Qaysi so‘z?",
         answer: "an",
         choices: ["a", "the", "an"],
         prompt: "___ umbrella",
