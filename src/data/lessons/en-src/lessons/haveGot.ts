@@ -53,7 +53,7 @@ export function haveGot() {
         ],
       }),
       write("eh-a1", null, [b.answer("q1", "They", "have", "got a cat.")]),
-      write("eh-has", "Endi opang haqida gapir. U bitta odam, shuning uchun hez got: shi hez got e foun.", [
+      write("eh-has", "Doskani tozalab, endi opang haqida gapiramiz. U bitta odam, shuning uchun hez got: shi hez got e foun.", [
         b.wipe({ keepNotes: true }),
         b.row("She has got a phone."),
         b.note("he, she — has"),
@@ -87,7 +87,7 @@ export function haveGot() {
         ],
       }),
       write("eh-a2", null, [b.answer("q2", "Malika", "has", "got a bag.")]),
-      write("eh-am", "Bir sir aytaymi? Ay em e ket desang, «men mushukman» degan bo‘lasan!", [
+      write("eh-am", "Doskani artib, bir sir aytaman. Ay em e ket desang, «men mushukman» degan bo‘lasan!", [
         b.wipe({ keepNotes: true }),
         b.row("I am a cat.", { id: "bad" }),
       ], [["I am a cat", "ay em e ket"]]),
@@ -120,7 +120,7 @@ export function haveGot() {
         ],
       }),
       write("eh-a3", null, [b.redo("q3", "I have got a brother.", { color: "green", tick: true })]),
-      write("eh-qq", "Endi savol berasan. Hev oldinga chiqadi: hev yu got e ket?", [
+      write("eh-qq", "Endi esa doskada joy ochib, savol berishni o‘rganasan. Hev oldinga chiqadi: hev yu got e ket?", [
         b.wipe(),
         b.row("Have you got a cat?"),
         b.note("Have you ...?"),
@@ -132,7 +132,7 @@ export function haveGot() {
         ["I have", "ay hev"],
         ["I have not", "ay hev not"],
       ]),
-      write("eh-dlg", "Kichik sahna: darsda Aziz Malikadan ruchka va chizg‘ich so‘rayapti.", [
+      write("eh-dlg", "Doskani yana tozalab, kichik sahna ko‘ramiz: darsda Aziz Malikadan ruchka va chizg‘ich so‘rayapti.", [
         b.wipe({ keepNotes: true }),
         b.row("A: Have you got a pen?", { size: "s" }),
         b.row("M: Yes, I have.", { size: "s" }),
@@ -160,7 +160,7 @@ export function haveGot() {
         ],
       }),
       write("eh-a-dlg", null, [b.redo("qd", "M: No, I have not.", { color: "green", tick: true })]),
-      write("eh-recap", "Mana butun qoida: ko‘pchilik bilan hev got, hi, shi, it bilan hez got.", [
+      write("eh-recap", "Shunday qilib, toza doskaga butun qoidani yozaman: ko‘pchilik bilan hev got, hi, shi, it bilan hez got.", [
         b.wipe(),
         b.row("I, you — have got", { size: "s" }),
         b.row("we, they — have got", { size: "s" }),
@@ -170,7 +170,7 @@ export function haveGot() {
         ["have got", "hev got"],
         ["has got", "hez got"],
       ]),
-      write("eh-p", "Endi o‘zing. Uchta tez savol!", [
+      write("eh-p", "Qoida doskada, endi o‘zing sinab ko‘r. Doskaga uchta savol yozaman, ularni birma-bir yechasan.", [
         b.space(16),
         b.row("My dad ___ got a car.", { id: "p1", size: "s" }),
         b.row("___ you got a pen?", { id: "p2", size: "s" }),
@@ -256,13 +256,13 @@ export function haveGot() {
 /** the end-of-lesson talk: pets, family and mum's phone with have got / has got */
 export const haveGotTalk = spec({
   id: "eh-talk",
-  intro: "Endi men bilan inglizcha gaplash! Men so‘rayman, sen nimang borligini aytasan.",
+  intro: "Mashqni tugatding, endi men bilan inglizcha gaplash! Men so‘rayman, sen nimang borligini aytasan.",
   goal_uz: "Bola o‘zi va oilasi haqida have got / has got bilan javob beradi: Yes, I have yoki No, I have not.",
   level: "pre-A1",
   vocabulary: ["I have got", "she has got", "Have you got", "Yes, I have", "No, I have not", "a cat", "a dog", "a phone", "a brother", "a sister", "mum", "two", "three", "yes", "no"],
   maxTurns: 6,
   success: { minAnswered: 2, mustUse: ["have"] },
-  outro: "Barakalla! Darsga qaytamiz.",
+  outro: "Endi bugungi darsni yakunlaymiz.",
   turns: [
     {
       id: "pet",

@@ -50,7 +50,7 @@ export function presentSimple() {
         ],
       }),
       write("es-a1", null, [b.answer("q1", "They", "play", "football.")]),
-      write("es-s", "Endi eng muhim sir! Opang haqida gapirsang, fe’l oxiriga s qo‘shasan: shi pleyz tenis.", [
+      write("es-s", "Doskani tozalab, eng muhim sirni aytaman. Opang haqida gapirsang, fe’l oxiriga s qo‘shasan: shi pleyz tenis.", [
         b.wipe({ keepNotes: true }),
         b.row("She plays tennis."),
         b.note("he, she: +s"),
@@ -77,7 +77,7 @@ export function presentSimple() {
         ],
       }),
       write("es-a2", null, [b.answer("q2", "Dilnoza", "plays", "tennis.")]),
-      write("es-es", "Ba’zi fe’llar ayyor! Oxiri ch, sh yoki o bo‘lsa, e va s qo‘shasan: uoch, uochiz.", [
+      write("es-es", "Doskani artamiz, chunki ba’zi fe’llar ayyor. Oxiri ch, sh yoki o bo‘lsa, e va s qo‘shasan: uoch, uochiz.", [
         b.wipe({ keepNotes: true }),
         b.row("watch — watches"),
         b.note("ch, sh, o: +es"),
@@ -111,7 +111,7 @@ export function presentSimple() {
         ],
       }),
       write("es-a3", null, [b.answer("q3", "Jasur", "watches", "TV.")]),
-      write("es-be", "Ehtiyot bo‘l, bu ayyor joy! Ay em pley futbol deb bo‘lmaydi.", [
+      write("es-be", "Doskani artib, yana bitta ayyor joyni ko‘rsataman. Ay em pley futbol deb bo‘lmaydi.", [
         b.wipe({ keepNotes: true }),
         b.row("I am play football.", { id: "bad", size: "s" }),
       ], [["I am play football", "ay em pley futbol"]]),
@@ -119,7 +119,7 @@ export function presentSimple() {
         { op: "strike", id: "x-bad", target: "bad", color: "orange" } as never,
         b.row("I play football.", { color: "green", size: "s" }),
       ], [["I play football", "ay pley futbol"]]),
-      write("es-dlg", "Kichik sahna: Aziz va Malika ertalab nima qilishini aytyapti.", [
+      write("es-dlg", "Doskani yana tozalab, kichik sahna ko‘ramiz: Aziz va Malika ertalab nima qilishini aytyapti.", [
         b.wipe({ keepNotes: true }),
         b.row("A: I get up at seven.", { size: "s" }),
         b.row("M: I get up at six.", { size: "s" }),
@@ -145,7 +145,7 @@ export function presentSimple() {
         ],
       }),
       write("es-a-dlg", null, [b.redo("qd", "M: Dad goes to work.", { color: "green", tick: true })]),
-      write("es-recap", "Mana butun qoida: ko‘pchilik bilan pley, hi, shi, it bilan pleyz.", [
+      write("es-recap", "Shunday qilib, toza doskaga butun qoidani yozaman: ko‘pchilik bilan pley, hi, shi, it bilan pleyz.", [
         b.wipe({ keepNotes: true }),
         b.row("I, we, they — play", { size: "s" }),
         b.row("he, she, it — plays", { size: "s" }),
@@ -153,7 +153,7 @@ export function presentSimple() {
         ["play", "pley"],
         ["plays", "pleyz"],
       ]),
-      write("es-p", "Endi o‘zing. Uchta tez savol!", [
+      write("es-p", "Qoida doskada, endi o‘zing yech. Doskaga uchta savol yozaman, ularni birma-bir yechasan.", [
         b.space(16),
         b.row("My mum ___ tea.", { id: "p1", size: "s" }),
         b.row("I ___ to school.", { id: "p2", size: "s" }),
@@ -223,7 +223,7 @@ export function presentSimple() {
       write("es-p3-done", null, [b.redo("p3", "Bekzod plays football.", { color: "green", tick: true })]),
       // the talk: the child uses today's English with the tutor (src/lib/lesson/converse.ts)
       presentSimpleTalk,
-      say("es-bye", "Barakalla! Endi o‘z kuningni va oilangning odatlarini inglizcha aytib bera olasan.", {
+      say("es-bye", "Barakalla! Endi har kuni ertalab nima qilishingni va oilangning odatlarini inglizcha aytib bera olasan.", {
         emotion: "excited",
         gesture: "celebrate",
         look: "learner",
@@ -235,13 +235,13 @@ export function presentSimple() {
 /** the end-of-lesson talk: the child's morning, games and a family habit in the Present Simple */
 export const presentSimpleTalk = spec({
   id: "es-talk",
-  intro: "Endi men bilan inglizcha gaplash! Kuning haqida so‘rayman, sen javob berasan.",
+  intro: "Uchala savolni ham yechding, endi men bilan inglizcha gaplash! Kuning haqida so‘rayman, sen javob berasan.",
   goal_uz: "Bola o‘z kuni va oilasining odatlari haqida Present Simple bilan gapiradi: I play, she likes.",
   level: "pre-A1",
   vocabulary: ["I get up", "I go to school", "I play", "he plays", "she likes", "he likes", "she drinks", "at six", "at seven", "football", "tennis", "tea", "milk", "mum", "dad", "yes", "no"],
   maxTurns: 6,
   success: { minAnswered: 2, mustUse: [] },
-  outro: "Ofarin! Darsga qaytamiz.",
+  outro: "Endi bugungi darsni yakunlaymiz.",
   turns: [
     {
       id: "morning",

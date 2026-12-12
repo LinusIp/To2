@@ -101,15 +101,9 @@
     {
       "kind": "write",
       "id": "ed-sound",
-      "text": "Bir sir: ed har doim ham ed deb o‘qilmaydi. Pleyd, uochd: oxirida d yoki t eshitiladi.",
+      "text": "Doskani tozalab, bir sir aytaman: ed har doim ham ed deb o‘qilmaydi. Pleyd, uochd: oxirida d yoki t eshitiladi.",
       "chalk": [
-        { "op": "erase", "target": "all" },
-        { "op": "divider", "id": "div", "x": 630 },
-        { "op": "write", "id": "n2", "x": 644, "y": 27, "text": "yesterday:", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "n3", "x": 644, "y": 99, "text": "kecha", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "n5", "x": 644, "y": 148, "text": "-ed = o‘tgan", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "n7", "x": 644, "y": 219, "text": "watch:", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "n8", "x": 644, "y": 268, "text": "ko‘rmoq", "size": "s", "color": "yellow" },
+        { "op": "erase", "target": "work" },
         { "op": "write", "id": "r9", "x": 24, "y": 27, "text": "played (d)", "size": "s" },
         { "op": "write", "id": "r10", "x": 24, "y": 105, "text": "watched (t)", "size": "s" }
       ],
@@ -128,15 +122,9 @@
     {
       "kind": "write",
       "id": "ed-q2",
-      "text": "O‘tgan yakshanba esa last Sandey. Endi sen: o‘tgan yakshanba dadangga yordam berding.",
+      "text": "Doskani artamiz: o‘tgan yakshanba inglizcha last Sandey. Endi sen: o‘tgan yakshanba dadangga yordam berding.",
       "chalk": [
-        { "op": "erase", "target": "all" },
-        { "op": "divider", "id": "div", "x": 630 },
-        { "op": "write", "id": "n2", "x": 644, "y": 27, "text": "yesterday:", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "n3", "x": 644, "y": 99, "text": "kecha", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "n5", "x": 644, "y": 148, "text": "-ed = o‘tgan", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "n7", "x": 644, "y": 219, "text": "watch:", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "n8", "x": 644, "y": 268, "text": "ko‘rmoq", "size": "s", "color": "yellow" },
+        { "op": "erase", "target": "work" },
         { "op": "write", "id": "r13", "x": 24, "y": 20, "text": "last Sunday", "size": "s" },
         { "op": "write", "id": "q2", "x": 24, "y": 91, "text": "I ___ my dad.", "size": "s" },
         { "op": "write", "id": "n14", "x": 644, "y": 338, "text": "yakshanba", "size": "s", "color": "yellow" }
@@ -187,7 +175,7 @@
     {
       "kind": "write",
       "id": "ed-went",
-      "text": "Bir sir: ba’zi fe’llar ed olmaydi, butunlay o‘zgaradi! Gou, ya’ni bormoq, uent bo‘ladi.",
+      "text": "Doskada joy ochib, yana bir sir: ba’zi fe’llar ed olmaydi, butunlay o‘zgaradi. Gou, ya’ni bormoq, uent bo‘ladi.",
       "chalk": [
         { "op": "erase", "target": "all" },
         { "op": "divider", "id": "div", "x": 630 },
@@ -242,12 +230,9 @@
     {
       "kind": "write",
       "id": "ed-saw",
-      "text": "Yana bittasi: si, ya’ni ko‘rmoq, so bo‘ladi.",
+      "text": "Doskani tozalab, yana bitta ayyor fe’l: si, ya’ni ko‘rmoq, so bo‘ladi.",
       "chalk": [
-        { "op": "erase", "target": "all" },
-        { "op": "divider", "id": "div", "x": 630 },
-        { "op": "write", "id": "n16", "x": 644, "y": 27, "text": "go: bormoq", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "n18", "x": 644, "y": 98, "text": "eat: yemoq", "size": "s", "color": "yellow" },
+        { "op": "erase", "target": "work" },
         { "op": "write", "id": "r20", "x": 24, "y": 21, "text": "see — saw", "size": "m" },
         { "op": "write", "id": "n21", "x": 644, "y": 169, "text": "see: ko‘rmoq", "size": "s", "color": "yellow" }
       ],
@@ -302,19 +287,12 @@
     {
       "kind": "write",
       "id": "ed-dlg",
-      "text": "Kichik sahna: Aziz Malikadan dam olish kuni haqida so‘rayapti. Malika Buxoroga borgan.",
+      "text": "Doskani yana tozalab, kichik sahna ko‘ramiz: Aziz Malikadan dam olish kuni haqida so‘rayapti. Malika Buxoroga borgan.",
       "chalk": [
-        { "op": "erase", "target": "all" },
-        { "op": "divider", "id": "div", "x": 630 },
-        { "op": "write", "id": "n16", "x": 644, "y": 27, "text": "go: bormoq", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "n18", "x": 644, "y": 98, "text": "eat: yemoq", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "n21", "x": 644, "y": 169, "text": "see: ko‘rmoq", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "n23", "x": 644, "y": 240, "text": "have / had", "size": "s", "color": "yellow" },
+        { "op": "erase", "target": "work" },
         { "op": "write", "id": "r24", "x": 24, "y": 20, "text": "A: What did you do?", "size": "s" },
         { "op": "write", "id": "q5", "x": 24, "y": 91, "text": "M: I ___ to Bukhara.", "size": "s" },
-        { "op": "write", "id": "r25", "x": 24, "y": 162, "text": "A: I played football.", "size": "s" },
-        { "op": "write", "id": "n26", "x": 644, "y": 289, "text": "A: Aziz", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "n27", "x": 644, "y": 340, "text": "M: Malika", "size": "s", "color": "yellow" }
+        { "op": "write", "id": "r25", "x": 24, "y": 162, "text": "A: I played football.", "size": "s" }
       ]
     },
     {
@@ -352,22 +330,22 @@
     {
       "kind": "write",
       "id": "ed-recap",
-      "text": "Eslab qol: har kungi ish va kechagi ish boshqacha. Ko‘p fe’lga ed, ayyorlarini esa yodlaysan.",
+      "text": "Shunday qilib, toza doskaga eng muhimini yozaman: har kungi ish va kechagi ish boshqacha. Ko‘p fe’lga ed, ayyorlarini esa yodlaysan.",
       "chalk": [
         { "op": "erase", "target": "all" },
         { "op": "divider", "id": "div", "x": 630 },
-        { "op": "write", "id": "r28", "x": 24, "y": 20, "text": "every day: I play", "size": "s" },
-        { "op": "write", "id": "r29", "x": 24, "y": 92, "text": "yesterday: I played", "size": "s" },
-        { "op": "write", "id": "r30", "x": 24, "y": 164, "text": "go — went, see — saw", "size": "s" },
-        { "op": "write", "id": "n31", "x": 644, "y": 26, "text": "-ed = o‘tgan", "size": "s", "color": "yellow" }
+        { "op": "write", "id": "r26", "x": 24, "y": 20, "text": "every day: I play", "size": "s" },
+        { "op": "write", "id": "r27", "x": 24, "y": 92, "text": "yesterday: I played", "size": "s" },
+        { "op": "write", "id": "r28", "x": 24, "y": 164, "text": "go — went, see — saw", "size": "s" },
+        { "op": "write", "id": "n29", "x": 644, "y": 26, "text": "-ed = o‘tgan", "size": "s", "color": "yellow" }
       ]
     },
     {
       "kind": "write",
       "id": "ed-p",
-      "text": "Endi o‘zing. Hammasi kecha bo‘lgan, uchta tez savol!",
+      "text": "Qoida doskada, endi o‘zing yech. Hammasi kecha bo‘lgan: doskaga uchta savol yozaman, birma-bir yechasan.",
       "chalk": [
-        { "op": "write", "id": "r32", "x": 24, "y": 247, "text": "yesterday:", "size": "s" },
+        { "op": "write", "id": "r30", "x": 24, "y": 247, "text": "yesterday:", "size": "s" },
         { "op": "write", "id": "p1", "x": 24, "y": 318, "text": "I ___ my room.", "size": "s" },
         { "op": "write", "id": "p2", "x": 24, "y": 390, "text": "I ___ an apple.", "size": "s" },
         { "op": "write", "id": "p3", "x": 24, "y": 461, "text": "We ___ a great day.", "size": "s" }
@@ -465,7 +443,7 @@
     {
       "kind": "converse",
       "id": "ed-talk",
-      "intro": "Endi men bilan inglizcha gaplash! Kecha nima qilganingni so‘rayman.",
+      "intro": "Uchala savolni ham yechding, endi men bilan inglizcha gaplash! Kecha nima qilganingni so‘rayman.",
       "goal_uz": "Bola kecha va o‘tgan yakshanba nima qilganini o‘tgan zamon fe’llari bilan aytadi.",
       "level": "A1",
       "vocabulary": [
@@ -602,12 +580,12 @@
       ],
       "maxTurns": 7,
       "success": { "minAnswered": 2, "mustUse": [] },
-      "outro": "Zo‘r suhbat bo‘ldi! Darsga qaytamiz."
+      "outro": "Endi bugungi darsni yakunlaymiz."
     },
     {
       "kind": "say",
       "id": "ed-bye",
-      "text": "Ofarin! Endi kecha nima qilganingni do‘stingga inglizcha aytib bera olasan.",
+      "text": "Ofarin! Endi kecha maktabdan keyin nima qilganingni do‘stingga inglizcha aytib bera olasan.",
       "emotion": "excited",
       "gesture": "celebrate",
       "look": "learner"

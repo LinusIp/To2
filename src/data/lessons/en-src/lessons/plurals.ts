@@ -51,7 +51,7 @@ export function plurals() {
         ],
       }),
       write("el-a0", null, [b.answer("q0", "bag —", "bags")]),
-      write("el-es", "Endi ayyor so‘zlar: oxiri s, sh, ch yoki eks bo‘lsa, e va s qo‘shasan. Boks, boksiz.", [
+      write("el-es", "Doskani tozalab, endi ayyor so‘zlarni ko‘ramiz. Oxiri s, sh, ch yoki eks bo‘lsa, e va s qo‘shasan: boks, boksiz.", [
         b.wipe({ keepNotes: true }),
         b.row("box — boxes"),
         b.note("s x sh ch: -es"),
@@ -83,8 +83,8 @@ export function plurals() {
         ],
       }),
       write("el-a1", null, [b.redo("q1", "bus — buses", { color: "green", tick: true })]),
-      say("el-num", "Endi bir sir. O‘zbekchada ikkita kitob deysan, ikkita kitoblar emas.", { emotion: "thinking", gesture: "think", look: "learner" }),
-      write("el-num2", "Inglizchada esa son bo‘lsa ham s qo‘shasan: tu buks.", [b.wipe({ keepNotes: true }), b.row("two books"), b.note("son + -s")], [
+      say("el-num", "Yana bir sir bor. O‘zbekchada ikkita kitob deysan, ikkita kitoblar emas.", { emotion: "thinking", gesture: "think", look: "learner" }),
+      write("el-num2", "Doskani artamiz, chunki inglizchada boshqacha. Son bo‘lsa ham s qo‘shasan: tu buks.", [b.wipe({ keepNotes: true }), b.row("two books"), b.note("son + -s")], [
         ["two books", "tu buks"],
       ]),
       write("el-q1b", "Endi sen: uchta xarita.", [b.row("three ___ (map)", { id: "q2" })]),
@@ -109,7 +109,7 @@ export function plurals() {
         ],
       }),
       write("el-a2", null, [b.redo("q2", "three maps", { color: "green", tick: true })]),
-      write("el-dlg", "Kichik sahna: Aziz bozorda tuxum sotib olyapti. Sotuvchi bilan gaplashadi.", [
+      write("el-dlg", "Doskani yana tozalab, kichik sahna ko‘ramiz: Aziz bozorda tuxum sotib olyapti. U sotuvchi bilan gaplashadi.", [
         b.wipe({ keepNotes: true }),
         b.row("S: Hi! Can I help you?", { size: "s" }),
         b.row("A: Three ___, please.", { size: "s", id: "q3" }),
@@ -137,13 +137,13 @@ export function plurals() {
         ],
       }),
       write("el-a3", null, [b.redo("q3", "A: Three eggs, please.", { color: "green", tick: true })]),
-      write("el-recap", "Eslab qol: ko‘pincha s qo‘shasan. Oxiri s, sh, ch yoki eks bo‘lsa, e va s.", [
+      write("el-recap", "Shunday qilib, toza doskaga eng muhimini yozaman: ko‘pincha s qo‘shasan. Oxiri s, sh, ch yoki eks bo‘lsa, e va s.", [
         b.wipe({ keepNotes: true }),
         b.row("book — books", { size: "s" }),
         b.row("box — boxes", { size: "s" }),
         b.row("two books", { size: "s" }),
       ]),
-      write("el-p", "Endi o‘zing. Uchta tez savol!", [
+      write("el-p", "Qoidani bilasan, endi o‘zing sanab ko‘r. Doskaga uchta savol yozaman, ularni birma-bir yechasan.", [
         b.space(16),
         b.row("two ___ (apple)", { id: "p1", size: "s" }),
         b.row("class — ?", { id: "p2", size: "s" }),
@@ -210,7 +210,7 @@ export function plurals() {
       write("el-p3-done", null, [b.redo("p3", "four balls", { color: "green", tick: true })]),
       // the talk: the child uses today's English with the tutor (src/lib/lesson/converse.ts)
       CONVERSE_PLURALS,
-      say("el-bye", "Ofarin! Endi sumkangdagi hamma narsani inglizcha sanay olasan.", { emotion: "excited", gesture: "celebrate", look: "learner" }),
+      say("el-bye", "Ofarin! O‘zbekchadagi lar kabi sehrli s endi seniki: sumkangdagi hamma narsani inglizcha sanay olasan.", { emotion: "excited", gesture: "celebrate", look: "learner" }),
     ],
   };
 }

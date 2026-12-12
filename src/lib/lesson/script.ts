@@ -41,7 +41,7 @@
 import { ConverseStep } from "./converse";
 import { z } from "zod";
 import { BoardCommand, EMOTIONS, Expect, parseBoard, type LessonSegment } from "@/lib/ai/schema";
-import { bbox, isDraw } from "@/lib/board/model";
+import { bbox, isDraw, WORK_AREA } from "@/lib/board/model";
 
 // Mirrors of the tutor runtime types (§2). src/lib/tutor/** may not exist yet on every branch, so they live here as
 // zod enums; when the runtime lands, these must stay equal to its `TripoId` / `GestureName` / lookAt string targets.
@@ -443,6 +443,9 @@ export function validateLessonScript(script: LessonScript, opts: ValidateOptions
 
   const seen = new Set<string>();
   const drawn = new Set<string>();
+  /** where each drawn element starts (x), for erase "work"; the divider under a reserved key */
+  const drawnX = new Map<string, number>();
+  const dividers = new Set<string>();
   const boardText: string[] = [];
   let strikes = 0;
   let asks = 0;
@@ -523,16 +526,24 @@ export function validateLessonScript(script: LessonScript, opts: ValidateOptions
       const c = r.data;
       const targets: string[] = [];
       if (c.op === "highlight" || c.op === "strike") targets.push(c.target);
-      if (c.op === "erase" && c.target !== "all" && c.target !== "note") targets.push(c.target);
+      if (c.op === "erase" && c.target !== "all" && c.target !== "note" && c.target !== WORK_AREA) targets.push(c.target);
       if (c.op === "arrow") for (const end of [c.from, c.to]) if (typeof end === "string") targets.push(end);
       for (const t of targets) if (!drawn.has(t)) add("error", i, step, "chalk-target", `chalk[${k}] (${c.op}) targets "${t}", which is not on the board yet`);
       if (c.op === "strike") strikes++;
       if (c.op === "erase") {
         if (c.target === "all") drawn.clear();
-        else drawn.delete(c.target);
+        else if (c.target === WORK_AREA) {
+          // the working area goes, the divider and the side column stay (model.ts applyCommand)
+          const dx = drawnX.get("\u0000divider");
+          for (const [id, x] of drawnX) if (dx == null || (id !== "\u0000divider" && x < dx && !dividers.has(id))) drawn.delete(id);
+        } else drawn.delete(c.target);
       }
       if (isDraw(c)) {
-        drawn.add(c.id); // a strike is an element too (its own id): it can be erased with what it crossed out
+        drawn.add(c.id);
+        if (c.op === "divider") {
+          drawnX.set("\u0000divider", c.x);
+          dividers.add(c.id);
+        } else drawnX.set(c.id, c.op === "strike" || (c.op === "arrow" && (typeof c.from === "string" || typeof c.to === "string")) ? 0 : bbox(c).x); // a strike is an element too (its own id): it can be erased with what it crossed out
         if (c.op !== "divider" && c.op !== "strike" && !(c.op === "arrow" && (typeof c.from === "string" || typeof c.to === "string"))) {
           const b = bbox(c);
           if (b.x < 0 || b.y < 0 || b.x + b.w > SCRIPT_BOARD.w || b.y + b.h > SCRIPT_BOARD.h)

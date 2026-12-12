@@ -88,12 +88,9 @@
     {
       "kind": "write",
       "id": "ec-she",
-      "text": "Endi opang haqida gapir. U bitta odam, shuning uchun iz: shi iz pleying.",
+      "text": "Doskani tozalab, endi opang haqida gapiramiz. U bitta odam, shuning uchun iz: shi iz pleying.",
       "chalk": [
-        { "op": "erase", "target": "all" },
-        { "op": "divider", "id": "div", "x": 630 },
-        { "op": "write", "id": "n2", "x": 644, "y": 26, "text": "now: hozir", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "n4", "x": 644, "y": 74, "text": "am + -ing", "size": "s", "color": "yellow" },
+        { "op": "erase", "target": "work" },
         { "op": "write", "id": "r5", "x": 24, "y": 20, "text": "She is playing.", "size": "s" },
         { "op": "write", "id": "n6", "x": 644, "y": 144, "text": "he, she — is", "size": "s", "color": "yellow" }
       ],
@@ -145,7 +142,7 @@
     {
       "kind": "write",
       "id": "ec-they",
-      "text": "Ko‘p odam bo‘lsa-chi? Unda ar: zey ar raning.",
+      "text": "Endi esa ko‘p odam bo‘lsa-chi? Unda ar: zey ar raning.",
       "chalk": [
         { "op": "write", "id": "r8", "x": 24, "y": 233, "text": "They are running.", "size": "s" },
         { "op": "write", "id": "n9", "x": 644, "y": 198, "text": "they — are", "size": "s", "color": "yellow" },
@@ -189,14 +186,9 @@
     {
       "kind": "write",
       "id": "ec-make",
-      "text": "Ehtiyot bo‘l, ayyor fe’llar ham bor! Meyk oxiridagi e tushib qoladi: meyking.",
+      "text": "Doskani artamiz, chunki ayyor fe’llar ham bor. Meyk oxiridagi e tushib qoladi: meyking.",
       "chalk": [
-        { "op": "erase", "target": "all" },
-        { "op": "divider", "id": "div", "x": 630 },
-        { "op": "write", "id": "n2", "x": 644, "y": 26, "text": "now: hozir", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "n4", "x": 644, "y": 74, "text": "am + -ing", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "n6", "x": 644, "y": 144, "text": "he, she — is", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "n9", "x": 644, "y": 198, "text": "they — are", "size": "s", "color": "yellow" },
+        { "op": "erase", "target": "work" },
         { "op": "write", "id": "r10", "x": 24, "y": 20, "text": "make + ing = making", "size": "s" },
         { "op": "write", "id": "n11", "x": 644, "y": 269, "text": "make: -e", "size": "s", "color": "yellow" }
       ],
@@ -253,7 +245,7 @@
     {
       "kind": "write",
       "id": "ec-every",
-      "text": "Endi farqiga qara. Har kuni qiladigan ishingda ing yo‘q: ay pley, evri dey.",
+      "text": "Endi esa doskada joy ochib, farqiga qaraymiz. Har kuni qiladigan ishingda ing yo‘q: ay pley, evri dey.",
       "chalk": [
         { "op": "erase", "target": "all" },
         { "op": "divider", "id": "div", "x": 630 },
@@ -314,18 +306,12 @@
     {
       "kind": "write",
       "id": "ec-dlg",
-      "text": "Endi kichik sahna: Aziz Malikaga qo‘ng‘iroq qilyapti. Malika uyda kitob o‘qiyapti.",
+      "text": "Doskani yana tozalab, kichik sahna ko‘ramiz: Aziz Malikaga qo‘ng‘iroq qilyapti. Malika uyda kitob o‘qiyapti.",
       "chalk": [
-        { "op": "erase", "target": "all" },
-        { "op": "divider", "id": "div", "x": 630 },
-        { "op": "write", "id": "n15", "x": 644, "y": 26, "text": "every day:", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "n16", "x": 644, "y": 97, "text": "har kuni", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "n18", "x": 644, "y": 146, "text": "now: hozir", "size": "s", "color": "yellow" },
+        { "op": "erase", "target": "work" },
         { "op": "write", "id": "r19", "x": 18, "y": 20, "text": "A: What are you doing?", "size": "s" },
         { "op": "write", "id": "q6", "x": 18, "y": 92, "text": "M: I ___.", "size": "s" },
-        { "op": "write", "id": "r20", "x": 18, "y": 164, "text": "A: Cool! I am playing.", "size": "s" },
-        { "op": "write", "id": "n21", "x": 644, "y": 194, "text": "A: Aziz", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "n22", "x": 644, "y": 245, "text": "M: Malika", "size": "s", "color": "yellow" }
+        { "op": "write", "id": "r20", "x": 18, "y": 164, "text": "A: Cool! I am playing.", "size": "s" }
       ]
     },
     {
@@ -368,20 +354,20 @@
     {
       "kind": "write",
       "id": "ec-recap",
-      "text": "Eslab qol: hozirgi ish uchun ikki bo‘lak kerak. Jadvalni bir marta ovoz chiqarib o‘qi.",
+      "text": "Shunday qilib, toza doskaga eng muhimini yozaman: hozirgi ish uchun ikki bo‘lak kerak. Jadvalni bir marta ovoz chiqarib o‘qi.",
       "chalk": [
         { "op": "erase", "target": "all" },
         { "op": "divider", "id": "div", "x": 630 },
-        { "op": "write", "id": "r23", "x": 24, "y": 20, "text": "I am ...ing", "size": "s" },
-        { "op": "write", "id": "r24", "x": 24, "y": 91, "text": "he, she, it is ...ing", "size": "s" },
-        { "op": "write", "id": "r25", "x": 24, "y": 163, "text": "we, you, they are ...ing", "size": "s" },
-        { "op": "write", "id": "n26", "x": 644, "y": 26, "text": "now: hozir", "size": "s", "color": "yellow" }
+        { "op": "write", "id": "r21", "x": 24, "y": 20, "text": "I am ...ing", "size": "s" },
+        { "op": "write", "id": "r22", "x": 24, "y": 91, "text": "he, she, it is ...ing", "size": "s" },
+        { "op": "write", "id": "r23", "x": 24, "y": 163, "text": "we, you, they are ...ing", "size": "s" },
+        { "op": "write", "id": "n24", "x": 644, "y": 26, "text": "now: hozir", "size": "s", "color": "yellow" }
       ]
     },
     {
       "kind": "write",
       "id": "ec-p",
-      "text": "Endi o‘zing. Uchta tez savol!",
+      "text": "Jadval tayyor, endi o‘zing sinab ko‘r. Doskaga uchta savol yozaman, ularni birma-bir yechasan.",
       "chalk": [
         { "op": "write", "id": "p1", "x": 24, "y": 251, "text": "They ___ eating.", "size": "s" },
         { "op": "write", "id": "p2", "x": 24, "y": 322, "text": "swim + ing = ?", "size": "s" },
@@ -491,7 +477,7 @@
     {
       "kind": "converse",
       "id": "ec-talk",
-      "intro": "Endi men bilan inglizcha gaplash! Hozir nima qilayotganingni so‘rayman.",
+      "intro": "Mashqni tugatding, endi men bilan inglizcha gaplash! Hozir nima qilayotganingni so‘rayman.",
       "goal_uz": "Bola hozir bo‘layotgan ishlar haqida am, is, are va -ing bilan javob beradi.",
       "level": "A1",
       "vocabulary": [
@@ -607,12 +593,12 @@
       ],
       "maxTurns": 7,
       "success": { "minAnswered": 2, "mustUse": ["am"] },
-      "outro": "Zo‘r suhbat bo‘ldi! Darsga qaytamiz."
+      "outro": "Endi bugungi darsni yakunlaymiz."
     },
     {
       "kind": "say",
       "id": "ec-bye",
-      "text": "Ajoyib! Endi do‘stingga hozir nima qilayotganingni inglizcha ayta olasan.",
+      "text": "Ajoyib! Endi do‘sting qo‘ng‘iroq qilib so‘rasa, hozir nima qilayotganingni inglizcha ayta olasan.",
       "emotion": "excited",
       "gesture": "celebrate",
       "look": "learner"

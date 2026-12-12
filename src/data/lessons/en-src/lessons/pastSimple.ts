@@ -62,7 +62,7 @@ export function pastSimple() {
         ],
       }),
       write("ed-a1", null, [b.redo("q1", "I watched a film.", { color: "green", tick: true })]),
-      write("ed-sound", "Bir sir: ed har doim ham ed deb o‘qilmaydi. Pleyd, uochd: oxirida d yoki t eshitiladi.", [
+      write("ed-sound", "Doskani tozalab, bir sir aytaman: ed har doim ham ed deb o‘qilmaydi. Pleyd, uochd: oxirida d yoki t eshitiladi.", [
         b.wipe({ keepNotes: true }),
         b.row("played (d)", { size: "s" }),
         b.row("watched (t)", { size: "s" }),
@@ -77,7 +77,7 @@ export function pastSimple() {
         ["visited", "vizitid"],
         ["We visited Grandma", "ui vizitid grenma"],
       ]),
-      write("ed-q2", "O‘tgan yakshanba esa last Sandey. Endi sen: o‘tgan yakshanba dadangga yordam berding.", [
+      write("ed-q2", "Doskani artamiz: o‘tgan yakshanba inglizcha last Sandey. Endi sen: o‘tgan yakshanba dadangga yordam berding.", [
         b.wipe({ keepNotes: true }),
         b.row("last Sunday", { size: "s" }),
         b.row("I ___ my dad.", { size: "s", id: "q2" }),
@@ -105,7 +105,7 @@ export function pastSimple() {
         ],
       }),
       write("ed-a2", null, [b.answer("q2", "I", "helped", "my dad.")]),
-      write("ed-went", "Bir sir: ba’zi fe’llar ed olmaydi, butunlay o‘zgaradi! Gou, ya’ni bormoq, uent bo‘ladi.", [
+      write("ed-went", "Doskada joy ochib, yana bir sir: ba’zi fe’llar ed olmaydi, butunlay o‘zgaradi. Gou, ya’ni bormoq, uent bo‘ladi.", [
         b.wipe(),
         b.row("go — went"),
         b.note("go: bormoq"),
@@ -141,7 +141,7 @@ export function pastSimple() {
         ],
       }),
       write("ed-a3", null, [b.answer("q3", "I", "went", "to school.")]),
-      write("ed-saw", "Yana bittasi: si, ya’ni ko‘rmoq, so bo‘ladi.", [
+      write("ed-saw", "Doskani tozalab, yana bitta ayyor fe’l: si, ya’ni ko‘rmoq, so bo‘ladi.", [
         b.wipe({ keepNotes: true }),
         b.row("see — saw"),
         b.note("see: ko‘rmoq"),
@@ -176,13 +176,11 @@ export function pastSimple() {
         ],
       }),
       write("ed-a4", null, [b.answer("q4", "I", "saw", "a cat.")]),
-      write("ed-dlg", "Kichik sahna: Aziz Malikadan dam olish kuni haqida so‘rayapti. Malika Buxoroga borgan.", [
+      write("ed-dlg", "Doskani yana tozalab, kichik sahna ko‘ramiz: Aziz Malikadan dam olish kuni haqida so‘rayapti. Malika Buxoroga borgan.", [
         b.wipe({ keepNotes: true }),
         b.row("A: What did you do?", { size: "s" }),
         b.row("M: I ___ to Bukhara.", { size: "s", id: "q5" }),
         b.row("A: I played football.", { size: "s" }),
-        b.note("A: Aziz"),
-        b.note("M: Malika"),
       ]),
       ask("ed-ask-dlg", {
         text: "Aziz so‘rayapti: uot did yu du, ya’ni nima qilding? Malika Buxoroga borgan, nima deydi?",
@@ -204,14 +202,14 @@ export function pastSimple() {
         ],
       }),
       write("ed-a5", null, [b.redo("q5", "M: I went to Bukhara.", { color: "green", tick: true })]),
-      write("ed-recap", "Eslab qol: har kungi ish va kechagi ish boshqacha. Ko‘p fe’lga ed, ayyorlarini esa yodlaysan.", [
+      write("ed-recap", "Shunday qilib, toza doskaga eng muhimini yozaman: har kungi ish va kechagi ish boshqacha. Ko‘p fe’lga ed, ayyorlarini esa yodlaysan.", [
         b.wipe(),
         b.row("every day: I play", { size: "s" }),
         b.row("yesterday: I played", { size: "s" }),
         b.row("go — went, see — saw", { size: "s" }),
         b.note("-ed = o‘tgan"),
       ]),
-      write("ed-p", "Endi o‘zing. Hammasi kecha bo‘lgan, uchta tez savol!", [
+      write("ed-p", "Qoida doskada, endi o‘zing yech. Hammasi kecha bo‘lgan: doskaga uchta savol yozaman, birma-bir yechasan.", [
         b.space(12),
         b.row("yesterday:", { size: "s" }),
         b.row("I ___ my room.", { size: "s", id: "p1" }),
@@ -280,7 +278,7 @@ export function pastSimple() {
       write("ed-p3-done", null, [b.redo("p3", "We had a great day.", { color: "green", tick: true })]),
       // the talk: the child uses today's English with the tutor (src/lib/lesson/converse.ts)
       pastSimpleTalk,
-      say("ed-bye", "Ofarin! Endi kecha nima qilganingni do‘stingga inglizcha aytib bera olasan.", { emotion: "excited", gesture: "celebrate", look: "learner" }),
+      say("ed-bye", "Ofarin! Endi kecha maktabdan keyin nima qilganingni do‘stingga inglizcha aytib bera olasan.", { emotion: "excited", gesture: "celebrate", look: "learner" }),
     ],
   };
 }
@@ -288,7 +286,7 @@ export function pastSimple() {
 /** the talk at the end of the lesson: what the child did yesterday and last Sunday */
 export const pastSimpleTalk = spec({
   id: "ed-talk",
-  intro: "Endi men bilan inglizcha gaplash! Kecha nima qilganingni so‘rayman.",
+  intro: "Uchala savolni ham yechding, endi men bilan inglizcha gaplash! Kecha nima qilganingni so‘rayman.",
   goal_uz: "Bola kecha va o‘tgan yakshanba nima qilganini o‘tgan zamon fe’llari bilan aytadi.",
   level: "A1",
   vocabulary: [
@@ -315,7 +313,7 @@ export const pastSimpleTalk = spec({
   ],
   maxTurns: 7,
   success: { minAnswered: 2, mustUse: [] },
-  outro: "Zo‘r suhbat bo‘ldi! Darsga qaytamiz.",
+  outro: "Endi bugungi darsni yakunlaymiz.",
   turns: [
     {
       id: "yesterday",

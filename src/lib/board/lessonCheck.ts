@@ -14,7 +14,7 @@ import type { LessonScript, Step } from "@/lib/lesson/script";
 import { auditPage, type BoardIssue } from "./audit";
 import { placeAnswerChalk, type AnswerWipe } from "./answerPlace";
 import { measure, segBoxDist, type Box } from "./layout";
-import { applyAll, applyCommand, emptyBoard, type BoardEl, type BoardState } from "./model";
+import { applyAll, applyCommand, emptyBoard, isWipe, type BoardEl, type BoardState } from "./model";
 
 const math = create(all, { number: "Fraction" });
 /** chalk keeps this far from the board's edge (board px) */
@@ -117,7 +117,7 @@ export function checkLesson(script: LessonScript): LessonCheck {
     const chalk = chalkOf(step);
     const issues: string[] = [];
     for (const c of chalk) {
-      if (c.op === "erase" && c.target === "all") page++;
+      if (isWipe(c)) page++;
       state = applyCommand(state, c, "main");
       if (c.op === "write" && !struck.has(c.id)) {
         const w = wrongMaths(c.text);

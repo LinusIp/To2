@@ -443,7 +443,9 @@ export default function StageLesson({
     }
     // {tutor} in every line = the tutor on screen and in the voice (the learner's), not the script's own tutorId (QA B1)
     // fillers: a pre-voiced "Yaxshi savol! Hozir tushuntiraman." the moment a question is sent (src/lib/lesson/fillers.ts)
-    const r = runLesson(script, voiced, io, { calm: calmRef.current, from, confirmRight: true, tutorId: who, tutorName: cast?.name, fillers: true });
+    // English (the one English teacher): teacher pace — a breath between lines, his reaction is never cut (runner.ts)
+    const teacherPace = script.skillId.startsWith("en-") || cast?.id === SPEAKING_TUTOR_ID;
+    const r = runLesson(script, voiced, io, { calm: calmRef.current, from, confirmRight: true, tutorId: who, tutorName: cast?.name, fillers: true, teacherPace });
     setRun(r);
     (window as unknown as { __lesson?: LessonRun }).__lesson = r;
     return () => {

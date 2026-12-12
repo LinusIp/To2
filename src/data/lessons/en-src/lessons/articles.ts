@@ -31,7 +31,7 @@ export function articles() {
         ["an", "en"],
         ["an apple", "en epl"],
       ]),
-      write("er-q1", "Endi sen. Bitta tuxum, ya’ni eg: qaysi biri?", [b.wipe({ keepNotes: true }), b.row("___ egg", { id: "q1" })], [["egg", "eg"]]),
+      write("er-q1", "Doskani tozalaymiz, endi sen top. Bitta tuxum, ya’ni eg: qaysi biri?", [b.wipe({ keepNotes: true }), b.row("___ egg", { id: "q1" })], [["egg", "eg"]]),
       ask("er-ask-an", {
         text: "Bo‘sh joyga qaysi so‘z keladi?",
         answer: "an",
@@ -53,7 +53,7 @@ export function articles() {
         ],
       }),
       write("er-a1", null, [b.answer("q1", "", "an", "egg")]),
-      say("er-sun", "Endi osmonga qara: quyosh nechta? Bitta, va uni hamma biladi!", { emotion: "thinking", gesture: "point", look: "learner" }),
+      say("er-sun", "Demak, bitta narsa oldida e yoki en, endi uchinchi yordamchi. Osmonga qara: quyosh bitta, uni hamma biladi!", { emotion: "thinking", gesture: "point", look: "learner" }),
       write("er-the", "Shunday yagona narsa oldiga ze qo‘yasan: ze san.", [b.row("the sun"), b.note("the: yagona")], [
         ["the", "ze"],
         ["the sun", "ze san"],
@@ -80,7 +80,7 @@ export function articles() {
           ["moon", "mun"],
         ],
       }),
-      write("er-a2-done", null, [b.wipe({ keepNotes: true }), b.row("the moon", { id: "q2b", color: "green" }), b.row("___ ball", { id: "q3" })]),
+      write("er-a2-done", "Doskani artib, javobingni yashil bilan yozaman: ze mun. Endi yana bitta savol.", [b.wipe({ keepNotes: true }), b.row("the moon", { id: "q2b", color: "green" }), b.row("___ ball", { id: "q3" })], [["the moon", "ze mun"]]),
       ask("er-ask-ball", {
         text: "Bekzodda yangi to‘p bor: bo‘sh joy, bol. Nima qo‘yasan?",
         answer: "a",
@@ -102,14 +102,12 @@ export function articles() {
         ],
       }),
       write("er-a3", null, [b.redo("q3", "a ball", { color: "green", tick: true })]),
-      write("er-dlg", "Kichik sahna: Malika sumkasidan narsalarni olyapti, Aziz ularning nomini aytadi.", [
+      write("er-dlg", "Doskani yana tozalab, kichik sahna ko‘ramiz: Malika sumkasidan narsalarni olyapti. Aziz ularning nomini aytadi.", [
         b.wipe({ keepNotes: true }),
         b.row("M: What is this?", { size: "s" }),
         b.row("A: It is an egg.", { size: "s" }),
         b.row("M: And this?", { size: "s" }),
         b.row("A: It is ___ pen.", { size: "s", id: "q4" }),
-        b.note("A: Aziz"),
-        b.note("M: Malika"),
       ]),
       ask("er-ask-dlg", {
         text: "Malika ruchka ko‘rsatyapti. Aziz nima deydi: it iz, bo‘sh joy, pen?",
@@ -134,7 +132,7 @@ export function articles() {
         ],
       }),
       write("er-a4", null, [b.redo("q4", "A: It is a pen.", { color: "green", tick: true })]),
-      write("er-recap", "Eslab qol: oddiy so‘z oldida e, unli tovush oldida en.", [
+      write("er-recap", "Shunday qilib, toza doskaga eng muhimini yozaman: oddiy so‘z oldida e, unli tovush oldida en.", [
         b.wipe({ keepNotes: true }),
         b.row("a book", { size: "s" }),
         b.row("an apple", { size: "s" }),
@@ -144,7 +142,7 @@ export function articles() {
         ["an", "en"],
       ]),
       say("er-recap2", "Quyosh, oy, sinfdagi eshik kabi yagona narsaga esa ze.", { emotion: "neutral", gesture: "nod", look: "board", en: [["the", "ze"]] }),
-      write("er-p", "Endi o‘zing. Uchta tez savol!", [
+      write("er-p", "Uchala yordamchini bilasan, endi o‘zing tanla. Doskaga uchta savol yozaman, ularni birma-bir yechasan.", [
         b.space(16),
         b.row("___ umbrella", { id: "p1", size: "s" }),
         b.row("___ dog", { id: "p2", size: "s" }),
@@ -214,7 +212,7 @@ export function articles() {
       write("er-p3-done", null, [b.redo("p3", "the sky", { color: "green", tick: true })]),
       // the talk: the child uses today's English with the tutor (src/lib/lesson/converse.ts)
       CONVERSE_ARTICLES,
-      say("er-bye", "Barakalla! Endi sen har bir so‘z oldiga to‘g‘ri yordamchini qo‘ya olasan.", { emotion: "excited", gesture: "celebrate", look: "learner" }),
+      say("er-bye", "Barakalla! O‘zbek tilida yo‘q bu kichkina so‘zlarni endi har bir gapda to‘g‘ri qo‘ya olasan.", { emotion: "excited", gesture: "celebrate", look: "learner" }),
     ],
   };
 }

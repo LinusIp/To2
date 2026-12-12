@@ -62,17 +62,17 @@
    {
     "kind": "write",
     "id": "ea-board",
-    "text": "Mana ular, yigirma olti harf. Ko‘zing bilan bir qarab chiq."
+    "text": "Shu yigirma olti harf klaviaturangda ham bor, mana ular. Ko‘zing bilan bir qarab chiq."
    },
    {
     "kind": "write",
     "id": "ea-vowels",
-    "text": "Ko‘k harflarni ko‘ryapsanmi? Ular unlilar, so‘zning ovozi shular."
+    "text": "Shu harflar ichida ko‘k harflarni ko‘ryapsanmi? Ular unlilar, so‘zning ovozi shular."
    },
    {
     "kind": "say",
     "id": "ea-names",
-    "text": "Eng qizig‘i: harfning nomi o‘zbekchadagidek emas. Hozir uchta eng ayyor harfni ko‘rsataman.",
+    "text": "Endi eng qizig‘i: harfning nomi o‘zbekchadagidek emas. Shu alifbodan uchta eng ayyor harfni ko‘rsataman.",
     "emotion": "thinking",
     "gesture": "think",
     "look": "learner"
@@ -80,7 +80,7 @@
    {
     "kind": "write",
     "id": "ea-a",
-    "text": "Birinchi harf. Uning nomi ey, a emas!",
+    "text": "Birinchi ayyor harf alifboda ham birinchi. Uning nomi ey, a emas!",
     "english": [
      {
       "word": "A",
@@ -91,7 +91,7 @@
    {
     "kind": "write",
     "id": "ea-e",
-    "text": "Beshinchi harf. Uning nomi i.",
+    "text": "Ikkinchi ayyor harf alifboda beshinchi turadi. Uning nomi i.",
     "english": [
      {
       "word": "E",
@@ -102,7 +102,7 @@
    {
     "kind": "write",
     "id": "ea-i",
-    "text": "To‘qqizinchi harf esa ay. Ehtiyot bo‘l, uni i bilan adashtirma!",
+    "text": "Uchinchi ayyor harf to‘qqizinchi turadi, uning nomi ay. Ehtiyot bo‘l, uni i bilan adashtirma!",
     "english": [
      {
       "word": "I",
@@ -267,7 +267,7 @@
    {
     "kind": "write",
     "id": "ea-spell",
-    "text": "Endi harflardan so‘z yasaymiz. Men harflarni aytaman, sen so‘zni topasan."
+    "text": "Demak, uchta ayyor harfning nomini bilasan, endi ulardan so‘z yasaymiz. Men harflarni aytaman, sen so‘zni topasan."
    },
    {
     "kind": "ask",
@@ -325,19 +325,12 @@
    },
    {
     "kind": "write",
-    "id": "ea-answer",
-    "text": "Javob: ket, ya’ni mushuk.",
-    "english": [
-     {
-      "word": "cat",
-      "say": "ket"
-     }
-    ]
+    "id": "ea-answer"
    },
    {
     "kind": "write",
     "id": "ea-l",
-    "text": "Endi ismlarni harflaymiz. Yana bitta harf kerak: L, uning nomi el.",
+    "text": "Xuddi shunday ismlarni ham harflasa bo‘ladi. Buning uchun yana bitta harf kerak: L, uning nomi el.",
     "english": [
      {
       "word": "L",
@@ -348,7 +341,7 @@
    {
     "kind": "write",
     "id": "ea-dlg",
-    "text": "Kichik sahna: Malika yangi sinfdoshidan ismini so‘rayapti. Ali ismini harflab beradi."
+    "text": "Doskani tozalab, kichik sahna ko‘ramiz: Malika yangi sinfdoshi Alidan ismini so‘rayapti. Ali uni harflab beradi."
    },
    {
     "kind": "ask",
@@ -371,7 +364,7 @@
      "Birinchi harfning nomi ey, oxirgisiniki ay.",
      "O‘rtadagi L harfining nomi el."
     ],
-    "right": "Barakalla, to‘g‘ri! Endi o‘z isming ham harflay olasan.",
+    "right": "Barakalla, Ali ismini to‘g‘ri harflading! Endi o‘z isming ham harflay olasan.",
     "wrong": "Hechqisi yo‘q, birga topamiz. Har bir harfning inglizcha nomini doskadan top.",
     "distractors": [
      {
@@ -411,7 +404,7 @@
    {
     "kind": "say",
     "id": "ea-recap",
-    "text": "Eslab qol: harfning nomi bilan tovushi har xil bo‘lishi mumkin. Birinchi harfning nomi ey, to‘qqizinchisiniki ay.",
+    "text": "Demak, harfning nomi bilan tovushi har xil bo‘lishi mumkin. Shuning uchun birinchi harfning nomi ey, to‘qqizinchisiniki ay.",
     "emotion": "neutral",
     "gesture": "nod",
     "look": "board",
@@ -429,7 +422,7 @@
    {
     "kind": "write",
     "id": "ea-p",
-    "text": "Endi o‘zing. Yangi harf ham bor: T, uning nomi ti.",
+    "text": "Doskani tozalaymiz, endi o‘zing harflaysan. Yangi harf ham bor: T, uning nomi ti.",
     "english": [
      {
       "word": "T",
@@ -458,7 +451,7 @@
      "Ikkinchi harfning nomi i, u E harfi.",
      "Oxirgi harfning nomi ey, u A harfi."
     ],
-    "right": "Zo‘r, bu choy degani!",
+    "right": "Zo‘r, ti! Bu choy degani.",
     "wrong": "Hechqisi yo‘q, birga o‘qiymiz. Doskadagi harflarni birma-bir ayt.",
     "distractors": [
      {
@@ -476,6 +469,10 @@
      {
       "word": "T-E-A",
       "say": "ti-i-ey"
+     },
+     {
+      "word": "tea",
+      "say": "ti"
      },
      {
       "word": "T",
@@ -502,7 +499,7 @@
    {
     "kind": "ask",
     "id": "ea-ask-spell",
-    "text": "Endi teskarisi: mushuk so‘zini harflab ayt. Qaysi biri to‘g‘ri?",
+    "text": "Yana bittasi, endi teskarisi: mushuk so‘zini harflab ayt. Qaysi biri to‘g‘ri?",
     "expect": {
      "kind": "choice",
      "answer": "si-ey-ti",
@@ -596,7 +593,7 @@
    {
     "kind": "converse",
     "id": "ea-talk",
-    "intro": "Endi men bilan inglizcha gaplash! Ismingni harflab berasan.",
+    "intro": "Mashqni tugatding, endi men bilan inglizcha gaplash! Ismingni harflab berasan.",
     "goal_uz": "Bola ismini aytadi va uni ingliz harflari nomi bilan harflaydi.",
     "level": "pre-A1",
     "vocabulary": [
@@ -698,12 +695,12 @@
      "minAnswered": 2,
      "mustUse": []
     },
-    "outro": "Darsga qaytamiz."
+    "outro": "Endi bugungi darsni yakunlaymiz."
    },
    {
     "kind": "say",
     "id": "ea-bye",
-    "text": "Barakalla! Endi ismingni inglizcha harflab ayta olasan.",
+    "text": "Esingdami, boshida klaviatura haqida so‘ragandim? Endi undagi har bir harfning nomini bilasan va ismingni harflab ayta olasan!",
     "emotion": "excited",
     "gesture": "celebrate",
     "look": "learner"
@@ -778,7 +775,7 @@
    {
     "kind": "write",
     "id": "er-q1",
-    "text": "Endi sen. Bitta tuxum, ya’ni eg: qaysi biri?",
+    "text": "Doskani tozalaymiz, endi sen top. Bitta tuxum, ya’ni eg: qaysi biri?",
     "english": [
      {
       "word": "egg",
@@ -848,7 +845,7 @@
    {
     "kind": "say",
     "id": "er-sun",
-    "text": "Endi osmonga qara: quyosh nechta? Bitta, va uni hamma biladi!",
+    "text": "Demak, bitta narsa oldida e yoki en, endi uchinchi yordamchi. Osmonga qara: quyosh bitta, uni hamma biladi!",
     "emotion": "thinking",
     "gesture": "point",
     "look": "learner"
@@ -947,7 +944,14 @@
    },
    {
     "kind": "write",
-    "id": "er-a2-done"
+    "id": "er-a2-done",
+    "text": "Doskani artib, javobingni yashil bilan yozaman: ze mun. Endi yana bitta savol.",
+    "english": [
+     {
+      "word": "the moon",
+      "say": "ze mun"
+     }
+    ]
    },
    {
     "kind": "ask",
@@ -1011,7 +1015,7 @@
    {
     "kind": "write",
     "id": "er-dlg",
-    "text": "Kichik sahna: Malika sumkasidan narsalarni olyapti, Aziz ularning nomini aytadi."
+    "text": "Doskani yana tozalab, kichik sahna ko‘ramiz: Malika sumkasidan narsalarni olyapti. Aziz ularning nomini aytadi."
    },
    {
     "kind": "ask",
@@ -1083,7 +1087,7 @@
    {
     "kind": "write",
     "id": "er-recap",
-    "text": "Eslab qol: oddiy so‘z oldida e, unli tovush oldida en.",
+    "text": "Shunday qilib, toza doskaga eng muhimini yozaman: oddiy so‘z oldida e, unli tovush oldida en.",
     "english": [
      {
       "word": "a",
@@ -1112,7 +1116,7 @@
    {
     "kind": "write",
     "id": "er-p",
-    "text": "Endi o‘zing. Uchta tez savol!"
+    "text": "Uchala yordamchini bilasan, endi o‘zing tanla. Doskaga uchta savol yozaman, ularni birma-bir yechasan."
    },
    {
     "kind": "ask",
@@ -1290,7 +1294,7 @@
    {
     "kind": "converse",
     "id": "er-talk",
-    "intro": "Endi sumkangda nima borligini inglizcha aytib ber!",
+    "intro": "Mashqni tugatding! Endi sumkangda nima borligini inglizcha aytib ber.",
     "goal_uz": "Bola narsalarni a, an, the bilan aytadi.",
     "level": "pre-A1",
     "vocabulary": [
@@ -1442,12 +1446,12 @@
      "minAnswered": 2,
      "mustUse": []
     },
-    "outro": "Barakalla! Darsga qaytamiz."
+    "outro": "Endi bugungi darsni yakunlaymiz."
    },
    {
     "kind": "say",
     "id": "er-bye",
-    "text": "Barakalla! Endi sen har bir so‘z oldiga to‘g‘ri yordamchini qo‘ya olasan.",
+    "text": "Barakalla! O‘zbek tilida yo‘q bu kichkina so‘zlarni endi har bir gapda to‘g‘ri qo‘ya olasan.",
     "emotion": "excited",
     "gesture": "celebrate",
     "look": "learner"
@@ -1580,7 +1584,7 @@
    {
     "kind": "write",
     "id": "eh-has",
-    "text": "Endi opang haqida gapir. U bitta odam, shuning uchun hez got: shi hez got e foun.",
+    "text": "Doskani tozalab, endi opang haqida gapiramiz. U bitta odam, shuning uchun hez got: shi hez got e foun.",
     "english": [
      {
       "word": "has got",
@@ -1681,7 +1685,7 @@
    {
     "kind": "write",
     "id": "eh-am",
-    "text": "Bir sir aytaymi? Ay em e ket desang, «men mushukman» degan bo‘lasan!",
+    "text": "Doskani artib, bir sir aytaman. Ay em e ket desang, «men mushukman» degan bo‘lasan!",
     "english": [
      {
       "word": "I am a cat",
@@ -1779,7 +1783,7 @@
    {
     "kind": "write",
     "id": "eh-qq",
-    "text": "Endi savol berasan. Hev oldinga chiqadi: hev yu got e ket?",
+    "text": "Endi esa doskada joy ochib, savol berishni o‘rganasan. Hev oldinga chiqadi: hev yu got e ket?",
     "english": [
      {
       "word": "Have you got",
@@ -1809,7 +1813,7 @@
    {
     "kind": "write",
     "id": "eh-dlg",
-    "text": "Kichik sahna: darsda Aziz Malikadan ruchka va chizg‘ich so‘rayapti."
+    "text": "Doskani yana tozalab, kichik sahna ko‘ramiz: darsda Aziz Malikadan ruchka va chizg‘ich so‘rayapti."
    },
    {
     "kind": "ask",
@@ -1873,7 +1877,7 @@
    {
     "kind": "write",
     "id": "eh-recap",
-    "text": "Mana butun qoida: ko‘pchilik bilan hev got, hi, shi, it bilan hez got.",
+    "text": "Shunday qilib, toza doskaga butun qoidani yozaman: ko‘pchilik bilan hev got, hi, shi, it bilan hez got.",
     "english": [
      {
       "word": "have got",
@@ -1888,7 +1892,7 @@
    {
     "kind": "write",
     "id": "eh-p",
-    "text": "Endi o‘zing. Uchta tez savol!"
+    "text": "Qoida doskada, endi o‘zing sinab ko‘r. Doskaga uchta savol yozaman, ularni birma-bir yechasan."
    },
    {
     "kind": "ask",
@@ -2083,7 +2087,7 @@
    {
     "kind": "converse",
     "id": "eh-talk",
-    "intro": "Endi men bilan inglizcha gaplash! Men so‘rayman, sen nimang borligini aytasan.",
+    "intro": "Mashqni tugatding, endi men bilan inglizcha gaplash! Men so‘rayman, sen nimang borligini aytasan.",
     "goal_uz": "Bola o‘zi va oilasi haqida have got / has got bilan javob beradi: Yes, I have yoki No, I have not.",
     "level": "pre-A1",
     "vocabulary": [
@@ -2300,7 +2304,7 @@
       "have"
      ]
     },
-    "outro": "Barakalla! Darsga qaytamiz."
+    "outro": "Endi bugungi darsni yakunlaymiz."
    },
    {
     "kind": "say",
@@ -2450,7 +2454,7 @@
    {
     "kind": "write",
     "id": "ed-sound",
-    "text": "Bir sir: ed har doim ham ed deb o‘qilmaydi. Pleyd, uochd: oxirida d yoki t eshitiladi.",
+    "text": "Doskani tozalab, bir sir aytaman: ed har doim ham ed deb o‘qilmaydi. Pleyd, uochd: oxirida d yoki t eshitiladi.",
     "english": [
      {
       "word": "played",
@@ -2480,7 +2484,7 @@
    {
     "kind": "write",
     "id": "ed-q2",
-    "text": "O‘tgan yakshanba esa last Sandey. Endi sen: o‘tgan yakshanba dadangga yordam berding.",
+    "text": "Doskani artamiz: o‘tgan yakshanba inglizcha last Sandey. Endi sen: o‘tgan yakshanba dadangga yordam berding.",
     "english": [
      {
       "word": "last Sunday",
@@ -2554,7 +2558,7 @@
    {
     "kind": "write",
     "id": "ed-went",
-    "text": "Bir sir: ba’zi fe’llar ed olmaydi, butunlay o‘zgaradi! Gou, ya’ni bormoq, uent bo‘ladi.",
+    "text": "Doskada joy ochib, yana bir sir: ba’zi fe’llar ed olmaydi, butunlay o‘zgaradi. Gou, ya’ni bormoq, uent bo‘ladi.",
     "english": [
      {
       "word": "go",
@@ -2635,7 +2639,7 @@
    {
     "kind": "write",
     "id": "ed-saw",
-    "text": "Yana bittasi: si, ya’ni ko‘rmoq, so bo‘ladi.",
+    "text": "Doskani tozalab, yana bitta ayyor fe’l: si, ya’ni ko‘rmoq, so bo‘ladi.",
     "english": [
      {
       "word": "see",
@@ -2716,7 +2720,7 @@
    {
     "kind": "write",
     "id": "ed-dlg",
-    "text": "Kichik sahna: Aziz Malikadan dam olish kuni haqida so‘rayapti. Malika Buxoroga borgan."
+    "text": "Doskani yana tozalab, kichik sahna ko‘ramiz: Aziz Malikadan dam olish kuni haqida so‘rayapti. Malika Buxoroga borgan."
    },
    {
     "kind": "ask",
@@ -2776,12 +2780,12 @@
    {
     "kind": "write",
     "id": "ed-recap",
-    "text": "Eslab qol: har kungi ish va kechagi ish boshqacha. Ko‘p fe’lga ed, ayyorlarini esa yodlaysan."
+    "text": "Shunday qilib, toza doskaga eng muhimini yozaman: har kungi ish va kechagi ish boshqacha. Ko‘p fe’lga ed, ayyorlarini esa yodlaysan."
    },
    {
     "kind": "write",
     "id": "ed-p",
-    "text": "Endi o‘zing. Hammasi kecha bo‘lgan, uchta tez savol!"
+    "text": "Qoida doskada, endi o‘zing yech. Hammasi kecha bo‘lgan: doskaga uchta savol yozaman, birma-bir yechasan."
    },
    {
     "kind": "ask",
@@ -2951,7 +2955,7 @@
    {
     "kind": "converse",
     "id": "ed-talk",
-    "intro": "Endi men bilan inglizcha gaplash! Kecha nima qilganingni so‘rayman.",
+    "intro": "Uchala savolni ham yechding, endi men bilan inglizcha gaplash! Kecha nima qilganingni so‘rayman.",
     "goal_uz": "Bola kecha va o‘tgan yakshanba nima qilganini o‘tgan zamon fe’llari bilan aytadi.",
     "level": "A1",
     "vocabulary": [
@@ -3146,12 +3150,12 @@
      "minAnswered": 2,
      "mustUse": []
     },
-    "outro": "Zo‘r suhbat bo‘ldi! Darsga qaytamiz."
+    "outro": "Endi bugungi darsni yakunlaymiz."
    },
    {
     "kind": "say",
     "id": "ed-bye",
-    "text": "Ofarin! Endi kecha nima qilganingni do‘stingga inglizcha aytib bera olasan.",
+    "text": "Ofarin! Endi kecha maktabdan keyin nima qilganingni do‘stingga inglizcha aytib bera olasan.",
     "emotion": "excited",
     "gesture": "celebrate",
     "look": "learner"
@@ -3282,7 +3286,7 @@
    {
     "kind": "write",
     "id": "el-es",
-    "text": "Endi ayyor so‘zlar: oxiri s, sh, ch yoki eks bo‘lsa, e va s qo‘shasan. Boks, boksiz.",
+    "text": "Doskani tozalab, endi ayyor so‘zlarni ko‘ramiz. Oxiri s, sh, ch yoki eks bo‘lsa, e va s qo‘shasan: boks, boksiz.",
     "english": [
      {
       "word": "box",
@@ -3374,7 +3378,7 @@
    {
     "kind": "say",
     "id": "el-num",
-    "text": "Endi bir sir. O‘zbekchada ikkita kitob deysan, ikkita kitoblar emas.",
+    "text": "Yana bir sir bor. O‘zbekchada ikkita kitob deysan, ikkita kitoblar emas.",
     "emotion": "thinking",
     "gesture": "think",
     "look": "learner"
@@ -3382,7 +3386,7 @@
    {
     "kind": "write",
     "id": "el-num2",
-    "text": "Inglizchada esa son bo‘lsa ham s qo‘shasan: tu buks.",
+    "text": "Doskani artamiz, chunki inglizchada boshqacha. Son bo‘lsa ham s qo‘shasan: tu buks.",
     "english": [
      {
       "word": "two books",
@@ -3457,7 +3461,7 @@
    {
     "kind": "write",
     "id": "el-dlg",
-    "text": "Kichik sahna: Aziz bozorda tuxum sotib olyapti. Sotuvchi bilan gaplashadi."
+    "text": "Doskani yana tozalab, kichik sahna ko‘ramiz: Aziz bozorda tuxum sotib olyapti. U sotuvchi bilan gaplashadi."
    },
    {
     "kind": "ask",
@@ -3517,12 +3521,12 @@
    {
     "kind": "write",
     "id": "el-recap",
-    "text": "Eslab qol: ko‘pincha s qo‘shasan. Oxiri s, sh, ch yoki eks bo‘lsa, e va s."
+    "text": "Shunday qilib, toza doskaga eng muhimini yozaman: ko‘pincha s qo‘shasan. Oxiri s, sh, ch yoki eks bo‘lsa, e va s."
    },
    {
     "kind": "write",
     "id": "el-p",
-    "text": "Endi o‘zing. Uchta tez savol!"
+    "text": "Qoidani bilasan, endi o‘zing sanab ko‘r. Doskaga uchta savol yozaman, ularni birma-bir yechasan."
    },
    {
     "kind": "ask",
@@ -3688,7 +3692,7 @@
    {
     "kind": "converse",
     "id": "el-talk",
-    "intro": "Endi sanab gaplashamiz! Men so‘rayman, sen inglizcha javob ber.",
+    "intro": "Uchala savolni ham yechding, endi sanab gaplashamiz! Men so‘rayman, sen inglizcha javob ber.",
     "goal_uz": "Bola son bilan ko‘plikdagi so‘zni aytadi: tu buks, sri kets.",
     "level": "pre-A1",
     "vocabulary": [
@@ -3874,12 +3878,12 @@
      "minAnswered": 2,
      "mustUse": []
     },
-    "outro": "Ofarin! Darsga qaytamiz."
+    "outro": "Endi bugungi darsni yakunlaymiz."
    },
    {
     "kind": "say",
     "id": "el-bye",
-    "text": "Ofarin! Endi sumkangdagi hamma narsani inglizcha sanay olasan.",
+    "text": "Ofarin! O‘zbekchadagi lar kabi sehrli s endi seniki: sumkangdagi hamma narsani inglizcha sanay olasan.",
     "emotion": "excited",
     "gesture": "celebrate",
     "look": "learner"
@@ -4008,7 +4012,7 @@
    {
     "kind": "write",
     "id": "ec-she",
-    "text": "Endi opang haqida gapir. U bitta odam, shuning uchun iz: shi iz pleying.",
+    "text": "Doskani tozalab, endi opang haqida gapiramiz. U bitta odam, shuning uchun iz: shi iz pleying.",
     "english": [
      {
       "word": "She is playing",
@@ -4094,7 +4098,7 @@
    {
     "kind": "write",
     "id": "ec-they",
-    "text": "Ko‘p odam bo‘lsa-chi? Unda ar: zey ar raning.",
+    "text": "Endi esa ko‘p odam bo‘lsa-chi? Unda ar: zey ar raning.",
     "english": [
      {
       "word": "They are running",
@@ -4169,7 +4173,7 @@
    {
     "kind": "write",
     "id": "ec-make",
-    "text": "Ehtiyot bo‘l, ayyor fe’llar ham bor! Meyk oxiridagi e tushib qoladi: meyking.",
+    "text": "Doskani artamiz, chunki ayyor fe’llar ham bor. Meyk oxiridagi e tushib qoladi: meyking.",
     "english": [
      {
       "word": "make",
@@ -4258,7 +4262,7 @@
    {
     "kind": "write",
     "id": "ec-every",
-    "text": "Endi farqiga qara. Har kuni qiladigan ishingda ing yo‘q: ay pley, evri dey.",
+    "text": "Endi esa doskada joy ochib, farqiga qaraymiz. Har kuni qiladigan ishingda ing yo‘q: ay pley, evri dey.",
     "english": [
      {
       "word": "I play",
@@ -4347,7 +4351,7 @@
    {
     "kind": "write",
     "id": "ec-dlg",
-    "text": "Endi kichik sahna: Aziz Malikaga qo‘ng‘iroq qilyapti. Malika uyda kitob o‘qiyapti."
+    "text": "Doskani yana tozalab, kichik sahna ko‘ramiz: Aziz Malikaga qo‘ng‘iroq qilyapti. Malika uyda kitob o‘qiyapti."
    },
    {
     "kind": "ask",
@@ -4411,12 +4415,12 @@
    {
     "kind": "write",
     "id": "ec-recap",
-    "text": "Eslab qol: hozirgi ish uchun ikki bo‘lak kerak. Jadvalni bir marta ovoz chiqarib o‘qi."
+    "text": "Shunday qilib, toza doskaga eng muhimini yozaman: hozirgi ish uchun ikki bo‘lak kerak. Jadvalni bir marta ovoz chiqarib o‘qi."
    },
    {
     "kind": "write",
     "id": "ec-p",
-    "text": "Endi o‘zing. Uchta tez savol!"
+    "text": "Jadval tayyor, endi o‘zing sinab ko‘r. Doskaga uchta savol yozaman, ularni birma-bir yechasan."
    },
    {
     "kind": "ask",
@@ -4603,7 +4607,7 @@
    {
     "kind": "converse",
     "id": "ec-talk",
-    "intro": "Endi men bilan inglizcha gaplash! Hozir nima qilayotganingni so‘rayman.",
+    "intro": "Mashqni tugatding, endi men bilan inglizcha gaplash! Hozir nima qilayotganingni so‘rayman.",
     "goal_uz": "Bola hozir bo‘layotgan ishlar haqida am, is, are va -ing bilan javob beradi.",
     "level": "A1",
     "vocabulary": [
@@ -4782,12 +4786,12 @@
       "am"
      ]
     },
-    "outro": "Zo‘r suhbat bo‘ldi! Darsga qaytamiz."
+    "outro": "Endi bugungi darsni yakunlaymiz."
    },
    {
     "kind": "say",
     "id": "ec-bye",
-    "text": "Ajoyib! Endi do‘stingga hozir nima qilayotganingni inglizcha ayta olasan.",
+    "text": "Ajoyib! Endi do‘sting qo‘ng‘iroq qilib so‘rasa, hozir nima qilayotganingni inglizcha ayta olasan.",
     "emotion": "excited",
     "gesture": "celebrate",
     "look": "learner"
@@ -4931,7 +4935,7 @@
    {
     "kind": "write",
     "id": "es-s",
-    "text": "Endi eng muhim sir! Opang haqida gapirsang, fe’l oxiriga s qo‘shasan: shi pleyz tenis.",
+    "text": "Doskani tozalab, eng muhim sirni aytaman. Opang haqida gapirsang, fe’l oxiriga s qo‘shasan: shi pleyz tenis.",
     "english": [
      {
       "word": "She plays tennis",
@@ -5014,7 +5018,7 @@
    {
     "kind": "write",
     "id": "es-es",
-    "text": "Ba’zi fe’llar ayyor! Oxiri ch, sh yoki o bo‘lsa, e va s qo‘shasan: uoch, uochiz.",
+    "text": "Doskani artamiz, chunki ba’zi fe’llar ayyor. Oxiri ch, sh yoki o bo‘lsa, e va s qo‘shasan: uoch, uochiz.",
     "english": [
      {
       "word": "watch",
@@ -5115,7 +5119,7 @@
    {
     "kind": "write",
     "id": "es-be",
-    "text": "Ehtiyot bo‘l, bu ayyor joy! Ay em pley futbol deb bo‘lmaydi.",
+    "text": "Doskani artib, yana bitta ayyor joyni ko‘rsataman. Ay em pley futbol deb bo‘lmaydi.",
     "english": [
      {
       "word": "I am play football",
@@ -5137,7 +5141,7 @@
    {
     "kind": "write",
     "id": "es-dlg",
-    "text": "Kichik sahna: Aziz va Malika ertalab nima qilishini aytyapti."
+    "text": "Doskani yana tozalab, kichik sahna ko‘ramiz: Aziz va Malika ertalab nima qilishini aytyapti."
    },
    {
     "kind": "ask",
@@ -5193,7 +5197,7 @@
    {
     "kind": "write",
     "id": "es-recap",
-    "text": "Mana butun qoida: ko‘pchilik bilan pley, hi, shi, it bilan pleyz.",
+    "text": "Shunday qilib, toza doskaga butun qoidani yozaman: ko‘pchilik bilan pley, hi, shi, it bilan pleyz.",
     "english": [
      {
       "word": "play",
@@ -5208,7 +5212,7 @@
    {
     "kind": "write",
     "id": "es-p",
-    "text": "Endi o‘zing. Uchta tez savol!"
+    "text": "Qoida doskada, endi o‘zing yech. Doskaga uchta savol yozaman, ularni birma-bir yechasan."
    },
    {
     "kind": "ask",
@@ -5386,7 +5390,7 @@
    {
     "kind": "converse",
     "id": "es-talk",
-    "intro": "Endi men bilan inglizcha gaplash! Kuning haqida so‘rayman, sen javob berasan.",
+    "intro": "Uchala savolni ham yechding, endi men bilan inglizcha gaplash! Kuning haqida so‘rayman, sen javob berasan.",
     "goal_uz": "Bola o‘z kuni va oilasining odatlari haqida Present Simple bilan gapiradi: I play, she likes.",
     "level": "pre-A1",
     "vocabulary": [
@@ -5587,12 +5591,12 @@
      "minAnswered": 2,
      "mustUse": []
     },
-    "outro": "Ofarin! Darsga qaytamiz."
+    "outro": "Endi bugungi darsni yakunlaymiz."
    },
    {
     "kind": "say",
     "id": "es-bye",
-    "text": "Barakalla! Endi o‘z kuningni va oilangning odatlarini inglizcha aytib bera olasan.",
+    "text": "Barakalla! Endi har kuni ertalab nima qilishingni va oilangning odatlarini inglizcha aytib bera olasan.",
     "emotion": "excited",
     "gesture": "celebrate",
     "look": "learner"
@@ -5698,7 +5702,7 @@
    {
     "kind": "write",
     "id": "ep-he",
-    "text": "Endi u. Dadang yoki akang haqida: hi.",
+    "text": "Endi esa o‘sha sirli u, inglizchada uchta so‘z. Birinchisi dadang yoki akang haqida: hi.",
     "english": [
      {
       "word": "he",
@@ -5709,7 +5713,7 @@
    {
     "kind": "write",
     "id": "ep-she",
-    "text": "Onang yoki opang haqida esa: shi.",
+    "text": "Ikkinchisi onang yoki opang haqida: shi.",
     "english": [
      {
       "word": "she",
@@ -5720,7 +5724,7 @@
    {
     "kind": "write",
     "id": "ep-it",
-    "text": "To‘p yoki mushuk haqida: it. Kulgili-a, bu o‘zbekcha it emas!",
+    "text": "Uchinchisi to‘p yoki mushuk haqida: it. Kulgili-a, bu o‘zbekcha it emas!",
     "english": [
      {
       "word": "it",
@@ -5731,7 +5735,7 @@
    {
     "kind": "write",
     "id": "ep-q1",
-    "text": "Endi o‘yin: men kimnidir aytaman, sen olmoshni tanlaysan."
+    "text": "Doskani tozalab, o‘yin o‘ynaymiz: men kimnidir aytaman, sen olmoshni tanlaysan."
    },
    {
     "kind": "ask",
@@ -5844,7 +5848,7 @@
    {
     "kind": "write",
     "id": "ep-we",
-    "text": "Sen va do‘sting birga bo‘lsangiz: ui. Bu biz degani.",
+    "text": "Doskani artamiz: hozirgacha bitta odam haqida gapirdik. Sen va do‘sting birga bo‘lsangiz esa ui, ya’ni biz.",
     "english": [
      {
       "word": "we",
@@ -5979,7 +5983,7 @@
    {
     "kind": "write",
     "id": "ep-dlg",
-    "text": "Kichik sahna: Malika Azizning oilaviy suratini ko‘ryapti. Aziz javob beradi."
+    "text": "Doskani yana tozalab, kichik sahna ko‘ramiz: Malika Azizning oilaviy suratini ko‘ryapti. Aziz javob beradi."
    },
    {
     "kind": "ask",
@@ -6039,12 +6043,12 @@
    {
     "kind": "write",
     "id": "ep-recap",
-    "text": "Mana barcha olmoshlar bitta jadvalda. Eslab qol: o‘zbekcha u uchun inglizchada uchta so‘z."
+    "text": "Shunday qilib, toza doskaga barcha olmoshlarni bitta jadval qilib yozaman. Esingdami, o‘zbekcha u uchun inglizchada uchta so‘z bor edi."
    },
    {
     "kind": "write",
     "id": "ep-p",
-    "text": "Endi o‘zing. Uchta tez savol!"
+    "text": "Shu jadvalga qarab, endi o‘zing yech. Doskaga uchta savol yozaman, ularni birma-bir yechasan."
    },
    {
     "kind": "ask",
@@ -6207,7 +6211,7 @@
    {
     "kind": "converse",
     "id": "ep-talk",
-    "intro": "Endi oilang haqida inglizcha gaplashamiz. Men so‘rayman, sen javob berasan!",
+    "intro": "Uchala savolni ham yechding, endi oilang haqida inglizcha gaplashamiz. Men so‘rayman, sen javob berasan!",
     "goal_uz": "Bola oila a’zolari haqida he, she, we bilan gapiradi.",
     "level": "pre-A1",
     "vocabulary": [
@@ -6365,12 +6369,12 @@
      "minAnswered": 2,
      "mustUse": []
     },
-    "outro": "Barakalla! Darsga qaytamiz."
+    "outro": "Endi bugungi darsni yakunlaymiz."
    },
    {
     "kind": "say",
     "id": "ep-bye",
-    "text": "Barakalla! Endi oilang, do‘stlaring va mushuging haqida inglizcha gapira olasan.",
+    "text": "Barakalla, endi o‘sha sirni bilasan: o‘zbekcha u inglizchada uchta so‘z! Oilang, do‘stlaring va mushuging haqida bemalol gapira olasan.",
     "emotion": "excited",
     "gesture": "celebrate",
     "look": "learner"
@@ -6405,7 +6409,7 @@
    {
     "kind": "write",
     "id": "letter-a-show",
-    "text": "Bu harfning nomi ey. Masalan, epl, ya’ni olma.",
+    "text": "Birinchi harfning nomi ey. Masalan, epl, ya’ni olma.",
     "english": [
      {
       "word": "A",
@@ -6432,7 +6436,7 @@
      "Qani, birga aytamiz: ey.",
      "Sekin eshit: ey. Yaxshi urinding, davom etamiz!"
     ],
-    "right": "Barakalla, juda aniq!",
+    "right": "Barakalla, ey, juda aniq chiqdi!",
     "wrong": "Yaxshi urinish! Yana bir bor ayt.",
     "answerMode": "voice",
     "pronounce": "letter-a",
@@ -6453,7 +6457,7 @@
    {
     "kind": "write",
     "id": "letter-b-show",
-    "text": "Bu harfning nomi bi. Masalan, bol, ya’ni to‘p.",
+    "text": "Keyingi harfning nomi bi. Masalan, bol, ya’ni to‘p.",
     "english": [
      {
       "word": "B",
@@ -6479,7 +6483,7 @@
      "Qani, birga aytamiz: bi.",
      "Sekin eshit: bi. Yaxshi urinding, davom etamiz!"
     ],
-    "right": "Zo‘r, xuddi inglizlardek!",
+    "right": "Zo‘r, bi, xuddi inglizlardek!",
     "wrong": "Yaxshi urinish! Yana bir bor ayt.",
     "answerMode": "voice",
     "pronounce": "letter-b",
@@ -6500,7 +6504,7 @@
    {
     "kind": "write",
     "id": "letter-c-show",
-    "text": "Bu harfning nomi si. Masalan, ket, ya’ni mushuk.",
+    "text": "Doskani tozalab, keyingi harfga o‘tamiz: uning nomi si. Masalan, ket, ya’ni mushuk.",
     "english": [
      {
       "word": "C",
@@ -6527,7 +6531,7 @@
      "Qani, birga aytamiz: si.",
      "Sekin eshit: si. Yaxshi urinding, davom etamiz!"
     ],
-    "right": "Ofarin, to‘g‘ri eshitdim!",
+    "right": "Ofarin, si deb to‘g‘ri aytding!",
     "wrong": "Yaxshi urinish! Yana bir bor ayt.",
     "answerMode": "voice",
     "pronounce": "letter-c",
@@ -6553,7 +6557,7 @@
    {
     "kind": "write",
     "id": "letter-d-show",
-    "text": "Bu harfning nomi di. Masalan, dog, ya’ni kuchukcha.",
+    "text": "Keyingi harfning nomi di. Masalan, dog, ya’ni kuchukcha.",
     "english": [
      {
       "word": "D",
@@ -6579,7 +6583,7 @@
      "Qani, birga aytamiz: di.",
      "Sekin eshit: di. Yaxshi urinding, davom etamiz!"
     ],
-    "right": "Barakalla, juda aniq!",
+    "right": "Ana, bo‘ldi: di! Juda yaxshi.",
     "wrong": "Yaxshi urinish! Yana bir bor ayt.",
     "answerMode": "voice",
     "pronounce": "letter-d",
@@ -6600,7 +6604,7 @@
    {
     "kind": "write",
     "id": "letter-e-show",
-    "text": "Bu harfning nomi i. Masalan, eg, ya’ni tuxum.",
+    "text": "Doskani tozalab, keyingi harfga o‘tamiz: uning nomi i. Masalan, eg, ya’ni tuxum.",
     "english": [
      {
       "word": "E",
@@ -6627,7 +6631,7 @@
      "Qani, birga aytamiz: i.",
      "Sekin eshit: i. Yaxshi urinding, davom etamiz!"
     ],
-    "right": "Zo‘r, xuddi inglizlardek!",
+    "right": "Barakalla, i, juda aniq chiqdi!",
     "wrong": "Yaxshi urinish! Yana bir bor ayt.",
     "answerMode": "voice",
     "pronounce": "letter-e",
@@ -6653,7 +6657,7 @@
    {
     "kind": "write",
     "id": "letter-f-show",
-    "text": "Bu harfning nomi ef. Masalan, fish, ya’ni baliq.",
+    "text": "Keyingi harfning nomi ef. Masalan, fish, ya’ni baliq.",
     "english": [
      {
       "word": "F",
@@ -6679,7 +6683,7 @@
      "Qani, birga aytamiz: ef.",
      "Sekin eshit: ef. Yaxshi urinding, davom etamiz!"
     ],
-    "right": "Ofarin, to‘g‘ri eshitdim!",
+    "right": "Zo‘r, ef, xuddi inglizlardek!",
     "wrong": "Yaxshi urinish! Yana bir bor ayt.",
     "answerMode": "voice",
     "pronounce": "letter-f",
@@ -6693,7 +6697,7 @@
    {
     "kind": "write",
     "id": "letter-g-show",
-    "text": "Bu harfning nomi ji. Masalan, gyorl, ya’ni qiz.",
+    "text": "Doskani tozalab, keyingi harfga o‘tamiz: uning nomi ji. Masalan, gyorl, ya’ni qiz.",
     "english": [
      {
       "word": "G",
@@ -6720,7 +6724,7 @@
      "Qani, birga aytamiz: ji.",
      "Sekin eshit: ji. Yaxshi urinding, davom etamiz!"
     ],
-    "right": "Barakalla, juda aniq!",
+    "right": "Ofarin, ji deb to‘g‘ri aytding!",
     "wrong": "Yaxshi urinish! Yana bir bor ayt.",
     "answerMode": "voice",
     "pronounce": "letter-g",
@@ -6746,7 +6750,7 @@
    {
     "kind": "write",
     "id": "letter-h-show",
-    "text": "Bu harfning nomi eych. Masalan, het, ya’ni shapka.",
+    "text": "Keyingi harfning nomi eych. Masalan, het, ya’ni shapka.",
     "english": [
      {
       "word": "H",
@@ -6774,7 +6778,7 @@
      "Qani, birga aytamiz: eych.",
      "Sekin eshit: eych. Yaxshi urinding, davom etamiz!"
     ],
-    "right": "Zo‘r, xuddi inglizlardek!",
+    "right": "Ana, bo‘ldi: eych! Juda yaxshi.",
     "wrong": "Yaxshi urinish! Yana bir bor ayt.",
     "answerMode": "voice",
     "pronounce": "letter-h",
@@ -6800,7 +6804,7 @@
    {
     "kind": "write",
     "id": "letter-i-show",
-    "text": "Bu harfning nomi ay. Masalan, ays krim, ya’ni muzqaymoq.",
+    "text": "Doskani tozalab, oxirgi harfga o‘tamiz: uning nomi ay. Masalan, ays krim, ya’ni muzqaymoq.",
     "english": [
      {
       "word": "I",
@@ -6827,7 +6831,7 @@
      "Qani, birga aytamiz: ay.",
      "Sekin eshit: ay. Yaxshi urinding, davom etamiz!"
     ],
-    "right": "Ofarin, to‘g‘ri eshitdim!",
+    "right": "Barakalla, ay, juda aniq chiqdi!",
     "wrong": "Yaxshi urinish! Yana bir bor ayt.",
     "answerMode": "voice",
     "pronounce": "letter-i",
@@ -6853,7 +6857,7 @@
    {
     "kind": "say",
     "id": "bye",
-    "text": "Barakalla, birinchi to‘qqizta harfni aytding! Keyingi safar yana to‘qqiztasi.",
+    "text": "Barakalla, birinchi to‘qqizta harfni aytding, men hammasini eshitdim! Keyingi safar yana to‘qqiztasi.",
     "emotion": "excited",
     "gesture": "celebrate",
     "cue": "celebrate",
@@ -6889,7 +6893,7 @@
    {
     "kind": "write",
     "id": "letter-j-show",
-    "text": "Bu harfning nomi jey. Masalan, jus, ya’ni sharbat.",
+    "text": "Birinchi harfning nomi jey. Masalan, jus, ya’ni sharbat.",
     "english": [
      {
       "word": "J",
@@ -6916,7 +6920,7 @@
      "Qani, birga aytamiz: jey.",
      "Sekin eshit: jey. Yaxshi urinding, davom etamiz!"
     ],
-    "right": "Barakalla, juda aniq!",
+    "right": "Barakalla, jey, juda aniq chiqdi!",
     "wrong": "Yaxshi urinish! Yana bir bor ayt.",
     "answerMode": "voice",
     "pronounce": "letter-j",
@@ -6942,7 +6946,7 @@
    {
     "kind": "write",
     "id": "letter-k-show",
-    "text": "Bu harfning nomi key. Masalan, kayt, ya’ni varrak.",
+    "text": "Keyingi harfning nomi key. Masalan, kayt, ya’ni varrak.",
     "english": [
      {
       "word": "K",
@@ -6969,7 +6973,7 @@
      "Qani, birga aytamiz: key.",
      "Sekin eshit: key. Yaxshi urinding, davom etamiz!"
     ],
-    "right": "Zo‘r, xuddi inglizlardek!",
+    "right": "Zo‘r, key, xuddi inglizlardek!",
     "wrong": "Yaxshi urinish! Yana bir bor ayt.",
     "answerMode": "voice",
     "pronounce": "letter-k",
@@ -6995,7 +6999,7 @@
    {
     "kind": "write",
     "id": "letter-l-show",
-    "text": "Bu harfning nomi el. Masalan, lemon, ya’ni limon.",
+    "text": "Doskani tozalab, keyingi harfga o‘tamiz: uning nomi el. Masalan, lemon, ya’ni limon.",
     "english": [
      {
       "word": "L",
@@ -7021,7 +7025,7 @@
      "Qani, birga aytamiz: el.",
      "Sekin eshit: el. Yaxshi urinding, davom etamiz!"
     ],
-    "right": "Ofarin, to‘g‘ri eshitdim!",
+    "right": "Ofarin, el deb to‘g‘ri aytding!",
     "wrong": "Yaxshi urinish! Yana bir bor ayt.",
     "answerMode": "voice",
     "pronounce": "letter-l",
@@ -7042,7 +7046,7 @@
    {
     "kind": "write",
     "id": "letter-m-show",
-    "text": "Bu harfning nomi em. Masalan, milk, ya’ni sut.",
+    "text": "Keyingi harfning nomi em. Masalan, milk, ya’ni sut.",
     "english": [
      {
       "word": "M",
@@ -7067,7 +7071,7 @@
      "Qani, birga aytamiz: em.",
      "Sekin eshit: em. Yaxshi urinding, davom etamiz!"
     ],
-    "right": "Barakalla, juda aniq!",
+    "right": "Ana, bo‘ldi: em! Juda yaxshi.",
     "wrong": "Yaxshi urinish! Yana bir bor ayt.",
     "answerMode": "voice",
     "pronounce": "letter-m",
@@ -7088,7 +7092,7 @@
    {
     "kind": "write",
     "id": "letter-n-show",
-    "text": "Bu harfning nomi en. Masalan, nouz, ya’ni burun.",
+    "text": "Doskani tozalab, keyingi harfga o‘tamiz: uning nomi en. Masalan, nouz, ya’ni burun.",
     "english": [
      {
       "word": "N",
@@ -7113,7 +7117,7 @@
      "Qani, birga aytamiz: en.",
      "Sekin eshit: en. Yaxshi urinding, davom etamiz!"
     ],
-    "right": "Zo‘r, xuddi inglizlardek!",
+    "right": "Barakalla, en, juda aniq chiqdi!",
     "wrong": "Yaxshi urinish! Yana bir bor ayt.",
     "answerMode": "voice",
     "pronounce": "letter-n",
@@ -7134,7 +7138,7 @@
    {
     "kind": "write",
     "id": "letter-o-show",
-    "text": "Bu harfning nomi ou. Masalan, orinj, ya’ni apelsin.",
+    "text": "Keyingi harfning nomi ou. Masalan, orinj, ya’ni apelsin.",
     "english": [
      {
       "word": "O",
@@ -7162,7 +7166,7 @@
      "Qani, birga aytamiz: ou.",
      "Sekin eshit: ou. Yaxshi urinding, davom etamiz!"
     ],
-    "right": "Ofarin, to‘g‘ri eshitdim!",
+    "right": "Zo‘r, ou, xuddi inglizlardek!",
     "wrong": "Yaxshi urinish! Yana bir bor ayt.",
     "answerMode": "voice",
     "pronounce": "letter-o",
@@ -7176,7 +7180,7 @@
    {
     "kind": "write",
     "id": "letter-p-show",
-    "text": "Bu harfning nomi pi. Masalan, pen, ya’ni ruchka.",
+    "text": "Doskani tozalab, keyingi harfga o‘tamiz: uning nomi pi. Masalan, pen, ya’ni ruchka.",
     "english": [
      {
       "word": "P",
@@ -7203,7 +7207,7 @@
      "Qani, birga aytamiz: pi.",
      "Sekin eshit: pi. Yaxshi urinding, davom etamiz!"
     ],
-    "right": "Barakalla, juda aniq!",
+    "right": "Ofarin, pi deb to‘g‘ri aytding!",
     "wrong": "Yaxshi urinish! Yana bir bor ayt.",
     "answerMode": "voice",
     "pronounce": "letter-p",
@@ -7224,7 +7228,7 @@
    {
     "kind": "write",
     "id": "letter-q-show",
-    "text": "Bu harfning nomi kyu. Masalan, kuin, ya’ni qirolicha.",
+    "text": "Keyingi harfning nomi kyu. Masalan, kuin, ya’ni qirolicha.",
     "english": [
      {
       "word": "Q",
@@ -7252,7 +7256,7 @@
      "Qani, birga aytamiz: kyu.",
      "Sekin eshit: kyu. Yaxshi urinding, davom etamiz!"
     ],
-    "right": "Zo‘r, xuddi inglizlardek!",
+    "right": "Ana, bo‘ldi: kyu! Juda yaxshi.",
     "wrong": "Yaxshi urinish! Yana bir bor ayt.",
     "answerMode": "voice",
     "pronounce": "letter-q",
@@ -7278,7 +7282,7 @@
    {
     "kind": "write",
     "id": "letter-r-show",
-    "text": "Bu harfning nomi ar. Masalan, red, ya’ni qizil.",
+    "text": "Doskani tozalab, oxirgi harfga o‘tamiz: uning nomi ar. Masalan, red, ya’ni qizil.",
     "english": [
      {
       "word": "R",
@@ -7305,7 +7309,7 @@
      "Qani, birga aytamiz: ar.",
      "Sekin eshit: ar. Yaxshi urinding, davom etamiz!"
     ],
-    "right": "Ofarin, to‘g‘ri eshitdim!",
+    "right": "Barakalla, ar, juda aniq chiqdi!",
     "wrong": "Yaxshi urinish! Yana bir bor ayt.",
     "answerMode": "voice",
     "pronounce": "letter-r",
@@ -7331,7 +7335,7 @@
    {
     "kind": "say",
     "id": "bye",
-    "text": "Zo‘r ishlading, alifboning yarmidan ko‘pini bilasan!",
+    "text": "Zo‘r takrorlading, endi alifboning yarmidan ko‘pini bilasan!",
     "emotion": "excited",
     "gesture": "celebrate",
     "cue": "celebrate",
@@ -7367,7 +7371,7 @@
    {
     "kind": "write",
     "id": "letter-s-show",
-    "text": "Bu harfning nomi es. Masalan, san, ya’ni quyosh.",
+    "text": "Birinchi harfning nomi es. Masalan, san, ya’ni quyosh.",
     "english": [
      {
       "word": "S",
@@ -7393,7 +7397,7 @@
      "Qani, birga aytamiz: es.",
      "Sekin eshit: es. Yaxshi urinding, davom etamiz!"
     ],
-    "right": "Barakalla, juda aniq!",
+    "right": "Barakalla, es, juda aniq chiqdi!",
     "wrong": "Yaxshi urinish! Yana bir bor ayt.",
     "answerMode": "voice",
     "pronounce": "letter-s",
@@ -7414,7 +7418,7 @@
    {
     "kind": "write",
     "id": "letter-t-show",
-    "text": "Bu harfning nomi ti. Masalan, ti, ya’ni choy.",
+    "text": "Keyingi harfning nomi ti. Masalan, ti, ya’ni choy.",
     "english": [
      {
       "word": "T",
@@ -7441,7 +7445,7 @@
      "Qani, birga aytamiz: ti.",
      "Sekin eshit: ti. Yaxshi urinding, davom etamiz!"
     ],
-    "right": "Zo‘r, xuddi inglizlardek!",
+    "right": "Zo‘r, ti, xuddi inglizlardek!",
     "wrong": "Yaxshi urinish! Yana bir bor ayt.",
     "answerMode": "voice",
     "pronounce": "letter-t",
@@ -7462,7 +7466,7 @@
    {
     "kind": "write",
     "id": "letter-u-show",
-    "text": "Bu harfning nomi yu. Masalan, ambrella, ya’ni soyabon.",
+    "text": "Doskani tozalab, keyingi harfga o‘tamiz: uning nomi yu. Masalan, ambrella, ya’ni soyabon.",
     "english": [
      {
       "word": "U",
@@ -7488,7 +7492,7 @@
      "Qani, birga aytamiz: yu.",
      "Sekin eshit: yu. Yaxshi urinding, davom etamiz!"
     ],
-    "right": "Ofarin, to‘g‘ri eshitdim!",
+    "right": "Ofarin, yu deb to‘g‘ri aytding!",
     "wrong": "Yaxshi urinish! Yana bir bor ayt.",
     "answerMode": "voice",
     "pronounce": "letter-u",
@@ -7509,7 +7513,7 @@
    {
     "kind": "write",
     "id": "letter-v-show",
-    "text": "Bu harfning nomi vi. Masalan, ven, ya’ni furgon.",
+    "text": "Keyingi harfning nomi vi. Masalan, ven, ya’ni furgon.",
     "english": [
      {
       "word": "V",
@@ -7535,7 +7539,7 @@
      "Qani, birga aytamiz: vi.",
      "Sekin eshit: vi. Yaxshi urinding, davom etamiz!"
     ],
-    "right": "Barakalla, juda aniq!",
+    "right": "Ana, bo‘ldi: vi! Juda yaxshi.",
     "wrong": "Yaxshi urinish! Yana bir bor ayt.",
     "answerMode": "voice",
     "pronounce": "letter-v",
@@ -7556,7 +7560,7 @@
    {
     "kind": "write",
     "id": "letter-w-show",
-    "text": "Bu harfning nomi dabl yu. Masalan, uoter, ya’ni suv.",
+    "text": "Doskani tozalab, keyingi harfga o‘tamiz: uning nomi dabl yu. Masalan, uoter, ya’ni suv.",
     "english": [
      {
       "word": "W",
@@ -7584,7 +7588,7 @@
      "Qani, birga aytamiz: dabl yu.",
      "Sekin eshit: dabl yu. Yaxshi urinding, davom etamiz!"
     ],
-    "right": "Zo‘r, xuddi inglizlardek!",
+    "right": "Barakalla, dabl yu, juda aniq chiqdi!",
     "wrong": "Yaxshi urinish! Yana bir bor ayt.",
     "answerMode": "voice",
     "pronounce": "letter-w",
@@ -7610,7 +7614,7 @@
    {
     "kind": "write",
     "id": "letter-x-show",
-    "text": "Bu harfning nomi eks. Masalan, boks, ya’ni quti.",
+    "text": "Keyingi harfning nomi eks. Masalan, boks, ya’ni quti.",
     "english": [
      {
       "word": "X",
@@ -7637,7 +7641,7 @@
      "Qani, birga aytamiz: eks.",
      "Sekin eshit: eks. Yaxshi urinding, davom etamiz!"
     ],
-    "right": "Ofarin, to‘g‘ri eshitdim!",
+    "right": "Zo‘r, eks, xuddi inglizlardek!",
     "wrong": "Yaxshi urinish! Yana bir bor ayt.",
     "answerMode": "voice",
     "pronounce": "letter-x",
@@ -7663,7 +7667,7 @@
    {
     "kind": "write",
     "id": "letter-y-show",
-    "text": "Bu harfning nomi uay. Masalan, yes, ya’ni ha.",
+    "text": "Doskani tozalab, keyingi harfga o‘tamiz: uning nomi uay. Masalan, yes, ya’ni ha.",
     "english": [
      {
       "word": "Y",
@@ -7692,7 +7696,7 @@
      "Qani, birga aytamiz: uay.",
      "Sekin eshit: uay. Yaxshi urinding, davom etamiz!"
     ],
-    "right": "Barakalla, juda aniq!",
+    "right": "Ofarin, uay deb to‘g‘ri aytding!",
     "wrong": "Yaxshi urinish! Yana bir bor ayt.",
     "answerMode": "voice",
     "pronounce": "letter-y",
@@ -7718,7 +7722,7 @@
    {
     "kind": "write",
     "id": "letter-z-show",
-    "text": "Bu harfning nomi zed. Masalan, zu, ya’ni hayvonot bog‘i.",
+    "text": "Oxirgi harfning nomi zed. Masalan, zu, ya’ni hayvonot bog‘i.",
     "english": [
      {
       "word": "Z",
@@ -7745,7 +7749,7 @@
      "Qani, birga aytamiz: zed.",
      "Sekin eshit: zed. Yaxshi urinding, davom etamiz!"
     ],
-    "right": "Zo‘r, xuddi inglizlardek!",
+    "right": "Ana, bo‘ldi: zed! Juda yaxshi.",
     "wrong": "Yaxshi urinish! Yana bir bor ayt.",
     "answerMode": "voice",
     "pronounce": "letter-z",
@@ -7771,7 +7775,7 @@
    {
     "kind": "say",
     "id": "bye",
-    "text": "Ofarin, endi butun ingliz alifbosini ayta olasan!",
+    "text": "Ofarin, oxirgi sakkiztasi ham bo‘ldi: endi butun ingliz alifbosini ayta olasan!",
     "emotion": "excited",
     "gesture": "celebrate",
     "cue": "celebrate",
@@ -7807,7 +7811,7 @@
    {
     "kind": "write",
     "id": "phrase-1-show",
-    "text": "Eshit: hellou. Bu salom degani.",
+    "text": "Birinchi gapni eshit: hellou. Bu salom degani.",
     "english": [
      {
       "word": "Hello",
@@ -7835,7 +7839,7 @@
      "Qani, birga aytamiz: hellou.",
      "Sekin eshit: hellou. Yaxshi urinding, davom etamiz!"
     ],
-    "right": "Barakalla, juda aniq!",
+    "right": "Barakalla, hellou, juda aniq chiqdi!",
     "wrong": "Yaxshi urinish! Yana bir bor ayt.",
     "answerMode": "voice",
     "pronounce": "phrase-1",
@@ -7861,7 +7865,7 @@
    {
     "kind": "write",
     "id": "phrase-2-show",
-    "text": "Eshit: thenk yu. Bu rahmat degani.",
+    "text": "Keyingi gapni eshit: thenk yu. Bu rahmat degani.",
     "english": [
      {
       "word": "Thank you",
@@ -7888,7 +7892,7 @@
      "Qani, birga aytamiz: thenk yu.",
      "Sekin eshit: thenk yu. Yaxshi urinding, davom etamiz!"
     ],
-    "right": "Zo‘r, xuddi inglizlardek!",
+    "right": "Zo‘r, thenk yu, xuddi inglizlardek!",
     "wrong": "Yaxshi urinish! Yana bir bor ayt.",
     "answerMode": "voice",
     "pronounce": "phrase-2",
@@ -7914,7 +7918,7 @@
    {
     "kind": "write",
     "id": "phrase-3-show",
-    "text": "Eshit: may neym iz Aziz. Bu mening ismim Aziz degani.",
+    "text": "Doskani tozalab, keyingi gapga o‘tamiz, eshit: may neym iz Aziz. Bu mening ismim Aziz degani.",
     "english": [
      {
       "word": "My name is Aziz",
@@ -7940,7 +7944,7 @@
      "Qani, birga aytamiz: may neym iz Aziz.",
      "Sekin eshit: may neym iz Aziz. Yaxshi urinding, davom etamiz!"
     ],
-    "right": "Ofarin, to‘g‘ri eshitdim!",
+    "right": "Ofarin, may neym iz Aziz deb to‘g‘ri aytding!",
     "wrong": "Yaxshi urinish! Yana bir bor ayt.",
     "answerMode": "voice",
     "pronounce": "phrase-3",
@@ -7954,7 +7958,7 @@
    {
     "kind": "write",
     "id": "phrase-4-show",
-    "text": "Eshit: hau ar yu. Bu qalaysan degani.",
+    "text": "Oxirgi gapni eshit: hau ar yu. Bu qalaysan degani.",
     "english": [
      {
       "word": "How are you",
@@ -7980,7 +7984,7 @@
      "Qani, birga aytamiz: hau ar yu.",
      "Sekin eshit: hau ar yu. Yaxshi urinding, davom etamiz!"
     ],
-    "right": "Barakalla, juda aniq!",
+    "right": "Ana, bo‘ldi: hau ar yu! Juda yaxshi.",
     "wrong": "Yaxshi urinish! Yana bir bor ayt.",
     "answerMode": "voice",
     "pronounce": "phrase-4",
@@ -7994,7 +7998,7 @@
    {
     "kind": "say",
     "id": "bye",
-    "text": "Ofarin! Endi suhbat bo‘limida bu gaplarni ishlatasan.",
+    "text": "To‘rttala gapni ham aytding, ofarin! Endi suhbat bo‘limida ular bilan salomlashib, tanisha olasan.",
     "emotion": "excited",
     "gesture": "celebrate",
     "cue": "celebrate",
@@ -8030,7 +8034,7 @@
    {
     "kind": "write",
     "id": "sound-th-show",
-    "text": "Eshit: think, ya’ni o‘ylamoq. Til uchi tishlar orasida, havo sekin chiqadi.",
+    "text": "Birinchi tovushni eshit: think, ya’ni o‘ylamoq. Til uchi tishlar orasida, havo sekin chiqadi.",
     "english": [
      {
       "word": "think",
@@ -8056,7 +8060,7 @@
      "Qani, birga aytamiz: think.",
      "Sekin eshit: think. Yaxshi urinding, davom etamiz!"
     ],
-    "right": "Barakalla, juda aniq!",
+    "right": "Barakalla, think, juda aniq chiqdi!",
     "wrong": "Yaxshi urinish! Yana bir bor ayt.",
     "answerMode": "voice",
     "pronounce": "sound-th",
@@ -8082,7 +8086,7 @@
    {
     "kind": "write",
     "id": "sound-w-show",
-    "text": "Eshit: uoter, ya’ni suv. w — lablar yumaloq, v — tish pastki labda.",
+    "text": "Keyingi tovushni eshit: uoter, ya’ni suv. w — lablar yumaloq, v — tish pastki labda.",
     "english": [
      {
       "word": "water",
@@ -8109,7 +8113,7 @@
      "Qani, birga aytamiz: uoter.",
      "Sekin eshit: uoter. Yaxshi urinding, davom etamiz!"
     ],
-    "right": "Zo‘r, xuddi inglizlardek!",
+    "right": "Zo‘r, uoter, xuddi inglizlardek!",
     "wrong": "Yaxshi urinish! Yana bir bor ayt.",
     "answerMode": "voice",
     "pronounce": "sound-w",
@@ -8135,7 +8139,7 @@
    {
     "kind": "write",
     "id": "sound-short-a-show",
-    "text": "Eshit: ket, ya’ni mushuk. Bu tovush a bilan e o‘rtasida.",
+    "text": "Doskani tozalab, keyingi tovushga o‘tamiz, eshit: ket, ya’ni mushuk. Bu tovush a bilan e o‘rtasida.",
     "english": [
      {
       "word": "cat",
@@ -8161,7 +8165,7 @@
      "Qani, birga aytamiz: ket.",
      "Sekin eshit: ket. Yaxshi urinding, davom etamiz!"
     ],
-    "right": "Ofarin, to‘g‘ri eshitdim!",
+    "right": "Ofarin, ket deb to‘g‘ri aytding!",
     "wrong": "Yaxshi urinish! Yana bir bor ayt.",
     "answerMode": "voice",
     "pronounce": "sound-short-a",
@@ -8187,7 +8191,7 @@
    {
     "kind": "write",
     "id": "sound-h-show",
-    "text": "Eshit: hellou, ya’ni salom. h — yumshoq, xuddi oynaga puflaganday.",
+    "text": "Oxirgi tovushni eshit: hellou, ya’ni salom. h — yumshoq, xuddi oynaga puflaganday.",
     "english": [
      {
       "word": "hello",
@@ -8214,7 +8218,7 @@
      "Qani, birga aytamiz: hellou.",
      "Sekin eshit: hellou. Yaxshi urinding, davom etamiz!"
     ],
-    "right": "Barakalla, juda aniq!",
+    "right": "Ana, bo‘ldi: hellou! Juda yaxshi.",
     "wrong": "Yaxshi urinish! Yana bir bor ayt.",
     "answerMode": "voice",
     "pronounce": "sound-h",
@@ -8240,7 +8244,7 @@
    {
     "kind": "say",
     "id": "bye",
-    "text": "Barakalla! Bu tovushlarni har kuni bir marta takrorlab yur.",
+    "text": "Barakalla, qiyin tovushlarni uddalading! Ularni har kuni bir marta takrorlab yur.",
     "emotion": "excited",
     "gesture": "celebrate",
     "cue": "celebrate",
@@ -8276,7 +8280,7 @@
    {
     "kind": "write",
     "id": "word-apple-show",
-    "text": "Eshit: epl. Bu olma degani.",
+    "text": "Birinchi so‘zni eshit: epl. Bu olma degani.",
     "english": [
      {
       "word": "apple",
@@ -8303,7 +8307,7 @@
      "Qani, birga aytamiz: epl.",
      "Sekin eshit: epl. Yaxshi urinding, davom etamiz!"
     ],
-    "right": "Barakalla, juda aniq!",
+    "right": "Barakalla, epl, juda aniq chiqdi!",
     "wrong": "Yaxshi urinish! Yana bir bor ayt.",
     "answerMode": "voice",
     "pronounce": "word-apple",
@@ -8317,7 +8321,7 @@
    {
     "kind": "write",
     "id": "word-water-show",
-    "text": "Eshit: uoter. Bu suv degani.",
+    "text": "Keyingi so‘zni eshit: uoter. Bu suv degani.",
     "english": [
      {
       "word": "water",
@@ -8343,7 +8347,7 @@
      "Qani, birga aytamiz: uoter.",
      "Sekin eshit: uoter. Yaxshi urinding, davom etamiz!"
     ],
-    "right": "Zo‘r, xuddi inglizlardek!",
+    "right": "Zo‘r, uoter, xuddi inglizlardek!",
     "wrong": "Yaxshi urinish! Yana bir bor ayt.",
     "answerMode": "voice",
     "pronounce": "word-water",
@@ -8369,7 +8373,7 @@
    {
     "kind": "write",
     "id": "word-three-show",
-    "text": "Eshit: thri. Bu uch degani.",
+    "text": "Doskani tozalab, keyingi so‘zga o‘tamiz, eshit: thri. Bu uch degani.",
     "english": [
      {
       "word": "three",
@@ -8394,7 +8398,7 @@
      "Qani, birga aytamiz: thri.",
      "Sekin eshit: thri. Yaxshi urinding, davom etamiz!"
     ],
-    "right": "Ofarin, to‘g‘ri eshitdim!",
+    "right": "Ofarin, thri deb to‘g‘ri aytding!",
     "wrong": "Yaxshi urinish! Yana bir bor ayt.",
     "answerMode": "voice",
     "pronounce": "word-three",
@@ -8420,7 +8424,7 @@
    {
     "kind": "write",
     "id": "word-teacher-show",
-    "text": "Eshit: ticher. Bu o‘qituvchi degani.",
+    "text": "Keyingi so‘zni eshit: ticher. Bu o‘qituvchi degani.",
     "english": [
      {
       "word": "teacher",
@@ -8446,7 +8450,7 @@
      "Qani, birga aytamiz: ticher.",
      "Sekin eshit: ticher. Yaxshi urinding, davom etamiz!"
     ],
-    "right": "Barakalla, juda aniq!",
+    "right": "Ana, bo‘ldi: ticher! Juda yaxshi.",
     "wrong": "Yaxshi urinish! Yana bir bor ayt.",
     "answerMode": "voice",
     "pronounce": "word-teacher",
@@ -8460,7 +8464,7 @@
    {
     "kind": "write",
     "id": "word-school-show",
-    "text": "Eshit: skul. Bu maktab degani.",
+    "text": "Doskani tozalab, oxirgi so‘zga o‘tamiz, eshit: skul. Bu maktab degani.",
     "english": [
      {
       "word": "school",
@@ -8486,7 +8490,7 @@
      "Qani, birga aytamiz: skul.",
      "Sekin eshit: skul. Yaxshi urinding, davom etamiz!"
     ],
-    "right": "Zo‘r, xuddi inglizlardek!",
+    "right": "Barakalla, skul, juda aniq chiqdi!",
     "wrong": "Yaxshi urinish! Yana bir bor ayt.",
     "answerMode": "voice",
     "pronounce": "word-school",
@@ -8512,7 +8516,7 @@
    {
     "kind": "say",
     "id": "bye",
-    "text": "Zo‘r, beshta so‘zni aniq aytding!",
+    "text": "Zo‘r, beshta so‘zni eshitding va o‘zing aniq aytding!",
     "emotion": "excited",
     "gesture": "celebrate",
     "cue": "celebrate",
@@ -8657,7 +8661,7 @@
    {
     "kind": "write",
     "id": "eb-is",
-    "text": "Endi opang haqida gapiraylik. U bitta odam, shuning uchun iz: shi iz tuelv.",
+    "text": "Doskani tozalab, endi opang haqida gapiramiz. U bitta odam, shuning uchun iz: shi iz tuelv.",
     "english": [
      {
       "word": "is",
@@ -8830,7 +8834,7 @@
    {
     "kind": "write",
     "id": "eb-dlg",
-    "text": "Endi kichik sahna: Aziz va Malika tanishyapti. Keyin Aziz do‘sti Jasurni tanishtiradi."
+    "text": "Doskani artib, kichik sahna ko‘ramiz: Aziz va Malika tanishyapti. Keyin Aziz do‘sti Jasurni tanishtiradi."
    },
    {
     "kind": "ask",
@@ -8903,12 +8907,12 @@
    {
     "kind": "write",
     "id": "eb-recap",
-    "text": "Mana butun qoida bitta jadvalda. Uni bir marta ovoz chiqarib o‘qib chiq."
+    "text": "Shunday qilib, toza doskaga butun qoidani bitta jadval qilib yozaman. Uni bir marta ovoz chiqarib o‘qib chiq."
    },
    {
     "kind": "write",
     "id": "eb-p",
-    "text": "Endi o‘zing. Uchta tez savol!"
+    "text": "Jadval tayyor, endi o‘zing sinab ko‘r. Doskaga uchta savol yozaman, ularni birma-bir yechasan."
    },
    {
     "kind": "ask",
@@ -9101,7 +9105,7 @@
    {
     "kind": "converse",
     "id": "eb-talk",
-    "intro": "Endi men bilan tanish! Men inglizcha so‘rayman, sen inglizcha javob berasan.",
+    "intro": "Savollarni yechib bo‘lding, endi men bilan inglizcha tanish! Men so‘rayman, sen javob berasan.",
     "goal_uz": "Bola o‘zi va oilasi haqida am, is, are bilan javob beradi.",
     "level": "pre-A1",
     "vocabulary": [
@@ -9302,12 +9306,12 @@
       "am"
      ]
     },
-    "outro": "Darsga qaytamiz."
+    "outro": "Endi bugungi darsni yakunlaymiz."
    },
    {
     "kind": "say",
     "id": "eb-bye",
-    "text": "Ofarin! Endi o‘zing, oilang va do‘stlaring haqida gap tuza olasan.",
+    "text": "Ofarin! Endi sinfingga yangi bola kelsa, unga o‘zing, oilang va do‘stlaring haqida inglizcha ayta olasan.",
     "emotion": "excited",
     "gesture": "celebrate",
     "look": "learner"

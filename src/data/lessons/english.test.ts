@@ -214,7 +214,7 @@ describe("Ingliz tili lessons: the board", () => {
 
 describe("Ingliz tili lessons: English inside Uzbek lines", () => {
   // how many spoken lines carry English (the Uzbek voice reads the marked Uzbek form) — the numbers the team asked for
-  const ENGLISH_LINES: Record<string, number> = { "en-alphabet": 42, "en-pronouns": 43, "en-to-be": 52, "en-articles": 52, "en-plurals": 35,
+  const ENGLISH_LINES: Record<string, number> = { "en-alphabet": 42, "en-pronouns": 43, "en-to-be": 52, "en-articles": 53, "en-plurals": 35,
     "en-have-got": 50, "en-present-simple": 45, "en-present-continuous": 65, "en-past-simple": 58 };
 
   it("every lesson marks its English; the line counts are known", () => {

@@ -164,3 +164,25 @@ Jonli tushuntirish ham shu ovozda bo‘ladi; qoidalar promptda (`ENGLISH_VOICE_R
 bolaga "sen" deb gapir; bitta segmentda bitta fikr, ≤ 2 qisqa gap; har 1–2 tushuntirishdan keyin `ask`;
 har bir qoidaga bolaning hayotidan misol; javobga aniq va iliq munosabat; inglizcha so‘z doskada haqiqiy yozuv bilan,
 `say`da o‘qilishi bilan, bitta segmentda ko‘pi bilan 2 ta.
+
+## 9. Oqim: dars bitta ustozning gapiday eshitilsin (12 Dec 2026)
+
+Egasi: "darslar hali ham odamday silliq emas, kontekst to‘satdan uziladi". Darsni boshidan oxirigacha bitta monolog
+qilib o‘qing; har bir yangi fikr oldingisiga ulanadi. `src/data/lessons/flow.test.ts` buni mexanik tekshiradi:
+
+1. **Doskani artish e’lon qilinadi**, o‘sha qatorning birinchi gapida: "Doskani tozalab, …", "Doskani artamiz, …",
+   "Toza doskaga …". Jim artish yo‘q. Bir darsda iboralarni almashtiring.
+2. **Javobdan keyingi birinchi qator orqaga ulanadi**: *Esingdami, Demak, Endi esa, Shunday qilib, Yana, Keyingi,
+   Oxirgi, Xuddi shunday, Shu …* yoki bola qilgan ishni aytadigan fe’l (*yechding, topding, aytding*).
+   "Kichik sahna: …", "Eslab qol: …", "Endi u." kabi sovuq boshlanish yo‘q.
+3. **`right` bolaning javobini takrorlaydi** ("Barakalla, em!", "Zo‘r, ti!"); harflab aytilgan javob uchun
+   ("ey-el-ay": 3 ta inglizcha bo‘lak) — "to‘g‘ri harflading". Talaffuz mashqida maqtov aytilgan so‘zni takrorlaydi.
+4. **Suhbat** amaliyotdan keyin ulanib kiradi ("Mashqni tugatding, endi …") va oxiri darsni yakunlashga olib boradi
+   ("Endi bugungi darsni yakunlaymiz."), "Darsga qaytamiz" emas: suhbatdan keyin dars tugaydi.
+5. **Oxirgi qator ilgakka qaytadi** (hook bilan umumiy so‘z): klaviatura → klaviatura, yangi bola → yangi bola.
+
+Ijro tomoni (`runner.ts` `teacherPace`, `player.ts` `captionMs`): ingliz darslarida qatorlar orasida nafas
+(`BEAT_MS` 350 ms, doska artilishidan oldin `WIPE_BEAT_MS` 650 ms); "Davom etish" ustozning javobga munosabatini
+kesmaydi; ovozsiz (faqat yozuv) qator bola o‘qiy oladigan tezlikda turadi (~14 belgi/s, eng kami 1,8 s).
+`wipe({ keepNotes: true })` endi faqat ish maydonini artadi (`erase "work"`): ajratgich va o‘ng ustundagi eslatmalar
+joyida qoladi, ustoz ularni qaytadan yozib vaqt o‘tkazmaydi.

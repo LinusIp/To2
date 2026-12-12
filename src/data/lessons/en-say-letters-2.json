@@ -24,9 +24,8 @@
     {
       "kind": "write",
       "id": "letter-j-show",
-      "text": "Bu harfning nomi jey. Masalan, jus, ya’ni sharbat.",
+      "text": "Birinchi harfning nomi jey. Masalan, jus, ya’ni sharbat.",
       "chalk": [
-        { "op": "erase", "target": "all" },
         { "op": "write", "id": "letter-j-big", "x": 24, "y": 22, "text": "J j", "size": "l" },
         { "op": "write", "id": "letter-j-ex", "x": 24, "y": 168, "text": "juice — sharbat", "size": "m", "color": "yellow" }
       ],
@@ -38,7 +37,7 @@
       "text": "Endi sen ayt: jey!",
       "expect": { "kind": "phrase", "answer": "J (jey)", "accept": ["jey", "j", "jay", "jei"], "prompt": "Ovoz chiqarib ayt…" },
       "hints": ["Qani, birga aytamiz: jey.", "Sekin eshit: jey. Yaxshi urinding, davom etamiz!"],
-      "right": "Barakalla, juda aniq!",
+      "right": "Barakalla, jey, juda aniq chiqdi!",
       "wrong": "Yaxshi urinish! Yana bir bor ayt.",
       "answerMode": "voice",
       "pronounce": "letter-j",
@@ -51,7 +50,7 @@
     {
       "kind": "write",
       "id": "letter-k-show",
-      "text": "Bu harfning nomi key. Masalan, kayt, ya’ni varrak.",
+      "text": "Keyingi harfning nomi key. Masalan, kayt, ya’ni varrak.",
       "chalk": [
         { "op": "write", "id": "letter-k-big", "x": 24, "y": 278, "text": "K k", "size": "l" },
         { "op": "write", "id": "letter-k-ex", "x": 24, "y": 424, "text": "kite — varrak", "size": "m", "color": "yellow" }
@@ -64,7 +63,7 @@
       "text": "Navbat senda, baland ayt: key!",
       "expect": { "kind": "phrase", "answer": "K (key)", "accept": ["key", "k", "kay", "kei"], "prompt": "Ovoz chiqarib ayt…" },
       "hints": ["Qani, birga aytamiz: key.", "Sekin eshit: key. Yaxshi urinding, davom etamiz!"],
-      "right": "Zo‘r, xuddi inglizlardek!",
+      "right": "Zo‘r, key, xuddi inglizlardek!",
       "wrong": "Yaxshi urinish! Yana bir bor ayt.",
       "answerMode": "voice",
       "pronounce": "letter-k",
@@ -77,7 +76,7 @@
     {
       "kind": "write",
       "id": "letter-l-show",
-      "text": "Bu harfning nomi el. Masalan, lemon, ya’ni limon.",
+      "text": "Doskani tozalab, keyingi harfga o‘tamiz: uning nomi el. Masalan, lemon, ya’ni limon.",
       "chalk": [
         { "op": "erase", "target": "all" },
         { "op": "write", "id": "letter-l-big", "x": 24, "y": 22, "text": "L l", "size": "l" },
@@ -91,7 +90,7 @@
       "text": "Endi sen ayt: el!",
       "expect": { "kind": "phrase", "answer": "L (el)", "accept": ["el", "l", "ell"], "prompt": "Ovoz chiqarib ayt…" },
       "hints": ["Qani, birga aytamiz: el.", "Sekin eshit: el. Yaxshi urinding, davom etamiz!"],
-      "right": "Ofarin, to‘g‘ri eshitdim!",
+      "right": "Ofarin, el deb to‘g‘ri aytding!",
       "wrong": "Yaxshi urinish! Yana bir bor ayt.",
       "answerMode": "voice",
       "pronounce": "letter-l",
@@ -101,7 +100,7 @@
     {
       "kind": "write",
       "id": "letter-m-show",
-      "text": "Bu harfning nomi em. Masalan, milk, ya’ni sut.",
+      "text": "Keyingi harfning nomi em. Masalan, milk, ya’ni sut.",
       "chalk": [
         { "op": "write", "id": "letter-m-big", "x": 24, "y": 278, "text": "M m", "size": "l" },
         { "op": "write", "id": "letter-m-ex", "x": 24, "y": 424, "text": "milk — sut", "size": "m", "color": "yellow" }
@@ -114,7 +113,7 @@
       "text": "Navbat senda, baland ayt: em!",
       "expect": { "kind": "phrase", "answer": "M (em)", "accept": ["em", "m"], "prompt": "Ovoz chiqarib ayt…" },
       "hints": ["Qani, birga aytamiz: em.", "Sekin eshit: em. Yaxshi urinding, davom etamiz!"],
-      "right": "Barakalla, juda aniq!",
+      "right": "Ana, bo‘ldi: em! Juda yaxshi.",
       "wrong": "Yaxshi urinish! Yana bir bor ayt.",
       "answerMode": "voice",
       "pronounce": "letter-m",
@@ -124,7 +123,7 @@
     {
       "kind": "write",
       "id": "letter-n-show",
-      "text": "Bu harfning nomi en. Masalan, nouz, ya’ni burun.",
+      "text": "Doskani tozalab, keyingi harfga o‘tamiz: uning nomi en. Masalan, nouz, ya’ni burun.",
       "chalk": [
         { "op": "erase", "target": "all" },
         { "op": "write", "id": "letter-n-big", "x": 24, "y": 22, "text": "N n", "size": "l" },
@@ -138,7 +137,7 @@
       "text": "Endi sen ayt: en!",
       "expect": { "kind": "phrase", "answer": "N (en)", "accept": ["en", "n"], "prompt": "Ovoz chiqarib ayt…" },
       "hints": ["Qani, birga aytamiz: en.", "Sekin eshit: en. Yaxshi urinding, davom etamiz!"],
-      "right": "Zo‘r, xuddi inglizlardek!",
+      "right": "Barakalla, en, juda aniq chiqdi!",
       "wrong": "Yaxshi urinish! Yana bir bor ayt.",
       "answerMode": "voice",
       "pronounce": "letter-n",
@@ -148,7 +147,7 @@
     {
       "kind": "write",
       "id": "letter-o-show",
-      "text": "Bu harfning nomi ou. Masalan, orinj, ya’ni apelsin.",
+      "text": "Keyingi harfning nomi ou. Masalan, orinj, ya’ni apelsin.",
       "chalk": [
         { "op": "write", "id": "letter-o-big", "x": 24, "y": 278, "text": "O o", "size": "l" },
         { "op": "write", "id": "letter-o-ex", "x": 24, "y": 424, "text": "orange — apelsin", "size": "m", "color": "yellow" }
@@ -161,7 +160,7 @@
       "text": "Navbat senda, baland ayt: ou!",
       "expect": { "kind": "phrase", "answer": "O (ou)", "accept": ["ou", "o", "oh", "ow", "owe"], "prompt": "Ovoz chiqarib ayt…" },
       "hints": ["Qani, birga aytamiz: ou.", "Sekin eshit: ou. Yaxshi urinding, davom etamiz!"],
-      "right": "Ofarin, to‘g‘ri eshitdim!",
+      "right": "Zo‘r, ou, xuddi inglizlardek!",
       "wrong": "Yaxshi urinish! Yana bir bor ayt.",
       "answerMode": "voice",
       "pronounce": "letter-o",
@@ -170,7 +169,7 @@
     {
       "kind": "write",
       "id": "letter-p-show",
-      "text": "Bu harfning nomi pi. Masalan, pen, ya’ni ruchka.",
+      "text": "Doskani tozalab, keyingi harfga o‘tamiz: uning nomi pi. Masalan, pen, ya’ni ruchka.",
       "chalk": [
         { "op": "erase", "target": "all" },
         { "op": "write", "id": "letter-p-big", "x": 24, "y": 22, "text": "P p", "size": "l" },
@@ -184,7 +183,7 @@
       "text": "Endi sen ayt: pi!",
       "expect": { "kind": "phrase", "answer": "P (pi)", "accept": ["pi", "p", "pee", "pea"], "prompt": "Ovoz chiqarib ayt…" },
       "hints": ["Qani, birga aytamiz: pi.", "Sekin eshit: pi. Yaxshi urinding, davom etamiz!"],
-      "right": "Barakalla, juda aniq!",
+      "right": "Ofarin, pi deb to‘g‘ri aytding!",
       "wrong": "Yaxshi urinish! Yana bir bor ayt.",
       "answerMode": "voice",
       "pronounce": "letter-p",
@@ -194,7 +193,7 @@
     {
       "kind": "write",
       "id": "letter-q-show",
-      "text": "Bu harfning nomi kyu. Masalan, kuin, ya’ni qirolicha.",
+      "text": "Keyingi harfning nomi kyu. Masalan, kuin, ya’ni qirolicha.",
       "chalk": [
         { "op": "write", "id": "letter-q-big", "x": 24, "y": 278, "text": "Q q", "size": "l" },
         { "op": "write", "id": "letter-q-ex", "x": 24, "y": 424, "text": "queen — qirolicha", "size": "m", "color": "yellow" }
@@ -207,7 +206,7 @@
       "text": "Navbat senda, baland ayt: kyu!",
       "expect": { "kind": "phrase", "answer": "Q (kyu)", "accept": ["kyu", "q", "queue", "cue", "kiu"], "prompt": "Ovoz chiqarib ayt…" },
       "hints": ["Qani, birga aytamiz: kyu.", "Sekin eshit: kyu. Yaxshi urinding, davom etamiz!"],
-      "right": "Zo‘r, xuddi inglizlardek!",
+      "right": "Ana, bo‘ldi: kyu! Juda yaxshi.",
       "wrong": "Yaxshi urinish! Yana bir bor ayt.",
       "answerMode": "voice",
       "pronounce": "letter-q",
@@ -220,7 +219,7 @@
     {
       "kind": "write",
       "id": "letter-r-show",
-      "text": "Bu harfning nomi ar. Masalan, red, ya’ni qizil.",
+      "text": "Doskani tozalab, oxirgi harfga o‘tamiz: uning nomi ar. Masalan, red, ya’ni qizil.",
       "chalk": [
         { "op": "erase", "target": "all" },
         { "op": "write", "id": "letter-r-big", "x": 24, "y": 22, "text": "R r", "size": "l" },
@@ -234,7 +233,7 @@
       "text": "Endi sen ayt: ar!",
       "expect": { "kind": "phrase", "answer": "R (ar)", "accept": ["ar", "r", "are", "aar"], "prompt": "Ovoz chiqarib ayt…" },
       "hints": ["Qani, birga aytamiz: ar.", "Sekin eshit: ar. Yaxshi urinding, davom etamiz!"],
-      "right": "Ofarin, to‘g‘ri eshitdim!",
+      "right": "Barakalla, ar, juda aniq chiqdi!",
       "wrong": "Yaxshi urinish! Yana bir bor ayt.",
       "answerMode": "voice",
       "pronounce": "letter-r",
@@ -247,7 +246,7 @@
     {
       "kind": "say",
       "id": "bye",
-      "text": "Zo‘r ishlading, alifboning yarmidan ko‘pini bilasan!",
+      "text": "Zo‘r takrorlading, endi alifboning yarmidan ko‘pini bilasan!",
       "emotion": "excited",
       "gesture": "celebrate",
       "cue": "celebrate",

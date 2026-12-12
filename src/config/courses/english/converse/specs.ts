@@ -16,13 +16,13 @@ export const spec = (s: Omit<z.input<typeof ConverseStep>, "kind">): ConverseSte
 
 export const CONVERSE_ALPHABET = spec({
   id: "ea-talk",
-  intro: "Endi men bilan inglizcha gaplash! Ismingni harflab berasan.",
+  intro: "Mashqni tugatding, endi men bilan inglizcha gaplash! Ismingni harflab berasan.",
   goal_uz: "Bola ismini aytadi va uni ingliz harflari nomi bilan harflaydi.",
   level: "pre-A1",
   vocabulary: ["What is your name?", "How do you spell it?", "my name is", "letters A–Z by name", "yes", "no", "friend"],
   maxTurns: 6,
   success: { minAnswered: 2, mustUse: [] },
-  outro: "Darsga qaytamiz.",
+  outro: "Endi bugungi darsni yakunlaymiz.",
   turns: [
     {
       id: "name",
@@ -56,13 +56,13 @@ export const CONVERSE_ALPHABET = spec({
 
 export const CONVERSE_PRONOUNS = spec({
   id: "ep-talk",
-  intro: "Endi oilang haqida inglizcha gaplashamiz. Men so‘rayman, sen javob berasan!",
+  intro: "Uchala savolni ham yechding, endi oilang haqida inglizcha gaplashamiz. Men so‘rayman, sen javob berasan!",
   goal_uz: "Bola oila a’zolari haqida he, she, we bilan gapiradi.",
   level: "pre-A1",
   vocabulary: ["I", "you", "he", "she", "it", "we", "they", "is", "are", "mum", "dad", "friend", "kind", "tall", "funny", "yes", "no"],
   maxTurns: 6,
   success: { minAnswered: 2, mustUse: [] },
-  outro: "Barakalla! Darsga qaytamiz.",
+  outro: "Endi bugungi darsni yakunlaymiz.",
   turns: [
     {
       id: "mum",
@@ -100,13 +100,13 @@ export const CONVERSE_PRONOUNS = spec({
 
 export const CONVERSE_TO_BE = spec({
   id: "eb-talk",
-  intro: "Endi men bilan tanish! Men inglizcha so‘rayman, sen inglizcha javob berasan.",
+  intro: "Savollarni yechib bo‘lding, endi men bilan inglizcha tanish! Men so‘rayman, sen javob berasan.",
   goal_uz: "Bola o‘zi va oilasi haqida am, is, are bilan javob beradi.",
   level: "pre-A1",
   vocabulary: ["I am", "you are", "he is", "she is", "we are", "they are", "a pupil", "a teacher", "twelve", "numbers", "yes", "no", "my name"],
   maxTurns: 7,
   success: { minAnswered: 3, mustUse: ["am"] },
-  outro: "Darsga qaytamiz.",
+  outro: "Endi bugungi darsni yakunlaymiz.",
   turns: [
     {
       id: "who",
@@ -155,13 +155,13 @@ export const CONVERSE_TO_BE = spec({
 
 export const CONVERSE_ARTICLES = spec({
   id: "er-talk",
-  intro: "Endi sumkangda nima borligini inglizcha aytib ber!",
+  intro: "Mashqni tugatding! Endi sumkangda nima borligini inglizcha aytib ber.",
   goal_uz: "Bola narsalarni a, an, the bilan aytadi.",
   level: "pre-A1",
   vocabulary: ["a", "an", "the", "pen", "book", "bag", "apple", "egg", "orange", "banana", "sun", "moon", "sky", "I have", "yes", "no"],
   maxTurns: 6,
   success: { minAnswered: 2, mustUse: [] },
-  outro: "Barakalla! Darsga qaytamiz.",
+  outro: "Endi bugungi darsni yakunlaymiz.",
   turns: [
     {
       id: "bag",
@@ -200,13 +200,13 @@ export const CONVERSE_ARTICLES = spec({
 
 export const CONVERSE_PLURALS = spec({
   id: "el-talk",
-  intro: "Endi sanab gaplashamiz! Men so‘rayman, sen inglizcha javob ber.",
+  intro: "Uchala savolni ham yechding, endi sanab gaplashamiz! Men so‘rayman, sen inglizcha javob ber.",
   goal_uz: "Bola son bilan ko‘plikdagi so‘zni aytadi: tu buks, sri kets.",
   level: "pre-A1",
   vocabulary: ["one", "two", "three", "four", "five", "ten", "twenty", "book", "books", "cat", "cats", "dog", "dogs", "pupils", "I have", "yes", "no"],
   maxTurns: 6,
   success: { minAnswered: 2, mustUse: [] },
-  outro: "Ofarin! Darsga qaytamiz.",
+  outro: "Endi bugungi darsni yakunlaymiz.",
   turns: [
     {
       id: "books",

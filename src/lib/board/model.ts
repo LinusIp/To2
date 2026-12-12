@@ -73,6 +73,21 @@ export function isDraw(cmd: BoardCommand): cmd is DrawCommand {
   return cmd.op !== "highlight" && cmd.op !== "erase" && cmd.op !== "pause";
 }
 
+/**
+ * `{ op: "erase", target: "work" }` wipes the working area: everything left of the divider. The divider and the
+ * side notes behind it stay, the way a teacher rubs out the sums but leaves the reminders in the corner (the
+ * English lessons, 12 Dec 2026: re-writing every note after each wipe kept the tutor writing in silence). With no
+ * divider on the board it is the same as "all".
+ */
+export const WORK_AREA = "work";
+/** a wipe that starts a new board page: erase "all" or erase "work" */
+export const isWipe = (c: BoardCommand) => c.op === "erase" && (c.target === "all" || c.target === WORK_AREA);
+/** the x where the side column starts (the divider), or null */
+export function dividerX(els: readonly { cmd: BoardCommand; layer?: Layer }[]): number | null {
+  const d = els.find((e) => (e.layer ?? "main") === "main" && e.cmd.op === "divider");
+  return d && d.cmd.op === "divider" ? d.cmd.x : null;
+}
+
 /** Apply one command. Draw commands with an existing id (same layer) replace it. */
 export function applyCommand(state: BoardState, cmd: BoardCommand, layer: Layer = "main"): BoardState {
   if (cmd.op === "pause") return state;
@@ -82,6 +97,11 @@ export function applyCommand(state: BoardState, cmd: BoardCommand, layer: Layer 
       return { ...state, els: state.els.filter((e) => !(e.layer === "note" && (cmd.target === "all" || cmd.target === "note" || e.id === cmd.target))) };
     }
     if (cmd.target === "all") return { ...state, els: [] };
+    if (cmd.target === WORK_AREA) {
+      const dx = dividerX(state.els);
+      if (dx == null) return { ...state, els: [] };
+      return { ...state, els: state.els.filter((e) => e.layer === "main" && (e.cmd.op === "divider" || bbox(e.cmd).x >= dx)) };
+    }
     if (cmd.target === "note") return { ...state, els: state.els.filter((e) => e.layer !== "note") };
     return { ...state, els: state.els.filter((e) => e.id !== cmd.target) };
   }

@@ -35,7 +35,7 @@ import { pronItem } from "@/config/courses/english/pronunciation/items";
 import { checkPronunciation, teacherMove, type PronCheck } from "@/config/courses/english/pronunciation/check";
 import { answerModeOf, distractorFor, feedbackFor, type AnswerMode, type GestureName, type LookTarget } from "./script";
 import type { BoardCommand, Emotion } from "@/lib/ai/schema";
-import { applyCommand, clearNotes, commandWeight, describeBoard, emptyBoard, isDraw, LEAD_MS, type BoardEl, type BoardState, type Layer } from "@/lib/board/model";
+import { applyCommand, clearNotes, commandWeight, describeBoard, emptyBoard, isDraw, isWipe, LEAD_MS, type BoardEl, type BoardState, type Layer } from "@/lib/board/model";
 import { placeAnswerChalk } from "@/lib/board/answerPlace";
 import { canBargeIn, initialPlayer, transition, type PlayerEvent, type PlayerState, type PlayerStatus } from "./player";
 import { ttsText } from "@/lib/ai/ttsText";
@@ -314,6 +314,12 @@ export interface RunnerOptions {
    * written (default false; the lesson screen turns it on).
    */
   fillers?: boolean;
+  /**
+   * Teacher pace (the English lessons; owner, 12 Dec 2026: "not smooth like a human teaching, it has sudden cuts"):
+   * a breath between two lines (beatBefore), and "Davom etish" never cuts the tutor's reaction to the child's answer —
+   * he finishes the sentence, then the lesson moves on.
+   */
+  teacherPace?: boolean;
 }
 
 export interface RunResult {
@@ -420,6 +426,22 @@ export function chalkSchedule(cmds: readonly BoardCommand[], audioMs: number, na
  * straight back).
  */
 export const STAY_AT_BOARD_MS = 1500;
+
+/** teacher pace: the breath between two spoken lines (a teacher never starts the next sentence the instant one ends) */
+export const BEAT_MS = 350;
+/** teacher pace: before a line that wipes the board, so the wipe never lands on the end of the last thought */
+export const WIPE_BEAT_MS = 650;
+
+/** teacher pace: the pause before step `i` (0 = none: the first step, after a pause step, or a silent write) */
+export function beatBefore(steps: readonly Step[], i: number): number {
+  const st = steps[i];
+  const prev = steps[i - 1];
+  if (!st || !prev || st.kind === "pause" || prev.kind === "pause") return 0;
+  const speaks = st.kind === "ask" || st.kind === "converse" || !!st.text?.trim();
+  if (!speaks) return 0; // an answer's silent chalk follows the reaction straight away
+  const wipes = (st.kind === "say" || st.kind === "write") && (st.chalk ?? []).some(isWipe);
+  return wipes ? WIPE_BEAT_MS : BEAT_MS;
+}
 
 /**
  * Wall ms of a line still to be said: its length (`dur`, line ms) minus where it is now, at the rate the line has
@@ -747,17 +769,26 @@ class Runner<P> implements LessonRun {
     try {
       await this.restoreBoard(this.idx);
       this.fire({ type: "START" });
+      let ran = false; // a step ran in this loop (no breath before the first one, or after a resume)
       while (this.idx < steps.length) {
         const g = this.gen;
         try {
           await this.gate(g);
           await this.inflight;
           await this.gate(g);
+          if (this.opts.teacherPace && ran) {
+            const beat = beatBefore(steps, this.idx);
+            if (beat) {
+              await this.sleep(beat);
+              await this.gate(g);
+            }
+          }
           const i = this.idx;
           this.set({ index: i, ask: null, awaitingNext: false });
           this.emit({ type: "step", index: i, step: steps[i] });
           this.io.save?.({ scriptId: this.script.id, skillId: this.script.skillId, index: i, xp: this.s.xp, at: Date.now() });
           await this.runStep(i, g);
+          ran = true;
           if (g === this.gen) {
             this.idx = i + 1;
             this.chalkDone.delete(i);
@@ -1171,7 +1202,8 @@ class Runner<P> implements LessonRun {
           await this.nextW.promise;
           this.nextW = null;
           this.set({ awaitingNext: false });
-          this.speech?.stop();
+          // teacher pace: he finishes the reaction (it names what the child said) before the next idea starts
+          if (!this.opts.teacherPace) this.speech?.stop();
           await said;
           await this.gate(g);
         } else {

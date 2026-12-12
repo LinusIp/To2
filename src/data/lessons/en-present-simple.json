@@ -96,12 +96,9 @@
     {
       "kind": "write",
       "id": "es-s",
-      "text": "Endi eng muhim sir! Opang haqida gapirsang, fe’l oxiriga s qo‘shasan: shi pleyz tenis.",
+      "text": "Doskani tozalab, eng muhim sirni aytaman. Opang haqida gapirsang, fe’l oxiriga s qo‘shasan: shi pleyz tenis.",
       "chalk": [
-        { "op": "erase", "target": "all" },
-        { "op": "divider", "id": "div", "x": 630 },
-        { "op": "write", "id": "n2", "x": 644, "y": 26, "text": "every day", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "n6", "x": 644, "y": 97, "text": "I, we — play", "size": "s", "color": "yellow" },
+        { "op": "erase", "target": "work" },
         { "op": "write", "id": "r7", "x": 24, "y": 20, "text": "She plays tennis.", "size": "s" },
         { "op": "write", "id": "n8", "x": 644, "y": 168, "text": "he, she: +s", "size": "s", "color": "yellow" }
       ],
@@ -154,13 +151,9 @@
     {
       "kind": "write",
       "id": "es-es",
-      "text": "Ba’zi fe’llar ayyor! Oxiri ch, sh yoki o bo‘lsa, e va s qo‘shasan: uoch, uochiz.",
+      "text": "Doskani artamiz, chunki ba’zi fe’llar ayyor. Oxiri ch, sh yoki o bo‘lsa, e va s qo‘shasan: uoch, uochiz.",
       "chalk": [
-        { "op": "erase", "target": "all" },
-        { "op": "divider", "id": "div", "x": 630 },
-        { "op": "write", "id": "n2", "x": 644, "y": 26, "text": "every day", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "n6", "x": 644, "y": 97, "text": "I, we — play", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "n8", "x": 644, "y": 168, "text": "he, she: +s", "size": "s", "color": "yellow" },
+        { "op": "erase", "target": "work" },
         { "op": "write", "id": "r10", "x": 24, "y": 20, "text": "watch — watches", "size": "s" },
         { "op": "write", "id": "n11", "x": 644, "y": 222, "text": "ch, sh, o: +es", "size": "s", "color": "yellow" }
       ],
@@ -227,17 +220,8 @@
     {
       "kind": "write",
       "id": "es-be",
-      "text": "Ehtiyot bo‘l, bu ayyor joy! Ay em pley futbol deb bo‘lmaydi.",
-      "chalk": [
-        { "op": "erase", "target": "all" },
-        { "op": "divider", "id": "div", "x": 630 },
-        { "op": "write", "id": "n2", "x": 644, "y": 26, "text": "every day", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "n6", "x": 644, "y": 97, "text": "I, we — play", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "n8", "x": 644, "y": 168, "text": "he, she: +s", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "n11", "x": 644, "y": 222, "text": "ch, sh, o: +es", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "n14", "x": 644, "y": 275, "text": "goes, does", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "bad", "x": 24, "y": 20, "text": "I am play football.", "size": "s" }
-      ],
+      "text": "Doskani artib, yana bitta ayyor joyni ko‘rsataman. Ay em pley futbol deb bo‘lmaydi.",
+      "chalk": [{ "op": "erase", "target": "work" }, { "op": "write", "id": "bad", "x": 24, "y": 20, "text": "I am play football.", "size": "s" }],
       "english": [{ "word": "I am play football", "say": "ay em pley futbol" }]
     },
     {
@@ -253,15 +237,9 @@
     {
       "kind": "write",
       "id": "es-dlg",
-      "text": "Kichik sahna: Aziz va Malika ertalab nima qilishini aytyapti.",
+      "text": "Doskani yana tozalab, kichik sahna ko‘ramiz: Aziz va Malika ertalab nima qilishini aytyapti.",
       "chalk": [
-        { "op": "erase", "target": "all" },
-        { "op": "divider", "id": "div", "x": 630 },
-        { "op": "write", "id": "n2", "x": 644, "y": 26, "text": "every day", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "n6", "x": 644, "y": 97, "text": "I, we — play", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "n8", "x": 644, "y": 168, "text": "he, she: +s", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "n11", "x": 644, "y": 222, "text": "ch, sh, o: +es", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "n14", "x": 644, "y": 275, "text": "goes, does", "size": "s", "color": "yellow" },
+        { "op": "erase", "target": "work" },
         { "op": "write", "id": "r16", "x": 24, "y": 20, "text": "A: I get up at seven.", "size": "s" },
         { "op": "write", "id": "r17", "x": 24, "y": 91, "text": "M: I get up at six.", "size": "s" },
         { "op": "write", "id": "r18", "x": 24, "y": 162, "text": "A: I go to school.", "size": "s" },
@@ -295,15 +273,9 @@
     {
       "kind": "write",
       "id": "es-recap",
-      "text": "Mana butun qoida: ko‘pchilik bilan pley, hi, shi, it bilan pleyz.",
+      "text": "Shunday qilib, toza doskaga butun qoidani yozaman: ko‘pchilik bilan pley, hi, shi, it bilan pleyz.",
       "chalk": [
-        { "op": "erase", "target": "all" },
-        { "op": "divider", "id": "div", "x": 630 },
-        { "op": "write", "id": "n2", "x": 644, "y": 26, "text": "every day", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "n6", "x": 644, "y": 97, "text": "I, we — play", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "n8", "x": 644, "y": 168, "text": "he, she: +s", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "n11", "x": 644, "y": 222, "text": "ch, sh, o: +es", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "n14", "x": 644, "y": 275, "text": "goes, does", "size": "s", "color": "yellow" },
+        { "op": "erase", "target": "work" },
         { "op": "write", "id": "r19", "x": 24, "y": 20, "text": "I, we, they — play", "size": "s" },
         { "op": "write", "id": "r20", "x": 24, "y": 92, "text": "he, she, it — plays", "size": "s" }
       ],
@@ -312,7 +284,7 @@
     {
       "kind": "write",
       "id": "es-p",
-      "text": "Endi o‘zing. Uchta tez savol!",
+      "text": "Qoida doskada, endi o‘zing yech. Doskaga uchta savol yozaman, ularni birma-bir yechasan.",
       "chalk": [
         { "op": "write", "id": "p1", "x": 24, "y": 180, "text": "My mum ___ tea.", "size": "s" },
         { "op": "write", "id": "p2", "x": 24, "y": 251, "text": "I ___ to school.", "size": "s" },
@@ -413,7 +385,7 @@
     {
       "kind": "converse",
       "id": "es-talk",
-      "intro": "Endi men bilan inglizcha gaplash! Kuning haqida so‘rayman, sen javob berasan.",
+      "intro": "Uchala savolni ham yechding, endi men bilan inglizcha gaplash! Kuning haqida so‘rayman, sen javob berasan.",
       "goal_uz": "Bola o‘z kuni va oilasining odatlari haqida Present Simple bilan gapiradi: I play, she likes.",
       "level": "pre-A1",
       "vocabulary": [
@@ -551,12 +523,12 @@
       ],
       "maxTurns": 6,
       "success": { "minAnswered": 2, "mustUse": [] },
-      "outro": "Ofarin! Darsga qaytamiz."
+      "outro": "Endi bugungi darsni yakunlaymiz."
     },
     {
       "kind": "say",
       "id": "es-bye",
-      "text": "Barakalla! Endi o‘z kuningni va oilangning odatlarini inglizcha aytib bera olasan.",
+      "text": "Barakalla! Endi har kuni ertalab nima qilishingni va oilangning odatlarini inglizcha aytib bera olasan.",
       "emotion": "excited",
       "gesture": "celebrate",
       "look": "learner"

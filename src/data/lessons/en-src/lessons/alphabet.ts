@@ -32,20 +32,20 @@ export function alphabet() {
           ["33", "russian-alphabet-count", "O‘ttiz uch, bu rus alifbosi. Ingliz alifbosida yigirma olti harf bor."],
         ],
       }),
-      write("ea-board", "Mana ular, yigirma olti harf. Ko‘zing bilan bir qarab chiq.", [
+      write("ea-board", "Shu yigirma olti harf klaviaturangda ham bor, mana ular. Ko‘zing bilan bir qarab chiq.", [
         b.row("A B C D E F G H I", { size: "s" }),
         b.row("J K L M N O P Q R", { size: "s" }),
         b.row("S T U V W X Y Z", { size: "s" }),
       ]),
-      write("ea-vowels", "Ko‘k harflarni ko‘ryapsanmi? Ular unlilar, so‘zning ovozi shular.", [b.row("A E I O U", { color: "blue" })]),
-      say("ea-names", "Eng qizig‘i: harfning nomi o‘zbekchadagidek emas. Hozir uchta eng ayyor harfni ko‘rsataman.", {
+      write("ea-vowels", "Shu harflar ichida ko‘k harflarni ko‘ryapsanmi? Ular unlilar, so‘zning ovozi shular.", [b.row("A E I O U", { color: "blue" })]),
+      say("ea-names", "Endi eng qizig‘i: harfning nomi o‘zbekchadagidek emas. Shu alifbodan uchta eng ayyor harfni ko‘rsataman.", {
         emotion: "thinking",
         gesture: "think",
         look: "learner",
       }),
-      write("ea-a", "Birinchi harf. Uning nomi ey, a emas!", [b.note("A — ey")], [["A", "ey"]]),
-      write("ea-e", "Beshinchi harf. Uning nomi i.", [b.note("E — i")], [["E", "i"]]),
-      write("ea-i", "To‘qqizinchi harf esa ay. Ehtiyot bo‘l, uni i bilan adashtirma!", [b.note("I — ay")], [
+      write("ea-a", "Birinchi ayyor harf alifboda ham birinchi. Uning nomi ey, a emas!", [b.note("A — ey")], [["A", "ey"]]),
+      write("ea-e", "Ikkinchi ayyor harf alifboda beshinchi turadi. Uning nomi i.", [b.note("E — i")], [["E", "i"]]),
+      write("ea-i", "Uchinchi ayyor harf to‘qqizinchi turadi, uning nomi ay. Ehtiyot bo‘l, uni i bilan adashtirma!", [b.note("I — ay")], [
         ["I", "ay"],
         ["E", "i"],
       ]),
@@ -103,7 +103,7 @@ export function alphabet() {
           ["A", "ey"],
         ],
       }),
-      write("ea-spell", "Endi harflardan so‘z yasaymiz. Men harflarni aytaman, sen so‘zni topasan.", [b.row("C-A-T", { id: "sp" })]),
+      write("ea-spell", "Demak, uchta ayyor harfning nomini bilasan, endi ulardan so‘z yasaymiz. Men harflarni aytaman, sen so‘zni topasan.", [b.row("C-A-T", { id: "sp" })]),
       ask("ea-ask-cat", {
         text: "Si-ey-ti: bu qaysi so‘z?",
         answer: "cat",
@@ -123,9 +123,9 @@ export function alphabet() {
           ["A", "ey"],
         ],
       }),
-      write("ea-answer", "Javob: ket, ya’ni mushuk.", [b.answer("sp", "C-A-T:", "cat"), b.note("cat: mushuk")], [["cat", "ket"]]),
-      write("ea-l", "Endi ismlarni harflaymiz. Yana bitta harf kerak: L, uning nomi el.", [b.note("L — el")], [["L", "el"]]),
-      write("ea-dlg", "Kichik sahna: Malika yangi sinfdoshidan ismini so‘rayapti. Ali ismini harflab beradi.", [
+      write("ea-answer", null, [b.answer("sp", "C-A-T:", "cat"), b.note("cat: mushuk")]),
+      write("ea-l", "Xuddi shunday ismlarni ham harflasa bo‘ladi. Buning uchun yana bitta harf kerak: L, uning nomi el.", [b.note("L — el")], [["L", "el"]]),
+      write("ea-dlg", "Doskani tozalab, kichik sahna ko‘ramiz: Malika yangi sinfdoshi Alidan ismini so‘rayapti. Ali uni harflab beradi.", [
         b.wipe({ keepNotes: true }),
         b.row("M: What is your name?", { size: "s" }),
         b.row("A: My name is Ali.", { size: "s" }),
@@ -138,7 +138,7 @@ export function alphabet() {
         choices: ["a-el-i", "ey-el-ay", "ey-el-i"],
         skills: ["en-alphabet"],
         hints: ["Birinchi harfning nomi ey, oxirgisiniki ay.", "O‘rtadagi L harfining nomi el."],
-        right: "Barakalla, to‘g‘ri! Endi o‘z isming ham harflay olasan.",
+        right: "Barakalla, Ali ismini to‘g‘ri harflading! Endi o‘z isming ham harflay olasan.",
         wrong: "Hechqisi yo‘q, birga topamiz. Har bir harfning inglizcha nomini doskadan top.",
         d: [
           ["a-el-i", "uzbek-letter-names", "Bu harflarning o‘zbekcha o‘qilishi. Inglizcha birinchi harf ey, oxirgisi ay."],
@@ -152,7 +152,7 @@ export function alphabet() {
         ],
       }),
       write("ea-a2", null, [b.redo("q2", "A: A-L-I.", { color: "green", tick: true })]),
-      say("ea-recap", "Eslab qol: harfning nomi bilan tovushi har xil bo‘lishi mumkin. Birinchi harfning nomi ey, to‘qqizinchisiniki ay.", {
+      say("ea-recap", "Demak, harfning nomi bilan tovushi har xil bo‘lishi mumkin. Shuning uchun birinchi harfning nomi ey, to‘qqizinchisiniki ay.", {
         emotion: "neutral",
         gesture: "nod",
         look: "board",
@@ -161,14 +161,14 @@ export function alphabet() {
           ["I", "ay"],
         ],
       }),
-      write("ea-p", "Endi o‘zing. Yangi harf ham bor: T, uning nomi ti.", [b.wipe({ keepNotes: true }), b.note("T — ti"), b.row("T-E-A", { id: "p1" })], [["T", "ti"]]),
+      write("ea-p", "Doskani tozalaymiz, endi o‘zing harflaysan. Yangi harf ham bor: T, uning nomi ti.", [b.wipe({ keepNotes: true }), b.note("T — ti"), b.row("T-E-A", { id: "p1" })], [["T", "ti"]]),
       ask("ea-ask-tea", {
         text: "Doskadagi harflar: ti-i-ey. Qaysi so‘z chiqadi?",
         answer: "tea",
         choices: ["tia", "tea", "ti"],
         skills: ["en-alphabet"],
         hints: ["Ikkinchi harfning nomi i, u E harfi.", "Oxirgi harfning nomi ey, u A harfi."],
-        right: "Zo‘r, bu choy degani!",
+        right: "Zo‘r, ti! Bu choy degani.",
         wrong: "Hechqisi yo‘q, birga o‘qiymiz. Doskadagi harflarni birma-bir ayt.",
         d: [
           ["tia", "e-i-name-swap", "Ikkinchi harfning nomi i, demak u E. Ay deb ataladigan harf boshqa."],
@@ -176,6 +176,7 @@ export function alphabet() {
         ],
         en: [
           ["T-E-A", "ti-i-ey"],
+          ["tea", "ti"],
           ["T", "ti"],
           ["E", "i"],
           ["A", "ey"],
@@ -184,7 +185,7 @@ export function alphabet() {
       }),
       write("ea-p1-done", null, [b.redo("p1", "T-E-A: tea", { color: "green", tick: true }), b.note("tea: choy")]),
       ask("ea-ask-spell", {
-        text: "Endi teskarisi: mushuk so‘zini harflab ayt. Qaysi biri to‘g‘ri?",
+        text: "Yana bittasi, endi teskarisi: mushuk so‘zini harflab ayt. Qaysi biri to‘g‘ri?",
         answer: "si-ey-ti",
         choices: ["ke-a-te", "si-i-ti", "si-ey-ti"],
         skills: ["en-alphabet"],
@@ -219,7 +220,7 @@ export function alphabet() {
       write("ea-vowels-done", null, [b.row("A E I O U", { id: "p3", color: "blue" })]),
       // the talk: the child uses today's English with the tutor (src/lib/lesson/converse.ts)
       CONVERSE_ALPHABET,
-      say("ea-bye", "Barakalla! Endi ismingni inglizcha harflab ayta olasan.", { emotion: "excited", gesture: "celebrate", look: "learner" }),
+      say("ea-bye", "Esingdami, boshida klaviatura haqida so‘ragandim? Endi undagi har bir harfning nomini bilasan va ismingni harflab ayta olasan!", { emotion: "excited", gesture: "celebrate", look: "learner" }),
     ],
   };
 }

@@ -24,9 +24,8 @@
     {
       "kind": "write",
       "id": "word-apple-show",
-      "text": "Eshit: epl. Bu olma degani.",
+      "text": "Birinchi so‘zni eshit: epl. Bu olma degani.",
       "chalk": [
-        { "op": "erase", "target": "all" },
         { "op": "write", "id": "word-apple-big", "x": 24, "y": 21, "text": "apple", "size": "m" },
         { "op": "write", "id": "word-apple-ex", "x": 24, "y": 130, "text": "olma", "size": "m", "color": "yellow" }
       ],
@@ -38,7 +37,7 @@
       "text": "Endi sen ayt: epl!",
       "expect": { "kind": "phrase", "answer": "apple", "accept": ["apple", "epl", "eppl", "aple"], "prompt": "Ovoz chiqarib ayt…" },
       "hints": ["Qani, birga aytamiz: epl.", "Sekin eshit: epl. Yaxshi urinding, davom etamiz!"],
-      "right": "Barakalla, juda aniq!",
+      "right": "Barakalla, epl, juda aniq chiqdi!",
       "wrong": "Yaxshi urinish! Yana bir bor ayt.",
       "answerMode": "voice",
       "pronounce": "word-apple",
@@ -47,7 +46,7 @@
     {
       "kind": "write",
       "id": "word-water-show",
-      "text": "Eshit: uoter. Bu suv degani.",
+      "text": "Keyingi so‘zni eshit: uoter. Bu suv degani.",
       "chalk": [
         { "op": "write", "id": "word-water-big", "x": 24, "y": 239, "text": "water", "size": "m" },
         { "op": "write", "id": "word-water-ex", "x": 24, "y": 348, "text": "suv", "size": "m", "color": "yellow" }
@@ -60,7 +59,7 @@
       "text": "Navbat senda, baland ayt: uoter!",
       "expect": { "kind": "phrase", "answer": "water", "accept": ["water", "uoter", "woter"], "prompt": "Ovoz chiqarib ayt…" },
       "hints": ["Qani, birga aytamiz: uoter.", "Sekin eshit: uoter. Yaxshi urinding, davom etamiz!"],
-      "right": "Zo‘r, xuddi inglizlardek!",
+      "right": "Zo‘r, uoter, xuddi inglizlardek!",
       "wrong": "Yaxshi urinish! Yana bir bor ayt.",
       "answerMode": "voice",
       "pronounce": "word-water",
@@ -73,7 +72,7 @@
     {
       "kind": "write",
       "id": "word-three-show",
-      "text": "Eshit: thri. Bu uch degani.",
+      "text": "Doskani tozalab, keyingi so‘zga o‘tamiz, eshit: thri. Bu uch degani.",
       "chalk": [
         { "op": "erase", "target": "all" },
         { "op": "write", "id": "word-three-big", "x": 24, "y": 21, "text": "three", "size": "m" },
@@ -87,7 +86,7 @@
       "text": "Endi sen ayt: thri!",
       "expect": { "kind": "phrase", "answer": "three", "accept": ["three", "thri"], "prompt": "Ovoz chiqarib ayt…" },
       "hints": ["Qani, birga aytamiz: thri.", "Sekin eshit: thri. Yaxshi urinding, davom etamiz!"],
-      "right": "Ofarin, to‘g‘ri eshitdim!",
+      "right": "Ofarin, thri deb to‘g‘ri aytding!",
       "wrong": "Yaxshi urinish! Yana bir bor ayt.",
       "answerMode": "voice",
       "pronounce": "word-three",
@@ -100,7 +99,7 @@
     {
       "kind": "write",
       "id": "word-teacher-show",
-      "text": "Eshit: ticher. Bu o‘qituvchi degani.",
+      "text": "Keyingi so‘zni eshit: ticher. Bu o‘qituvchi degani.",
       "chalk": [
         { "op": "write", "id": "word-teacher-big", "x": 24, "y": 239, "text": "teacher", "size": "m" },
         { "op": "write", "id": "word-teacher-ex", "x": 24, "y": 348, "text": "o‘qituvchi", "size": "m", "color": "yellow" }
@@ -113,7 +112,7 @@
       "text": "Navbat senda, baland ayt: ticher!",
       "expect": { "kind": "phrase", "answer": "teacher", "accept": ["teacher", "ticher", "teecher"], "prompt": "Ovoz chiqarib ayt…" },
       "hints": ["Qani, birga aytamiz: ticher.", "Sekin eshit: ticher. Yaxshi urinding, davom etamiz!"],
-      "right": "Barakalla, juda aniq!",
+      "right": "Ana, bo‘ldi: ticher! Juda yaxshi.",
       "wrong": "Yaxshi urinish! Yana bir bor ayt.",
       "answerMode": "voice",
       "pronounce": "word-teacher",
@@ -122,7 +121,7 @@
     {
       "kind": "write",
       "id": "word-school-show",
-      "text": "Eshit: skul. Bu maktab degani.",
+      "text": "Doskani tozalab, oxirgi so‘zga o‘tamiz, eshit: skul. Bu maktab degani.",
       "chalk": [
         { "op": "erase", "target": "all" },
         { "op": "write", "id": "word-school-big", "x": 24, "y": 21, "text": "school", "size": "m" },
@@ -136,7 +135,7 @@
       "text": "Endi sen ayt: skul!",
       "expect": { "kind": "phrase", "answer": "school", "accept": ["school", "skul", "skool"], "prompt": "Ovoz chiqarib ayt…" },
       "hints": ["Qani, birga aytamiz: skul.", "Sekin eshit: skul. Yaxshi urinding, davom etamiz!"],
-      "right": "Zo‘r, xuddi inglizlardek!",
+      "right": "Barakalla, skul, juda aniq chiqdi!",
       "wrong": "Yaxshi urinish! Yana bir bor ayt.",
       "answerMode": "voice",
       "pronounce": "word-school",
@@ -153,7 +152,7 @@
     {
       "kind": "say",
       "id": "bye",
-      "text": "Zo‘r, beshta so‘zni aniq aytding!",
+      "text": "Zo‘r, beshta so‘zni eshitding va o‘zing aniq aytding!",
       "emotion": "excited",
       "gesture": "celebrate",
       "cue": "celebrate",

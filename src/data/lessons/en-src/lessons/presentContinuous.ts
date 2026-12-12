@@ -52,7 +52,7 @@ export function presentContinuous() {
         ],
       }),
       write("ec-a1", null, [b.redo("q1", "I am playing football.", { color: "green", tick: true })]),
-      write("ec-she", "Endi opang haqida gapir. U bitta odam, shuning uchun iz: shi iz pleying.", [
+      write("ec-she", "Doskani tozalab, endi opang haqida gapiramiz. U bitta odam, shuning uchun iz: shi iz pleying.", [
         b.wipe({ keepNotes: true }),
         b.row("She is playing.", { size: "s" }),
         b.note("he, she — is"),
@@ -83,7 +83,7 @@ export function presentContinuous() {
         ],
       }),
       write("ec-a2", null, [b.answer("q2", "She", "is", "dancing.")]),
-      write("ec-they", "Ko‘p odam bo‘lsa-chi? Unda ar: zey ar raning.", [
+      write("ec-they", "Endi esa ko‘p odam bo‘lsa-chi? Unda ar: zey ar raning.", [
         b.row("They are running.", { size: "s" }),
         b.note("they — are"),
         b.row("We ___ swimming.", { size: "s", id: "q3" }),
@@ -110,7 +110,7 @@ export function presentContinuous() {
         ],
       }),
       write("ec-a3", null, [b.answer("q3", "We", "are", "swimming.")]),
-      write("ec-make", "Ehtiyot bo‘l, ayyor fe’llar ham bor! Meyk oxiridagi e tushib qoladi: meyking.", [
+      write("ec-make", "Doskani artamiz, chunki ayyor fe’llar ham bor. Meyk oxiridagi e tushib qoladi: meyking.", [
         b.wipe({ keepNotes: true }),
         b.row("make + ing = making", { size: "s" }),
         b.note("make: -e"),
@@ -147,7 +147,7 @@ export function presentContinuous() {
         ],
       }),
       write("ec-a4", null, [b.redo("q4", "write + ing = writing", { color: "green", tick: true })]),
-      write("ec-every", "Endi farqiga qara. Har kuni qiladigan ishingda ing yo‘q: ay pley, evri dey.", [
+      write("ec-every", "Endi esa doskada joy ochib, farqiga qaraymiz. Har kuni qiladigan ishingda ing yo‘q: ay pley, evri dey.", [
         b.wipe(),
         b.row("every day: I play.", { size: "s" }),
         b.note("every day:"),
@@ -185,13 +185,11 @@ export function presentContinuous() {
         ],
       }),
       write("ec-a5", null, [b.redo("q5", "Look! He is running.", { color: "green", tick: true })]),
-      write("ec-dlg", "Endi kichik sahna: Aziz Malikaga qo‘ng‘iroq qilyapti. Malika uyda kitob o‘qiyapti.", [
+      write("ec-dlg", "Doskani yana tozalab, kichik sahna ko‘ramiz: Aziz Malikaga qo‘ng‘iroq qilyapti. Malika uyda kitob o‘qiyapti.", [
         b.wipe({ keepNotes: true }),
         b.row("A: What are you doing?", { size: "s", indent: -6 }),
         b.row("M: I ___.", { size: "s", id: "q6", indent: -6 }),
         b.row("A: Cool! I am playing.", { size: "s", indent: -6 }),
-        b.note("A: Aziz"),
-        b.note("M: Malika"),
       ]),
       ask("ec-ask-dlg", {
         text: "Aziz so‘rayapti: uot ar yu duing, ya’ni nima qilyapsan? Malika kitob o‘qiyapti, nima deydi?",
@@ -214,14 +212,14 @@ export function presentContinuous() {
         ],
       }),
       write("ec-a6", null, [b.redo("q6", "M: I am reading.", { color: "green", tick: true })]),
-      write("ec-recap", "Eslab qol: hozirgi ish uchun ikki bo‘lak kerak. Jadvalni bir marta ovoz chiqarib o‘qi.", [
+      write("ec-recap", "Shunday qilib, toza doskaga eng muhimini yozaman: hozirgi ish uchun ikki bo‘lak kerak. Jadvalni bir marta ovoz chiqarib o‘qi.", [
         b.wipe(),
         b.row("I am ...ing", { size: "s" }),
         b.row("he, she, it is ...ing", { size: "s" }),
         b.row("we, you, they are ...ing", { size: "s" }),
         b.note("now: hozir"),
       ]),
-      write("ec-p", "Endi o‘zing. Uchta tez savol!", [
+      write("ec-p", "Jadval tayyor, endi o‘zing sinab ko‘r. Doskaga uchta savol yozaman, ularni birma-bir yechasan.", [
         b.space(16),
         b.row("They ___ eating.", { size: "s", id: "p1" }),
         b.row("swim + ing = ?", { size: "s", id: "p2" }),
@@ -293,7 +291,7 @@ export function presentContinuous() {
       write("ec-p3-done", null, [b.redo("p3", "Shh! Dad is sleeping.", { color: "green", tick: true })]),
       // the talk: the child uses today's English with the tutor (src/lib/lesson/converse.ts)
       presentContinuousTalk,
-      say("ec-bye", "Ajoyib! Endi do‘stingga hozir nima qilayotganingni inglizcha ayta olasan.", { emotion: "excited", gesture: "celebrate", look: "learner" }),
+      say("ec-bye", "Ajoyib! Endi do‘sting qo‘ng‘iroq qilib so‘rasa, hozir nima qilayotganingni inglizcha ayta olasan.", { emotion: "excited", gesture: "celebrate", look: "learner" }),
     ],
   };
 }
@@ -301,7 +299,7 @@ export function presentContinuous() {
 /** the talk at the end of the lesson: what the child, the family and the friends are doing right now */
 export const presentContinuousTalk = spec({
   id: "ec-talk",
-  intro: "Endi men bilan inglizcha gaplash! Hozir nima qilayotganingni so‘rayman.",
+  intro: "Mashqni tugatding, endi men bilan inglizcha gaplash! Hozir nima qilayotganingni so‘rayman.",
   goal_uz: "Bola hozir bo‘layotgan ishlar haqida am, is, are va -ing bilan javob beradi.",
   level: "A1",
   vocabulary: [
@@ -327,7 +325,7 @@ export const presentContinuousTalk = spec({
   ],
   maxTurns: 7,
   success: { minAnswered: 2, mustUse: ["am"] },
-  outro: "Zo‘r suhbat bo‘ldi! Darsga qaytamiz.",
+  outro: "Endi bugungi darsni yakunlaymiz.",
   turns: [
     {
       id: "now",

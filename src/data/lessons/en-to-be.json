@@ -91,12 +91,9 @@
     {
       "kind": "write",
       "id": "eb-is",
-      "text": "Endi opang haqida gapiraylik. U bitta odam, shuning uchun iz: shi iz tuelv.",
+      "text": "Doskani tozalab, endi opang haqida gapiramiz. U bitta odam, shuning uchun iz: shi iz tuelv.",
       "chalk": [
-        { "op": "erase", "target": "all" },
-        { "op": "divider", "id": "div", "x": 630 },
-        { "op": "write", "id": "n2", "x": 644, "y": 26, "text": "am: ...man", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "n5", "x": 644, "y": 74, "text": "I — am", "size": "s", "color": "yellow" },
+        { "op": "erase", "target": "work" },
         { "op": "write", "id": "r6", "x": 24, "y": 21, "text": "She is twelve.", "size": "m" },
         { "op": "write", "id": "n7", "x": 644, "y": 123, "text": "he, she, it — is", "size": "s", "color": "yellow" }
       ],
@@ -193,20 +190,13 @@
     {
       "kind": "write",
       "id": "eb-dlg",
-      "text": "Endi kichik sahna: Aziz va Malika tanishyapti. Keyin Aziz do‘sti Jasurni tanishtiradi.",
+      "text": "Doskani artib, kichik sahna ko‘ramiz: Aziz va Malika tanishyapti. Keyin Aziz do‘sti Jasurni tanishtiradi.",
       "chalk": [
-        { "op": "erase", "target": "all" },
-        { "op": "divider", "id": "div", "x": 630 },
-        { "op": "write", "id": "n2", "x": 644, "y": 26, "text": "am: ...man", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "n5", "x": 644, "y": 74, "text": "I — am", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "n7", "x": 644, "y": 123, "text": "he, she, it — is", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "n10", "x": 644, "y": 176, "text": "we — are", "size": "s", "color": "yellow" },
+        { "op": "erase", "target": "work" },
         { "op": "write", "id": "r11", "x": 24, "y": 20, "text": "A: Hi! I am Aziz.", "size": "s" },
         { "op": "write", "id": "r12", "x": 24, "y": 91, "text": "M: Hi, Aziz! I am Malika.", "size": "s" },
         { "op": "write", "id": "r13", "x": 24, "y": 162, "text": "A: This is Jasur.", "size": "s" },
-        { "op": "write", "id": "q4", "x": 24, "y": 233, "text": "A: He ___ my friend.", "size": "s" },
-        { "op": "write", "id": "n14", "x": 644, "y": 224, "text": "A: Aziz", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "n15", "x": 644, "y": 275, "text": "M: Malika", "size": "s", "color": "yellow" }
+        { "op": "write", "id": "q4", "x": 24, "y": 233, "text": "A: He ___ my friend.", "size": "s" }
       ]
     },
     {
@@ -246,20 +236,20 @@
     {
       "kind": "write",
       "id": "eb-recap",
-      "text": "Mana butun qoida bitta jadvalda. Uni bir marta ovoz chiqarib o‘qib chiq.",
+      "text": "Shunday qilib, toza doskaga butun qoidani bitta jadval qilib yozaman. Uni bir marta ovoz chiqarib o‘qib chiq.",
       "chalk": [
         { "op": "erase", "target": "all" },
         { "op": "divider", "id": "div", "x": 630 },
-        { "op": "write", "id": "r16", "x": 24, "y": 20, "text": "I — am", "size": "s" },
-        { "op": "write", "id": "r17", "x": 24, "y": 91, "text": "he, she, it — is", "size": "s" },
-        { "op": "write", "id": "r18", "x": 24, "y": 162, "text": "we, you, they — are", "size": "s" },
-        { "op": "write", "id": "n19", "x": 644, "y": 27, "text": "be: bo‘lmoq", "size": "s", "color": "yellow" }
+        { "op": "write", "id": "r14", "x": 24, "y": 20, "text": "I — am", "size": "s" },
+        { "op": "write", "id": "r15", "x": 24, "y": 91, "text": "he, she, it — is", "size": "s" },
+        { "op": "write", "id": "r16", "x": 24, "y": 162, "text": "we, you, they — are", "size": "s" },
+        { "op": "write", "id": "n17", "x": 644, "y": 27, "text": "be: bo‘lmoq", "size": "s", "color": "yellow" }
       ]
     },
     {
       "kind": "write",
       "id": "eb-p",
-      "text": "Endi o‘zing. Uchta tez savol!",
+      "text": "Jadval tayyor, endi o‘zing sinab ko‘r. Doskaga uchta savol yozaman, ularni birma-bir yechasan.",
       "chalk": [
         { "op": "write", "id": "p1", "x": 24, "y": 253, "text": "You ___ my friend.", "size": "s" },
         { "op": "write", "id": "p2", "x": 24, "y": 325, "text": "It ___ a cat.", "size": "m" },
@@ -353,7 +343,7 @@
     {
       "kind": "converse",
       "id": "eb-talk",
-      "intro": "Endi men bilan tanish! Men inglizcha so‘rayman, sen inglizcha javob berasan.",
+      "intro": "Savollarni yechib bo‘lding, endi men bilan inglizcha tanish! Men so‘rayman, sen javob berasan.",
       "goal_uz": "Bola o‘zi va oilasi haqida am, is, are bilan javob beradi.",
       "level": "pre-A1",
       "vocabulary": ["I am", "you are", "he is", "she is", "we are", "they are", "a pupil", "a teacher", "twelve", "numbers", "yes", "no", "my name"],
@@ -455,12 +445,12 @@
       ],
       "maxTurns": 7,
       "success": { "minAnswered": 3, "mustUse": ["am"] },
-      "outro": "Darsga qaytamiz."
+      "outro": "Endi bugungi darsni yakunlaymiz."
     },
     {
       "kind": "say",
       "id": "eb-bye",
-      "text": "Ofarin! Endi o‘zing, oilang va do‘stlaring haqida gap tuza olasan.",
+      "text": "Ofarin! Endi sinfingga yangi bola kelsa, unga o‘zing, oilang va do‘stlaring haqida inglizcha ayta olasan.",
       "emotion": "excited",
       "gesture": "celebrate",
       "look": "learner"

@@ -163,6 +163,13 @@ export async function loadSpeech(text: string, voice: string, tone: Tone, timeou
 }
 
 export const estimateMs = (text: string, rate = 1) => Math.max(1200, (text.length * 62) / rate);
+/**
+ * How long a line stays up when there is no voice (captions-only): the child READS it, slower than a voice says it,
+ * and the English inside ("ay em pleying") slows them more. At the speaking pace (estimateMs) the English lessons'
+ * captions flipped before a 10-year-old finished them (owner, 12 Dec 2026: "sudden cuts"). ≈ 14 characters a second,
+ * plus a short hold at the end.
+ */
+export const captionMs = (text: string, rate = 1) => Math.max(1800, (text.length * 72 + 400) / rate);
 
 export interface Speech {
   /** resolves when speech has STARTED, with its duration */
@@ -256,7 +263,7 @@ export function speak(text: string, voice: string, opts: { rate?: number; fromMs
     fallback = true;
     ctrl.abort(); // stop waiting for this line's audio
     if (a.onplaying === onPlaying) a.pause();
-    fbDuration = estimateMs(text, 1);
+    fbDuration = captionMs(text, 1);
     fbStart = performance.now();
     fbRunning = true;
     startTextMouth(text, fbDuration, fbOffset, rate); // captions only: the mouth follows the caption text

@@ -102,7 +102,15 @@ export type Move =
 /** how many tries before the teacher models it slowly and moves on */
 export const MAX_TRIES = 2;
 
-const PRAISE = ["Barakalla, juda aniq!", "Zo‘r, xuddi inglizlardek!", "Ofarin, eshitdim, to‘g‘ri!", "Ana, bo‘ldi! Juda yaxshi."];
+// the praise repeats what the child said: the reaction is to THEIR answer, not a generic "well done" (flow.test.ts)
+const PRAISE = [
+  (s: string) => `Barakalla, ${s}, juda aniq chiqdi!`,
+  (s: string) => `Zo‘r, ${s}, xuddi inglizlardek!`,
+  (s: string) => `Ofarin, ${s} deb to‘g‘ri aytding!`,
+  (s: string) => `Ana, bo‘ldi: ${s}! Juda yaxshi.`,
+];
+/** the k-th praise line for an item said as `said` */
+export const praiseLine = (said: string, k = 0) => PRAISE[k % PRAISE.length](said);
 
 /**
  * The teacher's next move after the attempts so far (oldest first). `skipped` = the child pressed
@@ -116,7 +124,7 @@ export function teacherMove(item: PronItem, attempts: PronCheck[], skipped = fal
   if (!last) return { move: "retry", lines: [`Endi sen ayt: ${said}!`] };
   if (last.verdict === "right") {
     const first = attempts.length === 1;
-    return { move: "praise", lines: [PRAISE[k % PRAISE.length]], mastery: first ? 1 : 0.7 };
+    return { move: "praise", lines: [praiseLine(said, k)], mastery: first ? 1 : 0.7 };
   }
   const misses = attempts.filter((a) => a.verdict !== "right").length;
   if (misses >= MAX_TRIES) {
@@ -142,7 +150,7 @@ export function pronMoveLines(item: PronItem): { text: string; emotion: "excited
   const said = item.say;
   const enc = (text: string) => ({ text, emotion: "encouraging" as const });
   return [
-    ...PRAISE.map((text) => ({ text, emotion: "excited" as const })),
+    ...PRAISE.map((f) => ({ text: f(said), emotion: "excited" as const })),
     enc("Juda yaqin!"),
     ...item.close.map((c) => enc(c.focus_uz)),
     enc(`Yana bir bor: ${said}.`),

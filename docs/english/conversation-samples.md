@@ -234,7 +234,7 @@ would be asked to produce; everything else is scripted, matched and cached. Refr
 
 ### en-alphabet — Bola ismini aytadi va uni ingliz harflari nomi bilan harflaydi.
 
-> *Tutor (uz):* Endi men bilan inglizcha gaplash! Ismingni harflab berasan.  
+> *Tutor (uz):* Mashqni tugatding, endi men bilan inglizcha gaplash! Ismingni harflab berasan.  
 > **Tutor:** What is your name? — *Isming nima?*  
 > **Child:** “My name is Aziz”  
 > **Tutor:** Nice to meet you, Aziz! — *Tanishganimdan xursandman, Aziz!*  
@@ -244,11 +244,11 @@ would be asked to produce; everything else is scripted, matched and cached. Refr
 > **Tutor:** And your friend? Spell the name, please. — *Do‘stingning ismi-chi? Harflab ber.*  
 > **Child:** “el ou el ey”  
 > **Tutor:** Super! You know the letters! — *Zo‘r! Sen harflarni bilasan!*  
-> *Tutor (uz):* Zo‘r suhbat bo‘ldi! Sen uchta savolga inglizcha javob berding. Darsga qaytamiz.  
+> *Tutor (uz):* Zo‘r suhbat bo‘ldi! Sen uchta savolga inglizcha javob berding. Endi bugungi darsni yakunlaymiz.  
 
 ### en-pronouns — Bola oila a’zolari haqida he, she, we bilan gapiradi.
 
-> *Tutor (uz):* Endi oilang haqida inglizcha gaplashamiz. Men so‘rayman, sen javob berasan!  
+> *Tutor (uz):* Uchala savolni ham yechding, endi oilang haqida inglizcha gaplashamiz. Men so‘rayman, sen javob berasan!  
 > **Tutor:** Tell me about your mum. Is she kind? — *Onang haqida ayt. U mehribonmi?*  
 > **Child:** “yes she is kind”  
 > **Tutor:** Yes, she is kind! Nice. — *Ha, u mehribon! Zo‘r.*  
@@ -258,11 +258,11 @@ would be asked to produce; everything else is scripted, matched and cached. Refr
 > **Tutor:** You and your friends: are you pupils? — *Sen va do‘stlaring o‘quvchimisizlar?*  
 > **Child:** “we are pupils”  
 > **Tutor:** Yes, we are pupils! Me too. — *Ha, biz o‘quvchimiz! Men ham.*  
-> *Tutor (uz):* Zo‘r suhbat bo‘ldi! Sen uchta savolga inglizcha javob berding. Barakalla! Darsga qaytamiz.  
+> *Tutor (uz):* Zo‘r suhbat bo‘ldi! Sen uchta savolga inglizcha javob berding. Endi bugungi darsni yakunlaymiz.  
 
 ### en-to-be — Bola o‘zi va oilasi haqida am, is, are bilan javob beradi.
 
-> *Tutor (uz):* Endi men bilan tanish! Men inglizcha so‘rayman, sen inglizcha javob berasan.  
+> *Tutor (uz):* Savollarni yechib bo‘lding, endi men bilan inglizcha tanish! Men so‘rayman, sen javob berasan.  
 > **Tutor:** I am {tutor}. Who are you? — *Men {tutor}man. Sen kimsan?*  
 > **Child:** “I am Aziz”  
 > **Tutor:** Hi, Aziz! Nice to meet you. — *Salom, Aziz! Tanishganimdan xursandman.*  
@@ -275,11 +275,11 @@ would be asked to produce; everything else is scripted, matched and cached. Refr
 > **Tutor:** Is your mum a teacher? — *Onang o‘qituvchimi?*  
 > **Child:** “yes she is”  
 > **Tutor:** Thank you! Now I know your family. — *Rahmat! Endi oilangni bilaman.*  
-> *Tutor (uz):* Zo‘r suhbat bo‘ldi! Sen to‘rtta savolga inglizcha javob berding. Darsga qaytamiz.  
+> *Tutor (uz):* Zo‘r suhbat bo‘ldi! Sen to‘rtta savolga inglizcha javob berding. Endi bugungi darsni yakunlaymiz.  
 
 ### en-articles — Bola narsalarni a, an, the bilan aytadi.
 
-> *Tutor (uz):* Endi sumkangda nima borligini inglizcha aytib ber!  
+> *Tutor (uz):* Mashqni tugatding! Endi sumkangda nima borligini inglizcha aytib ber.  
 > **Tutor:** What is in your bag? — *Sumkangda nima bor?*  
 > **Child:** “a pen and a book”  
 > **Tutor:** A pen and a book! Cool. — *Zo‘r!*  
@@ -289,12 +289,12 @@ would be asked to produce; everything else is scripted, matched and cached. Refr
 > **Tutor:** Look up. What is in the sky? — *Tepaga qara. Osmonda nima bor?*  
 > **Child:** “the sun”  
 > **Tutor:** Yes! The sun is hot today. — *Ha! Bugun quyosh issiq.*  
-> *Tutor (uz):* Zo‘r suhbat bo‘ldi! Sen uchta savolga inglizcha javob berding. Barakalla! Darsga qaytamiz.  
+> *Tutor (uz):* Zo‘r suhbat bo‘ldi! Sen uchta savolga inglizcha javob berding. Endi bugungi darsni yakunlaymiz.  
 > *Recap — practise:* Bitta narsani mashq qil: «An apple.»  
 
 ### en-plurals — Bola son bilan ko‘plikdagi so‘zni aytadi: tu buks, sri kets.
 
-> *Tutor (uz):* Endi sanab gaplashamiz! Men so‘rayman, sen inglizcha javob ber.  
+> *Tutor (uz):* Uchala savolni ham yechding, endi sanab gaplashamiz! Men so‘rayman, sen inglizcha javob ber.  
 > **Tutor:** How many books are in your bag? — *Sumkangda nechta kitob bor?*  
 > **Child:** “three book”  
 > **Tutor:** Oh, three books! Nice. — *Ha, bir nechta kitob! Oxirida s.*  
@@ -304,5 +304,5 @@ would be asked to produce; everything else is scripted, matched and cached. Refr
 > **Tutor:** How many pupils are in your class? — *Sinfingda nechta o‘quvchi bor?*  
 > **Child:** “twenty five”  
 > **Tutor:** Twenty five pupils! A big class. — *Shuncha o‘quvchi! Katta sinf.*  
-> *Tutor (uz):* Zo‘r suhbat bo‘ldi! Sen uchta savolga inglizcha javob berding. Ofarin! Darsga qaytamiz.  
+> *Tutor (uz):* Zo‘r suhbat bo‘ldi! Sen uchta savolga inglizcha javob berding. Endi bugungi darsni yakunlaymiz.  
 > *Recap — practise:* Bitta narsani mashq qil: «Three books.»  

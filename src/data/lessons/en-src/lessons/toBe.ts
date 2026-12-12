@@ -48,7 +48,7 @@ export function toBe() {
         ],
       }),
       write("eb-a1", null, [b.answer("q1", "I", "am", "a pupil.")]),
-      write("eb-is", "Endi opang haqida gapiraylik. U bitta odam, shuning uchun iz: shi iz tuelv.", [
+      write("eb-is", "Doskani tozalab, endi opang haqida gapiramiz. U bitta odam, shuning uchun iz: shi iz tuelv.", [
         b.wipe({ keepNotes: true }),
         b.row("She is twelve."),
         b.note("he, she, it — is"),
@@ -108,14 +108,12 @@ export function toBe() {
         ],
       }),
       write("eb-a3", null, [b.answer("q3", "She", "is", "a teacher.")]),
-      write("eb-dlg", "Endi kichik sahna: Aziz va Malika tanishyapti. Keyin Aziz do‘sti Jasurni tanishtiradi.", [
+      write("eb-dlg", "Doskani artib, kichik sahna ko‘ramiz: Aziz va Malika tanishyapti. Keyin Aziz do‘sti Jasurni tanishtiradi.", [
         b.wipe({ keepNotes: true }),
         b.row("A: Hi! I am Aziz.", { size: "s" }),
         b.row("M: Hi, Aziz! I am Malika.", { size: "s" }),
         b.row("A: This is Jasur.", { size: "s" }),
         b.row("A: He ___ my friend.", { size: "s", id: "q4" }),
-        b.note("A: Aziz"),
-        b.note("M: Malika"),
       ]),
       ask("eb-ask-dlg", {
         text: "Jasur haqida: hi, bo‘sh joy, may frend. Nima qo‘yasan?",
@@ -140,14 +138,14 @@ export function toBe() {
         ],
       }),
       write("eb-a4", null, [b.answer("q4", "A: He", "is", "my friend.")]),
-      write("eb-recap", "Mana butun qoida bitta jadvalda. Uni bir marta ovoz chiqarib o‘qib chiq.", [
+      write("eb-recap", "Shunday qilib, toza doskaga butun qoidani bitta jadval qilib yozaman. Uni bir marta ovoz chiqarib o‘qib chiq.", [
         b.wipe(),
         b.row("I — am", { size: "s" }),
         b.row("he, she, it — is", { size: "s" }),
         b.row("we, you, they — are", { size: "s" }),
         b.note("be: bo‘lmoq"),
       ]),
-      write("eb-p", "Endi o‘zing. Uchta tez savol!", [
+      write("eb-p", "Jadval tayyor, endi o‘zing sinab ko‘r. Doskaga uchta savol yozaman, ularni birma-bir yechasan.", [
         b.space(20),
         b.row("You ___ my friend.", { id: "p1" }),
         b.row("It ___ a cat.", { id: "p2" }),
@@ -220,7 +218,7 @@ export function toBe() {
       write("eb-p3-done", null, [b.redo("p3", "We are in class.", { color: "green", tick: true })]),
       // the talk: the child uses today's English with the tutor (src/lib/lesson/converse.ts)
       CONVERSE_TO_BE,
-      say("eb-bye", "Ofarin! Endi o‘zing, oilang va do‘stlaring haqida gap tuza olasan.", { emotion: "excited", gesture: "celebrate", look: "learner" }),
+      say("eb-bye", "Ofarin! Endi sinfingga yangi bola kelsa, unga o‘zing, oilang va do‘stlaring haqida inglizcha ayta olasan.", { emotion: "excited", gesture: "celebrate", look: "learner" }),
     ],
   };
 }

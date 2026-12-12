@@ -5,7 +5,7 @@
 import type { BoardCommand, DrawCommand } from "@/lib/ai/schema";
 import { measure, type Box } from "./layout";
 import { rngFrom, strokesFor } from "@/components/board/handwriting";
-import { BOARD_H, BOARD_W, NOTE_PANEL, applyCommand, emptyBoard, isDraw, type BoardEl, type BoardState, type Layer } from "./model";
+import { BOARD_H, BOARD_W, NOTE_PANEL, applyCommand, emptyBoard, isDraw, isWipe, type BoardEl, type BoardState, type Layer } from "./model";
 import { NL_MAX_MARKS, NL_MIN_W, X_AXIS, Y_AXIS } from "./repair";
 
 export type IssueKind = "off-board" | "overlap" | "divider" | "note-panel" | "numberline-narrow" | "numberline-marks" | "y-axis-numberline";
@@ -138,7 +138,7 @@ export function auditLesson(lists: { board: BoardCommand[]; layer?: Layer }[], o
   };
   for (const l of lists) {
     for (const c of l.board) {
-      if (c.op === "erase" && c.target === "all" && (l.layer ?? "main") === "main") close();
+      if (isWipe(c) && (l.layer ?? "main") === "main") close();
       state = applyCommand(state, c, l.layer ?? "main");
     }
   }

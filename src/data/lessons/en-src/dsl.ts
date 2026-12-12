@@ -131,17 +131,17 @@ export class Board {
     this.notes.push(cmd);
     return cmd;
   }
-  /** wipe the board; keepNotes re-writes the right column as it was */
+  /**
+   * wipe the board. keepNotes: wipe only the working area (erase "work", board/model.ts) — the divider and the notes
+   * stay where they are, nothing is written again; without it the whole board goes and a fresh divider is drawn.
+   */
   wipe(opts: { keepNotes?: boolean } = {}): BoardCommand[] {
     this.y = TOP;
     this.rows.clear();
-    const out: BoardCommand[] = [{ op: "erase", target: "all" } as BoardCommand, this.divider()];
-    if (opts.keepNotes) out.push(...this.notes);
-    else {
-      this.notes = [];
-      this.ny = TOP + 8;
-    }
-    return out;
+    if (opts.keepNotes) return [{ op: "erase", target: "work" } as BoardCommand];
+    this.notes = [];
+    this.ny = TOP + 8;
+    return [{ op: "erase", target: "all" } as BoardCommand, this.divider()];
   }
   /** free the right column (keeps the left) */
   clearNotes(): BoardCommand[] {

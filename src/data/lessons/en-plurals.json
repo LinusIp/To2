@@ -81,11 +81,9 @@
     {
       "kind": "write",
       "id": "el-es",
-      "text": "Endi ayyor so‘zlar: oxiri s, sh, ch yoki eks bo‘lsa, e va s qo‘shasan. Boks, boksiz.",
+      "text": "Doskani tozalab, endi ayyor so‘zlarni ko‘ramiz. Oxiri s, sh, ch yoki eks bo‘lsa, e va s qo‘shasan: boks, boksiz.",
       "chalk": [
-        { "op": "erase", "target": "all" },
-        { "op": "divider", "id": "div", "x": 630 },
-        { "op": "write", "id": "n2", "x": 644, "y": 27, "text": "-s: -lar", "size": "s", "color": "yellow" },
+        { "op": "erase", "target": "work" },
         { "op": "write", "id": "r5", "x": 24, "y": 21, "text": "box — boxes", "size": "m" },
         { "op": "write", "id": "n6", "x": 644, "y": 76, "text": "s x sh ch: -es", "size": "s", "color": "yellow" }
       ],
@@ -140,7 +138,7 @@
     {
       "kind": "say",
       "id": "el-num",
-      "text": "Endi bir sir. O‘zbekchada ikkita kitob deysan, ikkita kitoblar emas.",
+      "text": "Yana bir sir bor. O‘zbekchada ikkita kitob deysan, ikkita kitoblar emas.",
       "emotion": "thinking",
       "gesture": "think",
       "look": "learner"
@@ -148,12 +146,9 @@
     {
       "kind": "write",
       "id": "el-num2",
-      "text": "Inglizchada esa son bo‘lsa ham s qo‘shasan: tu buks.",
+      "text": "Doskani artamiz, chunki inglizchada boshqacha. Son bo‘lsa ham s qo‘shasan: tu buks.",
       "chalk": [
-        { "op": "erase", "target": "all" },
-        { "op": "divider", "id": "div", "x": 630 },
-        { "op": "write", "id": "n2", "x": 644, "y": 27, "text": "-s: -lar", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "n6", "x": 644, "y": 76, "text": "s x sh ch: -es", "size": "s", "color": "yellow" },
+        { "op": "erase", "target": "work" },
         { "op": "write", "id": "r8", "x": 24, "y": 21, "text": "two books", "size": "m" },
         { "op": "write", "id": "n9", "x": 644, "y": 125, "text": "son + -s", "size": "s", "color": "yellow" }
       ],
@@ -205,13 +200,9 @@
     {
       "kind": "write",
       "id": "el-dlg",
-      "text": "Kichik sahna: Aziz bozorda tuxum sotib olyapti. Sotuvchi bilan gaplashadi.",
+      "text": "Doskani yana tozalab, kichik sahna ko‘ramiz: Aziz bozorda tuxum sotib olyapti. U sotuvchi bilan gaplashadi.",
       "chalk": [
-        { "op": "erase", "target": "all" },
-        { "op": "divider", "id": "div", "x": 630 },
-        { "op": "write", "id": "n2", "x": 644, "y": 27, "text": "-s: -lar", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "n6", "x": 644, "y": 76, "text": "s x sh ch: -es", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "n9", "x": 644, "y": 125, "text": "son + -s", "size": "s", "color": "yellow" },
+        { "op": "erase", "target": "work" },
         { "op": "write", "id": "r10", "x": 24, "y": 20, "text": "S: Hi! Can I help you?", "size": "s" },
         { "op": "write", "id": "q3", "x": 24, "y": 92, "text": "A: Three ___, please.", "size": "s" },
         { "op": "write", "id": "r11", "x": 24, "y": 163, "text": "S: Here you are!", "size": "s" },
@@ -254,15 +245,9 @@
     {
       "kind": "write",
       "id": "el-recap",
-      "text": "Eslab qol: ko‘pincha s qo‘shasan. Oxiri s, sh, ch yoki eks bo‘lsa, e va s.",
+      "text": "Shunday qilib, toza doskaga eng muhimini yozaman: ko‘pincha s qo‘shasan. Oxiri s, sh, ch yoki eks bo‘lsa, e va s.",
       "chalk": [
-        { "op": "erase", "target": "all" },
-        { "op": "divider", "id": "div", "x": 630 },
-        { "op": "write", "id": "n2", "x": 644, "y": 27, "text": "-s: -lar", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "n6", "x": 644, "y": 76, "text": "s x sh ch: -es", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "n9", "x": 644, "y": 125, "text": "son + -s", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "n12", "x": 644, "y": 174, "text": "S: sotuvchi", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "n13", "x": 644, "y": 223, "text": "egg: tuxum", "size": "s", "color": "yellow" },
+        { "op": "erase", "target": "work" },
         { "op": "write", "id": "r14", "x": 24, "y": 20, "text": "book — books", "size": "s" },
         { "op": "write", "id": "r15", "x": 24, "y": 91, "text": "box — boxes", "size": "s" },
         { "op": "write", "id": "r16", "x": 24, "y": 162, "text": "two books", "size": "s" }
@@ -271,7 +256,7 @@
     {
       "kind": "write",
       "id": "el-p",
-      "text": "Endi o‘zing. Uchta tez savol!",
+      "text": "Qoidani bilasan, endi o‘zing sanab ko‘r. Doskaga uchta savol yozaman, ularni birma-bir yechasan.",
       "chalk": [
         { "op": "write", "id": "p1", "x": 24, "y": 256, "text": "two ___ (apple)", "size": "s" },
         { "op": "write", "id": "p2", "x": 24, "y": 327, "text": "class — ?", "size": "s" },
@@ -369,7 +354,7 @@
     {
       "kind": "converse",
       "id": "el-talk",
-      "intro": "Endi sanab gaplashamiz! Men so‘rayman, sen inglizcha javob ber.",
+      "intro": "Uchala savolni ham yechding, endi sanab gaplashamiz! Men so‘rayman, sen inglizcha javob ber.",
       "goal_uz": "Bola son bilan ko‘plikdagi so‘zni aytadi: tu buks, sri kets.",
       "level": "pre-A1",
       "vocabulary": [
@@ -472,12 +457,12 @@
       ],
       "maxTurns": 6,
       "success": { "minAnswered": 2, "mustUse": [] },
-      "outro": "Ofarin! Darsga qaytamiz."
+      "outro": "Endi bugungi darsni yakunlaymiz."
     },
     {
       "kind": "say",
       "id": "el-bye",
-      "text": "Ofarin! Endi sumkangdagi hamma narsani inglizcha sanay olasan.",
+      "text": "Ofarin! O‘zbekchadagi lar kabi sehrli s endi seniki: sumkangdagi hamma narsani inglizcha sanay olasan.",
       "emotion": "excited",
       "gesture": "celebrate",
       "look": "learner"

@@ -8,6 +8,8 @@ import { DEMO_SCRIPTS } from "@/data/lessons";
 import type { LessonScript, Step } from "./script";
 import { boardOnlyStage, boardOnlyWrite } from "./boardOnly";
 import {
+  BEAT_MS,
+  beatBefore,
   CHECK_LINE,
   chalkSchedule,
   classifyError,
@@ -23,6 +25,7 @@ import {
   type RunnerSpeech,
   type RunnerStage,
   type RunnerState,
+  WIPE_BEAT_MS,
 } from "./runner";
 
 const tick = () => new Promise<void>((r) => setTimeout(r, 0));
@@ -1546,7 +1549,7 @@ describe("runner: converse step", () => {
     }
     await run.done;
     expect(f.log[0] ?? "").not.toContain("{tutor}");
-    expect(f.log.some((l) => l.startsWith("say:main:Endi men bilan tanish!"))).toBe(true);
+    expect(f.log.some((l) => l.startsWith("say:main:Savollarni yechib bo"))).toBe(true);
     expect(english[0]).toBe("I am Buddy. Who are you?");
     expect(english).toContain("Hi, Aziz! Nice to meet you.");
     expect(english).toContain("Okay! Thank you, now I know your family.");
@@ -1583,6 +1586,49 @@ describe("runner: converse step", () => {
     expect(run.state().ask?.hint).toContain("Yes, I am.");
     run.skip();
     await run.done;
-    expect(f.log).toContain("say:main:Darsga qaytamiz.");
+    expect(f.log).toContain(`say:main:${CONVERSE_TO_BE.outro}`);
+  });
+});
+
+describe("runner: teacher pace (English lessons, 12 Dec 2026)", () => {
+  const WIPE: BoardCommand = { op: "erase", target: "all" } as BoardCommand;
+  it("a breath before every spoken line, a longer one before a wipe, none around pauses or silent chalk", () => {
+    const steps: Step[] = [
+      { kind: "say", id: "a", text: "Salom." },
+      { kind: "say", id: "b", text: "Bugun harflar." },
+      { kind: "write", id: "c", chalk: [W("c1")] },
+      { kind: "write", id: "d", text: "Doskani tozalaymiz.", chalk: [WIPE, W("d1")] },
+      { kind: "pause", ms: 500 },
+      { kind: "say", id: "e", text: "Endi sen." },
+      ASK,
+    ];
+    expect(steps.map((_, i) => beatBefore(steps, i))).toEqual([0, BEAT_MS, 0, WIPE_BEAT_MS, 0, 0, BEAT_MS]);
+  });
+
+  it("waits the beat between two lines only with teacherPace", async () => {
+    for (const teacherPace of [true, false]) {
+      const f = fake();
+      const slept: number[] = [];
+      f.io.sleep = (ms) => (slept.push(ms), tick());
+      const run = runLesson(script([{ kind: "say", id: "a", text: "Salom." }, { kind: "say", id: "b", text: "Bugun harflar." }]), f.stage, f.io, { teacherPace });
+      await run.done;
+      expect(slept.includes(BEAT_MS), `teacherPace ${teacherPace}`).toBe(teacherPace);
+    }
+  });
+
+  it("'Davom etish' never cuts the reaction to the answer with teacherPace (it did, and still does, without)", async () => {
+    for (const teacherPace of [true, false]) {
+      const f = fake({ speechTicks: 30 });
+      const run = runLesson(script([ASK, { kind: "say", id: "end", text: "Keyingisi." }]), f.stage, f.io, { confirmRight: true, teacherPace });
+      await until(run, (s) => s.status === "awaiting");
+      run.answer("5/6");
+      await until(run, (s) => s.awaitingNext);
+      await tick();
+      run.next();
+      await run.done;
+      const praise = f.spoken.find((sp) => sp.text === "Barakalla!");
+      expect(praise?.stopped, `teacherPace ${teacherPace}`).toBe(!teacherPace);
+      expect(f.log.indexOf("say:main:Keyingisi.")).toBeGreaterThan(f.log.indexOf("say:main:Barakalla!"));
+    }
   });
 });

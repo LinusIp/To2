@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { parseBoard, parseSegments } from "@/lib/ai/schema";
-import { applyAll, applyCommand, clearNotes, emptyBoard, scheduleSegment } from "./model";
+import { parseBoard, parseSegments, type BoardCommand } from "@/lib/ai/schema";
+import { applyAll, applyCommand, clearNotes, emptyBoard, isWipe, scheduleSegment, WORK_AREA } from "./model";
 import { DEMO_LESSONS } from "@/lib/ai/mock/lessons";
 
 describe("board parser", () => {
@@ -149,5 +149,22 @@ describe("note layer safety", () => {
     expect(s.els.map((e) => e.id)).toEqual(["q"]);
     s = applyCommand(s, { op: "erase", target: "q" }, "note");
     expect(s.els.map((e) => e.id)).toEqual(["q"]);
+  });
+});
+
+describe('erase "work": wipe the working area, keep the side notes', () => {
+  const W = (id: string, x: number, y = 40) => ({ op: "write", id, x, y, text: id, size: "s" }) as BoardCommand;
+  const start = applyAll(emptyBoard(), [W("r1", 24), W("r2", 24, 90), { op: "divider", id: "div", x: 600 } as BoardCommand, W("n1", 614), W("n2", 614, 90)]);
+
+  it("keeps the divider and everything right of it, removes the left column", () => {
+    const after = applyCommand(start, { op: "erase", target: WORK_AREA } as BoardCommand);
+    expect(after.els.map((e) => e.id).sort()).toEqual(["div", "n1", "n2"]);
+  });
+  it("is a page wipe like erase all; with no divider it clears everything", () => {
+    expect(isWipe({ op: "erase", target: WORK_AREA } as BoardCommand)).toBe(true);
+    expect(isWipe({ op: "erase", target: "all" } as BoardCommand)).toBe(true);
+    expect(isWipe({ op: "erase", target: "r1" } as BoardCommand)).toBe(false);
+    const plain = applyAll(emptyBoard(), [W("r1", 24), W("x", 700)]);
+    expect(applyCommand(plain, { op: "erase", target: WORK_AREA } as BoardCommand).els).toEqual([]);
   });
 });

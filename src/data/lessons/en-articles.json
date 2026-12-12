@@ -54,14 +54,8 @@
     {
       "kind": "write",
       "id": "er-q1",
-      "text": "Endi sen. Bitta tuxum, ya’ni eg: qaysi biri?",
-      "chalk": [
-        { "op": "erase", "target": "all" },
-        { "op": "divider", "id": "div", "x": 630 },
-        { "op": "write", "id": "n2", "x": 644, "y": 26, "text": "a: bitta", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "n6", "x": 644, "y": 74, "text": "a e i o u: an", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "q1", "x": 24, "y": 21, "text": "___ egg", "size": "m" }
-      ],
+      "text": "Doskani tozalaymiz, endi sen top. Bitta tuxum, ya’ni eg: qaysi biri?",
+      "chalk": [{ "op": "erase", "target": "work" }, { "op": "write", "id": "q1", "x": 24, "y": 21, "text": "___ egg", "size": "m" }],
       "english": [{ "word": "egg", "say": "eg" }]
     },
     {
@@ -102,7 +96,7 @@
     {
       "kind": "say",
       "id": "er-sun",
-      "text": "Endi osmonga qara: quyosh nechta? Bitta, va uni hamma biladi!",
+      "text": "Demak, bitta narsa oldida e yoki en, endi uchinchi yordamchi. Osmonga qara: quyosh bitta, uni hamma biladi!",
       "emotion": "thinking",
       "gesture": "point",
       "look": "learner"
@@ -158,15 +152,13 @@
     {
       "kind": "write",
       "id": "er-a2-done",
+      "text": "Doskani artib, javobingni yashil bilan yozaman: ze mun. Endi yana bitta savol.",
       "chalk": [
-        { "op": "erase", "target": "all" },
-        { "op": "divider", "id": "div", "x": 630 },
-        { "op": "write", "id": "n2", "x": 644, "y": 26, "text": "a: bitta", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "n6", "x": 644, "y": 74, "text": "a e i o u: an", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "n8", "x": 644, "y": 124, "text": "the: yagona", "size": "s", "color": "yellow" },
+        { "op": "erase", "target": "work" },
         { "op": "write", "id": "q2b", "x": 24, "y": 21, "text": "the moon", "size": "m", "color": "green" },
         { "op": "write", "id": "q3", "x": 24, "y": 130, "text": "___ ball", "size": "m" }
-      ]
+      ],
+      "english": [{ "word": "the moon", "say": "ze mun" }]
     },
     {
       "kind": "ask",
@@ -203,19 +195,13 @@
     {
       "kind": "write",
       "id": "er-dlg",
-      "text": "Kichik sahna: Malika sumkasidan narsalarni olyapti, Aziz ularning nomini aytadi.",
+      "text": "Doskani yana tozalab, kichik sahna ko‘ramiz: Malika sumkasidan narsalarni olyapti. Aziz ularning nomini aytadi.",
       "chalk": [
-        { "op": "erase", "target": "all" },
-        { "op": "divider", "id": "div", "x": 630 },
-        { "op": "write", "id": "n2", "x": 644, "y": 26, "text": "a: bitta", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "n6", "x": 644, "y": 74, "text": "a e i o u: an", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "n8", "x": 644, "y": 124, "text": "the: yagona", "size": "s", "color": "yellow" },
+        { "op": "erase", "target": "work" },
         { "op": "write", "id": "r10", "x": 24, "y": 20, "text": "M: What is this?", "size": "s" },
         { "op": "write", "id": "r11", "x": 24, "y": 91, "text": "A: It is an egg.", "size": "s" },
         { "op": "write", "id": "r12", "x": 24, "y": 162, "text": "M: And this?", "size": "s" },
-        { "op": "write", "id": "q4", "x": 24, "y": 233, "text": "A: It is ___ pen.", "size": "s" },
-        { "op": "write", "id": "n13", "x": 644, "y": 195, "text": "A: Aziz", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "n14", "x": 644, "y": 246, "text": "M: Malika", "size": "s", "color": "yellow" }
+        { "op": "write", "id": "q4", "x": 24, "y": 233, "text": "A: It is ___ pen.", "size": "s" }
       ]
     },
     {
@@ -260,18 +246,12 @@
     {
       "kind": "write",
       "id": "er-recap",
-      "text": "Eslab qol: oddiy so‘z oldida e, unli tovush oldida en.",
+      "text": "Shunday qilib, toza doskaga eng muhimini yozaman: oddiy so‘z oldida e, unli tovush oldida en.",
       "chalk": [
-        { "op": "erase", "target": "all" },
-        { "op": "divider", "id": "div", "x": 630 },
-        { "op": "write", "id": "n2", "x": 644, "y": 26, "text": "a: bitta", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "n6", "x": 644, "y": 74, "text": "a e i o u: an", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "n8", "x": 644, "y": 124, "text": "the: yagona", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "n13", "x": 644, "y": 195, "text": "A: Aziz", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "n14", "x": 644, "y": 246, "text": "M: Malika", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "r15", "x": 24, "y": 20, "text": "a book", "size": "s" },
-        { "op": "write", "id": "r16", "x": 24, "y": 91, "text": "an apple", "size": "s" },
-        { "op": "write", "id": "r17", "x": 24, "y": 162, "text": "the sun", "size": "s" }
+        { "op": "erase", "target": "work" },
+        { "op": "write", "id": "r13", "x": 24, "y": 20, "text": "a book", "size": "s" },
+        { "op": "write", "id": "r14", "x": 24, "y": 91, "text": "an apple", "size": "s" },
+        { "op": "write", "id": "r15", "x": 24, "y": 162, "text": "the sun", "size": "s" }
       ],
       "english": [{ "word": "a", "say": "e" }, { "word": "an", "say": "en" }]
     },
@@ -287,7 +267,7 @@
     {
       "kind": "write",
       "id": "er-p",
-      "text": "Endi o‘zing. Uchta tez savol!",
+      "text": "Uchala yordamchini bilasan, endi o‘zing tanla. Doskaga uchta savol yozaman, ularni birma-bir yechasan.",
       "chalk": [
         { "op": "write", "id": "p1", "x": 24, "y": 249, "text": "___ umbrella", "size": "s" },
         { "op": "write", "id": "p2", "x": 24, "y": 320, "text": "___ dog", "size": "s" },
@@ -381,7 +361,7 @@
     {
       "kind": "converse",
       "id": "er-talk",
-      "intro": "Endi sumkangda nima borligini inglizcha aytib ber!",
+      "intro": "Mashqni tugatding! Endi sumkangda nima borligini inglizcha aytib ber.",
       "goal_uz": "Bola narsalarni a, an, the bilan aytadi.",
       "level": "pre-A1",
       "vocabulary": ["a", "an", "the", "pen", "book", "bag", "apple", "egg", "orange", "banana", "sun", "moon", "sky", "I have", "yes", "no"],
@@ -447,12 +427,12 @@
       ],
       "maxTurns": 6,
       "success": { "minAnswered": 2, "mustUse": [] },
-      "outro": "Barakalla! Darsga qaytamiz."
+      "outro": "Endi bugungi darsni yakunlaymiz."
     },
     {
       "kind": "say",
       "id": "er-bye",
-      "text": "Barakalla! Endi sen har bir so‘z oldiga to‘g‘ri yordamchini qo‘ya olasan.",
+      "text": "Barakalla! O‘zbek tilida yo‘q bu kichkina so‘zlarni endi har bir gapda to‘g‘ri qo‘ya olasan.",
       "emotion": "excited",
       "gesture": "celebrate",
       "look": "learner"

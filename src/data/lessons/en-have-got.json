@@ -83,12 +83,9 @@
     {
       "kind": "write",
       "id": "eh-has",
-      "text": "Endi opang haqida gapir. U bitta odam, shuning uchun hez got: shi hez got e foun.",
+      "text": "Doskani tozalab, endi opang haqida gapiramiz. U bitta odam, shuning uchun hez got: shi hez got e foun.",
       "chalk": [
-        { "op": "erase", "target": "all" },
-        { "op": "divider", "id": "div", "x": 630 },
-        { "op": "write", "id": "n2", "x": 644, "y": 26, "text": "have got: bor", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "n4", "x": 644, "y": 96, "text": "I, we — have", "size": "s", "color": "yellow" },
+        { "op": "erase", "target": "work" },
         { "op": "write", "id": "r5", "x": 24, "y": 20, "text": "She has got a phone.", "size": "s" },
         { "op": "write", "id": "n6", "x": 644, "y": 149, "text": "he, she — has", "size": "s", "color": "yellow" }
       ],
@@ -153,15 +150,8 @@
     {
       "kind": "write",
       "id": "eh-am",
-      "text": "Bir sir aytaymi? Ay em e ket desang, «men mushukman» degan bo‘lasan!",
-      "chalk": [
-        { "op": "erase", "target": "all" },
-        { "op": "divider", "id": "div", "x": 630 },
-        { "op": "write", "id": "n2", "x": 644, "y": 26, "text": "have got: bor", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "n4", "x": 644, "y": 96, "text": "I, we — have", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "n6", "x": 644, "y": 149, "text": "he, she — has", "size": "s", "color": "yellow" },
-        { "op": "write", "id": "bad", "x": 24, "y": 21, "text": "I am a cat.", "size": "m" }
-      ],
+      "text": "Doskani artib, bir sir aytaman. Ay em e ket desang, «men mushukman» degan bo‘lasan!",
+      "chalk": [{ "op": "erase", "target": "work" }, { "op": "write", "id": "bad", "x": 24, "y": 21, "text": "I am a cat.", "size": "m" }],
       "english": [{ "word": "I am a cat", "say": "ay em e ket" }]
     },
     {
@@ -219,7 +209,7 @@
     {
       "kind": "write",
       "id": "eh-qq",
-      "text": "Endi savol berasan. Hev oldinga chiqadi: hev yu got e ket?",
+      "text": "Endi esa doskada joy ochib, savol berishni o‘rganasan. Hev oldinga chiqadi: hev yu got e ket?",
       "chalk": [
         { "op": "erase", "target": "all" },
         { "op": "divider", "id": "div", "x": 630 },
@@ -241,11 +231,9 @@
     {
       "kind": "write",
       "id": "eh-dlg",
-      "text": "Kichik sahna: darsda Aziz Malikadan ruchka va chizg‘ich so‘rayapti.",
+      "text": "Doskani yana tozalab, kichik sahna ko‘ramiz: darsda Aziz Malikadan ruchka va chizg‘ich so‘rayapti.",
       "chalk": [
-        { "op": "erase", "target": "all" },
-        { "op": "divider", "id": "div", "x": 630 },
-        { "op": "write", "id": "n12", "x": 644, "y": 26, "text": "Have you ...?", "size": "s", "color": "yellow" },
+        { "op": "erase", "target": "work" },
         { "op": "write", "id": "r15", "x": 24, "y": 20, "text": "A: Have you got a pen?", "size": "s" },
         { "op": "write", "id": "r16", "x": 24, "y": 93, "text": "M: Yes, I have.", "size": "s" },
         { "op": "write", "id": "r17", "x": 24, "y": 164, "text": "A: And a ruler?", "size": "s" },
@@ -292,7 +280,7 @@
     {
       "kind": "write",
       "id": "eh-recap",
-      "text": "Mana butun qoida: ko‘pchilik bilan hev got, hi, shi, it bilan hez got.",
+      "text": "Shunday qilib, toza doskaga butun qoidani yozaman: ko‘pchilik bilan hev got, hi, shi, it bilan hez got.",
       "chalk": [
         { "op": "erase", "target": "all" },
         { "op": "divider", "id": "div", "x": 630 },
@@ -306,7 +294,7 @@
     {
       "kind": "write",
       "id": "eh-p",
-      "text": "Endi o‘zing. Uchta tez savol!",
+      "text": "Qoida doskada, endi o‘zing sinab ko‘r. Doskaga uchta savol yozaman, ularni birma-bir yechasan.",
       "chalk": [
         { "op": "write", "id": "p1", "x": 24, "y": 251, "text": "My dad ___ got a car.", "size": "s" },
         { "op": "write", "id": "p2", "x": 24, "y": 322, "text": "___ you got a pen?", "size": "s" },
@@ -410,7 +398,7 @@
     {
       "kind": "converse",
       "id": "eh-talk",
-      "intro": "Endi men bilan inglizcha gaplash! Men so‘rayman, sen nimang borligini aytasan.",
+      "intro": "Mashqni tugatding, endi men bilan inglizcha gaplash! Men so‘rayman, sen nimang borligini aytasan.",
       "goal_uz": "Bola o‘zi va oilasi haqida have got / has got bilan javob beradi: Yes, I have yoki No, I have not.",
       "level": "pre-A1",
       "vocabulary": [
@@ -536,7 +524,7 @@
       ],
       "maxTurns": 6,
       "success": { "minAnswered": 2, "mustUse": ["have"] },
-      "outro": "Barakalla! Darsga qaytamiz."
+      "outro": "Endi bugungi darsni yakunlaymiz."
     },
     {
       "kind": "say",
