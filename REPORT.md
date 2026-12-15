@@ -2410,6 +2410,10 @@ Branch `worktree-agent-aac15f0da3e73f7a3` (base `claude/start-3e8a21`, merged up
 - All 588 lines of the 6 drills (en-say-*) warmed in speaking-buddy's voice: 37,293 credits (owner approved ~40,400). Laptop network dropped twice; the loop now waits and retries. English warm spend since 11 Dec: 78,318.
 - VOICED_ENGLISH_LESSONS now lists 11 (5 lessons + 6 drills). The 4 new lessons (≈ 34,500) stay captions-only.
 
+## Release 15 Dec 2026 — `a90a975` (no sign-in step inside Instagram)
+- Owner: ad visitors go tutor → first lesson. Signing in stays on Welcome («Menda hisob bor») and Profil, with the "open in browser" screen.
+- Rollback: `c9de986`.
+
 ## Release 15 Dec 2026 — `c9de986` (sign-in inside Instagram)
 - Google refuses to sign in inside apps' built-in browsers. There the sign-in screen offers «Brauzerda ochish» (Android, Instagram/Facebook), «Havolani nusxalash» and «Kirmasdan davom etish».
 - Checked on production with simulated Instagram (Android, iPhone) and Chrome. ⚠️ Not tried in the real Instagram app. XP earned there doesn't move to the other browser.
