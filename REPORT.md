@@ -2410,6 +2410,12 @@ Branch `worktree-agent-aac15f0da3e73f7a3` (base `claude/start-3e8a21`, merged up
 - All 588 lines of the 6 drills (en-say-*) warmed in speaking-buddy's voice: 37,293 credits (owner approved ~40,400). Laptop network dropped twice; the loop now waits and retries. English warm spend since 11 Dec: 78,318.
 - VOICED_ENGLISH_LESSONS now lists 11 (5 lessons + 6 drills). The 4 new lessons (≈ 34,500) stay captions-only.
 
+## Release 15 Dec 2026 — `9697a8b` (finished lessons are recorded)
+- The classroom lesson (StageLesson) never called POST /api/lesson: no lesson counted as finished from 29 Nov to 15 Dec 21:48 (no +20 XP, no «Birinchi dars» / «Bilimdon»). Now `src/lib/lesson/lessonLog.ts` reports opened + finished.
+- `lessons` rows for bundled lessons start with this release: don't compare lesson counts across it.
+- ⚠️ Still missing: nothing calls POST /api/progress/time, so learning minutes stay 0.
+- Rollback: `a90a975`.
+
 ## Release 15 Dec 2026 — `a90a975` (no sign-in step inside Instagram)
 - Owner: ad visitors go tutor → first lesson. Signing in stays on Welcome («Menda hisob bor») and Profil, with the "open in browser" screen.
 - Rollback: `c9de986`.
