@@ -442,6 +442,7 @@ export async function POST(req: Request) {
         await send("segment", out);
         return out;
       };
+      // always `return await say(…)`: without the await, the `finally` below sends `done` first and the client drops the line
       const say = async (source: string, line: string, reason: string) => {
         ans.source = source;
         ans.reason = reason;
@@ -453,7 +454,7 @@ export async function POST(req: Request) {
       const line = redirectLine(cls);
       // log nothing identifying: personal data / self-harm questions are not stored in the answer log
       if (cls === "personal" || cls === "selfharm") ans.question = `(${cls}: not logged)`;
-      if (line) return say("safety", line, cls);
+      if (line) return await say("safety", line, cls);
       // Demo questions (and close variants, full phrase) → the pinned, reviewed answer for this tutor.
       // It stays on the side slate: it circles the lesson's own fraction bars, which a wipe would remove.
       const pin = b.simpler ? null : matchPinned(skill.id, question);
@@ -494,7 +495,7 @@ export async function POST(req: Request) {
         return;
       }
       if (!(await rateLimit(`llm-int:${clientKey(req, userId)}`, INTERRUPT_LIMIT_PER_HOUR, 3600)))
-        return say("rate-limited", RATE_LIMIT_LINE, `over ${INTERRUPT_LIMIT_PER_HOUR}/h`);
+        return await say("rate-limited", RATE_LIMIT_LINE, `over ${INTERRUPT_LIMIT_PER_HOUR}/h`);
       ans.source = "llm";
       const sent: Seg[] = [];
       const boardDesc = b.board ?? [];
@@ -548,7 +549,7 @@ export async function POST(req: Request) {
         const p = parseSegments(text);
         if (p.ok) for (const s of p.segments) await emit(s);
       }
-      if (!sent.length) return say("llm-failed", LLM_FAILED_LINE, r.error ?? "no valid segment");
+      if (!sent.length) return await say("llm-failed", LLM_FAILED_LINE, r.error ?? "no valid segment");
       if (!sawCheck) sent.push(await emitAnswer(CHECK));
       if (sent.length >= 2) {
         const json = JSON.stringify({ display: ans.display, segs: sent });

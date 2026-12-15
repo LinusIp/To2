@@ -1,5 +1,7 @@
 "use client";
-// Dunyo (home), Buddy v5 "Playful Bento": docs/design/buddy-v5/Buddy-03-Dunyo.html, 1:1 (CSS: components/home/home5.css).
+// Dunyo (home), Buddy v5 "Playful Bento": docs/design/buddy-v5/Buddy-03-Dunyo.html (CSS: components/home/home5.css).
+// Layout (owner, 15 Dec 2026): the subjects are one joined grid (.v5-join); hero and subjects fill the screen: stacked on
+// phones, side by side from 1024 px.
 //   1. greeting row: the avatar (initial on cyan), "Salom, <name>!", "🔥 N kunlik seriya", the XP pill.
 //   2. the teal hero "Bugungi dars · 6 daqiqa": the current lesson (2 lines), "<unit> · N-dars", the screen's ONE black
 //      pill (Davom etish / Boshlash → the lesson) and the learner's tutor waving on the right. Today's plan done →
@@ -7,7 +9,7 @@
 //   3. "Dunyolar  N / M ochiq" and the 2 × 2 subject bento with island art; coming-soon subjects are white locked cards.
 // Live data replaces the mockup's sample values in the same format; numbers via Intl uz-UZ (i18n/uz-v5-home.ts).
 import "@/components/home/home5.css";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { PrimaryButton } from "@/components/ui/Button";
 import { BentoCard } from "@/components/ui/Bento";
@@ -26,6 +28,7 @@ import { home as S, num, uzText } from "@/i18n/uz-v5-home";
 import { currentLessonId, readSubject, type StartSubject } from "@/lib/client/subject";
 import HomeTour from "@/components/home/HomeTour";
 import InstallCard from "@/components/home/InstallCard";
+import { useBoardMotion } from "@/lib/client/useBoardMotion";
 
 /** island cut-outs from the mockup (public/v5/home); a subject without its own uses the grey "coming soon" island */
 const ISLAND_ART: Record<string, string> = {
@@ -44,6 +47,8 @@ export default function HomePage() {
   const router = useRouter();
   const { user, roadmap, mastery, load, loaded } = useMe();
   const streak = useStreak();
+  const root = useRef<HTMLDivElement>(null);
+  useBoardMotion(root, loaded);
   const [planDone, setPlanDone] = useState(false);
   useEffect(() => {
     void load(true).then((u) => {
@@ -88,7 +93,7 @@ export default function HomePage() {
   const title = cur ? uzText(cur.title) : planDone ? S.doneTitle : S.noPath;
 
   return (
-    <div className="h5" data-testid="home">
+    <div className="h5 h5-home" data-testid="home" ref={root}>
       <h1 className="sr-only">{S.title}</h1>
 
       <header className="h5-hi">
@@ -115,7 +120,10 @@ export default function HomePage() {
         </span>
       </header>
 
-      {(loaded || cur) && (
+      <div className="h5-board">
+      {!(loaded || cur) ? (
+        <div className="v5-bento h5-hero" data-tone="teal" aria-hidden />
+      ) : (
         <section className="v5-bento h5-hero" data-tone="teal" aria-label={S.today} data-testid="home-today">
           <span className="h5-glow" aria-hidden />
           <span className="h5-lab">
@@ -141,8 +149,6 @@ export default function HomePage() {
         </section>
       )}
 
-      <InstallCard />
-
       <section className="h5-fan" aria-labelledby="h5-worlds">
         <div className="v5-sec">
           <h2 className="v5-sec-title" id="h5-worlds">
@@ -150,7 +156,7 @@ export default function HomePage() {
           </h2>
           <span className="v5-sec-link">{S.worldsOpen(open.length, worlds.length)}</span>
         </div>
-        <div className="h5-grid2">
+        <div className="v5-join v5-cols-2 h5-worlds">
           {shown.map((s, i) => {
             const isOpen = open.includes(s);
             const art = <img className="h5-isl" src={islandOf(s.id)} alt="" width={108} height={70} loading="lazy" draggable={false} />;
@@ -171,6 +177,9 @@ export default function HomePage() {
           })}
         </div>
       </section>
+      </div>
+
+      <InstallCard />
 
       {loaded && user && <HomeTour />}
     </div>

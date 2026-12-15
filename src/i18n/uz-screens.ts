@@ -144,6 +144,10 @@ export const sx = {
     send: "Yuborish",
     voice: "Gapirib so‘rash",
     report: "Xabar berish",
+    copy: "Nusxa olish",
+    copied: "Nusxa olindi",
+    newChat: "Yangi suhbat",
+    note: "Ustoz ba’zan adashishi mumkin. Muhim javobni tekshirib ko‘r.",
     thinking: "O‘ylayapti…",
     error: "Javob kelmadi. Yana bir bor so‘rab ko‘r.",
     /** the mic button while the mic opens (the permission prompt may be up) / records / is transcribed */

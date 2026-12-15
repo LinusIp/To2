@@ -244,13 +244,13 @@ export const LockIcon = ({ size = 12, className }: P) => (
     <path d="M8 11V8a4 4 0 0 1 8 0v3" />
   </svg>
 );
-export const TriangleIcon = ({ size = 30 }: P) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinejoin="round" aria-hidden>
+export const TriangleIcon = ({ size = 30, color = "#fff" }: P & { color?: string }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2.6" strokeLinejoin="round" aria-hidden>
     <path d="M12 4l9 16H3z" />
   </svg>
 );
-export const BarsIcon = ({ size = 30 }: P) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="#fff" aria-hidden>
+export const BarsIcon = ({ size = 30, color = "#fff" }: P & { color?: string }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill={color} aria-hidden>
     <rect x="3" y="13" width="4" height="8" rx="1" />
     <rect x="10" y="8" width="4" height="13" rx="1" />
     <rect x="17" y="3" width="4" height="18" rx="1" />

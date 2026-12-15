@@ -38,6 +38,31 @@ test("Ustoz: 'Istalgan savolni ber' chips open the chat with the question", asyn
   await expect(page).toHaveURL(/\/tutors\/ask\?q=/);
 });
 
+test("Ustozdan so‘rash: greeting + suggestions, the answer comes in as plain text, Enter sends, new chat clears", async ({ page }) => {
+  await guest(page);
+  await page.goto("/tutors/ask");
+  const chat = page.getByTestId("ask-tutor-chat");
+  await expect(chat).toHaveAttribute("data-empty", "");
+  await chat.getByRole("button", { name: "EKUK nima?" }).click();
+  await expect(page.getByTestId("ask-answer").getByRole("button", { name: "Nusxa olish" })).toBeVisible({ timeout: 30_000 });
+  // Shift+Enter is a new line, Enter sends and empties the field
+  const field = page.getByTestId("ask-input");
+  await field.fill("Foiz");
+  await field.press("Shift+Enter");
+  await expect(field).toHaveValue("Foiz\n");
+  await field.press("Enter");
+  await expect(field).toHaveValue("");
+  await expect(page.getByTestId("ask-answer")).toHaveCount(2);
+  await page.getByTestId("ask-new").click();
+  // a fixed safety line reaches the learner (the server used to send `done` before it → "Javob kelmadi")
+  await field.fill("Telefon raqamim 901234567");
+  await field.press("Enter");
+  await expect(page.getByTestId("ask-answer").getByRole("button", { name: "Nusxa olish" })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByTestId("ask-answer")).not.toContainText("Javob kelmadi");
+  await page.getByTestId("ask-new").click();
+  await expect(chat).toHaveAttribute("data-empty", "");
+});
+
 test("Darslar (v5): sand progress card, filters, the topic grid in the mockup colours, no old tiles, subject sheet", async ({ page }) => {
   await guest(page);
   await page.goto("/fan/matematika");

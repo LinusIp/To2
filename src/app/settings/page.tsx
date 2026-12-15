@@ -104,7 +104,8 @@ export default function SettingsPage() {
     <div className="min-h-dvh bg-ground-2 pb-8">
       <ScreenHeader title={sx.settings.title} back={() => (history.length > 1 ? router.back() : router.push("/profile"))} className="sticky top-0 z-20 bg-ground" />
       {/* rows as tall as the mockup's (min-height 60 + padding + edge = 76 px; .v4-row is unlayered → "!") */}
-      <div className="px-4 [&_.v4-row]:min-h-[76px]!">
+      {/* tablet / desktop: the groups flow into two columns over the whole width */}
+      <div className="mx-auto max-w-[1240px] px-4 md:px-8 lg:columns-2 lg:gap-6 [&>section]:break-inside-avoid [&_.v4-row]:min-h-[68px]!">
         <ListGroup label={sx.settings.access}>
           <ListRow icon="eye" title={sx.settings.textSize} right={<Stepper label={sx.settings.textSize} value={`${Math.round(SCALES[scaleIx] * 100)}%`} canDecrease={scaleIx > 0} canIncrease={scaleIx < SCALES.length - 1} onDecrease={() => a.set({ textScale: SCALES[scaleIx - 1] })} onIncrease={() => a.set({ textScale: SCALES[scaleIx + 1] })} />} />
           <SwitchRow icon="eye" title={sx.settings.contrast} checked={a.highContrast} onChange={(v) => a.set({ highContrast: v })} />

@@ -82,6 +82,13 @@ Streak (flame) and XP (gold) appear only as small icons beside numbers, never as
 
 ## Layout
 
+**Update, 15 Dec 2026 (owner) — this overrides the gaps and widths below:**
+- **One grid, shared borders.** Items of the same grid or list (subjects, topics, lessons, stats, tutors, badges) form one rounded panel (`.v5-join`): square cells with a single 1 px line between neighbours, no gaps. The last cell fills its row.
+- **Different things stay apart.** The hero, progress card, headings, filter pills, question chips and charts are separate cards with the normal gap. Never join them into a grid.
+- **Use the whole screen.** Content spans the area next to the side rail (max 1360). From 1024 px: two panes as tall as the window. On phones Dunyo and Ustoz fill down to the dock.
+- **Chat (`/tutors/ask`)** follows ChatGPT: one 720 px column, the question in a soft bubble, the answer as plain text, one rounded composer, a centred greeting with suggestions when empty.
+- **Motion (GSAP, `useBoardMotion`)**: nothing floats in on a page change; progress tracks and bars fill; islands lift on hover and give on press. Transforms only, no opacity. Off in calm mode and under reduced motion.
+
 - 390 × 844 reference with 16 pt side margins. Screen titles sit at the top left (Outfit 32/700) with one 44 pt circle action on the right.
 - **Home** has a greeting row (avatar, "Salom, Mehmon!", streak line, XP pill). Below it are a teal hero card for today's lesson and a 2 × 2 subject bento with island art.
 - **Lessons** has a sand progress card (big %, gradient track with a knob, island), filter pills, then a 2-column topic bento.

@@ -1,5 +1,6 @@
 "use client";
 // A topic's lessons (/tower/<section-slug>[?course=…]): what a Darslar topic card opens. Owner decision (9 Dec): the
+// Layout (owner, 15 Dec 2026): the lesson rows are one joined list (.v5-join); progress + CTA beside it from 1024 px.
 // topic grid replaces the island path, so this page is built from the same Buddy v5 pieces as Darslar (no mockup of
 // its own; CSS: components/home/home5.css):
 //   back · the subject name
@@ -13,7 +14,7 @@
 // Lesson states come from buildTower (src/lib/learning/tower.ts). Voice bus (docs/INCLUSIVE.md): keyingi / oldingi
 // move along the lessons, ochish opens, orqaga goes back.
 import "@/components/home/home5.css";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { PrimaryButton } from "@/components/ui/Button";
@@ -24,6 +25,7 @@ import { Icon5 } from "@/components/ui/icons5";
 import { toast } from "@/components/ui/Toast";
 import { topicGlyph } from "@/components/home/glyphs";
 import { useMe } from "@/lib/client/me";
+import { useBoardMotion } from "@/lib/client/useBoardMotion";
 import { towerArtFor } from "@/config/towers";
 import { SUBJECT_BY_ID } from "@/config/subjects";
 import { findCourseSection } from "@/data/curricula";
@@ -54,6 +56,9 @@ export default function TopicScreen({ slug, course }: { slug: string; course?: s
       if (!u) router.replace("/onboarding");
     });
   }, [load, router]);
+
+  const root = useRef<HTMLDivElement>(null);
+  useBoardMotion(root, loaded && !!user);
 
   const found = findCourseSection(slug, course);
   const subjectId = found?.curriculum.id === "speaking" ? "ingliz" : (found?.curriculum.id ?? course ?? "matematika");
@@ -142,12 +147,14 @@ export default function TopicScreen({ slug, course }: { slug: string; course?: s
   ) : null;
 
   return (
-    <div className="h5" data-testid="topic">
+    <div className="h5 h5-topicpage" data-testid="topic" ref={root}>
       <header className="h5-back">
         <RoundButton icon={<Icon name="back" size={24} strokeWidth={2.8} />} label={S.back} tone="line" onClick={goBack} />
         <span className="v5-sec-title">{subjectName}</span>
       </header>
 
+      <div className="h5-board">
+      <div className="h5-side">
       <section className="v5-bento h5-prog h5-auto" data-tone="sand" aria-labelledby="h5-topic-title">
         <span className="h5-lab2"><span className="h5-in">{S.lab(subjectName, total)}</span></span>
         <h1 id="h5-topic-title" lang="uz">
@@ -177,15 +184,18 @@ export default function TopicScreen({ slug, course }: { slug: string; course?: s
       )}
 
       {cta && <div className="h5-cta">{cta}</div>}
+      </div>
+
+      <div className="h5-main">
 
       {subjectId === PRON_SECTION.subject && found?.section === PRON_SECTION.section && (
-        <section className="h5-sec" aria-labelledby="h5-pron" data-testid="topic-pronunciation">
+        <section aria-labelledby="h5-pron" data-testid="topic-pronunciation">
           <div className="v5-sec">
             <h2 className="v5-sec-title" id="h5-pron">
               {PRON_SECTION.title}
             </h2>
           </div>
-          <ol className="h5-list">
+          <ol className="v5-join h5-list">
             {PRON_UNITS.map((u, i) => (
               <li key={u.id}>
                 <Link href={`/lesson/${u.id}`} className="v5-bento h5-row ui-ring no-underline" data-tone={i === 0 ? "cyan" : "sand-soft"} data-testid={`pron-${u.id}`}>
@@ -204,14 +214,14 @@ export default function TopicScreen({ slug, course }: { slug: string; course?: s
         </section>
       )}
 
-      <section className="h5-sec" aria-labelledby="h5-lessons">
+      <section className="h5-lessonlist" aria-labelledby="h5-lessons">
         <div className="v5-sec">
           <h2 className="v5-sec-title" id="h5-lessons">
             {S.lessonsTitle}
           </h2>
           <span className="v5-sec-link">{L.topicCount(done, total)}</span>
         </div>
-        <ol className="h5-list">
+        <ol className="v5-join h5-list">
           {lessons.map((s, i) => {
             const st = stateOf(s);
             const why = st === "locked" ? lockOf(s) : null;
@@ -291,6 +301,8 @@ export default function TopicScreen({ slug, course }: { slug: string; course?: s
           </li>
         </ol>
       </section>
+      </div>
+      </div>
     </div>
   );
 }

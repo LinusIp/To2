@@ -27,10 +27,11 @@ export default function IslandMap({ roadmap }: { roadmap: Roadmap }) {
   const done = s.all.filter((n) => n.status === "mastered").length;
   const cur = s.nodes.find((n) => n.id === roadmap.currentId) ?? s.nodes.find((n) => isOpen(n) && n.status !== "mastered");
   return (
-    <section aria-label={sx.path.island(s.section)} className="relative -mx-4.5 overflow-hidden rounded-b-lg bg-linear-to-b from-blue-400 via-blue-300 to-blue-200 pb-24 md:mx-0 md:rounded-lg">
+    <section aria-label={sx.path.island(s.section)} className="relative -mx-4.5 overflow-hidden rounded-b-lg bg-linear-to-b from-blue-400 via-blue-300 to-blue-200 pb-24 md:mx-0 md:rounded-lg lg:sticky lg:top-20 lg:flex lg:h-[calc(100dvh-104px)] lg:min-h-[420px] lg:items-center lg:justify-center">
       <span className="absolute top-[18%] -right-6 h-6 w-28 rounded-full bg-white/75" aria-hidden />
       <span className="absolute bottom-[26%] -left-5 h-5 w-24 rounded-full bg-white/75" aria-hidden />
-      <div className="relative -mx-3.5 mt-1">
+      {/* desktop: the whole island fits the pane (width = the free height × the picture's ratio, so the badges stay on their tiles) */}
+      <div className="relative -mx-3.5 mt-1 lg:mx-0 lg:w-[min(100%,calc((100dvh-216px)*0.8363))] lg:flex-none">
         <img src="/ui/island.webp" alt={`${s.section} oroli`} className="block w-full drop-shadow-xl" />
         <svg className="pointer-events-none absolute inset-0 h-full w-full text-white" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
           <polyline points={ROUTE} fill="none" stroke="currentColor" strokeWidth="0.9" strokeDasharray="0.1 2.2" strokeLinecap="round" opacity=".95" />
@@ -68,7 +69,7 @@ export default function IslandMap({ roadmap }: { roadmap: Roadmap }) {
         })}
       </div>
       {cur && (
-        <Link href={`/lesson/${cur.id}`} className="absolute inset-x-4 bottom-5 flex items-center gap-3 ui-ring rounded-main bg-card px-4 py-3.5 no-underline shadow-float">
+        <Link href={`/lesson/${cur.id}`} className="absolute inset-x-4 bottom-5 mx-auto flex max-w-[460px] items-center gap-3 ui-ring rounded-main bg-card px-4 py-3.5 no-underline shadow-float">
           <span className="grid h-11 w-11 flex-none place-items-center rounded-xl bg-block-blue font-black text-ink">
             {s.nodes.indexOf(cur) + 1}
           </span>

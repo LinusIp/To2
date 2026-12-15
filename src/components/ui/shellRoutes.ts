@@ -13,6 +13,10 @@ export interface ShellSpec {
   wide: boolean;
 }
 
+/** joined-board screens: they lay themselves out over the whole content area (no 760 px column) */
+const WIDE_ROUTES = ["/home", "/fan", "/tower", "/tutors", "/roadmap", "/profile", "/progress", "/rewards", "/settings"] as const;
+const isWide = (path: string) => WIDE_ROUTES.some((b) => under(path, b));
+
 /** route prefixes with the tab bar (a prefix matches itself and anything under it). Design v4: the unit path
  *  (/tower) has the tab bar too; Settings, Yutuqlar, Ustozdan so'rash, Takrorlash and the parent panel are
  *  full-screen with a back button (sidebar on tablet/desktop). */
@@ -35,10 +39,10 @@ export function tabActive(rawPath: string | null | undefined, match: readonly st
 
 export function shellFor(rawPath: string | null | undefined): ShellSpec {
   const path = clean(rawPath);
-  if (TAB_ROUTES.some((b) => under(path, b)) || TAB_EXACT.includes(path)) return { mode: "tabs", wide: false };
+  if (TAB_ROUTES.some((b) => under(path, b)) || TAB_EXACT.includes(path)) return { mode: "tabs", wide: isWide(path) };
   // a lesson (/lesson/<skill>) is full-width; /lesson alone only redirects (no chrome)
   if (path.startsWith("/lesson/")) return { mode: "bare", wide: true };
-  if (BARE_ROUTES.some((b) => under(path, b))) return { mode: "bare", wide: false };
+  if (BARE_ROUTES.some((b) => under(path, b))) return { mode: "bare", wide: isWide(path) };
   return { mode: "none", wide: false };
 }
 

@@ -1,5 +1,6 @@
 "use client";
-// "Profil" — Buddy v5 (docs/design/buddy-v5/Buddy-06-Profil.html, 1:1; CSS: src/components/v5-tutor/v5-tutor.css).
+// "Profil" — Buddy v5 (docs/design/buddy-v5/Buddy-06-Profil.html; CSS: src/components/v5-tutor/v5-tutor.css).
+// Layout (owner, 15 Dec 2026): the four stats are one joined grid (.v5-join); two panes from 1024 px.
 //   title "Profil" + the settings circle (→ /settings: account /hisob, grade, tutor, sound, …);
 //   the learner: avatar letter (their onboarding colour as a v5 pastel; cyan by default), name, "6-sinf · 2026-yil
 //     dekabridan beri", the tutor chip (→ /tutors);
@@ -9,7 +10,7 @@
 //   "Bu hafta": this week's XP per day (GET /api/progress streak.weekXp) — hatched past days, today solid teal with a
 //     black "N XP" tooltip, outlined days ahead; "Maqsad: 20 XP / kun" = the learner's daily goal;
 //   below the mockup's content: the first three achievements + "Hammasi" (→ /rewards), kept from the v4 Profil.
-import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { RoundButton } from "@/components/ui/RoundButton";
@@ -26,6 +27,7 @@ import { GUEST_NAME } from "@/config/brand";
 import { getCharacter } from "@/config/characters";
 import { SUBJECTS, subjectSkills } from "@/config/subjects";
 import { useMe } from "@/lib/client/me";
+import { useBoardMotion } from "@/lib/client/useBoardMotion";
 import { accountsOn } from "@/lib/client/auth";
 import { getProgress, type AvatarColor, type BadgeView, type ProgressSnapshot } from "@/lib/progress/client";
 import { joinedAt } from "@/lib/client/device";
@@ -56,6 +58,9 @@ export default function ProfilePage() {
     setSince(joinedAt());
   }, [load, router]);
 
+  const root = useRef<HTMLDivElement>(null);
+  useBoardMotion(root, loaded && !!user);
+
   // worlds = live subjects; visited = the learner has mastery on one of its skills
   const worlds = useMemo(() => {
     const live = SUBJECTS.filter((s) => s.status !== "soon");
@@ -75,12 +80,14 @@ export default function ProfilePage() {
   const showSave = accountsLive && !account;
 
   return (
-    <div className="v5t v5t-profile">
+    <div className="v5t v5t-profile" ref={root}>
       <header className="v5t-title">
         <h1>{tv.profile.title}</h1>
         <RoundButton tone="line" icon={<TutorIcon name="gear" size={20} />} label={tv.profile.settings} href="/settings" />
       </header>
 
+      <div className="v5t-board">
+      <div className="v5t-side">
       <div className="v5t-me">
         <span className="v5t-ava" style={{ "--v5t-ava": AVATAR_BG[color] } as CSSProperties} aria-hidden>
           {(name.trim()[0] ?? "A").toUpperCase()}
@@ -105,13 +112,16 @@ export default function ProfilePage() {
         </section>
       )}
 
-      <div className="v5t-stats">
+      <div className="v5-join v5-cols-2 v5t-stats">
         <Stat tone="cyan" icon={<Icon5 name="flame" size={17} className="v5t-flame" />} value={num(streak)} label={tv.profile.streak} href="/progress" />
         <Stat tone="mint" icon={<Icon5 name="bolt" size={17} className="v5t-gold" />} value={num(user.xp)} label={tv.profile.xp} href="/progress" />
         <Stat tone="sand" icon={<TutorIcon name="trophy" size={16} />} value={num(user.level)} label={tv.profile.level} href="/rewards" />
         <Stat tone="teal-soft" icon={<Icon5 name="island" size={17} />} value={`${worlds.visited}/${worlds.total}`} label={tv.profile.worlds} href="/home" />
       </div>
 
+      </div>
+
+      <div className="v5t-side">
       <section className="v5-bento v5t-week" data-tone="white" aria-labelledby="profile-week">
         <div className="v5t-week-head">
           <h2 id="profile-week">{tv.profile.week}</h2>
@@ -155,6 +165,8 @@ export default function ProfilePage() {
           )}
         </ul>
       </section>
+      </div>
+      </div>
     </div>
   );
 }

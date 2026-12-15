@@ -1,5 +1,6 @@
 "use client";
-// "Ustoz" tab — Buddy v5 (docs/design/buddy-v5/Buddy-05-Ustoz.html, 1:1; CSS: src/components/v5-tutor/v5-tutor.css).
+// "Ustoz" tab — Buddy v5 (docs/design/buddy-v5/Buddy-05-Ustoz.html; CSS: src/components/v5-tutor/v5-tutor.css).
+// Layout (owner, 15 Dec 2026): the tutor cards are one joined grid (.v5-join); two panes from 1024 px.
 //   title "Ustoz" + the history circle (→ the chat);
 //   the mint stage: the chosen tutor's render (public/v5/tutor/<id>-stand.webp), the speech bubble with their greeting
 //     and, while they talk, "Gapiryapti" with a moving equaliser; the speaker circle stops the voice while they talk and
@@ -21,6 +22,7 @@ import { v5Face, v5Stand, V5_TUTORS, V5_TUTOR_TONE } from "@/components/v5-tutor
 import { v4Tutor, type TripoTutor } from "@/components/screens/art";
 import { getCharacter } from "@/config/characters";
 import { useMe } from "@/lib/client/me";
+import { useBoardMotion } from "@/lib/client/useBoardMotion";
 import { readPref } from "@/lib/client/prefs";
 import { speak, unlockAudio, type Speech } from "@/lib/audio/player";
 import { greetingApiAllowed, greetingClip } from "@/lib/audio/greetings";
@@ -39,6 +41,8 @@ export default function TutorsPage() {
   const [hop, setHop] = useState(0);
   const [speech, setSpeech] = useState<Speech | null>(null);
   const turn = useRef(0);
+  const root = useRef<HTMLDivElement>(null);
+  useBoardMotion(root, !!user);
   useEffect(() => {
     void load();
   }, [load]);
@@ -107,12 +111,13 @@ export default function TutorsPage() {
 
   const talking = !!speech;
   return (
-    <div className="v5t v5t-tutor">
+    <div className="v5t v5t-tutor" ref={root}>
       <header className="v5t-title">
         <h1>{tv.tutor.title}</h1>
         <RoundButton tone="line" icon={<TutorIcon name="history" size={20} />} label={tv.tutor.history} href="/tutors/ask" />
       </header>
 
+      <div className="v5t-board">
       <section className="v5-bento v5t-stage" data-tone="mint" aria-label={tv.tutor.stage(ch.name)}>
         <span className="v5t-floor" aria-hidden />
         <img key={`${tutor}-${hop}`} className="v5t-stand" data-hop={hop > 1 ? "" : undefined} src={v5Stand(tutor)} height={572} alt={ch.name} fetchPriority="high" data-testid="tutor-hero" />
@@ -139,6 +144,7 @@ export default function TutorsPage() {
         />
       </section>
 
+      <div className="v5t-side">
       <section className="v5t-ask" aria-labelledby="tutor-chips">
         <div className="v5-sec">
           <h2 id="tutor-chips" className="v5-sec-title">
@@ -163,7 +169,7 @@ export default function TutorsPage() {
             {tv.tutor.yours}
           </h2>
         </div>
-        <div role="radiogroup" aria-labelledby="tutor-pick" className="v5t-trio">
+        <div role="radiogroup" aria-labelledby="tutor-pick" className="v5-join v5t-trio">
           {V5_TUTORS.map((id) => {
             const on = id === tutor;
             return (
@@ -184,7 +190,9 @@ export default function TutorsPage() {
         </div>
       </section>
 
-      <span className="v5t-spacer" aria-hidden />
+      </div>
+      </div>
+
       {/* the one black pill: talk to the tutor (the chat); the keyboard opens it ready for typing */}
       <div className="v5t-talk">
         <Link href="/tutors/ask" className="v5t-talk-main ui-ring" data-testid="ask-tutor">

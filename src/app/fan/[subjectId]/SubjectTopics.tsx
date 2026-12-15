@@ -1,5 +1,6 @@
 "use client";
-// Darslar, Buddy v5 "Playful Bento": docs/design/buddy-v5/Buddy-04-Darslar.html, 1:1 (CSS: components/home/home5.css).
+// Darslar, Buddy v5 "Playful Bento": docs/design/buddy-v5/Buddy-04-Darslar.html (CSS: components/home/home5.css).
+// Layout (owner, 15 Dec 2026): the topics are one joined grid (.v5-join); from 1024 px the progress card is the left pane.
 // Owner decision (9 Dec): the topic grid replaces the island path.
 //   1. title "Darslar" + the subject pill ("½ Matematika ▾") that switches the subject (a sheet with the open subjects).
 //   2. the sand "Joriy bo‘lim" card: the current unit, its big %, the track with its knob and "3/12 dars", island art.
@@ -9,7 +10,7 @@
 //      a white card with a lock. Every card opens its topic page (/tower/<slug>?course=…): the unit's lessons, locks,
 //      the unit test and review (src/components/tower/TopicScreen.tsx).
 import "@/components/home/home5.css";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { BentoCard, IconChip } from "@/components/ui/Bento";
 import { FilterPill } from "@/components/ui/Chip";
@@ -19,6 +20,7 @@ import { currentUnit, filterCounts, filterUnits, isFinished, subjectUnits, topic
 import { DEFAULT_SUBJECT, getSubject, SUBJECT_BY_ID, SUBJECTS, subjectSkills } from "@/config/subjects";
 import { topoOrder } from "@/data/skills";
 import { useMe } from "@/lib/client/me";
+import { useBoardMotion } from "@/lib/client/useBoardMotion";
 import { writeSubject } from "@/lib/client/subject";
 import { lessons as S, uzText } from "@/i18n/uz-v5-home";
 
@@ -73,9 +75,11 @@ export default function SubjectTopics({ subjectId }: { subjectId: string }) {
 
   const pct = cur ? Math.round((cur.done / Math.max(1, cur.total)) * 100) : 0;
   const ready = loaded && !!user;
+  const root = useRef<HTMLDivElement>(null);
+  useBoardMotion(root, ready);
 
   return (
-    <div className="h5 h5-wide" data-testid="darslar">
+    <div className="h5 h5-lessons" data-testid="darslar" ref={root}>
       <header className="h5-title">
         <h1>{S.title}</h1>
         <button type="button" className="v5-pill ui-ring h5-subj-pill" aria-label={S.subjectPill(subject.name)} aria-haspopup="dialog" onClick={() => setPicker(true)} data-testid="subject-pill">
@@ -88,7 +92,7 @@ export default function SubjectTopics({ subjectId }: { subjectId: string }) {
       {!known || units.length === 0 ? (
         <p className="h5-empty">{S.soon}</p>
       ) : (
-        <>
+        <div className="h5-board">
           {cur && (
             <section className="v5-bento h5-prog" data-tone="sand" aria-label={S.currentLabel(uzText(cur.sec))} data-testid="current-unit">
               <span className="h5-lab2"><span className="h5-in">{S.current}</span></span>
@@ -114,13 +118,14 @@ export default function SubjectTopics({ subjectId }: { subjectId: string }) {
             </section>
           )}
 
+          <div className="h5-main">
           <div className="h5-filters" role="group" aria-label={S.filters}>
             <FilterPill active={filter === "all"} onClick={() => setFilter("all")}>{`${S.all} · ${counts.all}`}</FilterPill>
             <FilterPill active={filter === "started"} onClick={() => setFilter("started")}>{`${S.started} · ${counts.started}`}</FilterPill>
             <FilterPill active={filter === "finished"} onClick={() => setFilter("finished")}>{`${S.finished} · ${counts.finished}`}</FilterPill>
           </div>
 
-          <ul className="h5-grid2 h5-topics m-0 list-none p-0" aria-label={S.topics} data-testid="topic-grid">
+          <ul className="v5-join h5-topics" aria-label={S.topics} data-testid="topic-grid">
             {shown.map((u, i) => {
               const name = uzText(u.sec);
               const isNew = u.done === 0 && !u.touched;
@@ -149,7 +154,8 @@ export default function SubjectTopics({ subjectId }: { subjectId: string }) {
             })}
           </ul>
           {ready && shown.length === 0 && <p className="h5-empty">{S.emptyFilter}</p>}
-        </>
+          </div>
+        </div>
       )}
 
       <BottomSheet open={picker} onClose={() => setPicker(false)} title={S.chooseSubject} closeButton="wide">

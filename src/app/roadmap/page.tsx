@@ -36,11 +36,13 @@ export default function RoadmapPage() {
   return (
     <>
       {/* sticky: the title stays while the ≈ 5 k px list scrolls (B P1-8) */}
-      <div className="sticky top-0 z-20 bg-card" data-testid="roadmap-header">
+      <div className="sticky top-0 z-20 bg-ground" data-testid="roadmap-header">
         <ScreenTop title={t.roadmap.title} back="/home" />
       </div>
-      <div className="flex flex-col gap-4 px-[18px] pb-8 md:px-2">
+      {/* desktop: the island stays in view on the left, the lessons scroll on the right, over the whole width */}
+      <div className="flex flex-col gap-4 px-[18px] pb-8 md:px-6 md:pt-4 lg:grid lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:items-start lg:gap-6 lg:px-8">
         {roadmap && <IslandMap roadmap={roadmap} />}
+        <div className={`flex min-w-0 flex-col gap-4 ${roadmap?.currentId ? "" : "lg:col-span-full"}`}>
         {roadmap && (
           <div className="card flex items-center gap-3 p-3.5">
             <span className="h-12 w-12 flex-none overflow-hidden rounded-full bg-soft2">
@@ -85,12 +87,14 @@ export default function RoadmapPage() {
             {t.home.diagnostic}
           </Link>
         )}
+        {/* desktop: the island pane always shows the current lesson, so no floating button there */}
         {/* the one primary action stays in reach on the long list: sticky just above the tab bar (B P1-8) */}
         {roadmap?.currentId && (
-          <div className="sticky bottom-[calc(var(--tabbar-h,84px)+4px)] z-10 -mx-[18px] bg-card px-[18px] pt-2 pb-1 before:pointer-events-none before:absolute before:inset-x-0 before:-top-4 before:h-4 before:bg-linear-to-t before:from-card before:to-transparent md:bottom-4 md:mx-0 md:bg-transparent md:px-0 md:before:hidden" data-testid="roadmap-continue">
+          <div className="sticky bottom-[calc(var(--tabbar-h,84px)+4px)] z-10 -mx-[18px] bg-ground px-[18px] pt-2 pb-1 before:pointer-events-none before:absolute before:inset-x-0 before:-top-4 before:h-4 before:bg-linear-to-t before:from-ground before:to-transparent md:bottom-4 md:mx-0 md:bg-transparent md:px-0 md:before:hidden lg:hidden" data-testid="roadmap-continue">
             <MainButton href={`/lesson/${roadmap.currentId}`}>{t.roadmap.continue}</MainButton>
           </div>
         )}
+        </div>
       </div>
     </>
   );

@@ -21,7 +21,7 @@ export function AchievementRow({ a }: { a: BadgeView }) {
   const done = a.unlocked || a.value >= a.goal;
   const said = sx.ach.progress(item.name, a.value, a.goal) + (done ? `, ${sx.ach.unlocked.toLowerCase()}` : "");
   return (
-    <li className="flex items-center gap-3.5 py-3.5" aria-label={said} data-done={done ? "1" : undefined}>
+    <li data-cell className="flex items-center gap-3.5 py-3.5" aria-label={said} data-done={done ? "1" : undefined}>
       <span className={`relative flex-none ${done ? "" : "opacity-90"}`}>
         <Medal color={LOOK[a.id].color} icon={LOOK[a.id].icon} size={56} />
         {done && (

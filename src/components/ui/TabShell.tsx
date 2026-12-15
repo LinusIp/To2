@@ -19,7 +19,7 @@ import { readPref } from "@/lib/client/prefs";
 import { Icon, Logo } from "./icons";
 import { Icon5, type Icon5Name } from "./icons5";
 import TutorPortrait from "@/components/characters/TutorPortrait";
-import { Toaster } from "./Toast";
+import { Toaster } from "./sonner";
 import { Main } from "./Landmark";
 import SystemOverlay from "@/components/screens/SystemOverlay";
 import { brand } from "@/config/brand";

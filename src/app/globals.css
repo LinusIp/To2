@@ -748,10 +748,6 @@
   0% { transform: translate(-50%, -50%) rotate(var(--a)) translateY(0) scale(1); opacity: 1; }
   100% { transform: translate(-50%, -50%) rotate(var(--a)) translateY(var(--d, -70px)) scale(0.4); opacity: 0; }
 }
-@keyframes toast-in {
-  from { opacity: 0; transform: translateY(16px) scale(0.96); }
-  to { opacity: 1; transform: none; }
-}
 @keyframes sheet-in {
   from { transform: translateY(100%); }
   to { transform: none; }
@@ -779,12 +775,13 @@
 .bounce-in { animation: bounce-in 520ms var(--ease-spring) both; }
 .float-y { animation: float-y 3.2s ease-in-out infinite; }
 .burst-dot { position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; border-radius: 3px; pointer-events: none; animation: burst 700ms var(--ease-out) forwards; }
-.toast-up { animation: toast-in 220ms var(--ease-out) both; }
+/* toasts are Sonner's (components/ui/sonner.tsx); it follows prefers-reduced-motion itself, calm mode needs this */
+html[data-calm] [data-sonner-toast] { transition: none !important; }
 .sheet { animation: sheet-in var(--dur-sheet) var(--ease-sheet) both; }
 .backdrop { animation: fade-in 200ms ease both; }
 
 @media (prefers-reduced-motion: reduce) {
-  .page-in, .stagger > *, .bounce-in, .float-y, .burst-dot, .toast-up, .sheet, .backdrop, .skeleton { animation: none !important; }
+  .page-in, .stagger > *, .bounce-in, .float-y, .burst-dot, .sheet, .backdrop, .skeleton { animation: none !important; }
   .burst-dot { display: none; }
   .btn, .card-press, .icon-btn, .switch::after, .bar > b { transition: none !important; }
 }
@@ -1325,3 +1322,28 @@ html[data-calm] .v4s-float { animation: none !important; }
   .v5-btn, .v5-go, .v5-pill, .v5-bento, .v5-track-fill, .v5-track-knob, .dock a, .side-link { transition: none !important; }
 }
 html[data-calm] :is(.v5-btn, .v5-go, .v5-pill, .v5-bento, .v5-track-fill, .v5-track-knob, .dock a, .side-link) { transition: none !important; }
+
+/* ── joined grids (owner, 15 Dec 2026: "only things that are in one grid share borders") ──
+   .v5-join = ONE grid of like items (subjects, topics, lessons, stats, tutors, badges): a rounded panel whose cells are
+   square-cornered and share one 1 px line (the panel's colour through a 1 px gap). Different things (hero, progress card,
+   headings, filters, charts) are never joined: they stay separate cards with the normal gap.
+   Cells are .v5-bento or [data-cell]. Motion: src/lib/client/useBoardMotion.ts. */
+.v5-join { display: grid; gap: 1px; min-width: 0; border: 1px solid var(--color-edge); border-radius: var(--radius-card); background: var(--color-edge); overflow: hidden; }
+.v5-join > * { min-width: 0; }
+:is(ul, ol).v5-join { margin: 0; padding: 0; list-style: none; }
+:is(ul, ol).v5-join > li:not([data-cell]) { display: grid; }
+.v5-join .v5-bento { border-radius: 0; }
+.v5-join .v5-bento[data-tone="white"] { box-shadow: none; }
+.v5-join [data-cell] { background: var(--color-card); }
+/* a cell can't shrink away from its borders: press darkens it (the art inside moves, see the hook) */
+.v5-join :is(a, button).v5-bento:active { transform: none !important; filter: brightness(0.95); }
+.v5-join .v5-bento:focus-visible { outline-offset: -4px; }
+/* every row full: the last cell takes the columns left over */
+.v5-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.v5-cols-2 > :last-child:nth-child(2n + 1) { grid-column: span 2; }
+@media (min-width: 768px) {
+  .v5-cols-md-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .v5-cols-md-2 > :last-child:nth-child(2n + 1) { grid-column: span 2; }
+}
+/* achievement rows as cells (AchievementRow brings its own vertical padding) */
+.v5-ach > li { padding-left: 16px; padding-right: 16px; }

@@ -27,6 +27,17 @@
 6. Same URL on tablet/laptop.
 - Before the demo: run `node scripts/warm-tts.mjs` once (idempotent) and do a dry run on the demo phone (mic permission prompt!).
 
+## 🧩 Shared borders, full-width screens, GSAP (2026-12-15, not deployed, 0 credits)
+- Owner: "use the space effectively; things in the same grid share borders; subtle GSAP animations". Rules: `docs/design/buddy-v5/Buddy-DESIGN.md` → Layout.
+- Dunyo, Darslar, topic page, Ustoz, Profil, Progress, Yutuqlar, Sozlamalar: `.v5-join` grids (globals.css); `wide: true` in `shellRoutes.ts`; two panes from 1024 px.
+- New dependency: **gsap 3.15.1** (asked for by the owner; free standard licence), used only in `src/lib/client/useBoardMotion.ts`. `motion` was already in the stack; don't use both on one element.
+- `/tutors/ask` rebuilt ChatGPT-style (`ask-chat.css`): answers appear segment by segment, copy, new chat, multi-line field.
+- Fixed in `/api/tutor`: safety / rate-limit / LLM-failed lines were sent after `done`, so clients dropped them.
+- ⚠️ Local dev: `cloudflare.config.ts` sets `MOCK_AI` to "0", which wins over `.dev.vars`, so `MOCK_AI=1` there has no effect while a key is set.
+- Toasts: shadcn/ui's Sonner (**sonner 2.0.8**, `components/ui/sonner.tsx`); callers still use `toast()` from `components/ui/Toast`.
+- Fixed on the way: the Geometriya / Funksiyalar icons on Progress were white on cream.
+- Lockfiles: installed with bun (`bun.lock` is new). CI still uses pnpm, so gsap and sonner are in `pnpm-lock.yaml` too (added by hand; run `pnpm install` once where pnpm exists to confirm).
+
 ## 🎮 Games — Buddy UI v2 (mockups 7–10, 9a, 9b) — branch `feat/v2-games` (2026-11-29, not deployed, 0 credits)
 Agent #10. Commits: `2a2258d` hub · `757faca` bus logic + GameKit v2 · `8827967` Qizil avtobus (these three are merged as `e6cb6f5`) · `d7b79c8` Blok minorasi · `cff336b` Tezkor hisob · `09f1456` Juftini top + Tingla note · `ce5d967` merge main · Kasb sinovi (this commit).
 - **Hub (7):**

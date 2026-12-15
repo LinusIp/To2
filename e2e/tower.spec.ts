@@ -177,7 +177,7 @@ test.describe("topic page", () => {
     await expect(page.locator(".h5-cta .v5-btn")).toHaveAttribute("href", /^\/tower\/.+\?course=matematika$/);
   });
 
-  test("tablet + desktop: the same column, the sidebar stays; other courses and unknown slugs", async ({ page }) => {
+  test("tablet + desktop: the board uses the content area, the sidebar stays; other courses and unknown slugs", async ({ page }) => {
     await guest(page);
     await page.setViewportSize({ width: 820, height: 1180 });
     await page.goto("/tower/kasrlar");
@@ -186,7 +186,7 @@ test.describe("topic page", () => {
     expect(nav.top).toBeGreaterThanOrEqual(0);
     await page.setViewportSize({ width: 1280, height: 900 });
     const w = await page.getByTestId("topic").evaluate((e) => e.getBoundingClientRect().width);
-    expect(w).toBeLessThanOrEqual(600);
+    expect(w).toBeGreaterThan(900); // 1280 − the 232 px rail (owner, 15 Dec 2026: use the space)
     await page.goto("/tower/harakat?course=fizika");
     await expect(page.getByRole("heading", { level: 1, name: "Harakat" })).toBeVisible();
     await page.goto("/tower/yoq-bunday");

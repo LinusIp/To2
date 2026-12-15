@@ -15,12 +15,13 @@ describe("tabActive: segment-aware tab highlight", () => {
 
 describe("shellFor: which chrome a route gets (keeps each route's behaviour from before TabShell)", () => {
   it("tab screens", () => {
-    for (const p of ["/home", "/fan/matematika", "/towns", "/town/3", "/map", "/roadmap", "/profile", "/tutors", "/home/", "/tower/kasrlar"]) {
-      expect(shellFor(p), p).toEqual({ mode: "tabs", wide: false });
-    }
+    for (const p of ["/towns", "/town/3", "/map"]) expect(shellFor(p), p).toEqual({ mode: "tabs", wide: false });
+    // the joined boards use the whole content area
+    for (const p of ["/home", "/fan/matematika", "/profile", "/tutors", "/roadmap", "/home/", "/tower/kasrlar"]) expect(shellFor(p), p).toEqual({ mode: "tabs", wide: true });
   });
   it("v4 full-screen sub-screens: sidebar only, no tab bar", () => {
-    for (const p of ["/settings", "/rewards", "/progress", "/tutors/ask", "/review", "/parent"]) expect(shellFor(p), p).toEqual({ mode: "bare", wide: false });
+    for (const p of ["/review", "/parent"]) expect(shellFor(p), p).toEqual({ mode: "bare", wide: false });
+    for (const p of ["/settings", "/rewards", "/progress", "/tutors/ask"]) expect(shellFor(p), p).toEqual({ mode: "bare", wide: true });
   });
   it("grounds: grey settings, white elsewhere", () => {
     expect(groundFor("/settings")).toBe("soft");
