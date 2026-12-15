@@ -290,10 +290,10 @@ describe("Google-only accounts (now: CONSENT_EMAIL and EMAIL_ACCOUNTS off)", () 
     expect(await accountView(db, (await getAccount(db, "g1"))!)).toMatchObject({ displayName: "Lola", email: "lola@gmail.com", method: "google", age: null, consent: { status: "not_asked" } });
   });
 
-  it("«Menda hisob bor» on a fresh device with an unknown Google account: the account is created (grade 7) → pick a tutor", async () => {
+  it("«Menda hisob bor» on a fresh device with an unknown Google account: the account is created (grade 5) → pick a tutor", async () => {
     const r = await google("login", {}, undefined, "new@gmail.com", "mock:new@gmail.com|Yangi Bola");
     expect(r.headers.get("location")).toBe(`${ORIGIN}/onboarding`);
-    expect(db.raw.prepare("SELECT u.nickname, u.grade FROM users u JOIN accounts a ON a.user_id = u.id WHERE a.email = 'new@gmail.com'").get()).toEqual({ nickname: "Yangi", grade: 7 });
+    expect(db.raw.prepare("SELECT u.nickname, u.grade FROM users u JOIN accounts a ON a.user_id = u.id WHERE a.email = 'new@gmail.com'").get()).toEqual({ nickname: "Yangi", grade: 5 });
   });
 
   it("a known Google account logs in from another guest device (merging it) and lands on next", async () => {

@@ -2,7 +2,6 @@
 // Uzbek, Latin script, typographic ‘ (U+2018) in o‘ / g‘. Its own file so the parallel v5 screen sessions don't collide.
 export const wx = {
   splash: { tagline: "Ustozing har doim yoningda", loading: "Yuklanmoqda" },
-  intro: { label: "Buddy — kirish", skip: "O‘tkazib yuborish" },
   welcome: {
     label: "Xush kelibsiz",
     /** the h1 is split around the mint highlight: "Ustozing bilan [har kuni] bir qadam." */
@@ -16,6 +15,15 @@ export const wx = {
     swipeHint: "Boshlash uchun suring yoki bosing",
     privacy: "Maxfiylik siyosati",
     haveAccount: "Menda hisob bor",
+  },
+  subject: {
+    label: "Fanni tanlash",
+    ask: "Nimadan boshlaymiz?",
+    group: "Fanlar",
+    ingliz: { name: "Ingliz tili", how: "Noldan: harflar, so‘zlar, gaplashish" },
+    matematika: { name: "Matematika", how: "Olma va qalam bilan, qadam-baqadam" },
+    fizika: { name: "Fizika", how: "Mashina, velosiped, hayotiy misollar" },
+    note: "Boshqa fanlarni keyin ham istalgan payt ochasan.",
   },
   pick: {
     label: "Ustozni tanlash",

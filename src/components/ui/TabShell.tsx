@@ -12,9 +12,10 @@
 // Also: the one <Toaster/>.
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { t } from "@/i18n/uz";
 import { useMe } from "@/lib/client/me";
+import { readPref } from "@/lib/client/prefs";
 import { Icon, Logo } from "./icons";
 import { Icon5, type Icon5Name } from "./icons5";
 import TutorPortrait from "@/components/characters/TutorPortrait";
@@ -71,6 +72,10 @@ function Chrome({ spec, path, children }: { spec: ShellSpec; path: string; child
   useEffect(() => {
     void load();
   }, [load]);
+  // Darslar opens the learner's own subject (src/lib/client/subject.ts; read as a pref so the curricula stay out of the shell)
+  const [subject, setSubject] = useState("matematika");
+  useEffect(() => setSubject(readPref("subject", "matematika")), [path]);
+  const tabs = TABS.map((x) => (x.href === "/fan/matematika" ? { ...x, href: `/fan/${subject}` } : x));
   const on = (m: string[]) => tabActive(path, m); // whole segments: /townhall does not light Darslar
   const bar = useRef<HTMLElement>(null);
   // publish the tab bar's real height (incl. safe area / text zoom) as --tabbar-h for the shared padding
@@ -96,8 +101,8 @@ function Chrome({ spec, path, children }: { spec: ShellSpec; path: string; child
           <Logo size={34} />
         </Link>
         <nav aria-label={t.nav.main} className="flex flex-col gap-1">
-          {TABS.map(({ href, label, Icon: TabIcon, match }) => (
-            <Link key={href} href={href} aria-current={on(match) ? "page" : undefined} className="side-link ui-ring flex h-12 items-center gap-3 px-4 text-nav no-underline">
+          {tabs.map(({ href, label, Icon: TabIcon, match }) => (
+            <Link key={label} href={href} aria-current={on(match) ? "page" : undefined} className="side-link ui-ring flex h-12 items-center gap-3 px-4 text-nav no-underline">
               <TabIcon size={22} active={on(match)} />
               {label}
             </Link>
@@ -129,10 +134,10 @@ function Chrome({ spec, path, children }: { spec: ShellSpec; path: string; child
 
       {!hideTabs && (
         <nav ref={bar} aria-label={t.nav.main} className="dock select-none md:hidden" data-testid="tabbar">
-          {TABS.map(({ href, label, Icon: TabIcon, match }) => {
+          {tabs.map(({ href, label, Icon: TabIcon, match }) => {
             const active = on(match);
             return (
-              <Link key={href} href={href} aria-current={active ? "page" : undefined} title={active ? undefined : label} className="ui-ring">
+              <Link key={label} href={href} aria-current={active ? "page" : undefined} title={active ? undefined : label} className="ui-ring">
                 <TabIcon size={active ? 22 : 23} active={active} />
                 {/* the label shows in the active pill; inactive circles keep it for screen readers */}
                 <span className={active ? undefined : "sr-only"}>{label}</span>

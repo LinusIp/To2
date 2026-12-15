@@ -32,11 +32,13 @@ export const useMe = create<MeState>((set, get) => ({
     if (inflight && !force) return inflight;
     inflight = (async () => {
       try {
+        // a known learner's roadmap is asked for at the same time, not one round trip later
+        const early = get().user ? fetch("/api/roadmap", { cache: "no-store" }).catch(() => null) : null;
         const r = await fetch("/api/user", { cache: "no-store" });
         const j = (await r.json()) as { user: PublicUser | null; mastery?: Record<string, number>; lessonsFinished?: number; account?: AccountView | null };
         let roadmap: Roadmap | null = null;
         if (j.user) {
-          const rr = await fetch("/api/roadmap", { cache: "no-store" });
+          const rr = (early && (await early)) ?? (await fetch("/api/roadmap", { cache: "no-store" }));
           if (rr.ok) roadmap = ((await rr.json()) as { roadmap: Roadmap }).roadmap;
         }
         set({ loaded: true, user: j.user, mastery: j.mastery ?? {}, roadmap, lessonsFinished: j.lessonsFinished ?? 0, account: j.account ?? null });

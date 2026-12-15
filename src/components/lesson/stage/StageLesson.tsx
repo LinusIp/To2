@@ -94,7 +94,7 @@ const noState = () => NO_STATE;
 const EMPTY_BOARD: BoardState = emptyBoard();
 const noopSub = () => () => {};
 
-type Panel = "talk" | "ask" | "type" | "listen" | "hint" | "right" | "check" | "broken" | "done";
+type Panel = "talk" | "ready" | "ask" | "type" | "listen" | "hint" | "right" | "check" | "broken" | "done";
 
 export default function StageLesson({
   script: given,
@@ -444,8 +444,7 @@ export default function StageLesson({
     // {tutor} in every line = the tutor on screen and in the voice (the learner's), not the script's own tutorId (QA B1)
     // fillers: a pre-voiced "Yaxshi savol! Hozir tushuntiraman." the moment a question is sent (src/lib/lesson/fillers.ts)
     // English (the one English teacher): teacher pace — a breath between lines, his reaction is never cut (runner.ts)
-    const teacherPace = script.skillId.startsWith("en-") || cast?.id === SPEAKING_TUTOR_ID;
-    const r = runLesson(script, voiced, io, { calm: calmRef.current, from, confirmRight: true, tutorId: who, tutorName: cast?.name, fillers: true, teacherPace });
+    const r = runLesson(script, voiced, io, { calm: calmRef.current, from, confirmRight: true, tutorId: who, tutorName: cast?.name, fillers: true, teacherPace: true, confirmReady: true });
     setRun(r);
     (window as unknown as { __lesson?: LessonRun }).__lesson = r;
     return () => {
@@ -679,6 +678,8 @@ export default function StageLesson({
           ? "check"
           : st.awaitingNext
             ? "right"
+            : st.awaitingReady
+              ? "ready"
             : ask && hintOpen
               ? "hint"
               : ask && (ask.mode === "type" || typeOpen)
@@ -830,6 +831,13 @@ export default function StageLesson({
           <>
             <div className="flex-1" />
             <RightSheet xp={lastXp} combo={st.combo} onNext={() => run?.next()} />
+          </>
+        ) : panel === "ready" ? (
+          <>
+            <div className="flex-1" />
+            <MainButton onClick={() => run?.next()} data-testid="ready">
+              {L.ready}
+            </MainButton>
           </>
         ) : panel === "check" ? (
           <>

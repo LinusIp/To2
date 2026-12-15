@@ -1,5 +1,6 @@
 // The short first run with Google-only accounts (owner decisions 10–11 Dec 2026, docs/plan/registration/google-only-report.md):
-//   Welcome «Boshlash» → tutor «Davom etish» → «Google bilan davom etish» or «Keyinroq» → the first lesson (≤ 3 taps),
+//   Welcome «Boshlash» → subject → tutor «Davom etish» → «Google bilan davom etish» or «Keyinroq» → the first lesson of
+//   that subject (≤ 4 taps),
 //   a guest saving later from Profil, /hisob for a Google account, the Android app (no sign-in step) and old ?s= URLs.
 // Needs the dev server: Google is the local mock (/kirish/google-mock) there; a production build has no mock. TTS stubbed.
 import AxeBuilder from "@axe-core/playwright";
@@ -11,11 +12,14 @@ async function prep(page: Page) {
   await page.route("**/api/tts**", (r) => r.fulfill({ status: 204 }));
 }
 
-/** Welcome → tap «Boshlash» → the tutor step, hydrated; counts the learner's taps */
-async function toTutor(page: Page, taps: { n: number }) {
+/** Welcome → tap «Boshlash» → a subject → the tutor step, hydrated; counts the learner's taps */
+async function toTutor(page: Page, taps: { n: number }, subject = "matematika") {
   await page.goto("/");
   await expect(page.getByTestId("welcome")).toBeVisible();
   await page.getByTestId("splash-cta").click();
+  taps.n++;
+  await expect(page.getByTestId("onb-subject")).toHaveAttribute("data-ready", "1");
+  await page.getByTestId(`subject-${subject}`).click();
   taps.n++;
   await expect(page.getByTestId("onb-tutor")).toHaveAttribute("data-ready", "1");
 }
@@ -31,12 +35,12 @@ async function googleMock(page: Page, email: string, name: string) {
 const me = async (page: Page) =>
   (await (await page.request.get("/api/user")).json()) as { user: { nickname: string; grade: number; characterId: string; xp: number } | null; account: { displayName: string; email: string; method: string; age: number | null; consent: { status: string } } | null };
 
-test("new learner: Welcome → tutor → Google → first lesson in 3 taps; the account has the Google name, grade 7", async ({ page }) => {
+test("new learner: Welcome → tutor → Google → first lesson in 4 taps; the account has the Google name, grade 5", async ({ page }) => {
   await prep(page);
   const taps = { n: 0 };
   await toTutor(page, taps);
-  // two steps now: tutor, sign-in
-  await expect(page.getByRole("progressbar")).toHaveAttribute("aria-valuemax", "2");
+  // three steps: subject, tutor, sign-in
+  await expect(page.getByRole("progressbar")).toHaveAttribute("aria-valuemax", "3");
   await page.getByTestId("pick-lola").getByRole("radio").click(); // a choice, not a step (Blokbek is preselected)
   await page.getByTestId("onb-next").click();
   taps.n++;
@@ -50,9 +54,9 @@ test("new learner: Welcome → tutor → Google → first lesson in 3 taps; the 
   const email = `e2e-${stamp()}@gmail.com`;
   await googleMock(page, email, "Aziz Karimov"); // Google's own screen, not one of ours
   await expect(page).toHaveURL(/\/lesson\/[\w-]+$/);
-  expect(taps.n).toBeLessThanOrEqual(3);
+  expect(taps.n).toBeLessThanOrEqual(4);
   const m = await me(page);
-  expect(m.user).toMatchObject({ nickname: "Aziz", grade: 7, characterId: "lola" });
+  expect(m.user).toMatchObject({ nickname: "Aziz", grade: 5, characterId: "lola" });
   expect(m.account).toMatchObject({ displayName: "Aziz Karimov", email, method: "google", age: null, consent: { status: "not_asked" } });
   // the progress defaults the removed steps used to set
   const s = (await (await page.request.get("/api/progress")).json()) as { snapshot: { settings: { goalId: string; reminder: { on: boolean; time: string }; avatarColor: string; withParent: boolean } } };
@@ -69,7 +73,7 @@ test("new learner: Welcome → tutor → Google → first lesson in 3 taps; the 
   await expect(page.getByText(/Email (hali )?tasdiq/)).toHaveCount(0);
 });
 
-test("tutor → «Keyinroq» → the first lesson as a guest (3 taps)", async ({ page }) => {
+test("tutor → «Keyinroq» → the first lesson as a guest (4 taps)", async ({ page }) => {
   await prep(page);
   const taps = { n: 0 };
   await toTutor(page, taps);
@@ -84,9 +88,9 @@ test("tutor → «Keyinroq» → the first lesson as a guest (3 taps)", async ({
   await page.getByTestId("auth-later").click();
   taps.n++;
   await expect(page).toHaveURL(/\/lesson\/[\w-]+$/);
-  expect(taps.n).toBe(3);
+  expect(taps.n).toBe(4);
   const m = await me(page);
-  expect(m.user).toMatchObject({ grade: 7, characterId: "blokbek" });
+  expect(m.user).toMatchObject({ grade: 5, characterId: "blokbek" });
   expect(m.account).toBeNull();
 });
 
@@ -140,7 +144,7 @@ test("the Android app: tutor → first lesson, no sign-in step and no «Keyinroq
   const taps = { n: 0 };
   await toTutor(page, taps);
   await expect(page.getByTestId("splash-login")).toHaveCount(0);
-  await expect(page.getByRole("progressbar")).toHaveCount(0); // one step only
+  await expect(page.getByRole("progressbar")).toHaveAttribute("aria-valuemax", "2"); // subject, tutor
   await page.getByTestId("onb-next").click();
   await expect(page).toHaveURL(/\/lesson\/[\w-]+$/);
   await expect(page.getByTestId("onb-signin")).toHaveCount(0);
@@ -150,16 +154,28 @@ test("the Android app: tutor → first lesson, no sign-in step and no «Keyinroq
   await expect(page.getByTestId("profile-save")).toHaveCount(0);
 });
 
-test("old onboarding URLs (?s=grade, goal, ready…) fall back to the tutor step", async ({ page }) => {
+test("old onboarding URLs (?s=grade, goal, ready…) fall back to the first step", async ({ page }) => {
   await prep(page);
   for (const s of ["grade", "placement", "test", "goal", "reminder", "profile", "ready"]) {
     await page.goto(`/onboarding?s=${s}`);
-    await expect(page.getByTestId("onb-tutor")).toBeVisible();
+    await expect(page.getByTestId("onb-subject")).toBeVisible();
   }
-  // the sign-in step without a learner goes back to the tutor step
+  // the sign-in step without a learner goes back to the first step
   await page.goto("/onboarding?s=signin");
-  await expect(page.getByTestId("onb-tutor")).toBeVisible();
+  await expect(page.getByTestId("onb-subject")).toBeVisible();
 });
+
+for (const [subject, lesson] of [["ingliz", "en-alphabet"], ["matematika", "nat-place-value"], ["fizika", "fiz-masofa-vaqt"]] as const)
+  test(`the chosen subject (${subject}) opens its own first lesson, and Dunyo and Darslar follow it`, async ({ page }) => {
+    await prep(page);
+    await toTutor(page, { n: 0 }, subject);
+    await page.getByTestId("onb-next").click();
+    await page.getByTestId("auth-later").click();
+    await expect(page).toHaveURL(new RegExp(`/lesson/${lesson}$`));
+    await page.goto("/home");
+    await expect(page.getByTestId("home-today").getByRole("link")).toHaveAttribute("href", `/lesson/${lesson}`);
+    await expect(page.getByTestId("tabbar").getByRole("link", { name: "Darslar", exact: true })).toHaveAttribute("href", `/fan/${subject}`);
+  });
 
 test("an inclusive mode already on (hands-free): /qulaylik comes before the first lesson", async ({ page }) => {
   await prep(page);

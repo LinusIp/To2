@@ -19,6 +19,7 @@ import { currentUnit, filterCounts, filterUnits, isFinished, subjectUnits, topic
 import { DEFAULT_SUBJECT, getSubject, SUBJECT_BY_ID, SUBJECTS, subjectSkills } from "@/config/subjects";
 import { topoOrder } from "@/data/skills";
 import { useMe } from "@/lib/client/me";
+import { writeSubject } from "@/lib/client/subject";
 import { lessons as S, uzText } from "@/i18n/uz-v5-home";
 
 /** the "Joriy bo‘lim" card's island (the mockup's maths island); other subjects use their Dunyo island */
@@ -48,6 +49,8 @@ export default function SubjectTopics({ subjectId }: { subjectId: string }) {
       if (!u) router.replace("/onboarding");
     });
   }, [load, router]);
+  // the subject the learner is on: Dunyo's lesson and the Darslar tab follow it
+  useEffect(() => writeSubject(subjectId), [subjectId]);
   // ?subjects=1 opens the subject sheet (screenshots / deep link)
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get("subjects") === "1") setPicker(true);

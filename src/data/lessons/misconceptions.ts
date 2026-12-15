@@ -48,6 +48,9 @@ export const MISCONCEPTIONS = {
   // equations
   "balance-one-side": { skill: "eq-two-step", uz: "Tenglamaning faqat bir tomonini o‘zgartiradi", en: "Changes only one side of the equation" },
   "wrong-inverse-operation": { skill: "eq-two-step", uz: "Teskari amal o‘rniga o‘sha amalni bajaradi", en: "Uses the same operation instead of its inverse" },
+  // letters in expressions
+  "concat-coefficient": { skill: "expr-eval", uz: "2x da x o‘rniga sonni yonma-yon yozadi (x = 5 → 25)", en: "Writes the value next to the coefficient (2x, x = 5 → 25)" },
+  "forget-constant-term": { skill: "expr-eval", uz: "Harfsiz qo‘shiluvchini unutadi", en: "Forgets the term without a letter" },
   // geometry
   "count-lines-not-cells": { skill: "geo-area-rect", uz: "Kataklar o‘rniga ichki chiziqlarni sanaydi", en: "Counts the inner lines instead of the cells" },
   "fencepost-count": { skill: "geo-area-rect", uz: "Chetlari bilan chiziqlarni sanaydi (bitta ortiq)", en: "Counts all grid lines (fence-post error)" },

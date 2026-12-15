@@ -1,7 +1,10 @@
 // The shortened onboarding's rules (src/components/screens/Onboarding.tsx), pure so vitest covers them.
 
-/** the grade a new learner starts in (Profil → Sozlamalar → Sinf changes it) */
-export const DEFAULT_GRADE = 7;
+/**
+ * The grade a new learner starts in (Profil → Sozlamalar → Sinf changes it). 5, so the first maths lesson is a prepared,
+ * voiced one about everyday numbers; with 7 it was algebra the AI wrote on the spot (testers, 14 Dec 2026).
+ */
+export const DEFAULT_GRADE = 5;
 
 /**
  * Where the first lesson starts: the personal path's current node, else Home. The accessibility screen (/qulaylik) comes

@@ -1,15 +1,15 @@
 "use client";
 // Onboarding, shortened (owner decisions 10–11 Dec 2026, docs/plan/registration/google-only-report.md):
-//   Welcome «Boshlash» → tutor (?s=tutor, v5 docs/design/buddy-v5/Buddy-02-Ustoz-tanlash.html: TutorPick below, CSS in
+//   Welcome «Boshlash» → subject (SubjectPick, one tap: 14 Dec 2026, testers) → tutor (?s=tutor, v5 docs/design/buddy-v5/Buddy-02-Ustoz-tanlash.html: TutorPick below, CSS in
 //   ./welcome-v5.css) → Google sign-in (?s=signin, optional: «Google bilan davom etish» or «Keyinroq») → the first lesson.
-// = 3 taps from Welcome to the lesson. No grade, placement, goal, reminder, name/colour or "yo‘ling tayyor" screens any more:
-// grade 7 (Settings changes it), goal "medium", reminder off at 19:00, colour "brand", "with a parent" on — the progress
+// = 4 taps from Welcome to the lesson, the first lesson of the chosen subject. No grade, placement, goal, reminder, name/colour or "yo‘ling tayyor" screens any more:
+// grade 5 (DEFAULT_GRADE; Settings changes it), goal "medium", reminder off at 19:00, colour "brand", "with a parent" on — the progress
 // profile's own defaults (drizzle/0002_progress_v4.sql), so nothing extra is saved. Nickname: the guest name, or the Google
 // name once signed in.
 // The sign-in step only shows where Google works: on the web, on buddyapp.uz (or the dev mock). In the Android app and
-// wherever Google is "off" the flow is tutor → lesson. The accessibility screen (/qulaylik) comes before the first lesson
+// wherever Google is "off" the flow is subject → tutor → lesson. The accessibility screen (/qulaylik) comes before the first lesson
 // only when an inclusive / hands-free mode is already on; otherwise it stays in Profil → Sozlamalar.
-// Old ?s= steps (grade, goal, …) fall back to the tutor step.
+// Old ?s= steps (grade, goal, …) fall back to the subject step.
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { PrimaryButton } from "@/components/ui/Button";
@@ -21,6 +21,7 @@ import { useMe } from "@/lib/client/me";
 import { googleModeNow, type GoogleMode } from "@/lib/client/auth";
 import { joinedAt } from "@/lib/client/device";
 import { DEFAULT_GRADE, firstLessonHref } from "@/lib/client/onboarding";
+import { currentLessonId, readSubject, START_SUBJECTS, writeSubject, type StartSubject } from "@/lib/client/subject";
 import type { PublicUser } from "@/lib/server/repo";
 import { sx } from "@/i18n/uz-screens";
 import { loadSettings } from "@/lib/a11y/settings";
@@ -32,7 +33,7 @@ import GoogleSignIn from "@/components/auth/GoogleSignIn";
 import { wx } from "@/i18n/uz-v5-welcome";
 import "./welcome-v5.css";
 
-const STEPS = ["tutor", "signin"] as const;
+const STEPS = ["subject", "tutor", "signin"] as const;
 type Step = (typeof STEPS)[number];
 const ORDER: TripoTutor[] = ["lola", "blokbek", "ziyo"];
 
@@ -45,9 +46,9 @@ async function saveUser(body: { nickname: string; grade: number; characterId: st
 export default function Onboarding() {
   const router = useRouter();
   const params = useSearchParams();
-  const raw = params?.get("s") ?? "tutor";
-  const step: Step = (STEPS as readonly string[]).includes(raw) ? (raw as Step) : "tutor";
-  const { user, account, roadmap, loaded, load, setUser } = useMe();
+  const raw = params?.get("s") ?? "subject";
+  const step: Step = (STEPS as readonly string[]).includes(raw) ? (raw as Step) : "subject";
+  const { user, account, loaded, load, setUser } = useMe();
   const hello = useGreeting();
 
   // a new visitor starts on Blokbek (the v5 mockup Buddy-02-Ustoz-tanlash.html shows him picked)
@@ -70,8 +71,19 @@ export default function Onboarding() {
     setTutor(t);
   };
   const back = () => (window.history.length > 1 ? router.back() : router.push("/"));
-  const lessonHref = () => firstLessonHref(useMe.getState().roadmap?.currentId, loadSettings());
-  const signInShown = google !== null && google !== "off";
+  const lessonHref = () => {
+    const me = useMe.getState();
+    return firstLessonHref(currentLessonId(readSubject(), { roadmap: me.roadmap, mastery: me.mastery, grade: me.user?.grade ?? DEFAULT_GRADE }), loadSettings());
+  };
+  const signInShown = google !== null && google !== "off" && !account;
+  const steps = google === null ? null : signInShown ? 3 : 2;
+
+  // the 3D tutor (and three.js) load while the learner is still choosing, so the lesson opens faster. English has its own teacher.
+  useEffect(() => {
+    if (step !== "tutor" || readSubject() === "ingliz") return;
+    const t = setTimeout(() => void import("@/components/characters/glbTutor").then((m) => m.preloadGlb(tutor)).catch(() => {}), 1200);
+    return () => clearTimeout(t);
+  }, [step, tutor]);
 
   // «Davom etish» on the tutor step: the guest is created (or updated) with the tutor + default grade, then sign-in or the lesson
   const finishTutor = async () => {
@@ -83,7 +95,6 @@ export default function Onboarding() {
       joinedAt();
       setUser(u);
       await load(true);
-      void import("@/components/characters/glbTutor").then((m) => m.preloadGlb(tutor)).catch(() => {});
       const mode = google ?? (await googleModeNow());
       if (mode !== "off" && !useMe.getState().account) router.push("/onboarding?s=signin");
       else router.replace(lessonHref());
@@ -104,18 +115,89 @@ export default function Onboarding() {
 
   if (step === "signin") {
     if (!loaded || !user || google === null || google === "off" || account) return <Main className="w5p" aria-busy="true" />;
-    const next = firstLessonHref(roadmap?.currentId, loadSettings());
-    return <GoogleSignIn tutor={v4Tutor(user.characterId)} intent="signup" next={next} back={back} progress={{ i: 2, n: 2 }} onLater={() => router.replace(next)} testId="onb-signin" />;
+    const next = lessonHref();
+    return <GoogleSignIn tutor={v4Tutor(user.characterId)} intent="signup" next={next} back={back} progress={{ i: 3, n: 3 }} onLater={() => router.replace(next)} testId="onb-signin" />;
   }
 
-  return <TutorPick tutor={tutor} setTutor={choose} hello={hello} back={back} next={() => void finishTutor()} steps={google === null ? null : signInShown ? 2 : 1} busy={busy} error={err ? sx.onb.error : null} />;
+  if (step === "subject")
+    return (
+      <SubjectPick
+        back={back}
+        steps={steps}
+        choose={(s) => {
+          writeSubject(s);
+          router.push("/onboarding?s=tutor");
+        }}
+      />
+    );
+
+  return <TutorPick tutor={tutor} setTutor={choose} hello={hello} back={back} next={() => void finishTutor()} steps={steps} busy={busy} error={err ? sx.onb.error : null} />;
+}
+
+/** step 1's cards: the subject's island (as on Welcome and Dunyo) on its own colour */
+const SUBJECT_ART: Record<StartSubject, { src: string; tone: "sand" | "cyan" | "mint" }> = {
+  ingliz: { src: "/v5/islands/ingliz-tili.webp", tone: "mint" },
+  matematika: { src: "/v5/islands/matematika.webp", tone: "cyan" },
+  fizika: { src: "/v5/islands/fizika.webp", tone: "sand" },
+};
+
+/** the back circle + the step bar (none while the number of steps isn't known yet) */
+function StepHead({ back, step, steps }: { back: () => void; step: number; steps: number | null }) {
+  const p = wx.pick;
+  return (
+    <div className="w5p-head">
+      <button type="button" className="w5p-back ui-ring" aria-label={p.back} title={p.back} onClick={back}>
+        <V5Icon name="arrowLeft" size={20} />
+      </button>
+      {steps !== null && (
+        <div className="w5p-bar" role="progressbar" aria-label={p.progress(step, steps)} aria-valuemin={0} aria-valuemax={steps} aria-valuenow={step}>
+          {Array.from({ length: steps }, (_, i) => (
+            <i key={i} className={i < step ? "on" : undefined} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Step 1 — "Nimadan boshlaymiz?": three big subject cards; a tap saves the subject and moves on. */
+function SubjectPick({ choose, back, steps }: { choose: (s: StartSubject) => void; back: () => void; steps: number | null }) {
+  const p = wx.subject;
+  const [ready, setReady] = useState(false); // hydrated (e2e waits for it)
+  useEffect(() => setReady(true), []);
+  return (
+    <Main className="w5p" data-testid="onb-subject" aria-label={p.label} data-ready={ready ? "1" : undefined}>
+      <div className="w5p-col">
+        <StepHead back={back} step={1} steps={steps} />
+        <h1 className="w5p-q">{p.ask}</h1>
+        <div className="w5p-list" role="group" aria-label={p.group}>
+          {START_SUBJECTS.map((id) => (
+            <button key={id} type="button" className="w5p-card w5s-card ui-ring" data-tone={SUBJECT_ART[id].tone} data-testid={`subject-${id}`} onClick={() => choose(id)}>
+              <img className="w5s-isl" src={SUBJECT_ART[id].src} width={92} height={92} alt="" draggable={false} />
+              <span className="w5p-tx">
+                <b>{p[id].name}</b>
+                <span>{p[id].how}</span>
+              </span>
+              <span className="w5s-go" aria-hidden>
+                <Icon5 name="arrowRight" size={20} />
+              </span>
+            </button>
+          ))}
+        </div>
+        <p className="w5p-note">
+          <V5Icon name="info" size={16} />
+          {p.note}
+        </p>
+      </div>
+    </Main>
+  );
 }
 
 /** v5 card colour per tutor (fixed, as in the mockup: Lola sand, Blokbek cyan, Ziyo mint) */
 const PICK_TONE: Record<TripoTutor, "sand" | "cyan" | "mint"> = { lola: "sand", blokbek: "cyan", ziyo: "mint" };
 
 /**
- * Step 1 — "Salom! Kim bilan o‘rganishni xohlaysan?" (Buddy-02-Ustoz-tanlash.html): back circle + step bar (1 of 2), the three
+ * Step 2 — "Salom! Kim bilan o‘rganishni xohlaysan?" (Buddy-02-Ustoz-tanlash.html): back circle + step bar, the three
  * tutor cards (the whole card is a radio; the selected one gets a 3 px ink ring + a black tick; the speaker plays the
  * tutor's hello), the note, and the ONE black pill "Davom etish". Arrow keys move the choice (radio group pattern).
  */
@@ -136,19 +218,7 @@ function TutorPick({ tutor, setTutor, hello, back, next, steps, busy, error }: {
   return (
     <Main className="w5p" data-testid="onb-tutor" aria-label={p.label} data-ready={ready ? "1" : undefined}>
       <div className="w5p-col">
-        <div className="w5p-head">
-          <button type="button" className="w5p-back ui-ring" aria-label={p.back} title={p.back} onClick={back}>
-            <V5Icon name="arrowLeft" size={20} />
-          </button>
-          {/* 2 steps where Google sign-in follows, none where the tutor is the only step (the app, Google off) */}
-          {steps !== null && steps > 1 && (
-            <div className="w5p-bar" role="progressbar" aria-label={p.progress(1, steps)} aria-valuemin={0} aria-valuemax={steps} aria-valuenow={1}>
-              {Array.from({ length: steps }, (_, i) => (
-                <i key={i} className={i === 0 ? "on" : undefined} />
-              ))}
-            </div>
-          )}
-        </div>
+        <StepHead back={back} step={2} steps={steps} />
         <h1 className="w5p-q">{p.ask}</h1>
         <div className="w5p-list" role="radiogroup" aria-label={p.group}>
           {ORDER.map((id, i) => {

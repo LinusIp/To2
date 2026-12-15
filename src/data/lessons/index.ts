@@ -15,6 +15,7 @@ import natAddSub from "./nat-add-sub.json";
 import natMul from "./nat-mul.json";
 import natDiv from "./nat-div.json";
 import natOrderOps from "./nat-order-ops.json";
+import exprEval from "./expr-eval.json";
 import fracAddUnlike from "./frac-add-unlike.json";
 import eqTwoStep from "./eq-two-step.json";
 import pctOfNumber from "./pct-of-number.json";
@@ -50,6 +51,12 @@ export const PATH_SCRIPTS: LessonScript[] = [
   loadLessonScript(natDiv, "nat-div.json"),
   loadLessonScript(natOrderOps, "nat-order-ops.json"),
 ];
+
+/**
+ * Prepared lessons a learner of another grade meets first: expr-eval opens grade 7 ("x" = a box of apples). It used to be
+ * written by the AI while the learner waited (14 Dec 2026).
+ */
+export const EXTRA_SCRIPTS: LessonScript[] = [loadLessonScript(exprEval, "expr-eval.json")];
 
 export const DEMO_SCRIPTS: Record<string, LessonScript> = bySkill([
   loadLessonScript(fracAddUnlike, "frac-add-unlike.json"),
@@ -105,6 +112,7 @@ export const SUBJECT_PATH_SCRIPTS: Record<string, LessonScript[]> = {
 export const LESSON_SCRIPTS: Record<string, LessonScript> = {
   ...bySkill(PATH_SCRIPTS),
   ...DEMO_SCRIPTS,
+  ...bySkill(EXTRA_SCRIPTS),
   ...bySkill(PHYSICS_SCRIPTS),
   ...bySkill(ENGLISH_SCRIPTS),
   ...Object.fromEntries(PRONUNCIATION_SCRIPTS.map((s) => [s.id.replace(/^path-/, ""), s])),

@@ -40,6 +40,18 @@ export const home = {
   beta: "Beta",
   soon: "Tez orada",
   soonLabel: (name: string) => `${name}, tez orada`,
+  /** the first-visit tour (components/home/HomeTour.tsx) */
+  tour: {
+    stops: [
+      { title: "Bugungi darsing", text: "Har kuni shu yerdan boshla. Bitta dars olti daqiqacha davom etadi." },
+      { title: "Fanlar", text: "Fanni bos, uning barcha mavzulari ochiladi. Istalgan payt almashtirsang bo‘ladi." },
+      { title: "Pastdagi tugmalar", text: "Darslar: barcha mavzular. Ustoz: savol berish. Profil: yutuqlaring va sozlamalar." },
+    ],
+    count: (i: number, n: number) => `${i} / ${n}`,
+    next: "Keyingisi",
+    done: "Tushunarli",
+    skip: "O‘tkazib yuborish",
+  },
   /** the "install the web app" card under today's lesson (components/home/InstallCard.tsx) */
   install: {
     title: `${brand.name}’ni ilova qilib o‘rnat`,

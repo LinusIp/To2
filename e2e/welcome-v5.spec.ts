@@ -10,7 +10,7 @@ async function fresh(page: Page, accounts: "on" | "off" = "off") {
   if (accounts === "off") await page.route("**/api/auth/config", (r) => r.fulfill({ json: { google: "off", email: "off" } }));
 }
 
-test("welcome: dragging the knob past halfway opens the tutor picker", async ({ page }) => {
+test("welcome: dragging the knob past halfway opens the onboarding", async ({ page }) => {
   await fresh(page);
   await page.goto("/");
   await expect(page.getByTestId("welcome")).toBeVisible();
@@ -25,7 +25,7 @@ test("welcome: dragging the knob past halfway opens the tutor picker", async ({ 
   await page.mouse.move(b.x + b.width - 20, k.y + k.height / 2, { steps: 6 });
   await page.mouse.up();
   await expect(page).toHaveURL(/\/onboarding/);
-  await expect(page.getByTestId("onb-tutor")).toBeVisible();
+  await expect(page.getByTestId("onb-subject")).toBeVisible();
 });
 
 test("welcome: a short drag slides back and stays; a tap starts", async ({ page }) => {
@@ -40,7 +40,7 @@ test("welcome: a short drag slides back and stays; a tap starts", async ({ page 
   await page.waitForTimeout(400);
   await expect(page).toHaveURL(/\/$/);
   await bar.click();
-  await expect(page.getByTestId("onb-tutor")).toBeVisible();
+  await expect(page.getByTestId("onb-subject")).toBeVisible();
 });
 
 test("welcome: «Menda hisob bor» with Google-only accounts starts Google straight away", async ({ page }) => {
@@ -60,7 +60,7 @@ test("welcome: «Menda hisob bor» shows while accounts are on", async ({ page }
 
 test("tutor picker: one choice, arrow keys, saved to the guest", async ({ page }) => {
   await fresh(page);
-  await page.goto("/onboarding");
+  await page.goto("/onboarding?s=tutor");
   await expect(page.getByTestId("onb-tutor")).toHaveAttribute("data-ready", "1");
   const radios = page.getByRole("radio");
   await expect(radios).toHaveCount(3);
@@ -80,14 +80,14 @@ test("tutor picker: one choice, arrow keys, saved to the guest", async ({ page }
   // the voice button does not change the choice
   await page.getByTestId("pick-lola").getByRole("button", { name: /ovozini eshitish/ }).click();
   await expect(page.getByTestId("pick-ziyo").getByRole("radio")).toHaveAttribute("aria-checked", "true");
-  await page.getByTestId("onb-next").click(); // creates the guest with the chosen tutor (grade 7), then the lesson (Google off here)
+  await page.getByTestId("onb-next").click(); // creates the guest with the chosen tutor (grade 5), then the lesson (Google off here)
   await expect(page).toHaveURL(/\/lesson\/|\/home/);
   const me = await (await page.request.get("/api/user")).json();
   expect(me.user.characterId).toBe("ziyo");
-  expect(me.user.grade).toBe(7);
+  expect(me.user.grade).toBe(5);
 });
 
-for (const [route, id] of [["/", "welcome"], ["/onboarding", "onb-tutor"]] as const)
+for (const [route, id] of [["/", "welcome"], ["/onboarding", "onb-subject"], ["/onboarding?s=tutor", "onb-tutor"]] as const)
   test(`axe: no serious / critical violations on ${route}`, async ({ page }) => {
     await fresh(page, "on");
     await page.route("**/api/auth/config", (r) => r.fulfill({ json: { google: "mock", email: "mock" } }));
@@ -100,7 +100,7 @@ for (const [route, id] of [["/", "welcome"], ["/onboarding", "onb-tutor"]] as co
 // phone feedback (docs/plan/ui-v5/phone-feedback-report.md): the picked tutor is alive and drawn from the full-body render
 test("tutor picker: the chosen tutor wiggles when picked, then breathes; the others stand still", async ({ page }) => {
   await fresh(page);
-  await page.goto("/onboarding");
+  await page.goto("/onboarding?s=tutor");
   await expect(page.getByTestId("onb-tutor")).toHaveAttribute("data-ready", "1");
   const anim = (id: string) => page.getByTestId(`pick-${id}`).locator(".w5p-fig").evaluate((e) => getComputedStyle(e).animationName);
   await expect.poll(() => anim("blokbek")).toContain("w5p-idle");
@@ -117,7 +117,7 @@ test("tutor picker: the chosen tutor wiggles when picked, then breathes; the oth
 test("tutor picker: reduced motion = no idle or wiggle", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await fresh(page);
-  await page.goto("/onboarding");
+  await page.goto("/onboarding?s=tutor");
   await expect(page.getByTestId("onb-tutor")).toHaveAttribute("data-ready", "1");
   expect(await page.getByTestId("pick-blokbek").locator(".w5p-fig").evaluate((e) => getComputedStyle(e).animationName)).toBe("none");
 });

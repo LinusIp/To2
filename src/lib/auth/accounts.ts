@@ -93,7 +93,7 @@ export interface SignupInput {
   displayName: string;
   /** the nickname shown in the app (default: displayName); at most 24 characters are kept */
   nickname?: string;
-  /** null = not asked (Google-only sign-up while CONSENT_EMAIL is off): consent "not_asked", no birth year, grade 7 */
+  /** null = not asked (Google-only sign-up while CONSENT_EMAIL is off): consent "not_asked", no birth year, the default grade */
   age: number | null;
   email: string | null;
   password?: string;
@@ -108,7 +108,7 @@ export type SignupResult =
   | { ok: false; reason: "email-taken" | "google-taken" | "already-account" | "parent-email-needed" | "parent-email-same" };
 
 /** the default grade (the onboarding's default) when the age is not known */
-export const DEFAULT_GRADE = 7;
+export const DEFAULT_GRADE = 5;
 const gradeFromAge = (age: number | null) => (age == null ? DEFAULT_GRADE : Math.min(9, Math.max(5, age - 6)));
 
 export async function signup(db: SqlDb, input: SignupInput, now = Date.now()): Promise<SignupResult> {

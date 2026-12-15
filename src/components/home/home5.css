@@ -129,3 +129,14 @@ html[data-calm] .h5-track i, html[data-calm] .h5-track b { transition: none; }
 .h5-install-acts { display: flex; align-items: center; gap: 6px; margin-top: 10px; }
 .h5-install-go { min-height: 44px; padding: 0 18px; border: 0; border-radius: var(--radius-pill); background: var(--color-teal); color: var(--color-ink); font-family: var(--font-head); font-weight: 600; font-size: 15px; cursor: pointer; }
 .h5-install-later { min-height: 44px; padding: 0 12px; border: 0; background: none; color: var(--color-ink-2); font-weight: 800; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+/* ── the first-visit tour (HomeTour.tsx) ── */
+.h5-tour { position: fixed; inset: 0; z-index: 90; color: var(--color-ink); font-family: var(--font-text); }
+.h5-tour * { box-sizing: border-box; }
+.h5-tour-hole { position: absolute; border-radius: 34px; box-shadow: 0 0 0 3px #fff, 0 0 0 9999px rgba(22, 26, 25, 0.62); }
+.h5-tour-dim { position: absolute; inset: 0; background: rgba(22, 26, 25, 0.62); }
+.h5-tour-card { position: absolute; left: 16px; right: 16px; max-width: 420px; margin: 0 auto; padding: 18px 18px 10px; border-radius: 28px; background: #fff; }
+.h5-tour-n { font-size: 13px; font-weight: 800; color: var(--color-ink-2); }
+.h5-tour-card h2 { margin: 4px 0 0; font-family: var(--font-head); font-weight: 700; font-size: 22px; line-height: 1.15; }
+.h5-tour-card p { margin: 6px 0 14px; font-size: 15px; font-weight: 700; line-height: 1.4; }
+.h5-tour-skip { display: block; width: 100%; min-height: 44px; margin-top: 4px; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--color-ink); font-family: var(--font-head); font-weight: 600; font-size: 15px; cursor: pointer; }

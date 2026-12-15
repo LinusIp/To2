@@ -1,7 +1,7 @@
 // The bundled lesson scripts: inventory, content rules, maths (mathjs + the real answer checker) and board layout.
 import { describe, expect, it } from "vitest";
 import { create, all } from "mathjs";
-import { DEMO_SCRIPTS, ENGLISH_SCRIPTS, LESSON_SCRIPTS, PATH_SCRIPTS, PHYSICS_SCRIPTS, PRONUNCIATION_SCRIPTS, PRONUNCIATION_UNIT_IDS, SUBJECT_PATH_SCRIPTS, demoScriptFor, scriptFor } from "./index";
+import { DEMO_SCRIPTS, ENGLISH_SCRIPTS, EXTRA_SCRIPTS, LESSON_SCRIPTS, PATH_SCRIPTS, PHYSICS_SCRIPTS, PRONUNCIATION_SCRIPTS, PRONUNCIATION_UNIT_IDS, SUBJECT_PATH_SCRIPTS, demoScriptFor, scriptFor } from "./index";
 import { MISCONCEPTIONS, MISCONCEPTION_IDS } from "./misconceptions";
 import { CHOICE_COUNT, SCRIPT_BOARD, TUTOR_NAMES, TUTOR_TOKEN, speechText, withTutor, spokenLines, answerModeOf, feedbackFor, parseLessonScript, validateLessonScript, type AskStep, type LessonScript } from "@/lib/lesson/script";
 import { checkAnswer } from "@/lib/learning/checker";
@@ -23,13 +23,13 @@ const chalkOf = (s: LessonScript): BoardCommand[] => s.steps.flatMap((x) => (x.k
 /** every skill id of the three curricula (maths, Fizika, Ingliz tili) */
 const SKILL_IDS = Object.values(CURRICULA).flatMap((c) => c.skills.map((s) => s.id));
 /** the maths lessons (the maths section below recomputes their answers; physics.test.ts / english.test.ts do the rest) */
-const MATH_SCRIPTS = [...PATH_SCRIPTS, ...Object.values(DEMO_SCRIPTS)];
+const MATH_SCRIPTS = [...PATH_SCRIPTS, ...Object.values(DEMO_SCRIPTS), ...EXTRA_SCRIPTS];
 
 describe("lesson inventory", () => {
   it("has the 5 path lessons in path order and the 4 demo lessons", () => {
     expect(PATH_SCRIPTS.map((s) => s.skillId)).toEqual(["nat-place-value", "nat-add-sub", "nat-mul", "nat-div", "nat-order-ops"]);
     expect(Object.keys(DEMO_SCRIPTS).sort()).toEqual(["eq-two-step", "frac-add-unlike", "geo-area-rect", "pct-of-number"]);
-    expect(Object.keys(LESSON_SCRIPTS)).toHaveLength(23 + PRONUNCIATION_SCRIPTS.length);
+    expect(Object.keys(LESSON_SCRIPTS)).toHaveLength(24 + PRONUNCIATION_SCRIPTS.length);
     expect(PHYSICS_SCRIPTS.map((s) => s.skillId)).toEqual(["fiz-masofa-vaqt", "fiz-tezlik", "fiz-ortacha-tezlik", "fiz-massa", "fiz-kuch"]);
     expect(ENGLISH_SCRIPTS.map((s) => s.skillId)).toEqual([
       "en-alphabet",
@@ -235,6 +235,10 @@ const TRUTH: Record<string, string> = {
   "a-ask-row": "5",
   "a-ask-area": "5 * 3",
   "a-ask-32": "8 * 4",
+  // expr-eval
+  "x-ask-10": "2 * 5",
+  "x-ask-13": "2 * 5 + 3",
+  "x-ask-14": "3 * 4 + 2",
 };
 
 /** Each numeric distractor, reproduced by doing exactly the mistake its misconception names. */
@@ -282,6 +286,11 @@ const MISTAKES: Record<string, string> = {
   "a-ask-area=16": "2 * (5 + 3)", // perimeter
   "a-ask-32=12": "8 + 4",
   "a-ask-32=24": "2 * (8 + 4)", // perimeter
+  "x-ask-10=7": "2 + 5",
+  "x-ask-10=25": "2*10 + 5", // concat-coefficient: 2 | 5
+  "x-ask-13=10": "2 * 5", // forget-constant-term
+  "x-ask-14=12": "3 * 4", // forget-constant-term
+  "x-ask-14=36": "3*10 + 4 + 2", // concat-coefficient: 34 + 2
 };
 
 /** Asks whose answers are words, checked by their own tests below. */

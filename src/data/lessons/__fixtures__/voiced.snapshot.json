@@ -9483,6 +9483,163 @@
    }
   ]
  },
+ "expr-eval": {
+  "id": "path-expr-eval",
+  "skillId": "expr-eval",
+  "title": "Harfiy ifodaning qiymatini topish",
+  "tutorId": "blokbek",
+  "skills": [
+   "expr-eval",
+   "nat-order-ops"
+  ],
+  "steps": [
+   {
+    "kind": "say",
+    "id": "x-hello",
+    "text": "Salom! Matematikadagi harflar qo‘rqinchli emas, hozir olma bilan ko‘rsataman.",
+    "emotion": "happy",
+    "gesture": "wave",
+    "look": "learner"
+   },
+   {
+    "kind": "write",
+    "id": "x-box",
+    "text": "Mana yopiq quti, ichida olma bor. Nechtaligini bilmaymiz, shuning uchun uni iks deb ataymiz."
+   },
+   {
+    "kind": "write",
+    "id": "x-expr",
+    "text": "Bizda ikkita shunday quti va yana uchta olma bor. Qisqacha bunday yozamiz: ikki iks qo‘shuv uch."
+   },
+   {
+    "kind": "say",
+    "id": "x-open",
+    "text": "Endi qutini ochamiz. Har birida beshtadan olma bor ekan, demak iks beshga teng.",
+    "emotion": "excited",
+    "gesture": "point",
+    "look": "board"
+   },
+   {
+    "kind": "ask",
+    "id": "x-ask-10",
+    "text": "Ikkita qutida jami nechta olma bor?",
+    "expect": {
+     "kind": "number",
+     "answer": "10",
+     "prompt": "2 · 5 ="
+    },
+    "answerMode": "type",
+    "skills": [
+     "expr-eval"
+    ],
+    "hints": [
+     "Bitta qutida beshta olma. Ikkinchisida ham beshta.",
+     "Beshta olmaga yana beshta olma qo‘sh."
+    ],
+    "right": "To‘g‘ri, o‘nta olma! Ikki iks, bu ikki marta iks degani.",
+    "wrong": "Deyarli! Ikkala qutidagi olmalarni birga sanab ko‘r.",
+    "distractors": [
+     {
+      "answer": "7",
+      "misconception": "add-instead-of-multiply",
+      "feedback": "Yettita emas. Qutilar ikkita, har birida beshtadan olma: besh va yana besh."
+     },
+     {
+      "answer": "25",
+      "misconception": "concat-coefficient",
+      "feedback": "Ikki va beshni yonma-yon yozmaymiz. Ikki iks, bu ikkita quti: besh va yana besh."
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "x-put",
+    "text": "Ko‘rdingmi, harfning o‘rniga sonni qo‘ydik, xolos. Ikki karra besh, yana uchta olma."
+   },
+   {
+    "kind": "ask",
+    "id": "x-ask-13",
+    "text": "O‘nta olmaga yana uchtasini qo‘shsak, hammasi nechta bo‘ladi?",
+    "expect": {
+     "kind": "number",
+     "answer": "13",
+     "prompt": "10 + 3 ="
+    },
+    "answerMode": "type",
+    "skills": [
+     "expr-eval"
+    ],
+    "hints": [
+     "Qutilarda o‘nta olma bor edi, yonida yana uchta turibdi.",
+     "O‘ndan keyin sana: o‘n bir, o‘n ikki…"
+    ],
+    "right": "Barakalla, o‘n uchta olma!",
+    "wrong": "Hechqisi yo‘q! Qutidagi o‘nta olmaga yonidagi uchtasini qo‘sh.",
+    "distractors": [
+     {
+      "answer": "10",
+      "misconception": "forget-constant-term",
+      "feedback": "O‘nta olma qutilarda edi. Yonidagi uchta olmani ham qo‘shamiz."
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "x-answer",
+    "text": "Javob: iks beshga teng bo‘lsa, ikki iks qo‘shuv uch o‘n uchga teng."
+   },
+   {
+    "kind": "write",
+    "id": "x-pencils",
+    "text": "Endi qalamlar: uchta qutida iks donadan, yonida yana ikkita qalam. Har qutida to‘rttadan bor ekan."
+   },
+   {
+    "kind": "ask",
+    "id": "x-ask-14",
+    "text": "Hammasi bo‘lib nechta qalam bor?",
+    "expect": {
+     "kind": "number",
+     "answer": "14",
+     "prompt": "3x + 2 ="
+    },
+    "answerMode": "type",
+    "skills": [
+     "expr-eval",
+     "nat-order-ops"
+    ],
+    "hints": [
+     "Avval qutilardagi qalamlarni topamiz: uchta quti, har birida to‘rttadan.",
+     "Qutilarda o‘n ikkita qalam bor. Yonidagi ikkitasini ham qo‘sh."
+    ],
+    "right": "Zo‘r, o‘n to‘rtta! Harfning o‘rniga sonni o‘zing qo‘yding.",
+    "wrong": "Deyarli! Avval uchta qutidagi qalamlarni sana, keyin yonidagi ikkitasini qo‘sh.",
+    "distractors": [
+     {
+      "answer": "12",
+      "misconception": "forget-constant-term",
+      "feedback": "O‘n ikkita qalam qutilarda. Yonidagi ikkita qalamni ham qo‘shamiz."
+     },
+     {
+      "answer": "36",
+      "misconception": "concat-coefficient",
+      "feedback": "Uch va to‘rtni yonma-yon yozmaymiz. Uchta quti, har birida to‘rttadan: uch karra to‘rt."
+     }
+    ]
+   },
+   {
+    "kind": "write",
+    "id": "x-check"
+   },
+   {
+    "kind": "say",
+    "id": "x-bye",
+    "text": "Esingda tut: harf, bu ichida son yashiringan quti. Qutini ochsang, hammasi oson!",
+    "emotion": "excited",
+    "gesture": "celebrate",
+    "look": "learner"
+   }
+  ]
+ },
  "fiz-kuch": {
   "id": "path-fiz-kuch",
   "skillId": "fiz-kuch",

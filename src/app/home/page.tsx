@@ -23,6 +23,8 @@ import { LESSON_MINUTES } from "@/lib/learning/tower";
 import { useMe } from "@/lib/client/me";
 import { getProgress } from "@/lib/progress/client";
 import { home as S, num, uzText } from "@/i18n/uz-v5-home";
+import { currentLessonId, readSubject, type StartSubject } from "@/lib/client/subject";
+import HomeTour from "@/components/home/HomeTour";
 import InstallCard from "@/components/home/InstallCard";
 
 /** island cut-outs from the mockup (public/v5/home); a subject without its own uses the grey "coming soon" island */
@@ -51,14 +53,21 @@ export default function HomePage() {
     void getProgress().then((s) => s && setPlanDone(s.today.planDone));
   }, [load, router]);
 
-  const maths = useMemo(() => topoOrder(subjectSkills("matematika")), []);
-  const cur = roadmap?.nodes.find((n) => n.id === roadmap.currentId);
+  // "today" is a lesson of the learner's subject: picked in the onboarding, or the one they last opened on Darslar
+  const [subject, setSubject] = useState<StartSubject>("matematika");
+  useEffect(() => setSubject(readSubject()), []);
+  const subjectList = useMemo(() => topoOrder(subjectSkills(subject)), [subject]);
+  const cur = useMemo(() => {
+    const id = user && currentLessonId(subject, { roadmap, mastery, grade: user.grade });
+    const s = id ? subjectList.find((x) => x.id === id) : undefined;
+    return s && { id: s.id, section: s.section, title: s.title_uz, started: !!roadmap?.nodes.find((n) => n.id === s.id)?.started };
+  }, [user, subject, roadmap, mastery, subjectList]);
   // the current lesson's number inside its unit ("Geometriya · 3-dars")
   const lessonNo = useMemo(() => {
     if (!cur) return 1;
-    const list = maths.filter((s) => s.section === cur.section);
+    const list = subjectList.filter((s) => s.section === cur.section);
     return Math.max(1, list.findIndex((s) => s.id === cur.id) + 1);
-  }, [cur, maths]);
+  }, [cur, subjectList]);
   const curStarted = !!cur && ((mastery[cur.id] ?? 0) > 0 || cur.started);
 
   // the worlds: open subjects first, then the coming-soon ones; the bento stays full (an even number of cards)
@@ -162,6 +171,8 @@ export default function HomePage() {
           })}
         </div>
       </section>
+
+      {loaded && user && <HomeTour />}
     </div>
   );
 }

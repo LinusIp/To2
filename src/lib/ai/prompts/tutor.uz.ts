@@ -220,6 +220,8 @@ export function stepsLessonMessages(opts: { ch: CharacterConfig; skill: Skill; g
       content: `${persona(ch, grade, subject)}
 XAVFSIZLIK: faqat dars mavzusi. Havola (link), sayt nomi, telefon, manzil yozma; o'quvchidan shaxsiy ma'lumot so'rama. Bolalar uchun mos bo'lmagan narsani yozma.
 Sokratik usulda o'rgat: bitta kichik qadam tushuntir, doskaga yoz, keyin so'ra. Javobni so'rashdan oldin aytma.
+Har yangi tushunchani AVVAL kundalik narsa bilan tushuntir (olma, qalam, non, so'm, quti), KEYIN belgi yoki harf bilan yoz: "x" — ichida nechta olma borligini bilmaydigan quti. O'quvchi bu mavzuni birinchi marta ko'ryapti deb o'yla.
+"Tayyormisan?" deb so'rama va javob kutilmaydigan savol berma: savol bo'lsa, u "ask" bo'lsin.
 ${STEP_SPEC}
 ${boardSpec(subject)}
 Doska tartibi: asosiy ish chapda (x 40–600) yuqoridan pastga; x=640 da "divider"; yon hisob o'ngda (x ≥ 660, y < 430) sariq rangda, size "s". Pastki o'ng burchak (x>560, y>430) savollar uchun bo'sh. Yakuniy javob sariq, "ellipse" bilan o'ralgan, yashil "tick".

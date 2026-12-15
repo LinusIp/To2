@@ -9,6 +9,7 @@ import type { LessonScript, Step } from "./script";
 import { boardOnlyStage, boardOnlyWrite } from "./boardOnly";
 import {
   BEAT_MS,
+  asksReady,
   beatBefore,
   CHECK_LINE,
   chalkSchedule,
@@ -25,6 +26,7 @@ import {
   type RunnerSpeech,
   type RunnerStage,
   type RunnerState,
+  THINK_BEAT_MS,
   WIPE_BEAT_MS,
 } from "./runner";
 
@@ -1603,6 +1605,43 @@ describe("runner: teacher pace (English lessons, 12 Dec 2026)", () => {
       ASK,
     ];
     expect(steps.map((_, i) => beatBefore(steps, i))).toEqual([0, BEAT_MS, 0, WIPE_BEAT_MS, 0, 0, BEAT_MS]);
+  });
+
+  it("leaves time to think after a question asked in passing, but not after «Tayyormisan?» (that one waits for the learner)", () => {
+    const steps: Step[] = [
+      { kind: "say", id: "a", text: "Nega harf yozamiz?" },
+      { kind: "say", id: "b", text: "Chunki sonni bilmaymiz. Tayyormisan?" },
+      { kind: "say", id: "c", text: "Ketdik!" },
+    ];
+    expect(steps.map((_, i) => beatBefore(steps, i))).toEqual([0, THINK_BEAT_MS, BEAT_MS]);
+    expect(steps.map(asksReady)).toEqual([false, true, false]);
+    expect(asksReady({ kind: "say", id: "d", text: "Sen tayyorsan." })).toBe(false);
+  });
+
+  it("«Tayyormisan?» waits until the learner answers, and never without confirmReady", async () => {
+    const lesson = () => script([{ kind: "say", id: "a", text: "Men aytaman, sen takrorlaysan, tayyormisan?" }, { kind: "say", id: "b", text: "Ketdik!" }]);
+    const f = fake();
+    const run = runLesson(lesson(), f.stage, f.io, { teacherPace: true, confirmReady: true });
+    await until(run, (s) => !!s.awaitingReady);
+    for (let i = 0; i < 50; i++) await tick();
+    expect(f.log.filter((l) => l.startsWith("say:main:"))).toHaveLength(1); // still waiting
+    run.next();
+    await run.done;
+    expect(f.log.filter((l) => l.startsWith("say:main:")).map((l) => l.slice(9))).toEqual(["Men aytaman, sen takrorlaysan, tayyormisan?", "Ketdik!"]);
+    expect(run.state().awaitingReady).toBe(false);
+    const g = fake();
+    await runLesson(lesson(), g.stage, g.io, {}).done; // returns on its own
+  });
+
+  it("stopping the lesson, or skipping on, while it waits for «Tayyorman!» does not hang", async () => {
+    for (const act of ["stop", "skip"] as const) {
+      const f = fake();
+      const run = runLesson(script([{ kind: "say", id: "a", text: "Tayyormisan?" }, { kind: "say", id: "b", text: "Ketdik!" }]), f.stage, f.io, { confirmReady: true });
+      await until(run, (s) => !!s.awaitingReady);
+      run[act]();
+      await run.done;
+      expect(f.log.some((l) => l.includes("Ketdik")), act).toBe(act === "skip");
+    }
   });
 
   it("waits the beat between two lines only with teacherPace", async () => {

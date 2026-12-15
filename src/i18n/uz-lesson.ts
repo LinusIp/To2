@@ -84,6 +84,8 @@ export const lessonUz = {
   right: "To‘g‘ri!",
   rightDetail: (xp: number, combo: number) => [xp > 0 ? `+${xp} XP` : null, combo >= 1 ? `${combo} ta ketma-ket` : null].filter(Boolean).join(" · ") || "Barakalla!",
   next: "Davom etish",
+  /** the learner's answer to the tutor's «Tayyormisan?» */
+  ready: "Tayyorman!",
   exitTitle: "Darsni to‘xtatasanmi?",
   exitBody: (tutor: string) => `${tutor} shu joyni eslab qoladi. Keyin aynan shu qadamdan davom etasan.`,
   stay: "Davom etish",

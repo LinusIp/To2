@@ -244,6 +244,8 @@ export interface RunnerState {
   ask: { step: AskStep; mode: AnswerMode; misses: number; hint: string | null; canShowAnswer: boolean } | null;
   /** waiting for run.next() after a right answer (opts.confirmRight) */
   awaitingNext: boolean;
+  /** the tutor asked «Tayyormisan?»: waiting for the learner's run.next() (opts.confirmReady) */
+  awaitingReady?: boolean;
   /** 1 = an interruption answer is playing / being asked about */
   depth: 0 | 1;
   /** soft pause (exit dialog, app hidden) */
@@ -305,6 +307,11 @@ export interface RunnerOptions {
   calm?: boolean;
   /** wait for run.next() ("Davom etish") after a right answer (default false: move on after `right` is said) */
   confirmRight?: boolean;
+  /**
+   * After a line that asks «Tayyormisan?» the lesson waits for run.next() («Tayyorman!») instead of carrying on
+   * (tester, 14 Dec 2026: "it asks 'Are you ready?' then, without waiting even a second, 'Let's go!'"). Default false.
+   */
+  confirmReady?: boolean;
   /** misses before "Ko'rsatib ber" is offered (CLAUDE.md §10 rule 6: 2) */
   showAnswerAfter?: number;
   /** voice first, chalk this much later (CLAUDE.md §5b rule 6) */
@@ -428,9 +435,17 @@ export function chalkSchedule(cmds: readonly BoardCommand[], audioMs: number, na
 export const STAY_AT_BOARD_MS = 1500;
 
 /** teacher pace: the breath between two spoken lines (a teacher never starts the next sentence the instant one ends) */
-export const BEAT_MS = 350;
+export const BEAT_MS = 600;
 /** teacher pace: before a line that wipes the board, so the wipe never lands on the end of the last thought */
-export const WIPE_BEAT_MS = 650;
+export const WIPE_BEAT_MS = 900;
+/** teacher pace: after a question the tutor asks in passing (no answer tiles): time to think about it */
+export const THINK_BEAT_MS = 1800;
+
+/** the line asks the learner whether they are ready: «Tayyormisan?» / «tayyormiz?» */
+const READY_QUESTION = /(^|[^\p{L}])tayyormi(san|siz)?\s*\?/iu;
+export function asksReady(step: Step | undefined): boolean {
+  return !!step && (step.kind === "say" || step.kind === "write") && READY_QUESTION.test(step.text ?? "");
+}
 
 /** teacher pace: the pause before step `i` (0 = none: the first step, after a pause step, or a silent write) */
 export function beatBefore(steps: readonly Step[], i: number): number {
@@ -439,6 +454,7 @@ export function beatBefore(steps: readonly Step[], i: number): number {
   if (!st || !prev || st.kind === "pause" || prev.kind === "pause") return 0;
   const speaks = st.kind === "ask" || st.kind === "converse" || !!st.text?.trim();
   if (!speaks) return 0; // an answer's silent chalk follows the reaction straight away
+  if ((prev.kind === "say" || prev.kind === "write") && !asksReady(prev) && /\?\s*$/.test(prev.text ?? "")) return THINK_BEAT_MS;
   const wipes = (st.kind === "say" || st.kind === "write") && (st.chalk ?? []).some(isWipe);
   return wipes ? WIPE_BEAT_MS : BEAT_MS;
 }
@@ -784,10 +800,11 @@ class Runner<P> implements LessonRun {
             }
           }
           const i = this.idx;
-          this.set({ index: i, ask: null, awaitingNext: false });
+          this.set({ index: i, ask: null, awaitingNext: false, awaitingReady: false });
           this.emit({ type: "step", index: i, step: steps[i] });
           this.io.save?.({ scriptId: this.script.id, skillId: this.script.skillId, index: i, xp: this.s.xp, at: Date.now() });
           await this.runStep(i, g);
+          if (this.opts.confirmReady && asksReady(steps[i])) await this.waitReady(g);
           ran = true;
           if (g === this.gen) {
             this.idx = i + 1;
@@ -858,6 +875,17 @@ class Runner<P> implements LessonRun {
       case "converse":
         return this.converse(step, g);
     }
+  }
+
+  /** «Tayyormisan?» was said: nothing moves until the learner taps «Tayyorman!» (next()), or the step is taken away */
+  private async waitReady(g: number) {
+    await this.gate(g);
+    const w = (this.nextW = waiter<void>());
+    this.set({ awaitingReady: true, activity: "waiting" });
+    await w.promise;
+    if (this.nextW === w) this.nextW = null;
+    this.set({ awaitingReady: false });
+    await this.gate(g);
   }
 
   private gesture(name: GestureName) {
