@@ -286,3 +286,36 @@ for (const [id, name, skill] of [
     expect(greeting).not.toContain("{tutor}");
   });
 }
+
+// Nothing told the server a v4 lesson had ended (15 Dec 2026): no «Birinchi dars» badge, no finish bonus, no counts.
+// The checkpoint starts each lesson at its last line.
+for (const [skill, last] of [
+  ["en-alphabet", 27],
+  ["nat-place-value", 12],
+] as const) {
+  test(`finishing ${skill} is recorded: lessons finished, +20 XP once, the daily activity`, async ({ page }) => {
+    await guest(page);
+    await page.addInitScript(
+      ([s, index]) => {
+        const id = `path-${s}`;
+        if (!sessionStorage.getItem("e2e-seeded")) localStorage.setItem(`to2:stage-lesson:${id}`, JSON.stringify({ scriptId: id, index, at: Date.now() }));
+        sessionStorage.setItem("e2e-seeded", "1");
+      },
+      [skill, last] as const,
+    );
+    const me = async () => (await (await page.request.get("/api/user")).json()) as { user: { xp: number }; lessonsFinished: number };
+    expect((await me()).lessonsFinished).toBe(0);
+    await page.goto(`/lesson/${skill}?speed=4`);
+    await start(page);
+    await expect(lesson(page)).toHaveAttribute("data-panel", "done", { timeout: 90_000 });
+    await expect.poll(async () => (await me()).lessonsFinished, { timeout: 15_000 }).toBe(1);
+    expect((await me()).user.xp).toBe(20);
+    await expect(page.getByText("Barakalla! +20 XP")).toBeVisible();
+    // a second "finished" for the same visit gives nothing
+    expect(await (await page.request.post("/api/lesson", { data: { skillId: skill, finished: true } })).json()).toMatchObject({ xp: 0 });
+    expect((await me()).user.xp).toBe(20);
+    // the badge on Progress is earned
+    const p = (await (await page.request.get("/api/progress")).json()) as { snapshot: { today: { lessons: number } } };
+    expect(p.snapshot.today.lessons).toBe(1);
+  });
+}

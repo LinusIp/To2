@@ -206,12 +206,13 @@ export async function finishLessonRow(userId: string, skillId: string) {
     .where(and(eq(schema.lessons.userId, userId), eq(schema.lessons.skillId, skillId)))
     .orderBy(desc(schema.lessons.startedAt))
     .limit(1);
-  if (row && !row.finishedAt) {
-    const now = Date.now();
-    await db.update(schema.lessons).set({ finishedAt: now }).where(eq(schema.lessons.id, row.id));
-    await safely("lesson", (d) => noteActivity(d, userId, { lesson: true, key: `lesson:${row.id}` }, now)); // daily lessons + badges
-  }
-  return !!row && !row.finishedAt;
+  if (row?.finishedAt) return false;
+  const now = Date.now();
+  const id = row?.id ?? crypto.randomUUID();
+  if (row) await db.update(schema.lessons).set({ finishedAt: now }).where(eq(schema.lessons.id, id));
+  else await db.insert(schema.lessons).values({ id, userId, skillId, startedAt: now, finishedAt: now }); // its start never arrived
+  await safely("lesson", (d) => noteActivity(d, userId, { lesson: true, key: `lesson:${id}` }, now)); // daily lessons + badges
+  return true;
 }
 
 export async function lessonsFinished(userId: string): Promise<number> {

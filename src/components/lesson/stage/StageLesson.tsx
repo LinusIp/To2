@@ -37,6 +37,7 @@ import { answeringNow as canAnswerNow, createVoiceAsk, type ListenView, type Voi
 import { errorView } from "./voiceError";
 import { ALL_FILLER_LINES } from "@/lib/lesson/fillers";
 import { xpFor } from "@/lib/learning/mastery";
+import { logLessonFinish, logLessonStart } from "@/lib/lesson/lessonLog";
 import { useLessonView } from "@/lib/lesson/viewPrefs";
 import { enterFullscreen, exitFullscreen, fullscreenElement, fullscreenSupported, isPortraitPhone, lockLandscape, onFullscreenChange, unlockOrientation } from "@/lib/client/fullscreen";
 
@@ -305,6 +306,10 @@ export default function StageLesson({
   /** "Darsni boshidan" restarts the run from step 1 */
   const [runKey, setRunKey] = useState(0);
   const [doneSeen, setDoneSeen] = useState(false);
+  /** the finish bonus on the end screen: what the server gave (0 when this lesson was already finished since it was opened) */
+  const [bonus, setBonus] = useState(20);
+  /** the lesson whose opening was reported (once per visit, not per restart) */
+  const opened = useRef<string | null>(null);
   /** English: what the tutor heard on the current pronunciation ask; a conversation in progress */
   const [heard, setHeard] = useState<PronCheck | null>(null);
   const [talking, setTalking] = useState(false);
@@ -429,7 +434,14 @@ export default function StageLesson({
             setTiles((t) => ({ ...t, wrong: [...t.wrong, ev.given] }));
             setLastWrong(ev.given);
           }
-        } else if (ev.type === "done") void load(true);
+        } else if (ev.type === "done") {
+          // a stream that broke off is not a finished lesson (panel "broken")
+          if (streamBroken) return void load(true);
+          void logLessonFinish(script.skillId).then((xp) => {
+            if (xp !== null) setBonus(xp);
+            void load(true);
+          });
+        }
       },
     };
     let from = resumeIndex(script, cps.load(script.id));
@@ -446,6 +458,10 @@ export default function StageLesson({
     // English (the one English teacher): teacher pace — a breath between lines, his reaction is never cut (runner.ts)
     const r = runLesson(script, voiced, io, { calm: calmRef.current, from, confirmRight: true, tutorId: who, tutorName: cast?.name, fillers: true, teacherPace: true, confirmReady: true });
     setRun(r);
+    if (given && opened.current !== script.id) {
+      opened.current = script.id;
+      void logLessonStart(script.skillId);
+    }
     (window as unknown as { __lesson?: LessonRun }).__lesson = r;
     return () => {
       r.stop();
@@ -1020,7 +1036,7 @@ export default function StageLesson({
       {panel === "done" && !doneSeen && (
         <SuccessScreen
           title={L.doneTitle}
-          subtitle={L.doneSub(st.xp + 20)}
+          subtitle={L.doneSub(st.xp + bonus)}
           characterId={tutorId}
           art={cast?.art.cheer}
           primary={{ label: practiceHref ? L.toPractice : L.toMap, href: practiceHref ?? backHref }}
