@@ -11,6 +11,7 @@ import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } f
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { accountsOn, emailOn, startGoogle } from "@/lib/client/auth";
+import { inAppBrowserNow } from "@/lib/client/inAppBrowser";
 import { toast } from "@/components/ui/Toast";
 import { ax } from "@/i18n/uz-auth";
 import { applyGround } from "@/lib/client/ground";
@@ -42,7 +43,8 @@ export default function Start() {
       if (!alive || hold) return;
       if (u) router.replace("/home");
       else {
-        setLogin(!on ? null : mail ? "email" : "google");
+        // inside Instagram & co. Google refuses: /kirish explains how to open a real browser
+        setLogin(!on ? null : mail || inAppBrowserNow() ? "email" : "google");
         setPhase("welcome");
       }
     });
@@ -56,7 +58,7 @@ export default function Start() {
   return <Welcome login={login} />;
 }
 
-/** how «Menda hisob bor» signs in: straight to Google, the /kirish page (email), or not offered */
+/** how «Menda hisob bor» signs in: straight to Google, the /kirish page (email, or Instagram's browser), or not offered */
 type LoginKind = "google" | "email" | null;
 
 export function Splash() {

@@ -2,6 +2,8 @@
 // Client side of accounts: calls to /api/auth/*, the per-device install id, the Android-app check, and when to show the
 // "Yutuqlaringni saqlaymizmi?" card. No secrets here: the session is an HttpOnly cookie the page never sees.
 import type { MergeSummary } from "@/lib/auth/merge";
+import { ax } from "@/i18n/uz-auth";
+import { inAppBrowserNow } from "./inAppBrowser";
 
 const INSTALL_KEY = "to2-install";
 
@@ -91,6 +93,8 @@ export async function emailOn(): Promise<boolean> {
  * the URL it returns. age / displayName / parentEmail are only read while the consent email is on.
  */
 export async function startGoogle(body: { intent: "signup" | "login"; next?: string; age?: number; displayName?: string; parentEmail?: string | null }): Promise<AuthResult<{ url: string }>> {
+  // Instagram & co.: Google would show its own error page, so say it here (the sign-in screen shows <OpenInBrowser>)
+  if (inAppBrowserNow()) return { ok: false, error: ax.google.inApp.short, code: "in-app", status: 0 };
   const r = await authCall<{ url: string }>("/api/auth/google/start", body);
   if (r.ok) window.location.assign(r.url);
   return r;

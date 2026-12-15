@@ -53,6 +53,19 @@ export const ax = {
     progress: (i: number, n: number) => `${i}-qadam, jami ${n}`,
     newWelcome: (name: string) => `Profil tayyor, ${name}!`,
     newSub: "Yutuqlaring endi saqlanadi.",
+    /** inside Instagram's built-in browser, where Google refuses to sign in (components/auth/OpenInBrowser.tsx) */
+    inApp: {
+      title: "Kirish uchun brauzerda och",
+      why: "Bu ilova ichida Google bilan kirib bo‘lmaydi.",
+      steps: (ios: boolean) => `Yuqoridagi ${ios ? "⋯" : "⋮"} tugmasini bos va «Brauzerda ochish»ni tanla. Keyin Google bilan kir.`,
+      progressStays: "Bu yerda yig‘gan XP’ing yangi brauzerga o‘tmaydi, shu yerda qoladi.",
+      open: "Brauzerda ochish",
+      copy: "Havolani nusxalash",
+      later: "Kirmasdan davom etish",
+      copied: "Nusxa olindi",
+      paste: (ios: boolean) => `Endi ${ios ? "Safari" : "Chrome"}’ni ochib, havolani qo‘y.`,
+      short: "Bu ilova ichida Google bilan kirib bo‘lmaydi. Buddy’ni Chrome yoki Safari’da och.",
+    },
     webOnly: "Hisobga Google bilan kirish buddyapp.uz saytida ishlaydi.",
   },
   // accounts switched off (production without an email provider)

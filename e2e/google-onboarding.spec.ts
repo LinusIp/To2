@@ -200,3 +200,36 @@ for (const [route, id] of [["/onboarding?s=signin", "onb-signin"], ["/profil-yar
     const res = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
     expect(res.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id)).toEqual([]);
   });
+
+// Google refuses to sign in inside Instagram's built-in browser (Instagram ad, 15 Dec 2026): the way out instead of the button
+const IG = {
+  android: "Mozilla/5.0 (Linux; Android 14; SM-A155F Build/UP1A; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/141.0.0.0 Mobile Safari/537.36 Instagram 400.0.0.30.109 Android",
+  iphone: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/22B83 Instagram 400.0.0.30.109 (iPhone15,2; iOS 18_1)",
+};
+for (const [phone, userAgent] of Object.entries(IG)) {
+  test.describe(`inside Instagram (${phone})`, () => {
+    test.use({ userAgent });
+    test("sign-in offers the phone's own browser, «Keyinroq» still opens the lesson", async ({ page }, info) => {
+      await prep(page);
+      await toTutor(page, { n: 0 });
+      await page.getByTestId("onb-next").click();
+      await expect(page.getByTestId("open-in-browser")).toBeVisible();
+      await expect(page.getByTestId("auth-google")).toHaveCount(0);
+      await expect(page.getByTestId("open-in-browser-xp")).toHaveCount(0); // nothing to lose yet
+      const go = page.getByTestId("open-in-browser-go");
+      if (phone === "android") await expect(go).toHaveAttribute("href", /^intent:\/\/[^/]+\/kirish#Intent;scheme=https;/);
+      else await expect(go).toHaveCount(0);
+      await expect(page.getByTestId("open-in-browser-copy")).toBeInViewport();
+      await expect(page.getByTestId("auth-later")).toBeInViewport();
+      await page.screenshot({ path: info.outputPath(`instagram-${phone}.png`) });
+      await page.getByTestId("auth-later").click();
+      await expect(page).toHaveURL(/\/lesson\/[\w-]+$/);
+    });
+    test("«Menda hisob bor» goes to the sign-in page, not to Google", async ({ page }) => {
+      await page.goto("/");
+      await page.getByTestId("splash-login").click();
+      await expect(page).toHaveURL(/\/kirish/);
+      await expect(page.getByTestId("open-in-browser")).toBeVisible();
+    });
+  });
+}

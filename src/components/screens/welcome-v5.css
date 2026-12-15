@@ -179,6 +179,9 @@ html[data-calm] :is(.w5-swipe .w5-knob, .w5-swipe .w5-trail, .w5p-card, .w5p-bac
 .w5g-mark { display: grid; place-items: center; flex: none; width: var(--spacing-btn-end); height: var(--spacing-btn-end); border-radius: var(--radius-pill); background: #fff; }
 .w5g-google:disabled .w5g-mark { background: #fff; opacity: 0.7; }
 .w5g-later { display: block; width: 100%; min-height: 48px; margin-top: 8px; border: 0; padding: 0 12px; border-radius: var(--radius-pill); background: transparent; color: var(--color-ink); font-family: var(--font-head); font-weight: 600; font-size: 17px; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.w5g-steps { margin: 0 6px 12px; font-size: 15px; font-weight: 800; line-height: 1.4; color: var(--color-ink); }
+.w5g-open { justify-content: center; text-align: center; }
+.w5g-link { margin: 8px 6px 0; min-height: 20px; text-align: center; font-size: 14px; font-weight: 800; color: var(--color-ink-2); overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
 .w5g-terms { margin: 10px 4px 0; text-align: center; font-size: 12px; font-weight: 700; line-height: 1.4; color: var(--color-ink-2); }
 .w5g-terms a { color: var(--color-ink); font-weight: 900; text-decoration: underline; }
 @media (max-height: 700px) {

@@ -4,7 +4,7 @@
 // that goes on as a guest. Look: docs/design/buddy-v5/Buddy-02-Ustoz-tanlash.html (the .w5p frame, back circle + step
 // bar), CSS in src/components/screens/welcome-v5.css (.w5g-*).
 // Used by the onboarding (after the tutor step), /profil-yarat (the Profil and lesson-end save cards) and /kirish
-// («Menda hisob bor»). Google is web-only: callers never show it in the Android app or while Google is "off".
+// («Menda hisob bor»). Inside Instagram's built-in browser the button is replaced by <OpenInBrowser>. Google is web-only: callers never show it in the Android app or while Google is "off".
 import { useState } from "react";
 import Link from "next/link";
 import { V5Icon } from "@/components/screens/v5icons";
@@ -12,6 +12,9 @@ import { V5_TUTOR_TONE, v5Stand } from "@/components/v5-tutor/art";
 import type { TripoTutor } from "@/components/screens/art";
 import { Main } from "@/components/ui/Landmark";
 import { startGoogle } from "@/lib/client/auth";
+import { inAppBrowserNow } from "@/lib/client/inAppBrowser";
+import { useMe } from "@/lib/client/me";
+import OpenInBrowser from "./OpenInBrowser";
 import { GoogleMark } from "./Fields";
 import { ax } from "@/i18n/uz-auth";
 import "@/components/screens/welcome-v5.css";
@@ -35,6 +38,9 @@ export default function GoogleSignIn({ tutor, intent, next, onLater, back, progr
   const g = ax.google;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(initialError);
+  // every caller renders this after its own client-side checks, never on the server: no hydration mismatch
+  const [inside] = useState(inAppBrowserNow);
+  const xp = useMe((s) => s.user?.xp ?? 0);
   async function go() {
     if (busy) return;
     setBusy(true);
@@ -66,11 +72,11 @@ export default function GoogleSignIn({ tutor, intent, next, onLater, back, progr
           <img src={v5Stand(tutor)} height={572} alt="" draggable={false} />
         </div>
         <h1 id="w5g-title" className="w5p-q w5g-q">
-          {intent === "login" ? g.loginTitle : g.title}
+          {inside ? g.inApp.title : intent === "login" ? g.loginTitle : g.title}
         </h1>
         <p className="w5g-why">
           <V5Icon name="info" size={16} />
-          {g.why}
+          {inside ? g.inApp.why : g.why}
         </p>
         <div className="w5p-foot w5g-foot">
           {error && (
@@ -78,15 +84,19 @@ export default function GoogleSignIn({ tutor, intent, next, onLater, back, progr
               {error}
             </p>
           )}
-          <button type="button" className="v5-btn block ui-ring w5g-google" onClick={() => void go()} disabled={busy} aria-busy={busy || undefined} data-testid="auth-google">
-            <span className="w5g-mark" aria-hidden>
-              <GoogleMark />
-            </span>
-            <span className="min-w-0 truncate">{ax.create.google}</span>
-          </button>
+          {inside ? (
+            <OpenInBrowser browser={inside} xp={xp} />
+          ) : (
+            <button type="button" className="v5-btn block ui-ring w5g-google" onClick={() => void go()} disabled={busy} aria-busy={busy || undefined} data-testid="auth-google">
+              <span className="w5g-mark" aria-hidden>
+                <GoogleMark />
+              </span>
+              <span className="min-w-0 truncate">{ax.create.google}</span>
+            </button>
+          )}
           {onLater && (
             <button type="button" className="w5g-later ui-ring" onClick={onLater} disabled={busy} data-testid="auth-later">
-              {g.later}
+              {inside ? g.inApp.later : g.later}
             </button>
           )}
           <p className="w5g-terms">
