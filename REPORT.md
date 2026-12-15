@@ -2416,4 +2416,4 @@ Branch `worktree-agent-aac15f0da3e73f7a3` (base `claude/start-3e8a21`, merged up
 - Runner: waits for «Tayyorman!» after «Tayyormisan?»; longer pause after other questions; same pace in every subject.
 - Dunyo: three-stop first-visit tour with a skip button; today's lesson and the Darslar tab follow the chosen subject.
 - Checked: 1876 unit tests, 27 phone-size browser checks, and the live start flow for English and maths as a new guest. Not checked: a real phone, the full 3D lesson specs.
-- expr-eval voiced for Ziyo, Lola and Blokbek (owner approved ≤ 8,200 credits; ≈ 7,944 spent, 66 of 66 lines stored: explanations, questions, praise, mistake feedback). Open: its hints and shown solutions (26 lines, ≈ 2,013 credits) are voiced live on first use.
+- expr-eval voiced for Ziyo, Lola and Blokbek in full: all 93 lines stored, ≈ 9,957 credits in two owner-approved runs (66 main lines ≈ 7,944, then 26 hints and solutions ≈ 2,013).
