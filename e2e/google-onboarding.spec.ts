@@ -209,21 +209,28 @@ const IG = {
 for (const [phone, userAgent] of Object.entries(IG)) {
   test.describe(`inside Instagram (${phone})`, () => {
     test.use({ userAgent });
-    test("sign-in offers the phone's own browser, «Keyinroq» still opens the lesson", async ({ page }, info) => {
+    test("no sign-in step: tutor → the first lesson", async ({ page }) => {
       await prep(page);
       await toTutor(page, { n: 0 });
+      await expect(page.getByRole("progressbar")).toHaveAttribute("aria-valuemax", "2");
       await page.getByTestId("onb-next").click();
+      await expect(page).toHaveURL(/\/lesson\/[\w-]+$/);
+      await page.goto("/onboarding?s=signin"); // an old link: straight to the lesson too
+      await expect(page).toHaveURL(/\/lesson\/[\w-]+$/);
+    });
+    test("Profil → save: the phone's own browser instead of Google, or going on without signing in", async ({ page }) => {
+      await prep(page);
+      await page.request.post("/api/user", { data: { nickname: "Mehmon", grade: 5, characterId: "ziyo" } });
+      await page.goto("/profil-yarat?next=/profile");
       await expect(page.getByTestId("open-in-browser")).toBeVisible();
       await expect(page.getByTestId("auth-google")).toHaveCount(0);
-      await expect(page.getByTestId("open-in-browser-xp")).toHaveCount(0); // nothing to lose yet
       const go = page.getByTestId("open-in-browser-go");
       if (phone === "android") await expect(go).toHaveAttribute("href", /^intent:\/\/[^/]+\/kirish#Intent;scheme=https;/);
       else await expect(go).toHaveCount(0);
       await expect(page.getByTestId("open-in-browser-copy")).toBeInViewport();
-      await expect(page.getByTestId("auth-later")).toBeInViewport();
-      await page.screenshot({ path: info.outputPath(`instagram-${phone}.png`) });
+      await expect(page.getByTestId("auth-later")).toHaveText("Kirmasdan davom etish");
       await page.getByTestId("auth-later").click();
-      await expect(page).toHaveURL(/\/lesson\/[\w-]+$/);
+      await expect(page).toHaveURL(/\/profile$/);
     });
     test("«Menda hisob bor» goes to the sign-in page, not to Google", async ({ page }) => {
       await page.goto("/");

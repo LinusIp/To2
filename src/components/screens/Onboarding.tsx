@@ -7,7 +7,8 @@
 // profile's own defaults (drizzle/0002_progress_v4.sql), so nothing extra is saved. Nickname: the guest name, or the Google
 // name once signed in.
 // The sign-in step only shows where Google works: on the web, on buddyapp.uz (or the dev mock). In the Android app and
-// wherever Google is "off" the flow is subject → tutor → lesson. The accessibility screen (/qulaylik) comes before the first lesson
+// wherever Google is "off" the flow is subject → tutor → lesson; the same inside Instagram's (or another app's) browser, where
+// Google refuses to sign in (owner, 15 Dec 2026: an ad visitor starts learning first; /kirish has the way out). The accessibility screen (/qulaylik) comes before the first lesson
 // only when an inclusive / hands-free mode is already on; otherwise it stays in Profil → Sozlamalar.
 // Old ?s= steps (grade, goal, …) fall back to the subject step.
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
@@ -19,6 +20,7 @@ import { GUEST_NAME } from "@/config/brand";
 import { getCharacter } from "@/config/characters";
 import { useMe } from "@/lib/client/me";
 import { googleModeNow, type GoogleMode } from "@/lib/client/auth";
+import { inAppBrowserNow } from "@/lib/client/inAppBrowser";
 import { joinedAt } from "@/lib/client/device";
 import { DEFAULT_GRADE, firstLessonHref } from "@/lib/client/onboarding";
 import { currentLessonId, readSubject, START_SUBJECTS, writeSubject, type StartSubject } from "@/lib/client/subject";
@@ -43,6 +45,9 @@ async function saveUser(body: { nickname: string; grade: number; characterId: st
   return ((await r.json()) as { user: PublicUser }).user;
 }
 
+/** Google for the sign-in step: "off" = no such step */
+const signInMode = async (): Promise<GoogleMode> => (inAppBrowserNow() ? "off" : googleModeNow());
+
 export default function Onboarding() {
   const router = useRouter();
   const params = useSearchParams();
@@ -63,7 +68,7 @@ export default function Onboarding() {
     void load().then((u) => {
       if (u && !picked.current) setTutor(v4Tutor(u.characterId));
     });
-    void googleModeNow().then(setGoogle);
+    void signInMode().then(setGoogle);
   }, [load]);
 
   const choose = (t: TripoTutor) => {
@@ -95,7 +100,7 @@ export default function Onboarding() {
       joinedAt();
       setUser(u);
       await load(true);
-      const mode = google ?? (await googleModeNow());
+      const mode = google ?? (await signInMode());
       if (mode !== "off" && !useMe.getState().account) router.push("/onboarding?s=signin");
       else router.replace(lessonHref());
     } catch {
