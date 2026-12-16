@@ -134,6 +134,8 @@ export function loadSpeakingTemplate(url: string): Promise<THREE.Object3D> {
 
 const prefersReduced = () => typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
+const UP = new THREE.Vector3(0, 1, 0);
+
 /** his stance while he faces the board (the gestures fade into this) */
 const STANCE = new Float32Array(N_CH);
 STANCE[C.lean] = 0.04;
@@ -193,6 +195,11 @@ export function speakingTutorFrom(template: THREE.Object3D, parent: THREE.Object
   let bend = 0;
   let fw = 1;
   let disposed = false;
+  const rootPrev = new THREE.Vector3(opts.x ?? 0, 0, 0);
+  const rootVel = new THREE.Vector3();
+  const rootVelPrev = new THREE.Vector3();
+  const rootAcc = new THREE.Vector3();
+  const accSm = new THREE.Vector3();
   const dbg: SpeakingTutorDebug = {
     mode: "front", frontness: 1, writeW: 0, penDown: false, walking: false, ikErr: 0, cue: null, cueVariant: null, queued: null, state: "idle", mouth: -1,
   };
@@ -253,6 +260,9 @@ export function speakingTutorFrom(template: THREE.Object3D, parent: THREE.Object
       driver.palmR.set(anim.palmW);
       driver.palmL[3] *= f;
       driver.palmR[3] *= f;
+      // a clip's wrist bend (v3 rig), faded out while he faces the board; never on the chalk hand while it writes
+      driver.wristL[0] = anim.wristP * f;
+      driver.wristR[0] = anim.wristW * f * (1 - flow.writeW);
       // ── root: the flow's spot + a half turn toward the board for the board cues ──
       const ang = Math.atan2(aimTarget.x - flow.x, aimTarget.z - flow.z) - flow.yaw;
       const wantYaw = anim.turnW * THREE.MathUtils.clamp(Math.atan2(Math.sin(ang), Math.cos(ang)) * 0.45, -0.75, 0.75);
@@ -285,6 +295,20 @@ export function speakingTutorFrom(template: THREE.Object3D, parent: THREE.Object
         driver.look.target.copy(driver.aim.target);
       }
       Object.assign(driver.legs, flow.legs);
+      // time-based softness in the driver (overlap, wrist drag, follow-through) and the root's acceleration (model
+      // frame) for the strings, hood and hem
+      driver.dt = Math.min(dt, 1 / 20);
+      if (dt > 0) {
+        rootVel.set((root.position.x - rootPrev.x) / dt, 0, (root.position.z - rootPrev.z) / dt);
+        accSm.lerp(rootAcc.subVectors(rootVel, rootVelPrev).divideScalar(dt), 1 - Math.exp(-20 * dt));
+        rootVelPrev.copy(rootVel);
+        rootPrev.copy(root.position);
+        // world (parent) → model axes: undo his yaw (the holder only scales)
+        driver.inertia.copy(accSm).applyAxisAngle(UP, -root.rotation.y).divideScalar(scale);
+      } else {
+        rootPrev.copy(root.position);
+        rootVelPrev.set(0, 0, 0);
+      }
       driver.mouth = anim.mouth;
       driver.lids = anim.lids;
       driver.update();

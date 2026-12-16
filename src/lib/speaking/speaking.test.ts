@@ -233,7 +233,7 @@ describe("cues", () => {
 });
 
 describe("held cues and base cues", () => {
-  it("think / phone_call / point_board with { hold } stay until releaseCue(), then play out", () => {
+  it("think / phone_call / point_board / cup_ear / fold_arms with { hold } stay until releaseCue(), then play out", () => {
     for (const c of HOLDABLE_CUES) {
       const a = new SpeakingAnimator({ seed: 14 });
       run(a, 200, quiet());
@@ -241,7 +241,11 @@ describe("held cues and base cues", () => {
       run(a, 6000, talkInput); // a long line: still held
       expect(a.cue).toBe(c);
       if (c === "point_board") expect(a.aimW).toBeGreaterThan(0.95); // still pointing at the word (IK aim)
-      else {
+      else if (c === "fold_arms") {
+        // both forearms folded in across the chest
+        expect(a.pose[C.pElbIn]).toBeLessThan(-0.8);
+        expect(a.pose[C.wElbIn]).toBeLessThan(-0.8);
+      } else {
         // hand up at the chin / ear (shoulder forward + elbow bend, values measured on speaking-buddy)
         const up = Math.max(a.pose[C.pFwd] + a.pose[C.pElb], a.pose[C.wFwd] + a.pose[C.wElb]);
         expect(up).toBeGreaterThan(1.9);
@@ -255,7 +259,7 @@ describe("held cues and base cues", () => {
   it("hold is ignored by cues that can't hold", () => {
     const a = new SpeakingAnimator({ seed: 14 });
     a.playCue("wave", { hold: true });
-    run(a, 2500, quiet());
+    run(a, 3500, quiet());
     expect(a.cue).toBeNull();
   });
 

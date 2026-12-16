@@ -168,6 +168,13 @@ export class SpeakingAnimator {
   /** OUTPUT: palm goals [out, up, fwd, weight] */
   readonly palmP = new Float32Array(4);
   readonly palmW = new Float32Array(4);
+  /** OUTPUT: wrist flex of the p / w hand (rad, + = toward the palm) from a clip's wrist track, smoothed (v3 rig) */
+  wristP = 0;
+  wristW = 0;
+  private wristRawP = 0;
+  private wristRawW = 0;
+  private wristVel = new Float32Array(2);
+  private wristOut = new Float32Array(2);
   /** OUTPUT (board cues): reach toward the aim target 0..1, with which arm (1 = p / left, −1 = w / right) and how */
   aimW = 0;
   aimSide: 1 | -1 = 1;
@@ -472,6 +479,7 @@ export class SpeakingAnimator {
     palmW.fill(0);
     this.basePalms();
     this.aimW = this.lookW = this.turnW = 0;
+    this.wristRawP = this.wristRawW = 0;
 
     // ---- one-shot cue (the fading one first, then the current one) ----
     this.applySlot(this.slotB, t);
@@ -480,6 +488,14 @@ export class SpeakingAnimator {
     // palm goals: smoothed (a state change or a cue ending never flips the hand)
     followPalm(this.palmP, this.palmRawP, dt);
     followPalm(this.palmW, this.palmRawW, dt);
+    // wrist flex: the same stiff spring as the output filter
+    const wr = this.wristOut;
+    wr[0] = this.wristP;
+    wr[1] = this.wristW;
+    springStep(wr, this.wristVel, 0, this.wristRawP, K_OUT, dt);
+    springStep(wr, this.wristVel, 1, this.wristRawW, K_OUT, dt);
+    this.wristP = wr[0];
+    this.wristW = wr[1];
 
     // ---- limits ----
     p[C.headPitch] = clamp(p[C.headPitch], -0.35, 0.35);
@@ -557,6 +573,13 @@ export class SpeakingAnimator {
     const pw = s.mirror ? clip.palm?.p : clip.palm?.w;
     if (pp) addPalm(this.palmRawP, pp, w);
     if (pw) addPalm(this.palmRawW, pw, w);
+    if (clip.wrist) {
+      const k = (calm ? 0.6 : 1) * w * s.amp;
+      const kp = s.mirror ? clip.wrist.w : clip.wrist.p;
+      const kw = s.mirror ? clip.wrist.p : clip.wrist.w;
+      if (kp) this.wristRawP += sampleKeys(kp, e) * k;
+      if (kw) this.wristRawW += sampleKeys(kw, e) * k;
+    }
     if (clip.aim) {
       const aw = sampleKeys(clip.aim, e) * w;
       if (aw > this.aimW) {

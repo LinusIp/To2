@@ -11,6 +11,8 @@ import { rngFrom, writeText } from "@/components/board/handwriting";
 import { SPEAKING_CHARACTER, SPEAKING_MODELS } from "@/config/speaking";
 import { BASE_CUES, HOLDABLE_CUES, ONE_SHOT_CUES } from "@/lib/speaking/cues";
 import type { SpeakInput } from "@/lib/speaking/animator";
+import { HAND_POSES } from "@/lib/speaking/hands";
+import { C } from "@/lib/tutor/gestures";
 import { createSpeakingTutor, type SpeakingTutor } from "@/lib/speaking/speakingTutor";
 import { estimateSpeechMs } from "@/lib/tutor/lipsync";
 import { FakeTalk } from "./fakeTalk";
@@ -230,7 +232,10 @@ export default function DevSpeaking() {
       });
     }, 200);
 
-    createSpeakingTutor(scene, { x: 1350, seed: 7, reducedMotion: calm, boardZ: BOARD.z }).then(
+    // ?model=<id> loads another entry of SPEAKING_MODELS (e.g. the previous rig, for before / after checks)
+    const want = new URLSearchParams(window.location.search).get("model");
+    const model = want && want in SPEAKING_MODELS ? (want as keyof typeof SPEAKING_MODELS) : undefined;
+    createSpeakingTutor(scene, { x: 1350, seed: 7, reducedMotion: calm, boardZ: BOARD.z, model }).then(
       (t) => {
         if (bench.current !== b) return t.dispose();
         b.tutor = t;
@@ -384,9 +389,24 @@ export default function DevSpeaking() {
     if (bench.current) bench.current.paused = false;
   };
 
+  /** scripts: move the camera (e.g. a close-up of the tutor for clips), fov in degrees */
+  const camera = (pos: [number, number, number], look: [number, number, number], fov?: number) => {
+    const b = bench.current;
+    if (!b) return;
+    b.camera.position.set(...pos);
+    if (fov) b.camera.fov = fov;
+    b.camera.lookAt(...look);
+    b.camera.updateProjectionMatrix();
+    b.render();
+  };
+  /** scripts: draw the current frame without advancing (after posing the driver by hand) */
+  const render = () => bench.current?.render();
+
   useEffect(() => {
+    // the channel and hand-pose tables, for scripts that pose the driver by hand (scripts/speaking-poses.mjs)
+    Object.assign(window as unknown as Record<string, unknown>, { __speakC: C, __speakHands: HAND_POSES });
     (window as unknown as { __speak?: unknown }).__speak = {
-      cue, release, step, resume, playBoardLoop, stopLoop, setMode, setCalm,
+      cue, release, step, resume, playBoardLoop, stopLoop, setMode, setCalm, camera, render,
       tutor: () => bench.current?.tutor ?? null,
     };
   });

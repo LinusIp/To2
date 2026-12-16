@@ -18,6 +18,15 @@ export const SPEAK_BONES: readonly string[] = [
   ]),
   ...SIDES.flatMap((s) => [`${s}UpLeg`, `${s}Leg`, `${s}Foot`, `${s}ToeBase`]),
 ];
+/**
+ * v3 helper bones (tools/blender/speaking_buddy_v3.py): OPTIONAL additions under the bones above, driven by the
+ * bone driver (twist split, elbow / knee caps, shoulder cap, cuff, drawstrings, hem and hood follow-through). A model
+ * without them (v2) still binds; the driver then skips them.
+ */
+export const SPEAK_HELPER_BONES: readonly string[] = [
+  ...SIDES.flatMap((s) => ["Deltoid", "ArmTwist", "Elbow", "ForeArmTwist", "Wrist", "Knee", "Drawstring"].map((n) => `${s}${n}`)),
+  "JacketHem", "Hood",
+];
 export const SPEAK_FACE_NODES = ["mouth_rest", "mouth_0", "mouth_1", "mouth_2", "mouth_3", "lid_L", "lid_R"] as const;
 export const SPEAK_CHALK_NODES = ["chalk", "chalkTip"] as const;
 /** the armature root node in the GLB */
@@ -48,6 +57,8 @@ export interface SpeakSkeleton {
   /** the armature root: every model-space vector in the driver is in this node's frame */
   root: THREE.Object3D;
   bones: BoneRest[];
+  /** the v3 helper bones the model has (by name; `parent` indexes `bones`). Empty for a v2 model. */
+  helpers: Partial<Record<string, BoneRest>>;
   mouthRest: THREE.Object3D;
   mouths: THREE.Object3D[];
   lids: THREE.Object3D[];
@@ -105,11 +116,27 @@ export function bindSpeakSkeleton(scene: THREE.Object3D, label = "speaking tutor
     }
     b.parentRestQInv.copy(b.parentRestQ).invert();
   }
+  // optional helpers: each one's parent must be a main bone (they are leaves of the main skeleton)
+  const helpers: Partial<Record<string, BoneRest>> = {};
+  for (const name of SPEAK_HELPER_BONES) {
+    const obj = scene.getObjectByName(name);
+    if (!obj || !obj.parent || !set.has(obj.parent)) continue;
+    const parent = set.get(obj.parent)!;
+    m.multiplyMatrices(inv, obj.matrixWorld);
+    const restP = new THREE.Vector3();
+    const restQ = new THREE.Quaternion();
+    m.decompose(restP, restQ, sc);
+    const pr = bones[parent].restQ.clone();
+    helpers[name] = {
+      obj, parent, restLocalQ: obj.quaternion.clone(), restLocalP: obj.position.clone(), restQ, restP,
+      parentRestQ: pr, parentRestQInv: pr.clone().invert(),
+    };
+  }
   const chalkTip = get("chalkTip");
   const chalkTipRest = new THREE.Vector3().setFromMatrixPosition(m.multiplyMatrices(inv, chalkTip.matrixWorld));
   const head = bones[boneIndex.Head];
   return {
-    root, bones,
+    root, bones, helpers,
     mouthRest: get("mouth_rest"),
     mouths: [get("mouth_0"), get("mouth_1"), get("mouth_2"), get("mouth_3")],
     lids: [get("lid_L"), get("lid_R")],

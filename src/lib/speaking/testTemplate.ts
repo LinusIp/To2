@@ -3,20 +3,25 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import * as THREE from "three";
-import { SPEAK_BONES } from "./skeleton";
+import { SPEAK_BONES, SPEAK_HELPER_BONES } from "./skeleton";
 
 interface GNode { name?: string; children?: number[]; translation?: number[]; rotation?: number[]; scale?: number[] }
-let glb: { nodes: GNode[]; scenes: { nodes: number[] }[] } | null = null;
-const BONES = new Set<string>(SPEAK_BONES);
+type Glb = { nodes: GNode[]; scenes: { nodes: number[] }[] };
+const glbs = new Map<string, Glb>();
+const BONES = new Set<string>([...SPEAK_BONES, ...SPEAK_HELPER_BONES]);
 
-/** the GLB's node tree (names in `drop` are renamed away, to test the missing-bone message) */
-export function buildSpeakTemplate(drop: string[] = []): THREE.Object3D {
-  if (!glb) {
-    const b = readFileSync(join(process.cwd(), "public/models/speaking-buddy.glb"));
+/**
+ * the GLB's node tree (names in `drop` are renamed away, to test the missing-bone message); `file` = another model
+ * in public/models (e.g. "speaking-buddy-v2.glb", the previous rig without the helper bones)
+ */
+export function buildSpeakTemplate(drop: string[] = [], file = "speaking-buddy.glb"): THREE.Object3D {
+  let G = glbs.get(file);
+  if (!G) {
+    const b = readFileSync(join(process.cwd(), "public/models", file));
     const len = b.readUInt32LE(12);
-    glb = JSON.parse(b.subarray(20, 20 + len).toString("utf8")) as { nodes: GNode[]; scenes: { nodes: number[] }[] };
+    G = JSON.parse(b.subarray(20, 20 + len).toString("utf8")) as Glb;
+    glbs.set(file, G);
   }
-  const G = glb;
   const objs = G.nodes.map((n) => {
     const o = BONES.has(n.name ?? "") ? new THREE.Bone() : new THREE.Object3D();
     o.name = drop.includes(n.name ?? "") ? `${n.name}_gone` : (n.name ?? "");

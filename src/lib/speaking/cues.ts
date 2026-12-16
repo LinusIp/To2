@@ -29,6 +29,8 @@ export const ONE_SHOT_CUES = [
   "present_board",
   "point_board",
   "ta_da",
+  // v3 (the owner's sample video): arms folded across the chest
+  "fold_arms",
 ] as const;
 export type OneShotCue = (typeof ONE_SHOT_CUES)[number];
 
@@ -42,7 +44,7 @@ export type CueName = OneShotCue | BaseCue;
  * releaseCue() (e.g. "hmm, let me think" held while the AI answers; a pretend phone call).
  * The base cues (talk_casual, listen, idle_chill) are states and always last until released.
  */
-export const HOLDABLE_CUES: readonly OneShotCue[] = ["think", "phone_call", "point_board"];
+export const HOLDABLE_CUES: readonly OneShotCue[] = ["think", "phone_call", "point_board", "cup_ear", "fold_arms"];
 /** Cues about the board: they aim at a point on it, so they play even right after he turns from it. */
 export const BOARD_CUES: readonly OneShotCue[] = ["present_board", "point_board", "ta_da"];
 export const CUE_NAMES: readonly CueName[] = [...BASE_CUES, ...ONE_SHOT_CUES];
@@ -106,6 +108,11 @@ export const CUE_ALIASES: Readonly<Record<string, CueName>> = {
   point_there: "point_away",
   over_there: "point_away",
   directions: "point_away",
+  fold: "fold_arms",
+  arms_folded: "fold_arms",
+  folded_arms: "fold_arms",
+  cross_arms: "fold_arms",
+  arms_crossed: "fold_arms",
   // board cues
   present: "present_board",
   check_this_out: "present_board",
