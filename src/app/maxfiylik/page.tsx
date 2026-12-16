@@ -3,7 +3,7 @@ import { brand } from "@/config/brand";
 import { t } from "@/i18n/uz";
 
 // Privacy policy in Uzbek (CLAUDE.md §14 S4), updated for Google-only accounts (docs/plan/registration/google-only-report.md,
-// policy version 2026-12-11 = POLICY_VERSION in src/lib/auth/consent.ts — change both together). Email + password and the
+// policy version 2026-12-16 = POLICY_VERSION in src/lib/auth/consent.ts — change both together). Email + password and the
 // parent-consent email are off for now (src/config/auth.ts); bring their paragraphs back with them.
 // TODO(team): lawyer review before production (the report lists the open questions).
 const H2 = "font-black text-[22px]";
@@ -14,7 +14,7 @@ export default function Privacy() {
         ← {brand.name}
       </Link>
       <h1 className="font-black text-[30px] font-bold">{t.privacy.title}</h1>
-      <p className="text-[14px] text-mut">Versiya: 2026-12-11</p>
+      <p className="text-[14px] text-mut">Versiya: 2026-12-16</p>
       <p>
         {brand.name} — maktab o&apos;quvchilari uchun SI ustoz. Biz bolalar ma&apos;lumotlarini juda ehtiyotkorlik bilan saqlaymiz va
         faqat o&apos;qitish uchun zarur bo&apos;lgan eng kam ma&apos;lumotni yig&apos;amiz.
@@ -24,6 +24,7 @@ export default function Privacy() {
         <li>Taxallus (haqiqiy ism shart emas) va sinf.</li>
         <li>Tasodifiy anonim identifikator (cookie) va qurilma identifikatori (ilova o&apos;rnatilganda yaratiladigan tasodifiy raqam).</li>
         <li>Javoblaringiz va har bir mavzu bo&apos;yicha o&apos;zlashtirish darajasi — yo&apos;l xaritasini tuzish uchun.</li>
+        <li>Ilovaga qaysi kunlari kirganingiz — o&apos;quvchilar qaytib kelishini bilish va ilovani yaxshilash uchun.</li>
       </ul>
       <h2 className={H2}>Hisob (ixtiyoriy) — Google bilan</h2>
       <p>
@@ -49,7 +50,8 @@ export default function Privacy() {
       </p>
       <h2 className={H2}>Ovoz</h2>
       <p>
-        Mikrofon faqat tugmani bosib turganingizda yoziladi. Ovoz matnga aylantiriladi va <b>darhol o&apos;chiriladi</b> — biz ovozli yozuvlarni
+        Mikrofon faqat siz gapirish tugmasini bosganingizda yozadi va tugmani qo&apos;yib yuborganingizda yoki yana bir bor bosganingizda
+        to&apos;xtaydi. Ovoz matnga aylantiriladi va <b>darhol o&apos;chiriladi</b> — biz ovozli yozuvlarni
         saqlamaymiz.
       </p>
       <h2 className={H2}>Nimani qilmaymiz</h2>

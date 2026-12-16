@@ -142,6 +142,14 @@ async function writeDay(db: SqlDb, userId: string, prev: DayRow | null, d: DaySt
   return changes(r) === 1;
 }
 
+/**
+ * The learner opened the app today: a day row with nothing in it yet (written once a day). It shows who comes back, also
+ * when they only look around. Streaks, the week view and the parent report count learning, so they skip empty days.
+ */
+export async function noteVisit(db: SqlDb, userId: string, now: number): Promise<void> {
+  await db.prepare("INSERT OR IGNORE INTO daily_activity (user_id, day, updated_at) VALUES (?, ?, ?)").bind(userId, dayKey(now), now).run();
+}
+
 // ── activity (the one entry point the answer / lesson / time hooks call) ────────────────────────────────────────
 /**
  * Record one learning event: today's XP/time/answers, the goal, streak (+ best), combo; then evaluates badges.

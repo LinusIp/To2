@@ -3,6 +3,8 @@ import { createSession, destroySession, json, bad, userIdFor } from "@/lib/serve
 import { createUser, deleteUser, getMastery, getUser, lessonsFinished, publicUser, updateUser } from "@/lib/server/repo";
 import { CHARACTER_BY_ID, CHARACTER_IDS, isUnlocked, type CharacterId } from "@/config/characters";
 import { authDb } from "@/lib/auth/db";
+import { safely } from "@/lib/progress/d1";
+import { noteVisit } from "@/lib/progress/server";
 import { accountView, deleteAccount, getAccount, liveAccount } from "@/lib/auth/accounts";
 
 const CreateBody = z.object({
@@ -14,7 +16,8 @@ const CreateBody = z.object({
 export async function GET(req: Request) {
   const user = await getUser(await userIdFor(req));
   if (!user) return json({ user: null });
-  const mastery = await getMastery(user.id);
+  // every screen loads the learner here: this is "opened the app today"
+  const [mastery] = await Promise.all([getMastery(user.id), safely("visit", (d) => noteVisit(d, user.id, Date.now()))]);
   // null = a guest. liveAccount applies the 30-day consent rule (src/lib/auth/consent.ts)
   const db = await authDb();
   const acc = await liveAccount(db, user.id).catch(() => null);

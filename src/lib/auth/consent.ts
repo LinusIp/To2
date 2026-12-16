@@ -18,7 +18,7 @@ export const CONSENT_LINK_DAYS = 7;
 /** after this, an unanswered account loses its login data (limit 5) */
 export const PENDING_MAX_DAYS = 30;
 /** bump when /maxfiylik changes in a way parents must re-read; stored with every consent */
-export const POLICY_VERSION = "2026-12-11";
+export const POLICY_VERSION = "2026-12-16";
 
 const DAY = 86_400_000;
 

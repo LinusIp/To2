@@ -18,6 +18,7 @@ import {
   markBadgesSeen,
   markGoalShown,
   noteActivity,
+  noteVisit,
   parentSummary,
   pinStatus,
   reviewOnAnswer,
@@ -306,6 +307,29 @@ describe("parent summary + deletion", () => {
     expect(s.recent.map((r) => r.day)).toEqual(["2026-12-02", "2026-11-30"]);
     expect(s.recent[0]).toMatchObject({ minutes: 9, answers: 1, correct: 0 });
     expect(Object.keys(s).sort()).toEqual(["counts", "goal", "grade", "nickname", "recent", "skills", "streak", "weakest", "week"]);
+  });
+
+  it("a visit is one empty row a day: no streak, not a learning day, and the day's first answer still counts", async () => {
+    const DAY = 86_400_000;
+    const t = Date.UTC(2026, 11, 2, 7);
+    await noteVisit(db, U, t);
+    await noteVisit(db, U, t + 3_600_000);
+    const days = () => db.raw.prepare("SELECT day, xp, answers FROM daily_activity WHERE user_id = ? ORDER BY day").all(U) as { day: string; xp: number; answers: number }[];
+    expect(days()).toEqual([{ day: "2026-12-02", xp: 0, answers: 0 }]);
+    let s = await snapshot(db, U, t);
+    expect(s.streak).toMatchObject({ current: 0, doneToday: false });
+    expect(s.streak.week.some(Boolean)).toBe(false);
+    expect((await parentSummary(db, U, t))!.recent).toEqual([]);
+    await noteActivity(db, U, { key: "a", xp: 10, answer: { correct: true } }, t + 1000);
+    await noteVisit(db, U, t + 2000); // a later visit never wipes the day
+    expect(days()).toEqual([{ day: "2026-12-02", xp: 10, answers: 1 }]);
+    s = await snapshot(db, U, t + 3000);
+    expect(s.streak).toMatchObject({ current: 1, doneToday: true });
+    // only looking the next two days doesn't keep the streak
+    await noteVisit(db, U, t + DAY);
+    await noteVisit(db, U, t + 2 * DAY);
+    expect((await snapshot(db, U, t + 2 * DAY)).streak.current).toBe(0);
+    expect(days()).toHaveLength(3);
   });
 
   it("deleteProgress removes every v4 row of that learner only", async () => {
