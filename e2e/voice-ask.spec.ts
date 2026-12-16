@@ -191,3 +191,32 @@ test("the talk button says why while the tutor is thinking (never a silent dead 
   release();
   await expect(page.getByTestId("check")).toBeVisible({ timeout: 90_000 });
 });
+
+// 16 Dec 2026, real learners: the first voice press ended in "seni eshitmadi", the second worked.
+for (const openMs of [0, 900]) {
+  test(`a press a bit longer than a tap (mic opens in ${openMs} ms) keeps listening instead of "eshitmadi"`, async ({ page }) => {
+    const uploads = await guest(page, { kind: "ok" });
+    // an iPhone's mic opens on every press and takes a moment (elsewhere the lesson opens an allowed mic in advance)
+    await page.addInitScript((ms) => {
+      if (ms) Object.defineProperty(navigator, "userAgent", { value: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1" });
+      const md = navigator.mediaDevices;
+      const real = md.getUserMedia.bind(md);
+      md.getUserMedia = async (c) => (await new Promise((r) => setTimeout(r, ms)), real(c));
+    }, openMs);
+    await open(page);
+    const box = (await page.getByTestId("talk").boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.waitForTimeout(550);
+    await page.mouse.up();
+    await expect(page.getByTestId("listen")).toHaveAttribute("data-phase", "recording", { timeout: 15_000 });
+    // words said while the mic was opening are lost: the card asks to speak now
+    await expect(page.getByTestId("heard")).toHaveText(openMs ? "Mikrofon yoqildi. Gapir, so‘ng tugmani bos" : "Gapiring…");
+    await page.waitForTimeout(1500);
+    await expect(page.getByTestId("listen")).toHaveAttribute("data-phase", "recording");
+    await expect(page.getByTestId("lesson-ai-error")).toHaveCount(0);
+    await page.getByTestId("stop-talk").click();
+    await expect.poll(() => uploads.length).toBe(1);
+    await expect(page.getByTestId("lesson-ai-error")).toHaveCount(0);
+  });
+}

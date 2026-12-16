@@ -144,7 +144,8 @@ function fakeMic(o: { startFails?: Error; startDelay?: number } = {}) {
   return mic;
 }
 
-function harness(run: LessonRun, mic: VoiceMic, stt: () => Promise<SttResult>) {
+function harness(run: LessonRun, mic: VoiceMic, stt: () => Promise<SttResult>, now?: () => number) {
+  let clock = 0; // by default every step takes 2 s: nobody in the other tests presses too briefly
   const views: (ListenView | null)[] = [];
   const failed: [boolean, string][] = [];
   const transcribe = vi.fn(stt);
@@ -157,6 +158,7 @@ function harness(run: LessonRun, mic: VoiceMic, stt: () => Promise<SttResult>) {
     answerFor: (t) => (t === "oltidan besh" ? "5/6" : t),
     heardMs: 0,
     sleep: () => tick(),
+    now: now ?? (() => (clock += 2000)),
   });
   return { v, views, failed, transcribe };
 }
@@ -370,3 +372,80 @@ describe("voice ask: double stop, failures → the one error screen, back to the
   });
 });
 
+
+// 16 Dec 2026, real learners: the first voice answer often ended in "seni eshitmadi", the second try worked. A press a bit
+// longer than a tap counted as a whole hold (nothing recorded yet), or the word was said while the mic was still opening.
+describe("voice ask: a press too short to hold any speech never ends in «eshitmadi»", () => {
+  async function pressed(openMs: number, held = true) {
+    const w = world();
+    const run = runLesson(LESSON(), w.stage, w.io);
+    await until(() => w.lines.length > 0);
+    const mic = fakeMic({ startDelay: 1 });
+    let t = 0;
+    const h = harness(run, mic, async () => ({ ok: true, text: "Nega olti?" }), () => t);
+    const p = h.v.press(held);
+    const wait = (ms: number) => void (t += ms);
+    const opened = async () => {
+      wait(openMs);
+      mic.letStart();
+      await p;
+    };
+    return { run, mic, h, wait, opened };
+  }
+
+  it("a slow tap (released 0.2 s into the recording) keeps listening; the next tap sends", async () => {
+    const { run, mic, h, wait, opened } = await pressed(50);
+    await opened();
+    wait(200);
+    h.v.release(true);
+    expect(h.v.view()).toMatchObject({ phase: "recording", held: false });
+    expect(mic.calls).toEqual(["start"]);
+    wait(1500);
+    await h.v.finish();
+    expect(h.transcribe).toHaveBeenCalledTimes(1);
+    expect(run.state().error).toBeNull();
+    run.stop();
+  });
+
+  it("a mic that opened slowly: a short hold may have lost its words, so the card asks to speak now", async () => {
+    const { run, mic, h, wait, opened } = await pressed(900);
+    await opened();
+    wait(800); // enough for a warm mic, not for one that has just opened
+    h.v.release(true);
+    expect(h.v.view()).toMatchObject({ phase: "recording", held: false, switchedToTap: true });
+    expect(mic.calls).toEqual(["start"]);
+    run.stop();
+  });
+
+  it("let go while the mic was still opening: the card says to speak now", async () => {
+    const { run, h, wait, opened } = await pressed(900);
+    wait(600);
+    h.v.release(true);
+    await opened();
+    expect(h.v.view()).toMatchObject({ phase: "recording", held: false, switchedToTap: true });
+    run.stop();
+  });
+
+  it("a real hold still sends on release, also right after the mic opened", async () => {
+    for (const [openMs, spokeMs] of [[50, 700], [900, 1300]]) {
+      const { run, mic, h, wait, opened } = await pressed(openMs);
+      await opened();
+      wait(spokeMs);
+      h.v.release(true);
+      await until(() => h.transcribe.mock.calls.length === 1);
+      expect(mic.calls).toEqual(["start", "stop"]);
+      run.stop();
+    }
+  });
+
+  it("a double tap doesn't stop the recording it has just started", async () => {
+    const { run, mic, h, wait, opened } = await pressed(50);
+    await opened();
+    h.v.release(false);
+    wait(150);
+    await h.v.finish();
+    expect(h.v.view()?.phase).toBe("recording");
+    expect(mic.calls).toEqual(["start"]);
+    run.stop();
+  });
+});

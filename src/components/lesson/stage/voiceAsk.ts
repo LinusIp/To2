@@ -6,6 +6,8 @@
 //   finish → once (a synchronous flag: hold-release + stop tap never stop twice) → mic.stop() (300 ms tail) →
 //            /api/stt with a 15 s limit (transcribe.ts) → the text goes to run.answer / run.question, or the failure
 //            goes to run.reportError → the runner's error → the one error screen (retry · type · back to the lesson).
+//   A press that can't hold any speech yet never counts as a whole one: let go (or tapped again) too soon after the
+//            recorder started → it keeps listening as tap-to-stop, instead of "seni eshitmadi" (MIN_SPEECH_MS).
 //   abort  → the app went to the background / the screen closed while recording: the mic is let go, the lesson
 //            goes on where it froze (nothing half-recorded is sent).
 import type { LessonRun, RunnerErrorReason, RunnerState } from "@/lib/lesson/runner";
@@ -20,7 +22,7 @@ export interface ListenView {
   /** starting: the mic is opening · recording: "Gapiring" · sending: "Tushunyapman…" · heard: the text, shown briefly */
   phase: "starting" | "recording" | "sending" | "heard";
   heard?: string;
-  /** the first press showed the permission prompt, so this recording is tap-to-stop (said on the card) */
+  /** the mic was ready only after the press (permission prompt, slow opening): tap-to-stop, the card says "speak now" */
   switchedToTap?: boolean;
 }
 
@@ -40,7 +42,15 @@ export interface VoiceAskDeps {
   /** how long the heard text stays on the card before it is sent */
   heardMs?: number;
   sleep?(ms: number): Promise<void>;
+  now?(): number;
 }
+
+/** a hold / stop tap this soon after the recorder started holds no speech (the recorder itself needs 0.5 s) */
+export const MIN_SPEECH_MS = 600;
+/** the mic took longer than this to open: words said on the press were lost */
+export const SLOW_OPEN_MS = 250;
+/** …so a hold has to go on this long after the recorder started to be taken as the whole answer */
+export const MIN_SPEECH_AFTER_SLOW_OPEN_MS = 1200;
 
 /** an open question takes the voice as its answer — only in the main lesson (not while an interruption answer plays) */
 export function answeringNow(st: RunnerState): boolean {
@@ -64,6 +74,10 @@ export function createVoiceAsk(d: VoiceAskDeps) {
   let token = 0;
   /** finish() is running (set synchronously, unlike React state) */
   let finishing = false;
+  /** when the recorder really started, and whether the mic was slow to open for it */
+  let startedAt = 0;
+  let slowOpen = false;
+  const now = d.now ?? (() => performance.now());
   const sleep = d.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
   const show = (v: ListenView | null) => {
     view = v;
@@ -83,6 +97,7 @@ export function createVoiceAsk(d: VoiceAskDeps) {
     const t = ++token;
     finishing = false;
     show({ forAnswer, held, phase: "starting" });
+    const askedAt = now();
     try {
       await d.mic.start();
     } catch (e) {
@@ -101,20 +116,26 @@ export function createVoiceAsk(d: VoiceAskDeps) {
       unfreeze(forAnswer);
       return "started";
     }
+    startedAt = now();
+    slowOpen = startedAt - askedAt > SLOW_OPEN_MS;
     const prompted = d.mic.wasPrompted();
-    show({ ...cur, phase: "recording", held: prompted ? false : cur.held, switchedToTap: prompted && cur.held });
+    show({ ...cur, phase: "recording", held: prompted ? false : cur.held, switchedToTap: cur.switchedToTap || (prompted && cur.held) });
     return "started";
   }
 
-  /** the finger lifted: a hold that is recording sends; anything else (a tap, a release while starting) = tap mode */
+  /** the finger lifted: a hold long enough to hold speech sends; anything else (a tap, a release while starting) = tap mode */
   function release(heldGesture: boolean) {
     if (!view || finishing) return;
-    if (heldGesture && view.held && view.phase === "recording") void finish();
-    else if (view.held) show({ ...view, held: false });
+    if (!view.held) return;
+    const recording = view.phase === "recording";
+    const enough = recording && now() - startedAt >= (slowOpen ? MIN_SPEECH_AFTER_SLOW_OPEN_MS : MIN_SPEECH_MS);
+    if (heldGesture && enough) void finish();
+    else show({ ...view, held: false, switchedToTap: heldGesture && (!recording || slowOpen) });
   }
 
   async function finish(): Promise<void> {
     if (!view || finishing) return;
+    if (view.phase === "recording" && now() - startedAt < MIN_SPEECH_MS) return; // a double tap: nothing said yet, keep listening
     finishing = true;
     const t = token;
     const { forAnswer } = view;
