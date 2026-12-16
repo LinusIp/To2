@@ -2410,6 +2410,11 @@ Branch `worktree-agent-aac15f0da3e73f7a3` (base `claude/start-3e8a21`, merged up
 - All 588 lines of the 6 drills (en-say-*) warmed in speaking-buddy's voice: 37,293 credits (owner approved ~40,400). Laptop network dropped twice; the loop now waits and retries. English warm spend since 11 Dec: 78,318.
 - VOICED_ENGLISH_LESSONS now lists 11 (5 lessons + 6 drills). The 4 new lessons (≈ 34,500) stay captions-only.
 
+## Release 16 Dec 2026 — `a558ce6` (/ingliz, the English ad's link)
+- buddyapp.uz/ingliz: Welcome → «Boshlash» → the first English lesson. The guest is made on that tap (Blokbek, grade 5); no subject, tutor or sign-in step. A returning learner gets Home on English.
+- Don't advertise /lesson/... links: a visitor without a profile can play the lesson, but nothing is saved or counted.
+- Rollback: `9697a8b`.
+
 ## Release 15 Dec 2026 — `9697a8b` (finished lessons are recorded)
 - The classroom lesson (StageLesson) never called POST /api/lesson: no lesson counted as finished from 29 Nov to 15 Dec 21:48 (no +20 XP, no «Birinchi dars» / «Bilimdon»). Now `src/lib/lesson/lessonLog.ts` reports opened + finished.
 - `lessons` rows for bundled lessons start with this release: don't compare lesson counts across it.
