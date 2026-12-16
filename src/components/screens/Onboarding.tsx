@@ -16,17 +16,13 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { PrimaryButton } from "@/components/ui/Button";
 import { useGreeting } from "./useGreeting";
 import { v4Tutor, type TripoTutor } from "./art";
-import { GUEST_NAME } from "@/config/brand";
 import { getCharacter } from "@/config/characters";
 import { useMe } from "@/lib/client/me";
 import { googleModeNow, type GoogleMode } from "@/lib/client/auth";
 import { inAppBrowserNow } from "@/lib/client/inAppBrowser";
-import { joinedAt } from "@/lib/client/device";
-import { DEFAULT_GRADE, firstLessonHref } from "@/lib/client/onboarding";
-import { currentLessonId, readSubject, START_SUBJECTS, writeSubject, type StartSubject } from "@/lib/client/subject";
-import type { PublicUser } from "@/lib/server/repo";
+import { lessonHref, saveLearner } from "@/lib/client/firstLesson";
+import { readSubject, START_SUBJECTS, writeSubject, type StartSubject } from "@/lib/client/subject";
 import { sx } from "@/i18n/uz-screens";
-import { loadSettings } from "@/lib/a11y/settings";
 import { Main } from "@/components/ui/Landmark";
 import { Icon5 } from "@/components/ui/icons5";
 import { V5Icon } from "./v5icons";
@@ -39,12 +35,6 @@ const STEPS = ["subject", "tutor", "signin"] as const;
 type Step = (typeof STEPS)[number];
 const ORDER: TripoTutor[] = ["lola", "blokbek", "ziyo"];
 
-async function saveUser(body: { nickname: string; grade: number; characterId: string }): Promise<PublicUser> {
-  const r = await fetch("/api/user", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
-  if (!r.ok) throw new Error(String(r.status));
-  return ((await r.json()) as { user: PublicUser }).user;
-}
-
 /** Google for the sign-in step: "off" = no such step */
 const signInMode = async (): Promise<GoogleMode> => (inAppBrowserNow() ? "off" : googleModeNow());
 
@@ -53,7 +43,7 @@ export default function Onboarding() {
   const params = useSearchParams();
   const raw = params?.get("s") ?? "subject";
   const step: Step = (STEPS as readonly string[]).includes(raw) ? (raw as Step) : "subject";
-  const { user, account, loaded, load, setUser } = useMe();
+  const { user, account, loaded, load } = useMe();
   const hello = useGreeting();
 
   // a new visitor starts on Blokbek (the v5 mockup Buddy-02-Ustoz-tanlash.html shows him picked)
@@ -76,10 +66,6 @@ export default function Onboarding() {
     setTutor(t);
   };
   const back = () => (window.history.length > 1 ? router.back() : router.push("/"));
-  const lessonHref = () => {
-    const me = useMe.getState();
-    return firstLessonHref(currentLessonId(readSubject(), { roadmap: me.roadmap, mastery: me.mastery, grade: me.user?.grade ?? DEFAULT_GRADE }), loadSettings());
-  };
   const signInShown = google !== null && google !== "off" && !account;
   const steps = google === null ? null : signInShown ? 3 : 2;
 
@@ -96,10 +82,7 @@ export default function Onboarding() {
     setBusy(true);
     setErr(false);
     try {
-      const u = await saveUser({ nickname: user && user.nickname !== GUEST_NAME ? user.nickname : GUEST_NAME, grade: user?.grade ?? DEFAULT_GRADE, characterId: tutor });
-      joinedAt();
-      setUser(u);
-      await load(true);
+      await saveLearner(tutor);
       const mode = google ?? (await signInMode());
       if (mode !== "off" && !useMe.getState().account) router.push("/onboarding?s=signin");
       else router.replace(lessonHref());

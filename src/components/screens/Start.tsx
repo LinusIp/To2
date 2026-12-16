@@ -4,6 +4,8 @@
 // Welcome — the teal stage with the subject islands and Blokbek, the headline, and the ONE black swipe bar "Boshlash"
 // (drag the knob or tap it → /onboarding). The splash and the stage paint html/body + the status bar teal (no flash).
 // ?splash=hold keeps the splash (screenshots).
+// `subject` (/ingliz, the link in the English ad): «Boshlash» makes the guest and opens that subject's first lesson, with
+// no subject / tutor / sign-in steps (the end of the lesson offers saving). A returning learner gets Home on that subject.
 // «Menda hisob bor» sits quietly next to the privacy link, only while accounts are on (Google on the web, or email once it
 // is back: src/lib/client/auth.ts accountsOn); new learners still start as guests. Google-only (email off): it starts the
 // Google sign-in straight away (known account → /home; a new one → the tutor step). With email: → /kirish.
@@ -17,6 +19,8 @@ import { ax } from "@/i18n/uz-auth";
 import { applyGround } from "@/lib/client/ground";
 import { useMe } from "@/lib/client/me";
 import { brand } from "@/config/brand";
+import type { StartSubject } from "@/lib/client/subject";
+import { sx } from "@/i18n/uz-screens";
 import { wx } from "@/i18n/uz-v5-welcome";
 import { Icon5 } from "@/components/ui/icons5";
 import { Main } from "@/components/ui/Landmark";
@@ -26,7 +30,10 @@ import "./welcome-v5.css";
 const SPLASH_MS = 900;
 const ISL = "/v5/islands"; // the owner's clay subject islands (9 Dec), replacing the mockup's voxel islands
 
-export default function Start() {
+/** loaded only for a subject link: it brings the subjects' lesson lists, which "/" doesn't need */
+const firstLesson = () => import("@/lib/client/firstLesson");
+
+export default function Start({ subject }: { subject?: StartSubject }) {
   const router = useRouter();
   const load = useMe((s) => s.load);
   const [phase, setPhase] = useState<"splash" | "welcome">("splash");
@@ -39,10 +46,13 @@ export default function Start() {
     let alive = true;
     const min = new Promise((r) => setTimeout(r, SPLASH_MS));
     // the account config is read during the splash, so «Menda hisob bor» doesn't pop in after Welcome shows
-    void Promise.all([load(), min, accountsOn(), emailOn()]).then(([u, , on, mail]) => {
+    const mod = subject ? firstLesson().catch(() => null) : null;
+    void Promise.all([load(), min, accountsOn(), emailOn(), mod]).then(([u, , on, mail, m]) => {
       if (!alive || hold) return;
-      if (u) router.replace("/home");
-      else {
+      if (u) {
+        if (subject) m?.writeSubject(subject);
+        router.replace("/home");
+      } else {
         // inside Instagram & co. Google refuses: /kirish explains how to open a real browser
         setLogin(!on ? null : mail || inAppBrowserNow() ? "email" : "google");
         setPhase("welcome");
@@ -52,10 +62,10 @@ export default function Start() {
       alive = false;
       applyGround("white");
     };
-  }, [load, router]);
+  }, [load, router, subject]);
 
   if (phase === "splash") return <Splash />;
-  return <Welcome login={login} />;
+  return <Welcome login={login} subject={subject} />;
 }
 
 /** how «Menda hisob bor» signs in: straight to Google, the /kirish page (email, or Instagram's browser), or not offered */
@@ -99,9 +109,23 @@ function Cloud({ w, x, y, o }: { w: number; x: number; y: number; o: number }) {
 
 const u = (n: number) => `calc(${n} * var(--u))`;
 
-function Welcome({ login }: { login: LoginKind }) {
+function Welcome({ login, subject }: { login: LoginKind; subject?: StartSubject }) {
   const w = wx.welcome;
+  const router = useRouter();
   const [busy, setBusy] = useState(false);
+  const starting = useRef(false); // a second tap must not make a second guest
+  const start = async (s: StartSubject) => {
+    if (starting.current) return true;
+    starting.current = true;
+    try {
+      router.push(await (await firstLesson()).startSubject(s));
+      return true;
+    } catch {
+      starting.current = false;
+      toast(sx.onb.error);
+      return false;
+    }
+  };
   const google = async () => {
     if (busy) return;
     setBusy(true);
@@ -155,7 +179,7 @@ function Welcome({ login }: { login: LoginKind }) {
           <p>{w.text}</p>
         </div>
         <div className="w5-foot">
-          <SwipeStart href="/onboarding" label={w.start} />
+          <SwipeStart href="/onboarding" label={w.start} go={subject ? () => start(subject) : undefined} />
         </div>
         <div className="w5-legal">
           <div className="w5-legal-row">
@@ -188,9 +212,9 @@ function Welcome({ login }: { login: LoginKind }) {
 /**
  * The mockup's swipe bar: a black 64 px pill, teal knob with →, "Boshlash", three fading chevrons. Drag the knob past
  * 55 % of the way → go; let go earlier → it slides back. A tap (or Enter) anywhere on it goes too, so it never needs a
- * swipe (keyboard, switch access, screen readers).
+ * swipe (keyboard, switch access, screen readers). `go` replaces the plain navigation; false = it failed, slide back.
  */
-function SwipeStart({ href, label }: { href: string; label: string }) {
+function SwipeStart({ href, label, go }: { href: string; label: string; go?: () => Promise<boolean> }) {
   const router = useRouter();
   const bar = useRef<HTMLAnchorElement>(null);
   const knob = useRef<HTMLSpanElement>(null);
@@ -201,6 +225,16 @@ function SwipeStart({ href, label }: { href: string; label: string }) {
   const place = (dx: number) => {
     if (knob.current) knob.current.style.transform = dx ? `translateX(${dx}px)` : "";
     if (trail.current) trail.current.style.width = `${48 + dx}px`;
+  };
+
+  const [busy, setBusy] = useState(false);
+  const run = async () => {
+    if (!go) return router.push(href);
+    setBusy(true);
+    if (await go()) return;
+    setBusy(false);
+    if (bar.current) bar.current.dataset.back = "";
+    place(0);
   };
 
   const down = (e: ReactPointerEvent<HTMLSpanElement>) => {
@@ -228,7 +262,7 @@ function SwipeStart({ href, label }: { href: string; label: string }) {
     setTimeout(() => (swallowClick.current = false), 0);
     if (d.dx >= d.max * 0.55 && e.type === "pointerup") {
       place(d.max);
-      router.push(href);
+      void run();
       return;
     }
     bar.current.dataset.back = "";
@@ -241,6 +275,7 @@ function SwipeStart({ href, label }: { href: string; label: string }) {
       href={href}
       className="w5-swipe ui-ring"
       aria-label={label}
+      aria-busy={busy || undefined}
       data-testid="splash-cta"
       draggable={false}
       onDragStart={(e) => e.preventDefault()} // a native link drag would cancel the knob's pointer stream
@@ -248,6 +283,9 @@ function SwipeStart({ href, label }: { href: string; label: string }) {
         if (swallowClick.current) {
           swallowClick.current = false;
           e.preventDefault();
+        } else if (go && !e.metaKey && !e.ctrlKey) {
+          e.preventDefault();
+          void run();
         }
       }}
     >

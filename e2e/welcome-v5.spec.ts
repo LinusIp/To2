@@ -130,3 +130,51 @@ test("splash: the wordmark is white, still the page's h1 «buddy»", async ({ pa
   await expect(h1).toHaveCSS("color", "rgb(255, 255, 255)");
   expect(await h1.evaluate((e) => getComputedStyle(e, "::before").content)).toBe('"buddy"');
 });
+
+// "/ingliz": the English ad's link — one tap from Welcome to the first English lesson
+const meOf = async (page: Page) => (await (await page.request.get("/api/user")).json()) as { user: { grade: number; characterId: string } | null };
+
+test("/ingliz: one tap on «Boshlash» makes a guest and opens the first English lesson", async ({ page }) => {
+  await fresh(page, "on");
+  await page.route("**/api/auth/config", (r) => r.fulfill({ json: { google: "mock", email: "off" } }));
+  let created = 0;
+  page.on("request", (r) => void (r.method() === "POST" && new URL(r.url()).pathname === "/api/user" && created++));
+  await page.goto("/ingliz");
+  await expect(page.getByTestId("welcome")).toBeVisible();
+  expect((await meOf(page)).user).toBeNull();
+  await page.getByTestId("splash-cta").dblclick(); // an impatient double tap still makes one guest
+  await expect(page).toHaveURL(/\/lesson\/en-alphabet/);
+  await expect(page.getByTestId("stage-lesson")).toBeVisible();
+  expect(created).toBe(1);
+  expect((await meOf(page)).user).toMatchObject({ grade: 5, characterId: "blokbek" });
+});
+
+test("/ingliz: dragging the knob starts too; opened again, the link goes to Home on English", async ({ page }) => {
+  await fresh(page);
+  await page.goto("/ingliz");
+  const bar = page.getByTestId("splash-cta");
+  const b = (await bar.boundingBox())!;
+  const k = (await bar.locator(".w5-knob").boundingBox())!;
+  await page.mouse.move(k.x + 24, k.y + 24);
+  await page.mouse.down();
+  await page.mouse.move(b.x + b.width - 20, k.y + 24, { steps: 8 });
+  await page.mouse.up();
+  await expect(page).toHaveURL(/\/lesson\/en-alphabet/);
+  await page.evaluate(() => localStorage.clear());
+  await page.goto("/ingliz");
+  await expect(page).toHaveURL(/\/home/);
+  await expect(page.locator('a[href*="/lesson/en-alphabet"], a[href*="en-alphabet"]').first()).toBeVisible();
+});
+
+test("/ingliz: when the profile can't be saved it says so, and a second tap works", async ({ page }) => {
+  await fresh(page);
+  await page.route("**/api/user", (r) => (r.request().method() === "POST" ? r.fulfill({ status: 500 }) : r.continue()));
+  await page.goto("/ingliz");
+  const bar = page.getByTestId("splash-cta");
+  await bar.click();
+  await expect(page.getByRole("status").or(page.getByRole("alert")).filter({ hasText: /\S/ }).first()).toBeVisible();
+  await expect(page).toHaveURL(/\/ingliz$/);
+  await page.unroute("**/api/user");
+  await bar.click();
+  await expect(page).toHaveURL(/\/lesson\/en-alphabet/);
+});

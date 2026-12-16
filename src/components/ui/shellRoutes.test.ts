@@ -33,7 +33,7 @@ describe("shellFor: which chrome a route gets (keeps each route's behaviour from
     expect(shellFor("/lesson/frac-add-unlike")).toEqual({ mode: "bare", wide: true });
   });
   it("no chrome", () => {
-    for (const p of ["/", "", null, "/onboarding", "/diagnostic", "/lesson", "/practice", "/practice/frac-add-unlike", "/maxfiylik", "/qulaylik", "/teacher", "/dev/ui", "/dev/tutor", "/version", "/something-new"]) {
+    for (const p of ["/", "", null, "/ingliz", "/onboarding", "/diagnostic", "/lesson", "/practice", "/practice/frac-add-unlike", "/maxfiylik", "/qulaylik", "/teacher", "/dev/ui", "/dev/tutor", "/version", "/something-new"]) {
       expect(shellFor(p).mode, String(p)).toBe("none");
     }
   });
