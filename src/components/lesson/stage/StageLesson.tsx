@@ -37,6 +37,7 @@ import { answeringNow as canAnswerNow, createVoiceAsk, type ListenView, type Voi
 import { errorView } from "./voiceError";
 import { ALL_FILLER_LINES } from "@/lib/lesson/fillers";
 import { xpFor } from "@/lib/learning/mastery";
+import { DEFAULT_GRADE } from "@/lib/client/onboarding";
 import { logLessonFinish, logLessonStart } from "@/lib/lesson/lessonLog";
 import { useLessonView } from "@/lib/lesson/viewPrefs";
 import { enterFullscreen, exitFullscreen, fullscreenElement, fullscreenSupported, isPortraitPhone, lockLandscape, onFullscreenChange, unlockOrientation } from "@/lib/client/fullscreen";
@@ -217,7 +218,17 @@ export default function StageLesson({
   const customTutor = cast ? (CAST_3D[cast.id] ?? null) : undefined;
   /** a cast with no 3D tutor on screen (none yet / model missing / no WebGL): his portrait stands in */
   const [no3d, setNo3d] = useState(false);
-  const grade = user?.grade ?? 6;
+  // (a visitor without a profile has the grade their guest gets when the lesson starts, so it doesn't load twice)
+  const grade = user?.grade ?? DEFAULT_GRADE;
+  /** a new visitor on a shared lesson link becomes a guest, so their answers and XP are saved → true = made now */
+  const guest = async (skill: string): Promise<boolean> => {
+    if (useMe.getState().user) return false;
+    try {
+      return await (await import("@/lib/client/firstLesson")).guestFromLesson(skill, tutorId);
+    } catch {
+      return false; // the lesson goes on; its end tries again
+    }
+  };
 
   // a generated lesson: ask /api/tutor for its steps (demo / cache / LLM / canned). A stream that closed before `done`
   // still plays what came; at its end the tutor asks "Davom etamizmi?" and a retry continues after the last step.
@@ -437,7 +448,7 @@ export default function StageLesson({
         } else if (ev.type === "done") {
           // a stream that broke off is not a finished lesson (panel "broken")
           if (streamBroken) return void load(true);
-          void logLessonFinish(script.skillId).then((xp) => {
+          void guest(script.skillId).then(() => logLessonFinish(script.skillId)).then((xp) => {
             if (xp !== null) setBonus(xp);
             void load(true);
           });
@@ -458,9 +469,12 @@ export default function StageLesson({
     // English (the one English teacher): teacher pace — a breath between lines, his reaction is never cut (runner.ts)
     const r = runLesson(script, voiced, io, { calm: calmRef.current, from, confirmRight: true, tutorId: who, tutorName: cast?.name, fillers: true, teacherPace: true, confirmReady: true });
     setRun(r);
-    if (given && opened.current !== script.id) {
+    if (opened.current !== script.id) {
       opened.current = script.id;
-      void logLessonStart(script.skillId);
+      // /api/tutor has recorded a generated lesson's start, unless there was no learner yet
+      void guest(script.skillId).then((made) => {
+        if (given || made) void logLessonStart(script.skillId);
+      });
     }
     (window as unknown as { __lesson?: LessonRun }).__lesson = r;
     return () => {

@@ -319,3 +319,40 @@ for (const [skill, last] of [
     expect(p.snapshot.today.lessons).toBe(1);
   });
 }
+
+// A shared lesson link (16 Dec 2026): a new visitor played it without a profile, so nothing was saved or counted.
+test("a new visitor on a lesson link: a guest once the lesson starts, on its subject; the finish is saved", async ({ page }) => {
+  await page.route("**/api/tts**", (r) => r.fulfill({ status: 204 }));
+  await page.addInitScript(() => {
+    if (!sessionStorage.getItem("e2e-seeded")) localStorage.setItem("to2:stage-lesson:path-en-alphabet", JSON.stringify({ scriptId: "path-en-alphabet", index: 27, at: Date.now() }));
+    sessionStorage.setItem("e2e-seeded", "1");
+    // Playwright's own calls count as a tap; a visitor who just opened the link hasn't tapped yet
+    Object.defineProperty(navigator, "userActivation", { value: { hasBeenActive: false, isActive: false } });
+  });
+  let created = 0;
+  page.on("request", (r) => void (r.method() === "POST" && r.url().endsWith("/api/user") && created++));
+  const me = async () => (await (await page.request.get("/api/user")).json()) as { user: { xp: number; grade: number } | null; lessonsFinished?: number };
+  await page.goto("/lesson/en-alphabet?speed=4");
+  await page.getByTestId("start").waitFor({ timeout: 30_000 });
+  expect((await me()).user).toBeNull(); // only looking makes no profile
+  await start(page);
+  await expect.poll(async () => (await me()).user?.grade, { timeout: 30_000 }).toBe(5);
+  await expect(lesson(page)).toHaveAttribute("data-panel", "done", { timeout: 90_000 });
+  await expect.poll(async () => (await me()).lessonsFinished, { timeout: 15_000 }).toBe(1);
+  expect((await me()).user?.xp).toBe(20);
+  expect(created).toBe(1);
+  expect(await page.evaluate(() => Object.values(localStorage).some((v) => v === "ingliz" || v === '"ingliz"'))).toBe(true);
+});
+
+test("a known learner whose profile didn't load keeps their name, grade and tutor on a lesson link", async ({ page }) => {
+  await page.route("**/api/tts**", (r) => r.fulfill({ status: 204 }));
+  await page.request.post("/api/user", { data: { nickname: "Kamola", grade: 7, characterId: "lola" } });
+  let failed = 0;
+  await page.route("**/api/user", (r) => (failed++ === 0 ? r.abort() : r.continue()));
+  await page.goto("/lesson/nat-place-value?speed=4");
+  await start(page);
+  await expect(lesson(page)).toHaveAttribute("data-ready", "1", { timeout: 60_000 });
+  await expect.poll(() => failed, { timeout: 15_000 }).toBeGreaterThan(1);
+  await page.waitForTimeout(1500);
+  expect((await (await page.request.get("/api/user")).json()).user).toMatchObject({ nickname: "Kamola", grade: 7, characterId: "lola" });
+});
