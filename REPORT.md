@@ -2410,6 +2410,12 @@ Branch `worktree-agent-aac15f0da3e73f7a3` (base `claude/start-3e8a21`, merged up
 - All 588 lines of the 6 drills (en-say-*) warmed in speaking-buddy's voice: 37,293 credits (owner approved ~40,400). Laptop network dropped twice; the loop now waits and retries. English warm spend since 11 Dec: 78,318.
 - VOICED_ENGLISH_LESSONS now lists 11 (5 lessons + 6 drills). The 4 new lessons (≈ 34,500) stay captions-only.
 
+## Release 16 Dec 2026 — `cde30c6` (visits are recorded)
+- GET /api/user writes one empty `daily_activity` row per learner and day (`noteVisit`): opening the app counts as a visit, not as learning (streaks, the week view and the parent report skip empty days).
+- Returning learners = distinct `daily_activity.day` per user. Complete from 16 Dec ~10:43 on; before that only answers and lesson starts were recorded, so don't compare across it.
+- /maxfiylik: says visit days are stored, and that the mic records on hold or tap; policy version 2026-12-16 (= `POLICY_VERSION`). Lawyer review still open.
+- Rollback: `ad182da`.
+
 ## Release 16 Dec 2026 — `ad182da` (the first voice press)
 - A press a bit longer than a tap counted as a whole hold, and words said while the mic was opening were lost: silence was sent → «seni eshitmadi». Now it keeps listening as tap-to-stop (`MIN_SPEECH_MS` and the slow-open limits in `src/components/lesson/stage/voiceAsk.ts`).
 - Not tested on a real phone or inside Instagram's browser.
