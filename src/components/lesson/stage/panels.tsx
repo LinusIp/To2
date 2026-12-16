@@ -82,6 +82,40 @@ export const Caption = memo(function Caption({ text, progress, small }: { text: 
   );
 });
 
+/** the click of a press comes within a few ms of the finger lifting; after this the next click is a new one */
+const SAME_PRESS_MS = 400;
+
+/**
+ * The press that opens the mic must not also press what takes its place. A finger's tap ends in a click on whatever is
+ * under it by then: the listening card's stop button, which has just replaced the talk button. While the mic was still
+ * opening, that click closed it without a word. So the one click this press makes is dropped; the next press is free.
+ * (Not told apart by `detail`: Chrome gives this click detail 0, like a keyboard's.)
+ */
+function swallowClickOfThisPress() {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const drop = (e: MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    end();
+  };
+  const lifted = () => {
+    clearTimeout(timer);
+    timer = setTimeout(end, SAME_PRESS_MS);
+  };
+  const end = () => {
+    clearTimeout(timer);
+    window.removeEventListener("click", drop, true);
+    window.removeEventListener("pointerup", lifted, true);
+    window.removeEventListener("pointercancel", lifted, true);
+    window.removeEventListener("pointerdown", end, true);
+  };
+  window.addEventListener("click", drop, true);
+  window.addEventListener("pointerup", lifted, true);
+  window.addEventListener("pointercancel", lifted, true);
+  // a new press ends this one (added after this pointerdown has passed the window, so it only hears the next)
+  window.addEventListener("pointerdown", end, true);
+}
+
 /** Push to talk: press and hold → listen, release → send; a short tap opens the listening card (tap again to send). */
 /** The mic button: hold it (> 450 ms) and release to send, or tap it and tap the stop button. `onTalkStart(true)` on a
  * press (it may become a hold), `(false)` from the keyboard (always tap mode). */
@@ -104,6 +138,7 @@ export function TalkBar({ onTalkStart, onTalkEnd, onKeyboard, keyboardPressed, d
     };
     window.addEventListener("pointerup", release);
     window.addEventListener("pointercancel", release);
+    swallowClickOfThisPress();
     onTalkStart(true);
   };
   return (

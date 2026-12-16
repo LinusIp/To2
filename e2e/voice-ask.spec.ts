@@ -192,17 +192,21 @@ test("the talk button says why while the tutor is thinking (never a silent dead 
   await expect(page.getByTestId("check")).toBeVisible({ timeout: 90_000 });
 });
 
+/** an iPhone's mic opens on every press and takes a moment (elsewhere the lesson opens an allowed mic in advance) */
+async function micOpensIn(page: Page, openMs: number) {
+  await page.addInitScript((ms) => {
+    if (ms) Object.defineProperty(navigator, "userAgent", { value: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1" });
+    const md = navigator.mediaDevices;
+    const real = md.getUserMedia.bind(md);
+    md.getUserMedia = async (c) => (await new Promise((r) => setTimeout(r, ms)), real(c));
+  }, openMs);
+}
+
 // 16 Dec 2026, real learners: the first voice press ended in "seni eshitmadi", the second worked.
 for (const openMs of [0, 900]) {
   test(`a press a bit longer than a tap (mic opens in ${openMs} ms) keeps listening instead of "eshitmadi"`, async ({ page }) => {
     const uploads = await guest(page, { kind: "ok" });
-    // an iPhone's mic opens on every press and takes a moment (elsewhere the lesson opens an allowed mic in advance)
-    await page.addInitScript((ms) => {
-      if (ms) Object.defineProperty(navigator, "userAgent", { value: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1" });
-      const md = navigator.mediaDevices;
-      const real = md.getUserMedia.bind(md);
-      md.getUserMedia = async (c) => (await new Promise((r) => setTimeout(r, ms)), real(c));
-    }, openMs);
+    await micOpensIn(page, openMs);
     await open(page);
     const box = (await page.getByTestId("talk").boundingBox())!;
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
@@ -220,3 +224,44 @@ for (const openMs of [0, 900]) {
     await expect(page.getByTestId("lesson-ai-error")).toHaveCount(0);
   });
 }
+
+// 16 Dec 2026, found while filming the lesson: a FINGER tap ends in a click on whatever is under it by then, and that was
+// the stop button of the listening card, which had just replaced the talk button. While the mic was still opening (always a
+// moment on an iPhone, and on a busy phone) that stop closed it, with no word.
+// (a mouse click does not do this: only a touch shows it, so these tests touch.)
+test.describe("a finger on the talk button", () => {
+  test.use({ viewport: { width: 390, height: 720 }, isMobile: true, hasTouch: true });
+
+  async function touch(page: Page, at: number, ms: number) {
+    const box = (await page.getByTestId("talk").boundingBox())!;
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: box.x + box.width * at, y: box.y + box.height / 2 }] });
+    await page.waitForTimeout(ms);
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  }
+
+  // [where on the button, how long the mic takes to open]; 50 % and 65 % are over the stop button
+  for (const [at, openMs] of [[0.15, 900], [0.5, 900], [0.65, 900], [0.5, 0]] as const) {
+    test(`a tap at ${at * 100}% of the button (mic opens in ${openMs} ms) keeps listening; the next tap on stop sends`, async ({ page }) => {
+      const uploads = await guest(page, { kind: "ok" });
+      await micOpensIn(page, openMs);
+      await open(page);
+      await touch(page, at, 80);
+      const listen = page.getByTestId("listen");
+      await expect(listen).toHaveAttribute("data-phase", "recording", { timeout: 15_000 });
+      await page.waitForTimeout(1500);
+      await expect(listen).toHaveAttribute("data-phase", "recording");
+      await page.getByTestId("stop-talk").tap();
+      await expect.poll(() => uploads.length).toBe(1);
+      await expect(page.getByTestId("lesson-ai-error")).toHaveCount(0);
+    });
+  }
+
+  test("hold, speak, let go: sent once, and the lesson goes on to the answer", async ({ page }) => {
+    const uploads = await guest(page, { kind: "ok" });
+    await open(page);
+    await touch(page, 0.5, 2000);
+    await expect(page.getByTestId("check")).toBeVisible({ timeout: 90_000 });
+    expect(uploads).toHaveLength(1);
+  });
+});
