@@ -2410,6 +2410,12 @@ Branch `worktree-agent-aac15f0da3e73f7a3` (base `claude/start-3e8a21`, merged up
 - All 588 lines of the 6 drills (en-say-*) warmed in speaking-buddy's voice: 37,293 credits (owner approved ~40,400). Laptop network dropped twice; the loop now waits and retries. English warm spend since 11 Dec: 78,318.
 - VOICED_ENGLISH_LESSONS now lists 11 (5 lessons + 6 drills). The 4 new lessons (≈ 34,500) stay captions-only.
 
+## Release 16 Dec 2026 — `ad182da` (the first voice press)
+- A press a bit longer than a tap counted as a whole hold, and words said while the mic was opening were lost: silence was sent → «seni eshitmadi». Now it keeps listening as tap-to-stop (`MIN_SPEECH_MS` and the slow-open limits in `src/components/lesson/stage/voiceAsk.ts`).
+- Not tested on a real phone or inside Instagram's browser.
+- ⚠️ `users.last_active_at` only moves on answers / XP: a learner who opens the app and just looks is not seen as active or as coming back.
+- Rollback: `be22c15`.
+
 ## Release 16 Dec 2026 — `be22c15` (lesson links save a new visitor's progress)
 - A new visitor on a /lesson/... link becomes a guest when the lesson starts (the tap on «Darsni boshlash»), on the lesson's subject, so answers, XP and the finish are saved. Before, such visitors were not saved or counted.
 - The guest is made only after the server says there is no learner (`ensureGuest` in `src/lib/client/firstLesson.ts`): a failed load can't rename a known learner.
